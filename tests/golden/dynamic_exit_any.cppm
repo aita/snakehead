@@ -81,7 +81,7 @@ inline bool snk_h_set_m{};
 // L31: def go(m):
 void go(Any m);
 
-template <class U> Any quiet(U m);
+template <class U> SNK_SMALL Any quiet(U m);
 
 template <> inline Any quiet<V*>(V* m)
 {

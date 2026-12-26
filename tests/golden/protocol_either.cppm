@@ -168,7 +168,7 @@ SNK_SMALL S* pick(bool c);
 
 // L41: def one(a: Source[int], b: Source[int], c: bool) -> int:
 template <Source_int_Zuprotocol Source_a,
-        Source_int_Zuprotocol Source_b> Int one(Source_a a, Source_b b, bool c)
+        Source_int_Zuprotocol Source_b> SNK_SMALL Int one(Source_a a, Source_b b, bool c)
 {
     SNK_DEF("one", 41, Int);
 
@@ -181,7 +181,7 @@ template <Source_int_Zuprotocol Source_a,
 }
 
 // L46: def two(a: S, b: S, c: bool) -> S:
-template <S_protocol S_a, S_protocol S_b> S* two(S_a a, S_b b, bool c)
+template <S_protocol S_a, S_protocol S_b> SNK_SMALL S* two(S_a a, S_b b, bool c)
 {
     SNK_DEF("two", 46, S*);
 

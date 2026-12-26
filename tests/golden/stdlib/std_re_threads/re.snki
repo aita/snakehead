@@ -91,4 +91,4 @@ def _compile[AnyStr](pattern: AnyStr, flags: int) -> Pattern[AnyStr]: may raise 
 def _make[AnyStr](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]: may raise KeyboardInterrupt, IndexError, re.PatternError, ValueError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, text, flags
 def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, KeyError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface d023eefa5ac7f0a5b77ef6964f1e054c
+cpp-interface e70413652bc0c1899f5f91d52ba075ec

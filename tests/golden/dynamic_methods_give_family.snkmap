@@ -46,16 +46,16 @@ f 79 84 7 as_object
 92 11 return Record({})
 f 88 95 10 other
 98 35 def show(kept, k):
-108 36 o = kept.get(k)
-109 37 try:
-111 38 print(o.as_object().names())
-l 110 117
-118 40 print("ValueError", e)
-l 118 119
-121 41 print(o.other().names())
-f 99 127 35 show
-130 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
-157 45 for k in ("t", "r"):
-163 46 show(found, k)
-f 131 168 1 <module>
-172 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+106 36 o = kept.get(k)
+107 37 try:
+109 38 print(o.as_object().names())
+l 108 115
+116 40 print("ValueError", e)
+l 116 117
+119 41 print(o.other().names())
+f 99 126 35 show
+129 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+156 45 for k in ("t", "r"):
+162 46 show(found, k)
+f 130 167 1 <module>
+171 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}

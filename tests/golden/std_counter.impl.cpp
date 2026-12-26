@@ -192,7 +192,7 @@ void main()
     while (Counter_elements_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(30);
         comp.append(elt);
     }
-            SNK_DROP(Counter_elements_1, elt); py::expect_none_left(); SNK_GC();
+            SNK_DROP(Counter_elements_1, elt); SNK_CHECK(30);
     comp.sort(false);  SNK_GC();
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
@@ -206,7 +206,7 @@ void main()
     while (Counter_elements_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(30);
         comp_2.append(elt_2);
     }
-            SNK_DROP(Counter_elements_2, elt_2); py::expect_none_left(); SNK_GC();
+            SNK_DROP(Counter_elements_2, elt_2); SNK_CHECK(30);
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(30);
     ::snk::collections::Counter<str>* x =
             py::init_rooted(counter_obj_4.make(), nullptr,

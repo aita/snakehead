@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file protocol_called_early.cppm protocol_called_early.py
 27 7 class Bag:
-90 25 class Before:
-152 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
-158 34 class After:
-175 48 def measure(extra: Sized2) -> int:
-180 49 return extra.size()
-f 176 182 48 measure
-185 52 def both(a: Named, b: Sized2) -> str:
-191 53 return f"{a.name()} {b.size()}"
-f 187 195 52 both
+93 25 class Before:
+158 40 f: Callable[[], int] = lambda: measure(Bag([1, 2, 3]))
+164 34 class After:
+181 48 def measure(extra: Sized2) -> int:
+186 49 return extra.size()
+f 182 188 48 measure
+191 52 def both(a: Named, b: Sized2) -> str:
+197 53 return f"{a.name()} {b.size()}"
+f 193 201 52 both
 file protocol_called_early.impl.cpp protocol_called_early.py
 21 35 def go(self) -> int:
 27 36 return measure(Bag([1]))

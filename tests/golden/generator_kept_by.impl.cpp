@@ -574,7 +574,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Holds::trace_fields(py::Tracer& t) const
 {
@@ -585,8 +586,8 @@ void Holds::trace_fields(py::Tracer& t) const
 const py::GcType Holds::gc_type{sizeof(Holds), &py::trace_object<Holds>, Base::gc_type.finalize,
         false, 0, &Holds::descriptor};
 const py::Descriptor Holds::descriptor{"Holds", &Base::descriptor, &Holds::gc_type, "__main__",
-        py::type_id("__main__", "Holds"), py::Kind::Class, 0, py::object_offset_of<Holds>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Holds"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Holds>, 1, py::ancestors<Base>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -596,8 +597,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Holds::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Holds::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 2,
-        py::ancestors<Base, Holds>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 2, py::ancestors<Base, Holds>};
 
 void numbers::trace_fields(py::Tracer& t) const
 {

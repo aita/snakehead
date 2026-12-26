@@ -638,7 +638,7 @@ struct Maybe : Object {
 };
 
 // L104: def through(p: Pipe[int]) -> int:
-template <Pipe_int_Zuprotocol Pipe_p> Int through(Pipe_p p)
+template <Pipe_int_Zuprotocol Pipe_p> SNK_SMALL Int through(Pipe_p p)
 {
     SNK_DEF("through", 104, Int);  SNK_ROOTS(p);
 
@@ -650,7 +650,7 @@ template <Pipe_int_Zuprotocol Pipe_p> Int through(Pipe_p p)
 }
 
 // L110: def two(p: IntPipe) -> int:
-template <IntPipe_protocol IntPipe_p> Int two(IntPipe_p p)
+template <IntPipe_protocol IntPipe_p> SNK_SMALL Int two(IntPipe_p p)
 {
     SNK_DEF("two", 110, Int);
 
@@ -664,7 +664,7 @@ template <IntPipe_protocol IntPipe_p> Int two(IntPipe_p p)
 str joined(Node_str_* n);
 
 // L122: def color(s: Source[Color]) -> str:
-template <Source_Color_Zuprotocol Source_s> str color(Source_s s)
+template <Source_Color_Zuprotocol Source_s> SNK_SMALL str color(Source_s s)
 {
     SNK_DEF("color", 122, str);
 
@@ -674,7 +674,7 @@ template <Source_Color_Zuprotocol Source_s> str color(Source_s s)
 }
 
 // L126: def deep(s: Source[Source[int]]) -> int:
-template <Source_Source_int_Zuprotocol Source_s2> Int deep(Source_s2 s)
+template <Source_Source_int_Zuprotocol Source_s2> SNK_SMALL Int deep(Source_s2 s)
 {
     SNK_DEF("deep", 126, Int);  SNK_ROOTS(s, (Source_int_*) get_1);
 
@@ -685,7 +685,7 @@ template <Source_Source_int_Zuprotocol Source_s2> Int deep(Source_s2 s)
 }
 
 // L130: def maybe(s: Source[int | None]) -> str:
-template <Source_int_None_Zuprotocol Source_s3> str maybe(Source_s3 s)
+template <Source_int_None_Zuprotocol Source_s3> SNK_SMALL str maybe(Source_s3 s)
 {
     SNK_DEF("maybe", 130, str);
 
@@ -702,7 +702,7 @@ template <Source_int_None_Zuprotocol Source_s3> str maybe(Source_s3 s)
 }
 
 // L135: def apply(f: Callable[[Source[int]], int], s: Source[int]) -> int:
-template <Source_int_Zuprotocol Source_s4> Int apply(fn<Int(Source_int_*)> f, Source_s4 s)
+template <Source_int_Zuprotocol Source_s4> SNK_SMALL Int apply(fn<Int(Source_int_*)> f, Source_s4 s)
 {
     SNK_DEF("apply", 135, Int);  SNK_ROOTS(f, s, (Int) result_1);
 
@@ -713,7 +713,7 @@ template <Source_int_Zuprotocol Source_s4> Int apply(fn<Int(Source_int_*)> f, So
 }
 
 // L139: def plus(s: Source[int]) -> int:
-template <Source_int_Zuprotocol Source_s4> Int plus(Source_s4 s)
+template <Source_int_Zuprotocol Source_s4> SNK_SMALL Int plus(Source_s4 s)
 {
     SNK_DEF("plus", 139, Int);
 

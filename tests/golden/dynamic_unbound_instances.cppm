@@ -87,7 +87,7 @@ template <> inline Any Box::pick<str>(str x, bool bind)
     return Any();
 }
 
-template <class T> Any maybe(T x, bool bind);
+template <class T> SNK_SMALL Any maybe(T x, bool bind);
 
 template <> inline Any maybe<Int>(Int x, bool bind)
 {
@@ -145,7 +145,7 @@ template <> inline Any maybe<str>(str x, bool bind)
     return Any();
 }
 
-template <class T> Any last(list<T> xs);
+template <class T> SNK_SMALL Any last(list<T> xs);
 
 template <> inline Any last<Int>(list<Int> xs)
 {

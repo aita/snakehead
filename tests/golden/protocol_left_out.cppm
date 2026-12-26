@@ -253,31 +253,31 @@ struct Some : Object {
     T x{};
 
     // L73: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L76: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     // L69: def shut(self) -> None:
-    void shut();
+    SNK_SMALL void shut();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L73: def __init__(self, x: T) -> None:
-template <class T> void Some<T>::init_(T x)
+template <class T> SNK_SMALL void Some<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L76: def get(self) -> T:
-template <class T> T Some<T>::get()
+template <class T> SNK_SMALL T Some<T>::get()
 {
     return this->x;
 }
 
 // L69: def shut(self) -> None:
-template <class T> void Some<T>::shut() {}
+template <class T> SNK_SMALL void Some<T>::shut() {}
 
 template <class T> void Some<T>::trace_fields(py::Tracer& t) const
 {

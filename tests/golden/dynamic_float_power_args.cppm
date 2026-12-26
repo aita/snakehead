@@ -27,7 +27,7 @@ export namespace snk::dynamic_float_power_args {
 
 inline constexpr const char* snk_file_ = "dynamic_float_power_args.py";
 
-template <class T> void power(double x, T y);
+template <class T> SNK_SMALL void power(double x, T y);
 
 template <> inline void power<double>(double x, double y)
 {

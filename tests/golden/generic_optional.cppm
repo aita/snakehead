@@ -372,8 +372,8 @@ template <class T> void Vector<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Vector<T>::gc_type{sizeof(Vector<T>),
         &py::trace_object<Vector<T>>, nullptr, false, 0, &Vector<T>::descriptor};
 template <class T> const py::Descriptor Vector<T>::descriptor{"Vector", nullptr,
-        &Vector<T>::gc_type, "__main__", py::type_id("__main__", "Vector"), py::Kind::Class, 0,
-        py::object_offset_of<Vector<T>>};
+        &Vector<T>::gc_type, "__main__", py::type_id("__main__", "Vector"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Vector<T>>};
 
 // L80: class Node[T]:
 template <class T>
@@ -450,7 +450,7 @@ template <class T> void Node<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
         nullptr, false, 0, &Node<T>::descriptor};
 template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
-        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Node<T>>};
 
 // L96: class Entry[V]:
@@ -486,7 +486,7 @@ template <class V> void Entry<V>::trace_fields(py::Tracer& t) const
 template <class V> const py::GcType Entry<V>::gc_type{sizeof(Entry<V>), &py::trace_object<Entry<V>>,
         nullptr, false, 0, &Entry<V>::descriptor};
 template <class V> const py::Descriptor Entry<V>::descriptor{"Entry", nullptr, &Entry<V>::gc_type,
-        "__main__", py::type_id("__main__", "Entry"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Entry"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Entry<V>>};
 
 // L103: class Map[V]:
@@ -605,7 +605,7 @@ template <class V> void Map<V>::trace_fields(py::Tracer& t) const
 template <class V> const py::GcType Map<V>::gc_type{sizeof(Map<V>), &py::trace_object<Map<V>>,
         nullptr, false, 0, &Map<V>::descriptor};
 template <class V> const py::Descriptor Map<V>::descriptor{"Map", nullptr, &Map<V>::gc_type,
-        "__main__", py::type_id("__main__", "Map"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Map"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Map<V>>};
 
 // L133: @dataclass

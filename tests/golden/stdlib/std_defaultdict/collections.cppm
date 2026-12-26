@@ -226,37 +226,37 @@ struct defaultdict : Object {
     // L416: def __getitem__(self, key: K, /) -> V:
     SNK_SMALL V snk_u_ZuZugetitem_Zu(K key);
 
-    // L424: def __setitem__(self, key: K, value: V, /) -> None:
+    // L423: def __setitem__(self, key: K, value: V, /) -> None:
     SNK_SMALL void snk_u_ZuZusetitem_Zu(K key, V value);
 
-    // L427: def __delitem__(self, key: K, /) -> None:
+    // L426: def __delitem__(self, key: K, /) -> None:
     SNK_SMALL void snk_u_ZuZudelitem_Zu(K key);
 
-    // L430: def __repr__(self) -> str:
+    // L429: def __repr__(self) -> str:
     str repr_();
 
-    // L440: def popitem(self) -> tuple[K, V]:
+    // L439: def popitem(self) -> tuple[K, V]:
     // Remove and return a (key, value) pair as a 2-tuple.
     //
     // Pairs are returned in LIFO (last-in, first-out) order.
     // Raises KeyError if the dict is empty.
     SNK_SMALL std::pair<K, V> popitem();
 
-    // L448: def copy(self) -> "defaultdict[K, V]":
+    // L447: def copy(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
     SNK_SMALL defaultdict<K, V>* copy();
 
-    // L452: def __copy__(self) -> "defaultdict[K, V]":
+    // L451: def __copy__(self) -> "defaultdict[K, V]":
     // D.copy() -> a shallow copy of D.
     SNK_SMALL defaultdict<K, V>* snk_u_ZuZucopy_Zu();
 
-    // L456: def __eq__(self, other: object) -> bool:
+    // L455: def __eq__(self, other: object) -> bool:
     bool eq_(defaultdict<K, V>* other);
 
-    // L461: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+    // L460: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
     SNK_SMALL defaultdict<K, V>* snk_u_ZuZuor_Zu(dict<K, V> value);
 
-    // L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+    // L465: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
     SNK_SMALL defaultdict<K, V>* snk_u_ZuZuior_Zu(dict<K, V> value);
 
     void trace_fields(py::Tracer& t) const;
@@ -358,7 +358,7 @@ template <class K, class V> SNK_SMALL V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(
     SNK_LIB_FRAME(V);
 
     fn<V()> factory = this->default_factory;
-            SNK_ROOTS_IN(py::ctx(), this, key, factory, (V) item_1);
+            SNK_ROOTS_IN(py::ctx(), this, key, factory, (V) item_1, (dict<K, V>) snk_u);
     // L418: if key in self._d or factory is None:
     //           return self._d[key]
     bool tmp_1 = this->_d.contains(key);  SNK_CHECK(418);
@@ -368,30 +368,30 @@ template <class K, class V> SNK_SMALL V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(
         SNK_REQUIRE(this->_d.item(key, item_1), 419);  SNK_KEEP(item_1);
         return item_1;
     }
-    // L420: value = factory()
-    V result_1 = factory();  SNK_CHECK(420);
-    V value = result_1;
-    this->_d.set(key, value);  SNK_CHECK(421);
-    return value;
+    // L421: return self._d.setdefault(key, factory())
+    dict<K, V> snk_u = this->_d;  SNK_KEEP(snk_u);
+    V result_1 = factory();  SNK_DROP(factory); SNK_CHECK(421);
+    V tmp_2 = snk_u.setdefault(key, result_1);  SNK_CHECK(421);
+    return tmp_2;
 }
 
-// L424: def __setitem__(self, key: K, value: V, /) -> None:
+// L423: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> SNK_SMALL void defaultdict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
     SNK_LIB_FRAME(void);
 
-    this->_d.set(key, value);  SNK_CHECK(425);
+    this->_d.set(key, value);  SNK_CHECK(424);
 }
 
-// L427: def __delitem__(self, key: K, /) -> None:
+// L426: def __delitem__(self, key: K, /) -> None:
 template <class K, class V> SNK_SMALL void defaultdict<K, V>::snk_u_ZuZudelitem_Zu(K key)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    this->_d.erase(key);  SNK_CHECK(428);
+    this->_d.erase(key);  SNK_CHECK(427);
 }
 
-// L430: def __repr__(self) -> str:
+// L429: def __repr__(self) -> str:
 template <class K, class V> str defaultdict<K, V>::repr_()
 {
     SNK_LIB_DEF_RECURSIVE(str);
@@ -405,9 +405,9 @@ template <class K, class V> str defaultdict<K, V>::repr_()
     }
     this->_in_repr = true;
     SNK_TRY {
-        // L436: return f"defaultdict({shown}, {self._d!r})"
+        // L435: return f"defaultdict({shown}, {self._d!r})"
         str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");
-                SNK_KEEP(value_1); SNK_CHECK_GC(436);
+                SNK_KEEP(value_1); SNK_CHECK_GC(435);
         result = value_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         this->_in_repr = false;
@@ -415,7 +415,7 @@ template <class K, class V> str defaultdict<K, V>::repr_()
     return result;
 }
 
-// L440: def popitem(self) -> tuple[K, V]:
+// L439: def popitem(self) -> tuple[K, V]:
 // Remove and return a (key, value) pair as a 2-tuple.
 //
 // Pairs are returned in LIFO (last-in, first-out) order.
@@ -424,65 +424,65 @@ template <class K, class V> SNK_SMALL std::pair<K, V> defaultdict<K, V>::popitem
 {
     SNK_LIB_FRAME(std::pair<K, V>);
 
-    // L446: return self._d.popitem()
-    std::pair<K, V> tmp_1 = this->_d.popitem();  SNK_CHECK(446);
+    // L445: return self._d.popitem()
+    std::pair<K, V> tmp_1 = this->_d.popitem();  SNK_CHECK(445);
     return tmp_1;
 }
 
-// L448: def copy(self) -> "defaultdict[K, V]":
+// L447: def copy(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
 template <class K, class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::copy()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L450: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+    // L449: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
     defaultdict<K, V>* defaultdict_1 =
             py::init_rooted(py::make<defaultdict<K, V>>(), this->default_factory, nullptr,
-            Optional<dict<K, V>>{py::some, this->_d}, this->_shown);  SNK_CHECK(450);
+            Optional<dict<K, V>>{py::some, this->_d}, this->_shown);  SNK_CHECK(449);
     return defaultdict_1;
 }
 
-// L452: def __copy__(self) -> "defaultdict[K, V]":
+// L451: def __copy__(self) -> "defaultdict[K, V]":
 // D.copy() -> a shallow copy of D.
 template <class K, class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZucopy_Zu()
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L454: return self.copy()
-    defaultdict<K, V>* copy_1 = copy();  SNK_CHECK(454);
+    // L453: return self.copy()
+    defaultdict<K, V>* copy_1 = copy();  SNK_CHECK(453);
     return copy_1;
 }
 
-// L456: def __eq__(self, other: object) -> bool:
+// L455: def __eq__(self, other: object) -> bool:
 template <class K, class V> bool defaultdict<K, V>::eq_(defaultdict<K, V>* other)
 {
     SNK_LIB_DEF_RECURSIVE(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, other);
-    // L459: return self._d == other._d
-    bool value_1 = py::py_eq(this->_d, other->_d);  SNK_DROP(other); SNK_CHECK_GC(459);
+    // L458: return self._d == other._d
+    bool value_1 = py::py_eq(this->_d, other->_d);  SNK_DROP(other); SNK_CHECK_GC(458);
     return value_1;
 }
 
-// L461: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+// L460: def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
 template <class K,
         class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);
     SNK_ROOTS_IN(py::ctx(), this, value, (defaultdict<K, V>*) d);
 
-    defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(462);
-    d->_d.update(value);  SNK_CHECK(463);
+    defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(461);
+    d->_d.update(value);  SNK_CHECK(462);
     return d;
 }
 
-// L466: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+// L465: def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
 template <class K,
         class V> SNK_SMALL defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuior_Zu(dict<K, V> value)
 {
     SNK_LIB_FRAME(defaultdict<K, V>*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    this->_d.update(value);  SNK_CHECK(467);
+    this->_d.update(value);  SNK_CHECK(466);
     return this;
 }
 

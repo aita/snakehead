@@ -250,7 +250,7 @@ SNK_SMALL Int with_own_never(std::variant<Int, str> v);
 SNK_SMALL str through(Node* n, list<str> log);
 
 // L191: def generic[T: (int, str)](x: T, c: Color) -> T:
-template <class T> T generic(T x, Color c)
+template <class T> SNK_SMALL T generic(T x, Color c)
 {
     SNK_DEF("generic", 191, T);  SNK_ROOTS(x);
 

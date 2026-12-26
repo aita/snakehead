@@ -179,7 +179,7 @@ template <class T> void Cell<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Cell<T>::gc_type{sizeof(Cell<T>), &py::trace_object<Cell<T>>,
         nullptr, false, 0, &Cell<T>::descriptor};
 template <class T> const py::Descriptor Cell<T>::descriptor{"Cell", nullptr, &Cell<T>::gc_type,
-        "__main__", py::type_id("__main__", "Cell"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Cell"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Cell<T>>};
 
 // L82: class Lazy[T]:
@@ -226,7 +226,7 @@ template <class T> void Lazy<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Lazy<T>::gc_type{sizeof(Lazy<T>), &py::trace_object<Lazy<T>>,
         nullptr, false, 0, &Lazy<T>::descriptor};
 template <class T> const py::Descriptor Lazy<T>::descriptor{"Lazy", nullptr, &Lazy<T>::gc_type,
-        "__main__", py::type_id("__main__", "Lazy"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Lazy"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lazy<T>>};
 
 // L70: def inner[T](y: T) -> Iterator[T]:

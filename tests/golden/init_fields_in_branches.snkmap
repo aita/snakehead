@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file init_fields_in_branches.cppm init_fields_in_branches.py
-41 6 class Tag:
-70 14 class Parsed:
-116 35 class Swapped:
-162 46 class Early:
-203 60 class Base:
-240 69 class Child(Base):
-276 85 class Kind:
-314 100 class Quiet:
-338 108 class Scan:
-383 124 class Either[T]:
-396 125 def __init__(self, a: T | None, b: T) -> None:
-398 126 if a is None:
-399 127 self.v = b
-401 129 self.v = a
-417 132 class Pair:
+40 6 class Tag:
+69 14 class Parsed:
+115 35 class Swapped:
+161 46 class Early:
+202 60 class Base:
+239 69 class Child(Base):
+275 85 class Kind:
+313 100 class Quiet:
+337 108 class Scan:
+382 124 class Either[T]:
+395 125 def __init__(self, a: T | None, b: T) -> None:
+397 126 if a is None:
+398 127 self.v = b
+400 129 self.v = a
+416 132 class Pair:
 file init_fields_in_branches.impl.cpp init_fields_in_branches.py
 36 7 def __init__(self, label: str | None) -> None:
 38 8 if label is None:

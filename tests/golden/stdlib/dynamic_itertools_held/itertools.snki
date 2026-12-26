@@ -16,13 +16,15 @@ def _advance[T](it: Iterator[T]) -> bool: may raise TypeError, AttributeError, V
 def _take[T](it: Iterator[T]) -> list[T]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
 def pairwise[T](iterable: Iterator[T]) -> Iterator[tuple[T, T]]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes iterable
 def takewhile[T](predicate: Callable[[T], bool], iterable: Iterator[T]) -> Iterator[T]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes predicate, iterable
-def tee[T](iterable: Iterator[T], n: int) -> tuple[Iterator[T], ...]: may raise ValueError; may allocate; escapes iterable
+def tee[T](iterable: Iterator[T], n: int) -> tuple[Iterator[T], ...]: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes iterable
+def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None: noalloc
 class _TeeData: heap
   field it: Iterator[T]
   field values: list[T]
   field done: bool
+  field running: bool
   def __init__(it: Iterator[T]) -> None: may allocate; escapes it
-  def fill(i: int) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+  def fill(i: int) -> bool: may raise RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
   def reader() -> Iterator[T]: may allocate; escapes self
-def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
-cpp-interface 00b90c75e8f4812462d1c3a8d673c33b
+def _TeeData_reader[T](self: _TeeData[T]) -> Iterator[T]: generator; may raise RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
+cpp-interface 8b87373780ad714221103db76796b622

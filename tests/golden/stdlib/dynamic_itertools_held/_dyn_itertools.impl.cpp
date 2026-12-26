@@ -104,9 +104,7 @@ bool accumulate::snk_h_step(Any& out)
             total = tmp_2;
             // L20: if total is _missing:
             //          return
-            tmp_3 =
-                    py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                    {total, _dyn_itertools::_missing}));  SNK_LEAVE_PASS();
+            tmp_3 = py::dyn::is_same(total, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
             if (tmp_3) {
                 // L21: return
                 returned = Any();
@@ -622,9 +620,7 @@ bool zip_longest::snk_h_step(Any& out)
                     //           over[i] = True
                     //           live -= 1
                     //           value = fillvalue
-                    tmp_11 =
-                            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                            {value, _dyn_itertools::_missing}));  SNK_LEAVE_PASS();
+                    tmp_11 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
                     if (tmp_11) {
                         py::dyn::setitem(over, i, py::box(true));  SNK_LEAVE_PASS();
                         // L130: live -= 1
@@ -745,9 +741,7 @@ void Groups_::advance()
     //          self.value = value
     //          self.now = value if self.key is None else self.key(value)
     //          self.same = False
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {value, _dyn_itertools::_missing}));
-            SNK_CHECK(71);
+    bool tmp_1 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(71);
     if (tmp_1) {
         this->more = py::stored<Any>(this, py::box(false));
     } else {
@@ -835,7 +829,8 @@ void chain::trace_fields(py::Tracer& t) const
 const py::GcType chain::gc_type{sizeof(chain), &py::trace_object<chain>, nullptr, false, 0,
         &chain::descriptor};
 const py::Descriptor chain::descriptor{"itertools.chain", nullptr, &chain::gc_type, "itertools",
-        py::type_id("itertools", "chain"), py::Kind::Class, 0, py::object_offset_of<chain>};
+        py::type_id("itertools", "chain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<chain>};
 
 void Groups_::trace_fields(py::Tracer& t) const
 {
@@ -853,8 +848,8 @@ void Groups_::trace_fields(py::Tracer& t) const
 const py::GcType Groups_::gc_type{sizeof(Groups_), &py::trace_object<Groups_>, nullptr, false, 0,
         &Groups_::descriptor};
 const py::Descriptor Groups_::descriptor{"itertools._Groups", nullptr, &Groups_::gc_type,
-        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class, 0,
-        py::object_offset_of<Groups_>};
+        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Groups_>};
 
 void accumulate::trace_fields(py::Tracer& t) const
 {

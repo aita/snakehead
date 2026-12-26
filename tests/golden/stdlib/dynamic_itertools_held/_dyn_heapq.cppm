@@ -38,7 +38,7 @@ export namespace snk::_dyn_heapq {
 
 inline Any _done{};
 
-// L319: def merge(*iterables, key=None, reverse=False):
+// L343: def merge(*iterables, key=None, reverse=False):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct merge final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -59,11 +59,11 @@ struct merge final : Generator<Any, Any, Any> {
     Any best;
     Any i;
     Any _;
-    Int snk_h_count330_27;
-    Any snk_h_counted330_27;
-    Any _dyn_order_330_4;
-    Any _dyn_iterable_330_4;
-    Int _dyn_i_337_8;
+    Int snk_h_count354_27;
+    Any snk_h_counted354_27;
+    Any _dyn_order_354_4;
+    Any _dyn_iterable_354_4;
+    Int _dyn_i_361_8;
     Iterator<Any>* tmp_1 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     std::pair<Any, Any> values_1;
@@ -74,10 +74,10 @@ struct merge final : Generator<Any, Any, Any> {
     Any value_1;
     Any tmp_6;
     bool tmp_7;
-    Int _dyn_i_337_8_from_1;
+    Int _dyn_i_361_8_from_1;
     Int tmp_11;
-    Int _dyn_i_337_8_to_1;
-    py::RangeLoop<true> _dyn_i_337_8_range_1;
+    Int _dyn_i_361_8_to_1;
+    py::RangeLoop<true> _dyn_i_361_8_range_1;
     Any tmp_8;
     Any tmp_9;
     Any _entry_less_1;
@@ -108,7 +108,7 @@ struct merge final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_heapq {
 
-// L310: def _entry_less(a, b, reverse):
+// L334: def _entry_less(a, b, reverse):
 Any _entry_less(Any a, Any b, Any reverse);
 
 }  // namespace snk::_dyn_heapq

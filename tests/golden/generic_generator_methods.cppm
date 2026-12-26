@@ -80,7 +80,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L61: class Named(Box[str]):
@@ -115,7 +115,7 @@ template <class T> void Base<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
         nullptr, false, 0, &Base<T>::descriptor};
 template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
-        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Base<T>>};
 
 // L75: class Below[T](Base[T]):
@@ -137,8 +137,8 @@ template <class T> void Below<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Below<T>::gc_type{sizeof(Below<T>), &py::trace_object<Below<T>>,
         Base<T>::gc_type.finalize, false, 0, &Below<T>::descriptor};
 template <class T> const py::Descriptor Below<T>::descriptor{"Below", &Base<T>::descriptor,
-        &Below<T>::gc_type, "__main__", py::type_id("__main__", "Below"), py::Kind::Class, 0,
-        py::object_offset_of<Below<T>>, 1, py::ancestors<Base<T>>};
+        &Below<T>::gc_type, "__main__", py::type_id("__main__", "Below"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Below<T>>, 1, py::ancestors<Base<T>>};
 
 // L81: class Largest[T: Item]:
 template <class T>
@@ -188,8 +188,8 @@ template <class T> void Largest<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Largest<T>::gc_type{sizeof(Largest<T>),
         &py::trace_object<Largest<T>>, nullptr, false, 0, &Largest<T>::descriptor};
 template <class T> const py::Descriptor Largest<T>::descriptor{"Largest", nullptr,
-        &Largest<T>::gc_type, "__main__", py::type_id("__main__", "Largest"), py::Kind::Class, 0,
-        py::object_offset_of<Largest<T>>};
+        &Largest<T>::gc_type, "__main__", py::type_id("__main__", "Largest"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Largest<T>>};
 
 // L27: def walk(self) -> Iterator[T]:
 // A generator: a state machine on the heap; `state` says where next() resumes.

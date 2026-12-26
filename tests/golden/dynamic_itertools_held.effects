@@ -4,9 +4,9 @@ reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
 [../../stdlib/heapq.py]
 [../../stdlib/_dyn_heapq.py]
-_entry_less: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 312 runs a dynamic operation, which may do anything
-merge: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 319 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 307 runs a dynamic operation, which may do anything
+_entry_less: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 336 runs a dynamic operation, which may do anything
+merge: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 343 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 331 runs a dynamic operation, which may do anything
 [../../stdlib/itertools.py]
 _as_tuple: noraise; noalloc
 _fits: noraise; noalloc
@@ -23,11 +23,12 @@ _advance: may raise TypeError, AttributeError, ValueError, IndexError, KeyError,
 _take: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 377 resumes a generator, which may do anything
 pairwise: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 382 is a generator, whose call allocates its frame
 takewhile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 397 is a generator, whose call allocates its frame
-tee: may raise ValueError; may allocate: line 410 allocates a _TeeData object (its field it is a Iterator[T])
-_TeeData.__init__: noraise; may allocate: line 423 allocates a list
-_TeeData.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 428 calls _take, which resumes a generator, which may do anything (line 377)
-_TeeData.reader: noraise; may allocate: line 435 creates a generator, which allocates its frame
-_TeeData_reader: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 435 is a generator, whose call allocates its frame
+tee: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 410 allocates a list
+_copied: noraise; noalloc
+_TeeData.__init__: noraise; may allocate: line 436 allocates a list
+_TeeData.fill: may raise RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 446 calls _take, which resumes a generator, which may do anything (line 377)
+_TeeData.reader: noraise; may allocate: line 455 creates a generator, which allocates its frame
+_TeeData_reader: may raise RuntimeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 455 is a generator, whose call allocates its frame
 [../../stdlib/_dyn_itertools.py]
 accumulate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 is a generator, whose call allocates its frame
 chain.__init__: noraise; may allocate: line 35 creates a generator, which allocates its frame

@@ -107,7 +107,7 @@ struct K2 : KeyError {
     void trace_fields(py::Tracer& t) const;
 };
 
-template <class T> void show(T e);
+template <class T> SNK_SMALL void show(T e);
 
 template <> inline void show<OSError*>(OSError* e)
 {

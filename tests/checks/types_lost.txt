@@ -1,9 +1,11 @@
-13 programs lose every type
+15 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_class_names: an Any value where only T was seen
 dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
 dynamic_except_as_nested: e is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause
 dynamic_generator_kwargs: an Any value where only T was seen
+dynamic_itertools_held: a T made into an Any would be another object
+dynamic_itertools_of_generators: a T made into an Any would be another object
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied

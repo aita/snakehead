@@ -53,9 +53,9 @@ struct Holder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    template <class W> W kept(W x, Int T);
+    template <class W> SNK_SMALL W kept(W x, Int T);
 
-    template <class W> list<W> made(W x);
+    template <class W> SNK_SMALL list<W> made(W x);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -83,7 +83,7 @@ template <class W> list<W> Holder::made(W x)
 }
 
 // L20: def parameter(x, T):
-template <class W> list<W> parameter(W x, Int T)
+template <class W> SNK_SMALL list<W> parameter(W x, Int T)
 {
     SNK_DEF("parameter", 20, list<W>);  SNK_ROOTS(x);
 
@@ -92,7 +92,7 @@ template <class W> list<W> parameter(W x, Int T)
 }
 
 // L25: def local(x):
-template <class W> list<W> local(W x)
+template <class W> SNK_SMALL list<W> local(W x)
 {
     SNK_DEF("local", 25, list<W>);
 
@@ -102,7 +102,7 @@ template <class W> list<W> local(W x)
 }
 
 // L31: def of_class(x):
-template <class W> W of_class(W x)
+template <class W> SNK_SMALL W of_class(W x)
 {
     SNK_DEF("of_class", 31, W);
 
@@ -112,7 +112,7 @@ template <class W> W of_class(W x)
 }
 
 // L36: def of_hint(x, t):
-template <class W> W of_hint(W x, snk_h_type_T* t)
+template <class W> SNK_SMALL W of_hint(W x, snk_h_type_T* t)
 {
     SNK_DEF("of_hint", 36, W);
 
@@ -121,7 +121,7 @@ template <class W> W of_hint(W x, snk_h_type_T* t)
 }
 
 // L41: def of_variable(x, y):
-template <class W, class X> X of_variable(W x, X y)
+template <class W, class X> SNK_SMALL X of_variable(W x, X y)
 {
     SNK_DEF("of_variable", 41, X);
 

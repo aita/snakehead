@@ -65,17 +65,17 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 100 48 return -sys.maxsize - 1 <= n <= sys.maxsize
 file generator_kept_by.cppm generator_kept_by.py
 30 23 class P:
-91 39 class Q:
-104 113 class Base:
-114 118 class Holds(Base):
-127 126 class Below(Holds):
-151 17 def numbers() -> Iterator[int]:
-199 47 def use(s: Source) -> None:
-206 48 for x in s.source():
-209 49 break
-f 200 212 47 use
-218 91 def step() -> int:
-229 100 def step() -> int:
+94 39 class Q:
+107 113 class Base:
+117 118 class Holds(Base):
+130 126 class Below(Holds):
+154 17 def numbers() -> Iterator[int]:
+202 47 def use(s: Source) -> None:
+209 48 for x in s.source():
+212 49 break
+f 203 215 47 use
+221 91 def step() -> int:
+232 100 def step() -> int:
 file generator_kept_by.impl.cpp generator_kept_by.py
 38 18 yield 1
 48 19 yield 2

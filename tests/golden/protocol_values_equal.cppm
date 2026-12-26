@@ -240,7 +240,7 @@ struct Box : Object {
 };
 
 // L72: def below(xs: list[S], x: Named) -> bool:
-template <Named_protocol Named_x> bool below(list<S*> xs, Named_x x)
+template <Named_protocol Named_x> SNK_SMALL bool below(list<S*> xs, Named_x x)
 {
     SNK_DEF("below", 72, bool);  SNK_ROOTS(xs, x);
 

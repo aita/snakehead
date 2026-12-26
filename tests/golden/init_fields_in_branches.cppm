@@ -27,7 +27,6 @@ namespace snk::init_fields_in_branches {
 
 namespace py = snakehead;
 using py::BaseException, py::Int, py::Object, py::Optional, py::list, py::none, py::str;
-using py::operator*;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
@@ -387,18 +386,18 @@ struct Either : Object {
     T v{};
 
     // L125: def __init__(self, a: T | None, b: T) -> None:
-    void init_(Optional<T> a, T b);
+    SNK_SMALL void init_(Optional<T> a, T b);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L125: def __init__(self, a: T | None, b: T) -> None:
-template <class T> void Either<T>::init_(Optional<T> a, T b)
+template <class T> SNK_SMALL void Either<T>::init_(Optional<T> a, T b)
 {
     if (a == none) {
         this->v = py::stored<T>(this, b);
     } else {
-        this->v = py::stored<T>(this, *a);
+        this->v = py::stored<T>(this, py::value_of<T>(a));
     }
 }
 

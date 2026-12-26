@@ -6,7 +6,7 @@ class S: heap
   field _S__p: Any
   def __init__(a: Any) -> None: may raise RecursionError; noalloc; escapes a
   def m() -> Any: noalloc
-def f(o: Any, n: Any, x: Any) -> Any: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError; may allocate; escapes o, n, x
+def f[V, X](o: V, n: str, x: X) -> Any: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError; may allocate; escapes o, n, x
 def g(o: Any, x: Any) -> Any: may raise TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError; may allocate; escapes o, x
 class T(S): heap
 class U(S): heap
@@ -24,7 +24,7 @@ class D: heap
 class W: heap
   field a: Any
   def __init__(a: Any) -> None: noalloc; escapes a
-def h[T](o: W, x: T) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, x
+def h[V](o: W, x: V) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, x
 def $init() -> None: may raise RecursionError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, AttributeError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface a33621f7ef481588b77839f9a912df17
+cpp-interface 53fdca7a635be22f27295d3f58b442f2

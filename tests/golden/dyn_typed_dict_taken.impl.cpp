@@ -546,14 +546,10 @@ void main()
     list<Any> comp;  SNK_KEEP(comp);
     str k_2;  SNK_KEEP(k_2);
     Iterator<str>* generator_1 = py::reversed_view(h.keys_view());  SNK_KEEP(generator_1); SNK_GC();
-    SNK_TRY {
-        while (generator_1->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(126);
-            comp.append(py::box(k_2));  SNK_CHECK(126);
-        }
-                SNK_KEEP(k_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(126);
+    while (generator_1->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(126);
+        comp.append(py::box(k_2));  SNK_CHECK(126);
+    }
+            SNK_KEEP(k_2); SNK_CHECK(126);
     Any held126 = py::box(comp);  SNK_KEEP(held126); SNK_GC();
     py::print_in_turn(out_, held126);  SNK_CHECK_GC(126);
     u = py::dyn::run(py::dyn::Op(49), "set_ofc",

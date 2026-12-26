@@ -127,7 +127,7 @@ inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fiel
         snk_dyn_Bag_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Bag>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>(), a[0]))); },
         "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};
 inline const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 

@@ -323,7 +323,7 @@ struct Late : Object {
 };
 
 // L62: def read(r: Reader) -> str:
-template <Reader_protocol Reader_r> str read(Reader_r r)
+template <Reader_protocol Reader_r> SNK_SMALL str read(Reader_r r)
 {
     SNK_DEF("read", 62, str);
 
@@ -334,7 +334,7 @@ template <Reader_protocol Reader_r> str read(Reader_r r)
 }
 
 // L66: def number(s: Source[int]) -> int:
-template <Source_int_Zuprotocol Source_s> Int number(Source_s s)
+template <Source_int_Zuprotocol Source_s> SNK_SMALL Int number(Source_s s)
 {
     SNK_DEF("number", 66, Int);
 
@@ -344,7 +344,7 @@ template <Source_int_Zuprotocol Source_s> Int number(Source_s s)
 }
 
 // L70: def word(s: Source[str]) -> str:
-template <Source_str_Zuprotocol Source_s2> str word(Source_s2 s)
+template <Source_str_Zuprotocol Source_s2> SNK_SMALL str word(Source_s2 s)
 {
     SNK_DEF("word", 70, str);
 

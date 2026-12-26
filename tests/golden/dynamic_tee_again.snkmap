@@ -71,32 +71,21 @@ c 32 58 8 counted
 171 23 print(next(u[0]), next(u[0]), next(u[1]), log)
 179 24 v = tee(u[1])
 181 25 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
-l 187 191
-l 192 193
-l 200 204
-l 205 206
-l 211 215
-l 216 217
-l 222 226
-l 227 228
-l 233 237
-l 238 239
-243 26 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
-254 27 for x in tee([1.5, 2.5])[0]:
-262 28 print(x)
-l 261 264
-l 265 266
-f 86 267 14 main
-270 34 def drawn(xs):
-280 35 p, q = tee(iter(xs))
-299 36 next(p)
-300 37 r, s = tee(p)
-317 38 print(next(p), next(r), list(s), list(q), list(p), list(r))
-f 271 330 34 drawn
-333 5 from itertools import tee
-337 31 main()
-339 41 drawn([1, "two", 3.0, None])
-343 42 drawn(range(4))
-347 43 drawn({"a": 1, "b": 2, "c": 3})
-f 334 352 1 <module>
-356 5 from itertools import tee
+223 26 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
+234 27 for x in tee([1.5, 2.5])[0]:
+241 28 print(x)
+243 27 for x in tee([1.5, 2.5])[0]:
+f 86 244 14 main
+247 34 def drawn(xs):
+256 35 p, q = tee(iter(xs))
+275 36 next(p)
+276 37 r, s = tee(p)
+293 38 print(next(p), next(r), list(s), list(q), list(p), list(r))
+f 248 306 34 drawn
+309 5 from itertools import tee
+313 31 main()
+315 41 drawn([1, "two", 3.0, None])
+319 42 drawn(range(4))
+323 43 drawn({"a": 1, "b": 2, "c": 3})
+f 310 328 1 <module>
+332 5 from itertools import tee

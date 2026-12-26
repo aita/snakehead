@@ -101,19 +101,17 @@ void show(Any kept, Any k)
 
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_as_object_1{"as_object"};
-    static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_other_1{"other"};
-    static constinit const py::dyn::Site site_names_2{"names"};
-            SNK_ROOTS((Any) o, (Any) tmp_1, (Any) tmp_3);
+            SNK_ROOTS((Any) o, (Any) tmp_1, (Record*) tmp_2, (Any) tmp_3, (Record*) tmp_4);
     Any o = py::dyn::callmethod(site_get_1, kept, {k});  SNK_KEEP(o); SNK_CHECK_GC(36);
     SNK_TRY {
         // L38: print(o.as_object().names())
         Any tmp_1 = py::dyn::is_a_plainly<Value>(o) ? py::box(py::dyn::as_a<Value>(o)->as_object())
                 : py::dyn::callmethod(site_as_object_1, o, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        Any tmp_2 = py::dyn::is_exactly_plainly<Record>(tmp_1)
-                ? py::dyn::as_a<Record>(tmp_1)->names()
-                : py::dyn::callmethod(site_names_1, tmp_1, {});  SNK_DROP(tmp_1); SNK_CHECK(38);
-        py::print(tmp_2);  SNK_CHECK_GC(38);
+        Record* tmp_2 = py::dyn::to_object<Record>(tmp_1, false);
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+        Any names_1 = tmp_2->names();  SNK_DROP(tmp_2); SNK_CHECK(38);
+        py::print(names_1);  SNK_CHECK_GC(38);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(40);
     } SNK_END_TRY
@@ -121,9 +119,10 @@ void show(Any kept, Any k)
     Any tmp_3 = py::dyn::is_a_plainly<Value>(o) ? py::box(py::dyn::as_a<Value>(o)->other())
             : py::dyn::callmethod(site_other_1, o, {});
             SNK_KEEP(tmp_3); SNK_DROP(o); SNK_CHECK_GC(41);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Record>(tmp_3) ? py::dyn::as_a<Record>(tmp_3)->names()
-            : py::dyn::callmethod(site_names_2, tmp_3, {});  SNK_DROP(tmp_3); SNK_CHECK(41);
-    py::print(tmp_4);  SNK_CHECK_GC(41);
+    Record* tmp_4 = py::dyn::to_object<Record>(tmp_3, false);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(41);
+    Any names_2 = tmp_4->names();  SNK_DROP(tmp_4); SNK_CHECK(41);
+    py::print(names_2);  SNK_CHECK_GC(41);
 }
 
 // dynamic_methods_give_family.py's top, which the initialisation runs.
@@ -214,8 +213,8 @@ void Text::trace_fields(py::Tracer& t) const
 const py::GcType Text::gc_type{sizeof(Text), &py::trace_object<Text>, Value::gc_type.finalize,
         false, 0, &Text::descriptor};
 const py::Descriptor Text::descriptor{"Text", &Value::descriptor, &Text::gc_type, "__main__",
-        py::type_id("__main__", "Text"), py::Kind::Class, 0, py::object_offset_of<Text>, 1,
-        py::ancestors<Value>};
+        py::type_id("__main__", "Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text>, 1, py::ancestors<Value>};
 
 void Record::trace_fields(py::Tracer& t) const
 {
@@ -226,7 +225,7 @@ void Record::trace_fields(py::Tracer& t) const
 const py::GcType Record::gc_type{sizeof(Record), &py::trace_object<Record>, Value::gc_type.finalize,
         false, 0, &Record::descriptor};
 const py::Descriptor Record::descriptor{"Record", &Value::descriptor, &Record::gc_type, "__main__",
-        py::type_id("__main__", "Record"), py::Kind::Class, 0, py::object_offset_of<Record>, 1,
-        py::ancestors<Value>};
+        py::type_id("__main__", "Record"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Record>, 1, py::ancestors<Value>};
 
 }  // namespace snk::dynamic_methods_give_family

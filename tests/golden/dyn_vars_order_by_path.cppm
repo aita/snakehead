@@ -149,7 +149,7 @@ inline constexpr py::TypeTable Below_table_{reflect_pool_, Below_members_, Below
 #pragma GCC diagnostic pop
 #endif
 
-template <class T> list<str> names(T o);
+template <class T> SNK_SMALL list<str> names(T o);
 
 template <> inline list<str> names<Either*>(Either* o)
 {

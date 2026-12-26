@@ -24,4 +24,4 @@ def go2(b: Base[Callable[[C], int]]) -> None: may raise ValueError, RecursionErr
 def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
 def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
-cpp-interface d78e474489ed5c25452fc6758e1a1c8c
+cpp-interface 45486326fd05e32fc5977fb17f7ab4d3

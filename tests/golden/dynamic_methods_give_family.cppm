@@ -115,7 +115,7 @@ inline const py::dyn::ClassTable snk_dyn_Value_{&Value::descriptor, snk_dyn_Valu
         snk_dyn_Value_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Value*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Value>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Value>()))); },
         "Value.__init__", 0, nullptr, 0, &py::dyn::clone_object<Value>};
 inline const bool snk_dyn_Value_registered_ = py::dyn::register_class(&snk_dyn_Value_);
 
@@ -137,7 +137,7 @@ inline const py::dyn::ClassTable snk_dyn_Text_{&Text::descriptor, snk_dyn_Text_f
         snk_dyn_Text_methods_, 1, nullptr, 0, nullptr, snk_dyn_Text_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Text>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text>(), a0_))); },
         "Text.__init__", 0, nullptr, 0, &py::dyn::clone_object<Text>};
 inline const bool snk_dyn_Text_registered_ = py::dyn::register_class(&snk_dyn_Text_);
 
@@ -164,7 +164,7 @@ inline const py::dyn::Param snk_dyn_Record_init_[] = {{"items", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Record_fields_, 1,
         snk_dyn_Record_methods_, 4, nullptr, 0, nullptr, snk_dyn_Record_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Record>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Record>(), a[0]))); },
         "Record.__init__", 0, nullptr, 0, &py::dyn::clone_object<Record>};
 inline const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
 

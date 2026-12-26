@@ -412,13 +412,12 @@ void f()
                     (Any) tmp_52, (Any) name_22, (Any) x_2, (Iterator<Any>*) tmp_53,
                     (Iterator<Any>*) generator_10, (Any) got_2, (Any) name_23, (Any) x_3,
                     (Iterator<Any>*) tmp_55, (Iterator<Any>*) generator_11, (Any) got_3,
-                    (Any) name_24, (Any) got_4, (Any) tmp_58, (Any) tmp_59,
-                    (std::pair<Any, Any>) values_1, (Generator<Any, Any, Any>*) iterable,
-                    (Iterator<Any>*) islice_4, (Any) held123, (fn<bool(Any)>) predicate_3,
-                    (Generator<Any, Any, Any>*) iterable_1, (Any) held123_2, (Any) n,
-                    (Any) iterable_2, (Any) held123_3, (Any) name_25, (Iterator<Any>*) tmp_60,
-                    (Iterator<Any>*) islice_5, (Any) tmp_61, (Any) name_26,
-                    (fn<bool(Any)>) predicate_4, (Iterator<Any>*) tmp_62, (Any) tmp_63));
+                    (Any) name_24, (Any) got_4, (Any) tmp_58, (std::pair<Any, Any>) values_1,
+                    (Generator<Any, Any, Any>*) iterable, (Iterator<Any>*) islice_4, (Any) held123,
+                    (fn<bool(Any)>) predicate_3, (Generator<Any, Any, Any>*) iterable_1,
+                    (Any) held123_2, (Any) n, (Any) iterable_2, (Any) held123_3, (Any) name_25,
+                    (Iterator<Any>*) tmp_59, (Iterator<Any>*) islice_5, (Any) tmp_60, (Any) name_26,
+                    (fn<bool(Any)>) predicate_4, (Iterator<Any>*) tmp_61, (Any) tmp_62));
     h = py::dyn::from_generator(py::make<dynamic_itertools_of_generators::gen>(py::box(Int(6))));
             SNK_KEEP(h); SNK_GC();
     Any _dyn_x_26_4;  SNK_KEEP(_dyn_x_26_4);
@@ -955,9 +954,8 @@ void f()
                 }(),
                 [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                  return f(a[0], a[1]); });  SNK_KEEP(tmp_58); SNK_CHECK_GC(115);
-        Any tmp_59 = py::dyn::run(py::dyn::Op(49), "omitted", {});
-                SNK_KEEP(tmp_59); SNK_CHECK_GC(115);
-        ::snk::_dyn_functools::reduce(tmp_58, h, tmp_59);  SNK_DROP(tmp_58, tmp_59); SNK_CHECK(115);
+        ::snk::_dyn_functools::reduce(tmp_58, h, py::dyn::omitted_value());
+                SNK_DROP(tmp_58); SNK_CHECK_GC(115);
     } SNK_EXCEPT(ZeroDivisionError) {
         dynamic_itertools_of_generators::show(py::box(str("reduce")), h, Any());  SNK_CHECK_GC(117);
     } SNK_END_TRY
@@ -999,24 +997,24 @@ void f()
             SNK_KEEP(h); SNK_GC();
     // L125: show("endless", h, list(itertools.islice(h, 3)))
     Any name_25 = py::box(str("endless"));  SNK_KEEP(name_25); SNK_GC();
-    Iterator<Any>* tmp_60 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {h}));
-            SNK_KEEP(tmp_60); SNK_CHECK_GC(125);
-    Iterator<Any>* islice_5 = ::snk::itertools::islice<Any>(tmp_60,
+    Iterator<Any>* tmp_59 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {h}));
+            SNK_KEEP(tmp_59); SNK_CHECK_GC(125);
+    Iterator<Any>* islice_5 = ::snk::itertools::islice<Any>(tmp_59,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 3}});
             SNK_KEEP(islice_5); SNK_CHECK(125);
-    Any tmp_61 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_5)});
-            SNK_KEEP(tmp_61); SNK_CHECK_GC(125);
-    dynamic_itertools_of_generators::show(name_25, h, tmp_61);  SNK_CHECK(125);
+    Any tmp_60 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_5)});
+            SNK_KEEP(tmp_60); SNK_CHECK_GC(125);
+    dynamic_itertools_of_generators::show(name_25, h, tmp_60);  SNK_CHECK(125);
     // L126: show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
     Any name_26 = py::box(str("endless takewhile"));  SNK_KEEP(name_26); SNK_GC();
     fn<bool(Any)> predicate_4 = lambda_closure_7{};  SNK_KEEP(predicate_4);
-    Iterator<Any>* tmp_62 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {h}));
-            SNK_KEEP(tmp_62); SNK_CHECK_GC(126);
-    Any tmp_63 = py::dyn::run(py::dyn::Op(49), "list",
+    Iterator<Any>* tmp_61 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {h}));
+            SNK_KEEP(tmp_61); SNK_CHECK_GC(126);
+    Any tmp_62 = py::dyn::run(py::dyn::Op(49), "list",
             {
             py::dyn::from_iterator(py::make<::snk::itertools::takewhile<Any>>(predicate_4,
-            tmp_62))});
-            SNK_KEEP(tmp_63);
+            tmp_61))});
+            SNK_KEEP(tmp_62);
             SNK_DROP(_dyn_x_104_4, _dyn_x_26_4, _dyn_x_36_4, _dyn_x_40_4, _dyn_x_44_4, _dyn_x_48_4);
             SNK_DROP(_dyn_x_52_4, _dyn_x_56_4, _dyn_x_60_4, _dyn_x_64_4, _dyn_x_69_4, _dyn_x_73_4);
             SNK_DROP(_dyn_x_84_4, _dyn_x_88_4, _dyn_x_92_4, _dyn_x_96_4, _genexpr_104_13, a);
@@ -1036,9 +1034,9 @@ void f()
             SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34);
             SNK_DROP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41);
             SNK_DROP(tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49);
-            SNK_DROP(tmp_5, tmp_50, tmp_51, tmp_52, tmp_6, tmp_60, tmp_61, tmp_62);
+            SNK_DROP(tmp_5, tmp_50, tmp_51, tmp_52, tmp_59, tmp_6, tmp_60, tmp_61);
             SNK_DROP(tmp_7, tmp_8, tmp_9, x, zip_longest_1); SNK_CHECK_GC(126);
-    dynamic_itertools_of_generators::show(name_26, h, tmp_63);  SNK_CHECK(126);
+    dynamic_itertools_of_generators::show(name_26, h, tmp_62);  SNK_CHECK(126);
 }
 
 // dynamic_itertools_of_generators.py's top, which the initialisation runs.
