@@ -131,6 +131,60 @@ and map_ty f = function
   | TFunc (ps, r) -> TFunc (List.map f ps, f r)
   | t -> t
 
+(* -- the instances of generic Protocols ------------------------------------------------
+   `Source[int]` is a Protocol of its own, whose members are Source's with int in the place of T: made where a hint first names it,
+   and from then on a Protocol as any other (its concept, its erased form, what conforms to it). The generic one stays in the
+   checker alone. An instance in type parameters (Source[T] in Source's own members) is only a way to the others.
+   One whose arguments name classes of other modules than the Protocol's belongs to the module that first names it, as the Protocol's
+   own may not know them. Lifetime: a load of the program. *)
+type protocol_instance = { pgeneric : cls; pargs : ty list; pcls : cls; mutable pfilled : bool }
+let protocol_instances : protocol_instance list ref = ref []
+let protocols_ready : (string * string, unit) Hashtbl.t = Hashtbl.create 8   (* those whose members are known *)
+let instance_of_protocol (c : cls) = List.find_opt (fun i -> i.pcls == c) !protocol_instances
+
+let rec protocol_instance loc (g : cls) (args : ty list) : cls =
+  match List.find_opt (fun i -> i.pgeneric == g && List.for_all2 equal_ty i.pargs args) !protocol_instances with
+  | Some i -> i.pcls
+  | None ->
+    let rec classes t = (match t with TClass c when not c.cbuiltin -> [ (generic_of c).cmod ] | TEnum en -> [ en.emod ] | _ -> []) @ parts t
+    and parts t = let r = ref [] in ignore (map_ty (fun u -> r := !r @ classes u; u) t); !r in
+    let own = List.for_all (fun m -> m = g.cmod || m = "") (List.concat_map classes args) in
+    let cname = Printf.sprintf "%s[%s]" g.cname (String.concat ", " (List.map ty_name args)) in
+    let cmod = if own then g.cmod else !cur_mod in
+    (match List.find_opt (fun i -> i.pcls.cname = cname && i.pcls.cmod = cmod) !protocol_instances with
+     | Some _ -> Syntax.Diag.error loc "%s of two classes of one name is not supported yet: import one of them by another name, and derive a class from it" cname
+     | None -> ());
+    let c = { g with cname; cmod; cloc = (if own then g.cloc else loc); tparams = []; targs = []; origin = None; selfty = None; fields = []; methods = [];
+                     subclasses = []; decorators = []; fields_done = true } in
+    let i = { pgeneric = g; pargs = args; pcls = c; pfilled = false } in
+    protocol_instances := !protocol_instances @ [ i ];
+    if Hashtbl.mem protocols_ready (g.cmod, g.cname) then fill_protocol i;
+    c
+
+and fill_protocol i =
+  if not i.pfilled then begin
+    i.pfilled <- true;
+    let g = i.pgeneric and c = i.pcls in
+    let sub = List.combine (List.map (fun (p : A.type_param) -> p.tname) g.tparams) i.pargs in
+    let rec go = function
+      | TVar n as t -> Option.value (List.assoc_opt n sub) ~default:t
+      | TClass k when k == g -> TClass c
+      | TClass k as t -> (match instance_of_protocol k with
+          | Some j when List.exists has_type_var j.pargs -> TClass (protocol_instance g.cloc j.pgeneric (List.map go j.pargs))
+          | _ -> map_ty go t)
+      | t -> map_ty go t in
+    let at l = if c.cmod = g.cmod then l else c.cloc in
+    c.fields <- List.map (fun (f : field) -> { f with fty = go f.fty; floc = at f.floc }) g.fields;
+    c.methods <- List.map (fun (m : meth) ->
+        let params = List.map (fun (p : param) -> let ty = go p.pty in { p with pty = ty; pvar = new_var p.pname ty }) m.msig.params in
+        { m with mcls = c; mloc = at m.mloc; msig = { params; ret = go m.msig.ret }; moverrides = []; mvirtual = false }) g.methods
+  end
+
+(* The members of the Protocol [g] are known: its instances named before get theirs *)
+let protocol_ready (g : cls) =
+  Hashtbl.replace protocols_ready (g.cmod, g.cname) ();
+  List.iter (fun i -> if i.pgeneric == g then fill_protocol i) !protocol_instances
+
 (* typing.Self in class [c]'s body: one record, an instance of [c] deriving from it (so that a Self
    is a [c], and a [c] is no Self), whose fields and methods are [c]'s. *)
 let self_class (c : cls) : cls =
@@ -644,6 +698,13 @@ let rec ann_ty menv (e : A.expr) : ty =
         | Some b when not (has_type_var t) && not (!satisfies_hook t b) ->
           error a.loc "%s[%s]: %s does not meet the bound or constraints of %s" n (ty_name t) (ty_name t) p.tname
         | _ -> ()) g.tparams (List.combine args tys);
+    if g.ckind = CKProtocol then begin
+      let inside = match fctx.cls with Some c -> c.ckind = CKProtocol | None -> !as_base in
+      List.iter2 (fun (a : A.expr) t ->
+          if has_type_var t && not inside then
+            error a.loc "%s[%s], a Protocol given a type parameter of a function or a class, is not supported yet: give it a type" n (ty_name t)) args tys;
+      TClass (if inside && List.for_all2 (fun (p : A.type_param) t -> equal_ty t (TVar p.tname)) g.tparams tys && (match fctx.cls with Some c -> c == g | None -> false) then g else protocol_instance e.loc g tys)
+    end else
     (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
@@ -991,12 +1052,17 @@ and class_of_value t =
 
 (* Protocol [p]'s wrapper P_of[T]: a heap object holding a T that conforms (its field obj),
    deriving from P; made once per Protocol. *)
+let wrapper_name (p : cls) =
+  match String.index_opt p.cname '[' with
+  | Some i -> String.sub p.cname 0 i ^ "[of, " ^ String.sub p.cname (i + 1) (String.length p.cname - i - 1)   (* (Source_of_int_ in C++) *)
+  | None -> p.cname ^ "_of"
+
 let wrapper_of (p : cls) =
   match Hashtbl.find_opt erased (p.cmod, p.cname) with
   | Some w -> w
   | None ->
     let obj = { fname = "obj"; fty = TVar "T"; fdefault = None; floc = p.cloc; fopts = plain_fopts () } in
-    let w = { (builtin_class (p.cname ^ "_of") (Some p)) with
+    let w = { (builtin_class (wrapper_name p) (Some p)) with
               cbuiltin = false; cloc = p.cloc; cmod = p.cmod; dataclass = true; ckind = CKErased p;
               tparams = [ { A.tname = "T"; tbound = None; tloc = p.cloc } ];
               fields = [ obj ]; dfields = [ obj ] } in

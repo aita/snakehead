@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file protocol_generic.cppm protocol_generic.py
+278 22 class Animal:
+290 27 class Dog(Animal):
+298 31 class Ints:
+316 44 class Kennel:
+336 58 class Box[T]:
+355 59 def __init__(self, v: T) -> None:
+357 60 self.v = v
+361 62 def get(self) -> T:
+363 63 return self.v
+367 65 def put(self, x: T, times: int = 1) -> int:
+369 66 self.v = x
+370 67 return times
+385 70 def total(s: Source[int], n: int) -> int:
+389 71 s.put(n, times=2)
+391 72 return s.get() + s.put(5)
+f 386 394 70 total
+397 75 def dog(s: Source[Dog]) -> str:
+402 76 return s.get().name
+f 398 404 75 dog
+407 79 def named(x: Named[str, list[float]]) -> str:
+412 80 return x.key + str(x.value)
+f 408 416 79 named
+file protocol_generic.impl.cpp protocol_generic.py
+26 23 def __init__(self, name: str) -> None:
+28 24 self.name = name
+32 32 def __init__(self) -> None:
+36 33 self.xs = [1, 2]
+f 33 37 32 __init__
+40 35 def get(self) -> int:
+45 36 return self.xs[-1]
+f 41 48 35 get
+51 38 def put(self, x: int, times: int = 1) -> int:
+57 39 for _ in range(times):
+68 40 self.xs.append(x)
+79 41 return len(self.xs)
+f 52 80 38 put
+83 45 def __init__(self) -> None:
+87 46 self.dog = Dog("Rex")
+88 47 self.key = "k"
+89 48 self.value = [1.5]
+f 84 90 45 __init__
+93 50 def get(self) -> Dog:
+95 51 return self.dog
+99 53 def put(self, x: Dog, times: int = 1) -> int:
+101 54 self.dog = x
+102 55 return times
+106 83 def main() -> None:
+124 84 print(total(Ints(), 7), dog(Kennel()), named(Kennel()))
+134 85 xs: list[Source[int]] = [Ints(), Box(3)]
+139 86 print([s.get() for s in xs], [s.put(4) for s in xs], total(xs[1], 9), total(Box(1), 2))
+154 87 s: Source[str] | None = None
+155 88 print(s is None)
+156 89 s = Box("a")
+157 90 s.put("b")
+159 91 print(s.get(), dog(Box(Dog("Fido"))))
+f 107 164 83 main
+167 94 main()
+f 168 172 1 <module>

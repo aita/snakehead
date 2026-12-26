@@ -911,6 +911,8 @@ let generic_base menv (cls : cls) loc (b : A.expr) =
   as_base := true;
   let t = Fun.protect ~finally:(fun () -> as_base := false; fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) in
   match t with
+  (* (a generic Protocol's instance, as a Protocol by its name) *)
+  | TClass i when Types.instance_of_protocol i <> None -> cls.base <- Some i   (* (class_header leaves it out) *)
   | TClass ({ origin = Some g; _ } as i) ->
     if maker g <> None then error loc "deriving from %s is not supported: the arguments of its call choose its type parameter; hold one in a field" g.cname;
     if g == cls then error loc "%s cannot derive from itself" cls.cname;
@@ -933,6 +935,9 @@ let generic_base menv (cls : cls) loc (b : A.expr) =
 let protocol_bases : (cls * (cls * A.loc) list) list ref = ref []
 
 (* A class's base and decorators (@dataclass, @dataclass(frozen=True, order=True, ...)). *)
+(* The Protocols that a class which is none names among its bases: the file, the place, the class and the Protocol. Lifetime: a load *)
+let named_protocols : (string * A.loc * cls * cls) list ref = ref []
+
 let named_protocol menv (b : A.expr) = match b.desc with
   | A.Name n -> Hashtbl.find_opt menv.globals n = Some (GTyping "Protocol")
   | _ -> false
@@ -952,7 +957,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
   if c.keywords <> [] && structural <> Some "TypedDict" then error s.sloc "class keywords (metaclasses) are not supported";
   (match structural with
    | Some k ->
-     if c.ctype_params <> [] then error s.sloc "a generic %s is not supported yet" k;
+     if c.ctype_params <> [] && k <> "Protocol" then error s.sloc "a generic %s is not supported yet" k;
      List.iter (fun (d : A.expr) -> error d.loc "a decorator on a %s is not supported" k) c.cdecorators;
      (match k with
       | "NamedTuple" ->
@@ -978,7 +983,15 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
                     if is_protocol p then note_traits (Types.traits_of menv.globals b);
                     Some (p, b.loc)
                   | _ -> error b.loc "a Protocol's bases are Protocols: %s is not one" n)
-              | _ -> error b.loc "a Protocol's base is the name of a Protocol: a generic one is not supported yet") c.bases in
+              | A.Subscript ({ desc = A.Name n; _ }, _) when (match Hashtbl.find_opt menv.globals n with Some (GClass p) -> is_protocol p && p.tparams <> [] | _ -> false) ->
+                let saved = fctx.type_vars and saved_b = fctx.type_bounds in
+                fctx.type_vars <- List.map (fun (t : A.type_param) -> t.tname) cls.tparams;
+                fctx.type_bounds <- type_param_bounds menv cls.tparams;
+                as_base := true;
+                (match Fun.protect ~finally:(fun () -> as_base := false; fctx.type_vars <- saved; fctx.type_bounds <- saved_b) (fun () -> ann_ty menv b) with
+                 | TClass p -> Some (p, b.loc)
+                 | _ -> None)
+              | _ -> error b.loc "a Protocol's base is the name of a Protocol, or a generic one with its type arguments") c.bases in
         if above <> [] then protocol_bases := (cls, above) :: !protocol_bases
       | _ ->
         let total = List.fold_left (fun _ (kw : A.keyword) ->
@@ -992,7 +1005,18 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
            a dict: the dataclass machinery with a repr, an __eq__ and a constructor of its own *)
         cls.dataclass <- true)
    | None ->
-  (match c.bases with
+  (* `class File(Reader, Source[str])`, Reader and Source Protocols: what CPython's class takes of them is their methods, which have no
+     body here; so they are no bases, and the class is checked to have what they ask for (check_protocol_calls) *)
+  let is_named_protocol (b : A.expr) = match b.desc with
+    | A.Name n | A.Subscript ({ desc = A.Name n; _ }, _) -> (match Hashtbl.find_opt menv.globals n with Some (GClass p) -> is_protocol p && p != cls | _ -> false)
+    | _ -> false in
+  let protocols, bases = List.partition is_named_protocol c.bases in
+  List.iter (fun (b : A.expr) ->
+      let p = match b.desc with
+        | A.Subscript _ -> generic_base menv cls b.loc b; let p = cls.base in cls.base <- None; p
+        | _ -> (match ann_ty menv b with TClass p -> Some p | _ -> None) in
+      Option.iter (fun p -> named_protocols := (!Syntax.Diag.file, b.loc, cls, p) :: !named_protocols) p) protocols;
+  (match bases with
    | [] -> ()
    | [ { desc = A.Name b; loc } ] -> (
      match Hashtbl.find_opt menv.globals b with
@@ -1765,7 +1789,6 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.cls <- Some cls;
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
-  if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
   let c = shared_names cls c in
   private_clashes cls c;
   let c = with_no_hash cls c in
@@ -1972,7 +1995,7 @@ let protocol_members classes =
               | None -> p.methods <- p.methods @ [ (if m.mcls == p then m else { m with mcls = p; moverrides = []; mvirtual = false }) ]) methods in
         List.iter (fun ((b : cls), loc) ->
             if b.ckind <> CKProtocol then error loc "a Protocol's bases are Protocols: %s is not one" b.cname;
-            members b;
+            (match Types.instance_of_protocol b with Some i -> members i.pgeneric; Types.fill_protocol i | None -> members b);
             add loc b.fields b.methods) above;
         add p.cloc own_fields own_methods
     end in
@@ -2520,6 +2543,12 @@ let protocol_calls : (meth * int list * int list * A.loc * string) list ref = re
 
 (* Each class that may be called so, and those below it, must have the Protocol's there *)
 let check_protocol_calls () =
+  (* (once the types are inferred) *)
+  if not !Implicit.active then List.iter (fun (file, loc, (c : cls), (p : cls)) ->
+      if c.tparams = [] && not (Hashtbl.mem Types.dynamic_mods c.cmod) then
+        match Types.conform_error c p with
+        | Some why -> Syntax.Diag.file := file; error loc "%s names the Protocol %s among its bases and has not what it asks for: %s" c.cname p.cname why
+        | None -> ()) (List.rev !named_protocols);
   List.iter (fun ((pm : meth), left_out, by_keyword, loc, file) ->
       let what = pm.mcls.cname ^ "." ^ pm.mname in
       let seen = ref [] in
@@ -2830,10 +2859,17 @@ let protocol_params menv (f : A.funcdef) =
       || List.exists (List.exists (asks n)) (W.blocks s) in
     let args = List.mapi (fun i (x : A.arg) ->
         match x.annotation with
-        | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
+        | Some ({ desc = (A.Name pn | A.Subscript ({ desc = A.Name pn; _ }, _)); _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
+          let generic = match ann.desc with A.Name _ -> false | _ -> true in
           match Hashtbl.find_opt menv.globals pn with
-          | Some (GClass p) when is_protocol p && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
-            let tname = pn ^ "_" ^ x.name in
+          | Some (GClass p) when is_protocol p && generic = (p.tparams <> [])
+                                 && not (generic && List.exists (fun (t : A.type_param) -> W.exists_expr (fun (e : A.expr) -> e.desc = A.Name t.tname) ann) f.type_params) && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
+            let p = if generic then (match ann_ty menv ann with TClass i -> i | _ -> p) else p in
+            (* (a name for one Protocol in the whole program: two functions may ask for Source[int] and Source[str] by one name) *)
+            let rec free k =
+              let n = pn ^ "_" ^ x.name ^ (if k = 1 then "" else string_of_int k) in
+              match Hashtbl.find_opt protocol_tvars n with Some q when q != p -> free (k + 1) | _ -> n in
+            let tname = free 1 in
             Hashtbl.replace protocol_tvars tname p;
             extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];
             { x with annotation = Some { ann with desc = A.Name tname } }

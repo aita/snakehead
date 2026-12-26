@@ -1,0 +1,51 @@
+snakehead-sourcemap 1
+file protocol_among_bases.cppm protocol_among_bases.py
+223 17 class Base:
+238 25 class File(Base, Reader, Source[int]):
+252 33 class Only(Reader):
+267 41 class Below(Only):
+279 47 class Data(Source[str], Reader):
+303 57 class Late(Source["Late"]):
+314 62 def read(r: Reader) -> str:
+319 63 return r.name + r.read()
+f 315 322 62 read
+325 66 def number(s: Source[int]) -> int:
+330 67 return s.get()
+f 326 332 66 number
+335 70 def word(s: Source[str]) -> str:
+340 71 return s.get()
+f 336 342 70 word
+file protocol_among_bases.impl.cpp protocol_among_bases.py
+24 18 def __init__(self) -> None:
+26 19 self.name = "base"
+30 21 def shown(self) -> str:
+34 22 return "<" + self.name + ">"
+f 31 35 21 shown
+38 26 def read(self) -> str:
+40 27 return "text"
+44 29 def get(self) -> int:
+46 30 return 7
+50 34 def __init__(self, name: str) -> None:
+52 35 self.name = name
+56 37 def read(self) -> str:
+61 38 return self.name * 2
+f 57 63 37 read
+66 42 def read(self) -> str:
+71 43 return super().read() + "."
+f 67 73 42 read
+g 82
+g 88
+94 50 def get(self) -> str:
+96 51 return self.name
+100 53 def read(self) -> str:
+102 54 return "d"
+106 58 def get(self) -> "Late":
+108 59 return self
+112 74 def main() -> None:
+126 75 f = File()
+129 76 print(read(f), number(f), f.shown(), read(Only("o")), read(Below("b")), word(Data("q")), read(Data("r")), Data("s"))
+145 77 rs: list[Reader] = [f, Only("x"), Below("y")]
+150 78 print([r.read() for r in rs], isinstance(f, Base), isinstance(Late().get(), Late))
+f 113 157 74 main
+160 81 main()
+f 161 165 1 <module>

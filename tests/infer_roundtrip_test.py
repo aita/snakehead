@@ -2077,6 +2077,9 @@ PARTIAL_CALLS = {"list", "dict", "set"}
 NOT_ASKED = {
     "tests/cases/type_is.py": "a result TypeIs[T] is only written, and what it narrows needs the hints of the unions",
     "tests/cases/type_is_dynamic.py": "as type_is.py",
+    "tests/cases/protocol_generic.py": "a Protocol's argument is only written, and its classes are checked against it before their methods' types are inferred",
+    "tests/cases/protocol_generic_forms.py": "as protocol_generic.py",
+    "tests/cases/protocol_among_bases.py": "as protocol_generic.py",
     "tests/cases/narrowing_after_while.py": "what a loop narrows is a union that is only written",
     "tests/cases/isinstance_members_below.py": "as type_is.py",
     "tests/corpus/dunder_raises.py": "special methods that raise, each called by an operator or by the runtime alone",

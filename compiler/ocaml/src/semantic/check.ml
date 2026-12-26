@@ -10414,6 +10414,7 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
   mk (Comp ((set_t :: List.map snd pos) @ List.map snd kw @ dispatch, res)) (TClass self) loc
 
 and construct fs loc (c : cls) args kws =
+  if is_protocol c then error loc "%s is a Protocol: it cannot be made" c.cname;
   Stdmods.check_instantiable loc c;
   match find_method c "__init__" with
   | Some m when implicit_meth m ->
@@ -16440,6 +16441,7 @@ let module_items menv (ordered : A.stmt list) enum_methods gen_method_funcs =
       | None -> None
       | Some n -> (
         match Hashtbl.find_opt menv.globals n with
+        | Some (GClass c) when c.ckind = CKProtocol && c.tparams <> [] -> None   (* (its instances stand for it: Front) *)
         | Some (GClass c) -> Some (IClass c)
         | Some (GFunc f) -> Some (IFunc f)
         | Some (GConst { kty = TStr; _ }) -> None   (* read as its literal where it is used *)
@@ -16568,6 +16570,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
   let p3b () =
     let menv = menv () in
     protocol_members !classes;
+    List.iter (fun (c, _, _) -> if is_protocol c && c.tparams <> [] then Types.protocol_ready c) !classes;
     check_bases !classes;
     overrides !classes;
     dynamic_instances !classes;
