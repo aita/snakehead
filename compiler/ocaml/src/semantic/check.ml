@@ -2618,7 +2618,7 @@ and field_access fs loc (b : expr) attr =
   | TClass c -> (
     ensure_fields fs.menv c ~reader:fs;
     match find_field c attr with
-    | Some _ when method_over_field c attr && unboxable b.ty = None -> dyn ("getattr:" ^ attr) TAny loc [ b ]
+    | Some _ when (method_over_field c attr || (asks_getattr c && not (set_by_init c attr))) && unboxable b.ty = None -> dyn ("getattr:" ^ attr) TAny loc [ b ]
     | Some f when has_class_value c attr -> instance_attribute fs loc b c f
     | Some f ->
       if mentions_self f.fty then
@@ -2642,6 +2642,8 @@ and field_access fs loc (b : expr) attr =
       | Some m when not (dynamic_now ()) && own_value_over ~named:true c attr && not (is_class_object fs b) && not (is_class_level m)
                     && (not (is_property m) || Dynamic.is_class_stored attr) ->
         error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be read from typed code yet: call it" c.cname attr
+      (* (its AttributeError asks the __getattr__) *)
+      | Some m when is_property m && asks_getattr c && unboxable b.ty = None -> dyn ("getattr:" ^ attr) TAny loc [ b ]
       | Some m when is_property m && implicit_meth m ->
         (* a getter without hints: inferred as a call of it with no arguments is (its result
            from its body) *)
@@ -7038,6 +7040,19 @@ and structural_attr_check loc n (c : cls) attr =
   if is_protocol c && not (has_attribute c attr) then
     error loc "%s(x, %S) of a %s value: %s has no member %s, and the class of the object stored as one is not known when compiling" n attr c.cname
       c.cname attr
+
+(* Whether an object of [c] may have a __getattr__ (of dynamic code), which is asked for an attribute that is not there *)
+and asks_getattr (c : cls) =
+  dynamic_now () && (find_method c "__getattr__" <> None
+                     || List.exists (fun (d : cls) -> derives d (generic_of c) && List.exists (fun (m : meth) -> m.mname = "__getattr__") d.methods) !all_classes)
+(* ... and whether an __init__ of its classes sets the field, whatever happens *)
+and set_by_init (c : cls) attr =
+  let sets (m : meth) = m.mname = "__init__" && List.exists (fun (s : A.stmt) -> match s.s with
+      | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> match t.desc with A.Attribute ({ desc = A.Name "self"; _ }, n) -> n = attr | _ -> false) ts
+      | A.AnnAssign ({ desc = A.Attribute ({ desc = A.Name "self"; _ }, n); _ }, _, Some _, _) -> n = attr
+      | _ -> false) m.mast.body in
+  let rec go (c : cls) = c.dataclass || List.exists sets c.methods || (match c.base with Some b -> go (generic_of b) | None -> false) in
+  go (generic_of c)
 
 (* Whether that attribute is a class defined inside the class (Syntax.Nested) *)
 and inner_attr fs (c : cls) attr =

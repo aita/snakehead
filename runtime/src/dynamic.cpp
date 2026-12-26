@@ -2442,6 +2442,15 @@ Any native_bound_of(const Any& self, std::string_view name)
     return native_bound_to(self, of_str(str(name)));
 }
 
+// v.name by the __getattr__ of v's class, asked for what an object does not have
+bool asked_getattr(const Any& v, std::string_view name, Any& out)
+{
+    if (!has_table(v) || !has_method(v, "__getattr__"_site))
+        return false;
+    const Any asked = of_str(str(name));
+    return dunder(v, "__getattr__"_site, &asked, 1, out);
+}
+
 // getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
 // v) or a class attribute
 bool object_getattr(const Any& v, std::string_view name, Any& out)
@@ -2540,6 +2549,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         const Any r = c.attr->get(v.object());
         if (!raised())
             out = r;
+        else if (raised_is<AttributeError>() && has_method(v, "__getattr__"_site)) {
+            take_raised();
+            return asked_getattr(v, name, out);
+        }
         return true;
     }
     if (namedtuple_table(v) != nullptr && is_namedtuple_method(name)) {
@@ -2550,7 +2563,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
-    return exception && exception_attr(v.object(), name, out);
+    return (exception && exception_attr(v.object(), name, out)) || asked_getattr(v, name, out);
 }
 
 // the dict of an object's attributes made after __init__, where it has none yet: one thread's
@@ -5439,6 +5452,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
                 return out;
         if (name == "add_note" && n == 1 && is_exception_value(self))
             return add_note_of(self, args[0]), Any();
+        if (Any f; asked_getattr(self, name, f))
+            return raised() ? Any() : call_spec(f, s, args, held);
         return attribute_error(self, name), Any();
     }
     if (s.nkw == 0) {   // the commonest calls, the number of their arguments right, before the checks of the others
@@ -7957,13 +7972,15 @@ namespace {
     case Answer::Slot: case Answer::Fixed: case Answer::ByCall:
         if (a->reads == o.type())
             return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
+        if (a->field->set == &property_set && has_method(o, "__getattr__"_site))
+            break;   // (its AttributeError asks that)
         return settled(a->field->get(o.object_unchecked()));
     default: break;
     }
     if (a->type == o.type()) {
         if (Any x; extra_at(a, s, o, x))
             return x;
-        if (a->what == Answer::OfClass)
+        if (a->what == Answer::OfClass && a->field->set != &property_set)
             return of_class(o, a->field->get(o.object_unchecked()));
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});

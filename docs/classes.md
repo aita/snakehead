@@ -9,7 +9,7 @@ pass over those parts.
 |---|---|
 | classes with one base, `super()`, abstract classes | multiple inheritance, metaclasses |
 | `@dataclass`, `@property`, `@classmethod`, `@staticmethod`, class attributes, `__slots__` | a property's deleter |
-| `__str__`, `__repr__`, `__eq__`, comparisons, arithmetic, `__len__`, `__getitem__`, `__call__`, `with` | `__getattr__`, `__setattr__`, `__del__` |
+| `__str__`, `__repr__`, `__eq__`, comparisons, arithmetic, `__len__`, `__getitem__`, `__call__`, `with` | `__setattr__`, `__del__`; `__getattr__` and `__init_subclass__` but in dynamic code |
 | exceptions of your own | printing an object that has no `__repr__` or `__str__` |
 
 <!-- from: examples/classes_tour.py -->
@@ -536,7 +536,7 @@ What follows is the full rules.
   - `cls.x = v` in a class method assigns the class's own constant where no class of the program derives from it
     (`Check.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
     error: CPython would give the class an attribute of its own.
-  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is: nothing would call it.
+  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is but in dynamic code: nothing would call it.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the `TypeError` of row 18 for another value.
 - **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one
