@@ -1789,6 +1789,21 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     let r = if open_ r then x.ty else r in
     let b = if r = TNone then expr_stmt x body.loc else [ mk_stmt (Return (Some x)) body.loc ] in
     mk (Closure (make_closure fs inner "lambda" loc params r b)) (TFunc (pts, r)) loc
+  (* ... with a default that is no constant (`lambda x, i=i: ...`), a value of its own for each lambda made: another
+     lambda's parameter, called with it at once *)
+  | _ when dynamic_now () && not (List.for_all Dynamic.constant_default args.defaults) && args.posonlyargs = [] && args.kwonlyargs = [] ->
+    let name n = a_name n loc and np = List.length args.args and nd = List.length args.defaults in
+    let held i = Printf.sprintf "%s%d_%d_%d" lambda_default loc.line loc.col i in
+    let of_ i = (List.nth args.args (np - nd + i)).A.name in
+    let mine = List.filteri (fun i _ -> not (Dynamic.constant_default (List.nth args.defaults i))) (List.init nd Fun.id) in
+    let filled i = A.mk (A.IfExp (A.mk (A.Compare (name (of_ i), [ A.Is ], [ name Dynamic.omitted ])) loc, name (held i), name (of_ i))) loc in
+    let plain names = { args with args = List.map (fun n -> { A.name = n; annotation = None; aloc = loc }) names; defaults = []; vararg = None; kwarg = None } in
+    (* (a function's place tells it from the others: the parameter's, and the one after it) *)
+    let at = (List.nth args.args (np - nd + List.hd mine)).A.aloc in
+    let defaults = List.mapi (fun i d -> if List.mem i mine then name Dynamic.omitted else d) args.defaults in
+    let filled = A.mk (A.Call (A.mk (A.Lambda (plain (List.map of_ mine), body)) { at with col = at.col + 1 }, List.map filled mine, [])) body.loc in
+    let inner = A.mk (A.Lambda ({ args with defaults }, filled)) loc in
+    check_expr fs (A.mk (A.Call (A.mk (A.Lambda (plain (List.map held mine), inner)) at, List.map (List.nth args.defaults) mine, [])) loc)
   (* a lambda of dynamic code: its parameters and result are Anys *)
   | _ when dynamic_now () ->
     check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body

@@ -804,7 +804,7 @@ let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_ap
    is the argument *)
 let omitted = Names.hidden "omitted"
 
-let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> Def_defaults.is_hidden n | _ -> false)
+let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> n = omitted || Def_defaults.is_hidden n | _ -> false)
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
