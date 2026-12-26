@@ -26,10 +26,7 @@ let extras_member = "dyn_attrs_"
 (* Whether [c] is a class of a dynamic module. *)
 let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.cbuiltin && c.chost = None && not c.value
 
-(* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
-   program that has dynamic code *)
-let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
-                        && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
+let reached = Dyn_conv.reached
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
    of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)

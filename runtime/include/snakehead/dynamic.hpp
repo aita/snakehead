@@ -1496,6 +1496,45 @@ struct Answer {
 };
 extern const Answer no_answer;   // of a type that no value has
 
+// Where the compiler knows which few classes have a name (lower/known_classes.ml): whether o is an object of C itself, or of C or a
+// class below it; `plainly`: one without attributes of its own, which would go before a method; and that object
+template <class C>
+SNAKEHEAD_INLINE bool is_exactly(const Any& o)
+{
+    return o.type() == &C::descriptor;
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_a(const Any& o)
+{
+    for (const Descriptor* d = o.type(); d != nullptr; d = d->base)
+        if (d == &C::descriptor)
+            return true;
+    return false;
+}
+template <class C>
+SNAKEHEAD_INLINE C* as_a(const Any& o)
+{
+    return static_cast<C*>(o.object_unchecked());
+}
+template <class C>
+SNAKEHEAD_INLINE bool plainly(const Any& o)
+{
+    if constexpr (requires(const C& c) { c.dyn_attrs_; })
+        return as_a<C>(o)->dyn_attrs_.is_none();
+    else
+        return true;
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_exactly_plainly(const Any& o)
+{
+    return is_exactly<C>(o) && plainly<C>(o);
+}
+template <class C>
+SNAKEHEAD_INLINE bool is_a_plainly(const Any& o)
+{
+    return is_a<C>(o) && plainly<C>(o);
+}
+
 // A place of the program that names an attribute, with the answer of the class it saw last.
 struct Site {
     const char* name;

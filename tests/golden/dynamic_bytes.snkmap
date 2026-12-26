@@ -299,63 +299,63 @@ g 521
 522 119 tr(dels, b)
 525 120 r = Rec(b, bytearray(b))
 532 121 r.buf.append(1)
-534 122 r.opt = b
-536 123 print(r, r.tag, r.buf, r.opt)
-540 124 r.tag = b"new"
-542 125 print(r.tag[0], r)
-548 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
-576 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
-589 129 f = Free(b)
-592 130 f.parts[1][0] = 90
-597 131 print(f.data, f.parts)
-600 132 c = copy.copy(f)
-601 133 d = copy.deepcopy(f)
-603 134 d.parts[1][0] = 89
-608 135 print(f.parts, d.parts, c.parts is f.parts)
-615 136 x = y = bytearray(b)
-619 137 x += b"++"
-620 138 x *= 2
-622 139 print(x, y, x is y)
-624 140 z = b
-625 141 z += b"!"
-626 142 print(z, b)
-627 143 p, q, *s = b
-636 144 print(p, q, s)
-637 145 ba = bytearray(b"ab")
-643 146 for v in ba:
-648 147 print(v, end=" ")
-651 148 if len(ba) < 6:
-654 149 ba.append(v + 1)
-659 150 print(ba)
-660 151 it = iter(b)
-662 152 print(next(it), list(it))
-666 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
-681 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
-698 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
-731 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 745
-746 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 755
-756 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-773 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
-790 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
-f 237 819 101 run
-822 5 import copy
-836 0 
-839 161 run(b"abcd")
-840 162 try:
-842 163 raise ValueError(b"bad", bytearray(b"x"))
-l 841 844
-846 165 print(e, repr(e), e.args)
-l 845 853
-854 166 try:
-856 167 {b"a": 1}[b"zz"]
-l 855 861
-863 169 print("KeyError", e)
-l 862 866
-867 170 h = "616263"
-870 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-884 172 n = 258
-886 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 823 891 1 <module>
-895 5 import copy
+535 122 r.opt = b
+537 123 print(r, r.tag, r.buf, r.opt)
+544 124 r.tag = b"new"
+546 125 print(r.tag[0], r)
+553 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
+581 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
+594 129 f = Free(b)
+597 130 f.parts[1][0] = 90
+603 131 print(f.data, f.parts)
+608 132 c = copy.copy(f)
+609 133 d = copy.deepcopy(f)
+611 134 d.parts[1][0] = 89
+617 135 print(f.parts, d.parts, c.parts is f.parts)
+628 136 x = y = bytearray(b)
+632 137 x += b"++"
+633 138 x *= 2
+635 139 print(x, y, x is y)
+637 140 z = b
+638 141 z += b"!"
+639 142 print(z, b)
+640 143 p, q, *s = b
+649 144 print(p, q, s)
+650 145 ba = bytearray(b"ab")
+656 146 for v in ba:
+661 147 print(v, end=" ")
+664 148 if len(ba) < 6:
+667 149 ba.append(v + 1)
+672 150 print(ba)
+673 151 it = iter(b)
+675 152 print(next(it), list(it))
+679 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
+694 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
+711 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
+744 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 758
+759 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 768
+769 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+786 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
+803 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
+f 237 832 101 run
+835 5 import copy
+849 0 
+852 161 run(b"abcd")
+853 162 try:
+855 163 raise ValueError(b"bad", bytearray(b"x"))
+l 854 857
+859 165 print(e, repr(e), e.args)
+l 858 866
+867 166 try:
+869 167 {b"a": 1}[b"zz"]
+l 868 874
+876 169 print("KeyError", e)
+l 875 879
+880 170 h = "616263"
+883 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+897 172 n = 258
+899 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 836 904 1 <module>
+908 5 import copy

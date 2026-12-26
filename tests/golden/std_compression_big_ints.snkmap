@@ -1837,38 +1837,38 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 741 370 """Compress a block of data.
 744 377 comp = LZMACompressor(format, check, preset, filters)
 749 378 return comp.compress(data) + comp.flush()
-759 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-766 383 """Decompress a block of data.
-768 390 results: list[bytes] = []
-770 391 while True:
-773 392 decomp = LZMADecompressor(format, memlimit, filters)
-777 393 try:
-779 394 res = decomp.decompress(data)
-l 778 782
-783 396 if results:
-784 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-788 398 raise  # Error on the first iteration; bail out.
-l 783 789
-790 393 try:
-793 399 results.append(res)
-798 400 if not decomp.eof:
-803 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-809 402 data = decomp.unused_data
-811 403 if not data:
-812 404 break
-816 405 return b"".join(results)
-823 408 def is_check_supported(check_id: int, /) -> bool:
-828 413 return _is_check_supported(_c_int(check_id))
-833 0 
-841 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-846 165 _DELTA_OPTIONS = ("dist",)
-847 166 _BCJ_OPTIONS = ("start_offset",)
-849 167 _WRONG = 1 << 9
-851 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-853 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-856 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-858 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-863 0 
+761 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+768 383 """Decompress a block of data.
+770 390 results: list[bytes] = []
+772 391 while True:
+775 392 decomp = LZMADecompressor(format, memlimit, filters)
+779 393 try:
+781 394 res = decomp.decompress(data)
+l 780 784
+785 396 if results:
+786 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+790 398 raise  # Error on the first iteration; bail out.
+l 785 791
+792 393 try:
+795 399 results.append(res)
+800 400 if not decomp.eof:
+807 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+813 402 data = decomp.unused_data
+817 403 if not data:
+818 404 break
+822 405 return b"".join(results)
+829 408 def is_check_supported(check_id: int, /) -> bool:
+834 413 return _is_check_supported(_c_int(check_id))
+839 0 
+847 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+852 165 _DELTA_OPTIONS = ("dist",)
+853 166 _BCJ_OPTIONS = ("start_offset",)
+855 167 _WRONG = 1 << 9
+857 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+859 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+862 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+864 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+869 0 
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py
@@ -2524,20 +2524,20 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1039 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
 1043 635 results.append(decomp.decompress(data))
 1050 636 if not decomp.eof:
-1055 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1061 638 data = decomp.unused_data
-1063 639 if not data:
-1064 640 break
-1068 641 return b"".join(results)
-1075 367 def bounds(self) -> tuple[int, int]:
-1080 372 return _bounds(self.value, True)
-1088 380 def bounds(self) -> tuple[int, int]:
-1093 385 return _bounds(self.value, False)
-1098 0 
-1104 150 zstd_version: str = _version()
-1108 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1115 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1120 0 
+1057 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1063 638 data = decomp.unused_data
+1067 639 if not data:
+1068 640 break
+1072 641 return b"".join(results)
+1079 367 def bounds(self) -> tuple[int, int]:
+1084 372 return _bounds(self.value, True)
+1092 380 def bounds(self) -> tuple[int, int]:
+1097 385 return _bounds(self.value, False)
+1102 0 
+1108 150 zstd_version: str = _version()
+1112 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1119 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1124 0 
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 80 56 class ZstdFile(CompressedFile):
@@ -2604,35 +2604,35 @@ l 175 178
 211 116 def _rest(self) -> bytes:
 217 117 c = self._compressor
 221 118 return b"" if c is None or c.last_mode == 2 else c.flush(2)
-239 121 def mode(self) -> str:
-241 122 return "wb" if self._reader is None and not self._closed else "rb"
-245 124 def seek(self, offset: int, whence: int = 0) -> int:
-250 125 return self._reading().seek(offset, whence)
-258 127 def flush(self, mode: int = 1) -> None:
-272 128 """Flush remaining data to the underlying stream.
-275 138 c = self._compressor
-276 139 if c is None:
-277 140 return
-280 141 self._check_not_closed()
-281 142 if mode != 1 and mode != 2:
-284 143 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
-292 144 if c.last_mode == mode:
-295 145 return
-298 146 self._fp.write(c.flush(mode))
-303 147 self._fp.flush()
-307 56 class ZstdFile(CompressedFile):
-322 162 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
-329 165 """Open a Zstandard compressed file in binary or text mode.
-332 193 text = check_text(mode, encoding, errors, newline, '"')
-339 194 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
-344 195 if text:
-347 196 return as_text(binary, encoding, errors, newline)
-357 197 return binary
-368 14 import io
-372 18 from _zstd import (
-373 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
-374 0 
-379 14 import io
+241 121 def mode(self) -> str:
+243 122 return "wb" if self._reader is None and not self._closed else "rb"
+247 124 def seek(self, offset: int, whence: int = 0) -> int:
+252 125 return self._reading().seek(offset, whence)
+260 127 def flush(self, mode: int = 1) -> None:
+274 128 """Flush remaining data to the underlying stream.
+277 138 c = self._compressor
+278 139 if c is None:
+279 140 return
+282 141 self._check_not_closed()
+283 142 if mode != 1 and mode != 2:
+286 143 raise ValueError("Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK")
+294 144 if c.last_mode == mode:
+299 145 return
+302 146 self._fp.write(c.flush(mode))
+307 147 self._fp.flush()
+311 56 class ZstdFile(CompressedFile):
+326 162 def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None = None,
+333 165 """Open a Zstandard compressed file in binary or text mode.
+336 193 text = check_text(mode, encoding, errors, newline, '"')
+343 194 binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
+348 195 if text:
+351 196 return as_text(binary, encoding, errors, newline)
+361 197 return binary
+372 14 import io
+376 18 from _zstd import (
+377 23 from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
+378 0 
+383 14 import io
 file std_compression_big_ints.cppm std_compression_big_ints.py
 file std_compression_big_ints.impl.cpp std_compression_big_ints.py
 34 8 def one(k: int, n: int) -> None:

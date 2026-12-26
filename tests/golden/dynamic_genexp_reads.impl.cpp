@@ -360,7 +360,8 @@ bool _genexpr_112_12_gen::body_1(Any& out)
                 return false;
             }
             // L112: (x + self.n + k for x in [1, 2])
-            tmp_2 = py::dyn::getattr(site_n_1, _gen_self);
+            tmp_2 = py::dyn::is_exactly<C>(_gen_self) ? py::box(py::dyn::as_a<C>(_gen_self)->n)
+                    : py::dyn::getattr(site_n_1, _gen_self);
             if (py::raised()) {
                 py::tb_here(&fn_, 112);
                 tstate_1 = 0;

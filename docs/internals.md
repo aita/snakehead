@@ -66,7 +66,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/enum_cpp.ml` | Enums and Flags as C++ text |
 | `compiler/ocaml/src/lower/shadow.ml`, `fuse.ml` | the shadow stack's frames and the safe points ([memory.md](memory.md)); a field counted and then tested, made one operation after them |
 | `compiler/ocaml/src/lower/eager.ml`, `keep.ml` | which big integers are given back at once; the fields of numbers not read twice in a program with threads |
-| `compiler/ocaml/src/lower/dyn_conv.ml`, `dyn_tables.ml`, `reflect_tables.ml` | dynamic code's conversions and class tables; reflection's tables |
+| `compiler/ocaml/src/lower/dyn_conv.ml`, `dyn_tables.ml`, `known_classes.ml`, `reflect_tables.ml` | dynamic code's conversions and class tables, the classes a place asks for by name; reflection's tables |
 | `compiler/ocaml/src/lower/protocol_cpp.ml`, `structural.ml`, `ffi_cpp.ml` | Protocols; what NamedTuples, TypedDicts and Protocols add to a class; snakehead.ffi's wrappers |
 | `compiler/ocaml/src/lower/module_order.ml` | the order of a module's definitions in C++, prototypes, forward declarations |
 | `compiler/ocaml/src/lower/register_cpp.ml` | a program's functions and classes by name for a host (`build(register=...)`): each module's record and `<program>_register.cpp`, which gathers them, as `snakehead/program.hpp` declares them; the classes' tables are `dyn_tables.ml`'s, those of dynamic code |

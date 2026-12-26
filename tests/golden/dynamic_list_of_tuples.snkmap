@@ -44,32 +44,32 @@ f 154 163 36 keyed
 f 167 177 40 dl
 180 44 def sets(a):
 185 45 return {(a, k) for k in range(1)}
-f 181 191 44 sets
-194 48 def default():
-198 49 return [("a b".split(), 1) for _ in range(1)]
-f 195 206 48 default
-209 52 def typed(n: int):
-213 53 xs = [i for i in range(n)]
-245 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
-272 55 zs = [(xs, n, None, 1.5, True)]
-278 56 return (ys, zs)
-f 210 281 52 typed
-284 79 def annotated(n: int):
-288 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
-319 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
-350 82 return [ys, n, fs, (ys, fs)]
-f 285 360 79 annotated
-363 0 
-379 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-408 68 print(r)
-412 69 q = Q(3)
-414 70 q.add("s")
-416 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
-428 72 s = f(1, 2)
-431 73 s[0] = (0, 0)
-433 74 s.append(None)
-436 75 for x in s:
-443 76 print(x)
-449 85 print(annotated(2))
-f 364 451 1 <module>
-455 0 
+f 181 193 44 sets
+196 48 def default():
+200 49 return [("a b".split(), 1) for _ in range(1)]
+f 197 208 48 default
+211 52 def typed(n: int):
+215 53 xs = [i for i in range(n)]
+247 54 ys: list[tuple[int, str]] = [(i, "x") for i in range(n)]
+274 55 zs = [(xs, n, None, 1.5, True)]
+280 56 return (ys, zs)
+f 212 283 52 typed
+286 79 def annotated(n: int):
+290 80 ys: list[tuple[int, int]] = [(i, i) for i in range(n)]
+321 81 fs: list[tuple[float, bool]] = [(i / 2, i == 1) for i in range(n)]
+352 82 return [ys, n, fs, (ys, fs)]
+f 287 362 79 annotated
+365 0 
+381 67 for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+410 68 print(r)
+414 69 q = Q(3)
+416 70 q.add("s")
+418 71 print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
+430 72 s = f(1, 2)
+433 73 s[0] = (0, 0)
+435 74 s.append(None)
+438 75 for x in s:
+445 76 print(x)
+451 85 print(annotated(2))
+f 366 453 1 <module>
+457 0 

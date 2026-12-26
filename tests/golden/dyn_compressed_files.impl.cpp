@@ -727,8 +727,10 @@ void main()
         }
         // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
         Any tmp_52 = py::dyn::getitem(files, py::box(Int(1)));  SNK_KEEP(tmp_52); SNK_CHECK_GC(55);
-        Any tmp_53 = py::dyn::callmethod(site_getvalue_1, tmp_52, {});
-                SNK_KEEP(tmp_53); SNK_CHECK(55);
+        Any tmp_53 = py::dyn::is_exactly_plainly<::snk::io::BytesIO>(tmp_52)
+                ? py::box(py::dyn::as_a<::snk::io::BytesIO>(tmp_52)->getvalue())
+                : py::dyn::callmethod(site_getvalue_1, tmp_52, {});
+                SNK_KEEP(tmp_53); SNK_CHECK_GC(55);
         Any tmp_54 = py::dyn::run(py::dyn::Op(49), "bytes_like", {tmp_53});
                 SNK_KEEP(tmp_54); SNK_DROP(tmp_23, tmp_47, tmp_52, tmp_53, what_3);
                 SNK_CHECK_GC(55);

@@ -51,7 +51,8 @@ bool K::eq_(Any other)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, other, (Any) snk_u);
+    static constinit const py::dyn::Site site_x_1{"x"};
+            SNK_ROOTS(this, other, (Any) snk_u, (Any) tmp_3);
     // L15: if ACT:
     //          ACT.pop()()
     bool tmp_1 = py::dyn::truth(dynamic_set_changed_by_eq::ACT);  SNK_CHECK_GC(15);
@@ -63,7 +64,9 @@ bool K::eq_(Any other)
     }
     // L17: return self.x == other.x
     Any snk_u = py::box(this->x);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_3 = py::dyn::getattr(site_x_1, other);  SNK_DROP(other); SNK_CHECK(17);
+    Any tmp_3 = py::dyn::is_exactly<K>(other) ? py::box(py::dyn::as_a<K>(other)->x)
+            : py::dyn::getattr(site_x_1, other);
+            SNK_KEEP(tmp_3); SNK_DROP(other); SNK_CHECK_GC(17);
     bool tmp_4 = py::dyn::eq(snk_u, tmp_3);  SNK_CHECK(17);
     return tmp_4;
 }

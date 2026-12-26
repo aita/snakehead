@@ -335,7 +335,8 @@ void main()
             SNK_CHECK_GC(51);
     Any item_4{};
     SNK_REQUIRE(d.item("q", item_4), 51);  SNK_KEEP(item_4);
-    Any tmp_21 = py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(tmp_21); SNK_CHECK(51);
+    Any tmp_21 = py::dyn::is_exactly<Q>(item_4) ? py::dyn::as_a<Q>(item_4)->items
+            : py::dyn::getattr(site_items_1, item_4);  SNK_KEEP(tmp_21); SNK_CHECK(51);
     py::print(a, b, tmp_20, tmp_21);  SNK_CHECK_GC(51);
     // L52: print(mk(1) < mk(2), mk(1, 2) == (1, 2), (1, 2) == mk(1, 2), {mk(1, 2): 3}[(1, 2)],
     //         mk(1) + (4,), mk(3) * 2, mk(5, 6)[::-1])

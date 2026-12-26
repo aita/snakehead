@@ -223,6 +223,28 @@ by copying. A copy that anything else can see is a wrong program. So:
 
 A `list[Any]` in a name of that type is still fast to index: the list and the index are known, the element is not.
 
+### A test of the class where the compiler knows the few
+
+`lower/known_classes.ml`, on the C++ path. At `x.step(k)`, `x.link` or `x.link = v` of an `Any`, the classes of the program that are the first of their
+line to have the name are known. Where they are three at most, the place asks for each and does the thing itself; any other value takes the way by name:
+
+```c++
+Any r = py::dyn::is_exactly_plainly<Ball>(ball) ? py::box(py::dyn::as_a<Ball>(ball)->step()) : py::dyn::callmethod(site_step_1, ball, {});
+Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr(site_link_1, t);
+```
+
+- **Against a constant**: C++ then sees which method is called and puts it in place, and folds a second test. The record of a place
+  (section 3) holds its class in memory, which hides both.
+- **A family, not a class**: `is_a` is asked of a class with others below it, which share the field, or whose methods are one virtual function. A class
+  below that has the name for another thing (a class attribute, a property, a field) takes the family out.
+- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators whose parameters are all `Any`s, called with as many arguments by position; no
+  special name; `plainly`: the object has no attribute of its own set later, which would hide the method. A field is there from the start (not
+  one that may be unset) and of any type; a store is into one that is an `Any`, of a class that is not frozen.
+- **Not** in a program with threads, whose reads of fields are atomic, nor of a class that the module does not import. The VM has no such test.
+
+Measured (instructions, time): a method called on 100 objects of a `[None] * 100`: 242M to 162M, 16.4 to 10.9 ms; pyperformance's richards 1196M to 827M,
+76 to 54 ms; the engine of section 9 57.8M to 57.3M a frame. Machine code: 0.3% more for the engine, 1.5% for richards.
+
 ## 5. Tested entries
 
 After section 2 the slow parts are functions reached by an `Any` argument (one list of mixed objects, one function

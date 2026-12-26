@@ -190,19 +190,19 @@ f 55 71 9 __repr__
 165 38 held.append(5)
 166 39 print(f, c, g)
 168 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-181 41 e = copy.deepcopy(Box(p))
-184 42 print(e.v, e.v is e.w, e.v is p)
-194 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-205 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-223 45 try:
-224 46 setattr(o, n, 1)
-l 224 225
-227 48 print(type(err).__name__, err)
-l 226 231
-f 90 234 29 main
-237 4 import copy
-242 0 
-244 9 class P(NamedTuple):
-249 51 main()
-f 238 250 1 <module>
-254 4 import copy
+185 41 e = copy.deepcopy(Box(p))
+188 42 print(e.v, e.v is e.w, e.v is p)
+202 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+213 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+232 45 try:
+233 46 setattr(o, n, 1)
+l 233 234
+236 48 print(type(err).__name__, err)
+l 235 240
+f 90 243 29 main
+246 4 import copy
+251 0 
+253 9 class P(NamedTuple):
+258 51 main()
+f 247 259 1 <module>
+263 4 import copy

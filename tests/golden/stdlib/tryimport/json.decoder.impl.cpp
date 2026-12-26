@@ -200,11 +200,15 @@ Any JSONDecoder::decode(str s)
             SNK_RAISE(py::with_cause(jsondecodeerror_1, nullptr), 369);
         } SNK_END_TRY
         // L370: stop = scanner.space(scanner.end)
-        Any tmp_8 = py::dyn::getattr(site_end_1, scanner);  SNK_CHECK(370);
+        Any tmp_8 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(scanner)
+                ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(scanner)->end)
+                : py::dyn::getattr(site_end_1, scanner);  SNK_CHECK(370);
         stop = py::dyn::callmethod(site_space_2, scanner, {tmp_8});  SNK_KEEP(stop); SNK_CHECK(370);
         // L371: if stop != scanner.size:
         //           raise JSONDecodeError("Extra data", s, scanner.place(stop))
-        Any tmp_9 = py::dyn::getattr(site_size_1, scanner);  SNK_CHECK(371);
+        Any tmp_9 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(scanner)
+                ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(scanner)->size)
+                : py::dyn::getattr(site_size_1, scanner);  SNK_CHECK(371);
         bool tmp_10 = py::dyn::ne(stop, tmp_9);  SNK_CHECK(371);
         if (tmp_10) {
             // L372: raise JSONDecodeError("Extra data", s, scanner.place(stop))
@@ -301,7 +305,9 @@ Any JSONDecoder::scan_once(Any s, Any idx)
         SNK_RAISE(py::with_cause(jsondecodeerror_1, nullptr), 391);
     } SNK_END_GUARD  SNK_DROP(idx, s); SNK_PASS();
     // L392: return obj, scanner.place(scanner.end)
-    Any tmp_10 = py::dyn::getattr(site_end_1, scanner);  SNK_CHECK(392);
+    Any tmp_10 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(scanner)
+            ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(scanner)->end)
+            : py::dyn::getattr(site_end_1, scanner);  SNK_CHECK(392);
     Any tmp_11 = py::dyn::callmethod(site_place_3, scanner, {tmp_10});
             SNK_KEEP(tmp_11); SNK_DROP(scanner); SNK_CHECK(392);
     return py::box(std::pair<Any, Any>{obj, tmp_11});
@@ -433,7 +439,9 @@ Any py_scanstring(Any s, Any end, Any strict)
         SNK_RAISE(py::with_cause(jsondecodeerror_1, nullptr), 87);
     } SNK_END_GUARD  SNK_DROP(end, s); SNK_PASS();
     // L88: return text, scanner.place(scanner.end)
-    Any tmp_12 = py::dyn::getattr(site_end_1, scanner);  SNK_CHECK(88);
+    Any tmp_12 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(scanner)
+            ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(scanner)->end)
+            : py::dyn::getattr(site_end_1, scanner);  SNK_CHECK(88);
     Any tmp_13 = py::dyn::callmethod(site_place_2, scanner, {tmp_12});
             SNK_KEEP(tmp_13); SNK_DROP(scanner); SNK_CHECK(88);
     return py::box(std::pair<Any, Any>{text, tmp_13});
@@ -471,9 +479,13 @@ Any JSONObject(Any decoder, Any s, Any end)
                     (Any) _scan_once_1, (str) tmp_34, (Int) tmp_35, (Any) tmp_36, (str) tmp_38,
                     (str) tmp_44, (Int) tmp_46, (str) tmp_47, (Int) tmp_48, (Int) _space_5,
                     (Any) tmp_49, (str) tmp_52, (Int) tmp_53, (str) tmp_54, (Int) tmp_56);
-    object_hook = py::dyn::getattr(site_object_hook_1, decoder);
+    object_hook = py::dyn::is_exactly<JSONDecoder>(decoder)
+            ? py::dyn::as_a<JSONDecoder>(decoder)->object_hook
+            : py::dyn::getattr(site_object_hook_1, decoder);
             SNK_KEEP(object_hook); SNK_CHECK_GC(95);
-    object_pairs_hook = py::dyn::getattr(site_object_pairs_hook_1, decoder);
+    object_pairs_hook = py::dyn::is_exactly<JSONDecoder>(decoder)
+            ? py::dyn::as_a<JSONDecoder>(decoder)->object_pairs_hook
+            : py::dyn::getattr(site_object_pairs_hook_1, decoder);
             SNK_KEEP(object_pairs_hook); SNK_CHECK(96);
     _ws = decoder::WHITESPACE_STR;  SNK_KEEP(_ws);
     pairs = py::box(list<Any>());  SNK_KEEP(pairs); SNK_GC();
@@ -570,7 +582,11 @@ Any JSONObject(Any decoder, Any s, Any end)
     end = py::dyn::iadd(end, py::box(Int(1)));  SNK_KEEP(end); SNK_CHECK_GC(119);
     while (true) {  SNK_GC_POLL(120);
         // L121: key, end = scanstring(s, end, decoder.strict)
-        Any tmp_14 = py::dyn::getattr(site_strict_1, decoder);  SNK_KEEP(tmp_14); SNK_CHECK(121);
+        Any tmp_14 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(decoder)
+                ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(decoder)->strict)
+                : py::dyn::is_exactly<JSONDecoder>(decoder)
+                ? py::dyn::as_a<JSONDecoder>(decoder)->strict
+                : py::dyn::getattr(site_strict_1, decoder);  SNK_KEEP(tmp_14); SNK_CHECK(121);
         Any tmp_15 = py::dyn::call(decoder::scanstring, {s, end, tmp_14});
                 SNK_KEEP(tmp_15); SNK_CHECK(121);
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_15, 2));
@@ -1129,9 +1145,9 @@ Any _scan_once(Any decoder, Any string, Any idx)
     Any real = py::dyn::unbound();  SNK_CHECK(248);
     Any text = py::dyn::unbound();  SNK_CHECK(248);
             SNK_ROOTS(decoder, string, idx, nextchar, m, end, real, text, (Any) tmp_2, (Any) tmp_5,
-                    (Any) tmp_9, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22, (Any) tmp_23,
-                    (Any) tmp_25, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29,
+                    (Any) tmp_6, (Any) tmp_9, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22,
+                    (Any) tmp_23, (Any) tmp_25, (Any) tmp_26, (Any) tmp_28, (Any) tmp_29,
                     (std::pair<Any, Any>) values_1, (Any) tmp_31, (Any) tmp_32, (Any) tmp_34,
                     (Any) tmp_35, (Any) tmp_37, (Any) tmp_38, (Any) tmp_40, (Any) tmp_41,
                     (Any) tmp_43, (Any) tmp_44, (Any) tmp_46, (Any) tmp_47, (Any) tmp_49,
@@ -1171,9 +1187,13 @@ Any _scan_once(Any decoder, Any string, Any idx)
     if (tmp_4) {
         // L255: return scanstring(string, idx + 1, decoder.strict)
         Any tmp_5 = py::dyn::add(idx, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(255);
-        Any tmp_6 = py::dyn::getattr(site_strict_1, decoder);  SNK_CHECK(255);
+        Any tmp_6 = py::dyn::is_exactly<::snk::json::_scan::Scanner>(decoder)
+                ? py::box(py::dyn::as_a<::snk::json::_scan::Scanner>(decoder)->strict)
+                : py::dyn::is_exactly<JSONDecoder>(decoder)
+                ? py::dyn::as_a<JSONDecoder>(decoder)->strict
+                : py::dyn::getattr(site_strict_1, decoder);  SNK_KEEP(tmp_6); SNK_CHECK_GC(255);
         Any tmp_7 = py::dyn::call(decoder::scanstring, {string, tmp_5, tmp_6});
-                SNK_DROP(tmp_5); SNK_CHECK(255);
+                SNK_DROP(tmp_5, tmp_6); SNK_CHECK(255);
         return tmp_7;
     } else {
         // L256: elif nextchar == '{':

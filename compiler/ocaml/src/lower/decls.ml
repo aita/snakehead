@@ -1796,6 +1796,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   Hashtbl.reset An.quiet_calls;
   Hashtbl.reset An.asked;
   Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
+  Known_classes.here := m.mod_name;
   uses_tests := false;
   uses_file := false;
   Hashtbl.reset used_modules;

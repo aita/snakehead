@@ -475,10 +475,10 @@ l 591 592
 593 109 print(type(e).__name__)
 l 593 594
 596 110 print(s.format, s.size, s.pack(1, 2))
-f 568 603 102 made_again
-606 5 import struct
-612 71 main()
-614 99 resized()
-616 113 made_again()
-f 607 617 1 <module>
-621 5 import struct
+f 568 607 102 made_again
+610 5 import struct
+616 71 main()
+618 99 resized()
+620 113 made_again()
+f 611 621 1 <module>
+625 5 import struct
