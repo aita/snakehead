@@ -63,7 +63,7 @@ branches, and a status belongs to one commit. A carried result can be wrong, by:
 - **an input no key has**: the weekly run carries nothing, and says so where a job fails whose key had passed;
 - **a new image of the runner**: a result of another image is not carried;
 - **luck**: a key that has both passed and failed is *flaky*, named so, and not carried until the job passes 20 times (`x20`);
-- **the network**: a job that fetches (`native_test --fetch`) is never carried.
+- **the network**: a job that fetches (`native_test --fetch`, the outside suites) is never carried.
 
 **The release rule** stays: the commit to be tagged has passed the full set, each job on this commit or on one with the same key. The release run
 ends in a check of its own, `Release result`, with a line for each job: ran here, or the run it is carried from. `tag.sh` asks for that check

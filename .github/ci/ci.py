@@ -79,7 +79,8 @@ class Tools:
 FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
-DEBUG = Tools(LINUX, ("llvm", "gdb", "libs"))       # (libs: the system's zlib, sqlite3..., which native_test takes)
+DEBUG = Tools(LINUX, ("llvm", "gdb", "libs", "typing-suite"))   # (libs: the system's zlib, sqlite3..., which native_test takes)
+SUITES = Tools(LINUX, ("llvm", "typing-suite", "pypy-suite"))     # (outside suites, fetched at a fixed commit and kept in the CI's cache)
 SHIP = Tools(LINUX, ("llvm", "squashfs", "libs"))
 DOCS = Tools(LINUX, ("docs",))
 SPEED = Tools(LINUX, ("llvm", "valgrind"))
@@ -198,7 +199,11 @@ JOBS = [
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
         py("tests/border_test.py"), py("tests/border_test.py", "--stress"),
+        # (a push does not fail for github.com's sake: run() says that it was skipped, and by night a failed fetch fails)
+        py("tests/typing_suite.py", "--skip-unfetched"),
     ]),
+    # what others wrote to test a type checker and a Python, held against what each test gave before (tests/ratchet.py)
+    Job("suites", NIGHT, SUITES, [py("tests/typing_suite.py"), py("tests/pypy_apptests.py")]),
     # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
     Job("ship-linux", NIGHT, SHIP, [py("tests/build_kinds_test.py", "--pack")]),
     # the documentation as Sphinx builds it: links, anchors, tables of contents
@@ -466,7 +471,7 @@ UNSEEN = (
 UNSEEN_BY_PROGRAMS = re.compile(
     r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
-FETCHES = ("programs-clang", "build-msvc", "ship-linux")   # (from the network: never carried)
+FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites")   # (from the network: never carried)
 
 
 @cache
@@ -753,6 +758,8 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int, carrying: bool)
             sys.stdout.buffer.flush()
             if in_actions and r.returncode == 0:
                 print("::endgroup::", flush=True)
+                for line in re.findall(r"^.*\bSKIPPED, .*$", r.stdout.decode("utf-8", "replace"), re.MULTILINE):
+                    print(f"::warning title={job.name}::{line.strip()}", flush=True)
         return title, r.returncode, took
 
     said: dict[str, str] = {}     # (what a command that failed printed)

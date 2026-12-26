@@ -366,6 +366,20 @@ jobs:
         env:
           CACHED: ${{ steps.rocq.outputs.cache-hit }}
 
+      # the outside suites, which their tools fetch at a fixed commit (the directory is named by it)
+      - if: contains(matrix.tools, 'typing-suite')
+        id: typing-suite
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/typing_suite/????????????
+          key: typing-suite-${{ hashFiles('tests/typing_suite.py') }}
+      - if: contains(matrix.tools, 'pypy-suite')
+        id: pypy-suite
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/pypy_apptests/????????????
+          key: pypy-suite-${{ hashFiles('tests/pypy_apptests.py') }}
+
       # (Snakehead's own build cache starts empty in every job: a stale entry must not hide a fault)
       - name: Run ${{ matrix.title }}
         id: run
@@ -375,6 +389,19 @@ jobs:
           JOB: ${{ matrix.job }}
           SHARD: ${{ matrix.shard }}
           REPEAT: ${{ matrix.repeat }}
+      # (a suite is kept only once all of it is there)
+      - if: ${{ !cancelled() && contains(matrix.tools, 'typing-suite') && steps.typing-suite.outputs.cache-hit != 'true' && hashFiles('build/typing_suite/*/done') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/typing_suite/????????????
+          key: typing-suite-${{ hashFiles('tests/typing_suite.py') }}
+      - if: ${{ !cancelled() && contains(matrix.tools, 'pypy-suite') && steps.pypy-suite.outputs.cache-hit != 'true' && hashFiles('build/pypy_apptests/*/done') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/pypy_apptests/????????????
+          key: pypy-suite-${{ hashFiles('tests/pypy_apptests.py') }}
       # what later runs may carry: a key alone is what a name says, so no job of another run is asked
       - name: The part's result, by its key
         if: ${{ !cancelled() && steps.run.outputs.passed != '' }}
