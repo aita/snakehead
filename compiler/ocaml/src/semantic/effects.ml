@@ -327,6 +327,7 @@ let generated_callees n =
   let c, name = Hashtbl.find generated_of n in
   let runs (f : field) =
     List.concat_map (fun k -> runtime_runs k name) (classes_in f.fty)
+    @ (if name = "__repr__" then List.map (fun f -> Callgraph.F f) (enum_texts ~repr:true f.fty) else [])
     @ (if name = "__eq__" then List.concat_map (fun k -> runtime_runs k "__hash__") (hashed_in f.fty) else []) in
   List.concat_map runs (generic_of c).dfields
 
@@ -630,7 +631,8 @@ and callee_raises_raw = function
     let own = own_raises m in
     let own = List.fold_left (fun acc o -> union acc (callee_raises_raw (Method o))) own m.moverrides in
     let own = if is_default_text m then
-        List.fold_left (fun acc h -> if h == m then acc else union acc (callee_raises_raw (Method h))) (union own (generated_text_raises m.mcls)) (generated_text_runs m.mcls)
+        List.fold_left (fun acc h -> if h == m then acc else union acc (callee_raises_raw (Method h))) 
+          (List.fold_left (fun acc f -> union acc (callee_raises_raw (Func f))) (union own (generated_text_raises m.mcls)) (enum_texts ~repr:true (TClass m.mcls))) (generated_text_runs m.mcls)
       else own in
     (* a default __format__ or __str__: what it runs, with that method's overrides *)
     List.fold_left (fun acc n -> match n with Callgraph.V r when r != m -> union acc (callee_raises_raw (Method r)) | _ -> acc) own (default_runs m)
@@ -1063,14 +1065,16 @@ let op_raises (e : expr) =
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
    __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
    (the same methods Callgraph's edges name, calls_of). *)
-let dunders_raises names (x : expr) =
+let dunders_raises ?repr names (x : expr) =
   List.fold_left (fun acc c ->
       List.fold_left (fun acc n ->
           let acc = if generated_reads_unset c (generated_dunder_name n) then union acc [ Exceptions.attribute_error ] else acc in
           let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names) [] (classes_for names x.ty)
+        acc names)
+    (if List.mem "__repr__" names then List.fold_left (fun acc f -> union acc (callee_raises (Func f))) [] (enum_texts ?repr x.ty) else [])
+    (classes_for names x.ty)
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
@@ -1197,8 +1201,8 @@ let runs_no_key = function
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
   match e.e with
-  | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, xs, _) ->
-    List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs
+  | Call (Builtin { bk = (Print _ | StrOf | ReprOf) as bk; _ }, xs, _) ->
+    List.fold_left (fun acc x -> union acc (dunders_raises ~repr:(bk = ReprOf) text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
   | Call (Builtin b, _, _) when runs_no_key b.info.bcall -> []
@@ -2032,9 +2036,10 @@ let direct_generator (g : expr) =
 let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> Callgraph.node) body =
   let acc = ref [] in
   let add n = acc := n :: !acc in
-  let runtime names (x : expr) =
+  let runtime ?repr names (x : expr) =
+    if List.mem "__repr__" names then List.iter (fun f -> add (Callgraph.F f)) (enum_texts ?repr x.ty);
     List.iter (fun c -> List.iter (fun n -> List.iter add (runtime_runs c n)) names) (classes_for names x.ty) in
-  let text = runtime [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
+  let text ?repr = runtime ?repr [ "__str__"; "__repr__"; "__format__" ] and keys = runtime [ "__eq__"; "__hash__" ] in
   let callbacks = List.iter (fun (x : expr) -> match x.ty with TFunc _ -> add (value x.ty) | _ -> ()) in
   let rec e (x : expr) =
     (match x.e with
@@ -2051,7 +2056,7 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
       | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
       (* ffi.release: a destructor, which may call the program as any C function *)
       | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)
-      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter text xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
+      | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (text ~repr:(b.bk = ReprOf)) xs; List.iter (fun m -> add (V m)) (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter (fun m -> add (V m)) (exception_texts x)
      | Call (Builtin { info = { bcall = CFunc "snakehead::free_var"; _ }; _ }, _, _) -> ()   (* the test of a forward reference: calls nothing *)
      | Call (Builtin _, xs, _) -> callbacks xs; List.iter keys xs
@@ -2099,10 +2104,11 @@ let reads_of body =
   (* a default __format__'s __str__ too, and what a default __str__ runs, its __repr__ *)
   let rec runs m =
     Callgraph.V m :: List.concat_map (function Callgraph.V r when r != m -> runs r | n -> [ n ]) (default_runs m)
-    @ (if is_default_text m then List.map (fun h -> Callgraph.V h) (generated_text_runs m.mcls) else []) in
+    @ (if is_default_text m then List.map (fun h -> Callgraph.V h) (generated_text_runs m.mcls) @ List.map (fun f -> Callgraph.F f) (enum_texts ~repr:true (TClass m.mcls)) else []) in
   let meth m = acc := runs m @ !acc in
   (* the methods the runtime calls on the objects (runtime_calls_raises) *)
-  let dunders names (x : expr) =
+  let dunders ?repr names (x : expr) =
+    if List.mem "__repr__" names then List.iter (fun f -> acc := Callgraph.F f :: !acc) (enum_texts ?repr x.ty);
     List.iter (fun c -> List.iter (fun n -> acc := runtime_dunder c n @ !acc) names) (classes_for names x.ty) in
   let rec e (x : expr) =
     (match x.e with
@@ -2111,7 +2117,7 @@ let reads_of body =
      | Call (Super m, _, _) -> acc := Callgraph.M m :: !acc
      | Call (Ctor (c, _), _, _) -> Option.iter meth (ctor_meth c)
      | Call (Builtin { bk = GenOp _ | JobOp _; _ }, _, _) | CallValue _ -> shared := true
-     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders text_dunders) xs; List.iter meth (logged_texts b xs)
+     | Call (Builtin b, xs, _) when Builtin_facts.shows b -> List.iter (dunders ~repr:(b.bk = ReprOf) text_dunders) xs; List.iter meth (logged_texts b xs)
      | Call (Builtin _, _, _) when exception_texts x <> [] -> List.iter meth (exception_texts x)
      | Call (Builtin _, xs, _) ->
        List.iter (fun (y : expr) -> dunders key_dunders y; match y.ty with TFunc _ -> shared := true | _ -> ()) xs
@@ -2147,6 +2153,8 @@ let raises_and_fails (p : program) =
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;
+  texted_enums := List.concat_map (fun (m : module_) ->
+      List.filter_map (function IEnum en when en.estr <> None || en.erepr <> None -> Some en | _ -> None) m.items) p.modules;
   note_held_texts (List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) meths);
   let roots = List.map (fun f -> Callgraph.F f) funcs @ List.map (fun m -> Callgraph.M m) meths in
   (* the function values the program makes: their types, and what they may raise *)

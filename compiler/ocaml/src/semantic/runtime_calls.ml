@@ -4,6 +4,11 @@
 
 open Hir
 
+(* The fields that the methods @dataclass generates read of an object of [c]: a dataclass's, or, in a class that only
+   derives from one and inherits those methods, the nearest dataclass's above it. *)
+let rec generated_fields (c : cls) : field list =
+  if c.dataclass then c.dfields else match c.base with Some b -> generated_fields (generic_of b) | None -> []
+
 (* The classes whose objects a value of type [t] may hold, itself or inside: those of its
    items and its type arguments, and of a dataclass's fields (which its generated __repr__,
    __eq__ and __hash__ reach). *)
@@ -16,7 +21,7 @@ let classes_in (t : ty) =
       if not (List.memq g !seen) then begin
         seen := g :: !seen;
         if is_protocol g then given ();   (* the objects its values are made from: type arguments of the wrapper (Types.erase) *)
-        if g.dataclass then List.iter (fun (f : field) -> go f.fty) g.dfields
+        List.iter (fun (f : field) -> go f.fty) (generated_fields g)
       end
     | TList x | TTupleOf x | TOptional x | TMaybe x | TSet x | TFrozenSet x -> go x
     | TDict (k, v) | TDictView (_, k, v) -> go k; go v
@@ -37,6 +42,34 @@ let runs_text (t : ty) =
     | TTuple xs | TUnion xs -> List.exists enum xs
     | _ -> false in
   Types.mentions_any t || enum t || List.exists (fun (c : cls) -> not c.cbuiltin) (classes_in t)
+
+(* The __str__ and __repr__ of the Enums (a function each, no method of a class) that the text of a value of type [t] runs
+   besides the classes' methods: the __str__ of a member by itself, or its __repr__ for repr() ([repr]); the __repr__ of
+   one inside. A type parameter's value may be a member of any, whose text to_text and repr_text find. *)
+let texted_enums : enum_ list ref = ref []   (* those of the program with one of their own (Effects sets it). Lifetime: one program *)
+let enum_texts ?(repr = false) (t : ty) : func list =
+  let found = ref [] in
+  let add f = if not (List.memq f !found) then found := f :: !found in
+  let rec go inside = function
+    | TEnum en -> Option.iter add (if inside then en.erepr else en.estr)
+    | TOptional x | TMaybe x -> go inside x
+    | TUnion xs -> List.iter (go inside) xs
+    | TVar _ -> List.iter (fun en -> go inside (TEnum en)) !texted_enums
+    | TList x | TTupleOf x | TSet x | TFrozenSet x -> go true x
+    | TDict (k, v) | TDictView (_, k, v) -> go true k; go true v
+    | TTuple xs -> List.iter (go true) xs
+    | _ -> () in
+  go repr t;
+  let seen = ref [] in
+  let rec fields (c : cls) =
+    let g = generic_of c in
+    if not (List.memq g !seen) then begin
+      seen := g :: !seen;
+      List.iter (fun (f : field) -> if f.fopts.frepr then go true f.fty) (generated_fields g);
+      List.iter fields g.subclasses
+    end in
+  List.iter (fun (c : cls) -> List.iter (go true) c.targs; fields c) (classes_in t);
+  List.rev !found
 
 (* The classes whose methods [names] an operation on a value of type [t] may run: of a type parameter's order,
    those that Ordered admits *)
