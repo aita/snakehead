@@ -91,11 +91,11 @@ def check_program(shown: list[str], no_hash: list[str], source: Path) -> list[st
             fails.append(f"{seed!r}: {got.stdout}{got.stderr}\nCPython: {want.stdout}{want.stderr}")
     for seed in BAD:
         want, got = run([sys.executable, str(source)], seed, "PYTHONHASHSEED"), run(shown, seed)
-        # (CPython reads it as it starts, a program at its first hash)
+        # (CPython reads it as it starts, a program at its first hash; `vm --run` writes the compiler's warnings before)
         words = 'must be "random" or an integer in range [0; 4294967295]'
         if want.returncode != 1 or "PYTHONHASHSEED " + words not in want.stderr:
             fails.append(f"{seed!r}: CPython itself says {want.returncode}, {want.stderr}")
-        if got.returncode != 1 or got.stderr != f"Fatal error: {VARIABLE} {words}\n" or got.stdout.splitlines() != ["started", fixed]:
+        if got.returncode != 1 or (got.stderr.splitlines() or [""])[-1] != f"Fatal error: {VARIABLE} {words}" or got.stdout.splitlines() != ["started", fixed]:
             fails.append(f"{seed!r}: exit status {got.returncode}, {got.stdout!r}, {got.stderr!r}")
         r = run(no_hash, seed)
         if (r.returncode, r.stdout, r.stderr) != (0, "no str is hashed {1: 2} {3, 4}\n", ""):
