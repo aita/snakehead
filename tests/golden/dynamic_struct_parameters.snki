@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_struct_parameters (dynamic_struct_parameters.py)
-imports struct_ math
+imports struct_ math _dyn_math
 def f(d: Any, fmt: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception; may allocate; escapes d, fmt
 def e(d: Any, fmt: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception; may allocate; escapes d, fmt
 def h(d: Any, fmt: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, KeyboardInterrupt, UnboundLocalError; may allocate; escapes d, fmt

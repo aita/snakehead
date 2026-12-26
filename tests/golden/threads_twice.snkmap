@@ -258,82 +258,82 @@ l 769 773
 803 30 TIMEOUT_MAX: float = 9223372036.0
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-49 438 def fabs(x: float, /) -> float:
-56 552 def isnan(x: float, /) -> bool:
-63 558 def isinf(x: float, /) -> bool:
-70 564 def isfinite(x: float, /) -> bool:
-79 598 def fsum(seq: Iterable[float], /) -> float:
-83 603 partials: list[float] = []
-84 604 special_sum = 0.0
-85 605 inf_sum = 0.0
-125 606 for item in seq:
-129 607 x = item
-130 608 xsave = x
-131 609 i = 0
-132 610 for j in range(len(partials)):
-156 611 y = partials[j]
-157 612 if fabs(x) < fabs(y):
-159 613 x, y = y, x
-163 614 hi = x + y
-164 615 yr = hi - x
-165 616 lo = y - yr
-166 617 if lo != 0.0:
-167 618 partials[i] = lo
-168 619 i += 1
-170 620 x = hi
-174 611 y = partials[j]
-175 612 if fabs(x) < fabs(y):
-177 613 x, y = y, x
-181 614 hi = x + y
-182 615 yr = hi - x
-183 616 lo = y - yr
-184 617 if lo != 0.0:
-185 618 partials[i] = lo
-186 619 i += 1
-188 620 x = hi
-191 621 n = i
-192 622 if x != 0.0:
-193 623 if not isfinite(x):
-194 625 if isfinite(xsave):
-196 626 raise OverflowError("intermediate overflow in fsum")
-199 627 if isinf(xsave):
-200 628 inf_sum += xsave
-202 629 special_sum += xsave
-203 630 n = 0
-205 632 if n < len(partials):
-206 633 partials[n] = x
-208 635 partials.append(x)
-210 636 n += 1
-213 637 del partials[n:]
-216 638 if special_sum != 0.0:
-217 639 if isnan(inf_sum):
-219 640 raise ValueError("-inf + inf in fsum")
-221 641 return special_sum
-223 642 n = len(partials)
-224 643 hi = 0.0
-225 644 if n > 0:
-226 645 n -= 1
-227 646 hi = partials[n]
-228 647 lo = 0.0
-229 649 while n > 0:
-231 650 x = hi
-232 651 n -= 1
-233 652 y = partials[n]
-234 653 hi = x + y
-235 654 yr = hi - x
-236 655 lo = y - yr
-237 656 if lo != 0.0:
-238 657 break
-241 659 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-243 660 y = lo * 2.0
-244 661 x = hi + y
-245 662 yr = x - hi
-246 663 if y == yr:
-247 664 hi = x
-251 665 return hi
-255 46 inf: Final = float("inf")
-263 47 nan: Final = float("nan")
-269 46 inf: Final = float("inf")
+51 438 def fabs(x: float, /) -> float:
+58 552 def isnan(x: float, /) -> bool:
+65 558 def isinf(x: float, /) -> bool:
+72 564 def isfinite(x: float, /) -> bool:
+81 612 def fsum(seq: Iterable[float], /) -> float:
+85 617 partials: list[float] = []
+86 618 special_sum = 0.0
+87 619 inf_sum = 0.0
+127 620 for item in seq:
+131 621 x = item
+132 622 xsave = x
+133 623 i = 0
+134 624 for j in range(len(partials)):
+158 625 y = partials[j]
+159 626 if fabs(x) < fabs(y):
+161 627 x, y = y, x
+165 628 hi = x + y
+166 629 yr = hi - x
+167 630 lo = y - yr
+168 631 if lo != 0.0:
+169 632 partials[i] = lo
+170 633 i += 1
+172 634 x = hi
+176 625 y = partials[j]
+177 626 if fabs(x) < fabs(y):
+179 627 x, y = y, x
+183 628 hi = x + y
+184 629 yr = hi - x
+185 630 lo = y - yr
+186 631 if lo != 0.0:
+187 632 partials[i] = lo
+188 633 i += 1
+190 634 x = hi
+193 635 n = i
+194 636 if x != 0.0:
+195 637 if not isfinite(x):
+196 639 if isfinite(xsave):
+198 640 raise OverflowError("intermediate overflow in fsum")
+201 641 if isinf(xsave):
+202 642 inf_sum += xsave
+204 643 special_sum += xsave
+205 644 n = 0
+207 646 if n < len(partials):
+208 647 partials[n] = x
+210 649 partials.append(x)
+212 650 n += 1
+215 651 del partials[n:]
+218 652 if special_sum != 0.0:
+219 653 if isnan(inf_sum):
+221 654 raise ValueError("-inf + inf in fsum")
+223 655 return special_sum
+225 656 n = len(partials)
+226 657 hi = 0.0
+227 658 if n > 0:
+228 659 n -= 1
+229 660 hi = partials[n]
+230 661 lo = 0.0
+231 663 while n > 0:
+233 664 x = hi
+234 665 n -= 1
+235 666 y = partials[n]
+236 667 hi = x + y
+237 668 yr = hi - x
+238 669 lo = y - yr
+239 670 if lo != 0.0:
+240 671 break
+243 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+245 674 y = lo * 2.0
+246 675 x = hi + y
+247 676 yr = x - hi
+248 677 if y == yr:
+249 678 hi = x
+253 679 return hi
+257 46 inf: Final = float("inf")
+265 47 nan: Final = float("nan")
+271 46 inf: Final = float("inf")
 file threads_twice.cppm threads_twice.py
 0 173 main()
 36 10 class Box:

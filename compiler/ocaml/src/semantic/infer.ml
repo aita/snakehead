@@ -233,6 +233,11 @@ let rec base_method units (u : unit_in) (c : A.classdef) name : A.funcdef option
     | None -> None)
   | [] -> None
 
+let imports_copy units =
+  List.exists (fun (u : unit_in) ->
+      u.py = "copy" || List.exists (fun (_, (m, _)) -> m = "copy") u.imports
+      || List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "copy") als | _ -> false) u.ast.body) units
+
 (* The hints a method's slots must have whatever its calls: object's (__eq__ takes an object,
    __str__ gives a str) and those of the written method it overrides, with its parameters in
    the same places. *)
@@ -258,6 +263,10 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
          | _ -> ()) ps;
      if f.returns = None && !ret = None then ret := Some r
    | None -> ());
+  (* copy.deepcopy() calls it by its name, with a memo of its own (stdlib/copy.py) *)
+  (match (f.fname, ps) with
+   | "__deepcopy__", [ { annotation = None; aloc; _ } ] when !params = [] && imports_copy units -> params := [ (aloc, "object") ]
+   | _ -> ());
   if !params = [] && !ret = None then None
   else Some { params = List.rev !params; ret = !ret; locals = []; tparams = []; label = "forced" }
 

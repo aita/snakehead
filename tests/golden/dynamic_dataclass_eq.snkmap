@@ -1,29 +1,50 @@
 snakehead-sourcemap 1
 file dynamic_dataclass_eq.cppm dynamic_dataclass_eq.py
-30 6 class Never:
-47 16 class D:
-65 22 class G:
-g 113
-114 22 class G:
-g 117
-118 22 class G:
+31 6 class V:
+53 11 class P:
+67 15 class Q:
+81 28 class L:
+97 34 class N(NamedTuple):
+g 159
+160 34 class N(NamedTuple):
+g 163
+164 34 class N(NamedTuple):
+g 166
+167 34 class N(NamedTuple):
+g 224
+225 34 class N(NamedTuple):
+g 228
+229 34 class N(NamedTuple):
+g 248
+249 34 class N(NamedTuple):
 file dynamic_dataclass_eq.impl.cpp dynamic_dataclass_eq.py
-28 7 def __init__(self, x):
-30 8 self.x = x
-34 10 def __eq__(self, other):
-38 11 print('asked', self.x, end='; ')
-39 12 return False
-f 35 40 10 __eq__
-g 50
-63 32 def same(x, y):
-68 33 return x == y, x != y
-f 64 73 32 same
-76 0 
-92 27 a = Never(1)
-95 28 nan = float("nan")
-99 29 print([D(a, 1)] == [D(a, 1)], D(a, 1) in [D(a, 1)], {"k": D(a, 1)} == {"k": D(a, 1)}, (D(a, 1),) == (D(a, 1),))
-148 36 print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)], [G(nan)]))
-180 37 g = G(nan)
-184 38 print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
-f 77 213 1 <module>
-217 0 
+29 7 def __init__(self, x): self.x = x
+35 8 def __eq__(self, o): return False
+41 9 def __hash__(self): return self.x
+61 29 def __init__(self, n): self.n = n
+67 30 def __eq__(self, o):
+73 31 print("eq", self.n)
+75 32 return self.n == o.n
+f 68 79 30 __eq__
+89 34 class N(NamedTuple):
+f 90 101 34 __repr__
+104 18 def f(v, C):
+112 19 a, b = C(v, 1), C(v, 1)
+118 20 return a == b, a != b, a == a, hash(a) == hash(b) if C is P else 0, [a] == [b], (v,) == (v,), {1: v} == {1: v}, v in [v]
+f 105 149 18 f
+152 0 
+168 21 x = 1
+169 22 x = "a"
+170 23 for C in (P, Q): print(f(V(3), C))
+187 24 v = V(4)
+191 25 print(P(v, 1) in [P(v, 1)], [P(v, 1)] == [P(v, 1)], P((v,), 1) == P((v,), 1), P([v], 1) == P([v], 1))
+229 26 nan = float("nan")
+232 27 print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
+254 33 print(P(L(1), 1) == P(L(2), 2), P(L(1), 1) == P(L(1), 2), P(L(1), L(2)) == P(L(1), L(2)))
+278 34 class N(NamedTuple):
+281 37 v = V(1)
+285 38 print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) == N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
+324 39 ps = [P(1, 2), P("a", v)]
+334 40 print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0], (P(1, 2), 1) == (P(1, 2), 1))
+f 153 371 1 <module>
+375 0 

@@ -1,0 +1,37 @@
+snakehead-interface 1
+module dynamic_vars_order (dynamic_vars_order.py)
+imports _dyn_vars
+class Base: heap
+  field a: Any
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+class D(Base): heap
+  field c: Any
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+class Root: heap
+  field tag: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+class Mid(Root): heap
+  field mid: Any
+  field z: Any
+  def __init__() -> None: may raise RecursionError; noalloc
+class Lazy: heap
+  field q: Any
+  def __init__(k: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E; may allocate; escapes self
+def show(o: Any) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, E, KeyboardInterrupt; may allocate; escapes o
+class N: heap
+  field z: Any
+  field y: Any
+  field b: Any
+  field a: Any
+  def __init__(k: int) -> None: may raise RecursionError; noalloc
+class D2(N): heap
+  field first: Any
+  field last: Any
+  def __init__(k: int) -> None: may raise RecursionError; noalloc
+class E(Exception): heap
+  field code: Any
+  field extra: Any
+  def __init__(code: int) -> None: may raise RecursionError; may allocate; escapes code
+def $init() -> None: may raise NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, E, KeyboardInterrupt; may allocate
+def $start() -> None: may raise NameError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, E, KeyboardInterrupt; may allocate
+cpp-interface deda5f29de88db506a58dffc5b816478

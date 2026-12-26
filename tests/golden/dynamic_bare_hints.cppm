@@ -13,7 +13,7 @@ module;
 export module dynamic_bare_hints;
 
 import snakehead;
-import collections;
+import _dyn_collections;
 
 namespace snk::dynamic_bare_hints {
 
@@ -102,7 +102,7 @@ SNK_SMALL tuple_of<Any> collect(tuple_of<Int> args);
 Int total(list<Any> xs);
 
 // L51: def pick(d: dict, k: str, q: deque, f: frozenset, t: tuple | None = None) -> list:
-SNK_SMALL list<Any> pick(Any d, str k, ::snk::collections::deque<Any>* q, Any f,
+SNK_SMALL list<Any> pick(Any d, str k, ::snk::_dyn_collections::deque* q, Any f,
         Optional<tuple_of<Any>> t = Optional<tuple_of<Any>>{py::nothing});
 
 // L55: def either(flag: bool) -> list:
@@ -186,9 +186,9 @@ inline const py::dyn::Field snk_dyn_Row_fields_[] = {
 inline const py::dyn::Param snk_dyn_Row_init_[] =
         {{"cells", 0, false}, {"by_name", 0, false}, {"where", 0, true}};
 inline const py::dyn::DataField snk_dyn_Row_data_[] = {
-    {"cells", 7},
-    {"by_name", 7},
-    {"where", 7},
+    {"cells", 15},
+    {"by_name", 15},
+    {"where", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 3, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
@@ -198,7 +198,7 @@ inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         ? static_cast<tuple_of<Any>>(dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)
         : py::dyn::to_tuple(a[2])); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Row>(), a0_, a[1], a2_))); },
-        "Row.__init__", 3, snk_dyn_Row_data_, 3, &py::dyn::clone_object<Row>};
+        "Row.__init__", 131, snk_dyn_Row_data_, 3, &py::dyn::clone_object<Row>};
 inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
@@ -227,8 +227,8 @@ inline const py::dyn::Field snk_dyn_Point_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_Point_init_[] = {{"at", 0, false}, {"tags", 0, false}};
 inline const py::dyn::DataField snk_dyn_Point_data_[] = {
-    {"at", 7},
-    {"tags", 7},
+    {"at", 15},
+    {"tags", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 2,
         snk_dyn_Point_methods_, 2, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,

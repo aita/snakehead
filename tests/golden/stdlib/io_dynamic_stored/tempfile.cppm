@@ -684,7 +684,25 @@ inline const py::dyn::Param snk_dyn_TemporaryDirectory_params0_[] =
 inline const py::dyn::Param snk_dyn_TemporaryDirectory_params3_[] =
         {{"exc_type", 0, false}, {"exc", 0, false}, {"tb", 0, false}};
 inline const py::dyn::Method snk_dyn_TemporaryDirectory_methods_[] = {
-    {"__init__", snk_dyn_TemporaryDirectory_params0_, 5, nullptr},
+    {"__init__", snk_dyn_TemporaryDirectory_params0_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+        std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        py::dyn::fspath(a[2]), "PathLike | str | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[3])); const auto a4_ =
+        (py::dyn::missing(a[4]) ? static_cast<bool>(true) : py::dyn::to_bool(a[4]));
+        if (py::raised()) return Any();
+        static_cast<TemporaryDirectory*>(o)->init_(a0_, a1_, a2_, a3_, a4_); return Any(); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<TemporaryDirectory*>(o)->repr_()); }},
@@ -704,8 +722,27 @@ inline const py::dyn::Param snk_dyn_TemporaryDirectory_init_[] =
         {"ignore_cleanup_errors", 0, true}, {"delete", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_TemporaryDirectory_{&TemporaryDirectory::descriptor,
         snk_dyn_TemporaryDirectory_fields_, 4, snk_dyn_TemporaryDirectory_methods_, 5, nullptr, 0,
-        nullptr, snk_dyn_TemporaryDirectory_init_, 5, nullptr, "TemporaryDirectory.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<TemporaryDirectory>};
+        nullptr, snk_dyn_TemporaryDirectory_init_, 5,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
+        std::in_place_index<2>})
+        : py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>>(
+        py::dyn::fspath(a[2]), "PathLike | str | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[3])); const auto a4_ =
+        (py::dyn::missing(a[4]) ? static_cast<bool>(true) : py::dyn::to_bool(a[4]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<TemporaryDirectory>(), a0_, a1_, a2_, a3_, a4_))); },
+        "TemporaryDirectory.__init__", 0, nullptr, 0, &py::dyn::clone_object<TemporaryDirectory>};
 inline const bool snk_dyn_TemporaryDirectory_registered_ =
         py::dyn::register_class(&snk_dyn_TemporaryDirectory_);
 

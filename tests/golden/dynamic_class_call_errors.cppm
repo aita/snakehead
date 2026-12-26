@@ -285,8 +285,8 @@ inline const py::dyn::Field snk_dyn_G_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_G_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_G_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, snk_dyn_G_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<G*>(o)->dyn_attrs_; },
@@ -295,7 +295,7 @@ inline const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, snk_dyn_G_fields_, 2
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<G>(), a0_, a1_))); },
-        "G.__init__", 3, snk_dyn_G_data_, 2, &py::dyn::clone_object<G>};
+        "G.__init__", 131, snk_dyn_G_data_, 2, &py::dyn::clone_object<G>};
 inline const bool snk_dyn_G_registered_ = py::dyn::register_class(&snk_dyn_G_);
 
 // the names of class H for dynamic code (snakehead::dyn::ClassTable)
@@ -306,9 +306,9 @@ inline const py::dyn::Field snk_dyn_H_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_H_init_[] = {{"a", 0, false}, {"b", 0, true}, {"c", 0, true}};
 inline const py::dyn::DataField snk_dyn_H_data_[] = {
-    {"a", 7},
-    {"b", 7},
-    {"c", 7},
+    {"a", 15},
+    {"b", 15},
+    {"c", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 1, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_H_init_, 3,
@@ -317,7 +317,7 @@ inline const py::dyn::ClassTable snk_dyn_H_{&H::descriptor, snk_dyn_H_fields_, 1
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(3) : py::dyn::to_int(a[2]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<H>(), a0_, a1_, a2_))); },
-        "H.__init__", 3, snk_dyn_H_data_, 3, &py::dyn::clone_object<H>};
+        "H.__init__", 131, snk_dyn_H_data_, 3, &py::dyn::clone_object<H>};
 inline const bool snk_dyn_H_registered_ = py::dyn::register_class(&snk_dyn_H_);
 
 // the names of class I for dynamic code (snakehead::dyn::ClassTable)
@@ -357,8 +357,8 @@ inline const py::dyn::Field snk_dyn_N_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_N_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_N_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2,
         snk_dyn_N_methods_, 2, snk_dyn_N_attrs_, 1, nullptr, snk_dyn_N_init_, 2,

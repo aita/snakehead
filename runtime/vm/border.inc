@@ -159,7 +159,7 @@ void leave_registers()
 int frames_entered = 0;   // the frames there were when the program last called the VM
 void limit_frames(int n)
 {
-    frame_limit = std::clamp(n, 1, static_cast<int>(SNAKEHEAD_VM_FRAMES));
+    frame_limit = std::clamp(n, 1, static_cast<int>(SNAKEHEAD_VM_MOST_FRAMES));
     frame_last = &frames[frame_limit - 1];
 }
 // sys.setrecursionlimit() of a loaded module: at the levels of both sides

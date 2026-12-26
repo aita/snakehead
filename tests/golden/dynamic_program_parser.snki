@@ -1,0 +1,23 @@
+snakehead-interface 1
+module dynamic_program_parser (dynamic_program_parser.py)
+imports re collections itertools functools _dyn_re _dyn_collections
+class Token: heap
+  field val: Any
+  field kind: Any
+  field pos: Any
+  def __init__(kind: Any, val: Any, pos: Any) -> None: may raise RecursionError; noalloc; escapes kind, val, pos
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
+class Lexer: heap
+  field s: str
+  def __init__(s: str) -> None: noalloc; escapes s
+  def __iter__() -> Iterator[Token]: may raise RecursionError; may allocate; escapes self
+class Parser: heap
+  field toks: deque
+  field env: Any
+  def __init__(s: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes s
+  def peek() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException; may allocate
+  def expr(p: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, KeyboardInterrupt; may allocate; escapes self, p
+def Lexer___iter__(self: Lexer) -> Iterator[Token]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
+cpp-interface a56b0346fc15a7642be10c257fdeb635

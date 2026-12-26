@@ -5,14 +5,13 @@
 // does not read like the Python.
 module;
 
-#include <cstddef>
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
 module dyn_vars_loop;
 
 import snakehead;
+import _dyn_vars;
 
 namespace snk::dyn_vars_loop {
 
@@ -74,27 +73,28 @@ Any K::shown()
     static constinit const py::dyn::Site site_items_1{"items"};
     list<Any> comp;
     Any item26_33;
-            SNK_ROOTS(this, comp, item26_33, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (str) tmp_4,
-                    (str) tmp_5);
+            SNK_ROOTS(this, comp, item26_33, (Any) object_dict_1, (Any) tmp_1,
+                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1,
+                    (py::shadow::ErasedWide) held, (str) tmp_3, (str) tmp_4);
     // L26: [f"{k}={v!r}" for k, v in vars(self).items()]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "vars", {py::box(this)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Any tmp_2 = py::dyn::callmethod(site_items_1, tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK(26);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
+            SNK_KEEP(object_dict_1); SNK_CHECK_GC(26);
+    Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});
+            SNK_KEEP(tmp_1); SNK_CHECK(26);
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
     while (generator_1->next(item26_33)) {  SNK_KEEP(item26_33); SNK_GC_POLL(26);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item26_33, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(26);
         // L26: [f"{k}={v!r}" for k, v in vars(self).items()]
-        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
+        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
+                SNK_KEEP(tmp_3); SNK_CHECK(26);
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
                 SNK_KEEP(tmp_4); SNK_CHECK(26);
-        str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_5); SNK_CHECK(26);
-        comp.append(py::box(py::format(tmp_4, "=", tmp_5)));  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(26);
+        comp.append(py::box(py::format(tmp_3, "=", tmp_4)));  SNK_DROP(tmp_3, tmp_4); SNK_CHECK(26);
     }
-            SNK_DROP(generator_1, item26_33, tmp_1, tmp_2, tmp_3); SNK_CHECK(26);
+            SNK_DROP(generator_1, object_dict_1, item26_33, tmp_1, tmp_2); SNK_CHECK(26);
     return py::box(comp);
 }
 
@@ -113,17 +113,19 @@ Any pairs(Any o)
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(o, out_, (Any) item37_8, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(o, out_, (Any) item37_8, (Any) object_dict_1, (Any) tmp_1,
+                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1,
+                    (py::shadow::ErasedWide) held);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     Any item37_8;  SNK_KEEP(item37_8);
     // L37: for k, v in vars(o).items():
     //          out.append((k, v))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "vars", {o});  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-    Any tmp_2 = py::dyn::callmethod(site_items_1, tmp_1, {});  SNK_KEEP(tmp_2); SNK_CHECK(37);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_DROP(o, tmp_1, tmp_2); SNK_CHECK_GC(37);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);  SNK_KEEP(object_dict_1); SNK_CHECK(37);
+    Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});
+            SNK_KEEP(tmp_1); SNK_CHECK(37);
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
+            SNK_KEEP(tmp_2); SNK_DROP(o, object_dict_1, tmp_1); SNK_CHECK_GC(37);
+    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
     while (generator_1->next(item37_8)) {  SNK_KEEP(item37_8); SNK_GC_POLL(37);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item37_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(37);
@@ -145,18 +147,19 @@ void snk_h_top()
     static constinit const py::dyn::Site site_extra_1{"extra"};
     static constinit const py::dyn::Site site_shown_1{"shown"};
     static constinit const py::dyn::Site site_values_1{"values"};
-    dyn_vars_loop::snk_u_Zudyncls_MZd_z = py::stored_global<Any>(py::dyn::unbound());
-    dyn_vars_loop::n = py::stored_global<Any>(py::dyn::unbound());
-    dyn_vars_loop::m = py::stored_global<Any>(py::dyn::unbound());
-    dyn_vars_loop::k = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((N*) n_1, (Any) snk_u, (Any) n_2, (Any) n_3, (Any) held44, (N*) n_4,
                     (Any) held44_2, (M*) m_1, (Any) snk_u_1, (Any) m_2, (Any) m_3, (Any) snk_u_2,
                     (Any) m_4, (Any) m_5, (Any) held49, (M*) m_6, (Any) held49_2, (K*) k_1,
                     (Any) snk_u_3, (Any) k_2, (Any) k_3, (Any) held52, (Any) held52_2, (Any) n_5,
-                    (Any) tmp_1, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) k_4,
-                    (Any) tmp_3, (Any) tmp_4, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_2,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (py::shadow::ErasedWide) held,
-                    (Any) bad_item_1);
+                    (Any) object_dict_1, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
+                    (Any) k_4, (Any) object_dict_2, (Any) tmp_2, (Iterator<Any>*) tmp_3,
+                    (Iterator<Any>*) generator_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (py::shadow::ErasedWide) held, (Any) bad_item_1);
+    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    dyn_vars_loop::snk_u_Zudyncls_MZd_z = py::stored_global<Any>(py::dyn::unbound());
+    dyn_vars_loop::n = py::stored_global<Any>(py::dyn::unbound());
+    dyn_vars_loop::m = py::stored_global<Any>(py::dyn::unbound());
+    dyn_vars_loop::k = py::stored_global<Any>(py::dyn::unbound());
     dyn_vars_loop::snk_u_Zudyncls_MZd_z = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
 
     // L42: n = N(a=1, b="x")
@@ -220,10 +223,10 @@ void snk_h_top()
     // L53: for name in vars(n):
     //          print(name)
     Any n_5 = dyn_vars_loop::n;  SNK_KEEP(n_5);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "vars", {n_5});  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(n_5);  SNK_KEEP(object_dict_1); SNK_CHECK(53);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {object_dict_1}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
     while (generator_1->next(name)) {  SNK_GC_POLL(53);
         dyn_vars_loop::snk_h_set_name = true;
         // L54: print(name)
@@ -234,14 +237,15 @@ void snk_h_top()
     // L55: for v in vars(k).values():
     //          print(v)
     Any k_4 = dyn_vars_loop::k;  SNK_KEEP(k_4);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "vars", {k_4});  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
-    Any tmp_4 = py::dyn::callmethod(site_values_1, tmp_3, {});  SNK_KEEP(tmp_4); SNK_CHECK(55);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_DROP(generator_1, k_1, k_2, k_3, k_4, m_1, m_2, m_3);
+    Any object_dict_2 = ::snk::_dyn_vars::object_dict(k_4);  SNK_KEEP(object_dict_2); SNK_CHECK(55);
+    Any tmp_2 = py::dyn::callmethod(site_values_1, object_dict_2, {});
+            SNK_KEEP(tmp_2); SNK_CHECK(55);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
+            SNK_KEEP(tmp_3); SNK_DROP(generator_1, k_1, k_2, k_3, k_4, m_1, m_2, m_3);
             SNK_DROP(m_4, m_5, m_6, n_1, n_2, n_3, n_4, n_5);
-            SNK_DROP(held44_2, held44, held49_2, held49, held52_2, held52, snk_u, snk_u_1);
-            SNK_DROP(snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(55);
-    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2); SNK_DROP(tmp_5);
+            SNK_DROP(object_dict_1, object_dict_2, held44_2, held44, held49_2, held49, held52_2);
+            SNK_DROP(held52, snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2); SNK_CHECK_GC(55);
+    Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2); SNK_DROP(tmp_3);
     while (generator_2->next(v)) {  SNK_GC_POLL(55);
         dyn_vars_loop::snk_h_set_v = true;
         // L56: print(v)
@@ -254,11 +258,11 @@ void snk_h_top()
     //              pairs(bad)
     //          except TypeError as e:
     //              print(e)
-    Any tmp_6 = py::box(Int(3));  SNK_KEEP(tmp_6); SNK_GC();
-    Any tmp_7 = py::box(str("s"));  SNK_KEEP(tmp_7); SNK_GC();
-    Any tmp_8 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_8); SNK_CHECK_GC(57);
+    Any tmp_4 = py::box(Int(3));  SNK_KEEP(tmp_4); SNK_GC();
+    Any tmp_5 = py::box(str("s"));  SNK_KEEP(tmp_5); SNK_GC();
+    Any tmp_6 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_6); SNK_CHECK_GC(57);
     {
-        auto&& held = list<Any>{tmp_6, tmp_7, tmp_8, Any()};  SNK_KEEP(held); SNK_GC();
+        auto&& held = list<Any>{tmp_4, tmp_5, tmp_6, Any()};  SNK_KEEP(held); SNK_GC();
         for (Any bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();
             dyn_vars_loop::bad = bad_item_1;  SNK_POLL(57);
             dyn_vars_loop::snk_h_set_bad = true;
@@ -268,8 +272,8 @@ void snk_h_top()
                 dyn_vars_loop::pairs(bad_1);  SNK_CHECK(59);
             } SNK_EXCEPT(TypeError, e) {
                 // L61: print(e)
-                str tmp_9 = py::exception_str(e);  SNK_CHECK(61);
-                py::print(tmp_9);  SNK_CHECK(61);
+                str tmp_7 = py::exception_own_str(e);  SNK_CHECK(61);
+                py::print(tmp_7);  SNK_CHECK(61);
             } SNK_END_TRY
         }
     }
@@ -310,11 +314,7 @@ void N::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType N::gc_type{sizeof(N), &py::trace_object<N>, nullptr, false, 0, &N::descriptor};
-const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
-        py::type_id("__main__", "N"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<N>, 0, nullptr,
-        &N_table_};
+SNK_CLASS_TABLES(N, "N", "__main__");
 
 void M::trace_fields(py::Tracer& t) const
 {
@@ -323,11 +323,7 @@ void M::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, nullptr, false, 0, &M::descriptor};
-const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
-        py::type_id("__main__", "M"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<M>, 0, nullptr,
-        &M_table_};
+SNK_CLASS_TABLES(M, "M", "__main__");
 
 void K::trace_fields(py::Tracer& t) const
 {
@@ -338,9 +334,8 @@ void K::trace_fields(py::Tracer& t) const
 const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, M::gc_type.finalize, false, 0,
         &K::descriptor};
 const py::Descriptor K::descriptor{"K", &M::descriptor, &K::gc_type, "__main__",
-        py::type_id("__main__", "K"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<K>, 1,
-        py::ancestors<M>, &K_table_};
+        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>, 1,
+        py::ancestors<M>};
 
 void P::trace_fields(py::Tracer& t) const
 {
@@ -349,10 +344,6 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
-const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-        py::type_id("__main__", "P"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<P>, 0, nullptr,
-        &P_table_};
+SNK_CLASS_TABLES(P, "P", "__main__");
 
 }  // namespace snk::dyn_vars_loop

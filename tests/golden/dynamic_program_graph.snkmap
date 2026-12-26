@@ -1,0 +1,1030 @@
+snakehead-sourcemap 1
+file collections.cppm ../../stdlib/collections.py
+file collections.impl.cpp ../../stdlib/collections.py
+file heapq.cppm ../../stdlib/heapq.py
+file heapq.impl.cpp ../../stdlib/heapq.py
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file operator_.cppm ../../stdlib/operator.py
+file operator_.impl.cpp ../../stdlib/operator.py
+file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+57 16 class DictBase:
+139 102 class defaultdict(DictBase):
+182 168 class _View:
+210 192 class _SetView(_View):
+267 243 class odict_keys(_SetView):
+284 256 class odict_items(odict_keys):
+292 260 class odict_values(_View):
+310 271 class OrderedDict(DictBase):
+370 392 class Counter(DictBase):
+434 634 class KeysView(_SetView):
+445 639 class ItemsView(_SetView):
+457 652 class ValuesView(_View):
+475 664 class ChainMap:
+554 624 def _items_of(mapping):
+592 629 def _values_of(mapping):
+634 425 def elements(self):
+g 740
+741 425 def elements(self):
+g 743
+744 425 def elements(self):
+g 746
+747 425 def elements(self):
+g 749
+750 425 def elements(self):
+g 752
+753 425 def elements(self):
+g 755
+756 425 def elements(self):
+g 758
+759 425 def elements(self):
+g 761
+762 425 def elements(self):
+g 764
+765 425 def elements(self):
+g 767
+768 425 def elements(self):
+g 770
+771 425 def elements(self):
+g 773
+774 425 def elements(self):
+g 776
+777 425 def elements(self):
+g 779
+780 425 def elements(self):
+g 782
+783 425 def elements(self):
+g 786
+787 425 def elements(self):
+g 791
+792 425 def elements(self):
+g 795
+796 425 def elements(self):
+g 798
+799 425 def elements(self):
+g 801
+802 425 def elements(self):
+g 830
+831 425 def elements(self):
+g 836
+837 425 def elements(self):
+g 839
+840 425 def elements(self):
+g 842
+843 425 def elements(self):
+g 845
+846 425 def elements(self):
+g 848
+849 425 def elements(self):
+g 851
+852 425 def elements(self):
+g 854
+855 425 def elements(self):
+g 857
+858 425 def elements(self):
+g 883
+884 425 def elements(self):
+g 886
+887 425 def elements(self):
+g 889
+890 425 def elements(self):
+g 892
+893 425 def elements(self):
+g 895
+896 425 def elements(self):
+g 925
+926 425 def elements(self):
+g 928
+929 425 def elements(self):
+g 931
+932 425 def elements(self):
+g 934
+935 425 def elements(self):
+g 937
+938 425 def elements(self):
+g 940
+941 425 def elements(self):
+g 943
+944 425 def elements(self):
+g 946
+947 425 def elements(self):
+g 949
+950 425 def elements(self):
+g 952
+953 425 def elements(self):
+g 955
+956 425 def elements(self):
+g 958
+959 425 def elements(self):
+g 961
+962 425 def elements(self):
+g 964
+965 425 def elements(self):
+g 979
+980 425 def elements(self):
+g 982
+983 425 def elements(self):
+g 985
+986 425 def elements(self):
+g 1009
+1010 425 def elements(self):
+g 1012
+1013 425 def elements(self):
+g 1015
+1016 425 def elements(self):
+g 1046
+1047 425 def elements(self):
+g 1051
+1052 425 def elements(self):
+g 1056
+1057 425 def elements(self):
+g 1059
+1060 425 def elements(self):
+g 1062
+1063 425 def elements(self):
+g 1065
+1066 425 def elements(self):
+g 1068
+1069 425 def elements(self):
+g 1071
+1072 425 def elements(self):
+g 1075
+1076 425 def elements(self):
+g 1080
+1081 425 def elements(self):
+g 1085
+1086 425 def elements(self):
+g 1088
+1089 425 def elements(self):
+g 1091
+1092 425 def elements(self):
+g 1094
+1095 425 def elements(self):
+g 1097
+1098 425 def elements(self):
+g 1138
+1139 425 def elements(self):
+g 1143
+1144 425 def elements(self):
+g 1146
+1147 425 def elements(self):
+g 1149
+1150 425 def elements(self):
+g 1152
+1153 425 def elements(self):
+g 1155
+1156 425 def elements(self):
+g 1159
+1160 425 def elements(self):
+g 1162
+1163 425 def elements(self):
+g 1167
+1168 425 def elements(self):
+g 1172
+1173 425 def elements(self):
+g 1175
+1176 425 def elements(self):
+g 1178
+1179 425 def elements(self):
+g 1181
+1182 425 def elements(self):
+g 1184
+1185 425 def elements(self):
+g 1187
+1188 425 def elements(self):
+g 1190
+1191 425 def elements(self):
+g 1193
+1194 425 def elements(self):
+g 1196
+1197 425 def elements(self):
+g 1199
+1200 425 def elements(self):
+g 1202
+1203 425 def elements(self):
+g 1205
+1206 425 def elements(self):
+g 1208
+1209 425 def elements(self):
+g 1211
+1212 425 def elements(self):
+g 1214
+1215 425 def elements(self):
+g 1217
+1218 425 def elements(self):
+g 1220
+1221 425 def elements(self):
+g 1223
+1224 425 def elements(self):
+g 1226
+1227 425 def elements(self):
+g 1244
+1245 425 def elements(self):
+g 1259
+1260 425 def elements(self):
+g 1262
+1263 425 def elements(self):
+g 1277
+1278 425 def elements(self):
+g 1280
+1281 425 def elements(self):
+g 1318
+1319 425 def elements(self):
+g 1322
+1323 425 def elements(self):
+g 1325
+1326 425 def elements(self):
+g 1328
+1329 425 def elements(self):
+g 1332
+1333 425 def elements(self):
+g 1335
+1336 425 def elements(self):
+g 1338
+1339 425 def elements(self):
+g 1341
+1342 425 def elements(self):
+g 1344
+1345 425 def elements(self):
+g 1347
+1348 425 def elements(self):
+g 1350
+1351 425 def elements(self):
+g 1353
+1354 425 def elements(self):
+g 1356
+1357 425 def elements(self):
+g 1359
+1360 425 def elements(self):
+g 1362
+1363 425 def elements(self):
+g 1367
+1368 425 def elements(self):
+g 1372
+1373 425 def elements(self):
+g 1375
+1376 425 def elements(self):
+g 1378
+1379 425 def elements(self):
+g 1381
+1382 425 def elements(self):
+g 1384
+1385 425 def elements(self):
+g 1387
+1388 425 def elements(self):
+g 1391
+1392 425 def elements(self):
+g 1394
+1395 425 def elements(self):
+g 1398
+1399 425 def elements(self):
+g 1404
+1405 425 def elements(self):
+g 1407
+1408 425 def elements(self):
+g 1410
+1411 425 def elements(self):
+file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
+37 19 def __init__(self):
+42 20 self._d = {}
+47 22 def _held(self):
+52 23 return self._d
+57 25 def __len__(self):
+62 26 return len(self._d)
+70 28 def __iter__(self):
+75 29 return iter(self._d)
+83 31 def __reversed__(self):
+88 32 return reversed(self._d)
+96 34 def __contains__(self, key):
+101 35 return key in self._d
+111 37 def __getitem__(self, key):
+116 38 return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+140 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+145 41 raise KeyError(key)
+149 43 def __setitem__(self, key, value):
+154 44 self._d[key] = value
+161 46 def __delitem__(self, key):
+166 47 del self._d[key]
+174 49 def __eq__(self, other):
+179 50 if isinstance(other, DictBase):
+181 51 return self._d == other._held()
+191 52 if isinstance(other, dict):
+200 53 return self._d == other
+207 54 return NotImplemented
+212 56 def keys(self):
+218 57 return self._d.keys()
+227 59 def values(self):
+233 60 return self._d.values()
+242 62 def items(self):
+248 63 return self._d.items()
+257 65 def get(self, key, default=None):
+263 66 return self._d.get(key, default)
+272 68 def setdefault(self, key, default=None):
+278 69 return self._d.setdefault(key, default)
+287 71 def pop(self, key, *default):
+298 72 if default:
+301 73 return self._d.pop(key, default[0])
+311 74 return self._d.pop(key)
+319 76 def popitem(self):
+325 77 return self._d.popitem()
+334 79 def clear(self):
+340 80 self._d.clear()
+348 82 def update(self, other=None, /, **kwds):
+355 83 if other is not None:
+358 84 _fill(self._d, other)
+365 85 for key in kwds:
+371 86 self._d[key] = kwds[key]
+380 112 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+387 113 if default_factory is not None and not callable(default_factory):
+395 114 raise TypeError("first argument must be callable or None")
+400 115 self._d = {}
+402 116 self.default_factory = default_factory
+403 117 self._in_repr = False
+404 118 if iterable is not None:
+406 119 _fill(self._d, iterable)
+413 120 for key in kwds:
+419 121 self._d[key] = kwds[key]
+428 123 def __getitem__(self, key):
+433 124 return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+457 126 def __missing__(self, key):
+461 127 if self.default_factory is None:
+464 128 raise KeyError(key)
+466 129 value = self.default_factory()
+468 130 self._d[key] = value
+471 131 return value
+475 133 def __repr__(self):
+485 134 if self._in_repr:   # it holds itself
+488 135 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+493 136 self._in_repr = True
+494 137 try:
+496 138 return f"{type(self).__name__}({self.default_factory!r}, {self._d!r})"
+l 495 505
+506 140 self._in_repr = False
+l 506 507
+508 137 try:
+513 142 def copy(self):
+518 144 return _new(type(self), self.default_factory, self)
+527 146 def __copy__(self):
+532 147 return self.copy()
+537 149 def __or__(self, other):
+542 150 if not isinstance(other, dict):
+554 151 return NotImplemented
+557 152 new = self.copy()
+559 153 _fill(new._d, other)
+561 154 return new
+565 156 def __ror__(self, other):
+571 157 if not isinstance(other, dict):
+583 158 return NotImplemented
+586 159 new = _new(type(self), self.default_factory, other)
+590 160 new._d.update(self._d)
+594 161 return new
+598 163 def __ior__(self, other):
+603 164 _fill(self._d, other)
+608 165 return self
+617 171 def __init__(self, mapping):
+619 172 self._mapping = mapping
+623 174 def __len__(self):
+628 175 return len(self._mapping)
+633 177 def __repr__(self):
+639 178 return f"{type(self).__name__}({self._mapping!r})"
+646 180 def __contains__(self, item) -> bool:
+651 181 raise NotImplementedError
+655 183 def __iter__(self):
+660 184 return iter(self._mapping)
+665 195 def __le__(self, other):
+671 196 return set(self) <= set(other) if _is_set(other) else NotImplemented
+689 198 def __lt__(self, other):
+696 199 return set(self) < set(other) if _is_set(other) else NotImplemented
+714 201 def __ge__(self, other):
+720 202 return set(self) >= set(other) if _is_set(other) else NotImplemented
+738 204 def __gt__(self, other):
+744 205 return set(self) > set(other) if _is_set(other) else NotImplemented
+762 207 def __eq__(self, other):
+769 208 return set(self) == set(other) if _is_set(other) else NotImplemented
+789 210 def __and__(self, other):
+796 211 return {x for x in other if x in self}
+812 213 def __rand__(self, other):
+819 214 return {x for x in other if x in self}
+835 216 def __or__(self, other):
+843 217 return {x for xs in (self, other) for x in xs}
+862 219 def __ror__(self, other):
+870 220 return {x for xs in (self, other) for x in xs}
+889 222 def __sub__(self, other):
+895 223 theirs = set(other)
+900 224 return {x for x in self if x not in theirs}
+918 226 def __rsub__(self, other):
+925 227 return {x for x in other if x not in self}
+941 229 def __xor__(self, other):
+947 230 return (self - other) | (set(other) - self)
+958 232 def __rxor__(self, other):
+964 233 return (self - other) | (set(other) - self)
+975 235 def isdisjoint(self, other):
+979 236 "Return True if two sets have a null intersection."
+985 237 for x in other:
+992 238 if x in self:
+994 239 return False
+998 240 return True
+1006 246 def __contains__(self, item) -> bool:
+1011 247 return item in self._mapping
+1017 249 def __reversed__(self):
+1022 250 return reversed(self._mapping)
+1027 252 def __repr__(self):
+1033 253 return f"{type(self).__name__}({list(self._mapping)!r})"
+1042 261 def __contains__(self, item) -> bool:
+1047 262 return item in self._mapping
+1053 264 def __reversed__(self):
+1058 265 return reversed(self._mapping)
+1063 267 def __repr__(self):
+1069 268 return f"odict_values({list(self._mapping)!r})"
+1077 274 def __init__(self, other=None, /, **kwds):
+1085 275 self._d = {}
+1087 276 self._in_repr = False
+1089 277 self.update(other, **kwds)
+1096 279 def update(self, other=None, /, **kwds):
+1105 280 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
+1107 281 if type(self) is OrderedDict:
+1108 282 if other is not None:
+1110 283 _fill(self._d, other)
+1117 284 for key in kwds:
+1123 285 self._d[key] = kwds[key]
+1129 286 return
+1137 287 if isinstance(other, dict):
+1148 288 for key in other:
+1154 289 self[key] = other[key]
+1158 290 elif other is not None:
+1162 291 for key, value in other:
+1170 292 self[key] = value
+1177 293 for key in kwds:
+1183 294 self[key] = kwds[key]
+1190 296 def keys(self):
+1196 297 return odict_keys(self._d.keys())
+1206 299 def values(self):
+1212 300 return odict_values(self._d.values())
+1221 302 def items(self):
+1227 303 return odict_items(self._d.items())
+1237 305 def __repr__(self):
+1246 306 if self._in_repr:   # it holds itself
+1248 307 return "..."
+1250 308 self._in_repr = True
+1251 309 try:
+1254 310 return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
+l 1252 1271
+1272 312 self._in_repr = False
+l 1272 1273
+1274 309 try:
+1278 314 def __eq__(self, other):
+1285 315 if isinstance(other, OrderedDict):
+1287 316 return self._d == other._held() and list(self._d) == list(other._held())
+1311 317 if isinstance(other, DictBase):
+1313 318 return self._d == other._held()
+1323 319 if isinstance(other, dict):
+1332 320 return self._d == other
+1339 321 return NotImplemented
+1344 323 def popitem(self, last=True):
+1350 324 """Remove and return a (key, value) pair from the dictionary.
+1353 328 if not self._d:
+1360 329 raise KeyError("dictionary is empty")
+1364 330 if last:
+1367 331 return self._d.popitem()
+1374 332 key = next(iter(self._d))
+1381 333 return (key, self._d.pop(key))
+1392 335 def setdefault(self, key, default=None):
+1398 340 if key in self._d:
+1406 341 return self[key]
+1409 342 self[key] = default
+1410 343 return default
+1414 345 def move_to_end(self, key, last=True):
+1422 346 """Move an existing element to the end (or beginning if last is false).
+1425 350 value = self._d.pop(key)
+1437 351 if last:
+1440 352 self._d[key] = value
+1445 354 rest = list(self._d.items())
+1452 355 self._d.clear()
+1457 356 self._d[key] = value
+1461 357 self._d.update(rest)
+1469 359 def copy(self):
+1474 360 """od.copy() -> a shallow copy of od"""
+1475 361 new = _new(type(self))
+1478 362 new.update(self)
+1480 363 return new
+1484 365 def __copy__(self):
+1489 366 return self.copy()
+1494 368 def __or__(self, other):
+1499 369 if not isinstance(other, dict):
+1511 370 return NotImplemented
+1514 371 new = self.copy()
+1515 372 new.update(other)
+1516 373 return new
+1520 375 def __ror__(self, other):
+1526 376 if not isinstance(other, dict):
+1538 377 return NotImplemented
+1541 378 new = _new(type(self))
+1543 379 new.update(other)
+1545 380 new.update(self)
+1547 381 return new
+1551 383 def __ior__(self, other):
+1555 384 self.update(other)
+1557 385 return self
+1562 635 def __contains__(self, key):
+1567 636 return key in self._mapping
+1584 625 for key in mapping:
+1586 626 yield (key, mapping[key])
+1619 625 for key in mapping:
+1667 630 for key in mapping:
+1669 631 yield mapping[key]
+1702 630 for key in mapping:
+1755 427 for elem, count in self._d.items():
+1764 428 for _ in range(count):
+1782 429 yield elem
+1811 426 """Iterator over elements repeating each as many times as its count."""
+1815 427 for elem, count in self._d.items():
+1861 398 def __init__(self, iterable=None, /, **kwds):
+1869 399 self._d = {}
+1872 400 self.update(iterable, **kwds)
+1880 402 def __getitem__(self, key):
+1885 403 return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+1910 405 def __missing__(self, key) -> object:
+1912 407 return 0   # (and it is not added)
+1917 409 def __delitem__(self, elem):
+1923 411 if elem in self._d:
+1931 412 del self._d[elem]
+1940 414 def total(self):
+1946 416 return sum(self._d.values())
+1956 418 def most_common(self, n=None):
+1961 419 """List the n most common elements and their counts from the most
+1963 422 items = sorted(self._d.items(), key=_count_of, reverse=True)
+g 1975
+1976 422 items = sorted(self._d.items(), key=_count_of, reverse=True)
+1980 423 return items if n is None else items[:max(n, 0)]
+1993 425 def elements(self):
+1999 431 def update(self, iterable=None, /, **kwds):
+2013 432 """Like dict.update() but add counts instead of replacing them."""
+2018 433 counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+2028 434 if iterable is not None:
+2037 435 if isinstance(iterable, dict) and not self._d:
+2054 436 _fill(self._d, iterable)   # (values that are no numbers too)
+2064 437 elif isinstance(iterable, dict):
+2075 438 for elem, count in iterable.items():
+2090 439 counts[elem] = count + counts.get(elem, 0)
+2104 441 for elem in iterable:
+2112 442 counts[elem] = counts.get(elem, 0) + 1
+2129 443 if kwds:
+2131 444 self.update(kwds)
+2136 446 def subtract(self, iterable=None, /, **kwds):
+2151 447 """Like dict.update() but subtracts counts instead of replacing them.
+2156 451 counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+2166 452 if iterable is not None:
+2173 453 if isinstance(iterable, dict):
+2184 454 for elem, count in iterable.items():
+2199 455 counts[elem] = counts.get(elem, 0) - count
+2213 457 for elem in iterable:
+2219 458 counts[elem] = counts.get(elem, 0) - 1
+2234 459 for elem in kwds:
+2240 460 counts[elem] = counts.get(elem, 0) - kwds[elem]
+2255 462 def copy(self):
+2260 464 return _new(type(self), self)
+2268 466 def __copy__(self):
+2273 467 return self.copy()
+2278 469 def __repr__(self):
+2283 470 if not self._d:
+2292 471 return f"{type(self).__name__}()"
+2294 472 try:
+2297 473 d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
+l 2295 2301
+2303 475 d = self._d                    # handle case where values are not orderable
+l 2302 2305
+2307 476 return f"{type(self).__name__}({d!r})"
+2314 478 def __eq__(self, other):
+2320 479 "True if all counts agree. Missing counts are treated as zero."
+2325 480 if not isinstance(other, Counter):
+2328 481 return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
+2336 482 for c in (self, other):
+2345 483 for e in c._d:
+2353 484 if self[e] != other[e]:
+2360 485 return False
+2366 486 return True
+2370 488 def __le__(self, other):
+2375 489 "True if all counts in self are a subset of those in other."
+2380 490 if not isinstance(other, Counter):
+2382 491 return NotImplemented
+2390 492 for c in (self, other):
+2399 493 for e in c._d:
+2407 494 if self[e] > other[e]:
+2414 495 return False
+2420 496 return True
+2425 498 def __lt__(self, other):
+2432 500 if not isinstance(other, Counter):
+2434 501 return NotImplemented
+2439 502 return self <= other and self != other
+2458 504 def __ge__(self, other):
+2462 506 if not isinstance(other, Counter):
+2464 507 return NotImplemented
+2469 508 return other <= self
+2479 510 def __gt__(self, other):
+2485 512 if not isinstance(other, Counter):
+2487 513 return NotImplemented
+2492 514 return other <= self and self != other
+2510 516 def __add__(self, other):
+2517 517 """Add counts from two counters."""
+2527 518 if not isinstance(other, Counter):
+2529 519 return NotImplemented
+2533 520 result = Counter()
+2541 521 for elem, count in self._d.items():
+2554 522 newcount = count + other[elem]
+2560 523 if newcount > 0:
+2562 524 result[elem] = newcount
+2570 525 for elem, count in other._held().items():
+2586 526 if elem not in self._d and count > 0:
+2594 527 result[elem] = count
+2599 528 return result
+2603 530 def __sub__(self, other):
+2610 531 """Subtract count, but keep only results with positive counts."""
+2620 532 if not isinstance(other, Counter):
+2622 533 return NotImplemented
+2626 534 result = Counter()
+2634 535 for elem, count in self._d.items():
+2647 536 newcount = count - other[elem]
+2653 537 if newcount > 0:
+2655 538 result[elem] = newcount
+2663 539 for elem, count in other._held().items():
+2679 540 if elem not in self._d and count < 0:
+2688 541 result[elem] = 0 - count
+2694 542 return result
+2698 544 def __or__(self, other):
+2704 545 """Union is the maximum of value in either of the input counters."""
+2715 546 if not isinstance(other, Counter):
+2717 547 return NotImplemented
+2721 548 result = Counter()
+2730 549 for elem, count in self._d.items():
+2743 550 other_count = other[elem]
+2748 551 newcount = other_count if count < other_count else count
+2752 552 if newcount > 0:
+2754 553 result[elem] = newcount
+2762 554 for elem, count in other._held().items():
+2778 555 if elem not in self._d and count > 0:
+2786 556 result[elem] = count
+2791 557 return result
+2795 559 def __and__(self, other):
+2800 560 """Intersection is the minimum of corresponding counts."""
+2808 561 if not isinstance(other, Counter):
+2810 562 return NotImplemented
+2814 563 result = Counter()
+2823 564 for elem, count in self._d.items():
+2836 565 other_count = other[elem]
+2841 566 newcount = count if count < other_count else other_count
+2845 567 if newcount > 0:
+2847 568 result[elem] = newcount
+2851 569 return result
+2855 571 def __pos__(self):
+2860 572 "Adds an empty counter, effectively stripping negative and zero counts"
+2867 573 result = Counter()
+2874 574 for elem, count in self._d.items():
+2888 575 if count > 0:
+2890 576 result[elem] = count
+2894 577 return result
+2898 579 def __neg__(self):
+2903 580 """Subtracts from an empty counter.  Strips positive and zero counts,
+2910 583 result = Counter()
+2917 584 for elem, count in self._d.items():
+2931 585 if count < 0:
+2934 586 result[elem] = 0 - count
+2939 587 return result
+2943 589 def _keep_positive(self):
+2948 590 """Internal method to strip elements with a negative or zero count"""
+2951 591 for elem in [e for e, count in self._d.items() if not count > 0]:
+2975 592 del self._d[elem]
+2982 593 return self
+2987 595 def __iadd__(self, other):
+2992 596 "Inplace add from another counter, keeping only positive counts."
+3000 597 for elem, count in other.items():
+3012 598 self[elem] += count
+3019 599 return self._keep_positive()
+3024 601 def __isub__(self, other):
+3029 602 "Inplace subtract counter, but keep only results with positive counts."
+3037 603 for elem, count in other.items():
+3049 604 self[elem] -= count
+3056 605 return self._keep_positive()
+3061 607 def __ior__(self, other):
+3066 608 "Inplace union is the maximum of value from either counter."
+3076 609 for elem, other_count in other.items():
+3088 610 count = self[elem]
+3091 611 if other_count > count:
+3093 612 self[elem] = other_count
+3098 613 return self._keep_positive()
+3103 615 def __iand__(self, other):
+3108 616 "Inplace intersection is the minimum of corresponding counts."
+3116 617 for elem, count in list(self._d.items()):
+3131 618 other_count = other[elem]
+3134 619 if other_count < count:
+3136 620 self[elem] = other_count
+3141 621 return self._keep_positive()
+3146 640 def __contains__(self, item):
+3152 641 key, value = item
+3161 642 try:
+3163 643 v = self._mapping[key]
+l 3162 3165
+3166 645 return False
+l 3166 3168
+3169 642 try:
+3172 646 return v is value or v == value
+3183 648 def __iter__(self):
+3187 649 return _items_of(self._mapping)
+3191 653 def __contains__(self, value):
+3195 654 for key in self._mapping:
+3209 655 v = self._mapping[key]
+3212 656 if v is value or v == value:
+3220 657 return True
+3224 658 return False
+3228 660 def __iter__(self):
+3232 661 return _values_of(self._mapping)
+3236 673 def __init__(self, *maps):
+3243 674 self.maps = list(maps) or [{}]
+3253 676 def __getitem__(self, key):
+3259 677 for mapping in self.maps:
+3273 678 try:
+3275 679 return mapping[key]   # (not `key in mapping`: a defaultdict makes one)
+l 3274 3278
+l 3279 3280
+3281 678 try:
+3286 682 return getattr(self, "__missing__")(key)
+3295 684 def __missing__(self, key) -> object:   # (a subclass may give any value)
+3300 685 raise KeyError(key)
+3304 687 def get(self, key, default=None):
+3309 688 return self[key] if key in self else default
+3321 690 def _merged(self):
+3325 691 d = {}
+3336 692 for mapping in reversed(self.maps):
+3346 693 for key in mapping:
+3351 694 d[key] = None
+3356 695 return d
+3360 697 def __len__(self):
+3365 698 return len(self._merged())
+3371 700 def __iter__(self):
+3376 701 return iter(self._merged())
+3382 703 def __contains__(self, key):
+3386 704 for mapping in self.maps:
+3400 705 if key in mapping:
+3403 706 return True
+3407 707 return False
+3411 709 def __bool__(self):
+3416 710 return any([len(m) > 0 for m in self.maps])
+3434 712 def keys(self):
+3439 713 return KeysView(self)
+3445 715 def values(self):
+3450 716 return ValuesView(self)
+3455 718 def items(self):
+3460 719 return ItemsView(self)
+3467 721 def __repr__(self):
+3475 722 return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
+3491 724 def __eq__(self, other):
+3498 725 if isinstance(other, ChainMap):
+3500 726 return dict(self.items()) == dict(other.items())
+3514 727 if isinstance(other, dict):
+3523 728 return dict(self.items()) == other
+3530 729 return NotImplemented
+3536 731 def new_child(self, m=None, **kwargs):
+3545 735 if m is None:
+3546 736 m = kwargs
+3550 737 elif kwargs:
+3552 738 m.update(kwargs)
+3556 739 return type(self)(m, *self.maps)
+3566 742 def fromkeys(cls, iterable, value=None, /):
+3573 744 return cls(dict.fromkeys(iterable, value))
+3583 746 def copy(self):
+3591 748 return type(self)(self.maps[0].copy(), *self.maps[1:])
+3604 750 def __copy__(self):
+3609 751 return self.copy()
+3615 754 def parents(self):
+3621 756 return type(self)(*self.maps[1:])
+3631 758 def __setitem__(self, key, value):
+3636 759 self.maps[0][key] = value
+3641 761 def __delitem__(self, key):
+3647 762 if key not in self.maps[0]:
+3651 763 raise KeyError(f"Key not found in the first mapping: {key!r}")
+3657 764 del self.maps[0][key]
+3663 766 def popitem(self):
+3670 768 try:
+3672 769 return self.maps[0].popitem()
+l 3671 3678
+3681 771 raise KeyError("No keys found in the first mapping.")
+l 3679 3683
+3684 768 try:
+3690 773 def pop(self, key, *args):
+3700 775 try:
+3702 776 return self.maps[0].pop(key, *args)
+l 3701 3710
+3713 778 raise KeyError(f"Key not found in the first mapping: {key!r}")
+l 3711 3717
+3718 775 try:
+3725 780 def clear(self):
+3732 782 self.maps[0].clear()
+3742 784 def setdefault(self, key, default=None):
+3748 786 try:
+3750 787 return self[key]
+l 3749 3753
+3755 789 self[key] = default
+l 3754 3756
+3757 786 try:
+3759 790 return default
+3763 792 def update(self, other=(), /, **kwds):
+3776 793 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
+3780 792 def update(self, other=(), /, **kwds):
+3792 794 if hasattr(other, "keys"):
+3799 795 for key in other.keys():
+3809 796 self[key] = other[key]
+3817 798 for key, value in other:
+3825 799 self[key] = value
+3832 800 for key, value in kwds.items():
+3843 801 self[key] = value
+3849 803 def __ior__(self, other):
+3856 804 self.maps[0].update(other)
+3859 805 return self
+3864 807 def __or__(self, other):
+3870 808 if not isinstance(other, (dict, ChainMap)):
+3882 809 return NotImplemented
+3885 810 m = self.copy()
+3887 811 m.maps[0].update(other)
+3891 812 return m
+3895 814 def __ror__(self, other):
+3900 815 if not isinstance(other, (dict, ChainMap)):
+3916 816 return NotImplemented
+3919 817 m = dict(other)
+3923 818 for child in reversed(self.maps):
+3930 819 m.update(child)
+3935 820 return type(self)(m)
+3954 742 def fromkeys(cls, iterable, value=None, /):
+3972 89 def _fill(d, other):
+3979 91 if isinstance(other, DictBase):
+3981 92 d.update(other._held())
+3985 94 d.update(other)
+3990 97 def _new(cls, *args):
+3997 99 return cls(*args)
+4004 187 def _is_set(x):
+4008 188 name = type(x).__name__
+4015 189 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
+4044 388 def _count_of(item):
+4049 389 return item[1]
+4058 0 
+4063 792 def update(self, other=(), /, **kwds):
+4069 0 
+file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
+file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
+34 12 def heappush(heap, item, /):
+40 14 heap.append(item)
+42 15 _siftdown(heap, 0, len(heap)-1)
+49 18 def heappop(heap, /):
+54 19 """Pop the smallest item off the heap, maintaining the heap invariant."""
+58 20 if not heap:
+61 21 raise IndexError("index out of range")
+63 22 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+69 23 if heap:
+71 24 returnitem = heap[0]
+72 25 heap[0] = lastelt
+73 26 _siftup(heap, 0)
+74 27 return returnitem
+76 28 return lastelt
+84 76 def _siftdown(heap, startpos, pos):
+88 77 size = len(heap)
+98 78 if pos >= size:
+101 79 raise IndexError("index out of range")
+112 80 while pos > startpos:
+117 81 parentpos = (pos - 1) >> 1
+121 82 before = heap[pos] < heap[parentpos]
+127 83 if len(heap) != size:
+131 84 raise RuntimeError("list changed size during iteration")
+136 85 if not before:
+138 86 break
+141 87 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+147 88 pos = parentpos
+152 91 def _siftup(heap, pos):
+156 92 endpos = len(heap)
+166 93 startpos = pos
+169 94 if pos >= endpos:
+172 95 raise IndexError("index out of range")
+174 96 while pos < endpos >> 1:
+179 98 childpos = 2 * pos + 1
+180 99 if childpos + 1 < endpos:
+183 100 if not heap[childpos] < heap[childpos + 1]:
+188 101 childpos += 1
+192 102 if len(heap) != endpos:
+195 103 raise RuntimeError("list changed size during iteration")
+200 104 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+206 105 pos = childpos
+208 96 while pos < endpos >> 1:
+226 98 childpos = 2 * pos + 1
+234 99 if childpos + 1 < endpos:
+239 100 if not heap[childpos] < heap[childpos + 1]:
+244 101 childpos += 1
+249 102 if len(heap) != endpos:
+253 103 raise RuntimeError("list changed size during iteration")
+258 104 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+264 105 pos = childpos
+268 106 _siftdown(heap, startpos, pos)
+276 0 
+283 307 _done = object()
+289 0 
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+41 126 class partial:
+g 96
+97 126 class partial:
+g 101
+102 126 class partial:
+g 106
+107 126 class partial:
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+35 131 def __init__(self, func, /, *args, **keywords):
+49 132 if not callable(func):
+56 133 raise TypeError("the first argument must be callable")
+59 134 if isinstance(func, partial):
+61 135 args = func.args + args
+65 136 merged = dict(func.keywords)
+69 137 merged.update(keywords)
+70 138 keywords = merged
+71 139 func = func.func
+74 140 self.func = func
+75 141 self.args = args
+76 142 self.keywords = keywords
+80 144 def __call__(self, /, *args, **keywords):
+91 145 given = dict(self.keywords)
+94 146 given.update(keywords)
+96 147 return self.func(*self.args, *args, **given)
+106 149 def __repr__(self):
+115 150 args = [repr(self.func)]
+126 151 args.extend([repr(x) for x in self.args])
+139 152 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+159 153 return f"functools.partial({', '.join(args)})"
+165 16 def reduce(function, iterable, initial=_missing, /):
+169 17 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+176 16 def reduce(function, iterable, initial=_missing, /):
+182 18 try:
+184 19 it = iter(iterable)
+l 183 186
+188 21 raise TypeError("reduce() arg 2 must support iteration") from None
+l 187 191
+198 22 if initial is _missing:
+202 23 value = next(it, _missing)
+206 24 if value is _missing:
+211 25 raise TypeError("reduce() of empty iterable with no initial value")
+215 27 value = initial
+220 28 for element in it:
+225 29 value = function(value, element)
+228 30 return value
+232 0 
+242 13 _missing = object()
+245 16 def reduce(function, iterable, initial=_missing, /):
+249 33 _kwd_mark = (object(),)
+256 0 
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
+30 64 def mul(a, b, /):
+35 66 return a * b
+file dynamic_program_graph.cppm dynamic_program_graph.py
+29 4 class Graph:
+49 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+g 105
+106 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+g 108
+109 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+g 111
+112 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+g 132
+133 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+g 135
+136 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+file dynamic_program_graph.impl.cpp dynamic_program_graph.py
+35 5 def __init__(self, edges):
+39 6 self.adj = collections.defaultdict(dict)
+56 7 for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
+f 36 74 5 __init__
+77 8 def dijkstra(self, s):
+84 9 dist, prev, q = {s: 0}, {}, [(0, s)]
+114 10 while q:
+119 11 d, u = heapq.heappop(q)
+125 12 if d > dist.get(u, float("inf")): continue
+141 13 for v, w in self.adj[u].items():
+155 14 nd = d + w
+158 15 if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q, (nd, v))
+176 16 return dist, prev
+f 78 177 8 dijkstra
+180 17 def path(self, s, t):
+185 18 _, prev = self.dijkstra(s); out = [t]
+198 19 while out[-1] != s: out.append(prev[out[-1]])
+209 20 return out[::-1]
+f 181 212 17 path
+223 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 224 237 26 _make
+f 242 253 26 __repr__
+256 3 import collections, heapq, functools, operator
+282 0 
+288 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
+300 22 print(g.dijkstra("a")[0], g.path("a", "d"))
+312 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
+353 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+g 359
+360 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+389 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
+406 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 257 431 1 <module>
+435 3 import collections, heapq, functools, operator

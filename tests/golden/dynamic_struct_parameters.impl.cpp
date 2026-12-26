@@ -16,6 +16,7 @@ module;
 module dynamic_struct_parameters;
 
 import snakehead;
+import _dyn_math;
 import math;
 import struct_;
 
@@ -81,7 +82,7 @@ Any g_closure_0::operator()(Any x)
     if (!or_1) {
         bool tmp_2 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {x, py::box(str("range"))}));  SNK_CHECK_GC(11);
+                {x, py::box(str("<sequence>"))}));  SNK_CHECK_GC(11);
         or_1 = tmp_2;
     }
     bool and_1 = or_1;

@@ -335,7 +335,7 @@ Any n(Any x)
     if (!or_1) {
         bool tmp_2 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {x, py::box(str("range"))}));  SNK_CHECK_GC(30);
+                {x, py::box(str("<sequence>"))}));  SNK_CHECK_GC(30);
         or_1 = tmp_2;
     }
     bool and_1 = or_1;

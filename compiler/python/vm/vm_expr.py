@@ -297,7 +297,7 @@ def unbound_check(g: Gen, x: Expr, v: Var) -> Expr | None:
     """A read of a module variable the top may leave unassigned, outside the top: its flag tested, CPython's
     NameError, or another module's AttributeError. (The read inside is on line -1: checked by no other.)"""
     if (v.id, x.line, x.col) in g.unbound:
-        how = "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
+        how = "builtin:defined" if v.is_global else "builtin:free" if g.unbound[(v.id, x.line, x.col)] else "builtin:bound"
         return vm_dyn.dyn(how, ANY, x.line, [Expr(x.e, x.ty, -1), str_expr(v.name, x.line)])
     if not v.maybe_unbound or not v.is_global or x.line < 0 or (g.in_init and v.module == g.here_mod):
         return None

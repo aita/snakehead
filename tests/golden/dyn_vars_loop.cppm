@@ -5,8 +5,6 @@
 // does not read like the Python.
 module;
 
-#include <cstddef>
-#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -18,9 +16,6 @@ namespace snk::dyn_vars_loop {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::str;
-
-// reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "a\000xs\000late\000shown\000x\000y\000";
 
 }  // namespace snk::dyn_vars_loop
 
@@ -37,16 +32,6 @@ struct N : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-// N's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::TypeTable N_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
-        nullptr, 0, nullptr, 0, 1};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 // L12: class M:
 struct M : Object {
@@ -61,27 +46,6 @@ struct M : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-// M's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::FieldType M_types_[] =
-        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
-inline constexpr py::Member M_members_[] =
-        {{0, py::MemberKind::Field, 1038, &M_types_[0],
-        static_cast<std::uint32_t>(offsetof(M, a) - py::object_offset_of<M>), 0, 0, 0, 0, nullptr},
-        {2, py::MemberKind::Field, 1038, &M_types_[1],
-        static_cast<std::uint32_t>(offsetof(M, xs) - py::object_offset_of<M>), 0, 0, 0, 0,
-        nullptr}};
-inline constexpr std::uint16_t M_by_name_[] = {0, 1};
-inline constexpr py::MemberRef M_vars_[] = {{0, 0}, {0, 1}};
-inline constexpr py::TypeTable M_table_{reflect_pool_, M_members_, M_by_name_, 2, nullptr, nullptr,
-        nullptr, 0, M_vars_, 2, 1};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 // L20: class K(M):
 struct K : M {
@@ -97,23 +61,6 @@ struct K : M {
 
     void trace_fields(py::Tracer& t) const;
 };
-// K's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::FieldType K_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
-inline constexpr py::Member K_members_[] =
-        {{5, py::MemberKind::Field, 1038, &K_types_[0],
-        static_cast<std::uint32_t>(offsetof(K, late) - py::object_offset_of<K>), 0, 0, 0, 0,
-        nullptr}, {10, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t K_by_name_[] = {0, 1};
-inline constexpr py::MemberRef K_vars_[] = {{0, 0}, {0, 1}, {1, 0}};
-inline constexpr py::TypeTable K_table_{reflect_pool_, K_members_, K_by_name_, 2, nullptr, nullptr,
-        nullptr, 0, K_vars_, 3, 1};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 // L29: @dataclass
 // L30: class P:
@@ -129,27 +76,6 @@ struct P : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
-// P's member table (step 1)
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Winvalid-offsetof"
-#endif
-inline constexpr py::FieldType P_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Str, 0, false, 0, nullptr, nullptr}};
-inline constexpr py::Member P_members_[] =
-        {{16, py::MemberKind::Field, 1039, &P_types_[0],
-        static_cast<std::uint32_t>(offsetof(P, x) - py::object_offset_of<P>), 0, 0, 0, 0, nullptr},
-        {18, py::MemberKind::Field, 1039, &P_types_[1],
-        static_cast<std::uint32_t>(offsetof(P, y) - py::object_offset_of<P>), 0, 0, 0, 0, nullptr}};
-inline constexpr std::uint16_t P_by_name_[] = {0, 1};
-inline constexpr py::MemberRef P_fields_[] = {{0, 0}, {0, 1}};
-inline constexpr py::MemberRef P_vars_[] = {{0, 0}, {0, 1}};
-inline constexpr py::TypeTable P_table_{reflect_pool_, P_members_, P_by_name_, 2, nullptr, nullptr,
-        P_fields_, 2, P_vars_, 2, 5};
-#if defined(__GNUC__) || defined(__clang__)
-#pragma GCC diagnostic pop
-#endif
 
 inline Any snk_u_Zudyncls_MZd_z{};
 inline Any n{};
@@ -262,8 +188,8 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, true}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"x", 7},
-    {"y", 7},
+    {"x", 15},
+    {"y", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
@@ -272,7 +198,7 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("y") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_, a1_))); },
-        "P.__init__", 3, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+        "P.__init__", 131, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dyn_vars_loop

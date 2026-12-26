@@ -1931,28 +1931,46 @@ str quote(str s)
         //         == 64 or c == 37):
         //           safe = False
         //           break
-        bool or_1 = py::dyn::le(py::box(Int(97)), c) && py::dyn::le(c, py::box(Int(122)));
+        bool tmp_2 = py::dyn::le(py::box(Int(97)), c);  SNK_CHECK(366);
+        bool and_1 = tmp_2;
+        if (and_1) {
+            bool tmp_3 = py::dyn::le(c, py::box(Int(122)));  SNK_CHECK(366);
+            and_1 = tmp_3;
+        }
+        bool or_1 = and_1;
         if (!or_1) {
-            or_1 = py::dyn::le(py::box(Int(65)), c) && py::dyn::le(c, py::box(Int(90)));
+            bool tmp_4 = py::dyn::le(py::box(Int(65)), c);  SNK_CHECK(366);
+            bool and_2 = tmp_4;
+            if (and_2) {
+                bool tmp_5 = py::dyn::le(c, py::box(Int(90)));  SNK_CHECK(366);
+                and_2 = tmp_5;
+            }
+            or_1 = and_2;
         }
         if (!or_1) {
-            or_1 = py::dyn::le(py::box(Int(43)), c) && py::dyn::le(c, py::box(Int(58)));
+            bool tmp_6 = py::dyn::le(py::box(Int(43)), c);  SNK_CHECK(366);
+            bool and_3 = tmp_6;
+            if (and_3) {
+                bool tmp_7 = py::dyn::le(c, py::box(Int(58)));  SNK_CHECK(366);
+                and_3 = tmp_7;
+            }
+            or_1 = and_3;
         }
         if (!or_1) {
-            bool tmp_2 = py::dyn::eq(c, py::box(Int(95)));  SNK_CHECK(366);
-            or_1 = tmp_2;
+            bool tmp_8 = py::dyn::eq(c, py::box(Int(95)));  SNK_CHECK(366);
+            or_1 = tmp_8;
         }
         if (!or_1) {
-            bool tmp_3 = py::dyn::eq(c, py::box(Int(61)));  SNK_CHECK(366);
-            or_1 = tmp_3;
+            bool tmp_9 = py::dyn::eq(c, py::box(Int(61)));  SNK_CHECK(366);
+            or_1 = tmp_9;
         }
         if (!or_1) {
-            bool tmp_4 = py::dyn::eq(c, py::box(Int(64)));  SNK_CHECK(366);
-            or_1 = tmp_4;
+            bool tmp_10 = py::dyn::eq(c, py::box(Int(64)));  SNK_CHECK(366);
+            or_1 = tmp_10;
         }
         if (!or_1) {
-            bool tmp_5 = py::dyn::eq(c, py::box(Int(37)));  SNK_CHECK(366);
-            or_1 = tmp_5;
+            bool tmp_11 = py::dyn::eq(c, py::box(Int(37)));  SNK_CHECK(366);
+            or_1 = tmp_11;
         }
         if (!or_1) {
             safe = py::box(false);  SNK_KEEP(safe);
@@ -1962,8 +1980,8 @@ str quote(str s)
             SNK_DROP(c, tmp_1);
     // L370: if safe:
     //           return s
-    bool tmp_6 = py::dyn::truth(safe);  SNK_DROP(safe); SNK_CHECK(370);
-    if (tmp_6) {
+    bool tmp_12 = py::dyn::truth(safe);  SNK_DROP(safe); SNK_CHECK(370);
+    if (tmp_12) {
         return s;
     }
 

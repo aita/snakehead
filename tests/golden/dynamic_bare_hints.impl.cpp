@@ -67,7 +67,7 @@ SNK_SMALL Any Point::_make(Any iterable)
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
     // L29: NamedTuple
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
@@ -119,7 +119,7 @@ Int total(list<Any> xs)
 }
 
 // L51: def pick(d: dict, k: str, q: deque, f: frozenset, t: tuple | None = None) -> list:
-SNK_SMALL list<Any> pick(Any d, str k, ::snk::collections::deque<Any>* q, Any f,
+SNK_SMALL list<Any> pick(Any d, str k, ::snk::_dyn_collections::deque* q, Any f,
         Optional<tuple_of<Any>> t)
 {
     SNK_DEF("pick", 51, list<Any>);
@@ -253,14 +253,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_items_3{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_items_4{"items"};
-            SNK_ROOTS_GROUPS(((py::stack<::snk::collections::deque<Any>>) deque_obj,
-                    (py::stack<::snk::collections::deque<Any>>) deque_obj_1,
-                    (py::stack<Point>) point_obj, (Any) tmp_1, (Any) tmp_2, (Bag*) bag_1,
+    static constinit const py::dyn::Site site_cells_1{"cells"};
+    static constinit const py::dyn::Site site_append_2{"append"};
+            SNK_ROOTS((py::stack<Point>) point_obj, (Any) tmp_1, (Any) tmp_2, (Bag*) bag_1,
                     (Any) tmp_3, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) snk_u_1, (Any) tmp_6,
                     (Any) held82, (Any) tmp_7, (Any) tmp_8, (Any) held82_2, (Any) held82_3,
                     (Any) held82_4, (Any) tmp_9, (Any) tmp_10, (Int) total_1, (Any) tmp_11,
-                    (::snk::collections::deque<Any>*) deque_1, (Any) tmp_12, (list<Any>) pick_1,
-                    (Any) tmp_13, (::snk::collections::deque<Any>*) deque_2, (Any) tmp_14,
+                    (::snk::_dyn_collections::deque*) deque_1, (Any) tmp_12, (list<Any>) pick_1,
+                    (Any) tmp_13, (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_14,
                     (Any) tmp_15, (list<Any>) pick_2, (list<Any>) xs_1, (list<Any>) xs_2,
                     (list<Any>) xs_3, (Any) held91, (list<Any>) xs_4, (list<Any>) either_1,
                     (Any) held91_3, (list<Any>) either_2, (Any) held91_4, (list<Any>) cells,
@@ -269,11 +269,7 @@ void snk_h_top()
                     (Any) tmp_19, (str) shown_1, (str) shown_2, (str) shown_3, (Any) tmp_20,
                     (str) shown_4, (Any) tmp_21, (Any) held107, (Any) held107_2, (Any) held107_3,
                     (tuple_of<Any>) collect_1, (Any) held107_4, (list<Any>) cells_1, (Any) tmp_22,
-                    (list<Any>) cells_2, (Any) tmp_24), ((list<Any>) cells_3, (Any) tmp_26));
-    py::stack<::snk::collections::deque<Any>> deque_obj;  SNK_KEEP(deque_obj);
-    py::stack<::snk::collections::deque<Any>> deque_obj_1;  SNK_KEEP(deque_obj_1);
-    static constinit const py::dyn::Site site_cells_1{"cells"};
-    static constinit const py::dyn::Site site_append_2{"append"};
+                    (list<Any>) cells_2, (Any) tmp_24, (list<Any>) cells_3, (Any) tmp_26);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     static constinit const py::dyn::Site site_order_1{"order"};
     static constinit const py::dyn::Site site_append_3{"append"};
@@ -364,7 +360,10 @@ void snk_h_top()
             ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items)
             : py::dyn::getattr(site_items_3, dynamic_bare_hints::b);
             SNK_KEEP(tmp_9); SNK_CHECK_GC(84);
-    py::dyn::callmethod(site_append_1, tmp_9, {py::box(Int(4))});  SNK_CHECK_GC(84);
+    static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_9)
+            ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_9)->append(py::box(Int(4))) ,
+            Any()) : py::dyn::callmethod(site_append_1, tmp_9, {py::box(Int(4))}));
+            SNK_CHECK_GC(84);
     // L85: print(b.items, total([1, 2, 3]))
     Any tmp_10 = py::dyn::is_exactly<Bag>(dynamic_bare_hints::b)
             ? py::box(py::dyn::as_a<Bag>(dynamic_bare_hints::b)->items)
@@ -377,9 +376,9 @@ void snk_h_top()
     // L86: print(pick({"a": 1}, "a", deque([1, 2]), frozenset([1])))
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(86);
-    ::snk::collections::deque<Any>* deque_1 =
-            py::init_rooted(deque_obj.make(),
-            py::iter_list(list<Any>{py::box(Int(1)), py::box(Int(2))}), Optional<Int>{py::nothing});
+    ::snk::_dyn_collections::deque* deque_1 =
+            py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), Any());
             SNK_KEEP(deque_1); SNK_CHECK_GC(86);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(list<Any>{py::box(Int(1))})});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(86);
@@ -389,9 +388,9 @@ void snk_h_top()
     // L87: print(pick({"a": 1}, "a", collections.deque([1, 2]), frozenset({1}), (1, 2, 3)))
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(Int(1))});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(87);
-    ::snk::collections::deque<Any>* deque_2 =
-            py::init_rooted(deque_obj_1.make(),
-            py::iter_list(list<Any>{py::box(Int(1)), py::box(Int(2))}), Optional<Int>{py::nothing});
+    ::snk::_dyn_collections::deque* deque_2 =
+            py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
+            py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), Any());
             SNK_KEEP(deque_2); SNK_CHECK_GC(87);
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_14); SNK_CHECK_GC(87);
@@ -433,7 +432,9 @@ void snk_h_top()
             ? py::box(py::dyn::as_a<Row>(dynamic_bare_hints::r)->cells)
             : py::dyn::getattr(site_cells_1, dynamic_bare_hints::r);
             SNK_KEEP(tmp_17); SNK_CHECK_GC(93);
-    py::dyn::callmethod(site_append_2, tmp_17, {Any()});  SNK_CHECK_GC(93);
+    static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_17)
+            ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_17)->append(Any()) , Any())
+            : py::dyn::callmethod(site_append_2, tmp_17, {Any()}));  SNK_CHECK_GC(93);
     // L94: print(r, Point((1, "p"), ["t", 5]))
     Any held94 = dynamic_bare_hints::r;  SNK_KEEP(held94);
     Point* held94_2 = py::init_rooted(point_obj.make(),
@@ -476,7 +477,9 @@ void snk_h_top()
     // L106: Shape().order.append(None)
     Any tmp_21 = py::dyn::getattr(site_order_1, py::box(py::make<Shape>()));
             SNK_KEEP(tmp_21); SNK_CHECK_GC(106);
-    py::dyn::callmethod(site_append_3, tmp_21, {Any()});  SNK_CHECK_GC(106);
+    static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_21)
+            ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_21)->append(Any()) , Any())
+            : py::dyn::callmethod(site_append_3, tmp_21, {Any()}));  SNK_CHECK_GC(106);
     // L107: print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
     Any held107 = dynamic_bare_hints::snk_u_Zudyncls_ShapeZd_known;  SNK_KEEP(held107);
     Any held107_2 = dynamic_bare_hints::snk_u_Zudyncls_ShapeZd_weights;  SNK_KEEP(held107_2);
