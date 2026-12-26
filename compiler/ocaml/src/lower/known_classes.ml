@@ -58,7 +58,12 @@ let goes ~(target : ty) (t : ty) =
 
 (* a method that takes its arguments as they come, by position: each an Any, or [typed] of the parameter's type *)
 let plain (typed : typed list) (me : meth) =
-  me.mhost = None && me.mmono = [] && me.mast.decorators = [] && me.mast.type_params = [] && shown_own me.mname = me.mname
+  (* (@abstractmethod alone changes nothing of how the method is called: a class below has the one that runs) *)
+  let undecorated = match me.mast.decorators with
+    | [] -> true
+    | [ _ ] -> Hashtbl.mem Semantic.Stdmods.abstract (Semantic.Stdmods.abstract_key me.mcls me.mname)
+    | _ -> false in
+  me.mhost = None && me.mmono = [] && undecorated && me.mast.type_params = [] && shown_own me.mname = me.mname
   && not (Semantic.Decl.is_bridge me) && List.length me.msig.params = List.length typed
   && List.for_all2 (fun (p : param) (l, x) -> (p.pkind = Positional || p.pkind = PosOnly) && match p.pty, x with
       | TAny, _ -> Dyn_conv.lent_text l TAny "x" = Some "x"

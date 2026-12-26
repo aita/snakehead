@@ -1,0 +1,69 @@
+snakehead-sourcemap 1
+file dynamic_list_items_stored.cppm dynamic_list_items_stored.py
+33 7 class Node:
+g 79
+80 7 class Node:
+file dynamic_list_items_stored.impl.cpp dynamic_list_items_stored.py
+32 8 def __init__(self, k):
+34 9 self.k = k
+38 12 def fill(xs, n):
+44 13 for i in range(n):
+57 14 xs[i] = Node(i)
+70 15 xs[-1] = "last"
+71 16 xs[0] = [1, 2]
+73 17 xs[1] = None
+74 18 xs[2] = 2 ** 80
+79 19 xs[3] = 1.5
+80 20 xs[4] = (1, 2)
+83 21 return len(xs)
+f 39 85 12 fill
+88 24 def bad(xs):
+92 25 try:
+93 26 xs[99] = Node(0)
+l 93 95
+96 28 print("IndexError:", e)
+l 96 97
+98 29 try:
+99 30 xs[-99] = Node(0)
+l 99 101
+102 32 print("IndexError:", e)
+l 102 103
+104 33 try:
+105 34 xs["a"] = Node(0)
+l 105 107
+108 36 print("TypeError:", e)
+l 108 109
+f 89 110 24 bad
+113 39 def tree(depth):
+117 41 if depth == 0:
+119 42 return [depth]
+121 43 kids = [None] * 3
+122 44 for i in range(3):
+126 45 kids[i] = tree(depth - 1)
+131 46 return kids
+f 114 132 39 tree
+135 49 def count(t):
+139 50 n = 0
+143 51 for x in t:
+148 52 n += count(x) if isinstance(x, list) else 1
+158 53 return n
+f 136 159 49 count
+162 56 def main():
+166 57 xs = [None] * 8
+175 58 print(fill(xs, 8))
+178 59 print([x.k if isinstance(x, Node) else x for x in xs])
+195 60 bad(xs)
+196 61 t = (1, 2, 3)
+199 62 print(len(t), len(xs), len("abc"), len({1: 2}), len({1, 2}), len(b"ab"), len(range(5)), len([]), len(()))
+213 63 try:
+215 64 print(len(5))
+l 214 217
+218 66 print("TypeError:", e)
+l 218 219
+221 67 print(count(tree(5)), len(tree(2)))
+226 68 same = xs
+227 69 same[5] = xs
+229 70 print(same[5] is xs, len(same[5]))
+f 163 235 56 main
+238 73 main()
+f 239 243 1 <module>

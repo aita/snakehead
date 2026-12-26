@@ -304,7 +304,7 @@ Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr
   (section 3) holds its class in memory, which hides both.
 - **A family, not a class**: `is_a` is asked of a class with others below it, which share the field, or whose methods are one virtual function. A class
   below that has the name for another thing (a class attribute, a property, a field) takes the family out.
-- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators whose parameters are all `Any`s, called with as many arguments by position; no
+- **What the runtime would find** (`make_answer`), and nothing else: a method without decorators (or with `@abstractmethod` alone, which changes nothing of the call: a class below has the one that runs; DeltaBlue 1,103M instructions a round to 1,020M) whose parameters are all `Any`s, called with as many arguments by position; no
   special name; `plainly`: the object has no attribute of its own set later, which would hide the method. A field is there from the start (not
   one that may be unset) and of any type; a store is into one that is an `Any`, of a class that is not frozen.
 - **Not** in a program with threads, whose reads of fields are atomic, nor of a class that the module does not import. The VM has no such test.

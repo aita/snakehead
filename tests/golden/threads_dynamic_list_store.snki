@@ -1,0 +1,12 @@
+snakehead-interface 1
+module threads_dynamic_list_store (threads_dynamic_list_store.py)
+imports threading
+class Cell: heap
+  field n: Any
+  field pad: list[Any]
+  def __init__(n: Any) -> None: may raise RecursionError; may allocate; escapes n
+def work(xs: Any, k: Any, rounds: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes xs, k, rounds
+def main() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
+def $init() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
+def $start() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
+cpp-interface 2a804af35e7bfe00a3292c7bc6b5ec9d
