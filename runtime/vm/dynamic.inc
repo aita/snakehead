@@ -966,9 +966,14 @@ bool set_has_h(Object* s, Word key, std::int64_t h)
     const std::uint64_t j = set_lookkey(s, key, h);   // (first: an __eq__ may make the table anew)
     return !raised() && st(s)[2 * j].u != SLOT_EMPTY;
 }
+// (dynamic.cpp's looked_hash: a set is looked for as the frozenset of its elements)
+std::int64_t looked_hash(Word key)
+{
+    return is_set(key) && !is_frozenset_object(key.p) ? frozenset_hash(key.p) : hash_element(key);
+}
 bool set_has(Object* s, Word key)
 {
-    const std::int64_t h = hash_element(key);
+    const std::int64_t h = looked_hash(key);
     return !raised() && set_has_h(s, key, h);
 }
 
@@ -1094,7 +1099,7 @@ bool set_discard_h(Object* s, Word key, std::int64_t h)
 
 bool set_discard(Object* s, Word key)
 {
-    const std::int64_t h = hash_element(key);
+    const std::int64_t h = looked_hash(key);
     return !raised() && set_discard_h(s, key, h);
 }
 
