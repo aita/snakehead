@@ -460,7 +460,10 @@ struct Holding {
     Holding& operator=(const Holding&) = delete;
 };
 // While a key is hashed or compared for a table, which the function that does it does not know, none goes over
-#define SNAKEHEAD_VM_HOLD(o) const Holding holding_here(o)
+// (named by its line: a function may hold two)
+#define SNAKEHEAD_VM_HOLD_NAMED(o, line) const Holding holding_##line(o)
+#define SNAKEHEAD_VM_HOLD_AT(o, line) SNAKEHEAD_VM_HOLD_NAMED(o, line)
+#define SNAKEHEAD_VM_HOLD(o) SNAKEHEAD_VM_HOLD_AT(o, __LINE__)
 #define SNAKEHEAD_VM_WALK() const Holding holding_all(nullptr)
 #else
 #define SNAKEHEAD_VM_HOLD(o) static_cast<void>(0)
