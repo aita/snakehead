@@ -3,6 +3,75 @@
 The reference for types and functions: what is supported, and the rules. It also says how much of it is
 built in C++; you can pass over those parts. To start with Snakehead, read the [tutorial](tutorial.md).
 
+## In short
+
+| Supported | Not yet, among others |
+|---|---|
+| inference of the hints you leave out; `T \| None` and unions, narrowed by tests and `match` | a generic Protocol, or one with properties |
+| generics (`def f[T]`, `class Box[T]`), type aliases (`type Name = ...`) | type parameters of an alias, or with a default |
+| closures, lambdas, `*args`, `**kwargs` of one type, many decorators | decorators on generators and `async def` |
+| `Enum`, `NamedTuple`, `TypedDict`, `Literal`, `NewType`, `Protocol`, `overload` | generic protocols, `runtime_checkable`, overloads of `__init__` |
+| `Any`, narrowed before use | a `Literal` in a union with other types |
+
+<!-- from: examples/types_tour.py -->
+```python
+from dataclasses import dataclass
+from enum import Enum
+
+
+class Color(Enum):
+    RED = 1
+    GREEN = 2
+
+
+@dataclass
+class Circle:
+    radius: float
+
+
+@dataclass
+class Square:
+    side: float
+
+
+type Shape = Circle | Square
+
+
+def area(shape: Shape) -> float:
+    match shape:
+        case Circle(radius=r):
+            return 3.0 * r * r
+        case Square(side=s):
+            return s * s
+
+
+def last[T](items: list[T]) -> T | None:
+    return items[-1] if items else None
+
+
+def main() -> None:
+    shapes: list[Shape] = [Circle(1.0), Square(2.0)]
+    areas = [area(s) for s in shapes]
+    print(areas)
+    end = last(areas)
+    if end is not None:
+        print(f"last {end:.1f}")
+    print(Color.GREEN.name, Color(1) == Color.RED)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/types_tour.out -->
+```
+[3.0, 4.0]
+last 4.0
+GREEN True
+```
+
+What follows is the full rules.
+
 ## Effects and the claims `@noalloc` and `@noraise`
 
 `snakehead check --effects FILE` prints, for each function and method, what the two claims of
