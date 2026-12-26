@@ -1840,6 +1840,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
     expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) (dyn "builtin:fspath" TAny loc [ e ]))
+  | (TIter TAny | TOptional (TIter TAny)), _ when e.ty = TAny && dynamic_now () && !scope <> None ->
+    (match !settled_items loc target e with Some x -> x | None -> dyn_to loc ~target e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->
@@ -1905,6 +1907,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
   (* a tuple[int, ...] of dynamic code where a hint says a tuple of anything *)
   | TTupleOf TAny, _ when dynamic_now () && (match e.ty with TTupleOf t -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
+  (* ... an iterator of ints or of what else where a hint says one of anything: one that walks it *)
+  | TIter TAny, _ when dynamic_now () && (match e.ty with TIter t | TGen (t, _, _) -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc

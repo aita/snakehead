@@ -113,3 +113,31 @@ def tagged(t, *items):
 def register(app: Any) -> int:
     print(list(Tagged("t").each(1, "b", 2.5)), next(Tagged("u").each(3)), list(tagged(Tagged("v"), 1, None)))
     return app.add("shapes", everything)
+
+
+class Walk:
+    """What it calls and reads, its classes below have (it has not, which is no error of the module's)."""
+
+    def run(self, xs):
+        self.start(count=len(xs))
+        return [getattr(self, "visit_" + x, self.other)(x) for x in xs], self.width * 2
+
+
+class Print(Walk):
+    width = 4
+
+    def start(self, count):
+        print("start", count)
+
+    def visit_a(self, x):
+        return x.upper()
+
+    def other(self, x):
+        return "?" + x
+
+
+print(Print().run(["a", "b"]))
+try:
+    Walk().run([])
+except AttributeError as e:
+    print(e)

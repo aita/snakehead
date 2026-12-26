@@ -1,35 +1,40 @@
 snakehead-sourcemap 1
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
-26 8 class A:
-38 13 class B(A):
-46 17 class Fast:
-g 89
-90 17 class Fast:
-g 125
-126 17 class Fast:
-g 129
-130 17 class Fast:
-g 132
-133 17 class Fast:
+25 10 class C:
+43 28 stored(lambda: 1, "data"),
+g 63
+64 28 stored(lambda: 1, "data"),
 file dynamic_function_attributes.impl.cpp dynamic_function_attributes.py
-24 9 def run(self):
-26 10 return "A.run"
-30 18 def __init__(self, fast):
-36 19 if fast:
-38 20 self.run = self.quick
-45 21 self.fast = fast
-f 31 46 18 __init__
-49 23 def run(self):
-51 24 return "slow"
-55 26 def quick(self):
-57 27 return "quick"
-61 4 def other(self):
-65 5 return "other"
-f 62 66 4 other
-69 0 
-82 14 run = other
-g 88
-89 14 run = other
-94 30 print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
-f 70 110 1 <module>
-114 0 
+23 11 def m(self):
+25 12 return 1
+29 6 def f():
+31 7 return 1
+35 15 def stored(v, n):
+41 16 try:
+42 17 setattr(v, n, 3)
+l 42 43
+44 19 return "AttributeError"
+l 44 46
+l 47 47
+48 16 try:
+50 22 return "taken, or refused by name"
+f 36 51 15 stored
+53 28 stored(lambda: 1, "data"),
+f 54 58 28 <lambda>
+61 25 print(
+73 26 stored(f, "data"),
+g 78
+79 26 stored(f, "data"),
+82 27 stored(C().m, "data") == stored(f, "data"),
+87 25 print(
+g 92
+93 25 print(
+96 28 stored(lambda: 1, "data"),
+g 99
+100 28 stored(lambda: 1, "data"),
+103 25 print(
+104 26 stored(f, "data"),
+105 27 stored(C().m, "data") == stored(f, "data"),
+106 28 stored(lambda: 1, "data"),
+f 62 108 1 <module>
+112 25 print(

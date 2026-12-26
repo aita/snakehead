@@ -1,0 +1,86 @@
+snakehead-sourcemap 1
+file traceback.cppm ../../stdlib/traceback.py
+file traceback.impl.cpp ../../stdlib/traceback.py
+55 67 def _type_name(exc: BaseException, /) -> str:
+62 73 def _safe_str(exc: BaseException, /) -> str:
+87 209 def format_exception_only(exc: BaseException | None, /) -> list[str]:
+92 228 return _exception_only(exc)
+102 231 def _exception_only(exc: BaseException | None) -> list[str]:
+106 233 if exc is None:
+107 234 return ["NoneType: None\n"]
+111 235 text = _safe_str(exc)
+112 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
+115 237 try:
+117 238 notes = exc.__notes__
+l 116 119
+120 240 notes = []
+l 120 121
+122 241 for note in notes:
+125 242 for part in note.split("\n"):
+127 243 lines.append(part + "\n")
+131 244 return lines
+139 45 _RECURSIVE_CUTOFF = 3
+143 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+145 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+151 45 _RECURSIVE_CUTOFF = 3
+file dynamic_unicode_errors.cppm dynamic_unicode_errors.py
+38 26 def show(e):
+45 27 print(str(e), repr(e), f"{e}", [str(e)])
+53 28 print("".join(traceback.format_exception_only(e)), end="")
+f 39 57 26 show
+59 26 def show(e):
+66 27 print(str(e), repr(e), f"{e}", [str(e)])
+74 28 print("".join(traceback.format_exception_only(e)), end="")
+f 60 78 26 show
+80 26 def show(e):
+87 27 print(str(e), repr(e), f"{e}", [str(e)])
+95 28 print("".join(traceback.format_exception_only(e)), end="")
+f 81 99 26 show
+101 26 def show(e):
+108 27 print(str(e), repr(e), f"{e}", [str(e)])
+116 28 print("".join(traceback.format_exception_only(e)), end="")
+f 102 120 26 show
+123 39 lambda: b"a\xff".decode("ascii"),
+130 40 lambda: "a\xe9".encode("ascii"),
+137 41 lambda: b"\xe9\xe9".decode("utf-8"),
+144 39 lambda: b"a\xff".decode("ascii"),
+151 40 lambda: "a\xe9".encode("ascii"),
+158 41 lambda: b"\xe9\xe9".decode("utf-8"),
+file dynamic_unicode_errors.impl.cpp dynamic_unicode_errors.py
+24 39 lambda: b"a\xff".decode("ascii"),
+f 25 31 39 <lambda>
+33 40 lambda: "a\xe9".encode("ascii"),
+f 34 40 40 <lambda>
+42 41 lambda: b"\xe9\xe9".decode("utf-8"),
+f 43 49 41 <lambda>
+51 39 lambda: b"a\xff".decode("ascii"),
+f 52 58 39 <lambda>
+60 40 lambda: "a\xe9".encode("ascii"),
+f 61 67 40 <lambda>
+69 41 lambda: b"\xe9\xe9".decode("utf-8"),
+f 70 76 41 <lambda>
+79 4 import traceback
+90 6 for a, b in [
+125 18 print(
+148 23 print(UnicodeTranslateError("a\u4e00\n", a, b, "bad"))
+158 31 show(UnicodeDecodeError("utf-8", b"abc", 1, 2, "invalid"))
+162 32 show(UnicodeEncodeError("ascii", "abc", 0, 3, "why"))
+165 33 show(UnicodeTranslateError("abc", 0, 3, "why"))
+168 34 show(OSError(2, "No such file", "a"))
+171 35 show(OSError(99999, "strange"))
+174 36 show(OSError("one"))
+176 37 show(OSError(2, "No such file", "a", None, "b"))
+188 38 for f in [
+g 191
+192 38 for f in [
+g 196
+197 38 for f in [
+g 201
+202 38 for f in [
+208 43 try:
+210 44 f()
+l 209 212
+214 46 print(e, type(e).__name__)
+l 213 217
+f 80 220 1 <module>
+224 4 import traceback

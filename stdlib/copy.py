@@ -84,7 +84,7 @@ def copy(x: Any) -> Any:
     if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
         return __clone__(x)
 
-    copier = getattr(x, "__copy__", None)
+    copier = __own__(x, "__copy__")
     if copier is not None:
         return copier()
 
@@ -98,14 +98,14 @@ def copy(x: Any) -> Any:
 
 def _reduced(x, how):
     """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
-    reductor = getattr(x, "__reduce_ex__", None)
+    reductor = __own__(x, "__reduce_ex__")
     if reductor is not None:
         return reductor(4)
-    reductor = getattr(x, "__reduce__", None)
+    reductor = __own__(x, "__reduce__")
     if reductor is not None:
         return reductor()
     for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
-        if hasattr(x, name):
+        if __own__(x, name) is not None:
             raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
     return None
 
@@ -143,7 +143,7 @@ def _deepcopy(x, memo):
     elif cls.__module__ == "builtins":   # a range, a function ...: itself
         y = __clone__(x)
     else:
-        copier = getattr(x, "__deepcopy__", None)
+        copier = __own__(x, "__deepcopy__")
         if copier is not None:
             y = copier(memo)
         else:

@@ -3,7 +3,9 @@
 // the collector reports as a status. (The report of an exception is report.cpp's.)
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/os.hpp"
+#include "snakehead/core/bytes.hpp"
 #include "snakehead/core/message.hpp"
+#include "snakehead/core/text.hpp"
 #include "snakehead/bytes.hpp"
 #include "snakehead/core.hpp"
 #include "snakehead/bigint.hpp"
@@ -968,6 +970,49 @@ Int os_error_winerror(const BaseException* e)
 
 namespace {
 
+// The text of a UnicodeError that the program made of a codec, an object, where in it and a reason (no codec, for one of
+// translate()): false for one made of anything else, as those that a codec raised here are
+bool unicode_str_into(std::string& out, const BaseException* e)
+{
+    const bool decode = is_instance(e, &UnicodeDecodeError::descriptor);
+    const std::size_t skip = is_instance(e, &UnicodeTranslateError::descriptor) ? 0 : 1;
+    if ((!decode && skip == 1 && !is_instance(e, &UnicodeEncodeError::descriptor)) || args_size(e) != 4 + skip)
+        return false;
+    const Any &object = arg_at(e, skip), &from = arg_at(e, skip + 1), &to = arg_at(e, skip + 2), &why = arg_at(e, skip + 3);
+    const auto whole = [](const Any& a) { return a.kind() == Kind::Int || a.kind() == Kind::Bool; };
+    if ((skip == 1 && !any_is_str(arg_at(e, 0))) || !(decode ? any_is_bytes(object) : any_is_str(object)) || !whole(from) || !whole(to) || !any_is_str(why))
+        return false;
+    const auto number = [](const Any& a) { return a.kind() == Kind::Bool ? std::int64_t{unbox_bool(a)} : unbox_int(a).clamped(); };
+    const std::int64_t start = number(from), end = number(to);
+    if (skip == 1)
+        ((out += "'") += unbox_str(arg_at(e, 0)).view()) += "' codec ";
+    out += decode ? "can't decode " : skip == 1 ? "can't encode " : "can't translate ";
+    char one[snk_escape_max];
+    std::string_view shown;   // the byte or the character, where it is one that the object has
+    if (start >= 0 && end - 1 == start) {
+        if (decode) {
+            const bytes b = unbox_bytes(object);
+            if (const std::string_view v = b.view(); static_cast<std::uint64_t>(start) < v.size())
+                shown = std::string_view(one, snk_escape_hex(one, static_cast<unsigned char>(v[static_cast<std::size_t>(start)])));
+        } else {
+            const std::string_view t = unbox_str(object).view();
+            std::size_t at = 0;
+            for (std::int64_t k = 0; k < start && at < t.size(); k++)
+                at = snk_utf8_decode(t.data(), t.size(), at).next;
+            if (at < t.size())
+                shown = std::string_view(one, snk_escape_hex(one, snk_utf8_decode(t.data(), t.size(), at).code));
+        }
+    }
+    if (shown.empty())
+        (((out += decode ? "bytes" : "characters") += " in position ") += std::to_string(start) += "-") += std::to_string(end - 1);
+    else if (decode)
+        ((out += "byte 0x") += shown.substr(2)) += " in position " + std::to_string(start);
+    else
+        ((out += "character '") += shown) += "' in position " + std::to_string(start);
+    (out += ": ") += unbox_str(why).view();
+    return true;
+}
+
 // BaseException.__str__: "" for (), str(arg) for one (KeyError: repr(arg)), else str(args)
 #if defined(SNAKEHEAD_MCU)
 bool any_str_into(std::string& out, const BaseException* e);
@@ -1042,6 +1087,8 @@ bool exception_str_into(std::string& out, const BaseException* e)
         }
         return true;
     }
+    if (unicode_str_into(out, e))
+        return true;
     const std::size_t n = args_size(e);
     if (n == 1) {
         const Any& a = arg_at(e, 0);

@@ -200,6 +200,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_str_method(const Any& self, std::string_
 // whether CPython's type of a (a built-in one) has the attribute: hasattr()'s answer, which
 // attribute_error tells from an attribute that is not built here yet
 bool builtin_attribute(const Any& a, std::string_view name);
+// ... whether CPython gives every value of the kind the special name (__doc__, __dict__...): a "function", a "method", a
+// "builtin_function_or_method", a "method_descriptor" (str.upper), a built-in "type", a "class" of the program, an "object" of one
+// or, without a __dict__, its "slots", a "dataclass"'s, whose own names these are, and any other, which has object's
+bool special_name(std::string_view kind, std::string_view name);
+// ... and one that only some of the kind have, which is not known here: neither True nor False is CPython's answer
+bool unsure_name(std::string_view kind, std::string_view name);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void unsupported_attribute(const Any& a, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);

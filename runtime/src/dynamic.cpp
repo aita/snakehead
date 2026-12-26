@@ -1236,8 +1236,49 @@ constexpr struct {
 };
 }  // namespace
 
+bool special_name(std::string_view kind, std::string_view name)
+{
+    if (!name.starts_with("__"))
+        return false;
+    const std::string word = " " + std::string(name) + " ";
+    const auto in = [&](std::string_view names) { return names.find(word) != std::string_view::npos; };
+    if (kind == "dataclass")
+        return in(" __dataclass_fields__ __dataclass_params__ __match_args__ ");
+    if (in(object_names))
+        return true;
+    if (kind == "function" || kind == "method")
+        return in(" __annotate__ __annotations__ __builtins__ __call__ __closure__ __code__ __defaults__ __dict__ __get__ __globals__ "
+                  "__kwdefaults__ __module__ __name__ __qualname__ __type_params__ ") || (kind == "method" && in(" __func__ __self__ "));
+    if (kind == "builtin_function_or_method")
+        return in(" __call__ __module__ __name__ __qualname__ __self__ __text_signature__ ");
+    if (kind == "method_descriptor")
+        return in(" __call__ __get__ __name__ __objclass__ __qualname__ __text_signature__ ");
+    if (kind == "type" || kind == "class")
+        return in(" __base__ __bases__ __basicsize__ __call__ __dict__ __dictoffset__ __flags__ __instancecheck__ __itemsize__ __module__ "
+                  "__mro__ __name__ __or__ __prepare__ __qualname__ __ror__ __subclasscheck__ __subclasses__ __text_signature__ "
+                  "__type_params__ __weakrefoffset__ ") || (kind == "class" && in(" __annotate__ __annotations__ __firstlineno__ __static_attributes__ __weakref__ "));
+    if (kind == "slots" || kind == "namedtuple")
+        return in(" __module__ ") || (kind == "namedtuple" && (in(" __match_args__ ") || builtin_names("tuple").find(word) != std::string::npos));
+    if (kind == "iterator")
+        return in(" __iter__ __next__ ");
+    if (kind == "exception")
+        return in(" __dict__ __setstate__ ");
+    return kind == "object" && in(" __dict__ __module__ __weakref__ ");
+}
+bool unsure_name(std::string_view kind, std::string_view name)
+{
+    // (what functools.wraps() sets is not kept; a static and a class method are one kind here)
+    return (kind == "function" && name == "__wrapped__") || (kind == "class_level" && (name == "__self__" || name == "__func__" || name == "__wrapped__"))
+           || (kind == "iterator" && (name == "__length_hint__" || name == "__setstate__" || name == "__copy__" || name == "__class_getitem__"));
+}
+namespace {
+bool special_attribute(const Any& a, std::string_view name);
+}
+
 bool builtin_attribute(const Any& a, std::string_view name)
 {
+    if (name.starts_with("__") && special_attribute(a, name))
+        return true;
     const std::string_view type = a.kind() == Kind::Bool ? "int" : type_name(a);
     const std::string word = " " + std::string(name) + " ";
     for (const auto& t : type_names)
@@ -1257,10 +1298,14 @@ std::string builtin_names(std::string_view type)
     return names;
 }
 
+void unsupported_attribute(const Any& a, std::string_view name)
+{
+    return type_error("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
+}
 void missing_attribute(const Any& a, std::string_view name, const char* more)
 {
     if (builtin_attribute(a, name))   // one CPython has: never its AttributeError
-        return type_error("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
+        return unsupported_attribute(a, name);
     return raise_built(FaultKind::AttributeError, [&] {
         return quoted(a) + " object has no attribute '" + std::string(name) + "'" + more;
     });
@@ -1270,6 +1315,8 @@ void attribute_error(const Any& a, std::string_view name) { missing_attribute(a,
 void attribute_store_error(const Any& a, std::string_view name)
 {
     const std::string_view type = type_name(a);
+    if (type == "function")   // (CPython's has a __dict__ that takes it)
+        return type_error("setting '" + std::string(name) + "' of a function is not supported in dynamic code yet");
     for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "list", "tuple", "dict", "set", "frozenset", "range"})
         if (type == plain)
             return missing_attribute(a, name, " and no __dict__ for setting new attributes");
@@ -2471,6 +2518,41 @@ Any native_bound_of(const Any& self, std::string_view name)
     return native_bound_to(self, of_str(str(name)));
 }
 
+// (a static or a class method, of an object or of its class)
+bool is_class_level(const Any& a)
+{
+    return is_bound(a) && ((bound_obj(a)->method != nullptr && bound_obj(a)->method->class_level) || bound_obj(a)->self.kind() == Kind::Type);
+}
+bool is_data(const Descriptor* d)
+{
+    for (; d != nullptr; d = d->base)
+        if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_class) != 0)
+            return true;
+    return false;
+}
+// The names that CPython gives each value of a's kind (special_name)
+bool special_attribute(const Any& a, std::string_view name)
+{
+    if (a.kind() == Kind::Type) {
+        const std::string_view builtin = type_short_name(a.type_value());
+        const bool own = table_of(a.type_value()) != nullptr;
+        if (special_name(own ? "class" : "type", name))
+            return true;
+        return own ? is_data(a.type_value()) && special_name("dataclass", name)
+                   : builtin_type(builtin) == a.type_value() && builtin_names(builtin).find(" " + std::string(name) + " ") != std::string::npos;
+    }
+    if (is_func(a) || is_bound(a))
+        return special_name(is_func(a) ? "function" : "method", name);
+    if (is_native_bound(a))
+        return special_name(native_bound(a)->self.kind() != Kind::Type ? "builtin_function_or_method"
+                            : table_of(native_bound(a)->self.type_value()) != nullptr ? "function" : "method_descriptor", name);
+    if (has_table(a))
+        return special_name(namedtuple_table(a) != nullptr ? "namedtuple" : has_no_dict(a.type()) ? "slots" : "object", name)
+               || (is_data(a.type()) && special_name("dataclass", name));
+    const bool exception = a.object() != nullptr && !known(a) && is_instance(a.object(), &BaseException::descriptor);
+    return special_name(exception ? "exception" : is_iter(a) ? "iterator" : "", name);
+}
+
 // getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
 // v) or a class attribute
 bool object_getattr(const Any& v, std::string_view name, Any& out)
@@ -2521,8 +2603,16 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n.substr(n.rfind('.') + 1)));   // (npos + 1: all of it)
         return true;
     }
+    if (is_bound(v) && name == "__self__" && !is_class_level(v)) {
+        out = bound_obj(v)->self;
+        return true;
+    }
     if (is_native_bound(v) && name == "__name__") {
         out = native_bound(v)->name;
+        return true;
+    }
+    if (is_native_bound(v) && name == "__self__" && native_bound(v)->self.kind() != Kind::Type) {   // (str.upper has none)
+        out = native_bound(v)->self;
         return true;
     }
     const bool exception = v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor);
@@ -5822,13 +5912,18 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             }
             return is("hasattr") ? Any::of_bool(true) : out;
         }
-        if (!has_table(x[0]) && builtin_attribute(x[0], attr)) {
+        // (a function's, an exception's or an iterator's special names are known here, but a few)
+        const bool walks = is_iter(x[0]) && std::string_view(type_name(x[0])) != "generator";
+        const bool unsure = attr.starts_with("__") && unsure_name(is_func(x[0]) ? "function" : is_class_level(x[0]) ? "class_level" : walks ? "iterator" : "", attr);
+        const bool told = !unsure && (is_iter(x[0]) || is_func(x[0]) || is_bound(x[0]) || is_native_bound(x[0])
+                                      || (x[0].object() != nullptr && is_instance(x[0].object(), &BaseException::descriptor)));
+        if (!unsure && builtin_attribute(x[0], attr)) {
             if (is("hasattr"))
                 return Any::of_bool(true);
             return attribute_error(x[0], attr), Any();
         }
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
-        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
+        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !type_object && !told && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
         if (is("hasattr"))
             return Any::of_bool(false);
@@ -5847,7 +5942,11 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
-        if (!has_table(x[0]))
+        if (is_bound(x[0]))
+            return raise_built(FaultKind::AttributeError, [&] {
+                return "'method' object has no attribute '" + std::string(str_of(x[1]).view()) + "' and no __dict__ for setting new attributes";
+            }), Any();
+        if (!has_table(x[0]) && !known(x[0]) && !is_func(x[0]))
             return not_yet(std::string("setattr() of a '") + type_name(x[0]) + "'"), Any();
         return attribute_store_error(x[0], str_of(x[1]).view()), Any();
     }
@@ -5935,6 +6034,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (is_bytearray(x[0]))
             return box(bytes(byte_view(x[0])));
         return type_error(std::string("a bytes-like object is required, not '") + tp_name(x[0]) + "'"), Any();
+    }
+    if (is("__own__")) {   // (x, name): getattr(x, name, None) of what its class has of its own, and not object's
+        Any out;
+        return object_getattr(x[0], str_of(x[1]).view(), out) ? out : Any();
     }
     if (is("__clone__")) {
         if (is_bytearray(x[0]))
@@ -7685,6 +7788,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetAttr:
         if (object_getattr(x[0], name, r))
             return r;
+        if (x[0].kind() == Kind::Type && builtin_attribute(x[0], name))
+            return unsupported_attribute(x[0], name), Any();
         if (x[0].kind() == Kind::Type)
             return raise_built(FaultKind::AttributeError, [&] {
                 return "type object '" + std::string(type_attr_name(x[0].type_value()).view()) + "' has no attribute '" + std::string(name) + "'";

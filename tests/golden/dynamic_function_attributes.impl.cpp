@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_function_attributes;
@@ -16,53 +15,46 @@ import snakehead;
 namespace snk::dynamic_function_attributes {
 
 namespace py = snakehead;
-using py::Any, py::fn, py::str;
+using py::Any, py::AttributeError, py::Int, py::TypeError, py::fn, py::str;
 
 constexpr const char* snk_file_ = "dynamic_function_attributes.py";
 
-// L9: def run(self):
-SNK_SMALL str A::run()
+// L11: def m(self):
+SNK_SMALL Int C::m()
 {
-    return "A.run";
+    return 1;
 }
 
-// L18: def __init__(self, fast):
-SNK_SMALL void Fast::init_(bool fast)
+// L6: def f():
+SNK_SMALL Int f()
 {
-    SNK_DEF("__init__", 18, void);
-
-    static constinit const py::dyn::Site site_quick_1{"quick"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) snk_u_1, (Any) tmp_1);
-    if (fast) {
-        // L20: self.run = self.quick
-        Any snk_u = py::box(this);  SNK_KEEP(snk_u); SNK_GC();
-        Any snk_u_1 = py::box(str("run"));  SNK_KEEP(snk_u_1); SNK_GC();
-        Any tmp_1 = py::dyn::getattr(site_quick_1, py::box(this));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_1});
-                SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(20);
-    }
-    py::set_field(this, &Fast::fast, &Fast::fields_set_, 0) = fast;
+    return 1;
 }
 
-// L23: def run(self):
-SNK_SMALL str Fast::run()
+// L15: def stored(v, n):
+str stored(Any v, Any n)
 {
-    return "slow";
+    SNK_DEF("stored", 15, str);
+
+    str result = {};
+    bool returning = false;  SNK_ROOTS(v, n, result);
+    SNK_TRY {
+        py::dyn::run(py::dyn::Op(49), "setattr", {v, n, py::box(Int(3))});  SNK_CHECK_GC(17);
+    } SNK_EXCEPT(AttributeError) {
+        result = "AttributeError";  SNK_KEEP(result);
+        returning = true;
+    } SNK_EXCEPT(TypeError) {
+    } SNK_END_TRY
+    if (returning)
+        return result;
+    return "taken, or refused by name";
 }
 
-// L26: def quick(self):
-SNK_SMALL str Fast::quick()
+Any lambda_closure_0::operator()()
 {
-    return "quick";
-}
+    SNK_DEF("<lambda>", 28, Any);
 
-// L4: def other(self):
-SNK_SMALL Any other(Any self)
-{
-    SNK_DEF("other", 4, Any);
-
-    return py::box(str("other"));
+    return py::box(Int(1));
 }
 
 // dynamic_function_attributes.py's top, which the initialisation runs.
@@ -70,43 +62,49 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_run_1{"run"};
-    static constinit const py::dyn::Site site_run_2{"run"};
-    static constinit const py::dyn::Site site_run_3{"run"};
-    static constinit const py::dyn::Site site_run_4{"run"};
-    dynamic_function_attributes::snk_u_Zudyncls_BZd_run =
-            py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((Any) tmp_1, (Any) held30, (Any) held30_2, (Fast*) fast_1, (Any) held30_3,
-                    (Fast*) fast_2, (Any) held30_4);
-    // L14: run = other
-    Any tmp_1 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::other>,
-            fn<Any(Any)>>(dynamic_function_attributes::other,
+    static constinit const py::dyn::Site site_m_1{"m"};
+            SNK_ROOTS((Any) v, (str) stored_1, (Any) tmp_1, (str) stored_2, (Any) v_1,
+                    (str) stored_3, (Any) tmp_2, (str) stored_4);
+    // L25: print(
+    //          stored(f, "data"),
+    //          stored(C().m, "data") == stored(f, "data"),
+    //          stored(lambda: 1, "data"),
+    //      )
+    Any v =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::f>,
+            fn<Int()>>(dynamic_function_attributes::f,
             []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"self", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"other", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    dynamic_function_attributes::snk_u_Zudyncls_BZd_run = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(14);
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
+            SNK_KEEP(v); SNK_GC();
+    str stored_1 = dynamic_function_attributes::stored(v, py::box(str("data")));
+            SNK_KEEP(stored_1); SNK_CHECK_GC(26);
+    Any tmp_1 = py::dyn::getattr(site_m_1, py::box(py::make<C>()));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    str stored_2 = dynamic_function_attributes::stored(tmp_1, py::box(str("data")));
+            SNK_KEEP(stored_2); SNK_CHECK_GC(27);
 
-    // L30: print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
-    Any held30 = py::dyn::callmethod(site_run_1, py::box(py::make<A>()), {});
-            SNK_KEEP(held30); SNK_CHECK_GC(30);
-
-    Any held30_2 = py::dyn::callmethod(site_run_2, py::box(py::make<B>()), {});
-            SNK_KEEP(held30_2); SNK_CHECK_GC(30);
-
-    Fast* fast_1 = py::init_rooted(py::make<Fast>(), true);  SNK_KEEP(fast_1); SNK_CHECK_GC(30);
-    Any held30_3 = py::dyn::callmethod(site_run_3, py::box(fast_1), {});
-            SNK_KEEP(held30_3); SNK_DROP(fast_1); SNK_CHECK_GC(30);
-
-    Fast* fast_2 = py::init_rooted(py::make<Fast>(), false);  SNK_KEEP(fast_2); SNK_CHECK_GC(30);
-    Any held30_4 = py::dyn::callmethod(site_run_4, py::box(fast_2), {});
-            SNK_KEEP(held30_4); SNK_DROP(fast_2); SNK_CHECK_GC(30);
-
-    py::print_in_turn(held30, held30_2, held30_3, held30_4);
-            SNK_DROP(held30_2, held30_3, held30_4, held30); SNK_CHECK_GC(30);
+    Any v_1 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::f>,
+            fn<Int()>>(dynamic_function_attributes::f,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"f", nullptr, 0}; return &info; }(),
+            [](const fn<Int()>& f, [[maybe_unused]] const Any* a) -> Any { return py::box(f()); });
+            SNK_KEEP(v_1); SNK_GC();
+    str stored_3 = dynamic_function_attributes::stored(v_1, py::box(str("data")));
+            SNK_KEEP(stored_3); SNK_CHECK_GC(27);
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, v, v_1); SNK_CHECK_GC(28);
+    str stored_4 = dynamic_function_attributes::stored(tmp_2, py::box(str("data")));
+            SNK_KEEP(stored_4); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+    py::print(
+            py::line_arg(stored_1),
+            stored_2 == stored_3,
+            py::line_arg(stored_4));
+            SNK_DROP(stored_1, stored_2, stored_3, stored_4); SNK_CHECK_GC(28);
 }
 
 // The module's initialisation (dynamic_function_attributes.py's top): it runs once, at the first
@@ -118,51 +116,30 @@ void snk_h_init()
         return;
     }
     done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
-    }
     snk_h_top();
     if (py::raised()) {
         done = false;
     }
 }
 
-// L0: def other(self):
+// L25: print(stored(f, "data"), stored(C().m, "data") == stored(f, "data"), stored(lambda: 1,
+//         "data"),)
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_function_attributes::snk_h_init();  SNK_CHECK(0);
+    dynamic_function_attributes::snk_h_init();  SNK_CHECK(25);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
+void C::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+SNK_CLASS_TABLES(C, "C", "__main__");
 
-void B::trace_fields(py::Tracer& t) const
-{
-    A::trace_fields(t);
-}
-
-const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
-        &B::descriptor};
-const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
-
-void Fast::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->fast);
-    py::trace(t, this->dyn_attrs_);
-}
-
-SNK_CLASS_TABLES(Fast, "Fast", "__main__");
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_function_attributes

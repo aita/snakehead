@@ -1530,6 +1530,7 @@ std::string type_text(const Image* im, std::uint32_t t)
         return t;
     }
     case T_KIND: return d.a == 0 ? "dict" : d.a == 1 ? "set" : "frozenset";
+    case T_GEN: return "Iterator";
     default: return "this type";
     }
 }
@@ -3493,9 +3494,32 @@ bool type_getattr(Word v, std::string_view name, Word* out)
     return false;
 }
 
+// a static or a class method, read from an object or from its class (whose self no code sees)
+bool is_class_level(Word v)
+{
+    if (!is_bound(v))
+        return false;
+    const auto* f = static_cast<const FnObj*>(v.p);
+    std::string_view name(f->fn->qualname);
+    name = name.substr(name.rfind('.') + 1);   // (npos + 1: all of it)
+    if (const VClass* c = script_class(wp(f->self_)))
+        for (const auto& [m, k] : c->members)
+            if (k == 6 && m == name)
+                return true;
+    return is_typebox(f->self_);
+}
+
 // a function value's __name__ and __qualname__
 bool function_attr(Word v, std::string_view name, Word* out)
 {
+    if (name == "__self__" && is_bound(v) && !is_class_level(v)) {
+        *out = wp(static_cast<FnObj*>(v.p)->self_);
+        return true;
+    }
+    if (name == "__self__" && is_native_bound(v)) {
+        *out = fields_of(static_cast<DynIter*>(v.p)->src.p)[0];
+        return !is_typebox(*out);   // (str.upper has none)
+    }
     if (name != "__name__" && name != "__qualname__")
         return false;
     if (is_native_bound(v)) {
@@ -3533,6 +3557,51 @@ bool exception_attr(Word v, std::string_view name, Word* out)
         return false;
     *out = from_any(r);
     return true;
+}
+
+bool is_data(const VClass* c) { return !c->namedtuple && (c->is_dataclass || c->dataclass_eq || c->dataclass_repr); }
+// Whether CPython gives every value of v's kind the special name (snakehead::dyn::special_name)
+bool special_attribute(Word v, std::string_view name)
+{
+    using snakehead::dyn::special_name;
+    if (!name.starts_with("__"))
+        return false;
+#if SNAKEHEAD_VM_LOADING
+    if (is_module(v))
+        return false;
+#endif
+    if (is_typebox(v)) {
+        const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == d)
+                return special_name("class", name) || (is_data(c) && special_name("dataclass", name));
+        return snakehead::dyn::builtin_attribute(to_any(v), name);
+    }
+    if (const VClass* c = script_class(v))
+        return special_name(c->namedtuple ? "namedtuple" : c->slots ? "slots" : "object", name) || (is_data(c) && special_name("dataclass", name));
+    if (is_native_bound(v)) {
+        const Word self = fields_of(static_cast<DynIter*>(v.p)->src.p)[0];
+        if (!is_typebox(self))
+            return special_name("builtin_function_or_method", name);
+        const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(self.p)[0].p);
+        return special_name(snakehead::dyn::builtin_type(snakehead::type_short_name(d)) == d ? "method_descriptor" : "function", name);
+    }
+    if (any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype())
+        return special_name(is_bound(v) ? "method" : "function", name);
+    return false;
+}
+bool unsure_name(Word v, std::string_view name)
+{
+    const bool fn = any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype();
+    return snakehead::dyn::unsure_name(fn ? (is_class_level(v) ? "class_level" : is_bound(v) ? "" : "function")
+                                       : is_dyniter(v) && !is_native_bound(v) && !is_range(v) ? "iterator" : "", name);
+}
+// CPython's AttributeError, or for a name that it has a TypeError that says it is not built
+void missing_attribute(Word v, std::string_view name)
+{
+    if (special_attribute(v, name))
+        return throw_text<TypeError>("'" + std::string(name) + "' of a '" + any_tp_name(v) + "' is not supported in dynamic code yet");
+    return snakehead::dyn::attribute_error(to_any(v), name);
 }
 
 bool try_getattr(Word v, std::string_view name, Word* out)
@@ -3759,6 +3828,8 @@ Word dyn_getattr(Word v, std::string_view name)
         Word w;
         if (type_getattr(v, name, &w))
             return w;
+        if (special_attribute(v, name))
+            return missing_attribute(v, name), Word();
         return throw_text<AttributeError>("type object '" + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view())
                                    + "' has no attribute '" + std::string(name) + "'"), Word();
     }
@@ -3802,7 +3873,7 @@ Word dyn_getattr(Word v, std::string_view name)
         return from_any(r);
     if (snakehead::dyn::has_builtin_method(any_type_name(v), name))
         return new_native_bound(v, name);
-    return snakehead::dyn::attribute_error(to_any(v), name), Word();
+    return missing_attribute(v, name), Word();
 }
 
 snakehead::Any shared_any(Word w);
@@ -3875,6 +3946,10 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         if (c->slots)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, false, has_method(v, name) || class_attr(c, name) != nullptr);
     }
+    if (!is_bound(v) && special_attribute(v, "__defaults__"))   // (C.m too: a function in CPython)
+        return throw_text<TypeError>("setting '" + std::string(name) + "' of a function is not supported in dynamic code yet");
+    if (is_bound(v))
+        return throw_text<AttributeError>("'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes");
     return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 
@@ -3884,7 +3959,7 @@ Word raw_int(Word w) { return any_kind(w) == A_BOOL ? box_int(w.u == anyw::true_
 
 void no_method(Word v, std::string_view name)
 {
-    return snakehead::dyn::attribute_error(to_any(v), name);
+    return missing_attribute(v, name);
 }
 
 // v.name(args...) of dynamic code; args[0] is v
@@ -6275,10 +6350,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         Word out;
         if (try_getattr(x[0], attr, &out))
             return raised() ? Word() : name == "hasattr" ? box_bool(true) : out;
-        if (script_class(x[0]) == nullptr && snakehead::dyn::builtin_attribute(to_any(x[0]), attr)) {
+        if (attr.starts_with("__") && unsure_name(x[0], attr))
+            return throw_text<TypeError>(std::string(name) + "() of '" + attr + "' of a '" + any_type_name(x[0]) + "' is not supported in dynamic code yet"), Word();
+        if (special_attribute(x[0], attr) || (script_class(x[0]) == nullptr && snakehead::dyn::builtin_attribute(to_any(x[0]), attr))) {
             if (name == "hasattr")
                 return box_bool(true);
-            return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
+            return missing_attribute(x[0], attr), Word();
         }
         if (name == "hasattr")
             return box_bool(false);
@@ -6562,6 +6639,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)
             return wbytes(bytes(std::string(bview(x[0]).view())));
         return throw_text<TypeError>("a bytes-like object is required, not '" + std::string(any_tp_name(x[0])) + "'"), Word();
+    }
+    if (name == "__own__") {   // (x, name): getattr(x, name, None) of what its class has of its own, and not object's
+        Word out;
+        return try_getattr(x[0], as_str(x[1]).view(), &out) ? out : wp(nullptr);
     }
     if (name == "__clone__") {
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)

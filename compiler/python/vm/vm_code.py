@@ -49,7 +49,7 @@ from hir.hir import (
     YieldFrom,
     children,
 )
-from vm.image import Unsupported, u8, u16, u32, u64, ztext
+from vm.image import Unsupported, text, u8, u16, u32, u64, ztext
 from vm.vm_ops import FORGT, JFEQI, MOV
 from vm.vm_types import INT_MAX, INT_MIN, Gen, global_index, param_word, type_index
 
@@ -484,9 +484,7 @@ def emit_func(g: Gen, f: Frame, code: Code) -> None:
         u8(b, 1)
         u8(b, 0)
     for p in f.params:
-        name = p.name.encode("utf-8")
-        u32(b, len(name))
-        b.extend(name)
+        text(b, p.name.encode("utf-8"))
         u8(b, param_kind(p.kind) | LENT.index(p.lent) << 4)
         default_word(g, b, p.default)
     u32(b, len(code.words))

@@ -279,6 +279,13 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   values before they use the first: where one raises, or runs code of its own, the later values have been made already. A set or a dict takes them one at a time.
 - An operator of an `IntEnum`'s member in dynamic code that raises names the member's value, not its class, and the operator without its `=`:
   `E.A &= 1.5` says `unsupported operand type(s) for &: 'int' and 'float'`, where CPython says `for &=: 'E' and 'float'`. `stdlib/_enum.py` computes with the value.
+- Where dynamic code gives a value to a parameter or a name whose hint is `Iterator[Any]`, only an iterator is taken (a list is a
+  `TypeError`, where CPython does not look at the hint), and it is walked by another object (`it is xs` is `False` of the two).
+- In dynamic code `hasattr(x, name)` knows the special names that CPython gives every value of the kind (`__doc__`, `__dict__`, `__code__`...), and
+  reading one that is not built here is a `TypeError`, no `AttributeError`. A built-in function read as a value (`f = len`) has the special
+  names of a function of the program there, and the type of a static method read as a value is `method`.
+- A field with a tuple's hint (`p: tuple[int, ...]`) read twice by dynamic code gives two equal tuples (`x.p is x.p` is `False`,
+  and `id()` tells them apart); the objects in them are the same ones.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `open(p)` in dynamic code takes a `str` where the type of `p` is not known when compiling: a `Path`, `bytes` or a descriptor there is a `TypeError`
   (`expected str, got Path`), so `open(str(p))`.

@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file dynamic_special_names.cppm dynamic_special_names.py
+28 8 class C:
+41 16 class D:
+54 20 class NT(NamedTuple):
+73 24 class Slots:
+83 28 class Wrong(Exception):
+116 36 def g():
+g 172
+173 36 def g():
+g 217
+218 36 def g():
+file dynamic_special_names.impl.cpp dynamic_special_names.py
+28 11 def m(self):
+34 12 return self.k
+f 29 36 11 m
+51 20 class NT(NamedTuple):
+f 52 66 20 _make
+82 37 yield 1
+c 72 94 36 g
+121 32 def f():
+125 33 return 1
+f 122 126 32 f
+129 0 
+174 9 k = 1
+177 20 class NT(NamedTuple):
+179 25 __slots__ = ("a",)
+182 40 NAMES = [
+198 53 NAMES += [
+202 61 c = C()
+228 62 for what, v in [
+g 233
+234 62 for what, v in [
+236 64 ("c.m", c.m),
+238 62 for what, v in [
+239 64 ("c.m", c.m),
+240 65 ("C.m", C.m),
+242 62 for what, v in [
+243 65 ("C.m", C.m),
+244 66 ("append", [].append),
+246 62 for what, v in [
+247 66 ("append", [].append),
+248 67 ("upper", str.upper),
+251 62 for what, v in [
+252 67 ("upper", str.upper),
+253 62 for what, v in [
+255 69 ("int", int),
+257 62 for what, v in [
+258 69 ("int", int),
+259 62 for what, v in [
+262 71 ("g()", g()),
+263 62 for what, v in [
+275 78 ("iter", iter([1])),
+277 62 for what, v in [
+278 78 ("iter", iter([1])),
+279 79 ("map", map(str, [1])),
+283 62 for what, v in [
+284 79 ("map", map(str, [1])),
+285 62 for what, v in [
+291 83 ("{}", {}),
+292 62 for what, v in [
+293 83 ("{}", {}),
+294 62 for what, v in [
+314 86 print(what, " ".join(str(int(hasattr(v, n))) for n in NAMES))
+l 317 328
+l 329 332
+337 88 xs = [1, 2]
+342 89 it = iter(xs)
+347 90 print(xs.append.__self__ is xs, it.__next__.__self__ is it, c.m.__self__ is c)
+374 91 for v, n in [(c, "__dict__"), (f, "__code__"), (C, "__mro__"), (c, "none_such")]:
+g 381
+382 91 for v, n in [(c, "__dict__"), (f, "__code__"), (C, "__mro__"), (c, "none_such")]:
+403 92 try:
+405 93 getattr(v, n)
+l 404 409
+411 95 print(e)
+l 410 413
+l 414 414
+f 130 417 1 <module>
+421 0 

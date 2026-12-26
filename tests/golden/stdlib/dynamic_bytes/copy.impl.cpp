@@ -138,7 +138,7 @@ Any copy(Any x)
         return tmp_12;
     }
 
-    copier = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__copy__")), Any()});
+    copier = py::dyn::run(py::dyn::Op(49), "__own__", {x, py::box(str("__copy__"))});
             SNK_KEEP(copier); SNK_CHECK(87);
     if (!copier.is_none()) {
         // L89: return copier()
@@ -191,16 +191,16 @@ Any _reduced(Any x, Any how)
     Any reductor = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
-                    (str) _dyn_name_107_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
-                    (str) tmp_8);
-    reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce_ex__")), Any()});
+                    (str) _dyn_name_107_4, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6,
+                    (str) tmp_7);
+    reductor = py::dyn::run(py::dyn::Op(49), "__own__", {x, py::box(str("__reduce_ex__"))});
             SNK_KEEP(reductor); SNK_CHECK(101);
     if (!reductor.is_none()) {
         // L103: return reductor(4)
         Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_CHECK(103);
         return tmp_1;
     }
-    reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce__")), Any()});
+    reductor = py::dyn::run(py::dyn::Op(49), "__own__", {x, py::box(str("__reduce__"))});
             SNK_KEEP(reductor); SNK_CHECK(104);
     if (!reductor.is_none()) {
         // L106: return reductor()
@@ -212,26 +212,25 @@ Any _reduced(Any x, Any how)
                 "__getnewargs_ex__", "__getinitargs__"};  SNK_KEEP(held);
         for (str _dyn_name_107_4 : held) {  SNK_KEEP(_dyn_name_107_4);
             name = py::box(_dyn_name_107_4);  SNK_KEEP(name);
-            // L108: if hasattr(x, name):
+            // L108: if __own__(x, name) is not None:
             //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
             //         type(x), name))
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, name});
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "__own__", {x, name});
                     SNK_KEEP(tmp_3); SNK_CHECK(108);
-            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(108);
-            if (tmp_4) {
+            if (!tmp_3.is_none()) {
                 // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
                 //         type(x), name))
-                str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
+                str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
+                        SNK_KEEP(tmp_4); SNK_CHECK(109);
+                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {x});
                         SNK_KEEP(tmp_5); SNK_CHECK(109);
-                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "type", {x});
+                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_5}));
                         SNK_KEEP(tmp_6); SNK_CHECK(109);
-                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
+                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
                         SNK_KEEP(tmp_7); SNK_CHECK(109);
-                str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                        SNK_KEEP(tmp_8); SNK_CHECK(109);
                 SNK_RAISE(py::exception_with<Error>(
-                        py::box(py::format("un(", tmp_5, ")copyable object of type ", tmp_7,
-                        ": it defines ", tmp_8, "()"))), 109);
+                        py::box(py::format("un(", tmp_4, ")copyable object of type ", tmp_6,
+                        ": it defines ", tmp_7, "()"))), 109);
             }
                     SNK_DROP(tmp_3);
         }
@@ -359,7 +358,7 @@ Any _deepcopy(Any x, Any memo)
     //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
     //           y = __clone__(x)
     //       else:
-    //           copier = getattr(x, "__deepcopy__", None)
+    //           copier = __own__(x, "__deepcopy__")
     //           if copier is not None:
     //               y = copier(memo)
     //           else:
@@ -388,7 +387,7 @@ Any _deepcopy(Any x, Any memo)
         //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
         //           y = __clone__(x)
         //       else:
-        //           copier = getattr(x, "__deepcopy__", None)
+        //           copier = __own__(x, "__deepcopy__")
         //           if copier is not None:
         //               y = copier(memo)
         //           else:
@@ -415,7 +414,7 @@ Any _deepcopy(Any x, Any memo)
             //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
             //           y = __clone__(x)
             //       else:
-            //           copier = getattr(x, "__deepcopy__", None)
+            //           copier = __own__(x, "__deepcopy__")
             //           if copier is not None:
             //               y = copier(memo)
             //           else:
@@ -440,7 +439,7 @@ Any _deepcopy(Any x, Any memo)
                 //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
                 //           y = __clone__(x)
                 //       else:
-                //           copier = getattr(x, "__deepcopy__", None)
+                //           copier = __own__(x, "__deepcopy__")
                 //           if copier is not None:
                 //               y = copier(memo)
                 //           else:
@@ -477,7 +476,7 @@ Any _deepcopy(Any x, Any memo)
                     //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
                     //           y = __clone__(x)
                     //       else:
-                    //           copier = getattr(x, "__deepcopy__", None)
+                    //           copier = __own__(x, "__deepcopy__")
                     //           if copier is not None:
                     //               y = copier(memo)
                     //           else:
@@ -513,7 +512,7 @@ Any _deepcopy(Any x, Any memo)
                         //         itself
                         //           y = __clone__(x)
                         //       else:
-                        //           copier = getattr(x, "__deepcopy__", None)
+                        //           copier = __own__(x, "__deepcopy__")
                         //           if copier is not None:
                         //               y = copier(memo)
                         //           else:
@@ -532,8 +531,8 @@ Any _deepcopy(Any x, Any memo)
                             y = py::dyn::run(py::dyn::Op(49), "__clone__", {x});
                                     SNK_KEEP(y); SNK_CHECK_GC(144);
                         } else {
-                            copier = py::dyn::run(py::dyn::Op(49), "getattr",
-                                    {x, py::box(str("__deepcopy__")), Any()});
+                            copier = py::dyn::run(py::dyn::Op(49), "__own__",
+                                    {x, py::box(str("__deepcopy__"))});
                                     SNK_KEEP(copier); SNK_CHECK_GC(146);
                             if (!copier.is_none()) {
                                 y = py::dyn::call(copier, {memo});  SNK_KEEP(y); SNK_CHECK(148);

@@ -1,0 +1,80 @@
+total: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 resumes a generator, which may do anything
+first: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 15 resumes a generator, which may do anything
+gen: noraise; may allocate: line 18 is a generator, whose call allocates its frame
+some: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 makes an object of what it stores as Any, which allocates
+Reader.__init__: noraise; may allocate: line 42 makes an object of what it stores as Any, which allocates
+Reader.line: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 45 runs a dynamic operation, which may do anything
+ints: noraise; may allocate: line 48 is a generator, whose call allocates its frame
+back: noraise; noalloc
+first_or: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 78 resumes a generator, which may do anything
+two: may raise ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 87 resumes a generator, which may do anything
+Up.__init__: noraise; noalloc
+Up.__iter__: noraise; noalloc
+Up.__next__: may raise StopIteration; may allocate: line 102 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+bad: may raise ZeroDivisionError; may allocate: line 106 is a generator, whose call allocates its frame
+_genexpr_23_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 is a generator, whose call allocates its frame
+_genexpr_24_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
+_genexpr_24_33_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
+_genexpr_24_52_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 is a generator, whose call allocates its frame
+_genexpr_26_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 is a generator, whose call allocates its frame
+_genexpr_26_22_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 is a generator, whose call allocates its frame
+_genexpr_29_10_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 is a generator, whose call allocates its frame
+_genexpr_30_10_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 is a generator, whose call allocates its frame
+_genexpr_31_10_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 31 is a generator, whose call allocates its frame
+_genexpr_32_10_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 is a generator, whose call allocates its frame
+_genexpr_55_11_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 55 is a generator, whose call allocates its frame
+_genexpr_57_11_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 is a generator, whose call allocates its frame
+_genexpr_60_19_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 is a generator, whose call allocates its frame
+_genexpr_61_12_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 61 is a generator, whose call allocates its frame
+_genexpr_63_10_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 is a generator, whose call allocates its frame
+_genexpr_73_16_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+_genexpr_73_40_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+_genexpr_73_40_gen2: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+_genexpr_73_40_gen3: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+_genexpr_73_40_gen4: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+_genexpr_73_40_gen5: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
+_genexpr_112_15_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 112 is a generator, whose call allocates its frame
+_genexpr_112_28_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 112 is a generator, whose call allocates its frame
+_genexpr_112_46_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 112 is a generator, whose call allocates its frame
+_genexpr_113_21_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 113 is a generator, whose call allocates its frame
+_genexpr_113_36_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 113 is a generator, whose call allocates its frame
+_genexpr_115_15_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 115 is a generator, whose call allocates its frame
+_genexpr_117_13_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 117 is a generator, whose call allocates its frame
+_genexpr_120_15_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 120 is a generator, whose call allocates its frame
+_genexpr_122_11_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 122 is a generator, whose call allocates its frame
+_genexpr_123_16_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 123 is a generator, whose call allocates its frame
+_genexpr_125_16_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 125 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 23 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which allocates a list (line 23)
+_genexpr_23_12 (line 23): noraise; may allocate: line 23 creates a generator, which allocates its frame
+_genexpr_24_12 (line 24): noraise; may allocate: line 24 creates a generator, which allocates its frame
+_genexpr_24_33 (line 24): noraise; may allocate: line 24 creates a generator, which allocates its frame
+_genexpr_24_52 (line 24): noraise; may allocate: line 24 creates a generator, which allocates its frame
+_genexpr_26_12 (line 26): noraise; may allocate: line 26 creates a generator, which allocates its frame
+_genexpr_26_22 (line 26): noraise; may allocate: line 26 creates a generator, which allocates its frame
+_genexpr_29_10 (line 29): noraise; may allocate: line 29 creates a generator, which allocates its frame
+_genexpr_30_10 (line 30): noraise; may allocate: line 30 creates a generator, which allocates its frame
+_genexpr_31_10 (line 31): noraise; may allocate: line 31 creates a generator, which allocates its frame
+_genexpr_32_10 (line 32): noraise; may allocate: line 32 creates a generator, which allocates its frame
+_genexpr_57_11 (line 57): noraise; may allocate: line 57 creates a generator, which allocates its frame
+_genexpr_60_19 (line 60): noraise; may allocate: line 60 creates a generator, which allocates its frame
+_genexpr_61_12 (line 61): noraise; may allocate: line 61 creates a generator, which allocates its frame
+_genexpr_63_10 (line 63): noraise; may allocate: line 63 creates a generator, which allocates its frame
+_genexpr_73_16 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+_genexpr_73_40 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+_genexpr_73_40 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+_genexpr_73_40 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+_genexpr_73_40 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+_genexpr_73_40 (line 73): noraise; may allocate: line 73 creates a generator, which allocates its frame
+_genexpr_112_15 (line 112): noraise; may allocate: line 112 creates a generator, which allocates its frame
+_genexpr_112_28 (line 112): noraise; may allocate: line 112 creates a generator, which allocates its frame
+_genexpr_112_46 (line 112): noraise; may allocate: line 112 creates a generator, which allocates its frame
+_genexpr_113_21 (line 113): noraise; may allocate: line 113 creates a generator, which allocates its frame
+_genexpr_113_36 (line 113): noraise; may allocate: line 113 creates a generator, which allocates its frame
+_genexpr_115_15 (line 115): noraise; may allocate: line 115 creates a generator, which allocates its frame
+_genexpr_117_13 (line 117): noraise; may allocate: line 117 creates a generator, which allocates its frame
+_genexpr_120_15 (line 120): noraise; may allocate: line 120 creates a generator, which allocates its frame
+_genexpr_122_11 (line 122): noraise; may allocate: line 122 creates a generator, which allocates its frame
+_genexpr_123_16 (line 123): noraise; may allocate: line 123 creates a generator, which allocates its frame
+_genexpr_125_16 (line 125): noraise; may allocate: line 125 creates a generator, which allocates its frame
+_genexpr_55_11 (line 55): noraise; may allocate: line 55 creates a generator, which allocates its frame

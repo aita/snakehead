@@ -27,6 +27,14 @@ let rec has_typed_list (t : ty) =
 let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
                         && c.origin = None && not (is_protocol c) && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
+(* A field's value that dynamic code gets as it is, an object, or one that no copy tells apart *)
+let rec by_reference (t : ty) =
+  match t with
+  | TClass k -> not k.value
+  | TOptional t | TMaybe t | TTupleOf t -> by_reference t
+  | TTuple ts | TUnion ts -> List.for_all by_reference ts
+  | t -> Semantic.Types.immutable t
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -50,19 +58,19 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | TList e when parts [ e ] -> Some (list_text e c)
   | TOptional (TList e) when parts [ e ] -> boxed c
   | TOptional (TDict (TStr, TAny)) when not field -> boxed c
-  | TTuple ts when not field && parts ts -> boxed c
-  | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || Semantic.Types.immutable e) -> boxed c
-  | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all Semantic.Types.immutable ts) -> boxed c
+  | TTuple ts when parts ts && (not field || by_reference t) -> boxed c
+  | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || by_reference e) -> boxed c
+  | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all by_reference ts) -> boxed c
   (* a generator: an iterator of dynamic code over its values *)
   | TGen (TAny, TAny, _) when not field -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
   | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
   | TMaybe t -> box_text ~field (or_none t) c
-  | TUnion ts when Semantic.Types.dyn_reads_as t && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
+  | TUnion ts when Semantic.Types.dyn_reads_as t ->
     Some ("snakehead::box(" ^ c ^ ")")
   (* a union with a typed list (list[int] | None): the member it holds, a list by reference *)
-  | TUnion ts when List.exists (function TList e -> e <> TAny | _ -> false) ts && not (field && List.exists (function TClass _ -> true | _ -> false) ts) ->
+  | TUnion ts when List.exists (function TList e -> e <> TAny | _ -> false) ts ->
     let member i t = if t = TNone then Some "snakehead::Any()" else box_text ~field t (Printf.sprintf "std::get<%d>(snk_u)" i) in
     let members = List.mapi member ts in
     if List.for_all Option.is_some members then

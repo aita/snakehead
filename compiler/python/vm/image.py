@@ -144,6 +144,7 @@ class Image:
         return self.next_const()
 
     def str_const(self, s: bytes) -> int:
+        s = s.replace(MARK_BYTES, b"")  # (a name with the mark and one without are one text)
         i = self.strs.get(s)
         if i is not None:
             return i

@@ -50,11 +50,9 @@ GAPS = {
 ONLY_VM = {
     "cases/many_locals": "a function of more than 256 registers",
 }
-UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
 COMPILED = {
-    **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
-    "cases/recursion_limit_deep": UNION_FIELD,
+    "cases/threads_dataclass": "a field that is a dict of lists, read by dynamic code, is a TypeError when compiled yet",
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",

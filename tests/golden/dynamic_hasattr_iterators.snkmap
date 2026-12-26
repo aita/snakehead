@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file dynamic_hasattr_iterators.cppm dynamic_hasattr_iterators.py
+27 9 class A:
+44 5 def g():
+71 29 (x for x in [1]),
+g 140
+141 29 (x for x in [1]),
+file dynamic_hasattr_iterators.impl.cpp dynamic_hasattr_iterators.py
+25 10 def __getitem__(self, i):
+30 11 return [1, 2][i]
+f 26 45 10 __getitem__
+61 6 yield 1
+c 51 73 5 g
+113 29 (x for x in [1]),
+c 107 136 29 _genexpr_29_4_gen
+c 140 171 29 _genexpr_29_4_gen
+f 209 213 29 _genexpr_29_4
+216 14 xs = [
+247 15 map(str, [1]),
+251 16 filter(None, [1]),
+253 17 zip([1], [2]),
+256 18 enumerate([1]),
+258 19 reversed([1]),
+260 20 reversed(range(3)),
+264 21 iter([1]),
+266 22 iter("a"),
+267 23 iter((1,)),
+269 24 iter({1: 2}),
+272 25 iter({1}),
+275 26 iter(range(3)),
+278 27 iter(b"a"),
+281 14 xs = [
+282 28 g(),
+283 29 (x for x in [1]),
+288 30 iter(A()),
+289 31 reversed({1: 2}),
+293 14 xs = [
+294 15 map(str, [1]),
+295 16 filter(None, [1]),
+296 17 zip([1], [2]),
+297 18 enumerate([1]),
+298 19 reversed([1]),
+299 20 reversed(range(3)),
+300 21 iter([1]),
+301 22 iter("a"),
+302 23 iter((1,)),
+303 24 iter({1: 2}),
+304 25 iter({1}),
+305 26 iter(range(3)),
+306 27 iter(b"a"),
+307 30 iter(A()),
+308 31 reversed({1: 2}),
+309 33 for x in xs:
+321 35 hasattr(x, "__next__"),
+324 36 hasattr(x, "__iter__"),
+327 37 hasattr(x, "__len__"),
+330 38 hasattr(x, "send"),
+333 39 hasattr(x, "zz"),
+336 34 print(
+f 217 340 1 <module>
+344 14 xs = [

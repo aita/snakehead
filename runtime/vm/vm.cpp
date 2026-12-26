@@ -3617,7 +3617,8 @@ bool is_own_object(const Object* o)
 // and __repr__ do. false where every argument is the runtime's to print.
 bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
-    if (e->args_ == nullptr)
+    // (these two have a __str__ of their own: errors.cpp)
+    if (e->args_ == nullptr || (!as_repr && (e->os_error_ != nullptr || is_instance(e, &snakehead::UnicodeError::descriptor))))
         return false;
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;

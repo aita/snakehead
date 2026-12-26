@@ -1,0 +1,7 @@
+snakehead-interface 1
+module dynamic_unicode_errors (dynamic_unicode_errors.py)
+imports traceback
+def show[T](e: T) -> None: may raise UnicodeEncodeError, RecursionError, ValueError; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeDecodeError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeDecodeError, UnicodeEncodeError; may allocate
+cpp-interface e4faa5b029861051bb9739f2e97a804d

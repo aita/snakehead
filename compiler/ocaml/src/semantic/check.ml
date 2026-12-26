@@ -5269,7 +5269,7 @@ and builtin_fn fs loc ~typed n args kws =
     (* the standard modules' own: an object like x with the values of its fields, and the names of
        those whose values a deep copy copies, a field made another's typed list or that list
        filled, and setattr() that a frozen dataclass takes too (stdlib/copy.py) *)
-    | "__clone__" | "__fields__" | "__alias__" | "__fill__" | "__put__"
+    | "__clone__" | "__fields__" | "__alias__" | "__fill__" | "__put__" | "__own__"
       when dynamic_now () && not typed && (Stdmods.in_std_module () || not (String.starts_with ~prefix:"__" n))
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
@@ -8829,7 +8829,7 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
       (* a method of dict's that the class leaves to the dict it holds (get, keys, items...) *)
       method_call fs loc f (dunder_of fs loc b c "_dict" [] ~order:[ 0 ]) attr args kws
     (* a method the class lacks: a class below it may have it, or it is CPython's AttributeError *)
-    | _ when mixed_now () && unboxable b.ty = None ->
+    | _ when dynamic_now () && unboxable b.ty = None ->
       if Dynamic.is_stored attr then stored_call fs loc b attr args kws else dyn_method_call fs loc b attr args kws
     | _ -> of_inner_class loc c attr; error loc "%s has no method %s" c.cname attr)
 
@@ -17486,6 +17486,31 @@ let () =
           error loc "a %s where a %s is expected: they are held apart, so the value is not passed on as it is: give it that type where it is made (name: %s = ...)"
             (ty_name e.ty) (ty_name target) (ty_name target) in
       match target, e.ty with
+      (* an iterator of dynamic code: a generator that walks it. (CPython takes any value, which a hint that says otherwise
+         would let be walked twice) *)
+      | (TIter TAny | TOptional (TIter TAny)), TAny ->
+        let e_ d = A.mk d l in
+        let call f xs = e_ (A.Call (a_name f l, xs, [])) and str s = e_ (A.Constant (A.Str s)) in
+        Some (bind_first ~always:true fs "settled" l e (fun x ->
+            let x = a_name (match x.e with Local v -> v.vname | _ -> assert false) l in
+            let none = e_ (A.Compare (x, [ A.Is ], [ e_ (A.Constant A.None_) ])) in
+            let other = e_ (A.UnaryOp (A.Not, call "hasattr" [ x; str "__next__" ])) in
+            let optional = target <> TIter TAny in
+            let test = if optional then e_ (A.BoolOp (A.And, [ e_ (A.UnaryOp (A.Not, none)); other ])) else other in
+            let text = e_ (A.BinOp (str ("expected " ^ ty_name target ^ ", got "), A.Add, e_ (A.Attribute (call "type" [ x ], "__name__")))) in
+            let parts = check_stmt fs (a_if test [ { A.s = A.Raise (Some (call "TypeError" [ text ]), None); sloc = l } ] [] l) in
+            let walk = e_ (A.GeneratorExp (v, gen v x)) in
+            let made = match check_expr fs walk with
+              | { e = Comp (made, _); _ } as c -> (
+                match List.rev made with
+                | { s = Assign (_, { e = Call (Builtin { bk = AnyBox; _ }, [ g ], _); _ }); _ } :: before ->
+                  let v = new_var (Hidden.part "settled_walk" l) (TIter TAny) in
+                  { c with e = Comp (List.rev (mk_stmt (Assign (v, expect_ty l ~target:(TIter TAny) g)) l :: before), v); ty = TIter TAny }
+                | _ -> error loc "internal error: a generator expression without its box")
+              | _ -> error loc "internal error: a generator expression without its box" in
+            let made = if optional then mk (IfExp (check_expr fs none, mk None_ target l, expect_ty l ~target made)) target l else made in
+            let v = new_var (Hidden.part "settled_iter" l) target in
+            mk (Comp (parts @ [ mk_stmt (Assign (v, made)) l ], v)) target l))
       | TList t, TList _ -> must_be_fresh (); Some (held (items t))
       | TTupleOf t, (TTupleOf _ | TTuple _) ->
         Some (held (fun xs ->
