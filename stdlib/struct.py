@@ -492,6 +492,8 @@ def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: A
 class Struct:
     """Struct(format) --> compiled struct object"""
 
+    size: int = -1  # (what an object of a subclass has before its __init__ calls this one)
+
     def __init__(self, format: str | bytes) -> None:
         # (a format that is an error leaves the object, made before, as it was)
         text = _text(format)
