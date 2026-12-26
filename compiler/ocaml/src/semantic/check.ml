@@ -4130,6 +4130,11 @@ and compare_checked fs loc ops xs =
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     (* members are singletons: identity is equality *)
     mk (Compare ((match op with A.Is | A.Eq -> A.Eq | _ -> A.NotEq), x, y)) TBool loc
+  (* True and False are singletons *)
+  | [ (A.Is | A.IsNot) as op ], [ ({ ty = TBool; _ } as x); { e = Bool b; _ } ] ->
+    if b = (op = A.Is) then x else mk (Not x) TBool loc
+  | [ (A.Is | A.IsNot) as op ], [ ({ ty = TBool; _ } as x); ({ ty = TBool; _ } as y) ] ->
+    mk (Compare ((if op = A.Is then A.Eq else A.NotEq), x, y)) TBool loc
   | _ ->
     List.iter (fun op -> match op with
         | A.Is | A.IsNot -> error loc "`is` is only supported as `is None` / `is not None`, and between two objects, lists, dicts, sets or bytearrays"
@@ -12887,7 +12892,13 @@ and check_if fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt list) 
      the field holds a list on both ways *)
   let ends = (if exits ~is_exit:(is_sys_exit fs) body then [] else [ then_end ]) @ (if exits ~is_exit:(is_sys_exit fs) orelse then [] else [ else_end ]) in
   fs.narrowed <- add_missing kept (meet ends);
-  one (If (c, b, o))
+  let st = mk_stmt (If (c, b, o)) loc in
+  if orelse = [] && not (dynamic_now ()) then
+    Option.iter (fun (key, tested) ->
+        let tested = ref tested in
+        iter_expr (fun (x : expr) -> match x.e with Local v when v.vid = key -> tested := Defassign.Own v | _ -> ()) c;
+        Hashtbl.replace Defassign.covering st.id !tested) (leaves_nothing else_n);
+  [ st ]
 
 (* for ... else, while ... else: the else block runs when the loop ends without a break.
    Without a break of the loop's own, it is the statements after the loop; with one, a hidden

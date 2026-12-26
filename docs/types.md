@@ -1274,6 +1274,13 @@ nothing left once `isinstance()`, `is None` or the cases of a `match` have teste
 Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: the
 names of `match a, b:`.
 
+An `if` with its `elif`s, or one `if` after another, that leaves nothing needs no `else`: the path past the last test is
+dead, as mypy finds it (`Check.check_if` notes the test in `Defassign.covering`). So the function need not return after it,
+and what every branch assigns, a name or a field of `__init__`, is assigned (`tests/cases/if_covers_every_value.py`). Only
+a function that is refused without this is changed (`Passes.close_ifs`): there the last test becomes the chain's `else`
+where nothing can have changed the value since the first one, and otherwise gets an `else` that raises `AssertionError`
+(SPEC.md 4.3 row 10a). A `Flag` is never covered: its values are more than its members.
+
 A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
 and `in` a tuple of constants (with its `else`), as a local does; `not in`
 narrows only in its `else`, as for a local. Nothing reads such a field again: it is held as

@@ -61,6 +61,20 @@ let with_breaks f =
 (* Only following the paths (completes): reads are not checked. *)
 let quiet = ref false
 
+(* The ifs without an else whose test cannot fail, as the tests before leave no other value (`elif c is Color.BLUE:`
+   after RED and GREEN; Check.check_if), by the statement's id, each with what may change the value between the tests.
+   mypy takes
+   the path past one for dead. Here it is a path of the program, as in the C++, unless a function is refused with it:
+   then Passes.definite_assignment checks the function again with [close], and writes an else where one was needed
+   ([closed]). Lifetime: one program (Front.load_program). *)
+type tested =
+  | Own of var   (* a local: no other code, unless functions share it *)
+  | Still        (* a field, and no code runs between: another thread *)
+  | Shared       (* a field: any code that ran between *)
+let covering : (int, tested) Hashtbl.t = Hashtbl.create 16
+let close = ref false
+let closed : (int, unit) Hashtbl.t = Hashtbl.create 16
+
 (* The module whose initialisation is checked: its variables' reads there are checked as a
    local's; elsewhere a module variable is assigned by the initialisation that ran before. *)
 let init_of : string option ref = ref None
@@ -280,6 +294,14 @@ and stmt (st : state) (s : stmt) : state =
       let skips = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some true) st in
       let after = join (block runs b) (block skips o) in
       normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after)
+    | If (c, b, []) when !close && Hashtbl.mem covering s.id ->
+      let t, f = cond set c in
+      let runs = block (after t) b and skips = after f in
+      if runs = [] || not (S.subset (assigned runs) (assigned skips)) then begin
+        Hashtbl.replace closed s.id ();
+        runs
+      end
+      else join runs skips
     | If (c, b, o) -> let t, f = cond set c in join (block (after t) b) (block (after f) o)
     (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
        except clauses may have unbound their `as` names; what follows it also after a break *)
