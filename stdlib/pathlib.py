@@ -539,6 +539,13 @@ class Path(PurePath):
         with FileIO(self._str, "rb") as f:
             return f.read()
 
+    def open(self, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+             newline: str | None = None) -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
+        """Open the file pointed to by this path and return a file object, as
+        the built-in open() function does."""
+        # (of a path whose type is known when it runs: a call of a Path's is _snk_method_open's)
+        return open_as(self._str, mode, buffering, encoding, errors, newline, True)
+
     def read_text(self, encoding: str | None = None, errors: str | None = None, newline: str | None = None) -> str:
         """Open the file in text mode, read it, and close the file."""
         with _snk_method_open(self, "r", -1, encoding, errors, newline) as f:

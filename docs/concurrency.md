@@ -1,6 +1,47 @@
 # The language: generators, coroutines and jobs
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+## In short
+
+| You write | Support |
+|---|---|
+| generators, `yield`, `yield from`, generator methods | yes; some forms are [not yet](differences.md#not-yet) |
+| `threading`, `concurrent.futures.ThreadPoolExecutor` | compiled programs; threads share the program's objects, with no global lock |
+| `InterpreterPoolExecutor` | jobs: each has its own heap, and gets copies |
+| `async def`, `await` | only with a C++ host that runs the coroutines; there is no `asyncio` |
+
+The register VM runs one thread: it has no `threading` and no pool.
+
+<!-- from: examples/pool.py -->
+```python
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+
+
+def chunks(limit: int, size: int) -> Iterator[tuple[int, int]]:
+    for start in range(0, limit, size):
+        yield start, min(start + size, limit)
+
+
+def total(part: tuple[int, int]) -> int:
+    start, end = part
+    return sum(range(start, end))
+
+
+def main() -> None:
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        print(sum(pool.map(total, chunks(1_000_000, 100_000))))
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/pool.out -->
+```
+499999500000
+```
+
+**The rest of this page is the detail**, including how each is built, for those who need it.
 
 ## Generators
 

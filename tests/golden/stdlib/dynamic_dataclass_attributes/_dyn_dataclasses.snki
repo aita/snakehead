@@ -1,0 +1,16 @@
+snakehead-interface 1
+module _dyn_dataclasses (../../stdlib/_dyn_dataclasses.py)
+imports copy
+class Field: heap
+  field name: Any
+  field init: Any
+  field repr: Any
+  field compare: Any
+  field kw_only: Any
+  def __init__(name: Any, options: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes name, options
+  def __repr__() -> str: may raise TypeError; noalloc
+def _names(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes obj
+def fields(class_or_instance: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes class_or_instance
+def replace(obj: Any, _dyn_changes: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes obj, _dyn_changes
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
+cpp-interface f83a33b01e86f3dbc4f05ac4303295cf

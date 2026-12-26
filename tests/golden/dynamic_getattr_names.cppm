@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -26,7 +27,7 @@ export namespace snk::dynamic_getattr_names {
 struct O : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    std::int64_t a{};
     Any dyn_attrs_{};
 
     // L6: def __init__(self):
@@ -94,9 +95,7 @@ void snk_h_start();
 
 // the names of class O for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_O_fields_[] = {
-    {"a", [](Object* o) -> Any { return py::box(static_cast<O*>(o)->a); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<O*>(o)->a = py::stored<Int>(o, x); }, true},
+    {"a", [](Object* o) -> Any { return py::box(Int(static_cast<O*>(o)->a)); }, nullptr, true},
 };
 inline const py::dyn::Method snk_dyn_O_methods_[] = {
     {"__init__", nullptr, 0,

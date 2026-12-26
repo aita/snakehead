@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_csv (../../stdlib/_dyn_csv.py)
+imports csv
+def $init() -> None: may allocate
+cpp-interface 3116ccb229fdf34c00cac65d23a02a99

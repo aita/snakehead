@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-47 380 def _floor(x: float, /) -> int: ...
-57 384 def _ceil(x: float, /) -> int: ...
-67 388 def _trunc(x: float, /) -> int: ...
-84 399 def floor(x: int | float, /) -> int:
-88 404 if isinstance(x, int):
-89 405 return x
-92 406 return _floor(x)
-100 413 def ceil(x: int | float, /) -> int:
-104 418 if isinstance(x, int):
-105 419 return x
-108 420 return _ceil(x)
-116 427 def trunc(x: int | float, /) -> int:
-120 432 if isinstance(x, int):
-121 433 return x
-124 434 return _trunc(x)
-129 46 inf: Final = float("inf")
-137 47 nan: Final = float("nan")
-143 46 inf: Final = float("inf")
+49 380 def _floor(x: float, /) -> int: ...
+59 384 def _ceil(x: float, /) -> int: ...
+69 388 def _trunc(x: float, /) -> int: ...
+86 399 def floor(x: int | float, /) -> int:
+90 404 if isinstance(x, int):
+91 405 return x
+94 406 return _floor(x)
+102 413 def ceil(x: int | float, /) -> int:
+106 418 if isinstance(x, int):
+107 419 return x
+110 420 return _ceil(x)
+118 427 def trunc(x: int | float, /) -> int:
+122 432 if isinstance(x, int):
+123 433 return x
+126 434 return _trunc(x)
+131 46 inf: Final = float("inf")
+139 47 nan: Final = float("nan")
+145 46 inf: Final = float("inf")
 file dynamic_math_floor.cppm dynamic_math_floor.py
 31 7 class Half:
 47 15 class Index:

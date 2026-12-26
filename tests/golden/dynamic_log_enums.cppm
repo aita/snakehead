@@ -70,6 +70,15 @@ inline Any snk_u_Zudyncls_KindZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_KindZd_A{};
 inline Any snk_u_Zudyncls_OwnZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OwnZd_X{};
+inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_ColorZd_RED{};
+inline bool snk_h_set_Zudyncls_ColorZd_BLUE{};
+inline bool snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_LevelZd_LOW{};
+inline bool snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_KindZd_A{};
+inline bool snk_h_set_Zudyncls_OwnZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_OwnZd_X{};
 
 // L33: def same(x):
 SNK_SMALL Any same(Any x);

@@ -55,6 +55,10 @@ inline Any snk_u_Zudyncls_EZd_A{};
 inline Any snk_u_Zudyncls_EZd_B{};
 inline Any snk_u_Zudyncls_EZd_D{};
 inline str x{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_EZd_A{};
+inline bool snk_h_set_Zudyncls_EZd_B{};
+inline bool snk_h_set_Zudyncls_EZd_D{};
 
 // L12: lambda:
 struct lambda_closure_0 {

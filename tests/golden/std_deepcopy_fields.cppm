@@ -197,7 +197,7 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, true}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"x", 7},
+    {"x", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_P_init_, 1,
@@ -205,7 +205,7 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a0_))); }, "P.__init__",
-        3, snk_dyn_P_data_, 1, &py::dyn::clone_object<P>};
+        131, snk_dyn_P_data_, 1, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Tree for dynamic code (snakehead::dyn::ClassTable)

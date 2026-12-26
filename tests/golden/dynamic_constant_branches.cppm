@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <variant>
@@ -28,7 +29,7 @@ export namespace snk::dynamic_constant_branches {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    std::int64_t v{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self):
@@ -48,6 +49,8 @@ struct C : Object {
 
 inline Any snk_u_Zudyncls_CZd_x{};
 inline Any snk_u_Zudyncls_CZd_Zuy{};
+inline bool snk_h_set_Zudyncls_CZd_x{};
+inline bool snk_h_set_Zudyncls_CZd_Zuy{};
 
 // L6: def get(o, key):
 SNK_SMALL Any get(Any o, Any key);
@@ -120,9 +123,7 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_P_fields_[] = {
-    {"v", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->v); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<P*>(o)->v = py::stored<Int>(o, x); }, true},
+    {"v", [](Object* o) -> Any { return py::box(Int(static_cast<P*>(o)->v)); }, nullptr, true},
 };
 inline const py::dyn::Method snk_dyn_P_methods_[] = {
     {"__init__", nullptr, 0,

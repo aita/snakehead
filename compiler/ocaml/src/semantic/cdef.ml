@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* The C declarations of a cffi build file's `ffibuilder.cdef("""...""")` (
-   tier 1; docs/hosts.md, "snakehead.ffi"): cffi's cdef grammar, read without a C compiler
+   tier 1; docs/ffi.md, "snakehead.ffi"): cffi's cdef grammar, read without a C compiler
    and without a preprocessor. It reads functions and typedefs of scalar types, char, pointers
    and arrays, structs, unions, enums and integer constants; everything else of cffi's grammar is an error that says what brings it. The C
    types a program names in a string (ffi.new("int *")) are read by the same parser

@@ -232,6 +232,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
     class_method_attributes::snk_u_Zudyncls_OwnZd_entries = py::stored_global<Any>(tmp_2);
             SNK_CHECK(52);
+    class_method_attributes::snk_h_set_Zudyncls_OwnZd_entries = true;
 }
 
 // The module's initialisation (class_method_attributes.py's top): it runs once, at the first import

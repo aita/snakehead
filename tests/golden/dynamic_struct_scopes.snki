@@ -29,4 +29,4 @@ class W: heap
   def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception, KeyboardInterrupt, BaseException; may allocate
-cpp-interface b08ba0d527c886f12a8419191b88ae83
+cpp-interface 3e2bc1edac9702dcd7f8a0b2880af05c

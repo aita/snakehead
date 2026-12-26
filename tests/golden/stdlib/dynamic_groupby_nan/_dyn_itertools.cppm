@@ -16,6 +16,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -56,7 +57,6 @@ struct Groups_ : Object {
 export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
-inline bool snk_h_set_Zumissing{};
 
 }  // namespace snk::_dyn_itertools
 

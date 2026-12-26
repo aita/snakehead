@@ -34,13 +34,13 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     Any args = py::box(_dyn_args);
 
     Any kwargs = py::box(_dyn_kwargs);
-    this->_name = py::stored<Any>(this, name);
-    if (!py::any_is_str(this->_name)) {
+    this->_snk_name = py::stored<Any>(this, name);
+    if (!py::any_is_str(this->_snk_name)) {
         // L352: raise TypeError("method name must be a string")
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("method name must be a string"))), 352);
     }
-    this->_args = py::stored<Any>(this, args);
-    this->_kwargs = py::stored<Any>(this, kwargs);
+    this->_snk_args = py::stored<Any>(this, args);
+    this->_snk_kwargs = py::stored<Any>(this, kwargs);
 }
 
 // L356: def __call__(self, obj, /):
@@ -48,11 +48,11 @@ SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
 
-    // L357: return getattr(obj, self._name)(*self._args, **self._kwargs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_name});
+    // L357: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
             SNK_KEEP(tmp_1); SNK_CHECK(357);
-    Any snk_u = this->_args;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
+    Any snk_u = this->_snk_args;  SNK_KEEP(snk_u);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_snk_kwargs});
             SNK_KEEP(tmp_2); SNK_CHECK(357);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(357);
     return tmp_3;
@@ -76,15 +76,15 @@ str methodcaller::repr_()
                     (list<Any>) comp_2, (Any) item362_38, (Any) tmp_6, (Iterator<Any>*) tmp_7,
                     (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held, (str) tmp_8,
                     (str) tmp_9, (str) tmp_10);
-    // L360: args = [repr(self._name)]
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_name}));
+    // L360: args = [repr(self._snk_name)]
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_snk_name}));
             SNK_KEEP(tmp_1); SNK_CHECK(360);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
-    // L361: args.extend([repr(a) for a in self._args])
+    // L361: args.extend([repr(a) for a in self._snk_args])
     Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(361);
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->_args}));
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->_snk_args}));
             SNK_KEEP(tmp_3); SNK_CHECK(361);
     Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
     while (generator_1->next(a)) {  SNK_KEEP(a);
@@ -94,11 +94,11 @@ str methodcaller::repr_()
     }
             SNK_KEEP(a); SNK_CHECK(361);
     py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(361);
-    // L362: args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+    // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
     Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(362);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any item362_38;  SNK_KEEP(item362_38);
-    Any tmp_6 = py::dyn::callmethod(site_items_1, this->_kwargs, {});
+    Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
             SNK_KEEP(tmp_6); SNK_CHECK(362);
     Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
             SNK_KEEP(tmp_7); SNK_CHECK(362);
@@ -125,9 +125,9 @@ str methodcaller::repr_()
 
 void methodcaller::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_name);
-    py::trace(t, this->_args);
-    py::trace(t, this->_kwargs);
+    py::trace(t, this->_snk_name);
+    py::trace(t, this->_snk_args);
+    py::trace(t, this->_snk_kwargs);
     py::trace(t, this->dyn_attrs_);
 }
 

@@ -7,7 +7,7 @@ A.__str__: may raise NameError, TypeError, AttributeError, ValueError, IndexErro
 t: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 72 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 27 makes a function value, which allocates
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 27)
-lambda (line 59): may raise NameError; noalloc
-lambda (line 65): may raise NameError; noalloc
+lambda (line 59): noraise; noalloc
+lambda (line 65): noraise; noalloc
 lambda (line 78): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 78 runs a dynamic operation, which may do anything
 lambda (line 81): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 81 runs a dynamic operation, which may do anything

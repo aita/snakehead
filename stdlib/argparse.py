@@ -1312,7 +1312,7 @@ class _SubParsersAction(Action):
             setattr(namespace, key, value)
 
         if arg_strings:
-            parser._unrecognized.extend(arg_strings)
+            parser._snk_unrecognized.extend(arg_strings)
 
 class _ExtendAction(_AppendAction):
     def __call__(self, parser, namespace, values, option_string=None):
@@ -1862,7 +1862,7 @@ class ArgumentParser(_ActionsContainer):
         self._positionals = None
         self._optionals = None
         self._subparsers = None
-        self._unrecognized = []
+        self._snk_unrecognized = []
         add_group = self.add_argument_group
         self._positionals = add_group(_('positional arguments'))
         self._optionals = add_group(_('options'))
@@ -2008,9 +2008,9 @@ class ArgumentParser(_ActionsContainer):
         else:
             namespace, args = self._parse_known_args(args, namespace, intermixed)
 
-        if self._unrecognized:
-            args.extend(self._unrecognized)
-            self._unrecognized = []
+        if self._snk_unrecognized:
+            args.extend(self._snk_unrecognized)
+            self._snk_unrecognized = []
         return namespace, args
 
     def _parse_known_args(self, arg_strings, namespace, intermixed):

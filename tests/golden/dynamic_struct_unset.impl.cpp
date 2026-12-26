@@ -177,8 +177,6 @@ SNK_SMALL Any g1()
     SNK_DEF("g1", 26, Any);  SNK_ROOTS((Any) rd_1);
 
     // L26: return rd(D, F1)
-    SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_F1, py::FaultKind::NameError,
-            "name 'F1' is not defined"), 26);  SNK_GC();
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, py::box(dynamic_struct_unset::F1));
             SNK_KEEP(rd_1); SNK_CHECK_GC(26);
     return rd_1;
@@ -188,7 +186,6 @@ SNK_SMALL Any g1()
 SNK_SMALL void change(str v)
 {
     dynamic_struct_unset::F = py::stored_global<str>(v);
-    dynamic_struct_unset::snk_h_set_F = true;
 }
 
 // L40: def g():
@@ -197,8 +194,6 @@ SNK_SMALL Any g()
     SNK_DEF("g", 40, Any);  SNK_ROOTS((Any) rd_1);
 
     // L40: return rd(D, F)
-    SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_F, py::FaultKind::NameError,
-            "name 'F' is not defined"), 40);  SNK_GC();
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, py::box(dynamic_struct_unset::F));
             SNK_KEEP(rd_1); SNK_CHECK_GC(40);
     return rd_1;
@@ -210,8 +205,6 @@ SNK_SMALL Any g2()
     SNK_DEF("g2", 43, Any);  SNK_ROOTS((Any) rd_1);
 
     // L43: return rd(D, G)
-    SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_G, py::FaultKind::NameError,
-            "name 'G' is not defined"), 43);  SNK_GC();
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, py::box(dynamic_struct_unset::G));
             SNK_KEEP(rd_1); SNK_CHECK_GC(43);
     return rd_1;
@@ -223,8 +216,6 @@ SNK_SMALL Any g3()
     SNK_DEF("g3", 47, Any);  SNK_ROOTS((Any) rd_1);
 
     // L47: return rd(D, K)
-    SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_K, py::FaultKind::NameError,
-            "name 'K' is not defined"), 47);  SNK_GC();
     Any rd_1 = dynamic_struct_unset::rd(dynamic_struct_unset::D, py::box(dynamic_struct_unset::K));
             SNK_KEEP(rd_1); SNK_CHECK_GC(47);
     return rd_1;
@@ -664,13 +655,10 @@ void snk_h_top()
     py::print(tr_2);  SNK_CHECK_GC(23);
 
     dynamic_struct_unset::F1 = py::stored_global<str>("<h");
-
-    dynamic_struct_unset::snk_h_set_F1 = true;
     // L27: print(g1())
     Any g1_1 = dynamic_struct_unset::g1();  SNK_KEEP(g1_1); SNK_CHECK(27);
     py::print(g1_1);  SNK_CHECK_GC(27);
     dynamic_struct_unset::F1 = py::stored_global<str>("<b");
-    dynamic_struct_unset::snk_h_set_F1 = true;
     // L29: print(g1())
     Any g1_2 = dynamic_struct_unset::g1();  SNK_KEEP(g1_2); SNK_CHECK(29);
     py::print(g1_2);  SNK_CHECK_GC(29);
@@ -696,8 +684,6 @@ void snk_h_top()
     py::print(tmp_4);  SNK_CHECK_GC(34);
 
     dynamic_struct_unset::F = py::stored_global<str>("<h");
-
-    dynamic_struct_unset::snk_h_set_F = true;
     // L41: print(g()); change("<b"); print(g())
     Any g_1 = dynamic_struct_unset::g();  SNK_KEEP(g_1); SNK_CHECK(41);
     py::print(g_1);  SNK_CHECK_GC(41);
@@ -705,12 +691,10 @@ void snk_h_top()
     Any g_2 = dynamic_struct_unset::g();  SNK_KEEP(g_2); SNK_CHECK(41);
     py::print(g_2);  SNK_CHECK_GC(41);
     dynamic_struct_unset::G = py::stored_global<str>("<h");
-    dynamic_struct_unset::snk_h_set_G = true;
     {
         auto&& held = list<str>{"<b", "<i"};  SNK_KEEP(held);
         for (str G_item_1 : held) {  SNK_KEEP(G_item_1); SNK_GC();
             dynamic_struct_unset::G = G_item_1;  SNK_POLL(44);
-            dynamic_struct_unset::snk_h_set_G = true;
             // L44: print(g2())
             Any g2_1 = dynamic_struct_unset::g2();  SNK_CHECK(44);
             py::print(g2_1);  SNK_CHECK(44);
@@ -721,10 +705,8 @@ void snk_h_top()
     Int tmp_5 = py::dyn::len(dynamic_struct_unset::D);  SNK_KEEP(tmp_5); SNK_CHECK(45);
     if (tmp_5 > 2) {
         dynamic_struct_unset::K = py::stored_global<str>("<b");
-        dynamic_struct_unset::snk_h_set_K = true;
     } else {
         dynamic_struct_unset::K = py::stored_global<str>("<h");
-        dynamic_struct_unset::snk_h_set_K = true;
     }
     // L48: print(g3())
     Any g3_1 = dynamic_struct_unset::g3();  SNK_KEEP(g3_1); SNK_CHECK(48);

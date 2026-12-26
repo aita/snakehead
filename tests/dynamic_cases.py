@@ -28,4 +28,7 @@ DYNAMIC = [
     *(f"{pre}class C:\n    x = 1\n    a = {v}\n" for v in ("C()", "[C]", "lambda: C()", "f(i for i in C)", "[C for i in y]", "x.C", "f(C=1)") for pre in ("", "C = 1\n", "import C\n", "import C.d\n", "from m import *\n", "if x:\n    def C(): pass\n", "C: int = 1\n", "C += 1\n", "def f():\n    C = 1\n")),
     "class C:\n    C = 1\n    a = C\n", "class C:\n    a = C()\n    __hash__ = None\n", "class C:\n    a = C\nC = 1\n",
     *(f"class C({b}):\n    x = 1\n    a = {v}\n" for b in ("", "Enum") for v in ("[x for i in y]", "[i for i in x if x]", "[x for x in x]", "lambda x=x: x", "{x: x for i in x for j in x}", "{x for i in y}", "f(x for i in x)", "[(lambda: x) for i in x], x")),
+    *(f"def f(o):\n    return sorted({a})\n" for a in ("vars(o)", "vars(o).items()", "vars(o).keys()", "vars(o).values()", "vars(o), reverse=True", "o.__dict__",
+      "k for k in vars(o)", "k for k, v in vars(o).items() if v", "(k, v) for k, v in vars(o).items()", "[k for k in vars(o)]", "v for k, v in vars(o).items()", "f(k) for k in vars(o)", "k for k in vars(o) if f(k)", "k for k in vars(o) for j in k", "g(vars(o))", "*vars(o)", "(k, 1 // v) for k, v in vars(o).items()", "(k, v.p) for k, v in vars(o).items()", "(k, (v, 1)) for k, v in vars(o).items()", "(k, a) for k, (a, b) in vars(o).items()")),
+    "sorted = 1\nsorted(vars(o))\n",
 ]

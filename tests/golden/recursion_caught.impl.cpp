@@ -38,7 +38,7 @@ Int Walker::walk(Int n)
 {
     SNK_DEF_RECURSIVE("walk", 32, Int);
 
-    this->steps += 1;  SNK_ROOTS(this, n, (Int) walk_1);
+    this->steps = py::counted(this->steps, 1, "Walker.steps");  SNK_ROOTS(this, n, (Int) walk_1);
     // L34: return self.walk(n + 1) + 1
     Int walk_1 = walk(n + 1);  SNK_KEEP(walk_1); SNK_DROP(n); SNK_CHECK_GC(34);
     return walk_1 + 1;

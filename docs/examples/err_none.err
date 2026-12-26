@@ -1,0 +1,1 @@
+err_none.py:5:7: error: unsupported operand types int | None and int

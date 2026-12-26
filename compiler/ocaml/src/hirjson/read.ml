@@ -81,7 +81,11 @@ let obj (j : json) f =
 let node j f = obj j (fun o -> let k = get o "k" text in f k o)
 let unknown what k = bad "%S is no %s" k what
 
-let str : json -> string = function `String s -> s | j -> obj j (fun o -> get o "hex" hex)
+let str j =
+  let s = match j with `String s -> s | j -> obj j (fun o -> get o "hex" hex) in
+  (* (a name with the mark of the program's own, beside which the C++ names are chosen: Syntax.Own_member) *)
+  if Syntax.Own_member.is_own s then Hashtbl.replace Syntax.Own_member.names (Syntax.Own_member.unmarked s) ();
+  s
 
 (* -- syntax ------------------------------------------------------------------------------ *)
 

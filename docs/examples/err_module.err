@@ -1,0 +1,1 @@
+err_module.py:1:8: error: import of socket: Snakehead does not support the module socket (the network comes from a host API, a stub named in snakehead.build)

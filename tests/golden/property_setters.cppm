@@ -9,6 +9,7 @@
 // through the base), a setter that raises, setattr() with a constant name.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -30,7 +31,7 @@ struct Thermostat : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     double _c{};
-    Int writes{};
+    std::int64_t writes{};
 
     // L7: def __init__(self, celsius: float) -> None:
     SNK_SMALL void init_(double celsius);

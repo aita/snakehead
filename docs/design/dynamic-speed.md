@@ -127,7 +127,7 @@ tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain 
 such question is met after that, the program is loaded again with every tuple held as one object.
 
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. Of 382 programs of the tests without hints, it is reached by 12. A name that only a
+finitely many names. Of 444 programs of the tests without hints, it is reached by 14 (`tests/types_lost.py`). A name that only a
 def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
 
 A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with

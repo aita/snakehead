@@ -32,20 +32,20 @@ class chain:
     """
 
     def __init__(self, *iterables):
-        self._items = _chained(iterables)
+        self._snk_items = _chained(iterables)
 
     @staticmethod
     def from_iterable(iterable):
         """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
         c = chain()
-        c._items = _chained(iterable)
+        c._snk_items = _chained(iterable)
         return c
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        return next(self._items)
+        return next(self._snk_items)
 
 
 def _chained(iterables):
@@ -76,7 +76,7 @@ class _Groups:
             self.same = False
 
     def in_group(self):
-        return self.more and (self.same or self.target == self.now)
+        return self.more and (self.same or self.now in (self.target,))   # (one object equals itself, and a nan one of its bits)
 
 
 def _grouper(g, id):

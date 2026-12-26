@@ -233,6 +233,11 @@ let rec base_method units (u : unit_in) (c : A.classdef) name : A.funcdef option
     | None -> None)
   | [] -> None
 
+let imports_copy units =
+  List.exists (fun (u : unit_in) ->
+      u.py = "copy" || List.exists (fun (_, (m, _)) -> m = "copy") u.imports
+      || List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "copy") als | _ -> false) u.ast.body) units
+
 (* The hints a method's slots must have whatever its calls: object's (__eq__ takes an object,
    __str__ gives a str) and those of the written method it overrides, with its parameters in
    the same places. *)
@@ -258,6 +263,10 @@ let forced_hints units (u : unit_in) (c : A.classdef) (f : A.funcdef) : form opt
          | _ -> ()) ps;
      if f.returns = None && !ret = None then ret := Some r
    | None -> ());
+  (* copy.deepcopy() calls it by its name, with a memo of its own (stdlib/copy.py) *)
+  (match (f.fname, ps) with
+   | "__deepcopy__", [ { annotation = None; aloc; _ } ] when !params = [] && imports_copy units -> params := [ (aloc, "object") ]
+   | _ -> ());
   if !params = [] && !ret = None then None
   else Some { params = List.rev !params; ret = !ret; locals = []; tparams = []; label = "forced" }
 
@@ -1071,11 +1080,20 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                     error fi.iu fi.istmt.sloc "is never called but by its name, by dynamic code") uncalled
     end;
     Anys.finish_run ();
+    let listed fi =
+      let public n = List.mem n fi.iu.registered in
+      not (String.contains fi.ikey '@')
+      && (match fi.icls with None -> public fi.idef.fname | Some c -> public c && (fi.idef.fname = "__init__" || not (W.is_private fi.idef.fname))) in
+    (* (in a build for tests all of them at once: one is met after another else) *)
+    (match if !Context.test_names = None then [] else List.filter listed uncalled with
+     | [] -> ()
+     | [ fi ] -> error fi.iu fi.istmt.sloc "%s is never called in the program, and a test may call it: its types cannot be inferred, so it needs written hints" fi.iqual
+     | first :: _ as all ->
+       error first.iu first.istmt.sloc "these are never called in the program, and a test may call them: their types cannot be inferred, so they need written hints: %s"
+         (String.concat ", " (List.map (fun fi -> Printf.sprintf "%s (%s:%d)" fi.iqual fi.iu.display fi.istmt.sloc.line) all)));
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
-        let public n = List.mem n fi.iu.registered in
-        if not (String.contains fi.ikey '@')
-           && (match fi.icls with None -> public fi.idef.fname | Some c -> public c && (fi.idef.fname = "__init__" || not (W.is_private fi.idef.fname))) then
+        if listed fi then
           error fi.iu fi.istmt.sloc "%s is never called in the program, and register= in snakehead.build lists it for a host: its callers are not here, so it needs written hints"
             fi.iqual;
         if fi.iu.root && W.main_guard fi.iu.ast.body = None && fi.icls = None && not (String.contains fi.ikey '@')
@@ -1217,7 +1235,7 @@ let signature_text (ff : fn_fill) (fm : form) =
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
   let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
-  Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
@@ -1226,8 +1244,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, tg ^ ": " ^ t)) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, v.vtarget ^ ": " ^ v.vhint)) r.vars in
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, Syntax.Own_member.written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines

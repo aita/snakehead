@@ -38,7 +38,8 @@ let not_yet what =
 
 let immutable = Semantic.Types.immutable
 
-let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : string) (t : ty) (read : string) =
+(* [machine]: a field held as a std::int64_t, which no dynamic code stores into (Semantic.Field_ranges) *)
+let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) ?(machine = false) (name : string) (t : ty) (read : string) =
   if t = TAny && self_of <> "" && has = None && written = None && not boxed then
     Printf.sprintf "    snakehead::dyn::any_field(%s, [](snakehead::Object* %s) -> snakehead::Any* { return &%s; })," (c_string name) self_of read
   else
@@ -47,10 +48,11 @@ let field_entry ?has ?written ~cn ~(self_of : string) ?(boxed = false) (name : s
   let atomic = Syntax.Threads.atomic_fields () && not boxed in
   let global = if self_of = "" then "_global" else "" in
   let loaded = if atomic then Printf.sprintf "snakehead::load%s(%s)" global read else read in
+  let loaded = if machine then "snakehead::Int(" ^ loaded ^ ")" else loaded in
   let get = match box_text ~field:true t loaded with
     | Some b -> Printf.sprintf "[](snakehead::Object* %s) -> snakehead::Any { return %s; }" self_of b
     | None -> Printf.sprintf "[](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }" (not_yet (Printf.sprintf "reading the attribute '%s' of a '%s'" name cn)) in
-  let set = match lent_text LKeep t "v" with
+  let set = match (if machine then None else lent_text LKeep t "v") with
     | Some given ->
       (* (converted, and tested, before the store: a conversion leaves its TypeError pending) *)
       let x = if t = TAny then given else "x" in
@@ -104,7 +106,24 @@ let why_not (ps : param list) (ret : ty) =
 let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option -> string option) (mod_vars : var list) (c : cls) =
   begin
     let shown n = purpose = Dynamic_code || not (Syntax.Ast_walk.is_private n) in
+    (* what the class has of a generic base, a template with no table of its own, in the base's type arguments *)
+    let c = if purpose <> Dynamic_code then c else
+        let rec up (k : cls) (acc : cls) = match k.base with
+          | Some b when b.origin <> None || b.targs <> [] || b.tparams <> [] ->
+            let g = generic_of b in
+            let ty = Semantic.Types.member_ty c in
+            let missing_m = List.filter (fun (m : meth) -> m.mname <> "__init__" && not (List.exists (fun (o : meth) -> Hir.shown_own o.mname = Hir.shown_own m.mname) acc.methods)) g.methods in
+            let missing_f = List.filter (fun (f : field) -> not (List.exists (fun (o : field) -> o.fname = f.fname) acc.fields)) g.fields in
+            up b { acc with
+                   methods = acc.methods @ List.map (fun (m : meth) ->
+                       { m with msig = { params = List.map (fun (p : param) -> { p with pty = ty p.pty }) m.msig.params; ret = ty m.msig.ret } }) missing_m;
+                   fields = acc.fields @ List.map (fun (f : field) -> { f with fty = ty f.fty }) missing_f }
+          | _ -> acc in
+        up c c in
     let c = if purpose = Dynamic_code then c else { c with fields = List.filter (fun (f : field) -> shown f.fname) c.fields } in
+    (* (a standard module's private one that CPython's class has not is not found by name) *)
+    let beside n = Hir.own_beside c n || Hir.has_ours c n in
+    let c = { c with fields = List.filter (fun (f : field) -> not (beside f.fname)) c.fields; methods = List.filter (fun (m : meth) -> not (beside m.mname)) c.methods } in
     let cn = cls_cpp c in
     let id = Semantic.Names.cpp c.cname in
     (* (a class _X is X_ in C++: no two underscores in a row, which C++ reserves) *)
@@ -123,7 +142,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             ((if is_defaultable g f.fname then None else Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit)),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
-        field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value f.fname f.fty (cast ^ "->" ^ n)) c.fields in
+        field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
     let attrs = List.filter_map (fun (v : var) ->
         match Syntax.Made.parts v.vname with
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
@@ -162,7 +181,22 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let read = if k.kty = TInt then "snakehead::Int(" ^ read ^ ")" else read in
         Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
           (box_text k.kty read)) c.classvars in
-    let attrs = props @ constants @ attrs in
+    (* the values of its body that are no constants of C++ (`kind = "box"`, Class_consts.moved), and what the class itself has of a
+       dataclass's defaults, for the modules that the program loads: an object finds its field first *)
+    let loaded = if purpose <> Dynamic_code || not !Dyn_conv.callables then [] else
+        let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf "%s(%s)" (cty t) x)) with
+          | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
+          | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
+                      (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
+        List.map (fun (n, _) ->
+            let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
+            match getter with
+            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
+            | _ -> entry n TNone None) c.moved
+        @ List.filter_map (fun (f : field) -> match f.fdefault with
+            | Some v when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
+            | _ -> None) c.dfields in
+    let attrs = props @ constants @ loaded @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
                                                && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)
@@ -238,11 +272,14 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     (* (a field's default_factory: the value it makes, a new one each call) *)
     let ctor_default (p : param) =
       if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
-      else Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
+      else
+        let rec made (k : cls) = if k.dataclass then Hir.dc_fields k else match k.base with Some b -> made b | None -> [] in   (* (its own, or a base's) *)
+        Option.bind (List.find_opt (fun (f : field) -> Syntax.Own_member.unmarked f.fname = p.pname) (made c)) (fun f -> f.fopts.ffactory_x) in
     let lents = Semantic.Given.ctor_lents c cparams in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
-        match lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a with
+        let whole = lent_text (if purpose = Dynamic_code then List.nth lents i else LRead) p.pty a in
+        match if whole = None && Semantic.Stdmods.is_std_module c.cmod then Dyn_conv.to_some_text p.pty a else whole with
           | None -> None
           | Some x ->
             match p.pdefault with
@@ -259,7 +296,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             (* (its members by name: __init__ may take them in another order, or leave some out) *)
             let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.mapi (fun i (x : string) -> if String.starts_with ~prefix:"a[" x then x else Printf.sprintf "a%d_" i) (List.filter_map Fun.id cargs)) in
             Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
-                Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt f.fname given)) c.fields))
+                Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt (Syntax.Own_member.unmarked f.fname) given)) c.fields))
           else if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %sreturn snakehead::box(%s); }" held (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
@@ -268,9 +305,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen) ] in
+    let generated = bits [ (64, not (Semantic.Decl.has_dict c)) ] lor if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen); (128, not (is_namedtuple c)) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
-        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
+        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     let lines =
       [ Printf.sprintf "// the names of class %s for %s (snakehead::dyn::ClassTable)" c.cname (if purpose = Dynamic_code then "dynamic code" else "a host") ]
@@ -306,6 +343,5 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
   end
 
 let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
-  (* no object is of a Protocol (each is of its own class), and a generic class is a template: it has no descriptor of its own *)
-  if is_protocol c || c.tparams <> [] || not (dynamic c || reached c) then []
+  if c.tparams <> [] || not (dynamic c || reached c) then []   (* (a generic class is a template: no table of T) *)
   else (let text, _, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in [ text ])

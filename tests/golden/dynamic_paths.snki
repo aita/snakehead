@@ -1,0 +1,11 @@
+snakehead-interface 1
+module dynamic_paths (dynamic_paths.py)
+imports pathlib os shutil glob fnmatch os.path
+def f[T, U](a: T, b: U) -> Any: may raise OverflowError, ZeroDivisionError, TypeError, AttributeError, ValueError, IndexError, KeyError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError; may allocate; escapes a, b
+def f1(a: Any, b: str) -> tuple[str, bool, Path, Path, str, str]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, Exception, MemoryError, LookupError; may allocate; escapes a, b
+class P: heap
+  def __fspath__() -> str: noalloc
+def f3(a: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError; may allocate; escapes a
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, AttributeError, KeyError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ZeroDivisionError, AttributeError, KeyError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, shutil.Error, shutil.SameFileError, shutil.SpecialFileError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface aa859bcc2132b8d5120f26506fdbc0ac

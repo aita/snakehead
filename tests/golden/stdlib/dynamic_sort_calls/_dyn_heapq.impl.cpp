@@ -1215,8 +1215,6 @@ void snk_h_top()
     // L307: _done = object()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(307);
     _dyn_heapq::_done = py::stored_global<Any>(tmp_1);  SNK_CHECK(307);
-
-    _dyn_heapq::snk_h_set_Zudone = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_heapq.py's top): it runs once, at the first import

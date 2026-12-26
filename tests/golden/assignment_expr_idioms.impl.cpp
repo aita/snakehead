@@ -45,10 +45,10 @@ SNK_SMALL str Lexer::next()
 {
     SNK_DEF_LEAF("next", 41, str);
 
-    if (this->i >= py::len(this->s)) {
+    if (py::small(this->i) >= py::len(this->s)) {
         return "";
     }
-    this->i += 1;
+    this->i = py::counted(this->i, 1, "Lexer.i");
     // L45: return self.s[self.i - 1]
     str item_1{};
     SNK_REQUIRE(this->s.item(this->i - 1, item_1), 45);

@@ -16,6 +16,7 @@ module;
 module dynamic_struct_parameters;
 
 import snakehead;
+import _dyn_math;
 import math;
 import struct_;
 
@@ -81,7 +82,7 @@ Any g_closure_0::operator()(Any x)
     if (!or_1) {
         bool tmp_2 =
                 py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {x, py::box(str("range"))}));  SNK_CHECK_GC(11);
+                {x, py::box(str("<sequence>"))}));  SNK_CHECK_GC(11);
         or_1 = tmp_2;
     }
     bool and_1 = or_1;
@@ -336,9 +337,6 @@ Any acc(Any d, Any fmt, Any got)
     bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {got, tmp_1}));
             SNK_CHECK_GC(44);
     if (tmp_2) {
-        // L44: []
-        SNK_REQUIRE(py::var_is_set(dynamic_struct_parameters::snk_h_set_Zudyndef_accZd_got,
-                py::FaultKind::NameError, "name '_dyndef_acc$_got' is not defined"), 44);  SNK_GC();
         got = dynamic_struct_parameters::snk_u_Zudyndef_accZd_got;  SNK_KEEP(got);
     }
     // L45: got.append(struct.unpack_from(fmt, d)[0])
@@ -443,8 +441,6 @@ void snk_h_top()
 
     dynamic_struct_parameters::snk_u_Zudyndef_accZd_got =
             py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
-
-    dynamic_struct_parameters::snk_h_set_Zudyndef_accZd_got = true;
     // L47: print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
     Any fmt = py::box(str("<h"));  SNK_KEEP(fmt); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);

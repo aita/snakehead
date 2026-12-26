@@ -8,6 +8,7 @@
 //         generator that closes.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -30,7 +31,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int shown{};
+    std::int64_t shown{};
 
     // L11: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

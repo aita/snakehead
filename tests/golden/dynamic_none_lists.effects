@@ -10,5 +10,6 @@ Cells.fill: may raise TypeError, IndexError; may allocate: line 38 allocates a d
 table: noraise; may allocate: line 42 allocates a list
 early: may raise MemoryError, IndexError, TypeError; may allocate: line 46 allocates a list
 leaf: may raise MemoryError; may allocate: line 51 allocates a list
-$init: may raise IndexError, TypeError, Exception, AttributeError, MemoryError, KeyError; may allocate: line 24 allocates a Piles object (its field piles is a list[D | None] | None)
-$start: may raise IndexError, TypeError, Exception, AttributeError, MemoryError, KeyError; may allocate: line 24 calls $init, which allocates a Piles object (its field piles is a list[D | None] | None) (line 24)
+build: may raise TypeError; may allocate: line 64 allocates a list
+$init: may raise IndexError, TypeError, Exception, AttributeError, MemoryError, KeyError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 allocates a Piles object (its field piles is a list[D | None] | None)
+$start: may raise IndexError, TypeError, Exception, AttributeError, MemoryError, KeyError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 calls $init, which allocates a Piles object (its field piles is a list[D | None] | None) (line 24)

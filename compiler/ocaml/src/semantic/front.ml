@@ -600,6 +600,8 @@ let own_of_loaded m = match !loaded with
    (build(register=...)), by Python's name: its own definitions and what its imports bind. The program's other modules
    have none ([shown] false). For the image (Vmgen); lifetime: until the next program is loaded. *)
 type export_target = Defined of string * string  (** the C++ module's name, the definition's *) | Module of string
+                   | Unnamed  (** a private name that no test file mentions, in a program built for its tests *)
+                   | Unseen  (** a name that the module's top binds to something that is of no use to others here: an import of a standard module's, an alias *)
 type export = { of_module : string; in_cpp : string; shown : bool; binds : (string * export_target * int) list  (** each with the line that binds it *) }
 let exports : export list ref = ref []
 
@@ -948,19 +950,24 @@ and load_unit ?(again = false) st (u : unit_) =
       let marked = is_dynamic u.path src ast || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path in
       (* (at the REPL's prompt nothing is inferred: what a function takes would be told from the calls typed so
          far, another thing at each chunk) *)
-      if forced || (marked && (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || !Dynamic.late_names)) then Anys.everything u.path;
+      if forced || (marked && (Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname || !Dynamic.late_names
+                                || Hashtbl.mem Syntax.Ctxmgr.unannotated !Syntax.Diag.file)) then Anys.everything u.path;
       let whole = Hashtbl.mem Anys.whole u.path and some = Hashtbl.mem Anys.some u.path in
       let dynamic = whole || some in
       Class_consts.one_meaning ~dynamic:(dynamic || marked) ast;
-      if dynamic then Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt pool_errors u.path);
+      if dynamic then Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt pool_errors u.path)
+      else Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt Syntax.Ctxmgr.unannotated !Syntax.Diag.file);
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
       (* `import typing as t` and the like (Syntax.Module_forms) *)
-      let ast = if dynamic then ast else Syntax.Module_forms.module_ ast in
+      let ast = Syntax.Module_forms.module_ ~dynamic ast in
+      Syntax.Dyn_protocols.forget u.cname;
+      let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path ast else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
-      let twin m = match Syntax.Twins.of_std m with Some t -> Some t | None -> enum_twin st m in
+      (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
+      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) then Syntax.Twins.module_ ~twin ~absolute ast else ast in
@@ -971,6 +978,7 @@ and load_unit ?(again = false) st (u : unit_) =
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
+      let ast = if Stdmods.in_dir u.path then ast else Syntax.Own_member.module_ ast in
       let ast = Syntax.Read_params.numeric ast in
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
@@ -1456,6 +1464,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
     let rec walk m prefix = function
       | [] -> None
       | x :: tail ->
+        let x = Syntax.Own_member.unmarked x in   (* (a module's name is no member) *)
         let here = prefix ^ "." ^ x in
         let found =
           match find_file st m with
@@ -1509,6 +1518,7 @@ and inner_key (u : unit_) ((v : unit_), x) loc = if v == u then x else bind_key 
 and inner_of st ((v : unit_), x) b : (unit_ * string) option =
   match Hashtbl.find_opt v.defs x with
   | Some { s = A.ClassDef c; _ } ->
+    let b = Syntax.Own_member.unmarked b in   (* (a class of the module by now, whose name has no mark) *)
     let full = x ^ "." ^ b in
     if Hashtbl.mem v.defs full then Some (v, full)
     else if List.exists (fun (s : A.stmt) -> W.def_name s = Some b) c.cbody then None
@@ -1982,7 +1992,8 @@ let numbers_first st =
     end
 
 let is_private_in (u : unit_) n =
-  match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n
+  (match all_names u.ast.body with Some names -> not (List.mem n names) | None -> W.is_private n)
+  && not (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.in_dir u.path))
 
 (* The function of bisect or heapq that the function [n] is for objects ordered by a method of their
    class (stdlib/heapq.py) *)
@@ -2035,8 +2046,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
       Hashtbl.replace seen (u.pyname, n) ();
       List.iter (visit u) (Syntax.Memo.parts n);
       List.iter (visit u) (Syntax.Overloads.parts n);
-      (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class) *)
-      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes" ];
+      (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class); random.choice(range(n)) *)
+      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes"; "_snk_" ^ n ^ "_of_range" ];
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)
@@ -2049,7 +2060,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
           else match Hashtbl.find_opt u.names k with
             | Some (Def (m, x), loc) ->
               let v = Hashtbl.find st.units m in
-              if is_private_in v x then begin
+              if is_private_in v x && not (u == root && !Context.test_names <> None) (* (the runner's, which the compiler wrote) *) then begin
                 Syntax.Diag.file := u.display;
                 error loc "%s is private to module %s (it starts with _ or is not in __all__): it is not exported from %s's C++ module"
                   x m m
@@ -3166,6 +3177,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
+  Hashtbl.reset Syntax.Own_member.names;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let rec go again =
@@ -3174,6 +3186,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Anys.coarse := !runs > 30;
     Typed_loops.dropped := false;
     match load_program_once ~again ~project source with
+    (* (what was one name for a field and a method are two in the next) *)
+    | _ when !Syntax.Own_member.found -> Check.same_name := None; go true
+    | exception (Syntax.Diag.Error _ | Failure _) when !Syntax.Own_member.found -> Check.same_name := None; go true
     | _ when !Typed_loops.dropped -> go again
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
@@ -3277,6 +3292,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset mod_files;
   Log_calls.reset ();
   Class_consts.reset ~again;
+  Syntax.Own_member.found := false;
   Def_defaults.reset ~again;
   Syntax.Place.project_dir := Option.map Filename.dirname project.pfile;
   through_object := [];
@@ -3405,17 +3421,51 @@ and load_program_once ~again ~project source : program =
   let cname_of py = (Hashtbl.find st.units py).cname in
   loads := List.exists (fun (u : unit_) ->
       List.exists (fun (m, name) -> u.pyname = m && List.mem name (reached u)) [ ("importlib", "_import_module"); ("_snakehead_path", "_search_path") ]) st.order;
+  Hashtbl.reset Early_reads.open_to_loaded;
+  (let rec reach (u : unit_) =
+     if not (Hashtbl.mem Early_reads.open_to_loaded u.cname) then begin
+       Hashtbl.replace Early_reads.open_to_loaded u.cname ();
+       List.iter (fun m -> Option.iter reach (Hashtbl.find_opt st.units m)) u.deps
+     end in
+   if !loads then List.iter (fun (u : unit_) -> if not (Stdmods.in_dir u.path) && registered project.register u then reach u) st.order);
   exports := List.filter_map (fun (u : unit_) ->
       if Stdmods.in_dir u.path || (!loaded <> None && not (in_loaded u.path)) then None
       else
         let shown = in_loaded u.path || registered project.register u in
         let plain n = not (String.exists (fun c -> c = '.' || c = '$') n || String.starts_with ~prefix:"_snk_" n || String.starts_with ~prefix:"_dyncls_" n) in
         let own = Hashtbl.fold (fun n (d : A.stmt) acc -> if plain n && (in_loaded u.path || not (is_private_in u n)) then (n, Defined (u.cname, n), d.sloc.line) :: acc else acc) u.defs [] in
+        let own = if !Context.test_names = None then own
+          else Hashtbl.fold (fun n (d : A.stmt) acc -> if plain n && is_private_in u n then (n, Unnamed, d.sloc.line) :: acc else acc) u.defs own in
         let bound = Hashtbl.fold (fun n (t, (l : A.loc)) acc ->
             if not (plain n) || List.exists (fun (k, _, _) -> k = n) own then acc
             else match t with
               | Def (m, x) -> (n, Defined ((Hashtbl.find st.units m).cname, x), l.line) :: acc
               | Mod m -> (n, Module m, l.line) :: acc) u.names [] in
+        (* (CPython's module has every name that its top binds, whatever it stands for) *)
+        let rest =
+          if !Context.test_names = None || !loaded <> None then [] else
+            let there = own @ bound and out = ref [] in
+            let add n (l : A.loc) = if plain n && not (List.exists (fun (k, _, _) -> k = n) there || List.exists (fun (k, _, _) -> k = n) !out) then out := (n, Unseen, l.line) :: !out in
+            let rec target (e : A.expr) = match e.desc with
+              | A.Name n -> add n e.loc
+              | A.Tuple es | A.List es -> List.iter target es
+              | A.Starred e -> target e
+              | _ -> () in
+            let rec stmt (s : A.stmt) =
+              (match s.s with
+               | A.Import l -> List.iter (fun (a : A.alias) -> add (Option.value a.asname ~default:(List.hd (String.split_on_char '.' a.aname))) s.sloc) l
+               | A.ImportFrom (m, l, _) -> if m <> Some "__future__" then List.iter (fun (a : A.alias) -> if a.aname <> "*" then add (Option.value a.asname ~default:a.aname) s.sloc) l
+                 else List.iter (fun (a : A.alias) -> add a.aname s.sloc) l
+               | A.FunctionDef f -> add f.fname s.sloc
+               | A.ClassDef c -> add c.cname s.sloc
+               | A.Assign (ts, _) -> List.iter target ts
+               | A.AnnAssign (t, _, Some _, _) | A.For (t, _, _, _) -> target t
+               | A.With (items, _) -> List.iter (fun (i : A.withitem) -> Option.iter target i.optional_vars) items
+               | _ -> ());
+              match s.s with A.FunctionDef _ | A.ClassDef _ -> () | _ -> List.iter (List.iter stmt) (W.blocks s) in
+            List.iter stmt u.parsed.body;
+            !out in
+        let bound = bound @ rest in
         Some { of_module = (if u == root && !loaded = None then "__main__" else u.pyname); in_cpp = u.cname; shown; binds = if shown then List.sort compare (own @ bound) else [] }) st.order;
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)
@@ -3431,7 +3481,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Narrow.always_so := []; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+      Context.match_narrowing := []; Narrow.always_so := []; Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;

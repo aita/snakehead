@@ -33,17 +33,14 @@ void main()
     SNK_DEF("main", 7, void);
     SNK_ROOTS((dict<str, Any>) d, (Any) title, (str) tmp_1, (::snk::io::TextIOWrapper*) tmp_2,
             (::snk::io::TextIOWrapper*) f, (dict<str, Any>) loaded,
-            (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) g, (Any) fp,
-            (Int) print_arg1, (Int) print_arg2, (Int) print_arg3, (str) print_arg4);
+            (::snk::io::BufferedReader*) tmp_3, (::snk::io::BufferedReader*) g,
+            (dict<str, Any>) load_1, (Int) print_arg1, (Int) print_arg2, (Int) print_arg3,
+            (str) print_arg4);
 
-    // L8: d = tomllib.loads('title = "x"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n')
-    SNK_REQUIRE(py::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float,
-            py::FaultKind::AttributeError,
-            "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"), 8);
-            SNK_GC();
     dict<str, Any> d = ::snk::tomllib::_parser::loads(
             "title = \"x\"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n",
-            ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);  SNK_KEEP(d); SNK_CHECK(8);
+            ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
+            SNK_KEEP(d); SNK_CHECK_GC(8);
     // L9: title = d["title"]
     Any item_1{};
     SNK_REQUIRE(d.item("title", item_1), 9);
@@ -87,25 +84,15 @@ void main()
     SNK_WITH(tmp_3, 16, ::snk::io::BufferedReader* g) {
                 SNK_KEEP(g);
         // L17: loaded = tomllib.load(g)
-        Any fp = py::box(g);  SNK_KEEP(fp);
-        SNK_REQUIRE(py::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadZd_parse_float,
-                py::FaultKind::AttributeError,
-                "module 'tomllib._parser' has no attribute '$default_load$_parse_float'"), 17);
-                SNK_GC(); SNK_GC();
-        dict<str, Any> load_1 = ::snk::tomllib::_parser::load(fp,
+        dict<str, Any> load_1 = ::snk::tomllib::_parser::load(py::box(g),
                 ::snk::tomllib::_parser::snk_h_default_loadZd_parse_float);
-                SNK_DROP(fp); SNK_CHECK(17);
-        loaded = load_1;  SNK_KEEP(loaded);
+                SNK_KEEP(load_1); SNK_CHECK_GC(17);
+        loaded = load_1;  SNK_KEEP(loaded); SNK_DROP(load_1);
     } SNK_END_WITH  SNK_PASS();
     py::print(py::len(loaded), loaded.contains("a"));  SNK_GC();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build/std_tomllib.toml"});  SNK_CHECK(19);
     SNK_TRY {
-        // L21: tomllib.loads("x = ")
-        SNK_REQUIRE(py::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float,
-                py::FaultKind::AttributeError,
-                "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"), 21);
-                SNK_GC();
         ::snk::tomllib::_parser::loads("x = ",
                 ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);  SNK_CHECK(21);
     } SNK_EXCEPT(::snk::tomllib::_parser::TOMLDecodeError, e) {

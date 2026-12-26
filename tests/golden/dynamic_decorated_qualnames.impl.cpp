@@ -34,7 +34,7 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_args)
     Any held7 = py::dyn::getattr(site_name_1, fn);  SNK_KEEP(held7); SNK_CHECK(7);
     py::print_in_turn("call", held7);  SNK_CHECK_GC(7);
     // L8: return fn(*args)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_1, tmp_2});
             SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, args, held7, tmp_1, tmp_2); SNK_CHECK_GC(8);

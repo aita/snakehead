@@ -10,6 +10,7 @@
 // the first store of another value says what they hold.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -72,7 +73,7 @@ struct Piles : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<list<D*>> piles{};
-    Int count{};
+    std::int64_t count{};
     Any dyn_attrs_{};
 
     // L7: def __init__(self):
@@ -125,6 +126,7 @@ struct Cells : Object {
 
 inline Cells* c{};
 inline Cells* g{};
+inline list<Any> tree = list<Any>::of_object(nullptr);
 
 // L41: def table(n):
 list<Optional<str>> table(Int n);
@@ -135,11 +137,15 @@ void early(Int n);
 // L51: def leaf(n):
 SNK_SMALL list<Any> leaf(Int n);
 
+// L62: def build(depth):
+list<Any> build(Int depth);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, c);
     py::trace(tracer, g);
+    py::trace(tracer, tree);
 }
 
 // dynamic_none_lists.py's top, which the initialisation runs.
@@ -193,9 +199,8 @@ inline const py::dyn::Field snk_dyn_Piles_fields_[] = {
         [](const Any& x) -> D* { return py::dyn::to_object<D>(x, true); })); }(v); });
         if (py::raised()) return; static_cast<Piles*>(o)->piles =
         py::stored<Optional<list<D*>>>(o, x); }},
-    {"count", [](Object* o) -> Any { return py::box(static_cast<Piles*>(o)->count); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Piles*>(o)->count = py::stored<Int>(o, x); }, true},
+    {"count", [](Object* o) -> Any { return py::box(Int(static_cast<Piles*>(o)->count)); }, nullptr,
+        true},
 };
 inline const py::dyn::Param snk_dyn_Piles_params1_[] = {{"d", 0, false}, {"i", 0, false}};
 inline const py::dyn::Param snk_dyn_Piles_params2_[] = {{"i", 0, false}};

@@ -70,7 +70,7 @@ struct Quiet : Say {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L71: def __init__(self) -> None:
@@ -83,7 +83,7 @@ struct Base : Object {
 struct Child : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int extra{};
+    std::int64_t extra{};
 
     // L76: def __init__(self, k: int) -> None:
     SNK_SMALL void init_(Int k);
@@ -110,7 +110,7 @@ struct Shown : Object {
 struct Later : Shown {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int late{};
+    std::int64_t late{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L92: def __init__(self) -> None:

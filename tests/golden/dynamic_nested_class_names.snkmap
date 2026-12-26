@@ -550,11 +550,11 @@ file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
 70 25 class Error(Exception):
 78 9 class Outer:
 88 30 class Sub(Outer.Item):
-113 46 attempt(lambda: Outer.Color(5))
-120 47 attempt(lambda: color("a"))
-128 48 attempt(lambda: Outer.Num(5))
-g 169
-170 48 attempt(lambda: Outer.Num(5))
+115 46 attempt(lambda: Outer.Color(5))
+122 47 attempt(lambda: color("a"))
+130 48 attempt(lambda: Outer.Num(5))
+g 171
+172 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
 24 16 def __init__(self, v):
 26 17 self.v = v
@@ -573,26 +573,26 @@ f 73 80 47 <lambda>
 f 83 90 48 <lambda>
 93 41 def main():
 106 42 for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"), Outer.Item.Deep(1).v]:
-117 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-134 44 print(type(Outer.Item.Deep(1)).__qualname__)
-137 45 color = [Outer.Color][0]
-140 46 attempt(lambda: Outer.Color(5))
-141 47 attempt(lambda: color("a"))
-142 48 attempt(lambda: Outer.Num(5))
-143 49 try:
-145 50 raise Outer.Error("last")
-l 144 146
-148 52 print(type(e).__name__, type(e).__qualname__, e)
-l 147 152
-f 94 153 41 main
-156 6 from enum import Enum, IntEnum
-160 0 
-180 17 self.v = v
-185 19 class Color(Enum):
-189 20 RED = 1
-202 22 class Num(IntEnum):
-207 23 ONE = 1
-216 26 pass
-225 55 main()
-f 157 226 1 <module>
-230 6 from enum import Enum, IntEnum
+128 43 print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
+145 44 print(type(Outer.Item.Deep(1)).__qualname__)
+148 45 color = [Outer.Color][0]
+151 46 attempt(lambda: Outer.Color(5))
+152 47 attempt(lambda: color("a"))
+153 48 attempt(lambda: Outer.Num(5))
+154 49 try:
+156 50 raise Outer.Error("last")
+l 155 157
+159 52 print(type(e).__name__, type(e).__qualname__, e)
+l 158 163
+f 94 164 41 main
+167 6 from enum import Enum, IntEnum
+171 0 
+191 17 self.v = v
+196 19 class Color(Enum):
+200 20 RED = 1
+214 22 class Num(IntEnum):
+219 23 ONE = 1
+229 26 pass
+238 55 main()
+f 168 239 1 <module>
+243 6 from enum import Enum, IntEnum

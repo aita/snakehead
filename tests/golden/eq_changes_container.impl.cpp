@@ -44,7 +44,7 @@ bool Item::eq_(Item* other)
     SNK_DEF_RECURSIVE("__eq__", 18, bool);
 
     py::Unrooted unrooted_;
-    eq_changes_container::W->calls += 1;
+    eq_changes_container::W->calls = py::counted(eq_changes_container::W->calls, 1, "World.calls");
             SNK_ROOTS(this, other, (list<Item*>) snk_u, (list<Item*>) comp, (list<Item*>) comp_2,
                     (Int) tmp_1);
     if (eq_changes_container::W->calls == 2) {
@@ -199,8 +199,7 @@ str attempt(Int k)
 void main()
 {
     SNK_DEF("main", 71, void);
-    SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (str) r, (list<Item*>) held82_2,
-            (Int) held82_4);
+    SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (str) r, (list<Item*>) held82_2);
 
     for (std::int64_t how = 0; how < 5; ) {  SNK_GC_POLL(72);
         const std::int64_t how_end_1 = py::range_block_end(how, 5, 1);
@@ -228,7 +227,7 @@ void main()
                     eq_changes_container::W->d =
                             py::stored<dict<Int, Item*>>(eq_changes_container::W, comp_2);
                             SNK_DROP(comp_2);
-                    eq_changes_container::W->how = py::small(how);
+                    eq_changes_container::W->how = how;
                     eq_changes_container::W->calls = 0;
                     str r;  SNK_KEEP(r);
                     SNK_TRY {
@@ -247,7 +246,7 @@ void main()
                             SNK_KEEP(held82_2); SNK_CHECK(82);
                     Int tmp_3 = py::len(eq_changes_container::W->d);  SNK_CHECK(82);
                     std::int64_t held82_3 = tmp_3.value();
-                    Int held82_4 = eq_changes_container::W->calls;  SNK_KEEP(held82_4);
+                    std::int64_t held82_4 = eq_changes_container::W->calls;
                     py::print_in_turn(how, k, r, held82, held82_2, held82_3, held82_4);
                             SNK_DROP(r, held82_2); SNK_CHECK(82);
                 }

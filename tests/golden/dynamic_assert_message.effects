@@ -1,0 +1,5 @@
+f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, NameError, NotImplementedError, AssertionError; may allocate: line 5 runs a dynamic operation, which may do anything
+made: noraise; may allocate: line 8 allocates a list
+g: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, NameError, NotImplementedError, AssertionError; may allocate: line 10 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, NameError, NotImplementedError, AssertionError; may allocate: line 7 calls f, which runs a dynamic operation, which may do anything (line 5)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, NameError, NotImplementedError, AssertionError; may allocate: line 7 calls $init, which calls f, which runs a dynamic operation, which may do anything (line 5)

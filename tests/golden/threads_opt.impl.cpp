@@ -34,7 +34,7 @@ void Counter::init_()
     py::store(this, this->seen, py::stored<dict<str, Int>>(this, dict<str, Int>()));  SNK_GC();
     py::store(this, this->weights, py::stored<dict<std::pair<Int, str>, double>>(this,
             dict<std::pair<Int, str>, double>()));  SNK_GC();
-    py::store(this, this->step, 1);
+    py::store(this->step, 1);
     py::store(this, this->name, py::stored<str>(this, "counter"));
 }
 
@@ -49,7 +49,8 @@ void Counter::count(list<str> words)
             auto held = py::load(this->lock);  SNK_KEEP(held);
             SNK_WITH(held, 22, bool) {
                 py::load(this->seen).add_or(w, 0, 1);
-                py::load(this->seen).set(w, py::load(this->seen).get(w, 0) + py::load(this->step));
+                py::load(this->seen).set(w, py::load(this->seen).get(w, 0) +
+                        py::small(py::load(this->step)));
                 py::load(this->seen).add_or(w, 0, 2);
             } SNK_END_WITH
         }

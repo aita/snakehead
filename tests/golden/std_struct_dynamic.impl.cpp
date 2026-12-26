@@ -1638,8 +1638,8 @@ void t10()
                 std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"},
                 tuple_of<Any>{py::box(Int(-32768)), py::box(py::bytes_literal<"\370\355j">()),
                 py::box(Int(0)), py::box(Int(0)), py::box(Int(1)),
-                py::box(Int((-std::int64_t{9223372036854775807} - 1))), py::box(1e-7)});
-                SNK_KEEP(b); SNK_CHECK_GC(271);
+                py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
+                py::box(1e-7)});  SNK_KEEP(b); SNK_CHECK_GC(271);
         py::print(b);  SNK_GC();
         // L273: print(struct.unpack('<h p3B q d', b))
         bytes part_struct_buffer = b;  SNK_KEEP(part_struct_buffer);
@@ -1681,19 +1681,20 @@ void t10()
     for (std::int64_t elt = 0; elt < 60; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_CHECK_GC(278);
+    bytearray buf = bytearray::of_ints(comp);  SNK_KEEP(buf); SNK_DROP(comp); SNK_CHECK_GC(278);
     SNK_TRY {
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"},
                 buf, py::box(Int(40)), tuple_of<Any>{py::box(Int(-32768)),
                 py::box(py::bytes_literal<"\370\355j">()), py::box(Int(0)), py::box(Int(0)),
-                py::box(Int(1)), py::box(Int((-std::int64_t{9223372036854775807} - 1))),
+                py::box(Int(1)),
+                py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
                 py::box(1e-7)});  SNK_CHECK_GC(280);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L282: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
         py::print(print_arg0_2, py::text_of_exception(e));
                 SNK_DROP(print_arg0_2); SNK_CHECK_GC(282);
-    } SNK_END_GUARD  SNK_DROP(comp); SNK_PASS();
+    } SNK_END_TRY
     py::print(buf);  SNK_GC();
     SNK_TRY {
         // L285: print(repr(struct.unpack_from('<h p3B q d', buf, 40)))

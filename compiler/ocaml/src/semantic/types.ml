@@ -556,14 +556,33 @@ let is_never menv (e : A.expr) = match e.desc with
   | A.Name (("Never" | "NoReturn") as n) -> Hashtbl.find_opt menv.globals n = Some (GTyping n)
   | _ -> false
 
+(* The T of a result TypeIs[T] *)
+let rec type_is_of menv (r : A.expr) = match r.desc with
+  | A.Subscript ({ desc = A.Name "TypeIs"; _ }, t) when Hashtbl.find_opt menv.globals "TypeIs" = Some (GTyping "TypeIs") -> Some t
+  | A.Constant (A.Str s) when String.starts_with ~prefix:"TypeIs" s -> type_is_of menv (W.parse_string_annotation r.loc s)
+  | _ -> None
+
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
+  (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
+  let protocol n = match Hashtbl.find_opt menv.globals n with
+    | Some (GClass c) -> Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname) || (is_protocol c && not (Stdmods.is_std_module c.cmod))
+    | _ -> false in
   match e.desc with
+  | (A.Name n | A.Subscript ({ desc = A.Name n; _ }, _)) when Hashtbl.mem dynamic_mods !cur_mod && protocol n -> TAny
   | A.Name n when List.mem_assoc n typing_names && of_typing n -> ann_ty menv { e with desc = A.Name (List.assoc n typing_names) }
   | A.Subscript (({ desc = A.Name n; _ } as g), args) when List.mem_assoc n typing_names && of_typing n ->
     ann_ty menv { e with desc = A.Subscript ({ g with desc = A.Name (List.assoc n typing_names) }, args) }
   | A.Name "NoneType" when of_typing "NoneType" -> TNone
   | A.Name n when is_never menv e -> error e.loc "%s is supported as a function's result alone yet" n
+  | A.Name "TypeIs" when of_typing "TypeIs" -> error e.loc "TypeIs needs the type it tells of: TypeIs[T]"
+  | A.Subscript ({ desc = A.Name "TypeIs"; _ }, _) when of_typing "TypeIs" ->
+    error e.loc "TypeIs[T] is supported as the whole result of a function alone (it tells of the argument)"
   (* (a type checker refuses the writes) *)
   | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, t) when of_typing "ReadOnly" -> ann_ty menv t
   (* (abs() of a number is of its own type) *)
@@ -761,7 +780,7 @@ let rec ann_ty menv (e : A.expr) : ty =
   | A.Subscript ({ desc = A.Name "dict"; _ }, _) -> error e.loc "write dict[K, V] or set[T]"
   | A.Subscript ({ desc = A.Name "Annotated"; _ }, _) when annotated_parts menv e <> None -> (
     match Option.get (annotated_parts menv e) with
-    (* a cdata: the first extra says its C type (docs/hosts.md, "snakehead.ffi") *)
+    (* a cdata: the first extra says its C type (docs/ffi.md, "snakehead.ffi") *)
     | { desc = A.Attribute ({ desc = A.Name r; _ }, "CData"); _ }, x :: _ when ffi_module menv r <> None -> (
       match x.desc with
       | A.Constant (A.Str text) -> !cdata_annotation (Option.get (ffi_module menv r)) x.loc text
@@ -911,6 +930,8 @@ let own_value_over ?(known = false) (c : cls) name =
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
   let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
   Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
+  (* (a private one of a standard module's that CPython's class has not: what a program stores by that name is a member of its own) *)
+  && not (has_ours c name)
   && Dynamic.given ~first:(above c) ~known c.cname name
 
 let rec conform_error (c : cls) (p : cls) : string option =
@@ -921,6 +942,8 @@ let rec conform_error (c : cls) (p : cls) : string option =
     !ensure_fields_hook (generic_of c);
     let field_err (pf : field) =
       match find_field c pf.fname with
+      | None when (match find_method c pf.fname with Some m -> is_property m | None -> false) ->
+        Some (Printf.sprintf "its %s is a property, where %s's is an attribute, which can be assigned too (declare it in %s as a property to read it only)" pf.fname p.cname p.cname)
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
       | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
@@ -928,16 +951,32 @@ let rec conform_error (c : cls) (p : cls) : string option =
         if equal_ty t pf.fty then None
         else Some (Printf.sprintf "its attribute %s is of type %s, where %s's is of type %s" pf.fname (ty_name t) p.cname (ty_name pf.fty)) in
     let sig_text ps r = "(" ^ String.concat ", " (List.map ty_name ps) ^ ") -> " ^ ty_name r in
+    let gives t u = equal_ty t u || (match (u, t) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+    (* (what is only read: an object where one or None is expected too, the same pointer) *)
+    let reads t u = gives t u || (match (u, t) with TOptional (TClass _ as b), (TClass _ as d | TOptional (TClass _ as d)) -> gives d b | _ -> false) in
     let meth_err (pm : meth) =
       match find_method c pm.mname with
+      (* a property is only read: a property of the class or a field gives it, of its type or of a class below it *)
+      | found when is_property pm ->
+        let had what t =
+          if reads t pm.msig.ret then None
+          else Some (Printf.sprintf "its %s %s is of type %s, where %s's is of type %s" what pm.mname (ty_name t) p.cname (ty_name pm.msig.ret)) in
+        (match found, find_field c pm.mname with
+         | Some cm, _ when is_property cm -> had "property" (member_ty c cm.msig.ret)
+         | Some _, _ -> Some (Printf.sprintf "its %s is a method, where %s's is a property" pm.mname p.cname)
+         | None, Some _ when has_class_value c pm.mname ->
+           Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pm.mname)
+         | None, Some f -> had "attribute" (member_ty c f.fty)
+         | None, None when const_owner c pm.mname <> None ->
+           Some (Printf.sprintf "its %s is a value of the class, which is not supported as a Protocol's property yet" pm.mname)
+         | None, None -> Some (Printf.sprintf "it has no attribute %s" pm.mname))
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
       | Some _ when own_value_over ~known:true c pm.mname ->
         Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
         let pps = List.map (fun q -> q.pty) pm.msig.params in
-        let ret_ok = equal_ty cr pm.msig.ret
-                     || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+        let ret_ok = not (is_property cm) && gives cr pm.msig.ret in
         (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
@@ -954,10 +993,10 @@ let rec conform_error (c : cls) (p : cls) : string option =
       | Some e -> Some e
       | None ->
         List.iter (fun (pm : meth) ->
-            let cm = Option.get (find_method c pm.mname) in
             Implicit.touch ();
             pm.mvirtual <- true;
-            if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
+            (* (none: a field, which gives a property) *)
+            Option.iter (fun cm -> if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) (find_method c pm.mname)) p.methods;
         None)
   end
 
@@ -1316,9 +1355,9 @@ let to_any loc (e : expr) =
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
+    (* (the star parameter's tuple in dynamic code: the box holds that one) *)
+    | _, TTupleOf TAny -> ()
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
-    (* (the hidden parameter of a `*args`: its one use is this, for the name that the body has) *)
-    | Local v, TTupleOf TAny when String.starts_with ~prefix:"_dyn_" v.vname && not (String.exists (fun c -> c >= '0' && c <= '9') v.vname) -> ()
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
     (* (what a hint gives is copied, as docs/differences.md says) *)
@@ -1596,7 +1635,10 @@ and settle loc (target : ty) (t : ty) =
     | TVar n, t -> (
       match Hashtbl.find_opt Implicit.placeholders n with
       | Some (Implicit.PPartial (key, kind)) when not (Implicit.mentions_placeholder t) && t <> TNone ->
-        let t = if kind = "none" then union_ty loc [ (loc, t); (loc, TNone) ] else t in
+        (* (a list of `list[Any] | None` would be copied to become an Any, as a function that fills one with what it gives itself
+           makes it do: a list of Anys) *)
+        let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
+        let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
         Implicit.set_partial key (ty_name t);
         if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
       | _ -> ())
@@ -1798,12 +1840,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     suspect ();
     error loc "an Any value where only %s was seen" (ty_name target)
-  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, or what else
-     it takes (a file, None), but no object of the Protocol, which could not be tested *)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
+     it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
-    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) (dyn "builtin:fspath" TAny loc [ e ]))
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->

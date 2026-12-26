@@ -135,7 +135,7 @@ StrEnum.zfill: may raise TypeError, AttributeError, ValueError, IndexError, KeyE
 [dynamic_nested_class_names.py]
 Outer.Item.Deep.__init__: noraise; noalloc
 attempt: noraise; may allocate: line 36 calls a function value, which may do anything
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Outer.Error; may allocate: line 42 allocates a Outer.Item object (it escapes: stored in a literal at line 42)
+main: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Outer.Error; may allocate: line 42 allocates a Outer.Item object (it escapes: stored in a literal at line 42)
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Outer.Error; may allocate: line 19 runs a dynamic operation, which may do anything
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Outer.Error; may allocate: line 6 calls $init, which runs a dynamic operation, which may do anything (line 19)
 lambda (line 46): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Outer.Error; may allocate: line 46 runs a dynamic operation, which may do anything

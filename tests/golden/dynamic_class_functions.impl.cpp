@@ -103,7 +103,7 @@ SNK_SMALL Any I::_make(Any iterable)
     // L39: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
@@ -209,7 +209,8 @@ void snk_h_top()
                     (Any) held47_4, (Int) held47_5, (Any) snk_u, (Any) tmp_7, (Any) held48,
                     (Any) tmp_8, (Any) held48_2, (Any) tmp_9, (Any) held48_3,
                     (py::shadow::ErasedWide) held, (Any) item69_4, (Any) tmp_10, (Any) tmp_11,
-                    (list<Any>) comp, (py::shadow::ErasedWide) held_2, (Any) f_2);
+                    (list<Any>) comp, (dict<str, Any>) table_1, (py::shadow::ErasedWide) held_2,
+                    (Any) f_2);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     static constinit const py::dyn::Site site_twice_1{"twice"};
     static constinit const py::dyn::Site site_twice_2{"twice"};
@@ -327,10 +328,12 @@ void snk_h_top()
     dynamic_class_functions::table =
             py::stored_global<dict<str, Any>>(dict<str, Any>{{"m", tmp_10}, {"v", tmp_11}});
             SNK_DROP(tmp_10, tmp_11);
+    dynamic_class_functions::snk_h_set_table = true;
     // L72: print([f(C(7)) for f in table.values()])
     list<Any> comp;  SNK_KEEP(comp);
+    dict<str, Any> table_1 = dynamic_class_functions::table;  SNK_KEEP(table_1);
     {
-        auto&& held_2 = dynamic_class_functions::table.values();  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = table_1.values();  SNK_KEEP(held_2); SNK_GC();
         for (Any f_2 : held_2) {  SNK_KEEP(f_2); SNK_GC_POLL(72);
             Any tmp_12 = py::dyn::call(f_2, {py::box(py::init(py::make<C>(), py::box(Int(7))))});
                     SNK_CHECK(72);

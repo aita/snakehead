@@ -171,6 +171,9 @@ let rec default_cpp (d : expr) =
   match d.e with
   | Call (Builtin { bk = AnyBox; _ }, [ ({ ty = TAny; _ } as x) ], _) -> default_cpp x
   | Call (Builtin { bk = Dyn "builtin:omitted"; _ }, [], _) -> "snakehead::Any::of_type(&snakehead::dyn::omitted)"
+  (* the variable of a default that its def computed, set before anything had the function: no test that it is, whose
+     temporary would have no place here *)
+  | Local ({ vglobal = Some _; _ } as v) -> Cppgen.Emit.expr (loaded_var v (C.Id (var_id v)))
   | _ -> let _, e = lexpr (const_fctx ()) top_sx d in Cppgen.Emit.expr e
 
 (* a function value's defaults, boxed into dynamic code (Lexpr.box_value) *)
@@ -1333,7 +1336,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
         | _ when c.value -> C.NoInit
         | _ -> C.Brace [] in
-      C.MField (field_ty f.fty, Semantic.Names.cpp f.fname, init)) c.fields in
+      let ty = if Semantic.Field_ranges.is_machine c f then (need "cstdint"; raw_int ()) else field_ty f.fty in
+      C.MField (ty, Semantic.Names.cpp f.fname, init)) c.fields in
   (* dynamic code's attributes set after __init__ (Dyn_tables), on the root of the chain *)
   let fields = fields @ (if Dyn_tables.carries_extras c then [ C.MField ("snakehead::Any", Dyn_tables.extras_member, C.Brace []) ] else []) in
   (* the fields that may be read before they are set (Semantic.Unset): a bit each, set where the
@@ -1359,8 +1363,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             let order, index = match Semantic.Unset.order_index c n with
               | Some k -> ("static_cast<std::int32_t>(reinterpret_cast<const char*>(this->fields_order_.words) - reinterpret_cast<const char*>(static_cast<const snakehead::Object*>(this)))", k)
               | None -> ("-1", 0) in
-            [ C.MText (Printf.sprintf "snakehead::SetBit %s_set_bit_() { return {&fields_set_%s, this, %s, %d, %d, %d}; }   // read through a Protocol (item 6)"
-                         (Semantic.Names.cpp n) (if words = 1 then "" else Printf.sprintf "[%d]" (i / 64)) order index (i mod 64)
+            [ C.MText (Printf.sprintf "snakehead::SetBit %s() { return {&fields_set_%s, this, %s, %d, %d, %d}; }   // read through a Protocol (item 6)"
+                         (Semantic.Names.join (Semantic.Names.cpp n) "set_bit_") (if words = 1 then "" else Printf.sprintf "[%d]" (i / 64)) order index (i mod 64)
                          (if is_defaultable c n then Hir.default_words c else 0)) ]
           else []) c.maybe_unset)
     end in
@@ -2022,6 +2026,8 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       | Some { e = Call (Builtin { bk = Dyn "builtin:omitted"; _ }, _, _); _ } as d -> Option.map default_cpp d
       | Some d -> (match lexpr (const_fctx ()) top_sx d with
           | [], e -> Some (Cppgen.Emit.expr e)
+          (* (a dynamic operation held first, dict(): what it raises is tested with the other arguments) *)
+          | { C.st = C.Decl (_, t, C.Eq x); _ } :: ([] | [ { C.st = C.Test _ | C.Check _; _ } ]), C.Id t' when t = t' -> Some (Cppgen.Emit.expr x)
           | _ -> None) in   (* (statements before it) *)
     let pieces =
       if not registered then pieces

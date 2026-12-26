@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _gzip (../../stdlib/_gzip.py)
+imports struct_ time zlib
+def $init() -> None: may allocate
+cpp-interface 2f483e2bb2b0f9f09e4e948feeede64d

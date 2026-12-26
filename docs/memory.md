@@ -1,6 +1,25 @@
 # Memory
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+## In short
+
+You do not free memory: a garbage collector does. Three things differ from CPython, which counts
+references:
+
+- **Objects are not freed the moment you let go of them.** Close files and other resources with `with`, not
+  by dropping them ([Differences](differences.md#what-you-will-notice)).
+- **There is no `__del__`:**
+
+  <!-- from: examples/err_del.err -->
+  ```
+  err_del.py:2:5: error: __del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)
+  ```
+
+- **Pauses are short, not zero.** The default collector works in small steps beside the program.
+  `gc.collect()` and `gc.disable()` are there ([Standard modules](stdlib.md#the-collector-gc-and-the-log)).
+
+Running out of memory is a [fatal error](debugging.md#fatal-errors): `except MemoryError` does not see it.
+
+**The rest of this page is how the collector works**, for authors of C++ hosts and of Snakehead.
 
 ## The collector
 
