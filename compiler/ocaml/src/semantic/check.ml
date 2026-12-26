@@ -50,6 +50,9 @@ let max_combinations = 64
    without a hint (`self.x = x * 2`): (class, field, statement). A field whose type names a type
    parameter is then a hint inference writes (`self.x: T = x * 2`), which mypy needs: it infers no
    one type for such a field (SPEC.md 3.1). *)
+(* The locals that hold what a generator of -> Iterable[T] gave, by id (iterable_only) *)
+let iterable_vars : (int, unit) Hashtbl.t = Hashtbl.create 8
+
 let generic_field_sites : (cls * string * A.loc) list ref = ref []
 
 (* what the lowering uses of the checker *)
@@ -5901,6 +5904,24 @@ and builtin_print fs loc args (kws : A.keyword list) =
   end
 
 (* [float]: where a float is expected, so an int default is converted to one, as an int there is *)
+(* What a generator gives whose result is written Iterable[T], or a local that holds it: what takes an Iterator does not
+   take it, though it is one as it runs *)
+and iterable_only (x : expr) =
+  Hashtbl.length Decl.iterable_results > 0
+  && match x.e with
+  | Call ((Func f | Generic (f, _)), _, _) -> Hashtbl.mem Decl.iterable_results (f.fmod, f.name, f.floc_)
+  | Call ((Method m | GenericMethod (m, _)), _, _) -> Hashtbl.mem Decl.iterable_results (m.mcls.cmod, m.mname, m.mloc)
+  | Local v -> Hashtbl.mem iterable_vars v.vid
+  | _ -> false
+
+(* [x] where an Iterator is written, or a value of another type *)
+and as_iterator ty (x : expr) =
+  (match ty with
+   (* (what the compiler writes of such a method that a class below overrides gives its call on) *)
+   | TIter t when iterable_only x && not (match fctx.meth with Some m -> m.mloc = x.loc | None -> false) -> error x.loc "expected Iterator[%s], got Iterable[%s]: write -> Iterator[%s] for the generator's result" (ty_name t) (ty_name t) (ty_name t)
+   | _ -> ());
+  x
+
 and builtin_next fs ?(float = false) loc args kws =
   if kws <> [] then error loc "next() takes no keyword arguments";
   let g, d = match args with
@@ -5913,6 +5934,7 @@ and builtin_next fs ?(float = false) loc args kws =
   | A.GeneratorExp (x, gens) -> next_of_genexp fs ~float loc g x gens d
   | _ ->
   let g' = check_expr fs g in
+  if iterable_only g' then error g.loc "next() takes an Iterator, and this is an Iterable: write -> Iterator[T] for the generator's result (mypy refuses it too)";
   match (g'.ty, d) with
   | TClass c, None when Dunders.find g'.ty "__next__" <> None ->
     let twin = then_close "__next__" in
@@ -11346,6 +11368,7 @@ and assign_var fs (loc : A.loc) name (value : expr) : var * expr =
     let value = unwiden value in   (* x = i32(3): x is an i32, as mypy infers *)
     if value.ty = TNone then error loc "the type of %s is unknown: annotate it (x: T | None = None)" name;
     let v = new_var name value.ty in
+    if iterable_only value then Hashtbl.replace iterable_vars v.vid ();
     Hashtbl.replace fs.vars name v;
     (* (buf = self.buf, the only thing buf is: its list is the one whose type the field's hint gives) *)
     if mixed_now () && (match value.ty with TList _ -> true | _ -> false) && hinted_value value
@@ -12805,7 +12828,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
-    let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
+    let x = into written (fun () -> expect_ty v.loc ~target:ty (as_iterator ty (check_expr fs ~expected:ty v))) in
     let var = declare_var fs loc n ty in
     if written then note_var var;
     one (Assign (var, x))
@@ -13875,7 +13898,7 @@ and check_return fs loc (v : A.expr option) =
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then
         error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
-      let x = expect_ty v.loc ~target x in
+      let x = expect_ty v.loc ~target (as_iterator target x) in
       Some (match fctx.meth with
           | Some { mname = "__eq__" | "__ne__"; _ } when fs.outer = None -> Dunders.answer x
           | _ -> x)
@@ -17194,6 +17217,7 @@ let init_statements ?(type_checking = false) ~root (body : A.stmt list) =
         | None ->
           if W.is_module_statement ~first:(i = 0) s then [ s ]
           else if def_time_raises s <> [] then def_time_raises s
+          else if (match s.s with A.AnnAssign ({ desc = A.Name _; _ }, _, None, _) -> true | _ -> false) then [ s ]   (* its type alone *)
           else if not (W.is_module_var s) then []
           else match s.s with
             | A.AnnAssign (t, { desc = A.Name "Final"; _ }, Some v, _) -> [ { s with s = A.Assign ([ t ], v) } ]
@@ -17210,7 +17234,7 @@ let declare_module_vars menv mod_name (stmts : A.stmt list) =
   Hashtbl.reset pending_vars;
   List.iter (fun (s : A.stmt) ->
       match s.s with
-      | A.AnnAssign ({ desc = A.Name n; _ }, ann, Some _, _) -> (
+      | A.AnnAssign ({ desc = A.Name n; _ }, ann, _, _) -> (
         match Hashtbl.find_opt menv.globals n with
         | Some (GVar _) -> ()
         | _ ->

@@ -197,7 +197,7 @@ constants, Enums, exceptions, generators and generic functions, as in one module
     - An annotation types it. Without one, its first assignment does, and a body checked before the initialisation would need the annotation.
     - `X: Final = v` is X inferred from v, and `X: Final[T] = v` is `X: T = v`.
     - Its contents can change (`REGISTRY.append(p)`), and so can its binding: at the top, and in a function that declares it `global`.
-    - A bare `x: int` is rejected: it binds nothing.
+    - A bare `x: int` is the type of a variable that a later statement of the top assigns (`tests/cases/module_var_declared.py`). Where none does it is rejected: it binds nothing.
   - **Who reads it.** Functions and methods of the module, and other modules through `m.x` and `from m import x`.
   - **The initialisation.** Each module with variables, or importing a module that has an initialisation, gets one: the function `$init` (C++ `snk_h_init`), checked as the body of a function whose locals are the module variables (`Check.module_init`).
     - It runs the module's top once, under a static flag: its imports of the program's modules (the loader leaves a marker, `$import("m")`, where each was), its assignments and its other statements, in source order.

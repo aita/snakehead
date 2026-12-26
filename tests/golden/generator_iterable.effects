@@ -1,0 +1,13 @@
+Tree.__init__: noraise; noalloc
+Tree.walk: noraise; may allocate: line 12 creates a generator, which allocates its frame
+Odd.walk: noraise; may allocate: line 19 creates a generator, which allocates its frame
+lines: may raise ValueError; may allocate: line 25 is a generator, whose call allocates its frame
+pairs: may raise IndexError; may allocate: line 31 is a generator, whose call allocates its frame
+total: noraise; may allocate: line 39 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+$ov1_total: noraise; may allocate: line 39 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+$ov2_total: may raise ValueError, IndexError; may allocate: line 38 resumes a generator, which may do anything
+none: noraise; may allocate: line 43 is a generator, whose call allocates its frame
+Tree_walk: may raise ValueError, IndexError; may allocate: line 12 is a generator, whose call allocates its frame
+Odd_walk: may raise ValueError, IndexError; may allocate: line 19 is a generator, whose call allocates its frame
+$init: may raise ValueError, NameError, IndexError; may allocate: line 48 allocates a list
+$start: may raise ValueError, NameError, IndexError; may allocate: line 48 calls $init, which allocates a list (line 48)
