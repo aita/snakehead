@@ -1,0 +1,57 @@
+snakehead-sourcemap 1
+file dynamic_raise_value.cppm dynamic_raise_value.py
+28 3 class E(Exception):
+40 9 class P:
+g 103
+104 9 class P:
+g 107
+108 9 class P:
+file dynamic_raise_value.impl.cpp dynamic_raise_value.py
+26 4 def __init__(self, m="d"):
+30 5 super().__init__(m)
+31 6 self.m = m
+f 27 32 4 __init__
+35 10 def error(self, m):
+40 11 return E(m)
+f 36 42 10 error
+45 13 def go(self, x):
+52 14 if x == 0:
+54 15 raise self.error("zero")
+57 16 if x == 1:
+59 17 raise pick(x)
+67 18 raise pick(x) from pick(0)
+f 46 78 13 go
+81 21 def pick(x):
+87 22 return [KeyError("k"), E("one"), ValueError("two"), 5, None][x]
+f 82 97 21 pick
+100 32 def again(e):
+105 33 raise e
+f 101 106 32 again
+109 45 def caused(c):
+117 46 try:
+119 47 raise ValueError("v") from c
+l 118 126
+128 49 return repr(e.__cause__), e.__suppress_context__
+l 127 135
+137 51 return str(e)
+l 136 140
+141 46 try:
+f 110 144 45 caused
+147 25 for i in range(5):
+163 26 try:
+165 27 P().go(i)
+l 164 168
+170 29 print(type(e).__name__, e, repr(e.__cause__), e.__suppress_context__)
+l 169 178
+182 36 try:
+183 37 try:
+184 38 [].pop()
+l 184 185
+186 40 again(z)
+l 186 187
+l 183 188
+190 42 print(e, e.__context__)
+l 189 196
+199 54 print(caused(None), caused(KeyError(1)), caused(3))
+f 148 207 1 <module>
+211 25 for i in range(5):

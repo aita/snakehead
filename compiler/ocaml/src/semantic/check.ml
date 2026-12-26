@@ -5067,8 +5067,11 @@ and int_base_call fs loc (args : A.expr list) (kws : A.keyword list) =
     | [], _ -> error loc "int() needs a str and a base"
     | _ -> error loc "int() takes one str and a base" in
   let x = enum_as_value (as_bound (check_any fs x)) in
+  (* (dynamic code's: a str or a bytes, and an int, or CPython's TypeError as it runs) *)
+  let x = if x.ty = TAny && dynamic_now () then dyn_to x.loc ~target:TStr (dyn "builtin:digits_of" TAny x.loc [ x ]) else x in
   no_any x "passing it to int()";
   let b' = as_bound (check_any fs b) in
+  let b' = if b'.ty = TAny && dynamic_now () then dyn_to b'.loc ~target:TInt (dyn "builtin:index_of" TAny b'.loc [ b' ]) else b' in
   no_any b' "passing it to int()";
   let base = match (b'.ty, const_value b') with
     | TInt, Some n when not (n = 0L || (n >= 2L && n <= 36L)) ->
@@ -12285,13 +12288,16 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
       | _ -> check_expr fs e)
     | _ -> check_expr fs e
   in
-  let x = made e in
+  (* a value of dynamic code: an exception (an object made of it where it is a class), or CPython's TypeError as it runs *)
+  let known what target (x : expr) =
+    if x.ty = TAny && dynamic_now () then dyn_to e.loc ~target (dyn ("builtin:" ^ what) TAny e.loc [ x ]) else x in
+  let x = known "to_raise" (TClass (base_exception fs.menv)) (made e) in
   (* raise X from Y: X, then Y, evaluated; Y (an exception or None) becomes X's __cause__ and
      __suppress_context__ is set (snakehead::with_cause gives X back) *)
   let x = match cause with
     | None -> x
     | Some ce ->
-      let y = made ce in
+      let y = known "to_cause" (TOptional (TClass (base_exception fs.menv))) (made ce) in
       (match y.ty with
        | TNone -> ()
        | TClass k | TOptional (TClass k) when subclass k (base_exception fs.menv) -> ()

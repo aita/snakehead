@@ -5537,6 +5537,23 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         declined = true;
         return Any::of_bool(false);
     }
+    if (is("to_raise") || is("to_cause")) {   // raise x, and from x: an exception (of a class, one made of it), or None for a cause
+        if (is("to_cause") && x[0].is_none())
+            return x[0];
+        const Any e = x[0].kind() == Kind::Type ? call_spec(x[0], parse_spec("", 0), nullptr) : x[0];
+        if (raised())
+            return Any();
+        if (!is_exception_value(e))
+            return type_error(is("to_cause") ? "exception causes must derive from BaseException" : "exceptions must derive from BaseException"), Any();
+        return e;
+    }
+    if (is("digits_of")) {   // int(x, base)'s x: its text
+        if (x[0].kind() == Kind::Str)
+            return x[0];
+        if (!is_bytes_like(x[0]))
+            return type_error("int() can't convert non-string with explicit base"), Any();
+        return of_str(str(byte_view(x[0])));
+    }
     if (is("float_result")) {   // what a __float__ returns: (self, the value)
         if (x[1].kind() != Kind::Float)
             return type_error(std::string(type_name(x[0])) + ".__float__ returned non-float (type " + type_name(x[1]) + ")"), Any();

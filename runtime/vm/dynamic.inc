@@ -6212,6 +6212,23 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         snakehead::dyn::declined = true;
         return wi(0);
     }
+    if (name == "to_raise" || name == "to_cause") {   // raise x, and from x: an exception (of a class, one made of it), or None for a cause
+        if (name == "to_cause" && any_kind(x[0]) == A_NONE)
+            return x[0];
+        const Word e = is_typebox(x[0]) ? dyn_call_any(x, 1, no_names) : x[0];
+        if (raised())
+            return Word();
+        if (any_kind(e) != A_OBJ || !is_instance(e.p, &BaseException::descriptor))
+            return throw_text<TypeError>(name == "to_cause" ? "exception causes must derive from BaseException" : "exceptions must derive from BaseException"), Word();
+        return e;
+    }
+    if (name == "digits_of") {   // int(x, base)'s x: its text
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &StrObject::gc_type)
+            return x[0];
+        if (any_kind(x[0]) != A_OBJ || !is_bytes_like(x[0].p))
+            return throw_text<TypeError>("int() can't convert non-string with explicit base"), Word();
+        return of_str(str(bview(x[0]).view()));
+    }
     if (name == "float_result") {   // what a __float__ returns: (self, the value)
         if (any_kind(x[1]) != A_FLOAT)
             return throw_text<TypeError>(std::string(any_type_name(x[0])) + ".__float__ returned non-float (type " + any_type_name(x[1]) + ")"), Word();
