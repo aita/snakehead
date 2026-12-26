@@ -265,15 +265,14 @@ void main()
             (list<Int>) reassigned_1, (list<Int>) comp, (Int) elt, (range_reversed_big::gen*) gen_1,
             (list<Int>) back_2, (list<Int>) by_2, (list<Int>) reassigned_2, (list<Int>) comp_2,
             (Int) i_2, (range_reversed_big::gen*) gen_2, (Int) total_1, (Int) total_2,
-            (Int) total_3, (list<Int>) back_3, (list<Int>) back_4, (list<Int>) back_5,
-            (Int) i_from_1, (Int) i_to_1, (Int) i_by_1, (py::RangeLoop<false>) i_range_1,
-            (Int) i_big_1, (list<Int>) xs, (list<Int>) comp_3, (Int) i_from_1_2, (Int) i_to_1_2,
-            (Int) i_by_1_2);
+            (list<Int>) back_3, (list<Int>) back_4, (list<Int>) back_5, (Int) i_from_1,
+            (Int) i_to_1, (Int) i_by_1, (py::RangeLoop<false>) i_range_1, (Int) i_big_1,
+            (list<Int>) xs, (list<Int>) comp_3, (Int) i_from_1_2, (Int) i_to_1_2, (Int) i_by_1_2);
 
     {
         auto&& held = list<Int>{0, -3, std::int64_t{2147483648}, std::int64_t{4611686018427387902},
                 py::int_constant<std::int64_t{4611686018427387904}>(),
-                std::int64_t{9223372036854775806},
+                py::int_constant<std::int64_t{9223372036854775806}>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
@@ -334,8 +333,7 @@ void main()
     Int total_3 = range_reversed_big::total(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(total_3); SNK_CHECK(49);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_CHECK(49);
     py::print(total_1, total_2, total_3);  SNK_CHECK_GC(49);
     // L50: print(back(-(2**70), 3), back(3, 2**70), back(-(2**63), 2**63), back(-(2**63) - 1, 2**63
     //         - 1))
@@ -349,16 +347,17 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(back_4); SNK_CHECK(50);
-    list<Int> back_5 = range_reversed_big::back((-std::int64_t{9223372036854775807} - 1),
+    list<Int> back_5 = range_reversed_big::back(
+            py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(back_5); SNK_CHECK_GC(50);
+            SNK_KEEP(back_5); SNK_CHECK(50);
     list<Int> back_6 = range_reversed_big::back(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {1u, 0u, 8u}}; return py::bigint::constant_int(k); }()),
-            std::int64_t{9223372036854775807});  SNK_CHECK(50);
+            py::int_constant<std::int64_t{9223372036854775807}>());  SNK_CHECK(50);
     py::print(back_3, back_4, back_5, back_6);  SNK_DROP(back_3, back_4, back_5); SNK_CHECK_GC(50);
     std::int64_t start51_22 = std::int64_t{9223372036854775805};
     // L51: for i in reversed(range(2**63 - 3, 2**63 + 2)):

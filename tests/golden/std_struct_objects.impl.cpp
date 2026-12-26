@@ -205,8 +205,8 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
-                }())), py::box(Int(std::int64_t{9223372036854775807})),
-                py::box(Int((-std::int64_t{9223372036854775807} - 1))),
+                }())), py::box(py::int_constant<std::int64_t{9223372036854775807}>()),
+                py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
                 py::box(py::init(py::make<I>(), py::box(Int(4)))),
                 py::box(py::init(py::make<I>(),
                 py::box(
@@ -255,17 +255,19 @@ void main()
                      const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ = py::dyn::to_bytearray(a[1]);
                     const auto a3_ = py::dyn::to_tuple(a[3]); if (py::raised()) return Any();
-                    f(a0_, a1_, a[2], a3_); return Any(); });  SNK_KEEP(tmp_3); SNK_CHECK(50);
+                    f(a0_, a1_, a[2], a3_); return Any(); });
+                    SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(50);
             Any tmp_4 = py::box(str("<i"));  SNK_KEEP(tmp_4);
             bytearray tmp_5 = bytearray::of_count(16);  SNK_KEEP(tmp_5); SNK_CHECK(50);
             std_struct_objects::t(tmp_3, tuple_of<Any>{tmp_4, py::box(tmp_5), off, py::box(Int(7))},
-                    dict<str, Any>());  SNK_CHECK(50);
+                    dict<str, Any>());  SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK(50);
             // L51: t(struct.Struct("<i").unpack_from, b, offset=off)
             ::snk::struct_::Struct* struct_1 =
                     py::init_rooted(py::make<::snk::struct_::Struct>(),
                     std::variant<bytes, str>{std::in_place_index<1>, "<i"});
                     SNK_KEEP(struct_1); SNK_CHECK(51);
-            Any tmp_6 = py::dyn::getattr(site_unpack_from_1, py::box(struct_1));  SNK_CHECK(51);
+            Any tmp_6 = py::dyn::getattr(site_unpack_from_1, py::box(struct_1));
+                    SNK_DROP(struct_1); SNK_CHECK(51);
             std_struct_objects::t(tmp_6, tuple_of<Any>{b}, dict<str, Any>{{"offset", off}});
                     SNK_CHECK(51);
         }
@@ -304,7 +306,7 @@ void main()
                                 const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
                                  return f(a[0], a[1]); });  SNK_KEEP(tmp_7); SNK_CHECK(55);
                         std_struct_objects::t(tmp_7, tuple_of<Any>{py::box(c), v},
-                                dict<str, Any>());  SNK_CHECK(55);
+                                dict<str, Any>());  SNK_DROP(tmp_7); SNK_CHECK(55);
                     } else {
                         // L57: t(struct.pack, c, v)
                         Any tmp_8 =
@@ -324,7 +326,7 @@ void main()
                                 if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                                 SNK_KEEP(tmp_8); SNK_CHECK(57);
                         std_struct_objects::t(tmp_8, tuple_of<Any>{py::box(c), v},
-                                dict<str, Any>());  SNK_CHECK(57);
+                                dict<str, Any>());  SNK_DROP(tmp_8); SNK_CHECK(57);
                     }
                     if (!py::text_has("nN", c)) {
                         // L59: t(struct.pack, ">" + c, v)
@@ -345,7 +347,7 @@ void main()
                                 if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                                 SNK_KEEP(tmp_9); SNK_CHECK(59);
                         std_struct_objects::t(tmp_9, tuple_of<Any>{py::box(">" + c), v},
-                                dict<str, Any>());  SNK_CHECK(59);
+                                dict<str, Any>());  SNK_DROP(tmp_9); SNK_CHECK(59);
                     }
                 }
             }
@@ -400,7 +402,7 @@ void main()
                             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                             SNK_KEEP(tmp_10); SNK_CHECK(62);
                     std_struct_objects::t(tmp_10, tuple_of<Any>{py::box("<" + c), v},
-                            dict<str, Any>());  SNK_CHECK(62);
+                            dict<str, Any>());  SNK_DROP(tmp_10); SNK_CHECK(62);
                 }
             }
         }
@@ -434,7 +436,7 @@ void main()
                     if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
                     SNK_KEEP(tmp_16); SNK_CHECK(64);
             std_struct_objects::t(tmp_16, tuple_of<Any>{py::box(str("?")), v}, dict<str, Any>());
-                    SNK_CHECK(64);
+                    SNK_DROP(tmp_16); SNK_CHECK(64);
         }
     }
     {
@@ -492,9 +494,9 @@ void main()
                      const auto a0_ = py::dyn::to_union<std::variant<bytes, str>>(a[0],
                     "bytes | str"); const auto a1_ = py::dyn::to_tuple(a[1]);
                     if (py::raised()) return Any(); return py::box(f(a0_, a1_)); });
-                    SNK_KEEP(tmp_19); SNK_CHECK(68);
+                    SNK_KEEP(tmp_19); SNK_DROP(tmp_17, tmp_18); SNK_CHECK(68);
             std_struct_objects::t(tmp_19, tuple_of<Any>{py::box(str("3p")), v}, dict<str, Any>());
-                    SNK_CHECK(68);
+                    SNK_DROP(tmp_19); SNK_CHECK(68);
         }
     }
 }

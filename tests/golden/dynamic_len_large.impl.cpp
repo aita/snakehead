@@ -93,7 +93,8 @@ void snk_h_top()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
-                }())), py::box(Int(std::int64_t{9223372036854775807}))};  SNK_KEEP(held); SNK_GC();
+                }())), py::box(py::int_constant<std::int64_t{9223372036854775807}>())};
+                SNK_KEEP(held); SNK_GC();
 
         for (Any n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             dynamic_len_large::n = n_item_1;  SNK_POLL(24);

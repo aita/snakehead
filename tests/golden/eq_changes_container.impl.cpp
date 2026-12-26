@@ -228,7 +228,7 @@ void main()
                     eq_changes_container::W->d =
                             py::stored<dict<Int, Item*>>(eq_changes_container::W, comp_2);
                             SNK_DROP(comp_2);
-                    eq_changes_container::W->how = py::small(how);
+                    eq_changes_container::W->how = how;
                     eq_changes_container::W->calls = 0;
                     str r;  SNK_KEEP(r);
                     SNK_TRY {
