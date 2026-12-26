@@ -394,8 +394,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- On the register VM a generic function that makes a `T` of a `T | None` again (`if x is not None: t = x`), called with a `T` that is
-  a `C | None` of a class: `shvm` refuses the program when it loads it. Compiled to C++ it runs.
+- On the register VM, in a generic function whose `T` is itself an optional or a union: a `T` given to a `T | None`
+  (`o: T | None = x`) is refused by the compiler where `T` is a union of scalars (`int | None`, `int | str`), and a `T | None` given
+  back to a `T` (`if x is not None: t = x`) is refused by `shvm`, as it loads the program, where `T` is a class or None (`C | None`).
+  Any other `T` runs there, and compiled to C++ all of them do.
 - **A method by the name of a private method, or a field by the name of a private field, that only Snakehead's own standard library
   has** (`_index_below` or `self._index` in a class deriving from `random.Random`): it would replace that one, where CPython has
   nothing to replace. It is an error that says so; give yours another name. A property is taken as both. One that CPython's class has
