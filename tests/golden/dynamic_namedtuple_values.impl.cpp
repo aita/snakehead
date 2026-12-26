@@ -759,6 +759,7 @@ void Q::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
     py::trace(t, this->items);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Q, "Q", "__main__");

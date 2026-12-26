@@ -1018,6 +1018,9 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         if (!keywords({"tabsize"}))
             return true;
         const Any* tab = argument(0, "tabsize");
+        // (a C int, as CPython reads it)
+        if (tab != nullptr && is_intlike(*tab) && (int_val(*tab) > INT32_MAX || int_val(*tab) < INT32_MIN))
+            return raise_kind(FaultKind::OverflowError, "Python int too large to convert to C int"), true;
         const Int size = tab == nullptr ? Int(8) : number(*tab);
         if (raised())
             return true;
@@ -1633,6 +1636,7 @@ dict<str, Any> sdict_of(const Any& a)
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
 DynIterator* dyn_iter(const Any& a) { return static_cast<DynIterator*>(a.object()); }
+bool full_generator(const Any& a) { return a.type() == &GenAdapter<Any>::descriptor && static_cast<GenAdapter<Any>*>(dyn_iter(a))->full; }
 FuncObj* func_obj(const Any& a) { return static_cast<FuncObj*>(a.object()); }
 // The object that `is` compares: v's own, a function's closure
 // (of a typed field's list, the list it was read from)
@@ -2332,6 +2336,22 @@ bool compare_dunder_call(Op op, const Any& a, const Any& b, bool& out)
     return ask(a, b, names[i]) || (!right_first && ask(b, a, swapped[i]));
 }
 
+void missing_self(const Descriptor* t, std::string_view name)
+{
+    const ClassTable* const own = find_member(t, name).table;
+    while (table_of(t) != own)
+        t = t->base;
+    type_error(type_attr_qualname(t).text() + "." + std::string(name) + "() missing 1 required positional argument: 'self'");
+}
+
+Any native_bound_of(const Any& self, std::string_view name)
+{
+    NativeBound* b = make<NativeBound>();
+    b->self = stored_new(b, self);
+    b->name = stored_new(b, of_str(str(name)));
+    return Any::of_object(&NativeBound::descriptor, b);
+}
+
 // getattr(v, name) where v has it: a field, an attribute set after __init__, a method (bound to
 // v) or a class attribute
 bool object_getattr(const Any& v, std::string_view name, Any& out)
@@ -2353,6 +2373,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
                         out = t->attrs[i].get(nullptr);
                         return true;
                     }
+        if (find_member(v.type_value(), name).method != nullptr) {   // C.m: a function of an object of C
+            out = native_bound_of(v, name);
+            return true;
+        }
         const ClassTable* tuple = name == "_fields" || name == "_make" ? namedtuple_of(v.type_value()) : nullptr;
         if (tuple != nullptr && name == "_fields") {
             out = namedtuple_fields(tuple);
@@ -2362,10 +2386,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
             && (table_of(v.type_value()) != nullptr || builtin_type(type_short_name(v.type_value())) != v.type_value() || !has_builtin_method(type_short_name(v.type_value()), name)))
             return false;
         // a built-in type's method (str.upper): called with the value as its first argument
-        NativeBound* b = make<NativeBound>();
-        b->self = stored_new(b, v);
-        b->name = stored_new(b, of_str(str(name)));
-        out = Any::of_object(&NativeBound::descriptor, b);
+        out = native_bound_of(v, name);
         return true;
     }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
@@ -2390,10 +2411,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
             return true;
         if (!(exception && name == "add_note") && !has_builtin_method(type_name(v), name))
             return false;
-        NativeBound* b = make<NativeBound>();
-        b->self = stored_new(b, v);
-        b->name = stored_new(b, of_str(str(name)));
-        out = Any::of_object(&NativeBound::descriptor, b);
+        out = native_bound_of(v, name);
         return true;
     }
     if (const Field* f = find_field(v, name); f != nullptr && (f->has == nullptr || f->has(v.object()))) {
@@ -2428,17 +2446,11 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         return true;
     }
     if (namedtuple_table(v) != nullptr && is_namedtuple_method(name)) {
-        NativeBound* b = make<NativeBound>();
-        b->self = stored_new(b, v);
-        b->name = stored_new(b, of_str(str(name)));
-        out = Any::of_object(&NativeBound::descriptor, b);
+        out = native_bound_of(v, name);
         return true;
     }
     if (exception && name == "add_note") {
-        NativeBound* b = make<NativeBound>();
-        b->self = stored_new(b, v);
-        b->name = stored_new(b, of_str(str(name)));
-        out = Any::of_object(&NativeBound::descriptor, b);
+        out = native_bound_of(v, name);
         return true;
     }
     return exception && exception_attr(v.object(), name, out);
@@ -2535,6 +2547,14 @@ inline bool by_identity(const Any& a)
 
 // hash(a): false, and *bad the type's name, for an unhashable one
 
+// whether two methods of built-in values, or of classes, are of the same one
+bool same_self(const Any& a, const Any& b)
+{
+    if (a.kind() != b.kind())
+        return false;
+    return a.kind() == Kind::Type ? a.type_value() == b.type_value() : a.object() != nullptr || b.object() != nullptr ? identity(a) == identity(b) : equal(a, b);
+}
+
 bool hash_of(const Any& a, std::int64_t* out, const char** bad)
 {
     switch (a.kind()) {
@@ -2609,6 +2629,16 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     }
     if (is_bound(a)) {   // by its object and its method
         *out = seen(snakehead::identity_hash(bound_obj(a)->self.object()) ^ static_cast<std::int64_t>(reinterpret_cast<std::uintptr_t>(bound_obj(a)->method) >> 4));
+        return true;
+    }
+    if (is_native_bound(a)) {   // by its value, or its class, and its name
+        const Any& self = native_bound(a)->self;
+        std::int64_t of = 0;
+        if (self.object() != nullptr)
+            of = snakehead::identity_hash(identity(self));
+        else if (!hash_of(self, &of, bad))
+            return false;
+        *out = seen(of ^ detail::hash_text(str_of(native_bound(a)->name)));
         return true;
     }
     // object.__hash__: from the object's identity number, which a compaction keeps (builtins.hpp)
@@ -3881,7 +3911,7 @@ bool equal(const Any& a, const Any& b)
     if (compare_dunder_call(Op::Eq, a, b, r))
         return r;
     if (is_native_bound(a) && is_native_bound(b))
-        return equal(native_bound(a)->name, native_bound(b)->name) && native_bound(a)->self.object() == native_bound(b)->self.object();
+        return equal(native_bound(a)->name, native_bound(b)->name) && same_self(native_bound(a)->self, native_bound(b)->self);
     if (is_bound(a) && is_bound(b))   // the same method of the same object
         return bound_obj(a)->method == bound_obj(b)->method && bound_obj(a)->self.object() == bound_obj(b)->self.object();
     return a.type() == b.type() && identity(a) == identity(b);
@@ -5135,6 +5165,15 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
         m.name = str_of(native_bound(f)->name).view();
         if (native_bound(f)->self.kind() == Kind::Type) {   // str.upper(s)
             const Descriptor* t = native_bound(f)->self.type_value();
+            if (const Method* const own = m.name == "_make" && namedtuple_of(t) != nullptr ? nullptr : find_member(t, m.name).method; own != nullptr) {   // C.m(o, ...), C a class of the program
+                if (own->class_level)
+                    return type_error("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Any();
+                if (s.npos == 0)
+                    return missing_self(t, m.name), Any();
+                if (!instance_of(args[0], t))
+                    return type_error(type_attr_qualname(t).text() + "." + std::string(m.name) + "() of a '" + type_name(args[0]) + "', which is no object of the class, is not supported in dynamic code yet"), Any();
+                return call_bound(args[0], own, args + 1, s.npos - 1, s.kw.data(), s.nkw, held);
+            }
             if (const ClassTable* tuple = m.name == "_make" ? namedtuple_of(t) : nullptr; tuple != nullptr) {
                 if (s.npos != 1 || s.nkw != 0)
                     return type_error(type_attr_name(t).text() + "._make() takes 2 positional arguments but " + std::to_string(s.npos + 1) + (s.npos == 0 ? " was" : " were") + " given"), Any();
@@ -5360,7 +5399,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         }
         if (Any r; n == 1 && dyn_iter(self)->send(args[0], r))
             return raised() ? Any() : r;
-        return type_error("send() to this generator by dynamic code is not supported yet"), Any();
+        return raised() ? Any() : (type_error("send() to this generator by dynamic code is not supported yet"), Any());
     }
     if (name == "add_note" && n == 1 && is_exception_value(self))
         return add_note_of(self, args[0]), Any();
@@ -6290,6 +6329,22 @@ bool is_namedtuple_method(std::string_view name)
     return name == "_replace" || name == "_asdict" || name == "index" || name == "count";
 }
 
+Int delegates(const Any& it)
+{
+    if (full_generator(it))
+        return 2;
+    return (is_iter(it) && std::string_view(it.type()->name) == "generator") || has_table(it) ? 1 : 0;
+}
+
+Any iterator_of(const Any& v) { return make_iter(v, false); }
+
+Generator<Any, Any, Any>* to_generator(const Any& a)
+{
+    if (!full_generator(a))
+        return type_error(std::string("expected a generator, got ") + type_name(a)), nullptr;
+    return static_cast<Generator<Any, Any, Any>*>(static_cast<GenAdapter<Any>*>(dyn_iter(a))->it);
+}
+
 bool has_builtin_method(std::string_view type, std::string_view name)
 {
     struct Methods {
@@ -6334,6 +6389,8 @@ bool has_builtin_method(std::string_view type, std::string_view name)
                 || ((type == "list" || type == "dict" || type == "bytearray") && (name == "__setitem__" || name == "__delitem__"));
     if (type == "dict_keys" || type == "dict_values" || type == "dict_items" || type == "range")
         return listed(" __len__ __contains__ __iter__ ");
+    if (type == "generator" && listed(" close send throw "))
+        return true;
     if (type == "generator" || type.ends_with("iterator") || type == "enumerate" || type == "zip" || type == "reversed")
         return listed(" __iter__ __next__ ");
     return false;

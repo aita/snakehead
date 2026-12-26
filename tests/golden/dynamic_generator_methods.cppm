@@ -64,7 +64,7 @@ struct loop final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L16: def cleanup(name):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct cleanup final : Generator<Any, py::NoneType, py::NoneType> {
+struct cleanup final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
@@ -99,7 +99,7 @@ struct cleanup final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L23: def outer():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer final : Generator<Any, py::NoneType, py::NoneType> {
+struct outer final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;

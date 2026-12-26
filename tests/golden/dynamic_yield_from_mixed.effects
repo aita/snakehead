@@ -1,0 +1,11 @@
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 124 is a generator, whose call allocates its frame
+[dynamic_yield_from_mixed.py]
+gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 is a generator, whose call allocates its frame
+W.__init__: noraise; noalloc
+W.__iter__: noraise; may allocate: line 20 creates a generator, which allocates its frame
+W.run: noraise; may allocate: line 23 creates a generator, which allocates its frame
+W___iter__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 20 is a generator, whose call allocates its frame
+W_run: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 23 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 28 creates a generator, which allocates its frame
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 0 calls $init, which creates a generator, which allocates its frame (line 28)

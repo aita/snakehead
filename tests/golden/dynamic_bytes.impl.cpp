@@ -662,7 +662,7 @@ void run(Any b)
     }
             SNK_KEEP(_dyn_v_146_4); SNK_CHECK(146);
     py::print(ba);  SNK_CHECK_GC(150);
-    it = py::dyn::run(py::dyn::Op(49), "iter", {b});  SNK_KEEP(it); SNK_CHECK_GC(151);
+    it = py::dyn::iterator_of(b);  SNK_KEEP(it); SNK_CHECK_GC(151);
     // L152: print(next(it), list(it))
     Any held152 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(held152); SNK_CHECK_GC(152);
     Any held152_2 = py::dyn::run(py::dyn::Op(49), "list", {it});
@@ -977,6 +977,7 @@ void Rec::trace_fields(py::Tracer& t) const
     py::trace(t, this->buf);
     py::trace(t, this->opt);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Rec, "Rec", "__main__");

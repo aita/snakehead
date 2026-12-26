@@ -276,6 +276,7 @@ void snk_u_OuterZpItem::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->k);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(snk_u_OuterZpItem, "Outer.Item", "__main__");
