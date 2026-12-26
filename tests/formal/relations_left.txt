@@ -3,7 +3,7 @@
 # shift counts: 359 of 361; 253 of 253; 64 of 68
 # pop()s: 117 of 138; 116 of 137; 69 of 73
 # bounds: 24098 of 25446; none claimed; none claimed
-# programs with threads, not checked: 105 of 1420; 105 of 1408; 91 of 1286
+# programs with threads, not checked: 105 of 1432; 105 of 1420; 91 of 1298
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -273,12 +273,15 @@ tests/cases/dynamic_callee_keeps.py:
 tests/cases/dynamic_canvas.py:
   Canvas.blend: index
 tests/cases/dynamic_class_call_errors.py:
+tests/cases/dynamic_class_functions.py:
 tests/cases/dynamic_copy_frozen.py:
 tests/cases/dynamic_cpp.py:
 tests/cases/dynamic_cpp_classes.py:
 tests/cases/dynamic_cpp_containers.py:
 tests/cases/dynamic_cpp_functions.py:
+tests/cases/dynamic_dataclass_attributes.py:
 tests/cases/dynamic_declined_by_name.py:
+tests/cases/dynamic_decorated_names.py:
 tests/cases/dynamic_dict_changed_in_loop.py:
 tests/cases/dynamic_dict_or.py:
 tests/cases/dynamic_dict_probes.py:
@@ -295,8 +298,10 @@ tests/cases/dynamic_exception_in_args.py:
 tests/cases/dynamic_exception_notes.py:
 tests/cases/dynamic_exit.py:
 tests/cases/dynamic_exit_any.py:
+tests/cases/dynamic_expandtabs.py:
 tests/cases/dynamic_fall_off.py:
 tests/cases/dynamic_free_unbound.py:
+tests/cases/dynamic_generator_attributes.py:
 tests/cases/dynamic_generator_methods.py:
 tests/cases/dynamic_generator_send.py:
 tests/cases/dynamic_genexp_reads.py:
@@ -307,12 +312,14 @@ tests/cases/dynamic_inplace.py:
 tests/cases/dynamic_int_base.py:
 tests/cases/dynamic_int_or_float.py:
 tests/cases/dynamic_item_equality.py:
+tests/cases/dynamic_lambda_defaults.py:
 tests/cases/dynamic_list_of_tuples.py:
 tests/cases/dynamic_lists_by_reference.py:
 tests/cases/dynamic_map_function_stops.py:
 tests/cases/dynamic_math_floor.py:
   main: index (x4)
 tests/cases/dynamic_math_log.py:
+tests/cases/dynamic_method_keys.py:
 tests/cases/dynamic_mul_errors.py:
 tests/cases/dynamic_named_only.py:
 tests/cases/dynamic_namedtuple.py:
@@ -336,6 +343,7 @@ tests/cases/dynamic_set_strs.py:
 tests/cases/dynamic_slices_raise.py:
 tests/cases/dynamic_sort_changed.py:
 tests/cases/dynamic_special_results.py:
+tests/cases/dynamic_star_of_failed.py:
 tests/cases/dynamic_top_lambdas.py:
 tests/cases/dynamic_type_values.py:
 tests/cases/dynamic_typed_list_changes.py:
@@ -347,6 +355,8 @@ tests/cases/dynamic_typed_place_keeps.py:
 tests/cases/dynamic_types_kept.py:
 tests/cases/dynamic_when_run.py:
 tests/cases/dynamic_when_run_mixed.py:
+tests/cases/dynamic_yield_from.py:
+tests/cases/dynamic_yield_from_mixed.py:
 tests/cases/element_errors.py:
 tests/cases/enum_as_iterable.py:
   _combinations: index
@@ -1124,6 +1134,7 @@ tests/cases/override_wider.py:
 tests/cases/parsing.py:
 tests/cases/percent_order.py:
 tests/cases/places_in_lists.py:
+tests/cases/print_argument_line.py:
 tests/cases/print_argument_order.py:
 tests/cases/print_before_raise.py:
 tests/cases/print_file_evaluated.py:
@@ -1143,6 +1154,7 @@ tests/cases/print_file_order.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
+tests/cases/print_in_turn_kept.py:
 tests/cases/print_late_texts.py:
 tests/cases/print_reassigned_order.py:
 tests/cases/print_surrogate_pieces.py:

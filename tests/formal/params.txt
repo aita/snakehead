@@ -1,4 +1,4 @@
-type parameters: 16 instances of generic code, 10 operations on their values
+type parameters: 16 instances of generic code, 16 operations on their values
 int ranges: 7 functions verified (0 locals with a range, 37 expressions)
 has: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
 among[Plain]: outside the slice (a for whose variable is not of the element type)
