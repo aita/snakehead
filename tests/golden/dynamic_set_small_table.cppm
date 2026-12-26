@@ -39,7 +39,7 @@ inline snakehead::Any ACT{};
 inline snakehead::Any LOG{};
 
 // L25: def show(a, b=""):
-SNK_SMALL void show(snakehead::Any a, snakehead::Any b = snakehead::box(snakehead::str("")));
+void show(snakehead::Any a, snakehead::Any b = snakehead::box(snakehead::str("")));
 
 // L34: def cut():
 struct cut_closure_0 {

@@ -1,0 +1,30 @@
+snakehead-sourcemap 1
+file dyn_any_text_order.cppm dyn_any_text_order.py
+18 8 class A:
+g 65
+g 66
+67 8 class A:
+file dyn_any_text_order.impl.cpp dyn_any_text_order.py
+g 18
+37 9 def __init__(self, n):
+39 10 self.n = n
+43 12 def __repr__(self):
+49 14 g = A(self.n + 1)
+54 15 return f"A{self.n}"
+f 44 59 12 __repr__
+62 18 def show(x, y):
+68 19 print(x, g, y)
+81 20 print([x], g, sep="-")
+92 21 print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
+f 63 139 18 show
+142 0 
+153 4 g = None
+154 5 seen = []
+156 24 g = A(1)
+160 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):
+186 26 show(v, g)
+191 27 seen.append(g)
+195 28 seen.append("t")
+200 29 print(seen[0], g, seen[1])
+f 143 221 1 <module>
+224 0 
