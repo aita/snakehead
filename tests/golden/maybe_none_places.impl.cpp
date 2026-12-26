@@ -174,13 +174,16 @@ void main()
     SNK_REQUIRE(py::not_none_attr_ok(maybe_none_places::NAME, "upper"), 55);
     str snk_u_2 = py::not_none(maybe_none_places::NAME).upper();  SNK_KEEP(snk_u_2);
     SNK_REQUIRE(py::not_none_or(maybe_none_places::NAME, "object of type 'NoneType' has no len()"),
-            55);  SNK_GC(); SNK_GC();
-    py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));  SNK_CHECK_GC(55);
+            55);
+            SNK_DROP(d, give_1, give_2, item_1, item_2, n, snk_u, t); SNK_DROP(value_1); SNK_GC();
+            SNK_GC();
+    py::print(snk_u_2, py::len(py::not_none(maybe_none_places::NAME)));
+            SNK_DROP(snk_u_2); SNK_CHECK_GC(55);
     Base* b = sub_obj.make();  SNK_KEEP(b); SNK_GC();
     // L57: print(b.get().upper())
-    Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
+    Optional<str> get_1 = b->get();  SNK_KEEP(get_1); SNK_DROP(b); SNK_CHECK(57);
     SNK_REQUIRE(py::not_none_attr_ok(get_1, "upper"), 57);
-    py::print(py::not_none(get_1).upper());  SNK_CHECK_GC(57);
+    py::print(py::not_none(get_1).upper());  SNK_DROP(get_1); SNK_CHECK_GC(57);
     SNK_TRY {
         // L59: print(Base().get().upper())
         Optional<str> get_2 = base_obj.make()->get();  SNK_KEEP(get_2); SNK_CHECK(59);
@@ -193,12 +196,10 @@ void main()
     } SNK_END_TRY
     if (maybe_none_places::NAME != none) {
         // L63: print(NAME + "!")
-        SNK_REQUIRE(py::not_none_or(maybe_none_places::NAME,
-                "unsupported operand type(s) for +: 'NoneType' and 'str'"), 63);  SNK_GC();
-        py::print(py::not_none(maybe_none_places::NAME) + "!");  SNK_CHECK_GC(63);
+        SNK_REQUIRE(py::holds_member<0>(maybe_none_places::NAME, nullptr, "str", "str|NoneType"),
+                63);
+        py::print(*maybe_none_places::NAME + "!");  SNK_CHECK_GC(63);
     }
-            SNK_DROP(b, d, get_1, give_1, give_2, item_1, item_2, n);
-            SNK_DROP(snk_u, snk_u_2, t, value_1);
     Optional<str> x = Optional<str>{py::some, "q"};  SNK_KEEP(x);
     x = Optional<str>{py::nothing};  SNK_KEEP(x);
     if (x == none) {

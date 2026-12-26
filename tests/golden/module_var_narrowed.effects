@@ -1,0 +1,10 @@
+Node.__init__: noraise; noalloc
+label: noraise; noalloc
+short: noraise; noalloc
+size: noraise; noalloc
+kind: noraise; may allocate: line 35 makes an int that has no range (`value` is an int out of a union), which may be a big int, which allocates
+put: noraise; noalloc
+after_call: noraise; may allocate: line 50 allocates a str
+steps: noraise; may allocate: line 55 is a generator, whose call allocates its frame
+$init: may raise StopIteration, ValueError; may allocate: line 63 calls kind, which makes an int that has no range (`value` is an int out of a union), which may be a big int, which allocates (line 35)
+$start: may raise StopIteration, ValueError; may allocate: line 12 calls $init, which calls kind, which makes an int that has no range (`value` is an int out of a union), which may be a big int, which allocates (line 35)

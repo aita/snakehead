@@ -2315,7 +2315,8 @@ and check_name fs loc n =
       | Some (GConst k) -> mk (Const k) k.kty loc
       | Some (GVar v) when !Decl.in_def_time && v.vglobal = Some !cur_mod && Hashtbl.mem (W.module_var_names ()) n ->
         def_time_var_read loc n
-      | Some (GVar v) -> mk (Local v) v.vty loc   (* a module variable *)
+      | Some (GVar v) when dynamic_now () -> mk (Local v) v.vty loc
+      | Some (GVar v) -> local_expr fs v loc   (* a module variable, which a test narrows as it does a local that functions share *)
       | Some (GFunc f) when implicit_func f ->
         let call loc tys =
           if List.length tys <> List.length f.fsig.params then
@@ -17251,14 +17252,16 @@ let module_init_once ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stm
   List.iter (fun n -> match Hashtbl.find_opt menv.globals n with Some (GVar v) -> Hashtbl.replace fs.vars n v | _ -> ()) names;
   let saved_top = !top_scope in
   top_scope := Some fs;
-  let saved_rebound = !Narrow.top_rebound in
+  let saved_rebound = !Narrow.top_rebound and saved_in_top = !Narrow.in_top in
   let rebound = lazy (W.rebound_globals !W.module_body) in
   Narrow.top_rebound := (fun v ->
       (match Hashtbl.find_opt fs.vars v.vname with Some x -> x == v | None -> false)
       && (Hashtbl.mem rebound_vars (mod_name, v.vname) || List.mem v.vname (Lazy.force rebound)));
   let saved = mctx.closures in
   mctx.closures <- [];
-  let body = with_body_context menv [] (fun () ->
+  let body = Fun.protect ~finally:(fun () -> Narrow.in_top := saved_in_top) @@ fun () ->
+    Narrow.in_top := true;
+    with_body_context menv [] (fun () ->
       (* an import of a module imported above already runs nothing more *)
       let seen = Hashtbl.create 8 in
       let stmts = List.filter (fun (s : A.stmt) ->
