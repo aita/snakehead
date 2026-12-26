@@ -1306,6 +1306,8 @@ let to_any loc (e : expr) =
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
+    (* (the star parameter's tuple in dynamic code: the box holds that one) *)
+    | _, TTupleOf TAny -> ()
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
