@@ -45,6 +45,20 @@ def main() -> None:
         d[1] *= i
     c.v *= c.wide()
     print(c.v, xs, d)
+    # (a list made in the loop, whose item is a plain int each time; and a product that grows past each width in turn)
+    for i in range(2**40, 2**40 + 2):
+        ys = [3]
+        ys[0] *= i
+        print(ys)
+    acc = [1]
+    for _ in range(5):
+        acc[0] *= 2**31
+        print(acc[0])
+    acc = [-1]
+    for i in range(2**31, 2**31 + 3):
+        acc[0] *= i
+        acc[0] *= -1
+        print(acc[0])
 
 
 main()
