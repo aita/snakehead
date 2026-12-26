@@ -2228,6 +2228,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (test pre (C.Call (C.Id "snakehead::fits_int", [ whole ])), C.Call (C.Id ("static_cast<" ^ raw_int () ^ ">"), [ c ]), KRaw)
   | UnionGet (x, k) when may_change x ->
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
+    if Semantic.Proven_reads.proven e then let pre, c, _ = lexpr_k fx sx x in (pre, held_value x.ty k c, int_k e) else
     let pre, c = operand x in
     let holds = match open_optional x.ty with
       | Some t -> C.Call (C.Id ("snakehead::holds_value<" ^ cty t ^ ">"), [ c; field_where x; narrow_expected e.ty ])
@@ -2245,6 +2246,9 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     let pre, c = operand x in
     (test pre (C.Call (C.Id ("snakehead::union_holds<" ^ cty e.ty ^ ">"), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
      C.Call (C.Id ("snakehead::union_cast<" ^ cty e.ty ^ ">"), [ c ]), KNone)
+  | NotNone (x, _) when Semantic.Proven_reads.proven e ->
+    let pre, c, _ = lexpr_k fx sx x in
+    (pre, C.Call (C.Id "snakehead::not_none", [ c ]), int_k e)
   | NotNone (x, use) ->
     (* None again: read for its attribute a or to store it, CPython's AttributeError; passed on, a TypeError *)
     let pre, c = operand x in

@@ -521,6 +521,7 @@ let analyse ?(trial = false) (p : program) =
   Thread_types.program p;
   Small.reset ();
   Let_go.program p;
+  Proven_reads.program p;
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
