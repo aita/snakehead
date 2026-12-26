@@ -1,18 +1,25 @@
 # Getting started
 
-Snakehead compiles Python to C++20 and builds it into a native or WebAssembly program. Type hints are
-optional: it infers the types, and code that has none to infer can be compiled as dynamic code. A program it accepts also runs under CPython, with the same results apart from the
-[listed differences](differences.md). It is experimental.
+Snakehead compiles Python to C++20 and builds it into a program. Type hints are optional: it infers the
+types. A program it accepts also runs under CPython, with the same results apart from the
+[listed differences](differences.md). It supports much of Python, not all of it, and is experimental.
+
+This page installs it and runs a first program. The [tutorial](tutorial.md) goes on to a release build.
 
 ## What you need
 
 - [opam](https://opam.ocaml.org/) with OCaml 5.1 or later.
 - A C++20 compiler: clang++ (the default), MSVC, or on Linux GCC 13 or later. WebAssembly needs
   Emscripten.
-- CPython is optional. Where one is on the PATH, `check` also compares its syntax tree with
-  Snakehead's.
+- Python, for the register VM (`vm`, `repl`): its virtual machine is built by a Python script the first
+  time. Compiled programs do not need Python.
 
-## Building the compiler
+On Windows with MSVC, or with another compiler than clang++, add `--cc msvc` or `--cc gcc` to the
+commands below.
+
+## Installing
+
+Snakehead is built from source:
 
 ```bash
 git clone https://github.com/aita/snakehead
@@ -21,13 +28,18 @@ opam install . --deps-only
 dune build
 ```
 
-The commands below are typed in the `snakehead` directory, where `dune exec snakehead --` runs the
-compiler you built. The compiler itself is `_build/default/compiler/ocaml/src/cli/main.exe`.
+The compiler is `_build/default/compiler/ocaml/src/cli/main.exe`. It finds its runtime and its standard
+library from where it is, so keep it in the tree and give it a short name:
+
+```bash
+alias snakehead="$PWD/_build/default/compiler/ocaml/src/cli/main.exe"
+```
 
 ## A first program
 
-Save this as `hello.py`:
+Save this as `hello.py`, in any directory:
 
+<!-- from: examples/hello.py -->
 ```python
 def squares(n: int) -> list[int]:
     return [i * i for i in range(n)]
@@ -41,56 +53,50 @@ if __name__ == "__main__":
     main()
 ```
 
-Check it, run it, and build the optimised executable:
+It prints:
 
-```bash
-dune exec snakehead -- check hello.py
-dune exec snakehead -- run hello.py
-dune exec snakehead -- build hello.py --release
+<!-- from: examples/hello.out -->
+```
+285
 ```
 
-`run` builds and then runs the program; arguments for it go after `--`. `build` leaves the
-executable in `build/`, in a directory named after the C++ compiler and the profile. Without
-`--release` you get the `dev` profile: not optimised, quick to build, for editing and testing.
+There are two ways to run it.
+
+**On the register VM**, with no C++ build of your program. The quickest way to try something:
+
+```bash
+snakehead vm hello.py --run
+```
+
+The first time this builds the VM itself, which can take some minutes; later runs start at once. It also
+leaves the compiled image, `hello.shbc`, beside the source. The VM supports less than the compiler does:
+what it lacks is an error that says `not supported by the VM yet`.
+
+**Compiled**, to a native program:
+
+```bash
+snakehead run hello.py                   # build and run
+snakehead build hello.py --release       # build the optimised program
+```
+
+`build` prints where it put the program, for example `build/clang-18-linux-release/hello.exe` (the name
+ends in `.exe` on every system). The first build also compiles the runtime and takes longer.
 
 ## When something is refused
 
-Snakehead does not support all of Python. What it does not support is an error when the program is
-compiled, with the file, the line and the column:
-
-```
-hello.py:3:5: error: ...
-```
-
-The message says what was refused, and often what to write instead.
-[Differences from CPython](differences.md) lists what is missing, under "Not yet", and where a
-compiled program behaves differently. A warning marked `[cpython-diff]` points at such a place in
-your own code and has a hint line that says how to write it.
-
-## Type hints
-
-Code without hints is compiled as if the hints were written: Snakehead infers them. `annotate`
-writes them into your source; `--diff` shows the change first without making it.
-
 ```bash
-dune exec snakehead -- annotate --diff hello.py
-dune exec snakehead -- annotate hello.py
+snakehead check hello.py
 ```
 
-## The REPL
+`check` reports what Snakehead would not compile, without building anything. An error names the file, the
+line and the column, and often says what to write instead:
 
-```bash
-dune exec snakehead -- repl
+<!-- from: examples/refused.err -->
 ```
-
-It is a prototype, made for microcontrollers first: each chunk you type is compiled on your machine
-and run by a small register VM, which covers only part of the language. See
-[The register VM and the REPL](usage.md#the-register-vm-and-the-repl).
+refused.py:2:12: error: sum() of floats needs a float start: write sum(xs, 0.0) (of an empty list CPython gives back the int start, which a float cannot hold)
+```
 
 ## Where to go next
 
-- [Building and running](usage.md): every command and option.
-- [Programs of several modules](modules.md).
-- [Standard modules](stdlib.md): what of CPython's library is supported.
-- [Hosts and C libraries](hosts.md): calling C, and embedding compiled Python in a C++ program.
-- The language as implemented, starting with [types and functions](types.md).
+- [Tutorial](tutorial.md): from a small program to a release build.
+- [Commands and options](usage.md).

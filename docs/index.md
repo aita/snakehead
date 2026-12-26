@@ -12,6 +12,7 @@ New here? Start with [Getting started](getting-started.md).
 :maxdepth: 1
 
 getting-started
+tutorial
 usage
 build
 modules

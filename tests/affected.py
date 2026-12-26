@@ -100,6 +100,7 @@ SUITES = [
     # cheap, and of the files themselves
     suite("spdx", 2, r"(?!docs/).*\.(py|sh|ml|mli|mly|c|cc|cpp|cppm|h|hpp|inc|def|v)$", r".*THIRD-PARTY-NOTICES"),
     suite("docs", 2, r"docs/", r"README\.md$", r"COMPILER\.md$", r"SPEC\.md$"),
+    suite("docs_examples", 120, r"docs/.*\.md$", r"docs/examples/"),
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),

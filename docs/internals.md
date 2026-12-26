@@ -334,6 +334,8 @@ python tests/pedantic_test.py [--update]            # tests/pedantic: what --ped
 python tests/output_test.py                         # what print() of a built program writes, byte for byte, and when
 python tests/header_depth_test.py [--layout gcc]    # the header form's includes do not nest; its layout (build.md)
 python tests/docs_test.py                           # the documentation: every page reached, every link and anchor
+python tests/docs_examples_test.py                  # the programs of docs/examples/ on CPython, the VM and compiled, and the
+                                                    # pages' blocks against their files
 python tests/formal_test.py                         # snakehead-formal's checks on the test programs
 python tests/cpython_lib_test.py [MODULE...]        # CPython's own tests of the modules in stdlib/
 python tests/gc_mini_test.py                        # the mini collector's own tests (runtime/tests/gc_mini)
