@@ -32,11 +32,31 @@ let own_method (c : cls) name = List.find_opt (fun (me : meth) -> me.mname = nam
 let own_attr (c : cls) name = Hashtbl.mem attrs (c.cmod, c.cname, name) || List.exists (fun (x : const) -> x.kname = name) c.classvars
 let has (c : cls) name = own_field c name <> None || own_method c name <> None || own_attr c name
 
+(* SNAKEHEAD_FLOW_RECEIVERS=on: the classes of a place by the flow of types too. Not the default: measured, it is worth 1 to 3%
+   of the instructions of the programs it was made for (docs/design/flow-types.md, 7) *)
+let by_flow = lazy (Sys.getenv_opt "SNAKEHEAD_FLOW_RECEIVERS" = Some "on")
+let asked = ref 0 and told = ref 0 and fewer = ref 0
+let () = at_exit (fun () ->
+    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None && !asked > 0 then
+      prerr_endline (Printf.sprintf "flow: of %d uses of an Any by a name, the object is known at %d, and fewer classes are asked for at %d" !asked !told !fewer))
+
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
-   them or below it. Those this module's C++ may name; None: more have it than are asked for *)
-let families name =
+   them or below it. Those this module's C++ may name; None: more have it than are asked for.
+   [at]: the place of the object in the source. Where the flow of types says which classes the object there can be of
+   (Semantic.Flow.receiver_classes), only the lines of those are asked for: fewer tests, and a test where the name alone has too many
+   lines (`size`, `at`, `next`). The flow steers which tests are made and replaces none: a value of another class goes the general way. *)
+let families ?at name =
   let all = List.concat_map (fun (m : module_) -> List.filter_map (function IClass c -> Some (m, c) | _ -> None) m.items) !program in
   let first = List.filter (fun (_, c) -> has c name && not (List.exists (fun b -> has b name) (above c))) all in
+  incr asked;
+  let first = match (if Lazy.force by_flow then Option.bind at (Semantic.Flow.receiver_classes !here) else None) with
+    | None -> first
+    | Some named ->
+      incr told;
+      let of_place = List.filter_map (fun (md, cn) -> List.find_map (fun ((m : module_), (c : cls)) -> if m.mod_name = md && c.cname = cn then Some c else None) all) named in
+      let kept = List.filter (fun (_, (c : cls)) -> List.exists (fun (k : cls) -> k == c || List.memq c (above k)) of_place) first in
+      if List.length kept < List.length first then incr fewer;
+      kept in
   if List.length first > most then None
   else
     match List.find_opt (fun (m : module_) -> m.mod_name = !here) !program with
@@ -100,8 +120,8 @@ let as_class ~(of_ : ty) (c : cls) (o : C.expr) = match o with
   | _ -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::as_a<%s>" (cls_cpp c)), [ o ])
 
 (* what [does] gives for each family, asked for in turn, those of one class first; [general] for any other value *)
-let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
-  match if asks o then families name else None with
+let choose ?at ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.expr -> C.expr option) =
+  match if asks o then families ?at name else None with
   | None -> general
   | Some cs ->
     (* (of an object whose class is known, those that it may be of) *)
@@ -116,10 +136,10 @@ let choose ~of_ ~plainly (o : C.expr) name (general : C.expr) (does : cls -> C.e
           C.Cond (C.Call (C.Id (Printf.sprintf "snakehead::dyn::%s<%s>" test (cls_cpp c)), [ o ]), x, rest)) (alone @ more) general
 
 (* o.name(args): [general] is the call by name *)
-let call ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
+let call ?at ?(of_ = TAny) (o : C.expr) name (args : (C.expr * typed) list) (general : C.expr) =
   let typed = List.map snd args in
   if String.starts_with ~prefix:"__" name then general
-  else choose ~of_ ~plainly:true o name general (fun c self ->
+  else choose ?at ~of_ ~plainly:true o name general (fun c self ->
       match own_method c name with
       (* (typed code's class, of whose subclasses' objects some keep attributes set later: [plainly] does not see those) *)
       | Some _ when not (List.exists Dyn_conv.carries_extras (c :: above c)) && List.exists Dyn_conv.carries_extras (below c) -> None
@@ -141,22 +161,22 @@ let field_of (c : cls) name =
 let member (self : C.expr) (f : field) = C.Arrow (self, Semantic.Names.cpp f.fname)
 
 (* o.name *)
-let read ?(of_ = TAny) (o : C.expr) name (general : C.expr) =
-  choose ~of_ ~plainly:false o name general (fun c self ->
+let read ?at ?(of_ = TAny) (o : C.expr) name (general : C.expr) =
+  choose ?at ~of_ ~plainly:false o name general (fun c self ->
       Option.bind (field_of c name) (fun (f : field) ->
           boxed ~field:true f.fty (member self f)))
 
 (* o.name where every field of the name is of the type [t]: the value as it is; [general] gives one of that type too *)
-let read_as ?(of_ = TAny) (t : ty) (o : C.expr) name (general : C.expr) =
-  choose ~of_ ~plainly:false o name general (fun c self ->
+let read_as ?at ?(of_ = TAny) (t : ty) (o : C.expr) name (general : C.expr) =
+  choose ?at ~of_ ~plainly:false o name general (fun c self ->
       Option.bind (field_of c name) (fun (f : field) -> if not (equal_ty f.fty t) then None
         else match t with
           | TClass _ | TOptional _ -> Some (C.Call (C.Id (Printf.sprintf "static_cast<%s>" (cty t)), [ member self f ]))
           | _ -> Some (member self f)))
 
 (* o.name = v, of a field that takes any value, or of [typed] v's type *)
-let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general : C.expr) =
-  choose ~of_ ~plainly:false o name general (fun c self ->
+let store ?at ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general : C.expr) =
+  choose ?at ~of_ ~plainly:false o name general (fun c self ->
       let frozen = c.frozen || List.exists (fun (d : cls) -> d.frozen) (below c) in
       let set (f : field) x =
         Some (C.Call (C.Id "static_cast<void>",

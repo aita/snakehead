@@ -11,6 +11,8 @@
 # holds: pick fallback = Leaf
 # holds: walk seen = Leaf
 # holds: name_of who = Leaf
+# holds: scan kept = Leaf
+# holds: scan after = Leaf,NoneType
 
 
 class Leaf:
@@ -91,6 +93,23 @@ def name_of(items, name):
     return text + who.name
 
 
+def scan(rows):
+    x = None
+    for row in rows:
+        x = None
+        for it in row:
+            x = it
+        else:
+            # (this break leaves the outer loop: what follows it in the block is under the test's other side,
+            # what follows the loop is not)
+            if x is None:
+                break
+            kept = x
+            print(kept.name)
+    after = x
+    return after
+
+
 def main():
     items = [Leaf("a"), Leaf("bb"), Leaf("ccc")]
     items[0].next = items[1]
@@ -99,6 +118,7 @@ def main():
     print(first(items, "bb").name, label(items[0]), label(None), depth(tree), total(items, ["a", "zz", "ccc"]))
     c, f = pick(items, "zz", "ccc")
     print(c.name, f.name, walk(items[0]), name_of(items, "a"))
+    print(scan([[items[0]], [items[1], items[2]], []]), scan([[items[0]]]).name)
 
 
 main()

@@ -1539,10 +1539,6 @@ let project () =
   done
 
 let contexts () = Sys.getenv_opt "SNAKEHEAD_FLOW_CONTEXTS" <> Some "off"
-(* SNAKEHEAD_FLOW_CONTEXTS=hints: the hints are those of the sets with contexts, and a name that is an Any for
-   what it is given is tried too, its hint tested as one of the source (docs/design/flow-types.md, 8: not the
-   default, the checker takes too few of them yet) *)
-let context_hints () = Sys.getenv_opt "SNAKEHEAD_FLOW_CONTEXTS" = Some "hints"
 let copies = ref 0
 (* The sets without contexts, which the hints are of, and those with, which say what an object is where it is used *)
 let plain_state : state option ref = ref None
@@ -1666,6 +1662,19 @@ let receiver cname (loc : A.loc) : string list option =
         let names = List.sort_uniq compare (List.map type_name (S.elements x)) in
         st := hints;
         Some names
+      | _ -> None)
+
+(* ... the classes of the program among them, each by its module and its name: None where the object may be
+   anything, or an object of a class that has no such name (one inside a function, one that is not followed) *)
+let receiver_classes cname (loc : A.loc) : (string * string) list option =
+  match !full_state with
+  | None -> None
+  | Some s -> (match Hashtbl.find_opt s.receivers (cname, loc) with
+      | Some (Of x) ->
+        let cs = List.sort_uniq compare (List.filter_map (function Obj (c, _) -> Some c | _ -> None) (S.elements x)) in
+        let ks = List.map (fun c -> s.classes.(c)) cs in
+        if ks = [] || List.exists (fun (k : cls) -> k.opaque || not k.top || String.contains k.cdef.cname '.') ks then None
+        else Some (List.map (fun (k : cls) -> (k.cu.cname, k.cdef.cname)) ks)
       | _ -> None)
 
 let reset_hook : (unit -> unit) ref = ref ignore
@@ -1813,7 +1822,7 @@ let fn_at_place : (string * (int * int), int) Hashtbl.t = Hashtbl.create 64
 let solve_once (units : unit_in list) =
   if not !solved && not (off ()) && units <> [] && not (names_computed units) then begin
     solve units;
-    if not (context_hints ()) then st := !plain_state;
+    st := !plain_state;
     find_groups ();
     Hashtbl.reset fn_at_place;
     let s = s () in
@@ -1836,16 +1845,13 @@ let hint_of (k : Anys.key) : string option =
     match Hashtbl.find_opt fn_at_place (path, at) with
     | Some id when fn_ok s.fns.(id) ->
       let f = s.fns.(id) in
-      (* (of a function used as a value: the one signature of those it meets, or where they have none its own,
-         and the place they meet in is an Any) *)
       (match List.find_index (fun (x : A.arg) -> x.name = n) (own_params id) with
-       | Some i -> (match text f.u 0 (slot_set id i) with Some t -> Some t | None -> if context_hints () then text f.u 0 (place (Var (id, n))).v else None)
+       | Some i -> text f.u 0 (slot_set id i)
        | None -> if Hashtbl.mem f.locals n then text f.u 0 (place (Var (id, n))).v else None)
     | _ -> None)
   | Anys.Result (path, at) -> (
     match Hashtbl.find_opt fn_at_place (path, at) with
-    | Some id when fn_ok s.fns.(id) ->
-      (match text ~bare_none:true s.fns.(id).u 0 (slot_set id (-1)) with Some t -> Some t | None -> if context_hints () then text ~bare_none:true s.fns.(id).u 0 (place (Ret id)).v else None)
+    | Some id when fn_ok s.fns.(id) -> text ~bare_none:true s.fns.(id).u 0 (slot_set id (-1))
     | _ -> None)
   | Anys.Global (path, n) -> (
     match Hashtbl.fold (fun _ (u : unit_in) acc -> if u.path = path then Some u else acc) s.units None with
@@ -1906,49 +1912,27 @@ let candidate (k : Anys.key) =
    others, so that the checker knows a class's fields where it meets an object of it before a call that makes one
    ("the type of C.x is not known yet here"). One that is not taken loses its hint, and is what it was. *)
 let support : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
-(* The names that are Anys for what is assigned to them, no Any of the set (what a container class gives back):
-   tried as the others, and what they were where the checker does not take them *)
-let followers : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
-let () = reset_hook := (fun () -> Hashtbl.reset support; Hashtbl.reset followers)
-let path_of md = Option.map (fun (u : unit_in) -> u.path) (Hashtbl.find_opt (s ()).by_cname md)
+let () = reset_hook := (fun () -> Hashtbl.reset support)
 let supporting () =
   let s = s () in
   let out = ref [] in
   for id = 0 to s.nfns - 1 do
     let f = s.fns.(id) in
-    let all = context_hints () in
-    let take k = if not (Hashtbl.mem Anys.names k) && not (Hashtbl.mem rejected k) && not (Hashtbl.mem Anys.whole f.u.path) && hint_of k <> None then out := k :: !out in
-    if f.orig = id && fn_ok f && (all || (f.name = "__init__" && f.cls <> None)) then begin
-      List.iter (fun (x : A.arg) -> if x.annotation = None then take (Anys.Local (f.u.path, Anys.at f.loc, x.name))) (own_params id);
-      if all then begin
-        (match f.body with
-         | Def d ->
-           Hashtbl.iter (fun n () -> if not (List.exists (fun (x : A.arg) -> x.name = n) (all_params d.fargs)) then take (Anys.Local (f.u.path, Anys.at f.loc, n))) f.locals;
-           if d.returns = None && d.fname <> "__init__" then take (Anys.Result (f.u.path, Anys.at f.loc))
-         | _ -> ())
-      end
-    end
+    if f.name = "__init__" && f.cls <> None && f.orig = id && fn_ok f then
+      List.iter (fun (x : A.arg) ->
+          let k = Anys.Local (f.u.path, Anys.at f.loc, x.name) in
+          if x.annotation = None && not (Hashtbl.mem Anys.names k) && not (Hashtbl.mem rejected k) && not (Hashtbl.mem Anys.whole f.u.path) && hint_of k <> None then
+            out := k :: !out) (own_params id)
   done;
-  if context_hints () then
-    for c = 0 to s.ncls - 1 do
-      let k = s.classes.(c) in
-      if not (k.opaque || k.cu.std || Hashtbl.mem Anys.whole k.cu.path) then
-        List.iter (fun (x, _) ->
-            let key = Anys.Field x in
-            if not (Hashtbl.mem Anys.names key || Hashtbl.mem rejected key || Hashtbl.mem s.by_name x || Hashtbl.mem s.deleted x) && field_hint c x <> None then out := key :: !out) (field_sites k)
-    done;
-  List.sort_uniq compare !out
+  !out
 
 (* The hints of the names that are tried in this load, for the trees [units] as they are in it *)
 let hints (units : unit_in list) : fn_hint list * var_hint list =
-  Hashtbl.reset Types.tested_anns;
   if not !solved || Hashtbl.length live = 0 then ([], [])
   else begin
     let s = s () in
     let fns = ref [] and vars = ref [] in
     let is_live k = Hashtbl.mem live k in
-    let tested md (_ : Anys.key) (l : A.loc) = if context_hints () then Hashtbl.replace Types.tested_anns (md, l) () in
-    let target_loc (x : A.stmt) = match x.s with A.Assign ([ t ], _) -> t.loc | _ -> x.sloc in
     (* the first plain assignment of each name in a body, its nested functions and classes left out *)
     let firsts (body : A.stmt list) =
       let found = Hashtbl.create 8 in
@@ -1961,16 +1945,15 @@ let hints (units : unit_in list) : fn_hint list * var_hint list =
       Hashtbl.fold (fun n (x : A.stmt) acc -> match x.s with A.Assign _ -> (n, x) :: acc | _ -> acc) found [] in
     List.iter (fun (u : unit_in) ->
         if not u.std then begin
-          let var key n (x : A.stmt) =
-            if is_live key then Option.iter (fun t -> tested u.cname key (target_loc x); vars := { vu = u.cname; vloc = x.sloc; target = n; hint = t } :: !vars) (hint_of key) in
+          let var key n (x : A.stmt) = if is_live key then Option.iter (fun t -> vars := { vu = u.cname; vloc = x.sloc; target = n; hint = t } :: !vars) (hint_of key) in
           let rec walk (b : A.stmt list) = List.iter (fun (x : A.stmt) -> match x.s with
               | A.FunctionDef d ->
                 let at = Anys.at x.sloc in
                 let params = List.filter_map (fun (a : A.arg) ->
                     let key = Anys.Local (u.path, at, a.name) in
-                    if a.annotation = None && is_live key then Option.map (fun t -> tested u.cname key a.aloc; (a.aloc, t)) (hint_of key) else None) (all_params d.fargs) in
+                    if a.annotation = None && is_live key then Option.map (fun t -> (a.aloc, t)) (hint_of key) else None) (all_params d.fargs) in
                 let ret = let key = Anys.Result (u.path, at) in
-                  if d.returns = None && d.fname <> "__init__" && is_live key then (tested u.cname key x.sloc; hint_of key) else None in
+                  if d.returns = None && d.fname <> "__init__" && is_live key then hint_of key else None in
                 if params <> [] || ret <> None then fns := { fu = u.cname; floc = x.sloc; params; ret } :: !fns;
                 List.iter (fun (n, st) -> if not (List.exists (fun (a : A.arg) -> a.name = n) (all_params d.fargs)) then var (Anys.Local (u.path, at, n)) n st) (firsts d.body);
                 walk d.body
@@ -1984,7 +1967,7 @@ let hints (units : unit_in list) : fn_hint list * var_hint list =
       let k = s.classes.(c) in
       List.iter (fun (x, (st : A.stmt)) ->
           if is_live (Anys.Field x) then
-            Option.iter (fun t -> tested k.cu.cname (Anys.Field x) (target_loc st); vars := { vu = k.cu.cname; vloc = st.sloc; target = "self." ^ x; hint = t } :: !vars) (field_hint c x))
+            Option.iter (fun t -> vars := { vu = k.cu.cname; vloc = st.sloc; target = "self." ^ x; hint = t } :: !vars) (field_hint c x))
         (if k.opaque || k.cu.std then [] else field_sites k)
     done;
     (!fns, !vars)

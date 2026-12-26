@@ -380,7 +380,7 @@ let as_str_object (h : expr) (c : C.expr) =
    with the keywords of a call) on operands boxed already: the runtime's function for it
    (snakehead/dynamic.hpp, "the operations as compiled code calls them"), and the type of what it
    gives. [site]: the place of a name, a constant of the function's (none in a constant expression). *)
-let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = []) ~line (spec : string) (xs : C.expr list) : C.expr * ty =
+let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = []) ?at ~line (spec : string) (xs : C.expr list) : C.expr * ty =
   let typed = if typed = [] then List.map (fun _ -> None) xs else typed in
   let of_ = match typed with Some (t, _) :: _ -> t | _ -> TAny in
   let op, rest = match String.index_opt spec ':' with
@@ -409,13 +409,13 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "setitem", _, _ -> (f "setitem" xs, TNone)
   | "getslice", _, [ _; _; _; _ ] -> (f "getslice" xs, TAny)
   | "setslice", _, [ _; _; _; _; _ ] -> (f "setslice" xs, TNone)
-  | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read ~of_ o rest c, t)
+  | "getattr", _, [ o ] -> let c, t = at_site "getattr" xs in (Known_classes.read ?at ~of_ o rest c, t)
   | "getattr", _, _ -> at_site "getattr" xs
-  | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store ~of_ ?typed:(List.nth typed 1) o rest v c, TNone)
+  | "setattr", _, [ o; v ] -> let c, _ = at_site "setattr" xs in (Known_classes.store ?at ~of_ ?typed:(List.nth typed 1) o rest v c, TNone)
   | "setattr", _, _ -> let c, _ = at_site "setattr" xs in (c, TNone)
   | "callmethod", _, o :: args when not (String.contains rest '/') -> 
     let c, t = at_site "callmethod" [ o; C.Braced (None, args) ] in
-    (Known_classes.call ~of_ o rest (List.combine args (List.tl typed)) c, t)
+    (Known_classes.call ?at ~of_ o rest (List.combine args (List.tl typed)) c, t)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
@@ -1191,14 +1191,14 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
         when spec = "builtin:method_held" || spec = "builtin:method_there" -> (
         match site name with
         | None -> dyn_operation ~line:e.loc.line spec operands
-        | Some at when spec = "builtin:method_held" -> (Known_classes.read o name (C.Call (C.Id "snakehead::dyn::method_held", [ C.Id at; o ])), TAny)
+        | Some at when spec = "builtin:method_held" -> (Known_classes.read ~at:(List.hd args).loc o name (C.Call (C.Id "snakehead::dyn::method_held", [ C.Id at; o ])), TAny)
         | Some at -> (C.Call (C.Id "snakehead::dyn::method_there", [ C.Id at; o ]), TAny))
       | _ ->
         let typed = List.map2 (fun (x : expr) c -> match x.e, c with
             | Call (Builtin { bk = AnyBox; _ }, [ y ], _), C.Call (C.Id "snakehead::box", [ raw ]) -> Some (y.ty, raw)
             | _, C.Call (C.Id "snakehead::box", [ raw ]) when x.ty <> TAny -> Some (x.ty, raw)
             | _ -> None) args operands in
-        dyn_operation ~site ~typed ~line:e.loc.line spec operands in
+        dyn_operation ~site ~typed ?at:(match args with x :: _ -> Some x.loc | [] -> None) ~line:e.loc.line spec operands in
     let call = if e.ty = given || given = TNone || given = TAny then call else C.Call (C.Id "snakehead::box", [ call ]) in
     (match e.ty with
      | t when t = given -> call
@@ -2479,7 +2479,7 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
       | Some at, TOptional (TClass k) -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::object_attr<%s>" (cls_cpp k)), [ C.Id at; o; C.Id "true" ])
       | Some at, _ -> C.Call (C.Id (Printf.sprintf "snakehead::dyn::attr_as<%s>" (cty t)), [ C.Id at; o ])
       | None, _ -> internal "line %d: an attribute read in a constant expression" e.loc.line in
-    checked_call fx sx ~top e callee pre (Known_classes.read_as ~of_:known.ty t o name general)
+    checked_call fx sx ~top e callee pre (Known_classes.read_as ~at:known.loc ~of_:known.ty t o name general)
   (* o.name = v and o.name(v) of an Any, v of a type: held as it is where it is computed first, for a class that takes it so *)
   | Builtin { bk = Dyn spec; _ } when (String.starts_with ~prefix:"setattr:" spec || String.starts_with ~prefix:"callmethod:" spec) && List.exists boxed_here (List.tl args) ->
     lcall_k fx sx ~top e callee (List.hd args :: List.map (fun x -> if boxed_here x then unboxed x else x) (List.tl args)) order

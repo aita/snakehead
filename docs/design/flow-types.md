@@ -260,17 +260,37 @@ The largest programs of the tests (1,300 to 1,600 lines) take 0.001 to 0.009 s f
 CPython holds with two runs (section 6), and `tests/flow/shape_apart.py` says which sets must be narrow. (The
 figures are with the tests of section 5.)
 
-**The hints are still those of the first run.** With the second run's sets as hints
-(`SNAKEHEAD_FLOW_CONTEXTS=hints`: also for a name that is an `Any` only for what it is given, such as
-`n = nodes.at(i)`, and with the hint tested as a written one is, `Types.tested_anns`) the checker takes few:
-Havlak 135 `Any`s to 129, Json 16 to 10, DeltaBlue none of them (and then none of the first run's either: 151), and
-Havlak's instructions are the same to 0.1%. Four of its rules stand in the way, each right as it is today: an `Any`
-given to a name whose type no hint of the source gives is an error; a function with typed parameters given to an
-`Any` (`vector.for_each(each)`) is one; a `list[Any]` is no `list[T]`; and a field of a class is not known before a
-call fills its `__init__`'s parameters. A name's hint is the wrong carrier for these programs: the values come out
-of a container as `Any`s, and what is known is the class **where the value is used**. That is what the tests of
-the class where the compiler knows the few do today by the name alone ([dynamic-speed.md](dynamic-speed.md),
-section 4), and what section 8's second point is about.
+**The hints are still those of the first run.** The second run's sets were tried as hints, also for a name that is
+an `Any` only for what it is given (`n = nodes.at(i)`) and with the hint tested as a written one is: the checker
+took few (Havlak 135 `Any`s to 129, Json 16 to 10, DeltaBlue none, and then none of the first run's either), and
+Havlak's instructions were the same to 0.1%. Four of its rules stand in the way, each right as it is today: an
+`Any` given to a name whose type no hint of the source gives is an error; a function with typed parameters given
+to an `Any` (`vector.for_each(each)`) is one; a `list[Any]` is no `list[T]`; and a field of a class is not known
+before a call fills its `__init__`'s parameters. That way was taken out again. A name's hint is the wrong carrier
+for these programs: the values come out of a container as `Any`s, and what is known is the class **where the value
+is used**.
+
+**The test of the class at a use, steered by the sets** (`lower/known_classes.ml`, `families`;
+`SNAKEHEAD_FLOW_RECEIVERS=on`, not the default). The tests of [dynamic-speed.md](dynamic-speed.md), section 4, ask
+for the classes that have the name, and for none where more than three lines of classes have it (`size`, `at`,
+`next`). With `Flow.receiver_classes` only the lines of the classes that the object at that place can be of are
+asked for: the same tests in the same form, fewer of them, and some where there were none. The sets steer which
+tests are made and replace none: a value of another class goes the general way. Measured, instructions of one
+iteration with and without:
+
+| | uses of an `Any` by a name | the object known | fewer classes asked for | instructions |
+|---|---:|---:|---:|---:|
+| Havlak | 92 | 58 | 13 | 0.994 |
+| DeltaBlue | 222 | 152 | 38 | 0.991 |
+| CD | 596 | 433 | 99 | 0.968 |
+
+That is little, and the reason is in where Havlak's instructions are: the collector about 17% (marking, the lists
+of `Any`s traced, new buffers cleared); the operations of the container classes on their own storage, which is an
+`Any` and no list (`setitem`, `len`, the list looked for in the `Any`, identity, the general operation by its
+number: about 20%); the functions given to `for_each` and their boxes about 5%; the look-up by name at a use, which
+is all that a test of the class can take away, 3 to 4%. Giving `Vector._storage` and `Dictionary._buckets` the hint
+`list[Any]` by hand did not help either: 10% more instructions. So for these three programs what a place holds is
+known, and the cost is in what holds it.
 
 ## 8. What comes next
 
@@ -278,9 +298,7 @@ section 4), and what section 8's second point is about.
    the test and the use may store; `x.name` letting through only the classes that answer the name; lists, dicts,
    sets and tuples that meet in one place as one group; generators; exceptions to the clauses that catch them;
    special methods; the library functions that call back.
-2. The object of an attribute or a call, by the solver: where an `Any` is used and `Flow.receiver` has one class,
-   or up to four, the place tests for those and goes on with the typed object, and the name-wide table is not
-   asked. Then closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a
+2. Closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
