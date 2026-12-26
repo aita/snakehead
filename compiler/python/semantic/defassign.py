@@ -523,12 +523,15 @@ def unbound_reads(p: Program) -> dict[tuple[int, int, int], bool]:
         known = len(out.maybe_free)
         for m in p.modules:
             if m.dynamic:
+                # (each of a generic function's instances: its body has them one after the other)
                 for f in m.funcs:
-                    out.function(f.params, f.captures, f.body)
+                    for g in [i for _, i in f.instances] or [f]:
+                        out.function(g.params, g.captures, g.body)
                 for c in m.classes:
                     if c.kind != "protocol":
                         for me in c.methods:
-                            out.function(me.params, [], me.body)
+                            for one in [i for _, i in me.instances] or [me]:
+                                out.function(one.params, [], one.body)
                 for f in m.closures + m.method_closures:
                     out.function(f.params, f.captures, f.body)
     return out.reads
