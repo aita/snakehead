@@ -807,7 +807,8 @@ let always (c : expr) (x : expr) = Option.iter (fun key -> always_so := (c, key)
 
 (* The calls that a test of their argument's type follows (Check.told), with the test: what it narrows, they do *)
 let told_by : (expr * expr) list ref = ref []
-(* The arguments of the calls that such a test stands for: given to a parameter, which the program checked no longer shows *)
+(* The arguments of those calls, whose classes stay objects (Value_classes): a value has no type to test, and where the test stands for the
+   call the program checked no longer shows the parameter the argument was given to *)
 let told_of : expr list ref = ref []
 
 (* What a condition narrows, where it holds and where it does not: `x is not None` of an

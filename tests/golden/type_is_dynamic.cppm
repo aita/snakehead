@@ -25,7 +25,7 @@ using py::Any, py::Int, py::Object, py::str;
 
 export namespace snk::type_is_dynamic {
 
-// L19: class Color(enum.Enum):
+// L20: class Color(enum.Enum):
 enum class Color { RED, BLUE };
 inline constexpr py::Descriptor Color_type_{"Color", nullptr, nullptr, "__main__",
         py::type_id("__main__", "Color"), py::Kind::Enum};
@@ -116,85 +116,113 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::type_is_dynamic {
 
-// L9: class Animal:
+// L10: class Animal:
 struct Animal : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
 
-    // L10: def __init__(self, name: str) -> None:
+    // L11: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L14: class Dog(Animal):
+// L15: class Dog(Animal):
 struct Dog : Animal {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L15: def bark(self) -> str:
+    // L16: def bark(self) -> str:
     SNK_SMALL str bark();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L53: class Reader:
+// L54: class Reader:
 struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::variant<Int, str> v{};
 
-    // L54: def __init__(self, v: int | str) -> None:
+    // L55: def __init__(self, v: int | str) -> None:
     SNK_SMALL void init_(std::variant<Int, str> v);
 
-    // L57: def is_text(self, x: object) -> TypeIs[str]:
+    // L58: def is_text(self, x: object) -> TypeIs[str]:
     SNK_SMALL bool is_text(Any x);
 
-    // L61: def is_int(x: object) -> TypeIs[int]:
+    // L62: def is_int(x: object) -> TypeIs[int]:
     SNK_SMALL static bool is_int(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L24: def is_str(x: object) -> TypeIs[str]:
+// L98: @dataclass(frozen=True)
+// L99: class V:
+struct V {
+    static const py::Descriptor descriptor;
+    Int n;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L103: @dataclass(frozen=True)
+// L104: class W:
+struct W : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str s{};
+
+    // (the __init__ @dataclass generates)
+    void init_(str s);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L25: def is_str(x: object) -> TypeIs[str]:
 // Whether x is a str
 SNK_SMALL bool is_str(Any x);
 
-// L29: def is_number(x: object) -> TypeIs[int | float]:
+// L30: def is_number(x: object) -> TypeIs[int | float]:
 SNK_SMALL bool is_number(Any x);
 
-// L33: def is_short(x: object) -> TypeIs[str]:
+// L34: def is_short(x: object) -> TypeIs[str]:
 SNK_SMALL bool is_short(Any x);
 
-// L37: def is_dog(a: Animal | None) -> TypeIs[Dog]:
+// L38: def is_dog(a: Animal | None) -> TypeIs[Dog]:
 SNK_SMALL bool is_dog(Animal* a);
 
-// L41: def is_nothing(x: object) -> TypeIs[None]:
+// L42: def is_nothing(x: object) -> TypeIs[None]:
 SNK_SMALL bool is_nothing(Any x);
 
-// L45: def is_list(x: object) -> TypeIs[list[Any]]:
+// L46: def is_list(x: object) -> TypeIs[list[Any]]:
 SNK_SMALL bool is_list(Any x);
 
-// L49: def is_color(x: Color | str) -> "TypeIs[Color]":
+// L50: def is_color(x: Color | str) -> "TypeIs[Color]":
 SNK_SMALL bool is_color(std::variant<Color, str> x);
 
-// L65: def union(x: int | str | None) -> str:
+// L66: def union(x: int | str | None) -> str:
 SNK_SMALL str union_(std::variant<Int, str, std::monostate> x);
 
-// L73: def object_(x: object) -> str:
+// L74: def object_(x: object) -> str:
 str object_(Any x);
 
-// L83: def animal(a: Animal | None) -> str:
+// L84: def animal(a: Animal | None) -> str:
 SNK_SMALL str animal(Animal* a);
 
-// L89: def color(c: Color | str) -> str:
+// L90: def color(c: Color | str) -> str:
 SNK_SMALL str color(std::variant<Color, str> c);
 
-// L93: def short(x: int | str) -> str:
+// L94: def short(x: int | str) -> str:
 SNK_SMALL str short_(std::variant<Int, str> x);
 
-// L97: def main() -> None:
+// L108: def is_v(x: V | W) -> TypeIs[V]:
+SNK_SMALL bool is_v(std::variant<V, W*> x);
+
+// L112: def of_values(x: V | W) -> str:
+SNK_SMALL str of_values(std::variant<V, W*> x);
+
+// L118: def main() -> None:
 void main();
 
 // type_is_dynamic.py's top, which the initialisation runs.
@@ -204,7 +232,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L117: main()
+// L139: main()
 void snk_h_start();
 
 }  // namespace snk::type_is_dynamic

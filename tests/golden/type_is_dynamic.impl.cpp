@@ -23,101 +23,107 @@ using py::Any, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "type_is_dynamic.py";
 
-// L10: def __init__(self, name: str) -> None:
+// L11: def __init__(self, name: str) -> None:
 SNK_SMALL void Animal::init_(str name)
 {
     this->name = py::stored<str>(this, name);
 }
 
-// L15: def bark(self) -> str:
+// L16: def bark(self) -> str:
 SNK_SMALL str Dog::bark()
 {
     return this->name + " barks";
 }
 
-// L54: def __init__(self, v: int | str) -> None:
+// L55: def __init__(self, v: int | str) -> None:
 SNK_SMALL void Reader::init_(std::variant<Int, str> v)
 {
     this->v = py::stored<std::variant<Int, str>>(this, v);
 }
 
-// L57: def is_text(self, x: object) -> TypeIs[str]:
+// L58: def is_text(self, x: object) -> TypeIs[str]:
 SNK_SMALL bool Reader::is_text(Any x)
 {
-    SNK_DEF("is_text", 57, bool);
+    SNK_DEF("is_text", 58, bool);
 
     return py::any_is_str(x);
 }
 
-// L61: def is_int(x: object) -> TypeIs[int]:
+// L62: def is_int(x: object) -> TypeIs[int]:
 SNK_SMALL bool Reader::is_int(Any x)
 {
-    SNK_DEF("is_int", 61, bool);
+    SNK_DEF("is_int", 62, bool);
 
     return py::any_is_int(x);
 }
 
-// L24: def is_str(x: object) -> TypeIs[str]:
+// (the __init__ @dataclass generates)
+void W::init_(str s)
+{
+    this->s = py::stored<str>(this, s);
+}
+
+// L25: def is_str(x: object) -> TypeIs[str]:
 // Whether x is a str
 SNK_SMALL bool is_str(Any x)
 {
-    SNK_DEF("is_str", 24, bool);
+    SNK_DEF("is_str", 25, bool);
 
     return py::any_is_str(x);
 }
 
-// L29: def is_number(x: object) -> TypeIs[int | float]:
+// L30: def is_number(x: object) -> TypeIs[int | float]:
 SNK_SMALL bool is_number(Any x)
 {
-    SNK_DEF("is_number", 29, bool);
+    SNK_DEF("is_number", 30, bool);
 
     return py::any_is_int(x) || py::any_is_float(x);
 }
 
-// L33: def is_short(x: object) -> TypeIs[str]:
+// L34: def is_short(x: object) -> TypeIs[str]:
 SNK_SMALL bool is_short(Any x)
 {
-    SNK_DEF("is_short", 33, bool);
+    SNK_DEF("is_short", 34, bool);
 
-    // L34: return isinstance(x, str) and len(x) < 4
+    // L35: return isinstance(x, str) and len(x) < 4
     bool and_1 = py::any_is_str(x);
     if (and_1) {
-        str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(34);
+        str tmp_1 = py::unbox_str(x, nullptr);  SNK_CHECK(35);
         and_1 = py::len(tmp_1) < 4;
     }
     return and_1;
 }
 
-// L37: def is_dog(a: Animal | None) -> TypeIs[Dog]:
+// L38: def is_dog(a: Animal | None) -> TypeIs[Dog]:
 SNK_SMALL bool is_dog(Animal* a)
 {
     return py::is<Dog>(a);
 }
 
-// L41: def is_nothing(x: object) -> TypeIs[None]:
+// L42: def is_nothing(x: object) -> TypeIs[None]:
 SNK_SMALL bool is_nothing(Any x)
 {
     return x.is_none();
 }
 
-// L45: def is_list(x: object) -> TypeIs[list[Any]]:
+// L46: def is_list(x: object) -> TypeIs[list[Any]]:
 SNK_SMALL bool is_list(Any x)
 {
-    SNK_DEF("is_list", 45, bool);
+    SNK_DEF("is_list", 46, bool);
 
     return py::any_is_list(x);
 }
 
-// L49: def is_color(x: Color | str) -> "TypeIs[Color]":
+// L50: def is_color(x: Color | str) -> "TypeIs[Color]":
 SNK_SMALL bool is_color(std::variant<Color, str> x)
 {
     return x.index() == 0;
 }
 
-// L65: def union(x: int | str | None) -> str:
+// L66: def union(x: int | str | None) -> str:
 SNK_SMALL str union_(std::variant<Int, str, std::monostate> x)
 {
-    SNK_DEF("union", 65, str);  SNK_ROOTS(x, (str) tmp_1);
+    SNK_DEF("union", 66, str);  SNK_ROOTS(x, (str) tmp_1);
 
     if (x.index() == 1) {
         return (*std::get_if<1>(&x)).upper();
@@ -125,48 +131,48 @@ SNK_SMALL str union_(std::variant<Int, str, std::monostate> x)
     if (x == none) {
         return "nothing";
     }
-    // L70: return str(x + 1)
+    // L71: return str(x + 1)
     str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(70);
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(71);
     return tmp_1;
 }
 
-// L73: def object_(x: object) -> str:
+// L74: def object_(x: object) -> str:
 str object_(Any x)
 {
-    SNK_DEF("object_", 73, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (list<Any>) tmp_3);
+    SNK_DEF("object_", 74, str);  SNK_ROOTS(x, (str) tmp_1, (str) tmp_2, (list<Any>) tmp_3);
 
-    // L74: if is_str(x) and len(x) > 1:
+    // L75: if is_str(x) and len(x) > 1:
     //          return x.lower()
     if (py::any_is_str(x)) {
-        str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
+        str tmp_1 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
         if (py::len(tmp_1) > 1) {
-            // L75: return x.lower()
-            str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(75);
+            // L76: return x.lower()
+            str tmp_2 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(76);
             return tmp_2.lower();
         }
                 SNK_DROP(tmp_1);
     }
             SNK_GC();
     if (py::any_is_list(x)) {
-        // L77: return str(len(x))
-        list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+        // L78: return str(len(x))
+        list<Any> tmp_3 = py::unbox_list(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(78);
         return py::to_str(py::len(tmp_3));
     }
             SNK_GC();
-    // L78: if is_number(x):
+    // L79: if is_number(x):
     //          return "number"
-    bool is_number_1 = type_is_dynamic::is_number(x);  SNK_CHECK(78);
+    bool is_number_1 = type_is_dynamic::is_number(x);  SNK_CHECK(79);
     if (is_number_1) {
         return "number";
     }
     return "other";
 }
 
-// L83: def animal(a: Animal | None) -> str:
+// L84: def animal(a: Animal | None) -> str:
 SNK_SMALL str animal(Animal* a)
 {
-    SNK_DEF("animal", 83, str);
+    SNK_DEF("animal", 84, str);
 
     if (!py::is<Dog>(a)) {
         return "no dog";
@@ -175,133 +181,163 @@ SNK_SMALL str animal(Animal* a)
     return static_cast<Dog*>(a)->bark();
 }
 
-// L89: def color(c: Color | str) -> str:
+// L90: def color(c: Color | str) -> str:
 SNK_SMALL str color(std::variant<Color, str> c)
 {
-    SNK_DEF("color", 89, str);  SNK_ROOTS(c);
+    SNK_DEF("color", 90, str);  SNK_ROOTS(c);
 
     return c.index() == 0 ? str(enum_name_(*std::get_if<0>(&c))) : *std::get_if<1>(&c);
 }
 
-// L93: def short(x: int | str) -> str:
+// L94: def short(x: int | str) -> str:
 SNK_SMALL str short_(std::variant<Int, str> x)
 {
-    SNK_DEF("short", 93, str);
+    SNK_DEF("short", 94, str);
 
-    // L94: return "short" if is_short(x) else "long or int"
+    // L95: return "short" if is_short(x) else "long or int"
     bool is_short_1 = type_is_dynamic::is_short(
-            std::visit([](const auto& v) { return py::box(v); }, x));  SNK_CHECK(94);
+            std::visit([](const auto& v) { return py::box(v); }, x));  SNK_CHECK(95);
     return is_short_1 ? str("short") : str("long or int");
 }
 
-// L97: def main() -> None:
+// L108: def is_v(x: V | W) -> TypeIs[V]:
+SNK_SMALL bool is_v(std::variant<V, W*> x)
+{
+    return x.index() == 0;
+}
+
+// L112: def of_values(x: V | W) -> str:
+SNK_SMALL str of_values(std::variant<V, W*> x)
+{
+    SNK_DEF("of_values", 112, str);  SNK_ROOTS(x, (str) tmp_1);
+
+    if (x.index() == 0) {
+        // L114: return str(x.n)
+        str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(114);
+        return tmp_1;
+    }
+    return (*std::get_if<1>(&x))->s;
+}
+
+// L118: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 97, void);
-    SNK_ROOTS((py::stack<Dog>) dog_obj, (py::stack<Animal>) animal_obj, (str) union_1,
-            (str) union_2, (str) union_3, (str) object_1, (str) object_2, (str) object_3,
-            (str) object_4, (str) object_5, (str) object_6, (str) animal_1, (str) animal_2,
-            (str) animal_3, (str) color_1, (str) color_2, (list<std::variant<Int, str>>) xs,
-            (list<str>) comp, (std::variant<Int, str>) x, (list<Int>) comp_2,
-            (std::variant<Int, str>) x_2, (list<std::variant<Int, str>>) comp_3,
-            (std::variant<Int, str>) x_3, (std::variant<Int, str>) y, (Int) i,
-            (std::variant<Int, str>) v);
+    SNK_DEF("main", 118, void);
+    SNK_ROOTS((py::stack<W>) w_obj, (py::stack<Dog>) dog_obj, (py::stack<Animal>) animal_obj,
+            (str) of_values_1, (str) of_values_2, (str) union_1, (str) union_2, (str) union_3,
+            (str) object_1, (str) object_2, (str) object_3, (str) object_4, (str) object_5,
+            (str) object_6, (str) animal_1, (str) animal_2, (str) animal_3, (str) color_1,
+            (str) color_2, (list<std::variant<Int, str>>) xs, (list<str>) comp,
+            (std::variant<Int, str>) x, (list<Int>) comp_2, (std::variant<Int, str>) x_2,
+            (list<std::variant<Int, str>>) comp_3, (std::variant<Int, str>) x_3,
+            (std::variant<Int, str>) y, (Int) i, (std::variant<Int, str>) v);
 
+    py::stack<W> w_obj;  SNK_KEEP(w_obj);
     py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
     py::stack<Animal> animal_obj;  SNK_KEEP(animal_obj);
-    // L98: print(union("a"), union(4), union(None))
+    // L119: print(of_values(V(1)), of_values(W("a")), is_v(V(3)))
+    str of_values_1 = type_is_dynamic::of_values(std::variant<V, W*>{std::in_place_index<0>, V{1}});
+            SNK_KEEP(of_values_1); SNK_CHECK_GC(119);
+    str of_values_2 = type_is_dynamic::of_values(
+            std::variant<V, W*>{std::in_place_index<1>, py::init_rooted(w_obj.make(), "a")});
+            SNK_KEEP(of_values_2); SNK_CHECK_GC(119);
+    py::print(of_values_1, of_values_2,
+            type_is_dynamic::is_v(std::variant<V, W*>{std::in_place_index<0>, V{3}}));
+            SNK_CHECK_GC(119);
+    // L120: print(union("a"), union(4), union(None))
     str union_1 = type_is_dynamic::union_(
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "a"});
-            SNK_KEEP(union_1); SNK_CHECK_GC(98);
+            SNK_KEEP(union_1); SNK_CHECK(120);
     str union_2 = type_is_dynamic::union_(
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 4});
-            SNK_KEEP(union_2); SNK_CHECK(98);
+            SNK_KEEP(union_2); SNK_CHECK(120);
     str union_3 = type_is_dynamic::union_(
             std::variant<Int, str, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(union_3); SNK_CHECK(98);
-    py::print(union_1, union_2, union_3);  SNK_CHECK_GC(98);
-    // L99: print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5),
+            SNK_KEEP(union_3); SNK_CHECK(120);
+    py::print(union_1, union_2, union_3);  SNK_CHECK_GC(120);
+    // L121: print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5),
     //         object_(None))
     str object_1 = type_is_dynamic::object_(py::box(str("ABC")));
-            SNK_KEEP(object_1); SNK_CHECK_GC(99);
+            SNK_KEEP(object_1); SNK_CHECK_GC(121);
     str object_2 = type_is_dynamic::object_(py::box(str("a")));
-            SNK_KEEP(object_2); SNK_CHECK_GC(99);
+            SNK_KEEP(object_2); SNK_CHECK_GC(121);
     str object_3 = type_is_dynamic::object_(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(object_3); SNK_CHECK_GC(99);
-    str object_4 = type_is_dynamic::object_(py::box(Int(3)));  SNK_KEEP(object_4); SNK_CHECK_GC(99);
-    str object_5 = type_is_dynamic::object_(py::box(2.5));  SNK_KEEP(object_5); SNK_CHECK_GC(99);
-    str object_6 = type_is_dynamic::object_(Any());  SNK_KEEP(object_6); SNK_CHECK_GC(99);
-    py::print(object_1, object_2, object_3, object_4, object_5, object_6);  SNK_CHECK_GC(99);
-    // L100: print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
+            SNK_KEEP(object_3); SNK_CHECK_GC(121);
+    str object_4 = type_is_dynamic::object_(py::box(Int(3)));
+            SNK_KEEP(object_4); SNK_CHECK_GC(121);
+    str object_5 = type_is_dynamic::object_(py::box(2.5));  SNK_KEEP(object_5); SNK_CHECK_GC(121);
+    str object_6 = type_is_dynamic::object_(Any());  SNK_KEEP(object_6); SNK_CHECK_GC(121);
+    py::print(object_1, object_2, object_3, object_4, object_5, object_6);  SNK_CHECK_GC(121);
+    // L122: print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
     str animal_1 = type_is_dynamic::animal(py::init(dog_obj.make(), "Rex"));
-            SNK_KEEP(animal_1); SNK_CHECK_GC(100);
+            SNK_KEEP(animal_1); SNK_CHECK_GC(122);
     str animal_2 = type_is_dynamic::animal(py::init(animal_obj.make(), "Tom"));
-            SNK_KEEP(animal_2); SNK_CHECK_GC(100);
-    str animal_3 = type_is_dynamic::animal(nullptr);  SNK_KEEP(animal_3); SNK_CHECK(100);
-    py::print(animal_1, animal_2, animal_3);  SNK_CHECK_GC(100);
-    // L101: print(color(Color.RED), color("green"))
+            SNK_KEEP(animal_2); SNK_CHECK_GC(122);
+    str animal_3 = type_is_dynamic::animal(nullptr);  SNK_KEEP(animal_3); SNK_CHECK(122);
+    py::print(animal_1, animal_2, animal_3);  SNK_CHECK_GC(122);
+    // L123: print(color(Color.RED), color("green"))
     str color_1 = type_is_dynamic::color(
             std::variant<Color, str>{std::in_place_index<0>, Color::RED});
-            SNK_KEEP(color_1); SNK_CHECK(101);
+            SNK_KEEP(color_1); SNK_CHECK(123);
     str color_2 = type_is_dynamic::color(std::variant<Color, str>{std::in_place_index<1>, "green"});
-            SNK_KEEP(color_2); SNK_CHECK(101);
-    py::print(color_1, color_2);  SNK_CHECK_GC(101);
+            SNK_KEEP(color_2); SNK_CHECK(123);
+    py::print(color_1, color_2);  SNK_CHECK_GC(123);
     list<std::variant<Int, str>> xs{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "a"},
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"}};  SNK_KEEP(xs);
-    // L103: print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for
+    // L125: print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for
     //         x in xs if Reader.is_int(x)])
     list<str> comp;  SNK_KEEP(comp);
-    for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(103);
+    for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(125);
         if (x.index() == 1) {  SNK_GC();
             comp.append(*std::get_if<1>(&x) + ".");
         }
     }
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (std::variant<Int, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_POLL(103);
+    for (std::variant<Int, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_POLL(125);
         if (!(x_2.index() == 1)) {  SNK_GC();
             comp_2.append(*std::get_if<0>(&x_2) + 1);
         }
     }
     list<std::variant<Int, str>> comp_3;  SNK_KEEP(comp_3);
-    for (std::variant<Int, str> x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(103);
+    for (std::variant<Int, str> x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(125);
         bool is_int_1 = Reader::is_int(std::visit([](const auto& v) { return py::box(v); }, x_3));
-                SNK_CHECK(103);
+                SNK_CHECK(125);
         if (is_int_1) {
             comp_3.append(x_3);
         }
     }
-    py::print(comp, comp_2, comp_3);  SNK_CHECK_GC(103);
+    py::print(comp, comp_2, comp_3);  SNK_CHECK_GC(125);
     std::variant<Int, str> y = xs.unchecked(1);  SNK_KEEP(y);
     bool b = y.index() == 1 && *std::get_if<1>(&y) == "a";  SNK_GC();
-    // L106: print(b, is_str(y), short("abc"), short(1), short("long text"))
+    // L128: print(b, is_str(y), short("abc"), short(1), short("long text"))
     bool is_str_1 = type_is_dynamic::is_str(
             std::visit([](const auto& v) { return py::box(v); }, y));
             SNK_DROP(animal_1, animal_2, animal_3, color_1, color_2, object_1, object_2, object_3);
-            SNK_DROP(object_4, object_5, object_6, comp, comp_2, comp_3, union_1, union_2);
-            SNK_DROP(union_3, xs, y); SNK_CHECK_GC(106);
+            SNK_DROP(object_4, object_5, object_6, of_values_1, of_values_2, comp, comp_2, comp_3);
+            SNK_DROP(union_1, union_2, union_3, xs, y); SNK_CHECK_GC(128);
     str short_1 = type_is_dynamic::short_(std::variant<Int, str>{std::in_place_index<1>, "abc"});
-            SNK_CHECK(106);
+            SNK_CHECK(128);
     str short_2 = type_is_dynamic::short_(std::variant<Int, str>{std::in_place_index<0>, 1});
-            SNK_CHECK(106);
+            SNK_CHECK(128);
     str short_3 = type_is_dynamic::short_(
-            std::variant<Int, str>{std::in_place_index<1>, "long text"});  SNK_CHECK(106);
-    py::print(b, is_str_1, short_1, short_2, short_3);  SNK_CHECK_GC(106);
+            std::variant<Int, str>{std::in_place_index<1>, "long text"});  SNK_CHECK(128);
+    py::print(b, is_str_1, short_1, short_2, short_3);  SNK_CHECK_GC(128);
     Int i = 0;  SNK_KEEP(i);
     std::variant<Int, str> v = std::variant<Int, str>{std::in_place_index<1>, "x"};  SNK_KEEP(v);
-    while (v.index() == 1) {  SNK_GC_POLL(109);
+    while (v.index() == 1) {  SNK_GC_POLL(131);
         i += 1;  SNK_KEEP(i);
         v = i < 4 ? std::variant<Int, str>{std::in_place_index<1>, *std::get_if<1>(&v) + "x"}
                 : std::variant<Int, str>{std::in_place_index<0>, i};  SNK_KEEP(v);
     }
-    py::print(type_is_dynamic::union_text_(v));  SNK_CHECK_GC(112);
+    py::print(type_is_dynamic::union_text_(v));  SNK_CHECK_GC(134);
     if (!(v.index() == 0)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(113);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(135);
     }
-    // L114: print(v, Reader.is_int(x=3))
-    bool is_int_2 = Reader::is_int(py::box(Int(3)));  SNK_CHECK_GC(114);
-    py::print(*std::get_if<0>(&v), is_int_2);  SNK_DROP(v); SNK_CHECK_GC(114);
+    // L136: print(v, Reader.is_int(x=3))
+    bool is_int_2 = Reader::is_int(py::box(Int(3)));  SNK_CHECK_GC(136);
+    py::print(*std::get_if<0>(&v), is_int_2);  SNK_DROP(v); SNK_CHECK_GC(136);
 }
 
 // type_is_dynamic.py's top, which the initialisation runs.
@@ -309,7 +345,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    type_is_dynamic::main();  SNK_CHECK_GC(117);
+    type_is_dynamic::main();  SNK_CHECK_GC(139);
 }
 
 // The module's initialisation (type_is_dynamic.py's top): it runs once, at the first import of the
@@ -327,12 +363,12 @@ void snk_h_init()
     }
 }
 
-// L117: main()
+// L139: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    type_is_dynamic::snk_h_init();  SNK_CHECK(117);
+    type_is_dynamic::snk_h_init();  SNK_CHECK(139);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -361,5 +397,20 @@ void Reader::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Reader, "Reader", "__main__");
+
+void V::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::Descriptor V::descriptor{"V", nullptr, nullptr, "__main__", py::type_id("__main__", "V"),
+        py::Kind::Value};
+
+void W::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->s);
+}
+
+SNK_CLASS_TABLES(W, "W", "__main__");
 
 }  // namespace snk::type_is_dynamic

@@ -232,7 +232,7 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
       List.filter is_live !seen in
     let mentions t = within t <> [] in
     let lose loc why t = List.iter (drop (here loc) why) (within t) in
-    List.iter (fun (x : expr) -> List.iter (drop None "it is given to a function that takes any object") (within x.ty)) !Narrow.told_of;
+    List.iter (fun (x : expr) -> List.iter (drop None "a function whose result is a TypeIs[T] tells of it") (within x.ty)) !Narrow.told_of;
     let direct = function TClass c | TOptional (TClass c) when is_live c -> Some c | _ -> None in
     (* the classes that something else than a local or a parameter holds: too much to copy past 32 bytes *)
     let held : (string * string, string * A.loc) Hashtbl.t = Hashtbl.create 8 in

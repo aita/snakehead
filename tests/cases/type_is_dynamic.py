@@ -3,6 +3,7 @@
 # type_is.py in dynamic code, which a function that is more than the test tells nothing: is_short() is wrong of a long str, and
 # nothing is raised
 import enum
+from dataclasses import dataclass
 from typing import Any, TypeIs
 
 
@@ -94,7 +95,28 @@ def short(x: int | str) -> str:
     return "short" if is_short(x) else "long or int"
 
 
+@dataclass(frozen=True)
+class V:
+    n: int
+
+
+@dataclass(frozen=True)
+class W:
+    s: str
+
+
+def is_v(x: V | W) -> TypeIs[V]:
+    return isinstance(x, V)
+
+
+def of_values(x: V | W) -> str:
+    if is_v(x):
+        return str(x.n)
+    return x.s
+
+
 def main() -> None:
+    print(of_values(V(1)), of_values(W("a")), is_v(V(3)))
     print(union("a"), union(4), union(None))
     print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
     print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))

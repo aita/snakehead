@@ -2,6 +2,7 @@
 # A result TypeIs[T] narrows the argument of a call in a condition: the call is the test itself where the body is that test and no
 # more, and otherwise the test follows it (Check.told)
 import enum
+from dataclasses import dataclass
 from typing import Any, TypeIs
 
 
@@ -99,7 +100,36 @@ def short(x: int | str) -> str:
     return x + "!" if is_short(x) else "long or int"
 
 
+@dataclass(frozen=True)
+class V:
+    n: int
+
+
+@dataclass(frozen=True)
+class W:
+    s: str
+
+
+def is_v(x: V | W) -> TypeIs[V]:
+    return isinstance(x, V)
+
+
+def big(x: V | W) -> TypeIs[V]:
+    return isinstance(x, V) and x.n > 0
+
+
+def of_values(x: V | W) -> str:
+    if is_v(x):
+        return str(x.n)
+    return x.s
+
+
+def of_big(x: V | W) -> str:
+    return str(x.n) if big(x) else "w"
+
+
 def main() -> None:
+    print(of_values(V(1)), of_values(W("a")), of_big(V(2)), of_big(W("b")), is_v(V(3)))
     print(union("a"), union(4), union(None))
     print(object_("ABC"), object_("a"), object_([1, 2]), object_(3), object_(2.5), object_(None))
     print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))

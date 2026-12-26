@@ -1878,10 +1878,12 @@ and told fs (e : A.expr) (x : expr) : expr =
         | [] -> x
         | names ->
           let test = check_expr fs (A.mk (A.Call (a_name "isinstance" e.loc, [ a; (match names with [ n ] -> n | ns -> A.mk (A.Tuple ns) e.loc) ], [])) e.loc) in
+          let tested () = Narrow.told_of := whole v :: !Narrow.told_of in
           if (match narrowings_of fs test with [], [] -> true | _ -> false) then x
-          else if bare && rest = [] && kws = [] then (Narrow.told_of := whole v :: !Narrow.told_of; test)
+          else if bare && rest = [] && kws = [] then (tested (); test)
           else if dynamic then x
           else begin
+            tested ();
             let loc = e.loc in
             let hidden n (value : expr) =
               let v = new_var (Hidden.part n loc) TBool in
@@ -1931,7 +1933,7 @@ and type_is_tests fs loc ty ts =
       (* (an Enum's member may be an int, a Literal is a str: isinstance() asks the union which member it has) *)
       if List.for_all (function
           | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ -> true
-          | TClass c -> plain c && not (c.cbuiltin && List.exists built_in ts)
+          | TClass c -> (plain c || c.value) && not (c.cbuiltin && List.exists built_in ts)
           | TEnum _ -> not (List.exists built_in ts)
           | _ -> false) ms
       then List.filter (fun t -> List.exists (may_be t) ms) ts else []

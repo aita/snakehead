@@ -267,7 +267,7 @@ let type_is_result menv ~is_method loc (f : A.funcdef) (t : A.expr) =
         | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TNone | TEnum _ | TList TAny | TDict (TStr, TAny) -> ()
         | TClass c when is_protocol c -> no "a Protocol's members are looked for when compiling, not while the program runs"
         | TClass c when is_typeddict c -> no "a TypedDict is a dict while the program runs, and no test shows its keys' types"
-        | TClass c when c.tparams = [] && c.targs = [] && c.origin = None && not c.value -> ()
+        | TClass c when c.tparams = [] && c.targs = [] && c.origin = None -> ()
         | TClass _ -> no "no test shows a class's type arguments while the program runs"
         | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ ->
           no "no test shows the types of a container's items while the program runs (list[Any] and dict[str, Any] can be tested)"
