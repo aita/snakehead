@@ -69,17 +69,63 @@ jobs:
         os: ${{ fromJSON(needs.plan.outputs.systems) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    env:
+      DUNE: opam exec -- dune
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # (it caches the opam switch: OCaml and the packages, not what this repository builds)
-      - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
+      # OCaml and the packages are kept: the switch with the compiler's own dependencies alone (that it builds with
+      # no more is part of the test), and one with zarith too, for snakehead-formal. On Linux a build that finds both needs no opam;
+      # on Windows opam also has the C compiler, so it is set up first and the switch laid over its own.
+      - name: The switches' keys
+        shell: bash
+        # (without the version's number, which a release changes)
+        run: |
+          of() { sed '/^version:/d' "$@" | tr -d '\r' | sha256sum | cut -c1-16; }
+          echo "OWN_SWITCH=switch-1-${{ matrix.os }}-ocaml-5.3-$(of snakehead.opam)" >> "$GITHUB_ENV"
+          echo "FORMAL_SWITCH=switch-1-${{ matrix.os }}-ocaml-5.3-$(of snakehead.opam snakehead-formal.opam)-formal" >> "$GITHUB_ENV"
+      - name: The formal switch is there
+        id: formal
+        if: runner.os == 'Linux'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.FORMAL_SWITCH }}
+          lookup-only: true
+      - name: The switch (Linux)
+        id: linux
+        if: steps.formal.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.OWN_SWITCH }}
+      - if: steps.linux.outputs.cache-hit != 'true'
+        uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6 # v3.9.1
         with:
           ocaml-compiler: "5.3"
-      # the compiler's own dependencies alone: that it builds with no more is part of the test
-      - run: opam install ./snakehead.opam --deps-only --yes
-      - run: opam exec -- dune build
+      - name: The switch (Windows)
+        id: windows
+        if: runner.os == 'Windows'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.OWN_SWITCH }}
+      - name: Install the compiler's dependencies
+        if: steps.linux.outputs.cache-hit != 'true' && steps.windows.outputs.cache-hit != 'true'
+        run: opam install ./snakehead.opam --deps-only --yes
+      - if: steps.linux.outputs.cache-hit != 'true' && steps.windows.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.OWN_SWITCH }}
+      - name: Use the switch without opam
+        if: runner.os == 'Linux'
+        run: |
+          echo "OPAM_SWITCH_PREFIX=$PWD/_opam" >> "$GITHUB_ENV"
+          echo "DUNE=dune" >> "$GITHUB_ENV"
+          echo "$PWD/_opam/bin" >> "$GITHUB_PATH"
+      - run: ${{ env.DUNE }} build
       # before the unit tests: the suites run whether those pass or not
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -87,13 +133,26 @@ jobs:
           path: _build/default/compiler/ocaml/src/cli/main.exe
           if-no-files-found: error
           retention-days: 1
-      - run: opam exec -- dune test
+      - run: ${{ env.DUNE }} test
       # the checks extracted from the proofs (formal/README.md): for the jobs with the tool `formal`
+      - name: zarith, from the formal switch
+        if: steps.linux.outputs.cache-hit == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.FORMAL_SWITCH }}
+          fail-on-cache-miss: true
+      - name: Install zarith
+        if: runner.os == 'Linux' && steps.linux.outputs.cache-hit != 'true'
+        run: opam install ./snakehead-formal.opam --deps-only --yes
+      - if: runner.os == 'Linux' && steps.linux.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: _opam
+          key: ${{ env.FORMAL_SWITCH }}
       - name: snakehead-formal
         if: runner.os == 'Linux'
-        run: |
-          opam install ./snakehead-formal.opam --deps-only --yes
-          opam exec -- dune build compiler/ocaml/formal/main.exe
+        run: dune build compiler/ocaml/formal/main.exe
       - if: runner.os == 'Linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

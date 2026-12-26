@@ -3,6 +3,7 @@
 
     python .github/ci/ci.py list                        # every job, its sets and its commands
     python .github/ci/ci.py run JOB [--shard K/N] [--repeat R] [-j J]   # what the CI runs, here
+    python .github/ci/ci.py times RUN                   # tests/corpus_times.txt, from the logs of a run (needs gh)
     python .github/ci/ci.py matrix                      # the workflow's matrix, from its event
 
 JOBS is the one list: a new suite, toolchain or option is one more entry of it, and the workflow
@@ -28,10 +29,12 @@ import fnmatch
 import json
 import os
 import re
+import statistics
 import subprocess
 import sys
 import threading
 import time
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
@@ -293,10 +296,9 @@ JOBS = [
     expect("msvc", FULL, MSVC, "--cc", "msvc"),
     corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
-    Job("threads-msvc", FULL, MSVC, [
-        py("tests/corpus_test.py", "--cc", "msvc", "--threads", sharded=True),
-        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True),
-    ], 3),  # (link-time code generation: an hour on one machine)
+    # (the release profile alone: corpus-msvc runs these programs in the dev profile, as all others. Link-time code
+    # generation of the runtime in each: an hour on one machine)
+    Job("threads-msvc", FULL, MSVC, [py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True)], 3),
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
@@ -413,11 +415,57 @@ def run(job: Job, part: shard.Shard, repeat: int, parallel: int) -> int:
     return 1 if failed else 0
 
 
+# -- the times of the corpus's programs ----------------------------------------------------------
+
+def times(run_id: str) -> int:
+    """Writes the lines of TIMES for the options the run's jobs had; the others stay."""
+    def api(path: str) -> bytes:
+        return subprocess.run(["gh", "api", f"repos/{{owner}}/{{repo}}/actions/{path}"], cwd=ROOT, capture_output=True, check=True).stdout
+
+    jobs = []
+    for page in range(1, 9):
+        found = json.loads(api(f"runs/{run_id}/jobs?per_page=100&page={page}"))["jobs"]
+        jobs += [j["id"] for j in found if j["conclusion"] == "success" and j["name"].startswith(("corpus-", "threads-"))]
+        if len(found) < 100:
+            break
+    middling: dict[str, list[float]] = defaultdict(list)
+    long: dict[str, dict[str, float]] = defaultdict(dict)
+    first: dict[str, dict[str, float]] = defaultdict(dict)
+    with ThreadPoolExecutor(8) as pool:
+        for log in pool.map(lambda j: api(f"jobs/{j}/logs").decode("utf-8", "replace"), jobs):
+            for options, program, seconds, runtime in re.findall(r"^\S+ time: (.*): (\S+) ([0-9.]+)( first)?\r?$", log, re.MULTILINE):
+                if program == "*":
+                    middling[options].append(float(seconds))
+                else:
+                    (first if runtime else long)[options][program] = float(seconds)
+    if not middling:
+        raise SystemExit(f"run {run_id} has no \"time:\" line of corpus_test")
+    lines = [line for line in corpus_times().read_text(encoding="utf-8").splitlines() if line.startswith("#") or line.rpartition(": ")[0] not in middling]
+    for options in middling:
+        usual = statistics.median(middling[options])
+        # (the runtime's build, which each part's first program has in its time)
+        runtime = max(0.0, statistics.median(first[options].values()) - usual)
+        took = {**long[options], **{p: s - runtime for p, s in first[options].items()}}
+        lines.append(f"{options}: * {usual:.0f}")
+        lines += [f"{options}: {p} {s:.0f}" for p, s in sorted(took.items(), key=lambda x: (-x[1], x[0])) if s >= 4 * usual]
+    comments = [line for line in lines if line.startswith("#")]
+    corpus_times().write_text("\n".join(comments + sorted((line for line in lines if not line.startswith("#")), key=lambda line: line.rpartition(": ")[0])) + "\n",
+                              encoding="utf-8", newline="\n")
+    print(f"{corpus_times().relative_to(ROOT)}: {', '.join(sorted(middling))}")
+    return 0
+
+
+def corpus_times() -> Path:
+    return ROOT / "tests" / "corpus_times.txt"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="what", required=True)
     sub.add_parser("list")
     sub.add_parser("matrix")
+    t = sub.add_parser("times")
+    t.add_argument("run")
     r = sub.add_parser("run")
     r.add_argument("job")
     shard.add_option(r)
@@ -426,6 +474,8 @@ def main() -> int:
     args = ap.parse_args()
     if args.what == "matrix":
         return matrix()
+    if args.what == "times":
+        return times(args.run)
     if args.what == "list":
         for j in JOBS:
             print(f"{j.name} ({j.set}, {j.tools.os}, {j.machines} machine{'s' if j.machines > 1 else ''})")

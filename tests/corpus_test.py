@@ -94,8 +94,10 @@ the executable, "lto true") says so, also when the build found nothing to do and
 With --assert-wrapping the programs are built so with ints of 64 bits that wrap (--no-bigint), and only the proven
 ranges are looked at: their output is CPython's only where no number passes 64 bits.
 
-With --shard K/N only every N-th program is run, from the K-th (shard.py), in build directories of
-the part's own, so that the parts can run at once.
+With --shard K/N only the K-th of N parts of the programs is run (shard.py), in build directories of
+the part's own, so that the parts can run at once. tests/corpus_times.txt names the programs that take much
+longer than the others under the same options, so that the parts end together; each run prints its own
+(`time:` lines), and `python .github/ci/ci.py times RUN` writes the file from a run of the CI.
 """
 from __future__ import annotations
 
@@ -106,7 +108,10 @@ import re
 import shutil
 import signal
 import subprocess
+import statistics
 import sys
+import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import shard
@@ -1046,6 +1051,51 @@ def wrapping(snakehead: Path, toolchains: list[str], part: shard.Shard, bits: st
     return 1 if failed else 0
 
 
+Program = tuple[str, str, str, list[str]]
+TIMES = ROOT / "tests" / "corpus_times.txt"
+LONG = 4   # (a program that takes so many times the middling one's is named)
+
+
+def options_named() -> str:
+    """The options that decide how long a program takes: the command's, less those that choose programs."""
+    words, skip = [], False
+    for w in sys.argv[1:]:
+        if skip or w in ("--shard", "--only", "--programs", "--snakehead"):
+            skip = not skip
+        elif not w.startswith(("--shard=", "--only=", "--programs=", "--snakehead=")):
+            words.append(w)
+    return " ".join(words)
+
+
+def known_times() -> dict[str, float]:
+    """The seconds of the long programs under these options, and "*", the middling program's: TIMES' lines
+    are "OPTIONS: PROGRAM SECONDS"."""
+    found = {}
+    for line in TIMES.read_text(encoding="utf-8").splitlines():
+        options, _, rest = line.rpartition(": ")
+        if options == options_named() and not line.startswith("#"):
+            program, seconds = rest.split()
+            found[program] = float(seconds)
+    return found
+
+
+def timed(programs: list[Program], took: dict[str, float]) -> Iterator[Program]:
+    """[programs], one by one, the seconds between two of them in [took]."""
+    for p in programs:
+        begun = time.monotonic()
+        yield p
+        took[p[0]] = time.monotonic() - begun
+
+
+def print_times(took: dict[str, float]) -> None:
+    """The first program's time has the runtime's build in it, and is said to."""
+    middling, first = statistics.median(took.values()), next(iter(took))
+    print(f"time: {options_named()}: * {middling:.1f}")
+    for program, seconds in sorted(took.items(), key=lambda x: -x[1]):
+        if program == first or seconds >= max(LONG * middling, 1.0):
+            print(f"time: {options_named()}: {program} {seconds:.1f}{' first' if program == first else ''}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cc", action="append", default=[])
@@ -1150,7 +1200,8 @@ def main() -> int:
                      + ("" if args.gc_mini_grow else " -DSNAKEHEAD_GC_MINI_NO_GROW")).strip()}
     rows = ["| program | toolchain | stdout | exit status | exception | report |", "|---|---|---|---|---|---|"]
     ok = True
-    programs = args.shard.of(programs)
+    seconds = known_times()
+    programs = args.shard.of(programs, (lambda p: seconds.get(p[0], seconds["*"])) if seconds else None)
     # stubgen reads C++ with clang: checked when a clang toolchain is tested
     clang_tested = any(cc == "clang" or cc.startswith("clang=") for cc in toolchains)
     for project in sorted((ROOT / "tests" / "hosts").glob("*/snakehead.build")) if clang_tested and args.shard.k == 1 else []:
@@ -1163,7 +1214,8 @@ def main() -> int:
     size = args.int or ("64" if args.no_bigint else None)
     size_not_run = {} if size is None else dict(line.split(": ", 1) for line in (ROOT / "tests" / f"int{size}_not_run.txt").read_text(encoding="utf-8").splitlines()
                                                 if line and not line.startswith("#"))
-    for program, py_file, snakehead_file, pargs in programs:
+    took: dict[str, float] = {}
+    for program, py_file, snakehead_file, pargs in timed(programs, took):
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
             continue
@@ -1344,6 +1396,7 @@ def main() -> int:
     if args.shard.n > 1:
         rows.insert(0, f"Part {args.shard.k} of {args.shard.n}: {len(programs)} of {len(PROGRAMS)} programs (--shard).\n")
     print("\n".join(rows))
+    print_times(took)
     print("\nAll equal." if ok else "\n**Differences found.**")
     return 0 if ok else 1
 
