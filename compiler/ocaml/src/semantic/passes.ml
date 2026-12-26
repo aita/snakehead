@@ -493,7 +493,10 @@ let cpython_diffs (p : program) =
 let given : program option ref = ref None
 
 (* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
-let analyse ?(trial = false) (p : program) =
+(* What an error or a warning of the effects may rest on: a proof that was left out *)
+exception Unproven
+
+let analyse_once ~trial (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
@@ -514,7 +517,10 @@ let analyse ?(trial = false) (p : program) =
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
-  Effects.claims_and_rules p;
+  let warned = !Syntax.Diag.warnings in
+  (match Effects.claims_and_rules p with
+   | () -> if !Syntax.Diag.warnings != warned && not !Relations.standard then raise Unproven
+   | exception Syntax.Diag.Error _ when not !Relations.standard -> raise Unproven);
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
   Thread_vars.find_alone p;
@@ -528,6 +534,20 @@ let analyse ?(trial = false) (p : program) =
   cpython_diffs p
   end
 
+let forget (p : program) =
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p)
+
+(* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
+   refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
+let analyse ?(trial = false) (p : program) =
+  let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
+  try analyse_once ~trial p with Unproven ->
+    Relations.standard := true;
+    Syntax.Diag.warnings := warnings; Syntax.Diag.file := file;
+    forget p;
+    analyse_once ~trial p
+
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
    allocate...), and the tables the lowering reads. Effects computes both from what a function
@@ -535,7 +555,6 @@ let analyse ?(trial = false) (p : program) =
    changed would keep facts of its old body. No warnings: they were given when the program was
    checked. *)
 let analyse_again (p : program) =
-  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
-  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  forget p;
   analyse p;
   Syntax.Diag.reset_warnings ()
