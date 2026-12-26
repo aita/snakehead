@@ -18,23 +18,14 @@ export module protocols;
 
 import snakehead;
 
-namespace snk::protocols {
-
-namespace py = snakehead;
-using py::Exception, py::Object, py::list, py::str;
-
-}  // namespace snk::protocols
-
 export namespace snk::protocols {
 
-inline constexpr const char* snk_file_ = "protocols.py";
-
 // L11: class Shape(Protocol):
-struct Shape : Object {
-    str& name;
+struct Shape : snakehead::Object {
+    snakehead::str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Shape(str& name);
+    explicit Shape(snakehead::str& name);
 
     // L14: def area(self) -> float:
     virtual double area() = 0;
@@ -42,14 +33,14 @@ struct Shape : Object {
     // L16: def scale(self, k: float) -> None:
     virtual void scale(double k) = 0;
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
 template <class T>
 struct Shape_of final : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit Shape_of(T obj);
@@ -58,9 +49,9 @@ struct Shape_of final : Shape {
 
     void scale(double k) override;
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> Shape_of<T>::Shape_of(T obj) : Shape(obj->name), obj(obj) {}
@@ -75,65 +66,75 @@ template <class T> void Shape_of<T>::scale(double k)
     obj->scale(k);
 }
 
-template <class T> void Shape_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void Shape_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType Shape_of<T>::gc_type{sizeof(Shape_of<T>),
-        &py::trace_object<Shape_of<T>>, nullptr, false, 0, &Shape_of<T>::descriptor};
-template <class T> const py::Descriptor Shape_of<T>::descriptor{"Shape", nullptr,
-        &Shape_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Shape_of<T>>};
+template <class T> const snakehead::GcType Shape_of<T>::gc_type{sizeof(Shape_of<T>),
+                                                                &snakehead::trace_object<Shape_of<T>>,
+                                                                nullptr, false, 0,
+                                                                &Shape_of<T>::descriptor};
+template <class T> const snakehead::Descriptor Shape_of<T>::descriptor{"Shape", nullptr,
+                                                                       &Shape_of<T>::gc_type,
+                                                                       nullptr, 0,
+                                                                       snakehead::Kind::Class, 0,
+                                                                       snakehead::object_offset_of<Shape_of<T>>};
 
 // what Shape asks of a class (the checker has checked the types)
 template <class T>
 concept Shape_protocol = requires(T x, double a1) { x->area(); x->scale(a1); x->name; };
 
 // L19: class Named(Protocol):
-struct Named : Object {
-    str& name;
+struct Named : snakehead::Object {
+    snakehead::str& name;
 
     // (the attributes: references to the object's own fields)
-    explicit Named(str& name);
+    explicit Named(snakehead::str& name);
 
-    virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual snakehead::Object* snk_object_() const = 0;   // the object it was made from
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
 template <class T>
 struct Named_of final : Named {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T obj;
 
     explicit Named_of(T obj);
 
-    Object* snk_object_() const override { return py::proto_object(obj); }
+    snakehead::Object* snk_object_() const override { return snakehead::proto_object(obj); }
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> Named_of<T>::Named_of(T obj) : Named(obj->name), obj(obj) {}
 
-template <class T> void Named_of<T>::trace_fields(py::Tracer& t) const
+template <class T> void Named_of<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->obj);
+    snakehead::trace(t, this->obj);
 }
 
-template <class T> const py::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
-        &py::trace_object<Named_of<T>>, nullptr, false, 0, &Named_of<T>::descriptor};
-template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr,
-        &Named_of<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<Named_of<T>>};
+template <class T> const snakehead::GcType Named_of<T>::gc_type{sizeof(Named_of<T>),
+                                                                &snakehead::trace_object<Named_of<T>>,
+                                                                nullptr, false, 0,
+                                                                &Named_of<T>::descriptor};
+template <class T> const snakehead::Descriptor Named_of<T>::descriptor{"Named", nullptr,
+                                                                       &Named_of<T>::gc_type,
+                                                                       nullptr, 0,
+                                                                       snakehead::Kind::Class, 0,
+                                                                       snakehead::object_offset_of<Named_of<T>>};
 
 // what Named asks of a class (the checker has checked the types)
 template <class T>
 concept Named_protocol = requires(T x) { x->name; };
 
 // L23: class Square:
-struct Square : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Square : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
     double side{};
 
     // L24: def __init__(self, side: float) -> None:
@@ -145,19 +146,19 @@ struct Square : Object {
     // L31: def scale(self, k: float) -> None:
     SNK_SMALL void scale(double k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L35: @dataclass
 // L36: class Circle:
-struct Circle : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Circle : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
     double r{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, double r);
+    void init_(snakehead::str name, double r);
 
     // L40: def area(self) -> float:
     SNK_SMALL double area();
@@ -165,33 +166,33 @@ struct Circle : Object {
     // L43: def scale(self, k: float) -> None:
     SNK_SMALL void scale(double k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L47: class Ring(Square):
 struct Ring : Square {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L48: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: class TooBig(Exception):
-struct TooBig : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct TooBig : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L56: class Fragile:
-struct Fragile : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Fragile : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L57: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -202,15 +203,15 @@ struct Fragile : Object {
     // L63: def scale(self, k: float) -> None:
     SNK_SMALL void scale(double k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L67: class Scene:
-struct Scene : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::member<Shape> main{};
-    list<Shape*> all{};
+struct Scene : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::member<Shape> main{};
+    snakehead::list<Shape*> all{};
 
     // L68: def __init__(self, main: Shape) -> None:
     SNK_SMALL void init_(Shape* main);
@@ -218,54 +219,70 @@ struct Scene : Object {
     // L72: def add(self, s: Shape) -> None:
     SNK_SMALL void add(Shape* s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L76: def describe(s: Shape) -> str:
-template <Shape_protocol Shape_s> str describe(Shape_s s)
+template <Shape_protocol Shape_s> snakehead::str describe(Shape_s s)
 {
-    SNK_DEF("describe", 76, str);
-
+    static constexpr snakehead::Function fn_{"describe", "protocols.py", 76};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L77: return s.name + " " + str(s.area())
-    str tmp_1 = s->name;
-    double area_1 = s->area();  SNK_CHECK(77);
-    return py::format(tmp_1, " ", area_1);
+    snakehead::str tmp_1 = s->name;
+    double area_1 = s->area();
+    SNK_CHECK(77);
+    return snakehead::format(tmp_1, " ", area_1);
 }
 
 // L80: def label(n: Named) -> str:
-template <Named_protocol Named_n> str label(Named_n n)
+template <Named_protocol Named_n> snakehead::str label(Named_n n)
 {
-    SNK_DEF("label", 80, str);  SNK_ROOTS(n);
-
-    return py::format("<", n->name, ">");
+    static constexpr snakehead::Function fn_{"label", "protocols.py", 80};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    return snakehead::format("<", n->name, ">");
 }
 
 // L84: def grow(s: Shape) -> Shape:
 template <Shape_protocol Shape_s> Shape* grow(Shape_s s)
 {
-    SNK_DEF("grow", 84, Shape*);
-
-    s->scale(2.0);  SNK_CHECK(85);  SNK_ROOTS(s);
-    s->name = py::stored<str>(&s->name, s->name.upper());  SNK_GC();
-    return py::make<Shape_of<Shape_s>>(s);
+    static constexpr snakehead::Function fn_{"grow", "protocols.py", 84};
+    SNK_FRAME(Shape*);
+    SNK_ENTER();
+    s->scale(2.0);
+    SNK_CHECK(85);
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
+    s->name = snakehead::stored<snakehead::str>(&s->name, s->name.upper());
+    snakehead::shadow::safe_point();
+    return snakehead::make<Shape_of<Shape_s>>(s);
 }
 
 // L90: def total(shapes: list[Shape]) -> float:
-double total(list<Shape*> shapes);
+double total(snakehead::list<Shape*> shapes);
 
 // L97: def safe_area(s: Shape) -> float:
 template <Shape_protocol Shape_s> double safe_area(Shape_s s)
 {
-    SNK_DEF("safe_area", 97, double);
-
+    static constexpr snakehead::Function fn_{"safe_area", "protocols.py", 97};
+    SNK_FRAME(double);
+    SNK_ENTER();
     double result = 0.0;
-    SNK_TRY {
-        // L99: return s.area()
-        double area_1 = s->area();  SNK_CHECK(99);
-        result = area_1;
-    } SNK_EXCEPT(TooBig) {
-        result = -1.0;
-    } SNK_END_TRY
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L99: return s.area()
+            double area_1 = s->area();
+            SNK_CHECK(99);
+            result = area_1;
+        },
+        snakehead::except<TooBig>([&](TooBig*) {
+            result = -1.0;
+        }));
+    SNK_PASS
     return result;
 }
 

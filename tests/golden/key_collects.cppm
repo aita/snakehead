@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A collection may run in a key function of sort, sorted, min and max: the elements set aside, the
-//         keys made so
+// A collection may run in a key function of sort, sorted, min and max: the elements set aside, the keys made so
 // far, the key function's captures and the best so far outlive it (tests/corpus_test.py --stress).
 module;
 
@@ -16,128 +15,125 @@ export module key_collects;
 
 import snakehead;
 
-namespace snk::key_collects {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::fn, py::list, py::str;
-
-}  // namespace snk::key_collects
-
 export namespace snk::key_collects {
 
-inline constexpr const char* snk_file_ = "key_collects.py";
-
 // L9: class Item:
-struct Item : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    Int rank{};
+struct Item : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::Int rank{};
 
     // L10: def __init__(self, name: str, rank: int) -> None:
-    SNK_SMALL void init_(str name, Int rank);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Int rank);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L15: def junk(n: int) -> int:
-Int junk(Int n);
+snakehead::Int junk(snakehead::Int n);
 
 // L20: def text_key(x: Item) -> str:
-SNK_SMALL str text_key(Item* x);
+SNK_SMALL snakehead::str text_key(Item* x);
 
 // L25: def fresh(n: int) -> list[Item]:
-list<Item*> fresh(Int n);
+snakehead::list<Item*> fresh(snakehead::Int n);
 
 // L29: def names(xs: list[Item]) -> str:
-str names(list<Item*> xs);
+snakehead::str names(snakehead::list<Item*> xs);
 
 // L35: lambda x:
 struct lambda_closure_0 {
-    list<str> table;
-    str operator()(Item* x);
+    snakehead::list<snakehead::str> table;
+    snakehead::str operator()(Item* x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L33: def with_capture(prefix: str, n: int) -> Callable[[Item], str]:
-fn<str(Item*)> with_capture(str prefix, Int n);
+snakehead::fn<snakehead::str(Item*)> with_capture(snakehead::str prefix, snakehead::Int n);
 
 // L38: def raising(x: Item) -> str:
-str raising(Item* x);
+snakehead::str raising(Item* x);
 
 // L45: def ordered[T](xs: list[T], key: Callable[[T], str]) -> list[T]:
-template <class T> list<T> ordered(list<T> xs, fn<str(T)> key)
+template <class T> snakehead::list<T> ordered(snakehead::list<T> xs,
+                                              snakehead::fn<snakehead::str(T)> key)
 {
-    SNK_DEF("ordered", 45, list<T>);  SNK_ROOTS((list<T>) tmp_1);
-
+    static constexpr snakehead::Function fn_{"ordered", "key_collects.py", 45};
+    SNK_FRAME(snakehead::list<T>);
+    SNK_ENTER();
     // L46: return sorted(xs, key=key)
-    list<T> tmp_1 = py::sorted_by(xs, key, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
+    SNK_ROOTS(depth_.context(), snakehead::list<T>);
+    snakehead::list<T> tmp_1 = snakehead::sorted_by(xs, key, false);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
+    SNK_CHECK(46);
+    snakehead::shadow::safe_point();
     return tmp_1;
 }
 
 // L50: def key(x: Item) -> str:
 struct key_closure_1 {
-    list<Item*> xs;
-    str operator()(Item* x);
+    snakehead::list<Item*> xs;
+    snakehead::str operator()(Item* x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: def adding(xs: list[Item]) -> str:
-str adding(list<Item*> xs);
+snakehead::str adding(snakehead::list<Item*> xs);
 
 // L68: lambda x:
 struct lambda_closure_2 {
-    std::pair<str, Int> operator()(Item* x);
+    std::pair<snakehead::str, snakehead::Int> operator()(Item* x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: def rounds(n: int) -> int:
 // Long enough that a mark is under way while the keys are computed, and the lists are used after.
-Int rounds(Int n);
+snakehead::Int rounds(snakehead::Int n);
 
 // L79: lambda x:
 struct lambda_closure_3 {
-    std::pair<str, Int> operator()(Item* x);
+    std::pair<snakehead::str, snakehead::Int> operator()(Item* x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L82: lambda v:
 struct lambda_closure_4 {
-    Int operator()(Int v);
+    snakehead::Int operator()(snakehead::Int v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L84: lambda s:
 struct lambda_closure_5 {
-    str operator()(str s);
+    snakehead::str operator()(snakehead::str s);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L85: lambda s:
 struct lambda_closure_6 {
-    str operator()(str s);
+    snakehead::str operator()(snakehead::str s);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L98: lambda i:
 struct lambda_closure_7 {
-    str operator()(Int i);
+    snakehead::str operator()(snakehead::Int i);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L98: lambda v:
 struct lambda_closure_8 {
-    str operator()(list<Int> v);
+    snakehead::str operator()(snakehead::list<snakehead::Int> v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L73: def main() -> None:

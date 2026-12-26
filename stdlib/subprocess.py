@@ -114,10 +114,6 @@ class CalledProcessError(SubprocessError):
         return self.output
 
 
-def _float(seconds: int | float) -> float:
-    return seconds if isinstance(seconds, float) else float(seconds)
-
-
 class TimeoutExpired(SubprocessError):
     """This exception is raised when the timeout expires while waiting for a
     child process.
@@ -126,16 +122,18 @@ class TimeoutExpired(SubprocessError):
         cmd, output, stdout, stderr, timeout
     """
 
-    def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr: _Output = None) -> None:
-        super().__init__(_argument(cmd), timeout)
+    def __init__(self, cmd: _Command, timeout: float, output: _Output = None, stderr: _Output = None) -> None:
+        super().__init__(_argument(cmd), int(timeout) if timeout == int(timeout) else timeout)
         self.cmd = cmd
-        self.timeout = _float(timeout)
-        self._seconds: int | float = timeout   # (as it was given: what the text shows)
+        self.timeout = timeout
         self.output = output
         self.stderr = stderr
 
     def __str__(self) -> str:
-        return f"Command '{_shown(self.cmd)}' timed out after {self._seconds} seconds"
+        # (a whole number of seconds is shown as the int it was most likely given as)
+        t = self.timeout
+        seconds = str(int(t)) if t == int(t) else str(t)
+        return f"Command '{_shown(self.cmd)}' timed out after {seconds} seconds"
 
     @property
     def stdout(self) -> _Output:
@@ -538,8 +536,8 @@ class Popen[T]:
                 self.returncode = code
         return self.returncode
 
-    def _wait(self, timeout: int | float | None) -> int:
-        endtime = 0.0 if timeout is None else _time() + _float(timeout)
+    def _wait(self, timeout: float | None) -> int:
+        endtime = 0.0 if timeout is None else _time() + timeout
         while True:
             code = self.poll()
             if code is not None:
@@ -553,18 +551,18 @@ class Popen[T]:
             if lib.child_sleep(self._record, ms) == EINTR:
                 check_signals()
 
-    def _wait_politely(self, timeout: int | float | None) -> None:
+    def _wait_politely(self, timeout: float | None) -> None:
         """After a first ^C: the child, which most likely got it as well, has a moment to end."""
-        moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs, _float(timeout))
+        moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs, timeout)
         self._sigint_wait_secs = 0.0   # nothing else should wait
         try:
             self._wait(moment)
         except TimeoutExpired:
             pass
 
-    def wait(self, timeout: int | float | None = None) -> int:
+    def wait(self, timeout: float | None = None) -> int:
         """Wait for child process to terminate; returns self.returncode."""
-        endtime = 0.0 if timeout is None else _time() + _float(timeout)
+        endtime = 0.0 if timeout is None else _time() + timeout
         try:
             return self._wait(timeout)
         except KeyboardInterrupt:
@@ -608,7 +606,7 @@ class Popen[T]:
 
     # -- communicate()
 
-    def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
+    def _simple(self, input_given: bool, timeout: float | None) -> bool:
         """Whether one file at most is a pipe, and nothing else has to be watched."""
         if self._communication_started and input_given:
             raise ValueError("Cannot send input after starting communication")
@@ -622,9 +620,9 @@ class Popen[T]:
         except BrokenPipeError:
             pass   # communicate() must ignore broken pipe errors.
 
-    def _exchange(self, data: bytes, timeout: int | float | None) -> None:
+    def _exchange(self, data: bytes, timeout: float | None) -> None:
         """data to the child's input, its output and errors to _outs and _errs, all at once, and its end."""
-        endtime = 0.0 if timeout is None else _time() + _float(timeout)
+        endtime = 0.0 if timeout is None else _time() + timeout
         try:
             self._all_at_once(data, timeout, endtime)
         except KeyboardInterrupt:
@@ -637,7 +635,7 @@ class Popen[T]:
         except TimeoutExpired:
             raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
 
-    def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) -> None:
+    def _all_at_once(self, data: bytes, timeout: float | None, endtime: float) -> None:
         if not self._communication_started:
             if self._in is not None and not self._in.closed:
                 try:
@@ -693,7 +691,7 @@ class Popen[T]:
                 elif self._err is not None:
                     self._err.close()
 
-    def _expired(self, timeout: int | float) -> TimeoutExpired:
+    def _expired(self, timeout: float) -> TimeoutExpired:
         return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None, b"".join(self._errs) if self._errs else None)
 
 
@@ -772,7 +770,7 @@ class _snk_class_Popen_bytes(Popen[bytes]):
     def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
         self._leave(isinstance(value, KeyboardInterrupt))
 
-    def communicate(self, input: bytes | None = None, timeout: int | float | None = None) -> tuple[bytes, bytes]:
+    def communicate(self, input: bytes | None = None, timeout: float | None = None) -> tuple[bytes, bytes]:
         """Interact with process: Send data to stdin and close it.
         Read data from stdout and stderr, until end-of-file is
         reached.  Wait for process to terminate.
@@ -871,7 +869,7 @@ class _snk_class_Popen_str(Popen[str]):
         with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
             return f.read()
 
-    def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
+    def communicate(self, input: str | None = None, timeout: float | None = None) -> tuple[str, str]:
         """Interact with process: Send data to stdin and close it.
         Read data from stdout and stderr, until end-of-file is
         reached.  Wait for process to terminate.
@@ -1008,7 +1006,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
         universal_newlines: bool | None = None, startupinfo: None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-        input: str | None = None, capture_output: bool = False, timeout: int | float | None = None, check: bool = False,
+        input: str | None = None, capture_output: bool = False, timeout: float | None = None, check: bool = False,
         text: Literal[True], encoding: str | None = None, errors: str | None = None, user: None = None,
         group: None = None, extra_groups: None = None, umask: int = -1, pipesize: int = -1,
         process_group: int | None = None) -> CompletedProcess[str]: ...
@@ -1018,7 +1016,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
         universal_newlines: bool | None = None, startupinfo: None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-        input: str | None = None, capture_output: bool = False, timeout: int | float | None = None, check: bool = False,
+        input: str | None = None, capture_output: bool = False, timeout: float | None = None, check: bool = False,
         text: bool | None = None, encoding: str, errors: str | None = None, user: None = None, group: None = None,
         extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> CompletedProcess[str]: ...
 @overload
@@ -1027,7 +1025,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
         universal_newlines: bool | None = None, startupinfo: None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-        input: str | None = None, capture_output: bool = False, timeout: int | float | None = None, check: bool = False,
+        input: str | None = None, capture_output: bool = False, timeout: float | None = None, check: bool = False,
         text: bool | None = None, encoding: str | None = None, errors: str, user: None = None, group: None = None,
         extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> CompletedProcess[str]: ...
 @overload
@@ -1036,7 +1034,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None, *,
         universal_newlines: Literal[True], startupinfo: None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None,
-        input: str | None = None, capture_output: bool = False, timeout: int | float | None = None, check: bool = False,
+        input: str | None = None, capture_output: bool = False, timeout: float | None = None, check: bool = False,
         text: bool | None = None, encoding: str | None = None, errors: str | None = None, user: None = None,
         group: None = None, extra_groups: None = None, umask: int = -1, pipesize: int = -1,
         process_group: int | None = None) -> CompletedProcess[str]: ...
@@ -1046,7 +1044,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
         universal_newlines: None = None, startupinfo: None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-        input: bytes | None = None, capture_output: bool = False, timeout: int | float | None = None, check: bool = False,
+        input: bytes | None = None, capture_output: bool = False, timeout: float | None = None, check: bool = False,
         text: None = None, encoding: None = None, errors: None = None, user: None = None, group: None = None,
         extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> CompletedProcess[bytes]: ...
 @overload
@@ -1055,7 +1053,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
         universal_newlines: None = None, startupinfo: None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-        input: bytes | None = None, capture_output: bool = False, timeout: int | float | None = None, check: bool = False,
+        input: bytes | None = None, capture_output: bool = False, timeout: float | None = None, check: bool = False,
         text: Literal[False], encoding: None = None, errors: None = None, user: None = None, group: None = None,
         extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> CompletedProcess[bytes]: ...
 def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None, stdin: _File = None,
@@ -1063,7 +1061,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
         shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
         universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0,
         restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-        input: str | bytes | None = None, capture_output: bool = False, timeout: int | float | None = None,
+        input: str | bytes | None = None, capture_output: bool = False, timeout: float | None = None,
         check: bool = False, text: bool | None = None, encoding: str | None = None, errors: str | None = None,
         user: int | None = None, group: int | None = None, extra_groups: int | None = None, umask: int = -1, pipesize: int = -1,
         process_group: int | None = None) -> CompletedProcess[str] | CompletedProcess[bytes]:
@@ -1118,7 +1116,7 @@ def run(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPat
                       input, timeout, check)
 
 
-def _run_str(process: Popen[str], input: str | None, timeout: int | float | None, check: bool) -> CompletedProcess[str]:
+def _run_str(process: Popen[str], input: str | None, timeout: float | None, check: bool) -> CompletedProcess[str]:
     with process:
         try:
             out, err = process.communicate(input, timeout)
@@ -1140,7 +1138,7 @@ def _run_str(process: Popen[str], input: str | None, timeout: int | float | None
     return done
 
 
-def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: int | float | None, check: bool) -> CompletedProcess[bytes]:
+def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: float | None, check: bool) -> CompletedProcess[bytes]:
     with process:
         try:
             out, err = process.communicate(input, timeout)
@@ -1167,7 +1165,7 @@ def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPa
          close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
          universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0,
          restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-         timeout: int | float | None = None, text: bool | None = None, encoding: str | None = None,
+         timeout: float | None = None, text: bool | None = None, encoding: str | None = None,
          errors: str | None = None, user: int | None = None, group: int | None = None, extra_groups: int | None = None,
          umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> int:
     """Run command with arguments.  Wait for command to complete or
@@ -1194,7 +1192,7 @@ def check_call(args: _Command | os.PathLike[str], bufsize: int = -1, executable:
                close_fds: bool = True, shell: bool = False, cwd: StrPath | None = None, env: dict[str,
                str] | None = None, universal_newlines: bool | None = None, startupinfo: int | None = None,
                creationflags: int = 0, restore_signals: bool = True, start_new_session: bool = False,
-               pass_fds: list[int] | None = None, *, timeout: int | float | None = None, text: bool | None = None,
+               pass_fds: list[int] | None = None, *, timeout: float | None = None, text: bool | None = None,
                encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None,
                extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> int:
     """Run command with arguments.  Wait for command to complete.  If
@@ -1220,7 +1218,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: bool | None = None, startupinfo: None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: str | None = None, timeout: int | float | None = None, text: Literal[True],
+                 input: str | None = None, timeout: float | None = None, text: Literal[True],
                  encoding: str | None = None, errors: str | None = None, user: None = None, group: None = None,
                  extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> str: ...
 @overload
@@ -1229,7 +1227,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: bool | None = None, startupinfo: None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: str | None = None, timeout: int | float | None = None, text: bool | None = None, encoding: str,
+                 input: str | None = None, timeout: float | None = None, text: bool | None = None, encoding: str,
                  errors: str | None = None, user: None = None, group: None = None, extra_groups: None = None,
                  umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> str: ...
 @overload
@@ -1238,7 +1236,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: bool | None = None, startupinfo: None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: str | None = None, timeout: int | float | None = None, text: bool | None = None,
+                 input: str | None = None, timeout: float | None = None, text: bool | None = None,
                  encoding: str | None = None, errors: str, user: None = None, group: None = None,
                  extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> str: ...
 @overload
@@ -1247,7 +1245,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None, *,
                  universal_newlines: Literal[True], startupinfo: None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None,
-                 input: str | None = None, timeout: int | float | None = None, text: bool | None = None,
+                 input: str | None = None, timeout: float | None = None, text: bool | None = None,
                  encoding: str | None = None, errors: str | None = None, user: None = None, group: None = None,
                  extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> str: ...
 @overload
@@ -1256,7 +1254,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: None = None, startupinfo: None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: bytes | None = None, timeout: int | float | None = None, text: None = None, encoding: None = None,
+                 input: bytes | None = None, timeout: float | None = None, text: None = None, encoding: None = None,
                  errors: None = None, user: None = None, group: None = None, extra_groups: None = None,
                  umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> bytes: ...
 @overload
@@ -1265,7 +1263,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: None = None, startupinfo: None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: bytes | None = None, timeout: int | float | None = None, text: Literal[False],
+                 input: bytes | None = None, timeout: float | None = None, text: Literal[False],
                  encoding: None = None, errors: None = None, user: None = None, group: None = None,
                  extra_groups: None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> bytes: ...
 def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
@@ -1273,7 +1271,7 @@ def check_output(args: _Command | os.PathLike[str], bufsize: int = -1, executabl
                  shell: bool = False, cwd: StrPath | None = None, env: dict[str, str] | None = None,
                  universal_newlines: bool | None = None, startupinfo: int | None = None, creationflags: int = 0,
                  restore_signals: bool = True, start_new_session: bool = False, pass_fds: list[int] | None = None, *,
-                 input: str | bytes | int | None = 0, timeout: int | float | None = None, text: bool | None = None,
+                 input: str | bytes | int | None = 0, timeout: float | None = None, text: bool | None = None,
                  encoding: str | None = None, errors: str | None = None, user: int | None = None, group: int | None = None,
                  extra_groups: int | None = None, umask: int = -1, pipesize: int = -1, process_group: int | None = None) -> str | bytes:
     r"""Run command with arguments and return its output.

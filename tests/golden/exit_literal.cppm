@@ -15,57 +15,49 @@ export module exit_literal;
 
 import snakehead;
 
-namespace snk::exit_literal {
-
-namespace py = snakehead;
-using py::BaseException, py::Int, py::Object, py::str;
-
-}  // namespace snk::exit_literal
-
 export namespace snk::exit_literal {
 
 // L6: class Quiet:
-struct Quiet : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Quiet : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L7: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L10: def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
-    SNK_SMALL bool exit_(BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L14: class Loud:
-struct Loud : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Loud : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L15: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
     // L18: def __exit__(self, a: object, b: object, c: object) -> Literal[False]:
-    SNK_SMALL bool exit_(BaseException*);
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L23: def after() -> int:
-Int after();
+snakehead::Int after();
 
 // L31: def narrowed() -> str:
-str narrowed();
+snakehead::str narrowed();
 
 // L39: def loud(text: str) -> int:
-Int loud(str text);
+snakehead::Int loud(snakehead::str text);
 
 // exit_literal.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (exit_literal.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (exit_literal.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L44: print(after(), narrowed(), loud("3")) try:

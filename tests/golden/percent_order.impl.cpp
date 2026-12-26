@@ -14,208 +14,480 @@ import snakehead;
 
 namespace snk::percent_order {
 
-namespace py = snakehead;
-using py::Int, py::list, py::str;
+void A::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
 
-constexpr const char* snk_file_ = "percent_order.py";
+const snakehead::GcType A::gc_type{sizeof(A), &snakehead::trace_object<A>, nullptr, false, 0,
+                                   &A::descriptor};
+const snakehead::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+                                          snakehead::type_id("__main__", "A"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<A>};
 
 // L9: def __init__(self, n: int) -> None:
-void A::init_(Int n)
+void A::init_(snakehead::Int n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L12: def __str__(self) -> str:
-str A::str_()
+snakehead::str A::str_()
 {
-    SNK_DEF("__str__", 12, str);
-
-    py::Unrooted unrooted_;
-    percent_order::g += 1;
-    percent_order::g = py::stored_global<Int>(percent_order::g);
-    percent_order::shown += 1;
-    percent_order::shown = py::stored_global<Int>(percent_order::shown);
-    this->n += 1;  SNK_ROOTS(this, (str) value_1);
+    static constexpr snakehead::Function fn_{"__str__", "percent_order.py", 12};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    ::snk::percent_order::g += 1;
+    ::snk::percent_order::g = snakehead::stored_global<snakehead::Int>(::snk::percent_order::g);
+    ::snk::percent_order::shown += 1;
+    ::snk::percent_order::shown = snakehead::stored_global<snakehead::Int>(::snk::percent_order::shown);
+    n += 1;
     // L17: return f"P{self.n}"
-    str value_1 = py::format("P", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(17);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str value_1 = snakehead::format("P", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(17);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // L19: def __repr__(self) -> str:
-str A::repr_()
+snakehead::str A::repr_()
 {
-    SNK_DEF("__repr__", 19, str);
-
-    py::Unrooted unrooted_;
-    percent_order::g += 10;
-    percent_order::g = py::stored_global<Int>(percent_order::g);
-    this->n += 10;  SNK_ROOTS(this, (str) value_1);
+    static constexpr snakehead::Function fn_{"__repr__", "percent_order.py", 19};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    ::snk::percent_order::g += 10;
+    ::snk::percent_order::g = snakehead::stored_global<snakehead::Int>(::snk::percent_order::g);
+    n += 10;
     // L23: return f"R{self.n}"
-    str value_1 = py::format("R", this->n);  SNK_KEEP(value_1); SNK_CHECK_GC(23);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::str value_1 = snakehead::format("R", n);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(23);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // percent_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    percent_order::g = 65;
-    percent_order::shown = 0;
-
-    percent_order::a = py::stored_global<A*>(py::init(py::make<A>(), 0));
-    percent_order::b = py::stored_global<A*>(py::init(py::make<A>(), 1));
-            SNK_ROOTS((str) _str_1, (Int) tmp_1, (str) tmp_2, (str) value_1, (A*) arg1, (Int) arg2,
-                    (Int) arg3, (str) _str_2, (Int) tmp_3, (str) tmp_4, (str) value_2, (A*) arg1_2,
-                    (Int) arg2_2, (str) _str_3, (str) tmp_5, (str) formatted_2, (str) value_3,
-                    (str) _str_5, (str) tmp_6, (str) value_4, (str) tmp_7, (str) tmp_8,
-                    (str) value_5, (A*) arg1_3, (Int) arg2_3, (str) _str_8, (str) value_6,
-                    (A*) arg1_4, (Int) arg2_4, (str) _str_9, (str) value_7, (str) _str_10,
-                    (str) tmp_9, (str) value_8, (str) _str_12, (str) _str_13, (str) _str_14,
-                    (Int) tmp_10, (str) tmp_11, (str) value_9, (std::tuple<A*, Int, A*>) arg0,
-                    (A*) arg1_5, (Int) arg2_5, (A*) arg3_2, (str) _str_16, (Int) tmp_12,
-                    (str) value_10, (A*) arg1_6, (Int) arg3_3, (Int) arg4, (str) _str_18,
-                    (str) tmp_13, (str) value_11, (str) tmp_14, (str) value_12, (str) snk_u,
-                    (str) tmp_15, (str) value_13);
+    static constexpr snakehead::Function fn_{"<module>", "percent_order.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::percent_order::g = 65;
+    ::snk::percent_order::shown = 0;
+    ::snk::percent_order::a = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
+                                                                           0));
+    ::snk::percent_order::b = snakehead::stored_global<A*>(snakehead::init(snakehead::make<A>(),
+                                                                           1));
     // L28: print("%s %s %s" % (a, g, [b]))
-    str _str_1 = percent_order::a->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(28);
-    Int tmp_1 = py::int_text(percent_order::g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    str tmp_2 = str(repr_text(list<A*>{percent_order::b}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    str value_1 = py::format(_str_1, " ", tmp_1, " ", tmp_2);
-            SNK_KEEP(value_1); SNK_DROP(_str_1, tmp_2); SNK_CHECK_GC(28);
-    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(28);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Int, snakehead::str, snakehead::str, A*,
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::str, A*, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, A*, snakehead::Int, snakehead::str, snakehead::str,
+              A*, snakehead::Int, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::str, snakehead::str, std::tuple<A*, snakehead::Int, A*>, A*,
+              snakehead::Int, A*, snakehead::str, snakehead::Int, snakehead::str, A*,
+              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+    snakehead::str _str_1 = ::snk::percent_order::a->str_();
+    snakehead::shadow::root<0>(snk_roots_, _str_1);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
+    snakehead::Int tmp_1 = snakehead::int_text(::snk::percent_order::g);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_2 = snakehead::str(repr_text(snakehead::list<A*>{::snk::percent_order::b}));
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format(_str_1, " ", tmp_1, " ", tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::root<0>(snk_roots_, _str_1);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_1);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
     // L29: print("%s %s %d" % (a, g, g))
-    A* arg1 = percent_order::a;  SNK_KEEP(arg1);
-    Int arg2 = percent_order::g;  SNK_KEEP(arg2);
-    Int arg3 = percent_order::g;  SNK_KEEP(arg3);
-    str _str_2 = arg1->str_();  SNK_KEEP(_str_2); SNK_DROP(arg1); SNK_CHECK(29);
-    Int tmp_3 = py::int_text(arg2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
-    str tmp_4 = py::format_int(arg3, "d");  SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
-    str value_2 = py::format(_str_2, " ", tmp_3, " ", tmp_4);
-            SNK_KEEP(value_2); SNK_DROP(_str_2, tmp_4); SNK_CHECK_GC(29);
-    str formatted = value_2;  SNK_DROP(value_2);
-    py::print(formatted);  SNK_CHECK_GC(29);
+    A* snk_h_arg1_29_6 = ::snk::percent_order::a;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_arg1_29_6);
+    snakehead::Int snk_h_arg2_29_6 = ::snk::percent_order::g;
+    snakehead::shadow::root<5>(snk_roots_, snk_h_arg2_29_6);
+    snakehead::Int snk_h_arg3_29_6 = ::snk::percent_order::g;
+    snakehead::shadow::root<6>(snk_roots_, snk_h_arg3_29_6);
+    // L29: "%s %s %d" % (a, g, g))
+    snakehead::str _str_2 = snk_h_arg1_29_6->str_();
+    snakehead::shadow::root<7>(snk_roots_, _str_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(29);
+    snakehead::Int tmp_3 = snakehead::int_text(snk_h_arg2_29_6);
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_arg2_29_6);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_4 = snakehead::format_int(snk_h_arg3_29_6, "d");
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_arg3_29_6);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
+    snakehead::str value_2 = snakehead::format(_str_2, " ", tmp_3, " ", tmp_4);
+    snakehead::shadow::root<10>(snk_roots_, value_2);
+    snakehead::shadow::root<7>(snk_roots_, _str_2);
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_29_6 = value_2;
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::print(snk_h_formatted_29_6);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     // L30: print("%s %d" % (a, a.n))
-    A* arg1_2 = percent_order::a;  SNK_KEEP(arg1_2);
-    Int arg2_2 = percent_order::a->n;  SNK_KEEP(arg2_2);
-    str _str_3 = arg1_2->str_();  SNK_KEEP(_str_3); SNK_DROP(arg1_2); SNK_CHECK(30);
-    str tmp_5 = py::format_int(arg2_2, "d");  SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
-    str formatted_2 = py::format(_str_3, " ", tmp_5);
-            SNK_KEEP(formatted_2); SNK_DROP(_str_3, tmp_5); SNK_GC();
-    py::print(formatted_2);  SNK_DROP(formatted_2); SNK_CHECK_GC(30);
+    A* snk_h_arg1_30_6 = ::snk::percent_order::a;
+    snakehead::shadow::root<11>(snk_roots_, snk_h_arg1_30_6);
+    snakehead::Int snk_h_arg2_30_6 = ::snk::percent_order::a->n;
+    snakehead::shadow::root<12>(snk_roots_, snk_h_arg2_30_6);
+    // L30: "%s %d" % (a, a.n))
+    snakehead::str _str_3 = snk_h_arg1_30_6->str_();
+    snakehead::shadow::root<13>(snk_roots_, _str_3);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(30);
+    snakehead::str tmp_5 = snakehead::format_int(snk_h_arg2_30_6, "d");
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_arg2_30_6);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_30_6 = snakehead::format(_str_3, " ", tmp_5);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_formatted_30_6);
+    snakehead::shadow::root<13>(snk_roots_, _str_3);
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_formatted_30_6);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_formatted_30_6);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
     // L31: print("%s %s" % (a, a.n))
-    str _str_4 = percent_order::a->str_();  SNK_CHECK(31);
-    str value_3 = py::format(_str_4, " ", percent_order::a->n);
-            SNK_KEEP(value_3); SNK_CHECK_GC(31);
-    py::print(value_3);  SNK_DROP(value_3); SNK_CHECK_GC(31);
+    snakehead::str _str_4 = ::snk::percent_order::a->str_();
+    SNK_CHECK(31);
+    snakehead::str value_3 = snakehead::format(_str_4, " ", ::snk::percent_order::a->n);
+    snakehead::shadow::root<16>(snk_roots_, value_3);
+    SNK_CHECK(31);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_3);
+    snakehead::shadow::root<16>(snk_roots_, value_3);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(31);
+    snakehead::shadow::safe_point();
     // L32: print("%s%% %r %s" % (a, b, g))
-    str _str_5 = percent_order::a->str_();  SNK_KEEP(_str_5); SNK_CHECK(32);
-    str tmp_6 = str(repr_text(percent_order::b));  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-    str value_4 = py::format(_str_5, "% ", tmp_6, " ", percent_order::g);
-            SNK_KEEP(value_4); SNK_DROP(_str_5, tmp_6); SNK_CHECK_GC(32);
-    py::print(value_4);  SNK_DROP(value_4); SNK_CHECK_GC(32);
+    snakehead::str _str_5 = ::snk::percent_order::a->str_();
+    snakehead::shadow::root<17>(snk_roots_, _str_5);
+    SNK_CHECK(32);
+    snakehead::str tmp_6 = snakehead::str(repr_text(::snk::percent_order::b));
+    snakehead::shadow::root<18>(snk_roots_, tmp_6);
+    SNK_CHECK(32);
+    snakehead::shadow::safe_point();
+    snakehead::str value_4 = snakehead::format(_str_5, "% ", tmp_6, " ", ::snk::percent_order::g);
+    snakehead::shadow::root<19>(snk_roots_, value_4);
+    snakehead::shadow::root<17>(snk_roots_, _str_5);
+    snakehead::shadow::root<18>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(32);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_4);
+    snakehead::shadow::root<19>(snk_roots_, value_4);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(32);
+    snakehead::shadow::safe_point();
     // L33: print("%5s|%-5.2s|%s" % (a, b, g + 1))
-    str _str_6 = percent_order::a->str_();  SNK_CHECK(33);
-    str tmp_7 = py::format_str(_str_6, ">5");  SNK_KEEP(tmp_7); SNK_GC();
-    str _str_7 = percent_order::b->str_();  SNK_CHECK(33);
-    str tmp_8 = py::format_str(_str_7, "<5.2");  SNK_KEEP(tmp_8); SNK_GC();
-    str value_5 = py::format(tmp_7, "|", tmp_8, "|", percent_order::g + 1);
-            SNK_KEEP(value_5); SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(33);
-    py::print(value_5);  SNK_DROP(value_5); SNK_CHECK_GC(33);
+    snakehead::str _str_6 = ::snk::percent_order::a->str_();
+    SNK_CHECK(33);
+    snakehead::str tmp_7 = snakehead::format_str(_str_6, ">5");
+    snakehead::shadow::root<20>(snk_roots_, tmp_7);
+    snakehead::shadow::safe_point();
+    snakehead::str _str_7 = ::snk::percent_order::b->str_();
+    SNK_CHECK(33);
+    snakehead::str tmp_8 = snakehead::format_str(_str_7, "<5.2");
+    snakehead::shadow::root<21>(snk_roots_, tmp_8);
+    snakehead::shadow::safe_point();
+    snakehead::str value_5 = snakehead::format(tmp_7, "|", tmp_8, "|", ::snk::percent_order::g + 1);
+    snakehead::shadow::root<22>(snk_roots_, value_5);
+    snakehead::shadow::root<20>(snk_roots_, tmp_7);
+    snakehead::shadow::root<21>(snk_roots_, tmp_8);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(33);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_5);
+    snakehead::shadow::root<22>(snk_roots_, value_5);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(33);
+    snakehead::shadow::safe_point();
     // L34: print("%100s %s" % (a, g))
-    A* arg1_3 = percent_order::a;  SNK_KEEP(arg1_3);
-    Int arg2_3 = percent_order::g;  SNK_KEEP(arg2_3);
-    str _str_8 = arg1_3->str_();  SNK_KEEP(_str_8); SNK_DROP(arg1_3); SNK_CHECK(34);
-    str value_6 = py::format(py::format_str(_str_8, ">100"), " ", arg2_3);
-            SNK_KEEP(value_6); SNK_DROP(_str_8); SNK_CHECK_GC(34);
-    str formatted_3 = value_6;  SNK_DROP(value_6);
-    py::print(formatted_3);  SNK_CHECK_GC(34);
+    A* snk_h_arg1_34_6 = ::snk::percent_order::a;
+    snakehead::shadow::root<23>(snk_roots_, snk_h_arg1_34_6);
+    snakehead::Int snk_h_arg2_34_6 = ::snk::percent_order::g;
+    snakehead::shadow::root<24>(snk_roots_, snk_h_arg2_34_6);
+    // L34: "%100s %s" % (a, g))
+    snakehead::str _str_8 = snk_h_arg1_34_6->str_();
+    snakehead::shadow::root<25>(snk_roots_, _str_8);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(34);
+    snakehead::str value_6 = snakehead::format(snakehead::format_str(_str_8, ">100"), " ",
+                                               snk_h_arg2_34_6);
+    snakehead::shadow::root<26>(snk_roots_, value_6);
+    snakehead::shadow::root<25>(snk_roots_, _str_8);
+    snakehead::shadow::root<24>(snk_roots_, snk_h_arg2_34_6);
+    snakehead::shadow::unroot<25>(snk_roots_);
+    SNK_CHECK(34);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_34_6 = value_6;
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::print(snk_h_formatted_34_6);
+    SNK_CHECK(34);
+    snakehead::shadow::safe_point();
     // L35: print("%.100s %s" % (a, g))
-    A* arg1_4 = percent_order::a;  SNK_KEEP(arg1_4);
-    Int arg2_4 = percent_order::g;  SNK_KEEP(arg2_4);
-    str _str_9 = arg1_4->str_();  SNK_KEEP(_str_9); SNK_DROP(arg1_4); SNK_CHECK(35);
-    str value_7 = py::format(py::format_str(_str_9, ".100"), " ", arg2_4);
-            SNK_KEEP(value_7); SNK_DROP(_str_9); SNK_CHECK_GC(35);
-    str formatted_4 = value_7;  SNK_DROP(value_7);
-    py::print(formatted_4);  SNK_CHECK_GC(35);
+    A* snk_h_arg1_35_6 = ::snk::percent_order::a;
+    snakehead::shadow::root<27>(snk_roots_, snk_h_arg1_35_6);
+    snakehead::Int snk_h_arg2_35_6 = ::snk::percent_order::g;
+    snakehead::shadow::root<28>(snk_roots_, snk_h_arg2_35_6);
+    // L35: "%.100s %s" % (a, g))
+    snakehead::str _str_9 = snk_h_arg1_35_6->str_();
+    snakehead::shadow::root<29>(snk_roots_, _str_9);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(35);
+    snakehead::str value_7 = snakehead::format(snakehead::format_str(_str_9, ".100"), " ",
+                                               snk_h_arg2_35_6);
+    snakehead::shadow::root<30>(snk_roots_, value_7);
+    snakehead::shadow::root<29>(snk_roots_, _str_9);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_arg2_35_6);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(35);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_35_6 = value_7;
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::print(snk_h_formatted_35_6);
+    SNK_CHECK(35);
+    snakehead::shadow::safe_point();
     // L36: print("%+s %05s %s" % (a, b, g))
-    str _str_10 = percent_order::a->str_();  SNK_KEEP(_str_10); SNK_CHECK(36);
-    str _str_11 = percent_order::b->str_();  SNK_CHECK(36);
-    str tmp_9 = py::format_str(_str_11, ">5");  SNK_KEEP(tmp_9); SNK_GC();
-    str value_8 = py::format(_str_10, " ", tmp_9, " ", percent_order::g);
-            SNK_KEEP(value_8); SNK_DROP(_str_10, tmp_9); SNK_CHECK_GC(36);
-    py::print(value_8);  SNK_DROP(value_8); SNK_CHECK_GC(36);
+    snakehead::str _str_10 = ::snk::percent_order::a->str_();
+    snakehead::shadow::root<31>(snk_roots_, _str_10);
+    SNK_CHECK(36);
+    snakehead::str _str_11 = ::snk::percent_order::b->str_();
+    SNK_CHECK(36);
+    snakehead::str tmp_9 = snakehead::format_str(_str_11, ">5");
+    snakehead::shadow::root<32>(snk_roots_, tmp_9);
+    snakehead::shadow::safe_point();
+    snakehead::str value_8 = snakehead::format(_str_10, " ", tmp_9, " ", ::snk::percent_order::g);
+    snakehead::shadow::root<33>(snk_roots_, value_8);
+    snakehead::shadow::root<31>(snk_roots_, _str_10);
+    snakehead::shadow::root<32>(snk_roots_, tmp_9);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
+    SNK_CHECK(36);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_8);
+    snakehead::shadow::root<33>(snk_roots_, value_8);
+    snakehead::shadow::unroot<33>(snk_roots_);
+    SNK_CHECK(36);
+    snakehead::shadow::safe_point();
     // L37: print("%s %s %s" % (a, b, a))
-    str _str_12 = percent_order::a->str_();  SNK_KEEP(_str_12); SNK_CHECK(37);
-    str _str_13 = percent_order::b->str_();  SNK_KEEP(_str_13); SNK_CHECK(37);
-    str _str_14 = percent_order::a->str_();  SNK_KEEP(_str_14); SNK_CHECK(37);
-    py::print(py::format(_str_12, " ", _str_13, " ", _str_14));
-            SNK_DROP(_str_12, _str_13, _str_14); SNK_CHECK_GC(37);
+    snakehead::str _str_12 = ::snk::percent_order::a->str_();
+    snakehead::shadow::root<34>(snk_roots_, _str_12);
+    SNK_CHECK(37);
+    snakehead::str _str_13 = ::snk::percent_order::b->str_();
+    snakehead::shadow::root<35>(snk_roots_, _str_13);
+    SNK_CHECK(37);
+    snakehead::str _str_14 = ::snk::percent_order::a->str_();
+    snakehead::shadow::root<36>(snk_roots_, _str_14);
+    SNK_CHECK(37);
+    snakehead::print(snakehead::format(_str_12, " ", _str_13, " ", _str_14));
+    snakehead::shadow::root<34>(snk_roots_, _str_12);
+    snakehead::shadow::root<35>(snk_roots_, _str_13);
+    snakehead::shadow::root<36>(snk_roots_, _str_14);
+    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    SNK_CHECK(37);
+    snakehead::shadow::safe_point();
     // L38: print("%s %x %s" % (g, g, a))
-    Int tmp_10 = py::int_text(percent_order::g);  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
-    str tmp_11 = py::format_int(percent_order::g, "x");  SNK_KEEP(tmp_11); SNK_GC();
-    str _str_15 = percent_order::a->str_();  SNK_CHECK(38);
-    str value_9 = py::format(tmp_10, " ", tmp_11, " ", _str_15);
-            SNK_KEEP(value_9); SNK_DROP(tmp_11); SNK_CHECK_GC(38);
-    py::print(value_9);  SNK_DROP(value_9); SNK_CHECK_GC(38);
-    percent_order::t = py::stored_global<std::tuple<A*, Int, A*>>(
-            std::tuple<A*, Int, A*>{percent_order::a, percent_order::g, percent_order::b});
+    snakehead::Int tmp_10 = snakehead::int_text(::snk::percent_order::g);
+    snakehead::shadow::root<37>(snk_roots_, tmp_10);
+    SNK_CHECK(38);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_11 = snakehead::format_int(::snk::percent_order::g, "x");
+    snakehead::shadow::root<38>(snk_roots_, tmp_11);
+    snakehead::shadow::safe_point();
+    snakehead::str _str_15 = ::snk::percent_order::a->str_();
+    SNK_CHECK(38);
+    snakehead::str value_9 = snakehead::format(tmp_10, " ", tmp_11, " ", _str_15);
+    snakehead::shadow::root<39>(snk_roots_, value_9);
+    snakehead::shadow::root<37>(snk_roots_, tmp_10);
+    snakehead::shadow::root<38>(snk_roots_, tmp_11);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    SNK_CHECK(38);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_9);
+    snakehead::shadow::root<39>(snk_roots_, value_9);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    SNK_CHECK(38);
+    snakehead::shadow::safe_point();
+    ::snk::percent_order::t = snakehead::stored_global<std::tuple<A*, snakehead::Int, A*>>(std::tuple<A*,
+                                                                                           snakehead::Int,
+                                                                                           A*>{::snk::percent_order::a, ::snk::percent_order::g, ::snk::percent_order::b});
     // L40: print("%s %s %s" % t, g)
-    std::tuple<A*, Int, A*> arg0 = percent_order::t;  SNK_KEEP(arg0);
-    A* arg1_5 = std::get<0>(arg0);  SNK_KEEP(arg1_5); SNK_GC();
-    Int arg2_5 = std::get<1>(arg0);  SNK_KEEP(arg2_5); SNK_GC();
-    A* arg3_2 = std::get<2>(arg0);  SNK_KEEP(arg3_2); SNK_DROP(arg0); SNK_GC();
-    str _str_16 = arg1_5->str_();  SNK_KEEP(_str_16); SNK_DROP(arg1_5); SNK_CHECK(40);
-    Int tmp_12 = py::int_text(arg2_5);  SNK_KEEP(tmp_12); SNK_CHECK_GC(40);
-    str _str_17 = arg3_2->str_();  SNK_DROP(arg3_2); SNK_CHECK(40);
-    str value_10 = py::format(_str_16, " ", tmp_12, " ", _str_17);
-            SNK_KEEP(value_10); SNK_DROP(_str_16); SNK_CHECK_GC(40);
-    str formatted_5 = value_10;  SNK_DROP(value_10);
-    py::print(formatted_5, percent_order::g);  SNK_CHECK_GC(40);
+    std::tuple<A*, snakehead::Int, A*> snk_h_arg0_40_6 = ::snk::percent_order::t;
+    snakehead::shadow::root<40>(snk_roots_, snk_h_arg0_40_6);
+    A* snk_h_arg1_40_6 = std::get<0>(snk_h_arg0_40_6);
+    snakehead::shadow::root<41>(snk_roots_, snk_h_arg1_40_6);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_arg0_40_6);
+    snakehead::shadow::safe_point();
+    snakehead::Int snk_h_arg2_40_6 = std::get<1>(snk_h_arg0_40_6);
+    snakehead::shadow::root<42>(snk_roots_, snk_h_arg2_40_6);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_arg0_40_6);
+    snakehead::shadow::safe_point();
+    A* snk_h_arg3_40_6 = std::get<2>(snk_h_arg0_40_6);
+    snakehead::shadow::root<43>(snk_roots_, snk_h_arg3_40_6);
+    snakehead::shadow::root<40>(snk_roots_, snk_h_arg0_40_6);
+    snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::safe_point();
+    // L40: "%s %s %s" % t, g)
+    snakehead::str _str_16 = snk_h_arg1_40_6->str_();
+    snakehead::shadow::root<44>(snk_roots_, _str_16);
+    snakehead::shadow::unroot<41>(snk_roots_);
+    SNK_CHECK(40);
+    snakehead::Int tmp_12 = snakehead::int_text(snk_h_arg2_40_6);
+    snakehead::shadow::root<45>(snk_roots_, tmp_12);
+    snakehead::shadow::root<42>(snk_roots_, snk_h_arg2_40_6);
+    SNK_CHECK(40);
+    snakehead::shadow::safe_point();
+    snakehead::str _str_17 = snk_h_arg3_40_6->str_();
+    snakehead::shadow::unroot<43>(snk_roots_);
+    SNK_CHECK(40);
+    snakehead::str value_10 = snakehead::format(_str_16, " ", tmp_12, " ", _str_17);
+    snakehead::shadow::root<46>(snk_roots_, value_10);
+    snakehead::shadow::root<44>(snk_roots_, _str_16);
+    snakehead::shadow::root<45>(snk_roots_, tmp_12);
+    snakehead::shadow::unroot<44>(snk_roots_);
+    SNK_CHECK(40);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_40_6 = value_10;
+    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::print(snk_h_formatted_40_6, ::snk::percent_order::g);
+    SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     // L41: print("%s %*d %s" % (a, 5, g, g))
-    A* arg1_6 = percent_order::a;  SNK_KEEP(arg1_6);
-    Int arg3_3 = percent_order::g;  SNK_KEEP(arg3_3);
-    Int arg4 = percent_order::g;  SNK_KEEP(arg4);
-    str _str_18 = arg1_6->str_();  SNK_KEEP(_str_18); SNK_DROP(arg1_6); SNK_CHECK(41);
-    str tmp_13 = py::format_int(arg3_3, py::format(py::percent_spec("", "d", "d", 5, false, 0)));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(41);
-    str value_11 = py::format(_str_18, " ", tmp_13, " ", arg4);
-            SNK_KEEP(value_11); SNK_DROP(_str_18, tmp_13); SNK_CHECK_GC(41);
-    str formatted_6 = value_11;  SNK_DROP(value_11);
-    py::print(formatted_6);  SNK_CHECK_GC(41);
-    percent_order::fmt = py::stored_global<str>("%s %s");
+    A* snk_h_arg1_41_6 = ::snk::percent_order::a;
+    snakehead::shadow::root<47>(snk_roots_, snk_h_arg1_41_6);
+    snakehead::Int snk_h_arg3_41_6 = ::snk::percent_order::g;
+    snakehead::shadow::root<48>(snk_roots_, snk_h_arg3_41_6);
+    snakehead::Int snk_h_arg4_41_6 = ::snk::percent_order::g;
+    snakehead::shadow::root<49>(snk_roots_, snk_h_arg4_41_6);
+    // L41: "%s %*d %s" % (a, 5, g, g))
+    snakehead::str _str_18 = snk_h_arg1_41_6->str_();
+    snakehead::shadow::root<50>(snk_roots_, _str_18);
+    snakehead::shadow::unroot<47>(snk_roots_);
+    SNK_CHECK(41);
+    snakehead::str tmp_13 = snakehead::format_int(snk_h_arg3_41_6,
+                                                  snakehead::format(snakehead::percent_spec("", "d", "d", 5, false, 0)));
+    snakehead::shadow::root<51>(snk_roots_, tmp_13);
+    snakehead::shadow::root<48>(snk_roots_, snk_h_arg3_41_6);
+    SNK_CHECK(41);
+    snakehead::shadow::safe_point();
+    snakehead::str value_11 = snakehead::format(_str_18, " ", tmp_13, " ", snk_h_arg4_41_6);
+    snakehead::shadow::root<52>(snk_roots_, value_11);
+    snakehead::shadow::root<50>(snk_roots_, _str_18);
+    snakehead::shadow::root<51>(snk_roots_, tmp_13);
+    snakehead::shadow::root<49>(snk_roots_, snk_h_arg4_41_6);
+    snakehead::shadow::unroot<50>(snk_roots_);
+    snakehead::shadow::unroot<51>(snk_roots_);
+    SNK_CHECK(41);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_formatted_41_6 = value_11;
+    snakehead::shadow::unroot<52>(snk_roots_);
+    snakehead::print(snk_h_formatted_41_6);
+    SNK_CHECK(41);
+    snakehead::shadow::safe_point();
+    ::snk::percent_order::fmt = snakehead::stored_global<snakehead::str>("%s %s");
     // L43: print("%r" % (a,) + "%s" % (g,), "%s" % a, g)
-    str tmp_14 = str(repr_text(percent_order::a));  SNK_KEEP(tmp_14); SNK_CHECK_GC(43);
-    str value_12 = py::format(tmp_14, percent_order::g);
-            SNK_KEEP(value_12); SNK_DROP(tmp_14); SNK_CHECK_GC(43);
-    str _str_19 = percent_order::a->str_();  SNK_CHECK(43);
-    str snk_u = py::format(_str_19);  SNK_KEEP(snk_u); SNK_GC();
-    py::print(value_12, snk_u, percent_order::g);  SNK_DROP(snk_u, value_12); SNK_CHECK_GC(43);
+    snakehead::str tmp_14 = snakehead::str(repr_text(::snk::percent_order::a));
+    snakehead::shadow::root<53>(snk_roots_, tmp_14);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
+    snakehead::str value_12 = snakehead::format(tmp_14, ::snk::percent_order::g);
+    snakehead::shadow::root<54>(snk_roots_, value_12);
+    snakehead::shadow::root<53>(snk_roots_, tmp_14);
+    snakehead::shadow::unroot<53>(snk_roots_);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
+    snakehead::str _str_19 = ::snk::percent_order::a->str_();
+    SNK_CHECK(43);
+    snakehead::str snk_u = snakehead::format(_str_19);
+    snakehead::shadow::root<55>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_12, snk_u, ::snk::percent_order::g);
+    snakehead::shadow::root<55>(snk_roots_, snk_u);
+    snakehead::shadow::root<54>(snk_roots_, value_12);
+    snakehead::shadow::unroot<55>(snk_roots_);
+    snakehead::shadow::unroot<54>(snk_roots_);
+    SNK_CHECK(43);
+    snakehead::shadow::safe_point();
     // L44: print("%s: %s" % ([a, b], g), shown)
-    str tmp_15 = str(repr_text(list<A*>{percent_order::a, percent_order::b}));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(44);
-    str value_13 = py::format(tmp_15, ": ", percent_order::g);
-            SNK_KEEP(value_13); SNK_DROP(tmp_15); SNK_CHECK_GC(44);
-    py::print(value_13, percent_order::shown);  SNK_DROP(value_13); SNK_CHECK_GC(44);
+    snakehead::str tmp_15 = snakehead::str(repr_text(snakehead::list<A*>{::snk::percent_order::a,
+                                                                         ::snk::percent_order::b}));
+    snakehead::shadow::root<56>(snk_roots_, tmp_15);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    snakehead::str value_13 = snakehead::format(tmp_15, ": ", ::snk::percent_order::g);
+    snakehead::shadow::root<57>(snk_roots_, value_13);
+    snakehead::shadow::root<56>(snk_roots_, tmp_15);
+    snakehead::shadow::unroot<56>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
+    snakehead::print(value_13, ::snk::percent_order::shown);
+    snakehead::shadow::root<57>(snk_roots_, value_13);
+    snakehead::shadow::unroot<57>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (percent_order.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (percent_order.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -223,17 +495,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    percent_order::snk_h_init();  SNK_CHECK(4);
+    ::snk::percent_order::snk_h_init();
+    SNK_CHECK(4);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-}
-
-SNK_CLASS_TABLES(A, "A", "__main__");
 
 }  // namespace snk::percent_order

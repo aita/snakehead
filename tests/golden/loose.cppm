@@ -14,25 +14,18 @@ export module loose;
 
 import snakehead;
 
-namespace snk::loose {
-
-namespace py = snakehead;
-using py::Any;
-
-}  // namespace snk::loose
-
 export namespace snk::loose {
 
 // L7: def use(cm: Any, fail: Any) -> None:
-void use(Any cm, Any fail);
+void use(snakehead::Any cm, snakehead::Any fail);
 
 // L15: def make(cls: Any) -> Any:
-Any make(Any cls);
+snakehead::Any make(snakehead::Any cls);
 
 // L19: def show(x: Any) -> None:
-SNK_SMALL void show(Any x);
+SNK_SMALL void show(snakehead::Any x);
 
 // L23: def reads(o: Any) -> None:
-void reads(Any o);
+void reads(snakehead::Any o);
 
 }  // namespace snk::loose

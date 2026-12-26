@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (checked 2026-12-25), but for step 1 of "Order of work", which is built. For 0.4; the other points at the end are open.
+**Status: proposed** (checked 2026-12-25). For 0.4; nothing here is built, and the points at the end are open.
 
 The range rules ([integers.md](integers.md) section 2)
 stop at a function's border: a parameter, a field, an element and a call's result of plain `int`
@@ -32,10 +32,10 @@ programs of the budget page, changed so by hand; instructions, clang 18, `--rele
 So the budget page's bounds (45, 26, 20 and 13%) are not what ranges of parameters and fields give:
 
 - **The width decides.** A length is below 2**48, so the indexes of a loop over `len(v)` give spectral a
-  product of 98 bits: 7%, not 72%, while a result past 64 bits was held in 128. **Built since**: an operation of two
-  machine ints whose result may leave 64 bits is done in 64 with an overflow test, and in more only where that fails
-  ([integers.md](integers.md), section 3, "Past 64 bits"). With `i`, `j` below 2**32 spectral now takes 40% fewer
-  instructions than with no range, and 68% fewer below 2**16.
+  product of 98 bits: 7%, not 72%. The rule of today, a result past 64 bits is held in 128, is the wrong
+  one there. An operation of two machine ints whose result may leave 64 bits should be done in 64
+  with an overflow test, and in 128 bits or as a big int only where that fails. This change is inside a
+  function, needs no program-wide facts, and should come first.
 - **A 64-bit range is worth nothing, and can cost.** A fact is used only where it takes a test away.
 - **A list's elements matter more than fields** (tiles, and fannkuch and aobench by their census).
 - **entities gains nothing**: its counters (`cooldown`, `score`, `hp`) are read and written once a frame.
@@ -143,8 +143,9 @@ runs of the corpus and `--assert-ranges`.
 
 ## Order of work
 
-1. **Built.** Two machine ints whose product may pass 64 bits: 64 bits with an overflow test (inside a function). What `@noalloc`
-   reads, the range, is as it was. The table's rows for 2**32 are from before it.
+1. Two machine ints whose product may pass 64 bits: 64 bits with an overflow test (inside a function; spectral's 7%
+   against 72% is the measure of what is at stake, not a promise). It needs the owner's word on integers.md 2.7, whose
+   "held in 128 bits" is also what `@noalloc` reads.
 2. The writers and the fixed point, with `--assert-ranges` and the port, and no use of a fact.
 3. Parameters, results and fields as assumptions. Kept only if lcg and spectral show what the simulation does.
 4. Lists' elements, on their own, by the same measure (tiles, fannkuch).
@@ -152,6 +153,6 @@ runs of the corpus and `--assert-ranges`.
 ## Points for the owner
 
 1. The dev profile without the analysis (faster edits), or with it (what is tested is what ships)? Recommended: without.
-2. An operation past 64 bits: test and fall back (decided, and built).
+2. An operation past 64 bits: test and fall back, or 128 bits as today? Recommended: test and fall back.
 3. Is step 4, the storage of `list[int]` chosen by the program, wanted at all? It is most of what tiles gains,
    and it touches the most: every place where a list meets generic runtime code.

@@ -15,51 +15,42 @@ export module io_unnamed;
 
 import snakehead;
 
-namespace snk::io_unnamed {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::io_unnamed
-
 export namespace snk::io_unnamed {
 
-inline str ROOT{};
+inline snakehead::str ROOT{};
 
 // L9: def free() -> int:
 // The lowest descriptor free: the same as before if everything is closed.
-SNK_SMALL Int free();
+SNK_SMALL snakehead::Int free();
 
 // L16: def first(path: str) -> str:
-str first(str path);
+snakehead::str first(snakehead::str path);
 
 // L22: def fails(n: int) -> str:
-str fails(Int n);
+snakehead::str fails(snakehead::Int n);
 
 // L28: def loops(path: str) -> None:
-void loops(str path);
+void loops(snakehead::str path);
 
 // L58: def statements(path: str) -> None:
-void statements(str path);
+void statements(snakehead::str path);
 
 // L84: def main() -> None:
 SNK_SMALL void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, ROOT);
+    snakehead::trace(snk_h_tracer, ROOT);
 }
 
 // io_unnamed.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_unnamed.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (io_unnamed.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Files the program never names: closed when the statement or the loop is done with them."""
-//         import os from pathlib import Path ROOT = "build/io_unnamed.tmp" def free() -> int:
+// L1: """Files the program never names: closed when the statement or the loop is done with them.""" import os from pathlib import Path ROOT = "build/io_unnamed.tmp" def free() -> int:
 void snk_h_start();
 
 }  // namespace snk::io_unnamed

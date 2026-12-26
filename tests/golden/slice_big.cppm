@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is its
-//         IndexError.
+// A slice's bounds and step past 64 bits are clamped, as CPython does; an index past them is its IndexError.
 module;
 
 #include <string_view>
@@ -16,16 +15,9 @@ export module slice_big;
 
 import snakehead;
 
-namespace snk::slice_big {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::slice_big
-
 export namespace snk::slice_big {
 
-inline Int k{};
+inline snakehead::Int k{};
 inline bool snk_h_set_k{};
 
 // L4: def main() -> None:
@@ -35,19 +27,18 @@ void main();
 void more();
 
 // L63: def index(k: int) -> None:
-void index(Int k);
+void index(snakehead::Int k);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, k);
+    snakehead::trace(snk_h_tracer, k);
 }
 
 // slice_big.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (slice_big.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (slice_big.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L118: main() more() for k in range(19):

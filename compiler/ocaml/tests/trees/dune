@@ -1,5 +1,0 @@
-; the OCaml side of tests/parser_port_test.py: prints the syntax trees of programs
-
-(executable
- (name trees)
- (libraries syntax tree_text unix))

@@ -609,8 +609,7 @@ block, of the C heap or of the collector's arenas, or past the end of a C heap b
   variable's register, or a `MOV` between two variables' registers, must agree with the
   register's type, or the image is refused (`verify_registers`). The collector reads those
   registers by their types and checks them again; it marks the temporaries conservatively, so no
-  stack maps are needed yet. An image that a program loads from outside while it runs has the types of all its instructions'
-  operands checked first (`runtime/vm/verify.cpp`; [loading.md](loading.md), section 3).
+  stack maps are needed yet.
 - **Lists** keep their elements at their own width (section 9.3). **Dicts** still hold 8-byte
   words as values.
 - **Register file**: 65,536 slots and 1,000 frames on 64-bit; 512 slots (4 KiB) and 64 frames on
@@ -1458,10 +1457,7 @@ into it gets its own exception as context, never the resumer's. So a later excep
 throws into it and goes on as a `for` step. A generator whose send type cannot hold None checks
 each resumption: `next()` or a `for` loop resuming `x = yield v` raises the C++ path's
 `TypeError` (`gen.check_sent`). A `yield from` passes on whether its own resumption sent None
-(bit 7 of the mode word), and whether what it was sent is an `Any` (bit 8, and 2 in the C of its `YIELD`, as in that of any
-`x = yield v` whose `x` is one): a generator that wants another type converts it. In dynamic code `yield from x` of an `Any`
-asks `builtin:delegates` how `iter(x)` runs: a generator whose three types are `Any` in the generator itself, as a typed one; an
-iterator with a `send()`, `throw()` or `close()` in `delegate_` (`stdlib/_dyn_builtins.py`), PEP 380's text; the rest are walked.
+(bit 7 of the mode word).
 
 **Unions are `Any`s** (section 4.4). Their members may be int, float, bool, None, str, lists,
 dicts and objects. Members an `Any` cannot tell apart from another (an enum's int, a
@@ -1807,7 +1803,7 @@ coroutine's wrapper is too). A class of the module the driver names (`snk::mod::
 Handle and passed back) is an opaque type derived from `snakehead::Object`, as the VM's objects
 are. A generator the driver drops is closed by the VM when the driver's collection hands it over
 (`snakehead::set_generator_closer`: the runtime's close of a dropped generator calls the VM's for
-its objects). The mini collector has no incremental mark (but for a trial, [mini-steps.md](mini-steps.md)): in the collector's test mode, a host's
+its objects). The mini collector has no incremental mark: in the collector's test mode, a host's
 `collect_step()` collects whole every 64 steps, so a driver testing its steps sees collections.
 A call on a continuation line of its statement is reported on its own line, and an `__exit__`'s
 error on the `with`'s, as CPython's traceback does.

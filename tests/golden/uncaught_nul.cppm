@@ -12,12 +12,6 @@ export module uncaught_nul;
 
 import snakehead;
 
-namespace snk::uncaught_nul {
-
-namespace py = snakehead;
-
-}  // namespace snk::uncaught_nul
-
 export namespace snk::uncaught_nul {
 
 // L2: def main() -> None:
@@ -26,8 +20,7 @@ void main();
 // uncaught_nul.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (uncaught_nul.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L10: main()

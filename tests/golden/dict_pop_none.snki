@@ -11,13 +11,13 @@ class Key: heap
   def __hash__() -> int: may raise ValueError, RecursionError; noalloc
   def __eq__(other: Key) -> bool: noalloc
 def missing() -> str: may raise RecursionError; noalloc
-def values() -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
+def values() -> None: may raise RecursionError, UnicodeEncodeError, ValueError; may allocate
 def objects() -> None: may raise ValueError, RecursionError; may allocate
 def with_none() -> None: may raise ValueError, RecursionError; may allocate
 def defaults() -> None: may raise ValueError, RecursionError; may allocate
 def keys() -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
-def collections() -> None: may raise ValueError, KeyError, UnicodeEncodeError, IndexError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
+def collections() -> None: may raise ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, KeyError, IndexError, RuntimeError, KeyboardInterrupt; may allocate
-cpp-interface 2d43f21c94b8dc701401656b90d36455
+cpp-interface 504b6d14469dc64225cc6f240baf5bad

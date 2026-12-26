@@ -99,9 +99,7 @@ let rec class_ ~full (s : A.stmt) (c : A.classdef) : A.stmt list * A.stmt =
             | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) -> W.target_names t
             | A.Delete ts -> List.concat_map W.target_names ts
             | A.FunctionDef f -> [ f.fname ] | A.ClassDef k -> [ k.cname ] | _ -> []) in
-        match List.find_opt (fun (s : A.stmt) -> binds s && s.sloc <> l) c.cbody with
-        | Some s -> error l "%s names the class defined here and something else in the body of %s (line %d): not supported (rename one)" n c.cname s.sloc.line
-        | None -> ()) inner;
+        if List.length (List.filter binds c.cbody) > 1 then error l "%s names the class defined here and something else in the body of %s: not supported (rename one)" n c.cname) inner;
     let all = List.map (fun (_, n) -> (n, full ^ "." ^ n)) inner in
     let before = ref [] in
     (* what is evaluated where it stands: the classes defined above it *)

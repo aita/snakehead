@@ -3,4 +3,4 @@ module std_posixpath (std_posixpath.py)
 imports posixpath
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, NameError, KeyboardInterrupt, RecursionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, NameError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 935a787ac106a7fb486dd207920ec118
+cpp-interface 1ae15a161d8815d16a5f7f3689a33e7f

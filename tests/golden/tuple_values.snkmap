@@ -1,34 +1,34 @@
 snakehead-sourcemap 1
 file tuple_values.cppm tuple_values.py
 0 46 main()
-32 9 class Point:
+25 9 class Point:
 file tuple_values.impl.cpp tuple_values.py
 0 46 main()
-g 30
-36 14 def main() -> None:
-40 15 xs = [3, 1, 2]
-46 16 t = tuple(xs)
-47 17 print(t, len(t), t[0], t[-1], 1 in t, 4 in t, 4 not in t)
-49 18 xs.append(9)
-50 19 print(t, len(t))
-51 20 words = tuple(["a", "b"])
-52 21 print(words, "b" in words, "z" in words)
-53 22 pairs = tuple([(1, 2), (3, 4)])
-56 23 print(pairs, (3, 4) in pairs, len(pairs))
-58 25 u = tuple((1, 2))
-59 26 print(u, 1 in u, (1, 2) == u, tuple())
-61 28 one = 1
-62 29 flags = (False, True)
-63 30 points = (Point(1, 1), Point(2, 2))
-65 31 letters = ("a", "b")
-66 32 off = False
-67 33 print(one in (1, 1, 1), "x" in letters, True in flags, off in flags, 0 in ())
-70 34 print(Point(2, 2) in points, Point(3, 3) in points)
-72 36 p = (1, 2)
-73 37 q = (1, 3)
-74 38 print(p < q, p <= q, q > p, q >= p, p < (1, 2), p <= (1, 2))
-76 39 print(("a", True) < ("b", False), (1, (2, 3)) < (1, (2, 4)), (1, "b") > (1, "a"))
-80 40 f = (1.5, 2.5)
-81 41 g = (1.5, 3.5)
-82 42 print(f < g, f <= f, g > f)
-f 37 85 14 main
+g 25
+40 14 def main() -> None:
+45 15 xs = [3, 1, 2]
+54 16 t = tuple(xs)
+58 17 print(t, len(t), t[0], t[-1], 1 in t, 4 in t, 4 not in t)
+63 18 xs.append(9)
+65 19 print(t, len(t))
+70 20 words = tuple(["a", "b"])
+74 21 print(words, "b" in words, "z" in words)
+79 22 pairs = tuple([(1, 2), (3, 4)])
+83 23 print(pairs, (3, 4) in pairs, len(pairs))
+89 25 u = tuple((1, 2))
+91 26 print(u, 1 in u, (1, 2) == u, tuple())
+98 28 one = 1
+99 29 flags = (False, True)
+101 30 points = (Point(1, 1), Point(2, 2))
+103 31 letters = ("a", "b")
+106 32 off = False
+107 33 print(one in (1, 1, 1), "x" in letters, True in flags, off in flags, 0 in ())
+115 34 print(Point(2, 2) in points, Point(3, 3) in points)
+120 36 p = (1, 2)
+122 37 q = (1, 3)
+124 38 print(p < q, p <= q, q > p, q >= p, p < (1, 2), p <= (1, 2))
+129 39 print(("a", True) < ("b", False), (1, (2, 3)) < (1, (2, 4)), (1, "b") > (1, "a"))
+137 40 f = (1.5, 2.5)
+139 41 g = (1.5, 3.5)
+141 42 print(f < g, f <= f, g > f)
+f 41 145 14 main

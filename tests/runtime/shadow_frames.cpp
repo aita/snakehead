@@ -80,26 +80,26 @@ void keeps(const char* what, Case one)
 void slots()
 {
     keeps("a reference in its slot", [] {
-        SNK_ROOT_SLOTS(ctx(), Box*);
+        SNK_ROOTS(ctx(), Box*);
         Box* b = make<Box>();
         b->items = shaded(big_list()).object();
         snakehead::shadow::root<0>(snk_roots_, b);
         return live_after_collection();
     });
     keeps("a pair in its slot", [] {
-        SNK_ROOT_SLOTS(ctx(), Box*, std::pair<Int, list<Int>>);
+        SNK_ROOTS(ctx(), Box*, std::pair<Int, list<Int>>);
         std::pair<Int, list<Int>> p{Int(1), big_list()};
         snakehead::shadow::root<1>(snk_roots_, p);
         return live_after_collection();
     });
     keeps("a value of an unspelled type (Erased)", [] {
-        SNK_ROOT_SLOTS(ctx(), snakehead::shadow::Erased);
+        SNK_ROOTS(ctx(), snakehead::shadow::Erased);
         auto l = big_list();
         snakehead::shadow::root<0>(snk_roots_, l);
         return live_after_collection();
     });
     keeps("an object in the frame, made", [] {
-        SNK_ROOT_SLOTS(ctx(), snakehead::stack<Box>);
+        SNK_ROOTS(ctx(), snakehead::stack<Box>);
         snakehead::stack<Box> box_obj;
         snakehead::shadow::root<0>(snk_roots_, box_obj);
         const std::uint64_t unmade = live_after_collection();   // (no type yet: traces nothing)
@@ -109,7 +109,7 @@ void slots()
         return live_after_collection();
     });
     keeps("the last value assigned", [] {
-        SNK_ROOT_SLOTS(ctx(), list<Int>);
+        SNK_ROOTS(ctx(), list<Int>);
         list<Int> l = big_list();
         snakehead::shadow::root<0>(snk_roots_, l);
         snakehead::shadow::root<0>(snk_roots_, l = big_list());   // the first is garbage now
@@ -118,7 +118,7 @@ void slots()
     });
     // a slot emptied (its local is not used again) keeps nothing, its frame still pushed
     keeps("a slot beside emptied ones", [] {
-        SNK_ROOT_SLOTS(ctx(), list<Int>, snakehead::shadow::Erased, list<Int>);
+        SNK_ROOTS(ctx(), list<Int>, snakehead::shadow::Erased, list<Int>);
         snakehead::shadow::root<0>(snk_roots_, big_list());
         snakehead::shadow::root<1>(snk_roots_, big_list());
         snakehead::shadow::root<2>(snk_roots_, big_list());
@@ -131,11 +131,11 @@ void slots()
     });
     // frames nested: the outer one's slots are kept while the inner one is pushed
     keeps("an outer frame's slot", [] {
-        SNK_ROOT_SLOTS(ctx(), list<Int>);
+        SNK_ROOTS(ctx(), list<Int>);
         list<Int> l = big_list();
         snakehead::shadow::root<0>(snk_roots_, l);
         return [] {
-            SNK_ROOT_SLOTS(ctx(), Box*);
+            SNK_ROOTS(ctx(), Box*);
             return live_after_collection();
         }();
     });
@@ -166,7 +166,7 @@ void safe_points()
         expect(steps_finish_a_mark(), "a safe point's steps finish a mark");
         std::uint64_t with = 0;
         {
-            SNK_ROOT_SLOTS(ctx(), list<Int>);
+            SNK_ROOTS(ctx(), list<Int>);
             list<Int> l = big_list();
             snakehead::shadow::root<0>(snk_roots_, l);
             expect(steps_finish_a_mark(), "a mark finished with the frame pushed");

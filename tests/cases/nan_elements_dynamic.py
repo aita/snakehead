@@ -1,5 +1,6 @@
 # snakehead: dynamic
-"""A nan looked for in tables that hold none, and stored as a key and an element, in dynamic code."""
+"""A nan is stored as no key and no element, and found nowhere, in dynamic code too
+(docs/builtins.md, "Dicts and sets")."""
 
 n = float("nan")
 for x in [n, (1, n), 2.5]:

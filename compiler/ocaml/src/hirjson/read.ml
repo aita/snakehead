@@ -200,7 +200,7 @@ let made_from o keys = List.iter (fun k -> get o k ignore) keys
 (* The compiler's own records of the runtime's classes, which its passes know by identity. *)
 let own_classes =
   List.map snd Semantic.Exceptions.classes
-  @ [ Semantic.Exceptions.frozen_instance_error; Semantic.Exceptions.ffi_error; Semantic.Decl.awaitable_cls; Semantic.Reflect_types.field_info;
+  @ [ Semantic.Exceptions.frozen_instance_error; Semantic.Decl.awaitable_cls; Semantic.Reflect_types.field_info;
       Semantic.Reflect_types.dc_field ]
 
 let own_class r ~name ~builtin ~host =

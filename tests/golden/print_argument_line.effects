@@ -1,5 +1,0 @@
-R.__init__: noraise; noalloc
-R.__repr__: noraise; may allocate: line 8 allocates a str
-bad: may raise ValueError; may allocate: line 14 allocates a R object (it escapes: returned at line 14)
-$init: may raise ValueError; may allocate: line 18 calls bad, which allocates a R object (it escapes: returned at line 14) (line 14)
-$start: may raise ValueError; may allocate: line 17 calls $init, which calls bad, which allocates a R object (it escapes: returned at line 14) (line 14)

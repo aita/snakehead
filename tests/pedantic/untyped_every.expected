@@ -1,7 +1,0 @@
-$ (no option)
-exit 0
-
-$ --pedantic
-tests/pedantic/untyped_every.py:7:24: error: no type found: the parameter x of __init__ is an Any, and 4 more names with it: on line 12, `getattr(p, name)` may be of any attribute, so every name without a hint is an Any [untyped]
-  hint: write its type, `x: T`, or Any for T where any value is meant
-exit 1

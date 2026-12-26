@@ -1,23 +1,23 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-49 444 def copysign(x: float, y: float, /) -> float:
-55 46 inf: Final = float("inf")
-63 47 nan: Final = float("nan")
-69 46 inf: Final = float("inf")
+46 444 def copysign(x: float, y: float, /) -> float:
+52 46 inf: Final = float("inf")
+61 47 nan: Final = float("nan")
+68 46 inf: Final = float("inf")
 file nan_sign_formats.cppm nan_sign_formats.py
 file nan_sign_formats.impl.cpp nan_sign_formats.py
-28 4 import math
-43 6 inf = float("inf")
-45 7 neg = inf - inf   # x86 gives this nan the sign bit
-47 8 pos = float("nan")
-49 9 neg2 = math.copysign(pos, -1.0)
-51 11 for x in (neg, pos, neg2, -inf):
-61 12 print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
-74 13 print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
-95 14 print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x: .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
-114 15 print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
-132 16 print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
-153 17 print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
-f 29 168 1 <module>
-172 4 import math
+22 4 import math
+38 6 inf = float("inf")
+43 7 neg = inf - inf   # x86 gives this nan the sign bit
+45 8 pos = float("nan")
+50 9 neg2 = math.copysign(pos, -1.0)
+52 11 for x in (neg, pos, neg2, -inf):
+64 12 print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
+89 13 print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
+129 14 print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x: .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
+170 15 print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
+206 16 print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
+246 17 print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
+f 23 274 1 <module>
+277 4 import math

@@ -21,12 +21,6 @@ SECTIONS
     {
         KEEP(*(.header))
         KEEP(*(.text.reset))
-        /* what of the collector runs at the start, or seldom: not worth the fast RAM */
-        *mini.rt-*.o(.text.*add_arena* .text.*4grow* .text.*set_port* .text.*set_arena* .text.*set_large_arena*
-                     .text.*set_roots_known* .text.*set_test_mode* .text.*set_settings* .text.*set_clock* .text.*root_tracer*
-                     .text.*exclude_range* .text.*figures* .text.*settings* .text.*collect_until* .text.*collect_within*
-                     .text.*7collectEv* .text.*drop_mark* .text.*restart_partial* .text.*now_ns* .text.*next_keeper*
-                     .text.*status_text* .text.*5stats*)
     } > ROM
 
     /* what is worth the fast RAM, before .text takes the rest: 32 bits wide with no wait states,

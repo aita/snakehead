@@ -15,21 +15,7 @@ type chk = ?expected:ty -> A.expr -> expr
 
 let is_byte_seq = function TBytes | TByteArray -> true | _ -> false
 
-(* The built-in memoryview (stdlib/snakehead_memoryview.py) *)
-let is_view = Builtin_facts.is_view
-
-(* A bytes-like argument that is a memoryview: its bytes, which the runtime's functions take *)
-let bytes_of_view (x : expr) =
-  match x.ty with
-  | TClass c when is_view x.ty -> mk (Call (Method (Option.get (find_method c "_bytes")), [ x ], [ 0 ])) TBytes x.loc
-  | _ -> x
-
 let class_cpp = function TBytes -> "snakehead::bytes" | _ -> "snakehead::bytearray"
-
-(* A bytearray's or a memoryview's bytes as they are now *)
-let as_bytes (x : expr) = match x.ty with
-  | TByteArray -> call_rt (runtime ~fails:false ~allocates:(Some "allocates a bytes") (CFunc "snakehead::bytes::of_view")) TBytes x.loc [ x ]
-  | _ -> bytes_of_view x
 
 let alloc_of = function TBytes -> "allocates a bytes" | TByteArray -> "allocates a bytearray" | TStr -> "allocates a str" | TList _ -> "allocates a list" | _ -> "allocates"
 
@@ -160,14 +146,14 @@ let int_arg (chk : chk) what (a : A.expr) =
 
 (* a bytes-like argument: a bytes or a bytearray (the C++ takes either as a ByteView) *)
 let byte_like (chk : chk) what (a : A.expr) =
-  let x = bytes_of_view (chk a) in
+  let x = chk a in
   no_any x ("passing it to " ^ what);
   if not (is_byte_seq x.ty) then error a.loc "%s takes a bytes-like object (bytes or bytearray), not %s" what (ty_name x.ty);
   x
 
 (* an int (a byte) or a bytes-like object: find(), index(), count(), `in` *)
 let int_or_bytes (chk : chk) what (a : A.expr) =
-  let x = bytes_of_view (widen (chk a)) in
+  let x = widen (chk a) in
   no_any x ("passing it to " ^ what);
   match x.ty with
   | TInt | TBool -> expect_ty a.loc ~target:TInt x
@@ -176,7 +162,6 @@ let int_or_bytes (chk : chk) what (a : A.expr) =
 
 (* `x in b`: an int in range(256) (CPython's ValueError otherwise, an error) or a bytes-like part *)
 let contains loc ~negated (b : expr) (x : expr) =
-  let x = bytes_of_view x in
   (match x.ty with
    | TInt | TBool -> ()
    | t when is_byte_seq t -> ()
@@ -207,7 +192,7 @@ let construct (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
     if enc = None then error loc "string argument without an encoding (CPython raises TypeError)";
     encode loc x (codec_choice chk (name ^ "()") loc enc errs) t
   | [ Some s; None; None ] -> (
-    let x = bytes_of_view (widen (chk s)) in
+    let x = widen (chk s) in
     no_any x ("passing it to " ^ name ^ "()");
     match x.ty with
     | TInt -> rt ~fails:true "::of_count" [ x ]
@@ -230,41 +215,6 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
     call_rt (runtime ~fails:true ~allocates:(Some (alloc_of t)) (CFunc (class_cpp t ^ "::fromhex"))) t loc [ x ]
   | _ -> error loc "%s.fromhex() takes exactly one argument" (ty_name t)
 
-(* int.from_bytes(b[i : i + 4], "little"): those bytes of [b] read as a word where they are all there, else [whole],
-   the call as written. For a bytes (which no thread changes) in a local, a width of 1 to 8 (as many as an int
-   that wraps holds) and a constant order. *)
-let word ~own hold (source : expr) (byteorder : expr) (is_signed : expr) (whole : expr) : expr =
-  let loc = whole.loc in
-  let plain, again = Struct_expand.(plain ~own, again) in
-  let widest signed = if !Syntax.Int_mode.bigint then 8L else Int64.of_int ((Syntax.Int_mode.word_bits () / 8) - if signed then 0 else 1) in
-  let split (x : expr) = match x.e with
-    | Int n -> (None, n)
-    | Arith (Syntax.Ast.Add, a, { e = Int n; _ }) -> (Some a, n)
-    | _ -> (Some x, 0L) in
-  let rec same (a : expr) (b : expr) = match a.e, b.e with
-    | Local v, Local w -> v == w
-    | Int m, Int n -> m = n
-    | Arith (o, a, b), Arith (o', a', b') -> o = o' && same a a' && same b b'
-    | _ -> false in
-  match source.e, byteorder.e, is_signed.e with
-  | Call (Builtin { info = { bcall = CMethod "slice"; _ }; _ }, [ ({ ty = TBytes; _ } as b); lo; hi ], _), Str (("little" | "big") as order), Bool signed
-    when plain b && plain lo && plain hi ->
-    let (at, m), (upto, n) = (split lo, split hi) in
-    let k = Int64.sub n m in
-    let same_base = match at, upto with None, None -> true | Some a, Some b -> same a b | _ -> false in
-    if same_base && k >= 1L && k <= widest signed then
-      let k = Int64.to_int k in
-      let read = call_rt (runtime ~allocates:nothing (CFunc (if signed then "snakehead::structs::read_int" else "snakehead::structs::read_uint"))) TInt loc
-          [ again b; again lo; Struct_expand.int loc k; Struct_expand.flag loc (order = "little") ] in
-      (* (a slice has no more bytes than that, which the mask says to the range rules) *)
-      let whole = if signed || k > 6 then whole
-        else mk (Arith (Syntax.Ast.BitAnd, whole, mk (Int (Int64.sub (Int64.shift_left 1L (8 * k)) 1L)) TInt loc)) TInt loc in
-      match Struct_expand.choose hold "word" loc (Struct_expand.inside loc lo (Struct_expand.len loc (again b)) k) read whole with
-      | { e = Local v; _ }, set -> mk (Comp (set, v)) TInt loc
-      | _ -> assert false
-    else whole
-  | _ -> whole
-
 (* bytes.maketrans(a, b), bytearray.maketrans(a, b): a table of 256 bytes, a bytes of either *)
 let maketrans (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list) =
   let what = ty_name t ^ ".maketrans()" in
@@ -278,7 +228,7 @@ let maketrans (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
 
 (* int.from_bytes(bytes, byteorder="big", *, signed=False) of a bytes-like object or of ints, which are
    made a bytes first as CPython does; the arguments are evaluated as written *)
-let int_from_bytes (chk : chk) ~own hold loc (args : A.expr list) (kws : A.keyword list) =
+let int_from_bytes (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
   let what = "int.from_bytes()" in
   if List.length args > 2 then error loc "%s takes at most 2 positional arguments" what;
   let slots = bind loc what [ "bytes"; "byteorder"; "signed" ] args kws in
@@ -293,7 +243,7 @@ let int_from_bytes (chk : chk) ~own hold loc (args : A.expr list) (kws : A.keywo
   let source = match List.nth slots 0 with
     | None -> error loc "%s missing required argument 'bytes' (CPython raises TypeError)" what
     | Some a -> (
-      let x = bytes_of_view (widen (chk a)) in
+      let x = widen (chk a) in
       no_any x ("passing it to " ^ what);
       if is_byte_seq x.ty then x
       else match int_list x with
@@ -301,7 +251,6 @@ let int_from_bytes (chk : chk) ~own hold loc (args : A.expr list) (kws : A.keywo
         | None -> error a.loc "%s of a %s is not supported (bytes, bytearray or a list of ints is)" what (ty_name x.ty)) in
   let byteorder = typed 1 TStr (Str "big") in
   let signed = typed 2 TBool (Bool false) in
-  word ~own hold source byteorder signed @@
   call_rt_ (runtime ~fails:true ~allocates:(Some "may allocate a big int") (CFunc "snakehead::int_from_bytes")) TInt loc
     [ source; byteorder; signed ] (order @ List.filter (fun i -> not (List.mem i order)) [ 0; 1; 2 ])
 
@@ -400,7 +349,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
     no_kws ();
     match args with
     | [ a ] ->
-      let x = bytes_of_view (chk a) in
+      let x = chk a in
       no_any x ("passing it to " ^ what);
       let x = if is_byte_seq x.ty then x
         else match int_list x with
@@ -442,7 +391,6 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
 
 (* a + b (of the left operand's type), a * n, n * a; None for other operands *)
 let binop loc op (a : expr) (b : expr) =
-  let b = if op = A.Add && is_byte_seq a.ty then bytes_of_view b else b in
   match (op, a.ty, b.ty) with
   | A.Add, ta, tb when is_byte_seq ta && is_byte_seq tb -> Some (mk (Arith (A.Add, a, b)) ta loc)
   | A.Mult, ta, TInt when is_byte_seq ta -> Some (mk (Arith (A.Mult, a, b)) ta loc)

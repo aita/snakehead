@@ -20,14 +20,11 @@ import abc;
 
 namespace snk::class_slots {
 
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,170 +49,174 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::class_slots {
 
 // L6: class P:
-struct P : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
-    Int y{};
+struct P : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // L9: def __init__(self, x: int, y: int) -> None:
-    SNK_SMALL void init_(Int x, Int y);
+    SNK_SMALL void init_(snakehead::Int x, snakehead::Int y);
 
     // L13: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: class Q(P):
 struct Q : P {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int z{};
-    str snk_u_ZuQ_Zusecret{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int z{};
+    snakehead::str snk_u_ZuQ_Zusecret{};
 
     // L20: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L25: def tell(self) -> str:
-    SNK_SMALL str tell();
+    SNK_SMALL snakehead::str tell();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L29: class Free(P):
 // No __slots__: any attribute.
 struct Free : P {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str more{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str more{};
 
     // L32: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: class One:
-struct One : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> only{};
+struct One : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> only{};
 
     // L40: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L44: class Empty:
-struct Empty : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Empty : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr std::int64_t LIMIT = 3;
 
     // L49: def f(self) -> int:
-    SNK_SMALL Int f();
+    SNK_SMALL snakehead::Int f();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L53: class Shape(ABC):
 struct Shape : ::snk::abc::ABC {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L57: def area(self) -> int:
-    virtual Int area();
+    virtual snakehead::Int area();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L60: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int side{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int side{};
 
     // L63: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(Int side);
+    SNK_SMALL void init_(snakehead::Int side);
 
     // L66: def area(self) -> int:
-    SNK_SMALL Int area() override;
+    SNK_SMALL snakehead::Int area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L70: class Node[T]:
 template <class T>
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     T value{};
-    py::member<Node<T>> next{};
+    snakehead::member<Node<T>> next{};
 
     // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
     void init_(T value, Node<T>* next = nullptr);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
 template <class T> void Node<T>::init_(T value, Node<T>* next)
 {
-    this->value = py::stored<T>(this, value);
+    this->value = snakehead::stored<T>(this, value);
     this->next = next;
 }
 
-template <class T> void Node<T>::trace_fields(py::Tracer& t) const
+template <class T> void Node<T>::trace_fields(snakehead::Tracer& t) const
 {
-    py::trace(t, this->value);
-    py::trace(t, this->next);
+    snakehead::trace(t, this->value);
+    snakehead::trace(t, this->next);
 }
 
-template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
-        nullptr, false, 0, &Node<T>::descriptor};
-template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
-        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
-        py::object_offset_of<Node<T>>};
+template <class T> const snakehead::GcType Node<T>::gc_type{sizeof(Node<T>),
+                                                            &snakehead::trace_object<Node<T>>,
+                                                            nullptr, false, 0,
+                                                            &Node<T>::descriptor};
+template <class T> const snakehead::Descriptor Node<T>::descriptor{"Node", nullptr,
+                                                                   &Node<T>::gc_type, "__main__",
+                                                                   snakehead::type_id("__main__", "Node"),
+                                                                   snakehead::Kind::Class, 0,
+                                                                   snakehead::object_offset_of<Node<T>>};
 
 // L78: @dataclass
 // L79: class D:
-struct D : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int a{};
-    str b{};
+struct D : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int a{};
+    snakehead::str b{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int a, str b);
+    void init_(snakehead::Int a, snakehead::str b);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const D* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L85: class Err(Exception):
-struct Err : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int code{};
-    Int extra{};
+struct Err : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int code{};
+    snakehead::Int extra{};
 
     // L88: def __init__(self, code: int) -> None:
-    SNK_SMALL void init_(Int code);
+    SNK_SMALL void init_(snakehead::Int code);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L94: def main() -> None:
@@ -224,8 +225,7 @@ void main();
 // class_slots.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (class_slots.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (class_slots.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L2: from abc import ABC

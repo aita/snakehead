@@ -7,4 +7,4 @@ class Own(threading.Thread): heap
   def __init__(f: Callable[[], None]) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes f
 def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 03814eaa09a39e952f90e3d1abd46828
+cpp-interface 0c3433eb96b44f4c06968fa8ea9c06a4

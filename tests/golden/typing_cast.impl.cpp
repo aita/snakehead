@@ -20,16 +20,20 @@ import snakehead;
 
 namespace snk::typing_cast {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list, py::none, py::str;
-
-constexpr const char* snk_file_ = "typing_cast.py";
-
 // L10: def area(self) -> float:
 double Shape::area()
 {
     return 0.0;
 }
+
+void Shape::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0,
+                                       &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Shape"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Shape>};
 
 // L15: def __init__(self, side: float) -> None:
 SNK_SMALL void Square::init_(double side)
@@ -40,14 +44,42 @@ SNK_SMALL void Square::init_(double side)
 // L18: def area(self) -> float:
 SNK_SMALL double Square::area()
 {
-    return this->side * this->side;
+    return side * side;
 }
+
+void Square::trace_fields(snakehead::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    snakehead::trace(t, this->side);
+}
+
+const snakehead::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Square::descriptor};
+const snakehead::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type,
+                                               "__main__", snakehead::type_id("__main__", "Square"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Square>, 1,
+                                               snakehead::ancestors<Shape>};
 
 // L23: def __init__(self, r: float) -> None:
 SNK_SMALL void Circle::init_(double r)
 {
     this->r = r;
 }
+
+void Circle::trace_fields(snakehead::Tracer& t) const
+{
+    Shape::trace_fields(t);
+    snakehead::trace(t, this->r);
+}
+
+const snakehead::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
+                                        &Circle::descriptor};
+const snakehead::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type,
+                                               "__main__", snakehead::type_id("__main__", "Circle"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Circle>, 1,
+                                               snakehead::ancestors<Shape>};
 
 // L27: def pick(s: Square) -> Shape:
 SNK_SMALL Shape* pick(Square* s)
@@ -62,145 +94,308 @@ SNK_SMALL Shape* maybe(Square* s)
 }
 
 // L35: def widen(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> widen(Int n)
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n)
 {
-    return std::variant<Int, str>{std::in_place_index<0>, n};
+    return std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, n};
 }
 
 // L39: def describe(v: int | str | None) -> str:
-SNK_SMALL str describe(std::variant<Int, str, std::monostate> v)
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
-    SNK_DEF("describe", 39, str);  SNK_ROOTS(v, (str) value_1);
-
+    static constexpr snakehead::Function fn_{"describe", "typing_cast.py", 39};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L40: return f"{v}"
-    str value_1 = py::format(typing_cast::union_text_(v));
-            SNK_KEEP(value_1); SNK_DROP(v); SNK_CHECK_GC(40);
+    SNK_ROOTS(depth_.context(), decltype(v), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::str value_1 = snakehead::format(::snk::typing_cast::union_text_(v));
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(40);
+    snakehead::shadow::safe_point();
     return value_1;
 }
 
 // L43: def as_square(s: Shape) -> Square:
 SNK_SMALL Square* as_square(Shape* s)
 {
-    SNK_DEF("as_square", 43, Square*);
-
+    static constexpr snakehead::Function fn_{"as_square", "typing_cast.py", 43};
+    SNK_FRAME(Square*);
+    SNK_ENTER();
     // L44: return narrow(Square, s)
-    Square* tmp_1 = py::narrow_object<Square, Shape>(s);  SNK_CHECK(44);
+    Square* tmp_1 = snakehead::narrow_object<Square, Shape>(s);
+    SNK_CHECK(44);
     return tmp_1;
 }
 
 // L47: def as_int(v: Any) -> int:
-SNK_SMALL Int as_int(Any v)
+SNK_SMALL snakehead::Int as_int(snakehead::Any v)
 {
-    SNK_DEF("as_int", 47, Int);
-
+    static constexpr snakehead::Function fn_{"as_int", "typing_cast.py", 47};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L48: return narrow(int, v)
-    Int tmp_1 = py::narrow_any_int(v);  SNK_CHECK(48);
+    snakehead::Int tmp_1 = snakehead::narrow_any_int(v);
+    SNK_CHECK(48);
     return tmp_1;
 }
 
 // L51: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Square>) square_obj, (std::variant<Int, str>) w, (str) describe_1,
-            (Square*) as_square_1, (Shape*) o, (Any) box, (Int) as_int_1, (list<Any>) values,
-            (Any) a, (Any) s, (str) tmp_1, (Any) xs, (list<Any>) tmp_2, (std::variant<Int, str>) u,
-            (str) tmp_3, (Any) sq, (Square*) tmp_4);
-
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    static constexpr snakehead::Function fn_{"main", "typing_cast.py", 51};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Square>, std::variant<snakehead::Int,
+              snakehead::str>, snakehead::str, Square*, snakehead::str, Shape*, snakehead::str,
+              snakehead::Any, snakehead::Int, snakehead::list<snakehead::Any>, snakehead::Any,
+              snakehead::Any, snakehead::str, snakehead::Any, snakehead::list<snakehead::Any>,
+              std::variant<snakehead::Int, snakehead::str>, snakehead::str, snakehead::str,
+              snakehead::Any, Square*, snakehead::str);
+    snakehead::stack<Square> square_obj;
+    snakehead::shadow::root<0>(snk_roots_, square_obj);
     // L52: print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
-    double area_1 = typing_cast::pick(py::init(py::make<Square>(), 2.0))->area();
-    py::print(area_1,
-            py::type_attr_name(py::type_of(typing_cast::pick(py::init(py::make<Square>(), 1.0)))));
-            SNK_CHECK_GC(52);
-    py::print(typing_cast::maybe(py::init(py::make<Square>(), 3.0)) != none);  SNK_GC();
-    std::variant<Int, str> w = typing_cast::widen(4);  SNK_KEEP(w);
+    double area_1 = ::snk::typing_cast::pick(snakehead::init(snakehead::make<Square>(),
+                                                             2.0))->area();
+    snakehead::print(area_1,
+                     snakehead::type_attr_name(snakehead::type_of(::snk::typing_cast::pick(snakehead::init(snakehead::make<Square>(), 1.0)))));
+    SNK_CHECK(52);
+    snakehead::shadow::safe_point();
+    snakehead::print(::snk::typing_cast::maybe(snakehead::init(snakehead::make<Square>(),
+                                                               3.0)) != nullptr);
+    snakehead::shadow::safe_point();
+    std::variant<snakehead::Int, snakehead::str> w = ::snk::typing_cast::widen(4);
+    snakehead::shadow::root<1>(snk_roots_, w);
     // L55: print(describe(w), describe(cast(int | str | None, "x")))
-    str describe_1 = typing_cast::describe(
-            std::visit([](const auto& x) {
-             return std::variant<Int, str, std::monostate>{
-            std::in_place_type<std::decay_t<decltype(x)>>, x}; }, w));
-            SNK_KEEP(describe_1); SNK_DROP(w); SNK_CHECK_GC(55);
-    str describe_2 = typing_cast::describe(
-            std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"});  SNK_CHECK(55);
-    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(55);
+    snakehead::str describe_1 = ::snk::typing_cast::describe(std::visit([](const auto& x) { return std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
+                                                                        w));
+    snakehead::shadow::root<2>(snk_roots_, describe_1);
+    snakehead::shadow::root<1>(snk_roots_, w);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(55);
+    snakehead::shadow::safe_point();
+    snakehead::str describe_2 = ::snk::typing_cast::describe(std::variant<snakehead::Int,
+                                                             snakehead::str,
+                                                             std::monostate>{std::in_place_index<1>, "x"});
+    SNK_CHECK(55);
+    snakehead::print(describe_1, describe_2);
+    snakehead::shadow::root<2>(snk_roots_, describe_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(55);
+    snakehead::shadow::safe_point();
     // L56: print(as_square(Square(1.5)).side)
-    Square* as_square_1 = typing_cast::as_square(py::init(py::make<Square>(), 1.5));
-            SNK_KEEP(as_square_1); SNK_CHECK(56);
-    py::print(as_square_1->side);  SNK_DROP(as_square_1); SNK_GC();
-    SNK_TRY {
-        typing_cast::as_square(py::init(py::make<Circle>(), 1.0));  SNK_CHECK(58);
-    } SNK_EXCEPT(TypeError, e) {
-        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(60);
-    } SNK_END_TRY
-    Shape* o = nullptr;  SNK_KEEP(o);
-    SNK_TRY {
-        py::narrow_object<Shape, Shape>(o);  SNK_CHECK_GC(63);
-    } SNK_EXCEPT(TypeError, e) {
-        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(65);
-    } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
-    Any box = py::box(Int(41));  SNK_KEEP(box); SNK_GC();
+    Square* as_square_1 = ::snk::typing_cast::as_square(snakehead::init(snakehead::make<Square>(),
+                                                                        1.5));
+    snakehead::shadow::root<3>(snk_roots_, as_square_1);
+    SNK_CHECK(56);
+    snakehead::print(as_square_1->side);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            ::snk::typing_cast::as_square(snakehead::init(snakehead::make<Circle>(), 1.0));
+            SNK_CHECK(58);
+        },
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
+            // L60: print("TypeError:", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(60);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    Shape* o = nullptr;
+    snakehead::shadow::root<5>(snk_roots_, o);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::narrow_object<Shape, Shape>(o);
+            snakehead::shadow::root<5>(snk_roots_, o);
+            SNK_CHECK(63);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
+            // L65: print("TypeError:", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            SNK_CHECK(65);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_2);
+            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(65);
+            snakehead::shadow::safe_point();
+        }));
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_PASS
+    snakehead::Any box = snakehead::box(snakehead::Int(41));
+    snakehead::shadow::root<7>(snk_roots_, box);
+    snakehead::shadow::safe_point();
     // L67: print(as_int(box) + 1)
-    Int as_int_1 = typing_cast::as_int(box);  SNK_KEEP(as_int_1); SNK_CHECK(67);
-    py::print(as_int_1 + 1);  SNK_CHECK_GC(67);
-    list<Any> values{py::box(str("s")), py::box(2.5), Any(), py::box(list<Any>{py::box(Int(1))}),
-            py::box(py::init(py::make<Square>(), 1.0))};  SNK_KEEP(values); SNK_GC();
-    for (Any a : values) {  SNK_KEEP(a); SNK_GC_POLL(69);
-        SNK_TRY {
-            typing_cast::as_int(a);  SNK_CHECK(71);
-        } SNK_EXCEPT(TypeError, e) {
-            py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK(73);
-        } SNK_END_TRY
+    snakehead::Int as_int_1 = ::snk::typing_cast::as_int(box);
+    snakehead::shadow::root<8>(snk_roots_, as_int_1);
+    SNK_CHECK(67);
+    snakehead::print(as_int_1 + 1);
+    SNK_CHECK(67);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Any> values{snakehead::box(snakehead::str("s")), snakehead::box(2.5),
+                                           snakehead::Any(),
+                                           snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}),
+                                           snakehead::box(snakehead::init(snakehead::make<Square>(), 1.0))};
+    snakehead::shadow::root<9>(snk_roots_, values);
+    snakehead::shadow::safe_point();
+    for (snakehead::Any a : values) {
+        snakehead::shadow::root<10>(snk_roots_, a);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(69);
+        snakehead::try_(
+            [&] {
+                SNK_FRAME(void);
+                ::snk::typing_cast::as_int(a);
+                SNK_CHECK(71);
+            },
+            snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+                SNK_FRAME(void);
+                // L73: print("TypeError:", e)
+                snakehead::str tmp_3 = snakehead::exception_str(e);
+                SNK_CHECK(73);
+                snakehead::print("TypeError:", tmp_3);
+                SNK_CHECK(73);
+            }));
+        SNK_PASS
     }
-            SNK_DROP(values);
-    Any s = py::box(str("text"));  SNK_KEEP(s); SNK_GC();
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::Any s = snakehead::box(snakehead::str("text"));
+    snakehead::shadow::root<11>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     // L75: print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-    str tmp_1 = py::narrow_any_str(s);  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(75);
-    py::print(tmp_1.upper(), 2.5 * 2.0);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
-    Any xs = py::box(list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_KEEP(xs); SNK_GC();
+    snakehead::str tmp_4 = snakehead::narrow_any_str(s);
+    snakehead::shadow::root<12>(snk_roots_, tmp_4);
+    snakehead::shadow::root<11>(snk_roots_, s);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(75);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_4.upper(), 2.5 * 2.0);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(75);
+    snakehead::shadow::safe_point();
+    snakehead::Any xs = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
+                                                                       snakehead::box(snakehead::str("a"))});
+    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::safe_point();
     // L77: print(len(narrow(list, xs)))
-    list<Any> tmp_2 = py::narrow_any_list(xs);  SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(77);
-    py::print(py::len(tmp_2));  SNK_DROP(tmp_2); SNK_GC();
-    std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<1>, "u"};  SNK_KEEP(u);
+    snakehead::list<snakehead::Any> tmp_5 = snakehead::narrow_any_list(xs);
+    snakehead::shadow::root<14>(snk_roots_, tmp_5);
+    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(77);
+    snakehead::shadow::safe_point();
+    snakehead::print(snakehead::len(tmp_5));
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::safe_point();
+    std::variant<snakehead::Int, snakehead::str> u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
+                                                                                                  "u"};
+    snakehead::shadow::root<15>(snk_roots_, u);
     // L79: print(narrow(str, u) + "!")
-    str tmp_3 = py::narrow_member<1>(u);  SNK_KEEP(tmp_3); SNK_CHECK_GC(79);
-    py::print(tmp_3 + "!");  SNK_DROP(tmp_3); SNK_CHECK_GC(79);
-    SNK_TRY {
-        py::narrow_member<0>(u);  SNK_CHECK_GC(81);
-    } SNK_EXCEPT(TypeError, e) {
-        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(83);
-    } SNK_END_GUARD  SNK_DROP(u); SNK_PASS();
-    Any sq = py::box(py::init(square_obj.make(), 2.0));  SNK_KEEP(sq); SNK_DROP(box); SNK_GC();
+    snakehead::str tmp_6 = snakehead::narrow_member<1>(u);
+    snakehead::shadow::root<16>(snk_roots_, tmp_6);
+    snakehead::shadow::root<15>(snk_roots_, u);
+    SNK_CHECK(79);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_6 + "!");
+    snakehead::shadow::unroot<16>(snk_roots_);
+    SNK_CHECK(79);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::narrow_member<0>(u);
+            snakehead::shadow::root<15>(snk_roots_, u);
+            SNK_CHECK(81);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
+            // L83: print("TypeError:", e)
+            snakehead::str tmp_7 = snakehead::exception_str(e);
+            snakehead::shadow::root<17>(snk_roots_, tmp_7);
+            SNK_CHECK(83);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_7);
+            snakehead::shadow::root<17>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<17>(snk_roots_);
+            SNK_CHECK(83);
+            snakehead::shadow::safe_point();
+        }));
+    snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_PASS
+    snakehead::Any sq = snakehead::box(snakehead::init(square_obj.make(), 2.0));
+    snakehead::shadow::root<18>(snk_roots_, sq);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L85: print(narrow(Square, sq).area())
-    Square* tmp_4 = py::narrow_any_object<Square>(sq);  SNK_KEEP(tmp_4); SNK_CHECK_GC(85);
-    py::print(tmp_4->area());  SNK_DROP(tmp_4); SNK_GC();
-    SNK_TRY {
-        py::narrow_any_object<Circle>(sq);  SNK_CHECK_GC(87);
-    } SNK_EXCEPT(TypeError, e) {
-        py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(89);
-    } SNK_END_TRY
+    Square* tmp_8 = snakehead::narrow_any_object<Square>(sq);
+    snakehead::shadow::root<19>(snk_roots_, tmp_8);
+    snakehead::shadow::root<18>(snk_roots_, sq);
+    SNK_CHECK(85);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_8->area());
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::narrow_any_object<Circle>(sq);
+            snakehead::shadow::root<18>(snk_roots_, sq);
+            SNK_CHECK(87);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::TypeError>([&](snakehead::TypeError* e) {
+            SNK_FRAME(void);
+            // L89: print("TypeError:", e)
+            snakehead::str tmp_9 = snakehead::exception_str(e);
+            snakehead::shadow::root<20>(snk_roots_, tmp_9);
+            SNK_CHECK(89);
+            snakehead::shadow::safe_point();
+            snakehead::print("TypeError:", tmp_9);
+            snakehead::shadow::root<20>(snk_roots_, tmp_9);
+            snakehead::shadow::unroot<20>(snk_roots_);
+            SNK_CHECK(89);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
 }
 
 // typing_cast.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    typing_cast::main();  SNK_CHECK_GC(92);
+    static constexpr snakehead::Function fn_{"<module>", "typing_cast.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::typing_cast::main();
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (typing_cast.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (typing_cast.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -208,40 +403,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    typing_cast::snk_h_init();  SNK_CHECK(92);
+    ::snk::typing_cast::snk_h_init();
+    SNK_CHECK(92);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Shape::trace_fields(py::Tracer&) const {}
-
-const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
-const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
-
-void Square::trace_fields(py::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    py::trace(t, this->side);
-}
-
-const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
-        &Square::descriptor};
-const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
-
-void Circle::trace_fields(py::Tracer& t) const
-{
-    Shape::trace_fields(t);
-    py::trace(t, this->r);
-}
-
-const py::GcType Circle::gc_type{sizeof(Circle), nullptr, Shape::gc_type.finalize, false, 0,
-        &Circle::descriptor};
-const py::Descriptor Circle::descriptor{"Circle", &Shape::descriptor, &Circle::gc_type, "__main__",
-        py::type_id("__main__", "Circle"), py::Kind::Class, 0, py::object_offset_of<Circle>, 1,
-        py::ancestors<Shape>};
 
 }  // namespace snk::typing_cast

@@ -17,89 +17,101 @@ import snakehead;
 
 namespace snk::walker {
 
-namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int;
+void Bad::trace_fields(snakehead::Tracer&) const {}
 
-constexpr const char* snk_file_ = "walker.py";
+const snakehead::GcType Bad::gc_type{sizeof(Bad), &snakehead::trace_object<Bad>, nullptr, false, 0,
+                                     &Bad::descriptor};
+const snakehead::Descriptor Bad::descriptor{"walker.Bad", &snakehead::Exception::descriptor,
+                                            &Bad::gc_type, "walker",
+                                            snakehead::type_id("walker", "Bad"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Bad>, 2,
+                                            snakehead::ancestors<snakehead::BaseException,
+                                            snakehead::Exception>};
 
 // L11: def __init__(self, n: int) -> None:
-SNK_SMALL void Node::init_(Int n)
+SNK_SMALL void Node::init_(snakehead::Int n)
 {
-    this->n = py::stored<Int>(this, n);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // L14: def visit(self, depth: int) -> int:
-Int Node::visit(Int depth)
+snakehead::Int Node::visit(snakehead::Int depth)
 {
-    return depth + this->n;
+    return depth + n;
 }
 
-// L18: def walk(node: Node, depth: int) -> int:
-Int walk(Node* node, Int depth)
+void Node::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF_RECURSIVE("walk", 18, Int);
+    snakehead::trace(t, this->n);
+}
 
+const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
+                                      0, &Node::descriptor};
+const snakehead::Descriptor Node::descriptor{"walker.Node", nullptr, &Node::gc_type, "walker",
+                                             snakehead::type_id("walker", "Node"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Node>};
+
+// L18: def walk(node: Node, depth: int) -> int:
+snakehead::Int walk(Node* node, snakehead::Int depth)
+{
+    static constexpr snakehead::Function fn_{"walk", "walker.py", 18};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER_POLL();
     if (depth > 3) {
         return depth;
     }
-            SNK_ROOTS(node, depth, (Int) visit_1);
     // L21: return node.visit(depth + 1)
-    Int visit_1 = node->visit(depth + 1);
-            SNK_KEEP(visit_1); SNK_DROP(depth, node); SNK_CHECK_GC(21);
+    SNK_ROOTS(depth_.context(), decltype(node), decltype(depth), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, node);
+    snakehead::shadow::root<1>(snk_roots_, depth);
+    snakehead::Int visit_1 = node->visit(depth + 1);
+    snakehead::shadow::root<2>(snk_roots_, visit_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
     return visit_1;
 }
 
 // L24: def countdown(n: int) -> int:
-Int countdown(Int n)
+snakehead::Int countdown(snakehead::Int n)
 {
-    SNK_DEF_RECURSIVE("countdown", 24, Int);
-
+    static constexpr snakehead::Function fn_{"countdown", "walker.py", 24};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER_POLL();
     if (n < 0) {
         // L26: raise Bad()
-        SNK_RAISE(py::make<Bad>(), 26);
+        SNK_RAISE(snakehead::make<Bad>(), 26);
     }
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(n, (Int) countdown_1);
     // L29: return countdown(n - 1)
-    Int countdown_1 = walker::countdown(n - 1);
-            SNK_KEEP(countdown_1); SNK_DROP(n); SNK_CHECK_GC(29);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::Int countdown_1 = ::snk::walker::countdown(n - 1);
+    snakehead::shadow::root<1>(snk_roots_, countdown_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(29);
+    snakehead::shadow::safe_point();
     return countdown_1;
 }
 
 // L32: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n)
+SNK_SMALL snakehead::Int leaf(snakehead::Int n)
 {
     return n + 1;
 }
 
 // L36: def twice(n: int) -> int:
-SNK_SMALL Int twice(Int n)
+SNK_SMALL snakehead::Int twice(snakehead::Int n)
 {
-    SNK_DEF("twice", 36, Int);
-
-    return walker::leaf(walker::leaf(n));
+    static constexpr snakehead::Function fn_{"twice", "walker.py", 36};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    return ::snk::walker::leaf(::snk::walker::leaf(n));
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Bad::trace_fields(py::Tracer&) const {}
-
-const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
-        &Bad::descriptor};
-const py::Descriptor Bad::descriptor{"walker.Bad", &Exception::descriptor, &Bad::gc_type, "walker",
-        py::type_id("walker", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
-
-void Node::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-}
-
-const py::GcType Node::gc_type{sizeof(Node), &py::trace_object<Node>, nullptr, false, 0,
-        &Node::descriptor};
-const py::Descriptor Node::descriptor{"walker.Node", nullptr, &Node::gc_type, "walker",
-        py::type_id("walker", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
 
 }  // namespace snk::walker

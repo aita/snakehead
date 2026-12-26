@@ -1,92 +1,93 @@
 snakehead-sourcemap 1
 file abc.cppm ../../stdlib/abc.py
-43 22 class ABC:
-68 30 def abstractmethod[F](funcobj: F, /) -> F:
-70 49 return funcobj
+35 22 class ABC:
+60 30 def abstractmethod[F](funcobj: F, /) -> F:
+62 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file callable_objects_kinds.cppm callable_objects_kinds.py
-37 4 class Op(ABC):
-48 7 class Plus(Op):
-59 10 class Times(Op):
-70 13 class Box[T]:
-89 14 def __init__(self, v: T) -> None:
-91 15 self.v = v
-95 16 def __call__(self) -> T:
-97 17 return self.v
-101 18 def get(self) -> T:
-103 19 return self.v
-118 20 class Gen:
-128 26 class Dbl:
-140 31 class E1(Exception):
-151 34 class E2(Exception):
-162 37 class Prop:
-175 21 def __call__(self, n: int) -> Iterator[int]:
-200 29 def items(self) -> Iterator[int]:
-224 41 def items(self) -> Iterator[int]:
-247 24 def each[T, R](f: Callable[[T], R], xs: list[T]) -> list[R]:
-251 25 return [f(x) for x in xs]
-f 248 258 24 each
+26 4 class Op(ABC):
+37 7 class Plus(Op):
+48 10 class Times(Op):
+59 13 class Box[T]:
+78 14 def __init__(self, v: T) -> None:
+80 15 self.v = v
+84 16 def __call__(self) -> T:
+86 17 return self.v
+90 18 def get(self) -> T:
+92 19 return self.v
+110 20 class Gen:
+120 26 class Dbl:
+132 31 class E1(Exception):
+143 34 class E2(Exception):
+154 37 class Prop:
+167 21 def __call__(self, n: int) -> Iterator[int]:
+191 29 def items(self) -> Iterator[int]:
+214 41 def items(self) -> Iterator[int]:
+236 24 def each[T, R](f: Callable[[T], R], xs: list[T]) -> list[R]:
+241 25 return [f(x) for x in xs]
+f 237 257 24 each
 file callable_objects_kinds.impl.cpp callable_objects_kinds.py
-28 6 def __call__(self, a: int, b: int) -> int: ...
-f 29 34 6 __call__
-37 8 def __call__(self, a: int, b: int) -> int:
-39 9 return a + b
-43 11 def __call__(self, a: int, b: int) -> int:
-45 12 return a * b
-49 32 def why(self) -> str:
-51 33 return "e1"
-55 35 def why(self) -> str:
-57 36 return "e2"
-74 22 yield n
-84 23 yield n + 1
-c 64 96 21 Gen___call__
-136 30 yield 1
-c 126 148 29 Dbl_items
-188 42 yield 2
-c 178 200 41 Prop_items
-227 21 def __call__(self, n: int) -> Iterator[int]:
-f 228 232 21 __call__
-235 27 def __call__(self, x: int) -> str:
-240 28 return str(x * 2)
-f 236 242 27 __call__
-245 29 def items(self) -> Iterator[int]:
-f 246 250 29 items
-253 39 def w(self) -> int:
-255 40 return 3
-259 41 def items(self) -> Iterator[int]:
-f 260 264 41 items
-267 43 def g(x: Dbl | Prop) -> None:
-280 44 for i in x.items():
-293 45 print(i)
-l 292 296
-l 297 298
-300 46 print([i for i in x.items()], sum(x.items()))
-l 314 318
-l 319 320
-l 336 340
-l 341 342
-f 268 344 43 g
-347 47 def main() -> None:
-361 48 ops: dict[str, Op] = {"+": Plus(), "*": Times()}
-364 49 for k, op in ops.items():
-369 50 print(k, op(3, 4), ops[k](5, 6))
-376 49 for k, op in ops.items():
-377 51 print(Box(3)(), Box("a")(), Box([1])())
-381 52 print(list(Gen()(4)))
-391 53 print(each(Dbl(), [1, 2]))
-395 54 g(Dbl()); g(Prop())
-399 55 b: Box[int] | Dbl = Box(4)
-402 56 if not isinstance(b, Dbl):
-403 57 print(b())
-406 58 d = Dbl()
-407 59 f: Callable[[int], str] = d
-408 60 fs: Callable[[int], str] | None = d
-410 61 if fs is not None:
-412 62 print(f(1), fs(2))
-417 63 h = Dbl().__call__
-420 64 print(h(3))
-f 348 422 47 main
-425 3 from abc import ABC, abstractmethod
-429 65 main()
-f 426 430 1 <module>
-434 3 from abc import ABC, abstractmethod
+22 6 def __call__(self, a: int, b: int) -> int: ...
+f 23 29 6 __call__
+45 8 def __call__(self, a: int, b: int) -> int:
+47 9 return a + b
+64 11 def __call__(self, a: int, b: int) -> int:
+66 12 return a * b
+99 32 def why(self) -> str:
+101 33 return "e1"
+116 35 def why(self) -> str:
+118 36 return "e2"
+157 22 yield n
+168 23 yield n + 1
+c 144 181 21 Gen___call__
+239 30 yield 1
+c 226 252 29 Dbl_items
+307 42 yield 2
+c 294 320 41 Prop_items
+360 21 def __call__(self, n: int) -> Iterator[int]:
+f 361 366 21 __call__
+369 27 def __call__(self, x: int) -> str:
+377 28 return str(x * 2)
+f 370 383 27 __call__
+386 29 def items(self) -> Iterator[int]:
+f 387 392 29 items
+395 39 def w(self) -> int:
+397 40 return 3
+401 41 def items(self) -> Iterator[int]:
+f 402 407 41 items
+410 43 def g(x: Dbl | Prop) -> None:
+428 44 for i in x.items():
+456 45 print(i)
+l 450 461
+l 462 466
+468 44 for i in x.items():
+470 46 print([i for i in x.items()], sum(x.items()))
+l 497 506
+l 507 511
+l 542 551
+l 552 556
+f 411 565 43 g
+568 47 def main() -> None:
+591 48 ops: dict[str, Op] = {"+": Plus(), "*": Times()}
+594 49 for k, op in ops.items():
+604 50 print(k, op(3, 4), ops[k](5, 6))
+614 49 for k, op in ops.items():
+615 51 print(Box(3)(), Box("a")(), Box([1])())
+621 52 print(list(Gen()(4)))
+645 53 print(each(Dbl(), [1, 2]))
+655 54 g(Dbl()); g(Prop())
+661 55 b: Box[int] | Dbl = Box(4)
+665 56 if not isinstance(b, Dbl):
+666 57 print(b())
+672 58 d = Dbl()
+674 59 f: Callable[[int], str] = d
+679 60 fs: Callable[[int], str] | None = d
+685 61 if fs is not None:
+687 62 print(f(1), fs(2))
+705 63 h = Dbl().__call__
+710 64 print(h(3))
+f 569 720 47 main
+723 3 from abc import ABC, abstractmethod
+728 65 main()
+f 724 731 1 <module>
+734 3 from abc import ABC, abstractmethod

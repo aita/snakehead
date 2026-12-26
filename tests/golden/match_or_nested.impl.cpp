@@ -21,377 +21,529 @@ import snakehead;
 
 namespace snk::match_or_nested {
 
-namespace py = snakehead;
-using py::Int, py::dict, py::list, py::none, py::str, py::tuple_of;
-
-constexpr const char* snk_file_ = "match_or_nested.py";
-
 // (the __repr__ @dataclass generates)
-str TInt::repr_() const
+snakehead::str TInt::repr_() const
 {
-    return py::format("TInt()");
+    return snakehead::format("TInt()");
 }
 
 // (the __eq__ @dataclass generates)
-bool TInt::eq_(const TInt& other) const
+bool TInt::eq_(const TInt& snk_h_other) const
 {
     return true;
 }
 
+void TInt::trace_fields(snakehead::Tracer&) const {}
+const snakehead::Descriptor TInt::descriptor{"TInt", nullptr, nullptr, "__main__",
+                                             snakehead::type_id("__main__", "TInt"),
+                                             snakehead::Kind::Value};
+
 // (the __repr__ @dataclass generates)
-str TStr::repr_() const
+snakehead::str TStr::repr_() const
 {
-    return py::format("TStr()");
+    return snakehead::format("TStr()");
 }
 
 // (the __eq__ @dataclass generates)
-bool TStr::eq_(const TStr& other) const
+bool TStr::eq_(const TStr& snk_h_other) const
 {
     return true;
 }
+
+void TStr::trace_fields(snakehead::Tracer&) const {}
+const snakehead::Descriptor TStr::descriptor{"TStr", nullptr, nullptr, "__main__",
+                                             snakehead::type_id("__main__", "TStr"),
+                                             snakehead::Kind::Value};
 
 // (the __init__ @dataclass generates)
 void TList::init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> item)
 {
-    this->item = py::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, item);
+    this->item = snakehead::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, item);
 }
 
 // (the __repr__ @dataclass generates)
-str TList::repr_() const
+snakehead::str TList::repr_() const
 {
-    py::recursion_guard recursion_depth_;
+    snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return str();
-    py::repr_guard repr_running_{this};
+        return snakehead::str();
+    snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return str("...");
+        return snakehead::str("...");
     }
-    const auto text_item = match_or_nested::union_repr_(item);
-    if (py::raised())
-        return str();
-    return py::format("TList(item=", text_item, ")");
+    const auto snk_h_text_item = ::snk::match_or_nested::union_repr_(item);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("TList(item=", snk_h_text_item, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool TList::eq_(const TList* other) const
+bool TList::eq_(const TList* snk_h_other) const
 {
-    py::recursion_guard recursion_depth_;
+    snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == other || py::py_eq(item, other->item);
+    return this == snk_h_other || snakehead::py_eq(item, snk_h_other->item);
 }
+
+void TList::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->item);
+}
+
+const snakehead::GcType TList::gc_type{sizeof(TList), &snakehead::trace_object<TList>, nullptr,
+                                       false, 0, &TList::descriptor};
+const snakehead::Descriptor TList::descriptor{"TList", nullptr, &TList::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "TList"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<TList>};
 
 // (the __init__ @dataclass generates)
-void TFun::init_(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> ret)
+void TFun::init_(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> params,
+                 std::variant<TFun*, TInt, TList*, TPair*, TStr> ret)
 {
-    this->params = py::stored<tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>>(this,
-            params);
-    this->ret = py::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, ret);
+    this->params = snakehead::stored<snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>>(this,
+                                                                                                           params);
+    this->ret = snakehead::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, ret);
 }
 
 // (the __repr__ @dataclass generates)
-str TFun::repr_() const
+snakehead::str TFun::repr_() const
 {
-    py::recursion_guard recursion_depth_;
+    snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return str();
-    py::repr_guard repr_running_{this};
+        return snakehead::str();
+    snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return str("...");
+        return snakehead::str("...");
     }
-    const auto text_ret = match_or_nested::union_repr_(ret);
-    if (py::raised())
-        return str();
-    return py::format("TFun(params=", params, ", ret=", text_ret, ")");
+    const auto snk_h_text_ret = ::snk::match_or_nested::union_repr_(ret);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("TFun(params=", params, ", ret=", snk_h_text_ret, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool TFun::eq_(const TFun* other) const
+bool TFun::eq_(const TFun* snk_h_other) const
 {
-    py::recursion_guard recursion_depth_;
+    snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == other || py::py_eq(params, other->params) && py::py_eq(ret, other->ret);
+    return this == snk_h_other || snakehead::py_eq(params,
+                                                   snk_h_other->params) && snakehead::py_eq(ret, snk_h_other->ret);
 }
+
+void TFun::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->params);
+    snakehead::trace(t, this->ret);
+}
+
+const snakehead::GcType TFun::gc_type{sizeof(TFun), &snakehead::trace_object<TFun>, nullptr, false,
+                                      0, &TFun::descriptor};
+const snakehead::Descriptor TFun::descriptor{"TFun", nullptr, &TFun::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "TFun"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<TFun>};
 
 // (the __init__ @dataclass generates)
-void TPair::init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> b, Int n)
+void TPair::init_(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
+                  TList*, TPair*, TStr> b, snakehead::Int n)
 {
-    this->a = py::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, a);
-    this->b = py::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, b);
-    this->n = py::stored<Int>(this, n);
+    this->a = snakehead::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, a);
+    this->b = snakehead::stored<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(this, b);
+    this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
 // (the __repr__ @dataclass generates)
-str TPair::repr_() const
+snakehead::str TPair::repr_() const
 {
-    py::recursion_guard recursion_depth_;
+    snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
-        return str();
-    py::repr_guard repr_running_{this};
+        return snakehead::str();
+    snakehead::repr_guard repr_running_{this};
     if (repr_running_.running()) {
-        return str("...");
+        return snakehead::str("...");
     }
-    const auto text_a = match_or_nested::union_repr_(a);
-    if (py::raised())
-        return str();
-    const auto text_b = match_or_nested::union_repr_(b);
-    if (py::raised())
-        return str();
-    return py::format("TPair(a=", text_a, ", b=", text_b, ", n=", n, ")");
+    const auto snk_h_text_a = ::snk::match_or_nested::union_repr_(a);
+    if (snakehead::raised())
+        return snakehead::str();
+    const auto snk_h_text_b = ::snk::match_or_nested::union_repr_(b);
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("TPair(a=", snk_h_text_a, ", b=", snk_h_text_b, ", n=", n, ")");
 }
 
 // (the __eq__ @dataclass generates)
-bool TPair::eq_(const TPair* other) const
+bool TPair::eq_(const TPair* snk_h_other) const
 {
-    py::recursion_guard recursion_depth_;
+    snakehead::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == other || py::py_eq(a, other->a) && py::py_eq(b, other->b) && n == other->n;
+    return this == snk_h_other || snakehead::py_eq(a,
+                                                   snk_h_other->a) && snakehead::py_eq(b, snk_h_other->b) && n == snk_h_other->n;
 }
+
+void TPair::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->a);
+    snakehead::trace(t, this->b);
+    snakehead::trace(t, this->n);
+}
+
+const snakehead::GcType TPair::gc_type{sizeof(TPair), &snakehead::trace_object<TPair>, nullptr,
+                                       false, 0, &TPair::descriptor};
+const snakehead::Descriptor TPair::descriptor{"TPair", nullptr, &TPair::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "TPair"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<TPair>};
 
 // L97: def __init__(self, tag: str, at: tuple[int, int], xs: list[int]) -> None:
-SNK_SMALL void Shape::init_(str tag, std::pair<Int, Int> at, list<Int> xs)
+SNK_SMALL void Shape::init_(snakehead::str tag, std::pair<snakehead::Int, snakehead::Int> at,
+                            snakehead::list<snakehead::Int> xs)
 {
-    this->tag = py::stored<str>(this, tag);
-    this->at = py::stored<std::pair<Int, Int>>(this, at);
-    this->xs = py::stored<list<Int>>(this, xs);
+    this->tag = snakehead::stored<snakehead::str>(this, tag);
+    this->at = snakehead::stored<std::pair<snakehead::Int, snakehead::Int>>(this, at);
+    this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
 }
+
+void Shape::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->tag);
+    snakehead::trace(t, this->at);
+    snakehead::trace(t, this->xs);
+}
+
+const snakehead::GcType Shape::gc_type{sizeof(Shape), &snakehead::trace_object<Shape>, nullptr,
+                                       false, 0, &Shape::descriptor};
+const snakehead::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Shape"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Shape>};
+
+void Dot::trace_fields(snakehead::Tracer& t) const
+{
+    Shape::trace_fields(t);
+}
+
+const snakehead::GcType Dot::gc_type{sizeof(Dot), &snakehead::trace_object<Dot>,
+                                     Shape::gc_type.finalize, false, 0, &Dot::descriptor};
+const snakehead::Descriptor Dot::descriptor{"Dot", &Shape::descriptor, &Dot::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Dot"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Dot>, 1,
+                                            snakehead::ancestors<Shape>};
 
 // L38: def ints(t: Ty) -> bool:
 SNK_SMALL bool ints(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
-    SNK_DEF("ints", 38, bool);
-
-    bool matched = false;
-    bool matched_alt = false;
+    static constexpr snakehead::Function fn_{"ints", "match_or_nested.py", 38};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    bool snk_h_matched_39_4 = false;
+    bool snk_h_matched_alt_40_13 = false;
     if (t.index() == 2) {
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item = (*std::get_if<2>(&t))->item;
-        if (part_item.index() == 1) {
-            matched_alt = true;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_40_19 = (*std::get_if<2>(&t))->item;
+        if (snk_h_part_item_40_19.index() == 1) {
+            snk_h_matched_alt_40_13 = true;
         }
     }
-    if (!matched_alt) {
+    if (!snk_h_matched_alt_40_13) {
         if (t.index() == 0) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_ret = (*std::get_if<0>(&t))->ret;
-            if (part_ret.index() == 1) {
-                matched_alt = true;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_40_37 = (*std::get_if<0>(&t))->ret;
+            if (snk_h_part_ret_40_37.index() == 1) {
+                snk_h_matched_alt_40_13 = true;
             }
         }
     }
-    if (matched_alt) {
-        matched = true;
+    if (snk_h_matched_alt_40_13) {
+        snk_h_matched_39_4 = true;
         return true;
     }
-    if (!matched) {
+    if (!snk_h_matched_39_4) {
         return false;
     }
-    py::unreachable();
+    snakehead::unreachable();
 }
 
 // L46: def inner(t: Ty) -> str:
-str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
+snakehead::str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
-    SNK_DEF_RECURSIVE("inner", 46, str);
-
-    bool matched = false;
-            SNK_ROOTS(t, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_capture_x,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_item,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_ret,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_a,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) x, (str) inner_1,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_capture_x_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_capture_y,
-                    (Int) part_capture_n,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_a_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_b, (Int) n,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) y, (str) inner_2,
-                    (str) value_1, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_a_3,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_item_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) b, (TPair*) p, (str) value_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_capture_r,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_item_3,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_ret_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) whole, (str) inner_5,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) e, (str) inner_6);
+    static constexpr snakehead::Function fn_{"inner", "match_or_nested.py", 46};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER_POLL();
+    bool snk_h_matched_47_4 = false;
+    SNK_ROOTS(depth_.context(), decltype(t), std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*,
+              TInt, TList*, TPair*, TStr>, snakehead::str, std::variant<TFun*, TInt, TList*, TPair*,
+              TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::Int,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, snakehead::Int, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::str, snakehead::str, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, TPair*, snakehead::str, std::variant<TFun*, TInt, TList*, TPair*,
+              TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt,
+              TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::str, std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, t);
     if (t.index() == 1) {
         return "int";
     } else {
-        bool matched_alt = false;
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x;  SNK_KEEP(part_capture_x);
+        bool snk_h_matched_alt_50_13 = false;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_50_13;
+        snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_x_50_13);
         if (t.index() == 2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item = (*std::get_if<2>(&t))->item;
-                    SNK_KEEP(part_item); SNK_GC();
-            if (part_item.index() == 2) {
-                part_capture_x = (*std::get_if<2>(&part_item))->item;
-                        SNK_KEEP(part_capture_x); SNK_GC();
-                matched_alt = true;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_50_19 = (*std::get_if<2>(&t))->item;
+            snakehead::shadow::root<2>(snk_roots_, snk_h_part_item_50_19);
+            snakehead::shadow::root<0>(snk_roots_, t);
+            snakehead::shadow::safe_point();
+            if (snk_h_part_item_50_19.index() == 2) {
+                snakehead::shadow::root<1>(snk_roots_,
+                                           snk_h_part_capture_x_50_13 = (*std::get_if<2>(&snk_h_part_item_50_19))->item);
+                snakehead::shadow::root<2>(snk_roots_, snk_h_part_item_50_19);
+                snakehead::shadow::safe_point();
+                snk_h_matched_alt_50_13 = true;
             }
-                    SNK_DROP(part_item);
+            snakehead::shadow::unroot<2>(snk_roots_);
         }
-        if (!matched_alt) {
+        if (!snk_h_matched_alt_50_13) {
             if (t.index() == 0) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_ret =
-                        (*std::get_if<0>(&t))->ret;  SNK_KEEP(part_ret); SNK_GC();
-                if (part_ret.index() == 2) {
-                    part_capture_x = (*std::get_if<2>(&part_ret))->item;
-                            SNK_KEEP(part_capture_x); SNK_GC();
-                    matched_alt = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_50_39 = (*std::get_if<0>(&t))->ret;
+                snakehead::shadow::root<3>(snk_roots_, snk_h_part_ret_50_39);
+                snakehead::shadow::root<0>(snk_roots_, t);
+                snakehead::shadow::safe_point();
+                if (snk_h_part_ret_50_39.index() == 2) {
+                    snakehead::shadow::root<1>(snk_roots_,
+                                               snk_h_part_capture_x_50_13 = (*std::get_if<2>(&snk_h_part_ret_50_39))->item);
+                    snakehead::shadow::root<3>(snk_roots_, snk_h_part_ret_50_39);
+                    snakehead::shadow::safe_point();
+                    snk_h_matched_alt_50_13 = true;
                 }
-                        SNK_DROP(part_ret);
+                snakehead::shadow::unroot<3>(snk_roots_);
             }
         }
-        if (!matched_alt) {
+        if (!snk_h_matched_alt_50_13) {
             if (t.index() == 3) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_a = (*std::get_if<3>(&t))->a;
-                        SNK_KEEP(part_a); SNK_GC();
-                if (part_a.index() == 1) {
-                    part_capture_x = (*std::get_if<3>(&t))->b;  SNK_KEEP(part_capture_x); SNK_GC();
-                    matched_alt = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_50_57 = (*std::get_if<3>(&t))->a;
+                snakehead::shadow::root<4>(snk_roots_, snk_h_part_a_50_57);
+                snakehead::shadow::root<0>(snk_roots_, t);
+                snakehead::shadow::safe_point();
+                if (snk_h_part_a_50_57.index() == 1) {
+                    snakehead::shadow::root<1>(snk_roots_,
+                                               snk_h_part_capture_x_50_13 = (*std::get_if<3>(&t))->b);
+                    snakehead::shadow::root<0>(snk_roots_, t);
+                    snakehead::shadow::safe_point();
+                    snk_h_matched_alt_50_13 = true;
                 }
-                        SNK_DROP(part_a);
+                snakehead::shadow::unroot<4>(snk_roots_);
             }
         }
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> x;  SNK_KEEP(x);
-        if (matched_alt) {
-            x = part_capture_x;  SNK_KEEP(x);
-            matched = true;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> x;
+        snakehead::shadow::root<5>(snk_roots_, x);
+        if (snk_h_matched_alt_50_13) {
+            snakehead::shadow::root<5>(snk_roots_, x = snk_h_part_capture_x_50_13);
+            snk_h_matched_47_4 = true;
             // L51: return "inner " + inner(x)
-            str inner_1 = match_or_nested::inner(x);  SNK_KEEP(inner_1); SNK_CHECK_GC(51);
+            snakehead::str inner_1 = ::snk::match_or_nested::inner(x);
+            snakehead::shadow::root<6>(snk_roots_, inner_1);
+            SNK_CHECK(51);
+            snakehead::shadow::safe_point();
             return "inner " + inner_1;
         }
-                SNK_DROP(part_capture_x);
-        if (!matched) {
-            bool matched_alt_2 = false;
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x_2;
-                    SNK_KEEP(part_capture_x_2);
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_y;
-                    SNK_KEEP(part_capture_y);
-            Int part_capture_n;  SNK_KEEP(part_capture_n);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        if (!snk_h_matched_47_4) {
+            bool snk_h_matched_alt_52_13 = false;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_52_13;
+            snakehead::shadow::root<7>(snk_roots_, snk_h_part_capture_x_52_13);
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_y_52_13;
+            snakehead::shadow::root<8>(snk_roots_, snk_h_part_capture_y_52_13);
+            snakehead::Int snk_h_part_capture_n_52_13;
+            snakehead::shadow::root<9>(snk_roots_, snk_h_part_capture_n_52_13);
             if (t.index() == 3) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_a_2 = (*std::get_if<3>(&t))->a;
-                        SNK_KEEP(part_a_2); SNK_GC();
-                if (part_a_2.index() == 2) {
-                    part_capture_x_2 = (*std::get_if<2>(&part_a_2))->item;
-                            SNK_KEEP(part_capture_x_2); SNK_GC();
-                    part_capture_y = (*std::get_if<3>(&t))->b;  SNK_KEEP(part_capture_y); SNK_GC();
-                    part_capture_n = (*std::get_if<3>(&t))->n;  SNK_KEEP(part_capture_n); SNK_GC();
-                    matched_alt_2 = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_52_19 = (*std::get_if<3>(&t))->a;
+                snakehead::shadow::root<10>(snk_roots_, snk_h_part_a_52_19);
+                snakehead::shadow::root<0>(snk_roots_, t);
+                snakehead::shadow::safe_point();
+                if (snk_h_part_a_52_19.index() == 2) {
+                    snakehead::shadow::root<7>(snk_roots_,
+                                               snk_h_part_capture_x_52_13 = (*std::get_if<2>(&snk_h_part_a_52_19))->item);
+                    snakehead::shadow::root<10>(snk_roots_, snk_h_part_a_52_19);
+                    snakehead::shadow::safe_point();
+                    snakehead::shadow::root<8>(snk_roots_,
+                                               snk_h_part_capture_y_52_13 = (*std::get_if<3>(&t))->b);
+                    snakehead::shadow::root<0>(snk_roots_, t);
+                    snakehead::shadow::safe_point();
+                    snakehead::shadow::root<9>(snk_roots_,
+                                               snk_h_part_capture_n_52_13 = (*std::get_if<3>(&t))->n);
+                    snakehead::shadow::root<0>(snk_roots_, t);
+                    snakehead::shadow::safe_point();
+                    snk_h_matched_alt_52_13 = true;
                 }
-                        SNK_DROP(part_a_2);
+                snakehead::shadow::unroot<10>(snk_roots_);
             }
-            if (!matched_alt_2) {
+            if (!snk_h_matched_alt_52_13) {
                 if (t.index() == 3) {
-                    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_b =
-                            (*std::get_if<3>(&t))->b;  SNK_KEEP(part_b); SNK_GC();
-                    if (part_b.index() == 2) {
-                        part_capture_x_2 = (*std::get_if<3>(&t))->a;
-                                SNK_KEEP(part_capture_x_2); SNK_GC();
-                        part_capture_y = (*std::get_if<2>(&part_b))->item;
-                                SNK_KEEP(part_capture_y); SNK_GC();
-                        part_capture_n = (*std::get_if<3>(&t))->n;
-                                SNK_KEEP(part_capture_n); SNK_GC();
-                        matched_alt_2 = true;
+                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_b_52_46 = (*std::get_if<3>(&t))->b;
+                    snakehead::shadow::root<11>(snk_roots_, snk_h_part_b_52_46);
+                    snakehead::shadow::root<0>(snk_roots_, t);
+                    snakehead::shadow::safe_point();
+                    if (snk_h_part_b_52_46.index() == 2) {
+                        snakehead::shadow::root<7>(snk_roots_,
+                                                   snk_h_part_capture_x_52_13 = (*std::get_if<3>(&t))->a);
+                        snakehead::shadow::root<0>(snk_roots_, t);
+                        snakehead::shadow::safe_point();
+                        snakehead::shadow::root<8>(snk_roots_,
+                                                   snk_h_part_capture_y_52_13 = (*std::get_if<2>(&snk_h_part_b_52_46))->item);
+                        snakehead::shadow::root<11>(snk_roots_, snk_h_part_b_52_46);
+                        snakehead::shadow::safe_point();
+                        snakehead::shadow::root<9>(snk_roots_,
+                                                   snk_h_part_capture_n_52_13 = (*std::get_if<3>(&t))->n);
+                        snakehead::shadow::root<0>(snk_roots_, t);
+                        snakehead::shadow::safe_point();
+                        snk_h_matched_alt_52_13 = true;
                     }
-                            SNK_DROP(part_b);
+                    snakehead::shadow::unroot<11>(snk_roots_);
                 }
             }
-            if (matched_alt_2) {
-                Int n = part_capture_n;  SNK_KEEP(n);
-                x = part_capture_x_2;  SNK_KEEP(x);
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> y = part_capture_y;  SNK_KEEP(y);
+            if (snk_h_matched_alt_52_13) {
+                snakehead::Int n = snk_h_part_capture_n_52_13;
+                snakehead::shadow::root<12>(snk_roots_, n);
+                snakehead::shadow::root<5>(snk_roots_, x = snk_h_part_capture_x_52_13);
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> y = snk_h_part_capture_y_52_13;
+                snakehead::shadow::root<13>(snk_roots_, y);
                 if (n > 1) {
-                    matched = true;
+                    snk_h_matched_47_4 = true;
                     // L53: return f"pair {inner(x)} {inner(y)} {n}"
-                    str inner_2 = match_or_nested::inner(x);  SNK_KEEP(inner_2); SNK_CHECK_GC(53);
-                    str inner_3 = match_or_nested::inner(y);  SNK_CHECK(53);
-                    str value_1 = py::format("pair ", inner_2, " ", inner_3, " ", n);
-                            SNK_KEEP(value_1); SNK_DROP(inner_2); SNK_CHECK_GC(53);
+                    snakehead::str inner_2 = ::snk::match_or_nested::inner(x);
+                    snakehead::shadow::root<14>(snk_roots_, inner_2);
+                    SNK_CHECK(53);
+                    snakehead::shadow::safe_point();
+                    snakehead::str inner_3 = ::snk::match_or_nested::inner(y);
+                    SNK_CHECK(53);
+                    snakehead::str value_1 = snakehead::format("pair ", inner_2, " ", inner_3, " ",
+                                                               n);
+                    snakehead::shadow::root<15>(snk_roots_, value_1);
+                    snakehead::shadow::root<14>(snk_roots_, inner_2);
+                    snakehead::shadow::root<12>(snk_roots_, n);
+                    snakehead::shadow::unroot<14>(snk_roots_);
+                    SNK_CHECK(53);
+                    snakehead::shadow::safe_point();
                     return value_1;
                 }
-                        SNK_DROP(y);
+                snakehead::shadow::unroot<13>(snk_roots_);
             }
-                    SNK_DROP(part_capture_x_2, part_capture_y);
-            if (!matched) {
+            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            if (!snk_h_matched_47_4) {
                 if (t.index() == 3) {
-                    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_a_3 =
-                            (*std::get_if<3>(&t))->a;  SNK_KEEP(part_a_3); SNK_GC();
-                    bool matched_alt_3 = false;
-                    if (part_a_3.index() == 4) {
-                        matched_alt_3 = true;
+                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_54_19 = (*std::get_if<3>(&t))->a;
+                    snakehead::shadow::root<16>(snk_roots_, snk_h_part_a_54_19);
+                    snakehead::shadow::root<0>(snk_roots_, t);
+                    snakehead::shadow::safe_point();
+                    bool snk_h_matched_alt_54_19 = false;
+                    if (snk_h_part_a_54_19.index() == 4) {
+                        snk_h_matched_alt_54_19 = true;
                     }
-                    if (!matched_alt_3) {
-                        if (part_a_3.index() == 2) {
-                            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_2 =
-                                    (*std::get_if<2>(&part_a_3))->item;
-                                    SNK_KEEP(part_item_2); SNK_GC();
-                            if (part_item_2.index() == 4) {
-                                matched_alt_3 = true;
+                    if (!snk_h_matched_alt_54_19) {
+                        if (snk_h_part_a_54_19.index() == 2) {
+                            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_54_34 = (*std::get_if<2>(&snk_h_part_a_54_19))->item;
+                            snakehead::shadow::root<17>(snk_roots_, snk_h_part_item_54_34);
+                            snakehead::shadow::root<16>(snk_roots_, snk_h_part_a_54_19);
+                            snakehead::shadow::safe_point();
+                            if (snk_h_part_item_54_34.index() == 4) {
+                                snk_h_matched_alt_54_19 = true;
                             }
-                                    SNK_DROP(part_item_2);
+                            snakehead::shadow::unroot<17>(snk_roots_);
                         }
                     }
-                            SNK_DROP(part_a_3);
-                    if (matched_alt_3) {
+                    snakehead::shadow::unroot<16>(snk_roots_);
+                    if (snk_h_matched_alt_54_19) {
                         if ((*std::get_if<3>(&t))->n == 0 || (*std::get_if<3>(&t))->n == 1) {
-                            std::variant<TFun*, TInt, TList*, TPair*, TStr> b =
-                                    (*std::get_if<3>(&t))->b;  SNK_KEEP(b); SNK_GC();
-                            TPair* p = *std::get_if<3>(&t);  SNK_KEEP(p); SNK_GC();
-                            matched = true;
+                            snakehead::shadow::root<0>(snk_roots_, t);
+                            std::variant<TFun*, TInt, TList*, TPair*, TStr> b = (*std::get_if<3>(&t))->b;
+                            snakehead::shadow::root<18>(snk_roots_, b);
+                            snakehead::shadow::root<0>(snk_roots_, t);
+                            snakehead::shadow::safe_point();
+                            TPair* p = *std::get_if<3>(&t);
+                            snakehead::shadow::root<19>(snk_roots_, p);
+                            snakehead::shadow::root<0>(snk_roots_, t);
+                            snakehead::shadow::safe_point();
+                            snk_h_matched_47_4 = true;
                             // L55: return f"strs {inner(b)} {p.n}"
-                            str inner_4 = match_or_nested::inner(b);  SNK_DROP(b); SNK_CHECK(55);
-                            str value_2 = py::format("strs ", inner_4, " ", p->n);
-                                    SNK_KEEP(value_2); SNK_DROP(p); SNK_CHECK_GC(55);
+                            snakehead::str inner_4 = ::snk::match_or_nested::inner(b);
+                            snakehead::shadow::unroot<18>(snk_roots_);
+                            SNK_CHECK(55);
+                            snakehead::str value_2 = snakehead::format("strs ", inner_4, " ", p->n);
+                            snakehead::shadow::root<20>(snk_roots_, value_2);
+                            snakehead::shadow::unroot<19>(snk_roots_);
+                            SNK_CHECK(55);
+                            snakehead::shadow::safe_point();
                             return value_2;
+                        } else {
+                            snakehead::shadow::root<0>(snk_roots_, t);
                         }
-                                SNK_GC();
+                        snakehead::shadow::safe_point();
                     }
                 }
-                if (!matched) {
-                    bool matched_alt_4 = false;
-                    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_r;
-                            SNK_KEEP(part_capture_r);
+                if (!snk_h_matched_47_4) {
+                    bool snk_h_matched_alt_56_14 = false;
+                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_r_56_14;
+                    snakehead::shadow::root<21>(snk_roots_, snk_h_part_capture_r_56_14);
                     if (t.index() == 2) {
-                        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_3 =
-                                (*std::get_if<2>(&t))->item;  SNK_KEEP(part_item_3); SNK_GC();
-                        if (part_item_3.index() == 0) {
-                            part_capture_r = (*std::get_if<0>(&part_item_3))->ret;
-                                    SNK_KEEP(part_capture_r); SNK_GC();
-                            matched_alt_4 = true;
+                        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_56_20 = (*std::get_if<2>(&t))->item;
+                        snakehead::shadow::root<22>(snk_roots_, snk_h_part_item_56_20);
+                        snakehead::shadow::root<0>(snk_roots_, t);
+                        snakehead::shadow::safe_point();
+                        if (snk_h_part_item_56_20.index() == 0) {
+                            snakehead::shadow::root<21>(snk_roots_,
+                                                        snk_h_part_capture_r_56_14 = (*std::get_if<0>(&snk_h_part_item_56_20))->ret);
+                            snakehead::shadow::root<22>(snk_roots_, snk_h_part_item_56_20);
+                            snakehead::shadow::safe_point();
+                            snk_h_matched_alt_56_14 = true;
                         }
-                                SNK_DROP(part_item_3);
+                        snakehead::shadow::unroot<22>(snk_roots_);
                     }
-                    if (!matched_alt_4) {
+                    if (!snk_h_matched_alt_56_14) {
                         if (t.index() == 0) {
-                            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_ret_2 =
-                                    (*std::get_if<0>(&t))->ret;  SNK_KEEP(part_ret_2); SNK_GC();
-                            if (part_ret_2.index() == 0) {
-                                part_capture_r = (*std::get_if<0>(&part_ret_2))->ret;
-                                        SNK_KEEP(part_capture_r); SNK_GC();
-                                matched_alt_4 = true;
+                            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_56_42 = (*std::get_if<0>(&t))->ret;
+                            snakehead::shadow::root<23>(snk_roots_, snk_h_part_ret_56_42);
+                            snakehead::shadow::root<0>(snk_roots_, t);
+                            snakehead::shadow::safe_point();
+                            if (snk_h_part_ret_56_42.index() == 0) {
+                                snakehead::shadow::root<21>(snk_roots_,
+                                                            snk_h_part_capture_r_56_14 = (*std::get_if<0>(&snk_h_part_ret_56_42))->ret);
+                                snakehead::shadow::root<23>(snk_roots_, snk_h_part_ret_56_42);
+                                snakehead::shadow::safe_point();
+                                snk_h_matched_alt_56_14 = true;
                             }
-                                    SNK_DROP(part_ret_2);
+                            snakehead::shadow::unroot<23>(snk_roots_);
                         }
                     }
-                    if (matched_alt_4) {
-                        std::variant<TFun*, TInt, TList*, TPair*, TStr> r = part_capture_r;
-                        std::variant<TFun*, TInt, TList*, TPair*, TStr> whole = t;  SNK_KEEP(whole);
-                        matched = true;
+                    if (snk_h_matched_alt_56_14) {
+                        std::variant<TFun*, TInt, TList*, TPair*, TStr> r = snk_h_part_capture_r_56_14;
+                        std::variant<TFun*, TInt, TList*, TPair*, TStr> whole = t;
+                        snakehead::shadow::root<24>(snk_roots_, whole);
+                        snk_h_matched_47_4 = true;
                         // L57: return f"nested {inner(r)} {isinstance(whole, TList)}"
-                        str inner_5 = match_or_nested::inner(r);
-                                SNK_KEEP(inner_5); SNK_CHECK_GC(57);
-                        return py::format("nested ", inner_5, " ", whole.index() == 2);
+                        snakehead::str inner_5 = ::snk::match_or_nested::inner(r);
+                        snakehead::shadow::root<25>(snk_roots_, inner_5);
+                        SNK_CHECK(57);
+                        snakehead::shadow::safe_point();
+                        return snakehead::format("nested ", inner_5, " ", whole.index() == 2);
                     }
-                            SNK_DROP(part_capture_r);
-                    if (!matched) {
+                    snakehead::shadow::unroot<21>(snk_roots_);
+                    if (!snk_h_matched_47_4) {
                         if (t.index() == 2) {
-                            std::variant<TFun*, TInt, TList*, TPair*, TStr> e =
-                                    (*std::get_if<2>(&t))->item;  SNK_KEEP(e); SNK_GC();
+                            std::variant<TFun*, TInt, TList*, TPair*, TStr> e = (*std::get_if<2>(&t))->item;
+                            snakehead::shadow::root<26>(snk_roots_, e);
+                            snakehead::shadow::root<0>(snk_roots_, t);
+                            snakehead::shadow::safe_point();
                             // L59: return "list of " + inner(e)
-                            str inner_6 = match_or_nested::inner(e);
-                                    SNK_KEEP(inner_6); SNK_DROP(e); SNK_CHECK(59);
+                            snakehead::str inner_6 = ::snk::match_or_nested::inner(e);
+                            snakehead::shadow::root<27>(snk_roots_, inner_6);
+                            snakehead::shadow::unroot<26>(snk_roots_);
+                            SNK_CHECK(59);
                             return "list of " + inner_6;
                         } else if (t.index() == 4) {
                             return "str";
@@ -402,160 +554,181 @@ str inner(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
                 }
             }
         }
-                SNK_DROP(x);
+        snakehead::shadow::unroot<5>(snk_roots_);
     }
-            SNK_DROP(t);
-    py::unreachable();  SNK_GC();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L66: def two(a: Ty, b: Ty) -> int:
-Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> b)
+snakehead::Int two(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
+                   TList*, TPair*, TStr> b)
 {
-    SNK_DEF("two", 66, Int);
-
-    bool matched = false;
-    bool matched_alt = false;
-    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x;
+    static constexpr snakehead::Function fn_{"two", "match_or_nested.py", 66};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    bool snk_h_matched_67_4 = false;
+    bool snk_h_matched_alt_68_13 = false;
+    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_68_13;
     if (a.index() == 2) {
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item = (*std::get_if<2>(&a))->item;
-        if (part_item.index() == 1) {
-            part_capture_x = b;
-            matched_alt = true;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_68_20 = (*std::get_if<2>(&a))->item;
+        if (snk_h_part_item_68_20.index() == 1) {
+            snk_h_part_capture_x_68_13 = b;
+            snk_h_matched_alt_68_13 = true;
         }
     }
-    if (!matched_alt) {
+    if (!snk_h_matched_alt_68_13) {
         if (b.index() == 2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_2 =
-                    (*std::get_if<2>(&b))->item;
-            if (part_item_2.index() == 1) {
-                part_capture_x = a;
-                matched_alt = true;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_68_44 = (*std::get_if<2>(&b))->item;
+            if (snk_h_part_item_68_44.index() == 1) {
+                snk_h_part_capture_x_68_13 = a;
+                snk_h_matched_alt_68_13 = true;
             }
         }
     }
-    if (matched_alt) {
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> x = part_capture_x;
-        matched = true;
+    if (snk_h_matched_alt_68_13) {
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_68_13;
+        snk_h_matched_67_4 = true;
         // L69: return 1 if ints(x) else 2
-        bool ints_1 = match_or_nested::ints(x);  SNK_CHECK(69);
-        return ints_1 ? Int(1) : Int(2);
+        bool ints_1 = ::snk::match_or_nested::ints(x);
+        SNK_CHECK(69);
+        return ints_1 ? snakehead::Int(1) : snakehead::Int(2);
     }
-    if (!matched) {
-        bool matched_alt_2 = false;
+    if (!snk_h_matched_67_4) {
+        bool snk_h_matched_alt_70_14 = false;
         if (a.index() == 1) {
-            matched_alt_2 = true;
+            snk_h_matched_alt_70_14 = true;
         }
-        if (!matched_alt_2) {
+        if (!snk_h_matched_alt_70_14) {
             if (a.index() == 2) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_3 =
-                        (*std::get_if<2>(&a))->item;
-                if (part_item_3.index() == 4) {
-                    matched_alt_2 = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_70_29 = (*std::get_if<2>(&a))->item;
+                if (snk_h_part_item_70_29.index() == 4) {
+                    snk_h_matched_alt_70_14 = true;
                 }
             }
         }
-        if (matched_alt_2) {
-            bool matched_alt_3 = false;
+        if (snk_h_matched_alt_70_14) {
+            bool snk_h_matched_alt_70_38 = false;
             if (b.index() == 4) {
-                matched_alt_3 = true;
+                snk_h_matched_alt_70_38 = true;
             }
-            if (!matched_alt_3) {
+            if (!snk_h_matched_alt_70_38) {
                 if (b.index() == 0) {
-                    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_ret =
-                            (*std::get_if<0>(&b))->ret;
-                    if (part_ret.index() == 4) {
-                        matched_alt_3 = true;
+                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_70_55 = (*std::get_if<0>(&b))->ret;
+                    if (snk_h_part_ret_70_55.index() == 4) {
+                        snk_h_matched_alt_70_38 = true;
                     }
                 }
             }
-            if (matched_alt_3) {
-                matched = true;
+            if (snk_h_matched_alt_70_38) {
+                snk_h_matched_67_4 = true;
                 return 3;
             }
         }
-        if (!matched) {
+        if (!snk_h_matched_67_4) {
             return 0;
         }
     }
-    py::unreachable();
+    snakehead::unreachable();
 }
 
 // L76: def both(a: Ty, b: Ty) -> str:
-str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a,
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> b)
+snakehead::str both(std::variant<TFun*, TInt, TList*, TPair*, TStr> a, std::variant<TFun*, TInt,
+                    TList*, TPair*, TStr> b)
 {
-    SNK_DEF("both", 76, str);
-
-    bool matched = false;
-    bool matched_alt = false;
-    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x;
-    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_y;
-            SNK_ROOTS(a, b, part_capture_x, part_capture_y);
+    static constexpr snakehead::Function fn_{"both", "match_or_nested.py", 76};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    bool snk_h_matched_77_4 = false;
+    bool snk_h_matched_alt_78_13 = false;
+    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_78_13;
+    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_y_78_13;
+    SNK_ROOTS(depth_.context(), decltype(a), decltype(b), std::variant<TFun*, TInt, TList*, TPair*,
+              TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>);
+    snakehead::shadow::root<0>(snk_roots_, a);
+    snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_x_78_13);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_part_capture_y_78_13);
     if (a.index() == 2 && b.index() == 2) {
-        part_capture_x = (*std::get_if<2>(&a))->item;  SNK_KEEP(part_capture_x); SNK_GC();
-        part_capture_y = (*std::get_if<2>(&b))->item;  SNK_KEEP(part_capture_y); SNK_GC();
-        matched_alt = true;
+        snakehead::shadow::root<2>(snk_roots_,
+                                   snk_h_part_capture_x_78_13 = (*std::get_if<2>(&a))->item);
+        snakehead::shadow::root<0>(snk_roots_, a);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<3>(snk_roots_,
+                                   snk_h_part_capture_y_78_13 = (*std::get_if<2>(&b))->item);
+        snakehead::shadow::root<1>(snk_roots_, b);
+        snakehead::shadow::safe_point();
+        snk_h_matched_alt_78_13 = true;
     }
-    if (!matched_alt) {
+    if (!snk_h_matched_alt_78_13) {
         if (a.index() == 0 && b.index() == 0) {
-            part_capture_x = (*std::get_if<0>(&a))->ret;  SNK_KEEP(part_capture_x); SNK_GC();
-            part_capture_y = (*std::get_if<0>(&b))->ret;  SNK_KEEP(part_capture_y); SNK_GC();
-            matched_alt = true;
+            snakehead::shadow::root<2>(snk_roots_,
+                                       snk_h_part_capture_x_78_13 = (*std::get_if<0>(&a))->ret);
+            snakehead::shadow::root<0>(snk_roots_, a);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<3>(snk_roots_,
+                                       snk_h_part_capture_y_78_13 = (*std::get_if<0>(&b))->ret);
+            snakehead::shadow::root<1>(snk_roots_, b);
+            snakehead::shadow::safe_point();
+            snk_h_matched_alt_78_13 = true;
         }
     }
-            SNK_DROP(a, b);
-    if (matched_alt) {
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> x = part_capture_x;
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> y = part_capture_y;
-        matched = true;
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    if (snk_h_matched_alt_78_13) {
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_78_13;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> y = snk_h_part_capture_y_78_13;
+        snk_h_matched_77_4 = true;
         // L79: return f"{x == y}"
-        bool value_1 = py::py_eq(x, y);  SNK_CHECK_GC(79);
-        return py::format(value_1);
+        bool value_1 = snakehead::py_eq(x, y);
+        SNK_CHECK(79);
+        snakehead::shadow::safe_point();
+        return snakehead::format(value_1);
     }
-            SNK_DROP(part_capture_x, part_capture_y);
-    if (!matched) {
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    if (!snk_h_matched_77_4) {
         return "no";
     }
-    py::unreachable();  SNK_GC();
+    snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L84: def captured_last(t: Ty) -> int:
-Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
+snakehead::Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
-    Int n = 100;
-    bool matched = false;
-    bool matched_alt = false;
-    Int part_capture_n;
+    snakehead::Int n = 100;
+    bool snk_h_matched_86_4 = false;
+    bool snk_h_matched_alt_87_13 = false;
+    snakehead::Int snk_h_part_capture_n_87_13;
     if (t.index() == 3) {
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_a = (*std::get_if<3>(&t))->a;
-        if (part_a.index() == 2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item =
-                    (*std::get_if<2>(&part_a))->item;
-            if (part_item.index() == 1) {
-                part_capture_n = (*std::get_if<3>(&t))->n;
-                matched_alt = true;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_87_19 = (*std::get_if<3>(&t))->a;
+        if (snk_h_part_a_87_19.index() == 2) {
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_87_25 = (*std::get_if<2>(&snk_h_part_a_87_19))->item;
+            if (snk_h_part_item_87_25.index() == 1) {
+                snk_h_part_capture_n_87_13 = (*std::get_if<3>(&t))->n;
+                snk_h_matched_alt_87_13 = true;
             }
         }
     }
-    if (!matched_alt) {
+    if (!snk_h_matched_alt_87_13) {
         if (t.index() == 3) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_b = (*std::get_if<3>(&t))->b;
-            if (part_b.index() == 2) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_2 =
-                        (*std::get_if<2>(&part_b))->item;
-                if (part_item_2.index() == 1) {
-                    part_capture_n = (*std::get_if<3>(&t))->n;
-                    matched_alt = true;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_b_87_51 = (*std::get_if<3>(&t))->b;
+            if (snk_h_part_b_87_51.index() == 2) {
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_87_57 = (*std::get_if<2>(&snk_h_part_b_87_51))->item;
+                if (snk_h_part_item_87_57.index() == 1) {
+                    snk_h_part_capture_n_87_13 = (*std::get_if<3>(&t))->n;
+                    snk_h_matched_alt_87_13 = true;
                 }
             }
         }
     }
-    if (matched_alt) {
-        n = part_capture_n;
-        matched = true;
+    if (snk_h_matched_alt_87_13) {
+        n = snk_h_part_capture_n_87_13;
+        snk_h_matched_86_4 = true;
     }
-    if (!matched) {
+    if (!snk_h_matched_86_4) {
         if (t.index() == 3 && (*std::get_if<3>(&t))->n == 7) {
             n += 1;
         } else {
@@ -566,148 +739,178 @@ Int captured_last(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 }
 
 // L107: def shapes(s: Shape | None) -> str:
-str shapes(Shape* s)
+snakehead::str shapes(Shape* s)
 {
-    SNK_DEF("shapes", 107, str);
-
-    bool matched = false;
-    bool matched_alt = false;
-    Int part_capture_y;
-    str part_capture_t;
-    if (py::is<Dot>(s)) {
-        std::pair<Int, Int> part_at = static_cast<Dot*>(s)->at;
-        auto held = part_at;
-        auto& [part_item0, part_item1] = held;
-        if (part_item0 == 0) {
-            part_capture_y = part_item1;
-            part_capture_t = static_cast<Dot*>(s)->tag;
-            matched_alt = true;
+    static constexpr snakehead::Function fn_{"shapes", "match_or_nested.py", 107};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    bool snk_h_matched_108_4 = false;
+    bool snk_h_matched_alt_109_13 = false;
+    snakehead::Int snk_h_part_capture_y_109_13;
+    snakehead::str snk_h_part_capture_t_109_13;
+    if (snakehead::is<Dot>(s)) {
+        std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_109_20 = static_cast<Dot*>(s)->at;
+        auto snk_held_1 = snk_h_part_at_109_20;
+        auto& [snk_h_part_item0_109_20, snk_h_part_item1_109_20] = snk_held_1;
+        if (snk_h_part_item0_109_20 == 0) {
+            snk_h_part_capture_y_109_13 = snk_h_part_item1_109_20;
+            snk_h_part_capture_t_109_13 = static_cast<Dot*>(s)->tag;
+            snk_h_matched_alt_109_13 = true;
         }
     }
-    if (!matched_alt) {
-        if (s != none) {
-            std::pair<Int, Int> part_at_2 = s->at;
-            bool matched_alt_2 = false;
-            auto held_2 = part_at_2;
-            auto& [part_item0_2, part_item1_2] = held_2;
-            Int part_capture_y_2;
-            if (part_item1_2 == 0) {
-                part_capture_y_2 = part_item0_2;
-                matched_alt_2 = true;
+    if (!snk_h_matched_alt_109_13) {
+        if (s != nullptr) {
+            std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_109_46 = s->at;
+            bool snk_h_matched_alt_109_46 = false;
+            auto snk_held_2 = snk_h_part_at_109_46;
+            auto& [snk_h_part_item0_109_46, snk_h_part_item1_109_46] = snk_held_2;
+            snakehead::Int snk_h_part_capture_y_109_46;
+            if (snk_h_part_item1_109_46 == 0) {
+                snk_h_part_capture_y_109_46 = snk_h_part_item0_109_46;
+                snk_h_matched_alt_109_46 = true;
             }
-            if (!matched_alt_2) {
-                // L109: (_, y)
-                std::pair<Int, Int> values_1 = part_at_2;
-                Int part_ZuZu109_56 = values_1.first;
-                part_capture_y_2 = values_1.second;
-                matched_alt_2 = true;
+            if (!snk_h_matched_alt_109_46) {
+                // L109: (_, y), tag="any" as t):
+                std::pair<snakehead::Int, snakehead::Int> values_1 = snk_h_part_at_109_46;
+                snakehead::Int snk_h_part_ZuZu109_56 = values_1.first;
+                snk_h_part_capture_y_109_46 = values_1.second;
+                snk_h_matched_alt_109_46 = true;
             }
-            if (matched_alt_2) {
+            if (snk_h_matched_alt_109_46) {
                 if (s->tag == "any") {
-                    part_capture_y = part_capture_y_2;
-                    part_capture_t = s->tag;
-                    matched_alt = true;
+                    snk_h_part_capture_y_109_13 = snk_h_part_capture_y_109_46;
+                    snk_h_part_capture_t_109_13 = s->tag;
+                    snk_h_matched_alt_109_13 = true;
                 }
             }
         }
     }
-    str t;
-    Int y;
-            SNK_ROOTS(s, part_capture_y, part_capture_t, (py::shadow::ErasedWide) slot_3,
-                    (py::shadow::ErasedWide) slot_4, t, y, (str) value_1, (Int) part_capture_y_3,
-                    (str) part_capture_t_2, (py::shadow::ErasedWide) held_3,
-                    (py::shadow::ErasedWide) held_4, (str) value_2, (Int) part_capture_first,
-                    (Int) part_capture_last, (str) value_3);
-    if (matched_alt) {
-        t = part_capture_t;  SNK_KEEP(t);
-        y = part_capture_y;  SNK_KEEP(y);
-        matched = true;
+    snakehead::str t;
+    snakehead::Int y;
+    SNK_ROOTS(depth_.context(), decltype(s), snakehead::Int, snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_y_109_13);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_t_109_13);
+    snakehead::shadow::root<5>(snk_roots_, t);
+    snakehead::shadow::root<6>(snk_roots_, y);
+    if (snk_h_matched_alt_109_13) {
+        snakehead::shadow::root<5>(snk_roots_, t = snk_h_part_capture_t_109_13);
+        snakehead::shadow::root<6>(snk_roots_, y = snk_h_part_capture_y_109_13);
+        snk_h_matched_108_4 = true;
         // L110: return f"any {y} {t}"
-        str value_1 = py::format("any ", y, " ", t);  SNK_KEEP(value_1); SNK_CHECK_GC(110);
+        snakehead::str value_1 = snakehead::format("any ", y, " ", t);
+        snakehead::shadow::root<7>(snk_roots_, value_1);
+        snakehead::shadow::root<6>(snk_roots_, y);
+        snakehead::shadow::root<5>(snk_roots_, t);
+        SNK_CHECK(110);
+        snakehead::shadow::safe_point();
         return value_1;
     }
-            SNK_DROP(part_capture_t);
-    if (!matched) {
-        bool matched_alt_3 = false;
-        Int part_capture_y_3;  SNK_KEEP(part_capture_y_3);
-        str part_capture_t_2;  SNK_KEEP(part_capture_t_2);
-        if (s != none) {
-            std::pair<Int, Int> part_at_3 = s->at;
-            auto held_3 = part_at_3;  SNK_KEEP(held_3);
-            auto& [part_item0_3, part_item1_3] = held_3;
-            if (part_item0_3 == 0) {
-                part_capture_y_3 = part_item1_3;  SNK_KEEP(part_capture_y_3);
-                part_capture_t_2 = s->tag;  SNK_KEEP(part_capture_t_2);
-                matched_alt_3 = true;
+    snakehead::shadow::unroot<2>(snk_roots_);
+    if (!snk_h_matched_108_4) {
+        bool snk_h_matched_alt_111_13 = false;
+        snakehead::Int snk_h_part_capture_y_111_13;
+        snakehead::shadow::root<8>(snk_roots_, snk_h_part_capture_y_111_13);
+        snakehead::str snk_h_part_capture_t_111_13;
+        snakehead::shadow::root<9>(snk_roots_, snk_h_part_capture_t_111_13);
+        if (s != nullptr) {
+            std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_111_22 = s->at;
+            auto snk_held_3 = snk_h_part_at_111_22;
+            snakehead::shadow::root<10>(snk_roots_, snk_held_3);
+            auto& [snk_h_part_item0_111_22, snk_h_part_item1_111_22] = snk_held_3;
+            if (snk_h_part_item0_111_22 == 0) {
+                snakehead::shadow::root<8>(snk_roots_,
+                                           snk_h_part_capture_y_111_13 = snk_h_part_item1_111_22);
+                snakehead::shadow::root<9>(snk_roots_, snk_h_part_capture_t_111_13 = s->tag);
+                snk_h_matched_alt_111_13 = true;
             }
         }
-        if (!matched_alt_3) {
-            if (s != none) {
-                std::pair<Int, Int> part_at_4 = s->at;
-                auto held_4 = part_at_4;  SNK_KEEP(held_4);
-                auto& [part_item0_4, part_item1_4] = held_4;
-                if (part_item1_4 == 0) {
-                    part_capture_y_3 = part_item0_4;  SNK_KEEP(part_capture_y_3);
-                    part_capture_t_2 = s->tag;  SNK_KEEP(part_capture_t_2);
-                    matched_alt_3 = true;
+        if (!snk_h_matched_alt_111_13) {
+            if (s != nullptr) {
+                std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_111_48 = s->at;
+                auto snk_held_4 = snk_h_part_at_111_48;
+                snakehead::shadow::root<11>(snk_roots_, snk_held_4);
+                auto& [snk_h_part_item0_111_48, snk_h_part_item1_111_48] = snk_held_4;
+                if (snk_h_part_item1_111_48 == 0) {
+                    snakehead::shadow::root<8>(snk_roots_,
+                                               snk_h_part_capture_y_111_13 = snk_h_part_item0_111_48);
+                    snakehead::shadow::root<9>(snk_roots_, snk_h_part_capture_t_111_13 = s->tag);
+                    snk_h_matched_alt_111_13 = true;
                 }
             }
         }
-        if (matched_alt_3) {
-            t = part_capture_t_2;  SNK_KEEP(t);
-            y = part_capture_y_3;  SNK_KEEP(y);
-            matched = true;
+        if (snk_h_matched_alt_111_13) {
+            snakehead::shadow::root<5>(snk_roots_, t = snk_h_part_capture_t_111_13);
+            snakehead::shadow::root<6>(snk_roots_, y = snk_h_part_capture_y_111_13);
+            snk_h_matched_108_4 = true;
             // L112: return f"axis {y} {t}"
-            str value_2 = py::format("axis ", y, " ", t);  SNK_KEEP(value_2); SNK_CHECK_GC(112);
+            snakehead::str value_2 = snakehead::format("axis ", y, " ", t);
+            snakehead::shadow::root<12>(snk_roots_, value_2);
+            snakehead::shadow::root<6>(snk_roots_, y);
+            snakehead::shadow::root<5>(snk_roots_, t);
+            SNK_CHECK(112);
+            snakehead::shadow::safe_point();
             return value_2;
         }
-                SNK_DROP(part_capture_t_2);
-        if (!matched) {
-            bool matched_alt_4 = false;
-            Int part_capture_first;  SNK_KEEP(part_capture_first);
-            Int part_capture_last;  SNK_KEEP(part_capture_last);
-            if (s != none) {
-                list<Int> part_xs = s->xs;
-                if (py::len(part_xs) >= 2) {
-                    part_capture_first = part_xs.unchecked(0);  SNK_KEEP(part_capture_first);
-                    part_capture_last = part_xs[-1];  SNK_KEEP(part_capture_last);
-                    matched_alt_4 = true;
+        snakehead::shadow::unroot<9>(snk_roots_);
+        if (!snk_h_matched_108_4) {
+            bool snk_h_matched_alt_113_13 = false;
+            snakehead::Int snk_h_part_capture_first_113_13;
+            snakehead::shadow::root<13>(snk_roots_, snk_h_part_capture_first_113_13);
+            snakehead::Int snk_h_part_capture_last_113_13;
+            snakehead::shadow::root<14>(snk_roots_, snk_h_part_capture_last_113_13);
+            if (s != nullptr) {
+                snakehead::list<snakehead::Int> snk_h_part_xs_113_22 = s->xs;
+                if (snakehead::len(snk_h_part_xs_113_22) >= 2) {
+                    snakehead::shadow::root<13>(snk_roots_,
+                                                snk_h_part_capture_first_113_13 = snk_h_part_xs_113_22.unchecked(0));
+                    snakehead::shadow::root<14>(snk_roots_,
+                                                snk_h_part_capture_last_113_13 = snk_h_part_xs_113_22[-1]);
+                    snk_h_matched_alt_113_13 = true;
                 }
             }
-            if (!matched_alt_4) {
-                if (s != none) {
-                    list<Int> part_xs_2 = s->xs;
-                    if (py::len(part_xs_2) == 1) {
-                        part_capture_first = part_xs_2.unchecked(0);  SNK_KEEP(part_capture_first);
-                        part_capture_last = part_xs_2.unchecked(0);  SNK_KEEP(part_capture_last);
-                        matched_alt_4 = true;
+            if (!snk_h_matched_alt_113_13) {
+                if (s != nullptr) {
+                    snakehead::list<snakehead::Int> snk_h_part_xs_113_52 = s->xs;
+                    if (snakehead::len(snk_h_part_xs_113_52) == 1) {
+                        snakehead::shadow::root<13>(snk_roots_,
+                                                    snk_h_part_capture_first_113_13 = snk_h_part_xs_113_52.unchecked(0));
+                        snakehead::shadow::root<14>(snk_roots_,
+                                                    snk_h_part_capture_last_113_13 = snk_h_part_xs_113_52.unchecked(0));
+                        snk_h_matched_alt_113_13 = true;
                     }
                 }
             }
-            if (matched_alt_4) {
-                Int first = part_capture_first;
-                Int last = part_capture_last;
-                matched = true;
+            if (snk_h_matched_alt_113_13) {
+                snakehead::Int first = snk_h_part_capture_first_113_13;
+                snakehead::Int last = snk_h_part_capture_last_113_13;
+                snk_h_matched_108_4 = true;
                 // L114: return f"ends {first} {last}"
-                str value_3 = py::format("ends ", first, " ", last);
-                        SNK_KEEP(value_3); SNK_CHECK_GC(114);
+                snakehead::str value_3 = snakehead::format("ends ", first, " ", last);
+                snakehead::shadow::root<15>(snk_roots_, value_3);
+                SNK_CHECK(114);
+                snakehead::shadow::safe_point();
                 return value_3;
             }
-            if (!matched) {
-                bool matched_alt_5 = false;
-                if (s == none) {
-                    matched_alt_5 = true;
+            if (!snk_h_matched_108_4) {
+                bool snk_h_matched_alt_115_13 = false;
+                if (s == nullptr) {
+                    snk_h_matched_alt_115_13 = true;
                 }
-                if (!matched_alt_5) {
-                    if (s != none) {
-                        list<Int> part_xs_3 = s->xs;
-                        if (py::len(part_xs_3) == 0) {
-                            matched_alt_5 = true;
+                if (!snk_h_matched_alt_115_13) {
+                    if (s != nullptr) {
+                        snakehead::list<snakehead::Int> snk_h_part_xs_115_29 = s->xs;
+                        if (snakehead::len(snk_h_part_xs_115_29) == 0) {
+                            snk_h_matched_alt_115_13 = true;
                         }
                     }
                 }
-                if (matched_alt_5) {
-                    matched = true;
+                if (snk_h_matched_alt_115_13) {
+                    snk_h_matched_108_4 = true;
                     return "nothing";
                 }
             }
@@ -717,115 +920,132 @@ str shapes(Shape* s)
 }
 
 // L120: def table(d: dict[str, list[int]]) -> list[int]:
-list<Int> table(dict<str, list<Int>> d)
+snakehead::list<snakehead::Int> table(snakehead::dict<snakehead::str,
+                                      snakehead::list<snakehead::Int>> d)
 {
-    SNK_DEF("table", 120, list<Int>);
-
-    list<Int> out_;
-    bool matched = false;
-    bool matched_alt = false;
-    Int part_capture_x;
-    Int part_capture_y;
-            SNK_ROOTS(d, out_, part_capture_x, part_capture_y, (Int) x, (Int) part_capture_x_2,
-                    (list<Int>) part_capture_rest, (list<Int>) part_value_5);
+    static constexpr snakehead::Function fn_{"table", "match_or_nested.py", 120};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    snakehead::list<snakehead::Int> out_;
+    bool snk_h_matched_122_4 = false;
+    bool snk_h_matched_alt_123_13 = false;
+    snakehead::Int snk_h_part_capture_x_123_13;
+    snakehead::Int snk_h_part_capture_y_123_13;
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::list<snakehead::Int>, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_part_capture_x_123_13);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_part_capture_y_123_13);
     if (d.contains("a")) {
-        // L123: [x, y]
-        list<Int> item_1 = py::unfilled<list<Int>>();
+        // L123: [x, y]} | {"b": [y, x]}:
+        snakehead::list<snakehead::Int> item_1 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
         SNK_REQUIRE(d.item("a", item_1), 123);
-        list<Int> part_value = item_1;
-        if (py::len(part_value) == 2) {
-            part_capture_x = part_value.unchecked(0);  SNK_KEEP(part_capture_x);
-            part_capture_y = part_value.unchecked(1);  SNK_KEEP(part_capture_y);
-            matched_alt = true;
+        snakehead::list<snakehead::Int> snk_h_part_value_123_19 = item_1;
+        if (snakehead::len(snk_h_part_value_123_19) == 2) {
+            snakehead::shadow::root<2>(snk_roots_,
+                                       snk_h_part_capture_x_123_13 = snk_h_part_value_123_19.unchecked(0));
+            snakehead::shadow::root<3>(snk_roots_,
+                                       snk_h_part_capture_y_123_13 = snk_h_part_value_123_19.unchecked(1));
+            snk_h_matched_alt_123_13 = true;
         }
     }
-            SNK_GC();
-    if (!matched_alt) {
+    snakehead::shadow::safe_point();
+    if (!snk_h_matched_alt_123_13) {
         if (d.contains("b")) {
-            // L123: [y, x]
-            list<Int> item_2 = py::unfilled<list<Int>>();
+            // L123: [y, x]}:
+            snakehead::list<snakehead::Int> item_2 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
             SNK_REQUIRE(d.item("b", item_2), 123);
-            list<Int> part_value_2 = item_2;
-            if (py::len(part_value_2) == 2) {
-                part_capture_y = part_value_2.unchecked(0);  SNK_KEEP(part_capture_y);
-                part_capture_x = part_value_2.unchecked(1);  SNK_KEEP(part_capture_x);
-                matched_alt = true;
+            snakehead::list<snakehead::Int> snk_h_part_value_123_35 = item_2;
+            if (snakehead::len(snk_h_part_value_123_35) == 2) {
+                snakehead::shadow::root<3>(snk_roots_,
+                                           snk_h_part_capture_y_123_13 = snk_h_part_value_123_35.unchecked(0));
+                snakehead::shadow::root<2>(snk_roots_,
+                                           snk_h_part_capture_x_123_13 = snk_h_part_value_123_35.unchecked(1));
+                snk_h_matched_alt_123_13 = true;
             }
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     }
-    Int x;  SNK_KEEP(x);
-    if (matched_alt) {
-        x = part_capture_x;  SNK_KEEP(x);
-        Int y = part_capture_y;
-        matched = true;
-        out_ = list<Int>{x, y};  SNK_KEEP(out_);
+    snakehead::Int x;
+    snakehead::shadow::root<4>(snk_roots_, x);
+    if (snk_h_matched_alt_123_13) {
+        snakehead::shadow::root<4>(snk_roots_, x = snk_h_part_capture_x_123_13);
+        snakehead::Int y = snk_h_part_capture_y_123_13;
+        snk_h_matched_122_4 = true;
+        snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::list<snakehead::Int>{x, y});
     }
-    if (!matched) {
-        bool matched_alt_2 = false;
-        Int part_capture_x_2;  SNK_KEEP(part_capture_x_2);
+    if (!snk_h_matched_122_4) {
+        bool snk_h_matched_alt_125_13 = false;
+        snakehead::Int snk_h_part_capture_x_125_13;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_part_capture_x_125_13);
         if (d.contains("a")) {
-            // L125: [x]
-            list<Int> item_3 = py::unfilled<list<Int>>();
+            // L125: [x]} | {"b": [x], "c": _} if x > 5:
+            snakehead::list<snakehead::Int> item_3 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
             SNK_REQUIRE(d.item("a", item_3), 125);
-            list<Int> part_value_3 = item_3;
-            if (py::len(part_value_3) == 1) {
-                part_capture_x_2 = part_value_3.unchecked(0);  SNK_KEEP(part_capture_x_2);
-                matched_alt_2 = true;
+            snakehead::list<snakehead::Int> snk_h_part_value_125_19 = item_3;
+            if (snakehead::len(snk_h_part_value_125_19) == 1) {
+                snakehead::shadow::root<5>(snk_roots_,
+                                           snk_h_part_capture_x_125_13 = snk_h_part_value_125_19.unchecked(0));
+                snk_h_matched_alt_125_13 = true;
             }
         }
-                SNK_GC();
-        if (!matched_alt_2) {
+        snakehead::shadow::safe_point();
+        if (!snk_h_matched_alt_125_13) {
             if (d.contains("b") && d.contains("c")) {
-                // L125: [x]
-                list<Int> item_4 = py::unfilled<list<Int>>();
+                // L125: [x], "c": _} if x > 5:
+                snakehead::list<snakehead::Int> item_4 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
                 SNK_REQUIRE(d.item("b", item_4), 125);
-                list<Int> part_value_4 = item_4;
-                if (py::len(part_value_4) == 1) {
-                    part_capture_x_2 = part_value_4.unchecked(0);  SNK_KEEP(part_capture_x_2);
-                    matched_alt_2 = true;
+                snakehead::list<snakehead::Int> snk_h_part_value_125_32 = item_4;
+                if (snakehead::len(snk_h_part_value_125_32) == 1) {
+                    snakehead::shadow::root<5>(snk_roots_,
+                                               snk_h_part_capture_x_125_13 = snk_h_part_value_125_32.unchecked(0));
+                    snk_h_matched_alt_125_13 = true;
                 }
             }
-                    SNK_GC();
+            snakehead::shadow::safe_point();
         }
-        if (matched_alt_2) {
-            x = part_capture_x_2;  SNK_KEEP(x);
+        if (snk_h_matched_alt_125_13) {
+            snakehead::shadow::root<4>(snk_roots_, x = snk_h_part_capture_x_125_13);
             if (x > 5) {
-                matched = true;
-                out_ = list<Int>{x};  SNK_KEEP(out_);
+                snk_h_matched_122_4 = true;
+                snakehead::shadow::root<1>(snk_roots_, out_ = snakehead::list<snakehead::Int>{x});
             }
         }
-        if (!matched) {
-            bool matched_alt_3 = false;
-            list<Int> part_capture_rest = py::unset<list<Int>>();  SNK_KEEP(part_capture_rest);
+        if (!snk_h_matched_122_4) {
+            bool snk_h_matched_alt_127_13 = false;
+            snakehead::list<snakehead::Int> snk_h_part_capture_rest_127_13 = snakehead::unset<snakehead::list<snakehead::Int>>();
+            snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_rest_127_13);
             if (d.contains("c")) {
-                // L127: rest
-                list<Int> item_5 = py::unfilled<list<Int>>();
+                // L127: rest} | {"d": [_, *rest]}:
+                snakehead::list<snakehead::Int> item_5 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
                 SNK_REQUIRE(d.item("c", item_5), 127);
-                part_capture_rest = item_5;  SNK_KEEP(part_capture_rest);
-                matched_alt_3 = true;
+                snakehead::shadow::root<6>(snk_roots_, snk_h_part_capture_rest_127_13 = item_5);
+                snk_h_matched_alt_127_13 = true;
             }
-                    SNK_GC();
-            if (!matched_alt_3) {
+            snakehead::shadow::safe_point();
+            if (!snk_h_matched_alt_127_13) {
                 if (d.contains("d")) {
-                    // L127: [_, *rest]
-                    list<Int> item_6 = py::unfilled<list<Int>>();
+                    // L127: [_, *rest]}:
+                    snakehead::list<snakehead::Int> item_6 = snakehead::unfilled<snakehead::list<snakehead::Int>>();
                     SNK_REQUIRE(d.item("d", item_6), 127);
-                    list<Int> part_value_5 = item_6;  SNK_KEEP(part_value_5);
-                    if (py::len(part_value_5) >= 1) {
-                        part_capture_rest = part_value_5.slice(1,
-                                py::int_constant<std::int64_t{9223372036854775807}>());
-                                SNK_KEEP(part_capture_rest); SNK_GC();
-                        matched_alt_3 = true;
+                    snakehead::list<snakehead::Int> snk_h_part_value_127_33 = item_6;
+                    snakehead::shadow::root<7>(snk_roots_, snk_h_part_value_127_33);
+                    if (snakehead::len(snk_h_part_value_127_33) >= 1) {
+                        snakehead::shadow::root<6>(snk_roots_,
+                                                   snk_h_part_capture_rest_127_13 = snk_h_part_value_127_33.slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()));
+                        snakehead::shadow::safe_point();
+                        snk_h_matched_alt_127_13 = true;
                     }
-                            SNK_DROP(part_value_5);
+                    snakehead::shadow::unroot<7>(snk_roots_);
                 }
-                        SNK_GC();
+                snakehead::shadow::safe_point();
             }
-            if (matched_alt_3) {
-                list<Int> rest = part_capture_rest;
-                matched = true;
-                out_ = rest;  SNK_KEEP(out_);
+            if (snk_h_matched_alt_127_13) {
+                snakehead::list<snakehead::Int> rest = snk_h_part_capture_rest_127_13;
+                snk_h_matched_122_4 = true;
+                snakehead::shadow::root<1>(snk_roots_, out_ = rest);
             }
         }
     }
@@ -833,70 +1053,84 @@ list<Int> table(dict<str, list<Int>> d)
 }
 
 // L132: def loop(ts: list[Ty]) -> list[str]:
-list<str> loop(list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
+snakehead::list<snakehead::str> loop(snakehead::list<std::variant<TFun*, TInt, TList*, TPair*,
+                                     TStr>> ts)
 {
-    SNK_DEF("loop", 132, list<str>);
-
-    list<str> out_;
-            SNK_ROOTS(ts, out_, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_a_2, (Int) tmp_1);
-    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t : ts) {  SNK_KEEP(t); SNK_GC_POLL(134);
-        bool matched = false;
-        bool matched_alt = false;
+    static constexpr snakehead::Function fn_{"loop", "match_or_nested.py", 132};
+    SNK_FRAME(snakehead::list<snakehead::str>);
+    SNK_ENTER();
+    snakehead::list<snakehead::str> out_;
+    SNK_ROOTS(depth_.context(), decltype(ts), snakehead::list<snakehead::str>, std::variant<TFun*,
+              TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, ts);
+    snakehead::shadow::root<1>(snk_roots_, out_);
+    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t : ts) {
+        snakehead::shadow::root<2>(snk_roots_, t);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(134);
+        bool snk_h_matched_135_8 = false;
+        bool snk_h_matched_alt_136_17 = false;
         if (t.index() == 2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item = (*std::get_if<2>(&t))->item;
-            if (part_item.index() == 1) {
-                matched_alt = true;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_136_23 = (*std::get_if<2>(&t))->item;
+            snakehead::shadow::root<2>(snk_roots_, t);
+            if (snk_h_part_item_136_23.index() == 1) {
+                snk_h_matched_alt_136_17 = true;
             }
         }
-        if (!matched_alt) {
+        if (!snk_h_matched_alt_136_17) {
             if (t.index() == 3) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_a = (*std::get_if<3>(&t))->a;
-                if (part_a.index() == 1) {
-                    matched_alt = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_136_39 = (*std::get_if<3>(&t))->a;
+                snakehead::shadow::root<2>(snk_roots_, t);
+                if (snk_h_part_a_136_39.index() == 1) {
+                    snk_h_matched_alt_136_17 = true;
                 }
             }
         }
-        if (matched_alt) {
-            matched = true;
+        if (snk_h_matched_alt_136_17) {
+            snk_h_matched_135_8 = true;
             continue;
         }
-        if (!matched) {
-            bool matched_alt_2 = false;
+        if (!snk_h_matched_135_8) {
+            bool snk_h_matched_alt_138_17 = false;
             if (t.index() == 3) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_a_2 = (*std::get_if<3>(&t))->a;
-                        SNK_KEEP(part_a_2);
-                if (part_a_2.index() == 2) {
-                    std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_2 =
-                            (*std::get_if<2>(&part_a_2))->item;
-                    if (part_item_2.index() == 4) {
-                        matched_alt_2 = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_a_138_23 = (*std::get_if<3>(&t))->a;
+                snakehead::shadow::root<3>(snk_roots_, snk_h_part_a_138_23);
+                snakehead::shadow::root<2>(snk_roots_, t);
+                if (snk_h_part_a_138_23.index() == 2) {
+                    std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_138_29 = (*std::get_if<2>(&snk_h_part_a_138_23))->item;
+                    snakehead::shadow::root<3>(snk_roots_, snk_h_part_a_138_23);
+                    if (snk_h_part_item_138_29.index() == 4) {
+                        snk_h_matched_alt_138_17 = true;
                     }
                 }
-                        SNK_DROP(part_a_2);
+                snakehead::shadow::unroot<3>(snk_roots_);
             }
-            if (!matched_alt_2) {
+            if (!snk_h_matched_alt_138_17) {
                 if (t.index() == 0) {
-                    tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params =
-                            (*std::get_if<0>(&t))->params;
-                    // L138: TFun((), TStr())
-                    Int tmp_1 = py::len(part_params);  SNK_KEEP(tmp_1); SNK_CHECK(138);
+                    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_138_51 = (*std::get_if<0>(&t))->params;
+                    snakehead::shadow::root<2>(snk_roots_, t);
+                    // L138: TFun((), TStr()):
+                    snakehead::Int tmp_1 = snakehead::len(snk_h_part_params_138_51);
+                    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                    SNK_CHECK(138);
                     if (tmp_1 == 0) {
-                        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_ret =
-                                (*std::get_if<0>(&t))->ret;
-                        if (part_ret.index() == 4) {
-                            matched_alt_2 = true;
+                        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_ret_138_55 = (*std::get_if<0>(&t))->ret;
+                        snakehead::shadow::root<2>(snk_roots_, t);
+                        if (snk_h_part_ret_138_55.index() == 4) {
+                            snk_h_matched_alt_138_17 = true;
                         }
                     }
                 }
             }
-            if (matched_alt_2) {
-                matched = true;
+            if (snk_h_matched_alt_138_17) {
+                snk_h_matched_135_8 = true;
                 break;
             }
-            if (!matched) {
+            if (!snk_h_matched_135_8) {
                 // L141: out.append(inner(t))
-                str inner_1 = match_or_nested::inner(t);  SNK_CHECK(141);
+                snakehead::str inner_1 = ::snk::match_or_nested::inner(t);
+                SNK_CHECK(141);
                 out_.append(inner_1);
             }
         }
@@ -905,176 +1139,230 @@ list<str> loop(list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
 }
 
 // L145: def params(t: Ty) -> str:
-str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
+snakehead::str params(std::variant<TFun*, TInt, TList*, TPair*, TStr> t)
 {
-    SNK_DEF("params", 145, str);
-
-    bool matched = false;
-    bool matched_alt = false;
-    list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_capture_more =
-            py::unset<list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>>();
-            SNK_ROOTS(t, part_capture_more,
-                    (tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) part_params,
-                    (Int) tmp_1, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_item,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_2,
-                    (tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) part_params_2,
-                    (Int) tmp_3, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_item_2,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_4, (str) value_1,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_capture_x,
-                    (tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) part_params_3,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_capture_x_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) part_item_3,
-                    (tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) part_params_4,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) x, (str) value_2);
+    static constexpr snakehead::Function fn_{"params", "match_or_nested.py", 145};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    bool snk_h_matched_146_4 = false;
+    bool snk_h_matched_alt_147_13 = false;
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_capture_more_147_13 = snakehead::unset<snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>>();
+    SNK_ROOTS(depth_.context(), decltype(t), snakehead::list<std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>>, snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
+              snakehead::Int, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
+              snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>, snakehead::Int,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::list<std::variant<TFun*,
+              TInt, TList*, TPair*, TStr>>, snakehead::str, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, t);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_part_capture_more_147_13);
     if (t.index() == 0) {
-        tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params =
-                (*std::get_if<0>(&t))->params;  SNK_KEEP(part_params); SNK_GC();
-        // L147: TFun((TInt(), *more), _)
-        Int tmp_1 = py::len(part_params);  SNK_KEEP(tmp_1); SNK_CHECK(147);
+        snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_147_18 = (*std::get_if<0>(&t))->params;
+        snakehead::shadow::root<2>(snk_roots_, snk_h_part_params_147_18);
+        snakehead::shadow::root<0>(snk_roots_, t);
+        snakehead::shadow::safe_point();
+        // L147: TFun((TInt(), *more), _) | TFun((_, TInt(), *more), _):
+        snakehead::Int tmp_1 = snakehead::len(snk_h_part_params_147_18);
+        snakehead::shadow::root<3>(snk_roots_, tmp_1);
+        SNK_CHECK(147);
         if (tmp_1 >= 1) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item = part_params[0];
-                    SNK_KEEP(part_item);
-            if (part_item.index() == 1) {
-                list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 =
-                        part_params.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
-                        SNK_KEEP(tmp_2); SNK_CHECK_GC(147);
-                part_capture_more = tmp_2.copy();
-                        SNK_KEEP(part_capture_more); SNK_DROP(tmp_2); SNK_CHECK_GC(147);
-                matched_alt = true;
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_147_19 = snk_h_part_params_147_18[0];
+            snakehead::shadow::root<4>(snk_roots_, snk_h_part_item_147_19);
+            if (snk_h_part_item_147_19.index() == 1) {
+                // L147: *more), _) | TFun((_, TInt(), *more), _):
+                snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 = snk_h_part_params_147_18.slice(1,
+                                                                                                                        snakehead::int_constant<std::int64_t{9223372036854775807}>());
+                snakehead::shadow::root<5>(snk_roots_, tmp_2);
+                SNK_CHECK(147);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<1>(snk_roots_,
+                                           snk_h_part_capture_more_147_13 = tmp_2.copy());
+                snakehead::shadow::unroot<5>(snk_roots_);
+                SNK_CHECK(147);
+                snakehead::shadow::safe_point();
+                snk_h_matched_alt_147_13 = true;
             }
-                    SNK_DROP(part_item);
+            snakehead::shadow::unroot<4>(snk_roots_);
         }
-                SNK_DROP(part_params);
+        snakehead::shadow::unroot<2>(snk_roots_);
     }
-    if (!matched_alt) {
+    if (!snk_h_matched_alt_147_13) {
         if (t.index() == 0) {
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params_2 =
-                    (*std::get_if<0>(&t))->params;  SNK_KEEP(part_params_2); SNK_GC();
-            // L147: TFun((_, TInt(), *more), _)
-            Int tmp_3 = py::len(part_params_2);  SNK_KEEP(tmp_3); SNK_CHECK(147);
+            snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_147_45 = (*std::get_if<0>(&t))->params;
+            snakehead::shadow::root<6>(snk_roots_, snk_h_part_params_147_45);
+            snakehead::shadow::root<0>(snk_roots_, t);
+            snakehead::shadow::safe_point();
+            // L147: TFun((_, TInt(), *more), _):
+            snakehead::Int tmp_3 = snakehead::len(snk_h_part_params_147_45);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            SNK_CHECK(147);
             if (tmp_3 >= 2) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_2 = part_params_2[1];
-                        SNK_KEEP(part_item_2);
-                if (part_item_2.index() == 1) {
-                    list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 =
-                            part_params_2.slice(2,
-                            py::int_constant<std::int64_t{9223372036854775807}>());
-                            SNK_KEEP(tmp_4); SNK_CHECK_GC(147);
-                    part_capture_more = tmp_4.copy();
-                            SNK_KEEP(part_capture_more); SNK_DROP(tmp_4); SNK_CHECK_GC(147);
-                    matched_alt = true;
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_147_49 = snk_h_part_params_147_45[1];
+                snakehead::shadow::root<8>(snk_roots_, snk_h_part_item_147_49);
+                if (snk_h_part_item_147_49.index() == 1) {
+                    // L147: *more), _):
+                    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 = snk_h_part_params_147_45.slice(2,
+                                                                                                                            snakehead::int_constant<std::int64_t{9223372036854775807}>());
+                    snakehead::shadow::root<9>(snk_roots_, tmp_4);
+                    SNK_CHECK(147);
+                    snakehead::shadow::safe_point();
+                    snakehead::shadow::root<1>(snk_roots_,
+                                               snk_h_part_capture_more_147_13 = tmp_4.copy());
+                    snakehead::shadow::unroot<9>(snk_roots_);
+                    SNK_CHECK(147);
+                    snakehead::shadow::safe_point();
+                    snk_h_matched_alt_147_13 = true;
                 }
-                        SNK_DROP(part_item_2);
+                snakehead::shadow::unroot<8>(snk_roots_);
             }
-                    SNK_DROP(part_params_2);
+            snakehead::shadow::unroot<6>(snk_roots_);
         }
     }
-    if (matched_alt) {
-        list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more = part_capture_more;
-        matched = true;
+    if (snk_h_matched_alt_147_13) {
+        snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more = snk_h_part_capture_more_147_13;
+        snk_h_matched_146_4 = true;
         // L148: return f"int first {len(more)} {more}"
-        Int tmp_5 = py::len(more);  SNK_CHECK(148);
-        str value_1 = py::format("int first ", tmp_5, " ", more);
-                SNK_KEEP(value_1); SNK_CHECK_GC(148);
+        snakehead::Int tmp_5 = snakehead::len(more);
+        SNK_CHECK(148);
+        snakehead::str value_1 = snakehead::format("int first ", tmp_5, " ", more);
+        snakehead::shadow::root<10>(snk_roots_, value_1);
+        SNK_CHECK(148);
+        snakehead::shadow::safe_point();
         return value_1;
     }
-            SNK_DROP(part_capture_more);
-    if (!matched) {
-        bool matched_alt_2 = false;
-        bool matched_alt_3 = false;
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x;  SNK_KEEP(part_capture_x);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    if (!snk_h_matched_146_4) {
+        bool snk_h_matched_alt_149_13 = false;
+        bool snk_h_matched_alt_149_14 = false;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_149_14;
+        snakehead::shadow::root<11>(snk_roots_, snk_h_part_capture_x_149_14);
         if (t.index() == 0) {
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params_3 =
-                    (*std::get_if<0>(&t))->params;  SNK_KEEP(part_params_3); SNK_GC();
-            // L149: TFun((x,), _)
-            Int tmp_6 = py::len(part_params_3);  SNK_CHECK(149);
+            snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_149_19 = (*std::get_if<0>(&t))->params;
+            snakehead::shadow::root<12>(snk_roots_, snk_h_part_params_149_19);
+            snakehead::shadow::root<0>(snk_roots_, t);
+            snakehead::shadow::safe_point();
+            // L149: TFun((x,), _) | TPair(x, _, _)) | TList(TFun((x, _), _)):
+            snakehead::Int tmp_6 = snakehead::len(snk_h_part_params_149_19);
+            SNK_CHECK(149);
             if (tmp_6 == 1) {
-                part_capture_x = part_params_3[0];  SNK_KEEP(part_capture_x);
-                matched_alt_3 = true;
+                snakehead::shadow::root<11>(snk_roots_,
+                                            snk_h_part_capture_x_149_14 = snk_h_part_params_149_19[0]);
+                snk_h_matched_alt_149_14 = true;
             }
-                    SNK_DROP(part_params_3);
+            snakehead::shadow::unroot<12>(snk_roots_);
         }
-        if (!matched_alt_3) {
+        if (!snk_h_matched_alt_149_14) {
             if (t.index() == 3) {
-                part_capture_x = (*std::get_if<3>(&t))->a;  SNK_KEEP(part_capture_x); SNK_GC();
-                matched_alt_3 = true;
+                snakehead::shadow::root<11>(snk_roots_,
+                                            snk_h_part_capture_x_149_14 = (*std::get_if<3>(&t))->a);
+                snakehead::shadow::root<0>(snk_roots_, t);
+                snakehead::shadow::safe_point();
+                snk_h_matched_alt_149_14 = true;
             }
         }
-        std::variant<TFun*, TInt, TList*, TPair*, TStr> part_capture_x_2;
-                SNK_KEEP(part_capture_x_2);
-        if (matched_alt_3) {
-            part_capture_x_2 = part_capture_x;  SNK_KEEP(part_capture_x_2);
-            matched_alt_2 = true;
+        std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_capture_x_149_13;
+        snakehead::shadow::root<13>(snk_roots_, snk_h_part_capture_x_149_13);
+        if (snk_h_matched_alt_149_14) {
+            snakehead::shadow::root<13>(snk_roots_,
+                                        snk_h_part_capture_x_149_13 = snk_h_part_capture_x_149_14);
+            snk_h_matched_alt_149_13 = true;
         }
-                SNK_DROP(part_capture_x);
-        if (!matched_alt_2) {
+        snakehead::shadow::unroot<11>(snk_roots_);
+        if (!snk_h_matched_alt_149_13) {
             if (t.index() == 2) {
-                std::variant<TFun*, TInt, TList*, TPair*, TStr> part_item_3 =
-                        (*std::get_if<2>(&t))->item;  SNK_KEEP(part_item_3); SNK_GC();
-                if (part_item_3.index() == 0) {
-                    tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> part_params_4 =
-                            (*std::get_if<0>(&part_item_3))->params;
-                            SNK_KEEP(part_params_4); SNK_GC();
-                    // L149: TList(TFun((x, _), _))
-                    Int tmp_7 = py::len(part_params_4);  SNK_CHECK(149);
+                std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_part_item_149_54 = (*std::get_if<2>(&t))->item;
+                snakehead::shadow::root<14>(snk_roots_, snk_h_part_item_149_54);
+                snakehead::shadow::root<0>(snk_roots_, t);
+                snakehead::shadow::safe_point();
+                if (snk_h_part_item_149_54.index() == 0) {
+                    snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> snk_h_part_params_149_59 = (*std::get_if<0>(&snk_h_part_item_149_54))->params;
+                    snakehead::shadow::root<15>(snk_roots_, snk_h_part_params_149_59);
+                    snakehead::shadow::root<14>(snk_roots_, snk_h_part_item_149_54);
+                    snakehead::shadow::safe_point();
+                    // L149: TList(TFun((x, _), _)):
+                    snakehead::Int tmp_7 = snakehead::len(snk_h_part_params_149_59);
+                    SNK_CHECK(149);
                     if (tmp_7 == 2) {
-                        part_capture_x_2 = part_params_4[0];  SNK_KEEP(part_capture_x_2);
-                        matched_alt_2 = true;
+                        snakehead::shadow::root<13>(snk_roots_,
+                                                    snk_h_part_capture_x_149_13 = snk_h_part_params_149_59[0]);
+                        snk_h_matched_alt_149_13 = true;
                     }
-                            SNK_DROP(part_params_4);
+                    snakehead::shadow::unroot<15>(snk_roots_);
                 }
-                        SNK_DROP(part_item_3);
+                snakehead::shadow::unroot<14>(snk_roots_);
             }
         }
-        if (matched_alt_2) {
-            std::variant<TFun*, TInt, TList*, TPair*, TStr> x = part_capture_x_2;  SNK_KEEP(x);
-            matched = true;
+        if (snk_h_matched_alt_149_13) {
+            std::variant<TFun*, TInt, TList*, TPair*, TStr> x = snk_h_part_capture_x_149_13;
+            snakehead::shadow::root<16>(snk_roots_, x);
+            snk_h_matched_146_4 = true;
             // L150: return f"one {x}"
-            str value_2 = py::format("one ", match_or_nested::union_text_(x));
-                    SNK_KEEP(value_2); SNK_DROP(x); SNK_CHECK_GC(150);
+            snakehead::str value_2 = snakehead::format("one ",
+                                                       ::snk::match_or_nested::union_text_(x));
+            snakehead::shadow::root<17>(snk_roots_, value_2);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(150);
+            snakehead::shadow::safe_point();
             return value_2;
         }
-                SNK_DROP(part_capture_x_2);
-        if (!matched) {
+        snakehead::shadow::unroot<13>(snk_roots_);
+        if (!snk_h_matched_146_4) {
             return "none";
         }
     }
-            SNK_DROP(t);
-    py::unreachable();  SNK_GC();
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::unreachable();
+    snakehead::shadow::safe_point();
 }
 
 // L155: def ends(ts: tuple[Ty, ...]) -> str:
-str ends(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
+snakehead::str ends(snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
 {
-    SNK_DEF("ends", 155, str);
-
-    // L157: ()
-    Int tmp_1 = py::len(ts);  SNK_CHECK(157);
-            SNK_ROOTS(ts, tmp_1, (std::variant<TFun*, TInt, TList*, TPair*, TStr>) x,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) y, (str) value_1);
+    static constexpr snakehead::Function fn_{"ends", "match_or_nested.py", 155};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L157: ():
+    snakehead::Int tmp_1 = snakehead::len(ts);
+    SNK_CHECK(157);
+    SNK_ROOTS(depth_.context(), decltype(ts), snakehead::Int, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, std::variant<TFun*, TInt, TList*, TPair*, TStr>, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, ts);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     if (tmp_1 == 0) {
         return "empty";
     } else {
-        // L159: (x, *_, y) | (x as y,)
-        Int tmp_2 = py::len(ts);  SNK_CHECK(159);
+        // L159: (x, *_, y) | (x as y,):
+        snakehead::Int tmp_2 = snakehead::len(ts);
+        SNK_CHECK(159);
         bool or_1 = tmp_2 >= 2;
         if (!or_1) {
-            Int tmp_3 = py::len(ts);  SNK_CHECK(159);
+            snakehead::Int tmp_3 = snakehead::len(ts);
+            SNK_CHECK(159);
             or_1 = tmp_3 == 1;
         }
         if (or_1) {
-            // L159: (x, *_, y) | (x as y,)
-            Int tmp_4 = py::len(ts);  SNK_CHECK(159);
+            // L159: (x, *_, y) | (x as y,):
+            snakehead::Int tmp_4 = snakehead::len(ts);
+            SNK_CHECK(159);
             std::variant<TFun*, TInt, TList*, TPair*, TStr> x = tmp_4 >= 2 ? ts[0] : ts[0];
-                    SNK_KEEP(x);
-            // L159: (x, *_, y) | (x as y,)
-            Int tmp_5 = py::len(ts);  SNK_CHECK(159);
+            snakehead::shadow::root<2>(snk_roots_, x);
+            // L159: (x, *_, y) | (x as y,):
+            snakehead::Int tmp_5 = snakehead::len(ts);
+            SNK_CHECK(159);
             std::variant<TFun*, TInt, TList*, TPair*, TStr> y = tmp_5 >= 2 ? ts[-1] : ts[0];
-                    SNK_KEEP(y);
+            snakehead::shadow::root<3>(snk_roots_, y);
             // L160: return f"{x} {y}"
-            str value_1 = py::format(match_or_nested::union_text_(x), " ",
-                    match_or_nested::union_text_(y));
-                    SNK_KEEP(value_1); SNK_DROP(x, y); SNK_CHECK_GC(160);
+            snakehead::str value_1 = snakehead::format(::snk::match_or_nested::union_text_(x), " ",
+                                                       ::snk::match_or_nested::union_text_(y));
+            snakehead::shadow::root<4>(snk_roots_, value_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(160);
+            snakehead::shadow::safe_point();
             return value_1;
         } else {
             return "none";
@@ -1085,307 +1373,331 @@ str ends(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts)
 // L165: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 165, void);
-
-    auto held = std::pair<TInt, TStr>{TInt{}, TStr{}};
-    auto& [i, s] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (TFun*) f,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) ts, (list<bool>) comp,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t_item_1, (str) inner_1,
-                    (list<str>) loop_1, (list<str>) loop_2, (list<str>) loop_3,
-                    (py::shadow::ErasedWide) held_3, (Shape*) sh,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) more,
-                    (py::shadow::ErasedWide) held_4,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t_item_2, (str) ends_1,
-                    (str) ends_2, (py::shadow::ErasedWide) held_5, (dict<str, list<Int>>) d,
-                    (list<list<str>>) comp_2,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_1,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) a, (list<str>) comp_3,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_2,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) b, (list<list<Int>>) comp_4,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_3,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) a_2, (list<Int>) comp_5,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_4,
-                    (std::variant<TFun*, TInt, TList*, TPair*, TStr>) b_2);
-            SNK_KEEP(held);
-    auto held_2 = std::pair<TList*, TList*>{
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}),
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})};
-            SNK_KEEP(held_2); SNK_GC();
-    auto& [li, ls] = held_2;
-    TFun* f = py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i});
-            SNK_KEEP(f); SNK_GC();
-    list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>,
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls}, 0)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 2)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, 3)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, 1)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 1)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 0)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 9)},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>,
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<3>,
-            py::init_rooted(py::make<TPair>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
-            SNK_KEEP(ts); SNK_DROP(f); SNK_GC();
+    static constexpr snakehead::Function fn_{"main", "match_or_nested.py", 165};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    auto snk_held_5 = std::pair<TInt, TStr>{TInt{}, TStr{}};
+    auto& [i, s] = snk_held_5;
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, TFun*,
+              snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>,
+              snakehead::list<bool>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              std::variant<TFun*, TInt, TList*, TPair*, TStr>, std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>, snakehead::str, snakehead::list<snakehead::str>,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
+              snakehead::shadow::ErasedWide, Shape*, snakehead::list<std::variant<TFun*, TInt,
+              TList*, TPair*, TStr>>, snakehead::shadow::ErasedWide, std::variant<TFun*, TInt,
+              TList*, TPair*, TStr>, snakehead::str, snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>,
+              snakehead::list<snakehead::list<snakehead::str>>, snakehead::list<std::variant<TFun*,
+              TInt, TList*, TPair*, TStr>>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::list<snakehead::str>, snakehead::list<std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<std::variant<TFun*,
+              TInt, TList*, TPair*, TStr>>, std::variant<TFun*, TInt, TList*, TPair*, TStr>,
+              snakehead::list<snakehead::Int>, snakehead::list<std::variant<TFun*, TInt, TList*,
+              TPair*, TStr>>, std::variant<TFun*, TInt, TList*, TPair*, TStr>);
+    snakehead::shadow::root<0>(snk_roots_, snk_held_5);
+    auto snk_held_6 = std::pair<TList*, TList*>{snakehead::init_rooted(snakehead::make<TList>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}),
+                                                snakehead::init_rooted(snakehead::make<TList>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})};
+    snakehead::shadow::root<1>(snk_roots_, snk_held_6);
+    snakehead::shadow::safe_point();
+    auto& [li, ls] = snk_held_6;
+    TFun* f = snakehead::init_rooted(snakehead::make<TFun>(),
+                                     snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*,
+                                     TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
+                                     std::variant<TFun*, TInt, TList*, TPair*,
+                                     TStr>{std::in_place_index<1>, i});
+    snakehead::shadow::root<2>(snk_roots_, f);
+    snakehead::shadow::safe_point();
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts{std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<1>, i},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<4>, s},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<2>, li},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<2>, ls},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<0>, f},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<TList>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li})},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls})},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls}, 0)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 2)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, 3)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, 1)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 1)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 0)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, ls}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f}, 9)},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<TList>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f})},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, f})},
+                                                                        std::variant<TFun*, TInt,
+                                                                        TList*, TPair*,
+                                                                        TStr>{std::in_place_index<3>, snakehead::init_rooted(snakehead::make<TPair>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
+    snakehead::shadow::root<3>(snk_roots_, ts);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::safe_point();
     // L171: print([ints(t) for t in ts])
-    list<bool> comp;  SNK_KEEP(comp);
-    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_2 : ts) {
-                SNK_KEEP(t_2); SNK_GC_POLL(171);
-        bool ints_1 = match_or_nested::ints(t_2);  SNK_CHECK(171);
-        comp.append(ints_1);
+    snakehead::list<bool> snk_h_comp_171_10;
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_171_10);
+    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_t_171_10 : ts) {
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_171_10);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(171);
+        // L171: [ints(t) for t in ts])
+        bool ints_1 = ::snk::match_or_nested::ints(snk_h_v_t_171_10);
+        SNK_CHECK(171);
+        snk_h_comp_171_10.append(ints_1);
     }
-    py::print(comp);  SNK_DROP(comp); SNK_GC();
-    std::variant<TFun*, TInt, TList*, TPair*, TStr> t;  SNK_KEEP(t);
+    snakehead::print(snk_h_comp_171_10);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_171_10);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::safe_point();
+    std::variant<TFun*, TInt, TList*, TPair*, TStr> t;
+    snakehead::shadow::root<6>(snk_roots_, t);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_1 : ts) {
-                SNK_KEEP(t_item_1); SNK_GC();
-        t = t_item_1;  SNK_KEEP(t); SNK_POLL(172);
+        snakehead::shadow::root<7>(snk_roots_, t_item_1);
+        snakehead::shadow::safe_point();
+        snakehead::shadow::root<6>(snk_roots_, t = t_item_1);
+        SNK_SAFEPOINT(172);
         // L173: print(inner(t), captured_last(t))
-        str inner_1 = match_or_nested::inner(t);  SNK_KEEP(inner_1); SNK_CHECK(173);
-        py::print(inner_1, match_or_nested::captured_last(t));  SNK_DROP(inner_1); SNK_CHECK(173);
+        snakehead::str inner_1 = ::snk::match_or_nested::inner(t);
+        snakehead::shadow::root<8>(snk_roots_, inner_1);
+        SNK_CHECK(173);
+        snakehead::print(inner_1, ::snk::match_or_nested::captured_last(t));
+        snakehead::shadow::root<8>(snk_roots_, inner_1);
+        snakehead::shadow::unroot<8>(snk_roots_);
+        SNK_CHECK(173);
     }
     // L174: print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
-    list<str> loop_1 = match_or_nested::loop(ts);  SNK_KEEP(loop_1); SNK_CHECK(174);
-    list<str> loop_2 = match_or_nested::loop(
-            list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
-            SNK_KEEP(loop_2); SNK_CHECK(174);
-    list<str> loop_3 = match_or_nested::loop(
-            list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
-            SNK_KEEP(loop_3); SNK_CHECK_GC(174);
-    py::print(loop_1, loop_2, loop_3);  SNK_DROP(loop_1, loop_2, loop_3); SNK_CHECK_GC(174);
+    snakehead::list<snakehead::str> loop_1 = ::snk::match_or_nested::loop(ts);
+    snakehead::shadow::root<9>(snk_roots_, loop_1);
+    SNK_CHECK(174);
+    snakehead::list<snakehead::str> loop_2 = ::snk::match_or_nested::loop(snakehead::list<std::variant<TFun*,
+                                                                          TInt, TList*, TPair*,
+                                                                          TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
+    snakehead::shadow::root<10>(snk_roots_, loop_2);
+    SNK_CHECK(174);
+    snakehead::list<snakehead::str> loop_3 = ::snk::match_or_nested::loop(snakehead::list<std::variant<TFun*,
+                                                                          TInt, TList*, TPair*,
+                                                                          TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
+    snakehead::shadow::root<11>(snk_roots_, loop_3);
+    SNK_CHECK(174);
+    snakehead::shadow::safe_point();
+    snakehead::print(loop_1, loop_2, loop_3);
+    snakehead::shadow::root<9>(snk_roots_, loop_1);
+    snakehead::shadow::root<10>(snk_roots_, loop_2);
+    snakehead::shadow::root<11>(snk_roots_, loop_3);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(174);
+    snakehead::shadow::safe_point();
     {
-        auto&& held_3 =
-                list<Shape*>{py::init(py::make<Dot>(), "d", std::pair<Int, Int>{0, 4}, list<Int>()),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{0, 4}, list<Int>{1, 2, 3}),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{5, 0}, list<Int>()),
-                py::init(py::make<Shape>(), "any", std::pair<Int, Int>{1, 2}, list<Int>()),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1}, list<Int>{9}),
-                py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1}, list<Int>())};
-                SNK_KEEP(held_3); SNK_GC();
-        for (Shape* sh : held_3) {  SNK_KEEP(sh); SNK_GC_POLL(175);
+        auto&& snk_held_7 = snakehead::list<Shape*>{snakehead::init(snakehead::make<Dot>(), "d", std::pair<snakehead::Int, snakehead::Int>{0, 4}, snakehead::list<snakehead::Int>()),
+                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{0, 4}, snakehead::list<snakehead::Int>{1, 2, 3}),
+                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{5, 0}, snakehead::list<snakehead::Int>()),
+                                                    snakehead::init(snakehead::make<Shape>(), "any", std::pair<snakehead::Int, snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>()),
+                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>{9}),
+                                                    snakehead::init(snakehead::make<Shape>(), "s", std::pair<snakehead::Int, snakehead::Int>{1, 1}, snakehead::list<snakehead::Int>())};
+        snakehead::shadow::root<12>(snk_roots_, snk_held_7);
+        snakehead::shadow::safe_point();
+        for (Shape* sh : snk_held_7) {
+            snakehead::shadow::root<13>(snk_roots_, sh);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(175);
             // L177: print(shapes(sh))
-            str shapes_1 = match_or_nested::shapes(sh);  SNK_CHECK(177);
-            py::print(shapes_1);  SNK_CHECK(177);
+            snakehead::str shapes_1 = ::snk::match_or_nested::shapes(sh);
+            SNK_CHECK(177);
+            snakehead::print(shapes_1);
+            SNK_CHECK(177);
         }
     }
     // L178: print(shapes(None))
-    str shapes_2 = match_or_nested::shapes(nullptr);  SNK_CHECK(178);
-    py::print(shapes_2);  SNK_CHECK_GC(178);
-    list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>,
-            py::init_rooted(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>,
-            py::init_rooted(py::make<TFun>(),
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i})})}};
-            SNK_KEEP(more); SNK_GC();
+    snakehead::str shapes_2 = ::snk::match_or_nested::shapes(nullptr);
+    SNK_CHECK(178);
+    snakehead::print(shapes_2);
+    SNK_CHECK(178);
+    snakehead::shadow::safe_point();
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> more{std::variant<TFun*, TInt,
+                                                                          TList*, TPair*,
+                                                                          TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
+                                                                          std::variant<TFun*, TInt,
+                                                                          TList*, TPair*,
+                                                                          TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})},
+                                                                          std::variant<TFun*, TInt,
+                                                                          TList*, TPair*,
+                                                                          TStr>{std::in_place_index<2>, snakehead::init_rooted(snakehead::make<TList>(), std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<0>, snakehead::init_rooted(snakehead::make<TFun>(), snakehead::tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i})})}};
+    snakehead::shadow::root<14>(snk_roots_, more);
+    snakehead::shadow::safe_point();
     {
-        auto&& held_4 = ts + more;  SNK_KEEP(held_4); SNK_GC();
-        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_2 : held_4) {
-                    SNK_KEEP(t_item_2); SNK_GC();
-            t = t_item_2;  SNK_KEEP(t); SNK_POLL(180);
+        auto&& snk_held_8 = ts + more;
+        snakehead::shadow::root<15>(snk_roots_, snk_held_8);
+        snakehead::shadow::safe_point();
+        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_2 : snk_held_8) {
+            snakehead::shadow::root<16>(snk_roots_, t_item_2);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<6>(snk_roots_, t = t_item_2);
+            SNK_SAFEPOINT(180);
             // L181: print(params(t))
-            str params_1 = match_or_nested::params(t);  SNK_CHECK(181);
-            py::print(params_1);  SNK_CHECK(181);
+            snakehead::str params_1 = ::snk::match_or_nested::params(t);
+            SNK_CHECK(181);
+            snakehead::print(params_1);
+            SNK_CHECK(181);
         }
     }
-            SNK_DROP(t);
+    snakehead::shadow::unroot<6>(snk_roots_);
     // L182: print(ends(()), ends((s,)), ends((s, i, li)))
-    str ends_1 = match_or_nested::ends(tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>());
-            SNK_KEEP(ends_1); SNK_CHECK_GC(182);
-    str ends_2 = match_or_nested::ends(
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
-            SNK_KEEP(ends_2); SNK_CHECK(182);
-    str ends_3 = match_or_nested::ends(
-            tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}});
-            SNK_CHECK(182);
-    py::print(ends_1, ends_2, ends_3);  SNK_DROP(ends_1, ends_2); SNK_CHECK_GC(182);
+    snakehead::str ends_1 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
+                                                         TInt, TList*, TPair*, TStr>>());
+    snakehead::shadow::root<17>(snk_roots_, ends_1);
+    SNK_CHECK(182);
+    snakehead::shadow::safe_point();
+    snakehead::str ends_2 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
+                                                         TInt, TList*, TPair*,
+                                                         TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}});
+    snakehead::shadow::root<18>(snk_roots_, ends_2);
+    SNK_CHECK(182);
+    snakehead::str ends_3 = ::snk::match_or_nested::ends(snakehead::tuple_of<std::variant<TFun*,
+                                                         TInt, TList*, TPair*,
+                                                         TStr>>{std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}, std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}});
+    SNK_CHECK(182);
+    snakehead::print(ends_1, ends_2, ends_3);
+    snakehead::shadow::root<17>(snk_roots_, ends_1);
+    snakehead::shadow::root<18>(snk_roots_, ends_2);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(182);
+    snakehead::shadow::safe_point();
     {
-        auto&& held_5 = list<dict<str, list<Int>>>{dict<str, list<Int>>{{"a", list<Int>{1, 2}}},
-                dict<str, list<Int>>{{"b", list<Int>{1, 2}}},
-                dict<str, list<Int>>{{"a", list<Int>{1}}, {"b", list<Int>{7}}, {"c", list<Int>{3}}},
-                dict<str, list<Int>>{{"a", list<Int>{6}}},
-                dict<str, list<Int>>{{"d", list<Int>{4, 5, 6}}},
-                dict<str, list<Int>>{{"e", list<Int>{1}}}};  SNK_KEEP(held_5);
-        for (dict<str, list<Int>> d : held_5) {  SNK_KEEP(d); SNK_GC_POLL(183);
+        auto&& snk_held_9 = snakehead::list<snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>>{snakehead::dict<snakehead::str,
+                                                                                                              snakehead::list<snakehead::Int>>{{"a", snakehead::list<snakehead::Int>{1, 2}}},
+                                                                                                              snakehead::dict<snakehead::str,
+                                                                                                              snakehead::list<snakehead::Int>>{{"b", snakehead::list<snakehead::Int>{1, 2}}},
+                                                                                                              snakehead::dict<snakehead::str,
+                                                                                                              snakehead::list<snakehead::Int>>{{"a", snakehead::list<snakehead::Int>{1}}, {"b", snakehead::list<snakehead::Int>{7}}, {"c", snakehead::list<snakehead::Int>{3}}},
+                                                                                                              snakehead::dict<snakehead::str,
+                                                                                                              snakehead::list<snakehead::Int>>{{"a", snakehead::list<snakehead::Int>{6}}},
+                                                                                                              snakehead::dict<snakehead::str,
+                                                                                                              snakehead::list<snakehead::Int>>{{"d", snakehead::list<snakehead::Int>{4, 5, 6}}},
+                                                                                                              snakehead::dict<snakehead::str,
+                                                                                                              snakehead::list<snakehead::Int>>{{"e", snakehead::list<snakehead::Int>{1}}}};
+        snakehead::shadow::root<19>(snk_roots_, snk_held_9);
+        for (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> d : snk_held_9) {
+            snakehead::shadow::root<20>(snk_roots_, d);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(183);
             // L184: print(table(d))
-            list<Int> table_1 = match_or_nested::table(d);  SNK_CHECK(184);
-            py::print(table_1);  SNK_CHECK(184);
+            snakehead::list<snakehead::Int> table_1 = ::snk::match_or_nested::table(d);
+            SNK_CHECK(184);
+            snakehead::print(table_1);
+            SNK_CHECK(184);
         }
     }
     // L185: print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
-    list<list<str>> comp_2;  SNK_KEEP(comp_2);
-    list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_1 = ts.slice(2, 9);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(185);
-    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> a : tmp_1) {
-                SNK_KEEP(a); SNK_GC_POLL(185);
-        list<str> comp_3;  SNK_KEEP(comp_3);
-        list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 = ts.slice(2, 9);
-                SNK_KEEP(tmp_2); SNK_CHECK(185);
-        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b : tmp_2) {
-                    SNK_KEEP(b); SNK_GC_POLL(185);
-            str both_1 = match_or_nested::both(a, b);  SNK_CHECK(185);
-            comp_3.append(both_1);
+    snakehead::list<snakehead::list<snakehead::str>> snk_h_comp_185_10;
+    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_185_10);
+    // L185: [[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_1 = ts.slice(2, 9);
+    snakehead::shadow::root<22>(snk_roots_, tmp_1);
+    SNK_CHECK(185);
+    snakehead::shadow::safe_point();
+    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_185_10 : tmp_1) {
+        snakehead::shadow::root<23>(snk_roots_, snk_h_v_a_185_10);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(185);
+        snakehead::list<snakehead::str> snk_h_comp_185_11;
+        snakehead::shadow::root<24>(snk_roots_, snk_h_comp_185_11);
+        // L185: [both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+        snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_2 = ts.slice(2, 9);
+        snakehead::shadow::root<25>(snk_roots_, tmp_2);
+        SNK_CHECK(185);
+        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_b_185_11 : tmp_2) {
+            snakehead::shadow::root<26>(snk_roots_, snk_h_v_b_185_11);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(185);
+            // L185: [both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+            snakehead::str both_1 = ::snk::match_or_nested::both(snk_h_v_a_185_10,
+                                                                 snk_h_v_b_185_11);
+            SNK_CHECK(185);
+            snk_h_comp_185_11.append(both_1);
         }
-                SNK_DROP(tmp_2);
-        comp_2.append(comp_3);  SNK_DROP(comp_3);
+        snakehead::shadow::unroot<25>(snk_roots_);
+        snk_h_comp_185_10.append(snk_h_comp_185_11);
+        snakehead::shadow::unroot<24>(snk_roots_);
     }
-            SNK_DROP(tmp_1);
-    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(185);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::print(snk_h_comp_185_10);
+    snakehead::shadow::root<21>(snk_roots_, snk_h_comp_185_10);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(185);
+    snakehead::shadow::safe_point();
     // L186: print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
-    list<list<Int>> comp_4;  SNK_KEEP(comp_4);
-    list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_3 = ts.slice(0, 8);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(186);
-    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> a_2 : tmp_3) {
-                SNK_KEEP(a_2); SNK_GC_POLL(186);
-        list<Int> comp_5;  SNK_KEEP(comp_5);
-        list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 = ts.slice(0, 8);
-                SNK_KEEP(tmp_4); SNK_CHECK(186);
-        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> b_2 : tmp_4) {
-                    SNK_KEEP(b_2); SNK_GC_POLL(186);
-            Int two_1 = match_or_nested::two(a_2, b_2);  SNK_CHECK(186);
-            comp_5.append(two_1);
+    snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_186_10;
+    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_186_10);
+    // L186: [[two(a, b) for b in ts[:8]] for a in ts[:8]])
+    snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_3 = ts.slice(0, 8);
+    snakehead::shadow::root<28>(snk_roots_, tmp_3);
+    SNK_CHECK(186);
+    snakehead::shadow::safe_point();
+    for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_a_186_10 : tmp_3) {
+        snakehead::shadow::root<29>(snk_roots_, snk_h_v_a_186_10);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(186);
+        snakehead::list<snakehead::Int> snk_h_comp_186_11;
+        snakehead::shadow::root<30>(snk_roots_, snk_h_comp_186_11);
+        // L186: [two(a, b) for b in ts[:8]] for a in ts[:8]])
+        snakehead::list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> tmp_4 = ts.slice(0, 8);
+        snakehead::shadow::root<31>(snk_roots_, tmp_4);
+        SNK_CHECK(186);
+        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> snk_h_v_b_186_11 : tmp_4) {
+            snakehead::shadow::root<32>(snk_roots_, snk_h_v_b_186_11);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(186);
+            // L186: [two(a, b) for b in ts[:8]] for a in ts[:8]])
+            snakehead::Int two_1 = ::snk::match_or_nested::two(snk_h_v_a_186_10, snk_h_v_b_186_11);
+            SNK_CHECK(186);
+            snk_h_comp_186_11.append(two_1);
         }
-                SNK_DROP(tmp_4);
-        comp_4.append(comp_5);  SNK_DROP(comp_5);
+        snakehead::shadow::unroot<31>(snk_roots_);
+        snk_h_comp_186_10.append(snk_h_comp_186_11);
+        snakehead::shadow::unroot<30>(snk_roots_);
     }
-            SNK_DROP(tmp_3);
-    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(186);
+    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::print(snk_h_comp_186_10);
+    snakehead::shadow::root<27>(snk_roots_, snk_h_comp_186_10);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(186);
+    snakehead::shadow::safe_point();
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void TInt::trace_fields(py::Tracer&) const {}
-
-const py::Descriptor TInt::descriptor{"TInt", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "TInt"), py::Kind::Value};
-
-void TStr::trace_fields(py::Tracer&) const {}
-
-const py::Descriptor TStr::descriptor{"TStr", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "TStr"), py::Kind::Value};
-
-void TList::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->item);
-}
-
-SNK_CLASS_TABLES(TList, "TList", "__main__");
-
-void TFun::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->params);
-    py::trace(t, this->ret);
-}
-
-SNK_CLASS_TABLES(TFun, "TFun", "__main__");
-
-void TPair::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->a);
-    py::trace(t, this->b);
-    py::trace(t, this->n);
-}
-
-SNK_CLASS_TABLES(TPair, "TPair", "__main__");
-
-void Shape::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->tag);
-    py::trace(t, this->at);
-    py::trace(t, this->xs);
-}
-
-SNK_CLASS_TABLES(Shape, "Shape", "__main__");
-
-void Dot::trace_fields(py::Tracer& t) const
-{
-    Shape::trace_fields(t);
-}
-
-const py::GcType Dot::gc_type{sizeof(Dot), &py::trace_object<Dot>, Shape::gc_type.finalize, false,
-        0, &Dot::descriptor};
-const py::Descriptor Dot::descriptor{"Dot", &Shape::descriptor, &Dot::gc_type, "__main__",
-        py::type_id("__main__", "Dot"), py::Kind::Class, 0, py::object_offset_of<Dot>, 1,
-        py::ancestors<Shape>};
 
 }  // namespace snk::match_or_nested

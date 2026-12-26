@@ -283,9 +283,6 @@ module Hidden = struct
      what it is *)
   let part what (loc : A.loc) = h (Printf.sprintf "part_%s_%d_%d" what loc.line loc.col)
 
-  (* what a call that gives nothing gives as a value of dynamic code, where it is: a statement may hold several *)
-  let none_result loc = part "none" loc
-
   (* the StopIteration that leaves a generator expression run as a comprehension (Check.genexp_body) *)
   let genexp_stop loc = part "stop" loc
   let is_genexp_stop name = String.starts_with ~prefix:(h "part_stop_") name

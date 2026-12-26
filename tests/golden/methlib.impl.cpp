@@ -15,53 +15,53 @@ import snakehead;
 
 namespace snk::methlib {
 
-namespace py = snakehead;
-using py::Int;
-
-constexpr const char* snk_file_ = "methlib.py";
-
 // L15: @log def m(self, x: int) -> int:
-SNK_SMALL Int C::_decorated_methlib_1_C_m(Int x)
+SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_m(snakehead::Int x)
 {
     return x + 1;
 }
 
 // L15: log def m(self, x: int) -> int:
-Int C::m(Int x)
+snakehead::Int C::m(snakehead::Int x)
 {
-    SNK_DEF("wrapper", 15, Int);
-
-    py::print("lib", "m");
+    static constexpr snakehead::Function fn_{"wrapper", "methlib.py", 15};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::print("lib", "m");
     return _decorated_methlib_1_C_m(x);
 }
 
 // L19: @log def n(self, x: int) -> int:
-SNK_SMALL Int C::_decorated_methlib_1_C_n(Int x)
+SNK_SMALL snakehead::Int C::_decorated_methlib_1_C_n(snakehead::Int x)
 {
-    SNK_DEF("n", 19, Int);
-
+    static constexpr snakehead::Function fn_{"n", "methlib.py", 19};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L21: return self.m(x) * 2
-    Int m_1 = m(x);  SNK_CHECK(21);
+    snakehead::Int m_1 = m(x);
+    SNK_CHECK(21);
     return m_1 * 2;
 }
 
 // L19: log def n(self, x: int) -> int:
-SNK_SMALL Int C::n(Int x)
+SNK_SMALL snakehead::Int C::n(snakehead::Int x)
 {
-    SNK_DEF("wrapper", 19, Int);
-
-    py::print("lib", "n");
+    static constexpr snakehead::Function fn_{"wrapper", "methlib.py", 19};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::print("lib", "n");
     // L9: return f(*args, **kwargs)
-    Int _decorated_methlib_1_C_n_1 = _decorated_methlib_1_C_n(x);  SNK_CHECK(9);
+    snakehead::Int _decorated_methlib_1_C_n_1 = _decorated_methlib_1_C_n(x);
+    SNK_CHECK(9);
     return _decorated_methlib_1_C_n_1;
 }
 
-// ---- The classes' tables: for the collector and for reflection ----
+void C::trace_fields(snakehead::Tracer&) const {}
 
-void C::trace_fields(py::Tracer&) const {}
-
-const py::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
-const py::Descriptor C::descriptor{"methlib.C", nullptr, &C::gc_type, "methlib",
-        py::type_id("methlib", "C"), py::Kind::Class, 0, py::object_offset_of<C>};
+const snakehead::GcType C::gc_type{sizeof(C), nullptr, nullptr, false, 0, &C::descriptor};
+const snakehead::Descriptor C::descriptor{"methlib.C", nullptr, &C::gc_type, "methlib",
+                                          snakehead::type_id("methlib", "C"),
+                                          snakehead::Kind::Class, 0,
+                                          snakehead::object_offset_of<C>};
 
 }  // namespace snk::methlib

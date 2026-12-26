@@ -4,4 +4,4 @@ imports getopt
 def run(args: list[str], shortopts: str) -> None: may raise ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError; may allocate; escapes args, shortopts
 def $init() -> None: may raise NameError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, getopt.GetoptError; may allocate
 def $start() -> None: may raise NameError, ValueError, IndexError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, getopt.GetoptError; may allocate
-cpp-interface 7e962408f32fa5b150f62db8a7654a05
+cpp-interface 641b8f89be4999e59651c0827a97df49

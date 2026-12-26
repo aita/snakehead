@@ -5,14 +5,14 @@
 Snakehead frees every object by its collector, CPython most by their reference counts. So collect() has
 no number of unreachable objects to give (the compiler refuses a use of its result), and after disable()
 all that the program lets go of stays, cycle or not, until enable() or a collect() (the compiler warns).
-freeze() collects first, and get_freeze_count() counts the collector's objects, not CPython's. Not here: get_count, the thresholds, get_objects and the rest, which say how CPython's
+Not here: freeze, unfreeze, get_count, the thresholds, get_objects and the rest, which say how CPython's
 own collector works.
 """
 from __future__ import annotations
 
 from snakehead import cpp
 
-__all__ = ["collect", "disable", "enable", "freeze", "get_freeze_count", "isenabled", "unfreeze"]
+__all__ = ["collect", "disable", "enable", "isenabled"]
 
 
 @cpp("snakehead::heap::collect", allocates=None, waits=True)
@@ -25,18 +25,6 @@ def _hold(held: bool, /) -> None: ...
 
 @cpp("snakehead::heap::held", raises=False, allocates=None)
 def _held() -> bool: ...
-
-
-@cpp("snakehead::heap::freeze", allocates=None, waits=True)
-def _freeze() -> None: ...
-
-
-@cpp("snakehead::heap::unfreeze", raises=False, allocates=None)
-def _unfreeze() -> None: ...
-
-
-@cpp("snakehead::heap::frozen", raises=False, allocates=None)
-def _frozen() -> int: ...
 
 
 def enable() -> None:
@@ -59,19 +47,3 @@ def collect(generation: int = 2) -> None:
     if generation < 0 or generation > 2:
         raise ValueError("invalid generation")
     _collect()
-
-
-def freeze() -> None:
-    """What is alive now stays until unfreeze(): with the mini collector no collection looks at it again,
-    but for what the program changes of it (docs/design/freeze.md)."""
-    _freeze()
-
-
-def unfreeze() -> None:
-    """What freeze() kept is collected as all else again."""
-    _unfreeze()
-
-
-def get_freeze_count() -> int:
-    """How many objects are frozen."""
-    return _frozen()

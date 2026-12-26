@@ -1,35 +1,38 @@
 snakehead-sourcemap 1
 file fstring_counter_and_call.cppm fstring_counter_and_call.py
 file fstring_counter_and_call.impl.cpp fstring_counter_and_call.py
-24 5 def one(n: int) -> str:
-29 6 return f"{n}"
-f 25 31 5 one
-34 9 def two(a: list[int]) -> str:
+18 5 def one(n: int) -> str:
+25 6 return f"{n}"
+f 19 30 5 one
+33 9 def two(a: list[int]) -> str:
 39 10 return f"{one(a[0])} {one(1)}"
-f 35 44 9 two
-47 13 def pieces(names: list[str], upto: int) -> list[str]:
-51 14 out: list[str] = []
-57 15 for i in range(upto):
-75 16 out.append(f"{i} {two([i, 2])}")
-80 17 out.append(str(i) + "/" + one(i))
-86 18 if f"{i}{one(i)}" == str(i) + two([i])[:1]:
-96 19 out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-113 16 out.append(f"{i} {two([i, 2])}")
-118 17 out.append(str(i) + "/" + one(i))
-124 18 if f"{i}{one(i)}" == str(i) + two([i])[:1]:
-134 19 out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
-147 20 return out
-f 48 148 13 pieces
-151 23 def main() -> None:
-155 24 names = ["a", "b"]
-164 25 for s in names:
-167 26 for i in range(len(names)):
-173 27 print(f"{s}/{i} {two([1])}")
-180 28 for j in range(i, len(s) + 1):
-195 29 print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in range(j)])
-259 30 print(pieces(names, 3))
-262 31 for i in range(2**64, 2**64 + 2):
-274 32 print(f"{i} {one(i)}")
-f 152 280 23 main
-283 35 main()
-f 284 288 1 <module>
+f 34 49 9 two
+52 13 def pieces(names: list[str], upto: int) -> list[str]:
+57 14 out: list[str] = []
+63 15 for i in range(upto):
+93 16 out.append(f"{i} {two([i, 2])}")
+105 17 out.append(str(i) + "/" + one(i))
+117 18 if f"{i}{one(i)}" == str(i) + two([i])[:1]:
+141 19 out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
+170 15 for i in range(upto):
+175 16 out.append(f"{i} {two([i, 2])}")
+185 17 out.append(str(i) + "/" + one(i))
+195 18 if f"{i}{one(i)}" == str(i) + two([i])[:1]:
+215 19 out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
+240 20 return out
+f 53 241 13 pieces
+244 23 def main() -> None:
+249 24 names = ["a", "b"]
+261 25 for s in names:
+268 26 for i in range(len(names)):
+278 27 print(f"{s}/{i} {two([1])}")
+292 28 for j in range(i, len(s) + 1):
+316 29 print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in range(j)])
+392 28 for j in range(i, len(s) + 1):
+397 29 print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in range(j)])
+447 30 print(pieces(names, 3))
+456 31 for i in range(2**64, 2**64 + 2):
+472 32 print(f"{i} {one(i)}")
+f 245 485 23 main
+488 35 main()
+f 489 496 1 <module>

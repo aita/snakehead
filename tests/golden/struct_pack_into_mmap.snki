@@ -1,6 +1,0 @@
-snakehead-interface 1
-module struct_pack_into_mmap (struct_pack_into_mmap.py)
-imports snakehead_memoryview mmap struct_
-def $init() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, NameError, ZeroDivisionError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, NameError, ZeroDivisionError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface af11b304be4bb8084076b60fbcc3e05e

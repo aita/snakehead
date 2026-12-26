@@ -3,11 +3,11 @@ file notices.cppm notices.py
 0 21 main()
 file notices.impl.cpp notices.py
 0 21 main()
-28 11 def main() -> None:
-32 12 text = third_party_notices()
-33 13 lines = text.split("\n")
-34 14 print(lines[0])
-35 15 print("Copyright (c) 2001 Python Software Foundation; All Rights Reserved." in text)
-37 16 print("UNICODE LICENSE V3" in text)
-38 17 print(len(text) > 1000)
-f 29 39 11 main
+23 11 def main() -> None:
+29 12 text = third_party_notices()
+32 13 lines = text.split("\n")
+36 14 print(lines[0])
+39 15 print("Copyright (c) 2001 Python Software Foundation; All Rights Reserved." in text)
+42 16 print("UNICODE LICENSE V3" in text)
+44 17 print(len(text) > 1000)
+f 24 47 11 main

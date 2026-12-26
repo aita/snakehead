@@ -176,7 +176,6 @@ flag.members
 flag.name_t
 flag.of
 flush = snakehead::flush_printed
-fn.typed
 format_bool = snakehead::format_bool
 format_float = snakehead::format_float
 format_int = snakehead::format_int snakehead::format_u64
@@ -188,8 +187,6 @@ hash_result = snakehead::hash_result
 heap.collect = snakehead::heap::collect
 heap.collect_for = snakehead::collect_for
 heap.collections = snakehead::heap::collections
-heap.freeze = snakehead::heap::freeze
-heap.frozen = snakehead::heap::frozen
 heap.held = snakehead::heap::held
 heap.hold = snakehead::heap::hold
 heap.last_pause = snakehead::heap::last_pause
@@ -197,13 +194,8 @@ heap.live_bytes = snakehead::heap::live_bytes
 heap.longest_pause = snakehead::heap::longest_pause
 heap.shared_bytes = snakehead::heap::shared_bytes
 heap.shared_collections = snakehead::heap::shared_collections
-heap.unfreeze = snakehead::heap::unfreeze
 heap.used_bytes = snakehead::heap::used_bytes
 id
-import.first = snakehead::loading::import_first
-import.from = snakehead::loading::import_from
-import.module = snakehead::loading::import_module
-import.path = snakehead::loading::search_path
 int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes
@@ -550,18 +542,7 @@ ue.end
 ue.reason
 ue.start
 undeclined = snakehead::undeclined
-view.copied = snakehead::views::copied
 view.dict
-view.fill_from = snakehead::views::fill_from
-view.item = snakehead::views::item
-view.last_use = snakehead::views::last_use
 view.new
-view.put = snakehead::views::put
-view.put_into = snakehead::views::put_into
-view.readers = snakehead::views::wait_for_readers
-view.store = snakehead::views::store
-view.store_word = snakehead::views::store_word
-view.word = snakehead::views::word
-view.word_there = snakehead::views::word_there
 vm.collect = snakehead::request_collection
 vm.live_bytes

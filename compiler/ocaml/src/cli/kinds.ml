@@ -113,13 +113,12 @@ let image ~kind ~(project : Semantic.Project.t) file =
   let host what = failwith (Printf.sprintf "%s: %s: %s, build it with --kind=native (or run it with snakehead vm --run)" file what (why (noun kind))) in
   if project.main <> None then host "build(main=...)";
   if project.runner <> None then host "build(runner=...)";
+  if project.register <> Semantic.Project.Reg_none then host "build(register=...)";
   ignore (Opt.run ~vm:true p);
   match Vmgen.compile p with
   | exception Vmgen.Unsupported (l, msg) ->
     raise (Syntax.Diag.Error (l, Printf.sprintf "not supported by the VM yet, which %s runs on: %s" (noun kind) msg))
   | image ->
-    (* (of a program that loads modules it names what they may import) *)
-    if project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) then host "build(register=...)";
     if !Vmgen.host_calls <> [] then begin
       let stubs = List.map (fun (sp : Semantic.Project.stubspec) -> sp.module_name) project.stubs in
       match List.find_opt (fun n -> import_of n <> None) stubs with

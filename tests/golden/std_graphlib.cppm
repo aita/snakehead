@@ -14,17 +14,10 @@ export module std_graphlib;
 
 import snakehead;
 
-namespace snk::std_graphlib {
-
-namespace py = snakehead;
-using py::Any, py::dict, py::list, py::str;
-
-}  // namespace snk::std_graphlib
-
 export namespace snk::std_graphlib {
 
 // L10: def order(graph: dict[str, Any]) -> list[str]:
-list<str> order(dict<str, Any> graph);
+snakehead::list<snakehead::str> order(snakehead::dict<snakehead::str, snakehead::Any> graph);
 
 // L22: def main() -> None:
 void main();
@@ -32,8 +25,7 @@ void main();
 // std_graphlib.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_graphlib.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_graphlib.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L22: def main() -> None:

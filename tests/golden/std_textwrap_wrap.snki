@@ -3,4 +3,4 @@ module std_textwrap_wrap (std_textwrap_wrap.py)
 imports textwrap
 def $init() -> None: may raise UnicodeEncodeError, NameError, OverflowError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, NameError, OverflowError, IndexError, ValueError, KeyError, RecursionError, KeyboardInterrupt; may allocate
-cpp-interface 78a4246c47b6c19465bf188328f96007
+cpp-interface 6210deb34bd016a83be9dbc227130ad0

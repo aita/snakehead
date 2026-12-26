@@ -14,29 +14,22 @@ export module contains_eq;
 
 import snakehead;
 
-namespace snk::contains_eq {
-
-namespace py = snakehead;
-using py::Object, py::list, py::str;
-
-}  // namespace snk::contains_eq
-
 export namespace snk::contains_eq {
 
 // L6: class Tag:
-struct Tag : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    list<str> log{};
+struct Tag : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::list<snakehead::str> log{};
 
     // L7: def __init__(self, name: str, log: list[str]) -> None:
-    SNK_SMALL void init_(str name, list<str> log);
+    SNK_SMALL void init_(snakehead::str name, snakehead::list<snakehead::str> log);
 
     // L11: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Tag* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L18: def main() -> None:

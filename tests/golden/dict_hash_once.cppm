@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// How often a dict runs a key's __hash__ and __eq__: once a lookup, not when its table grows, and
-//         __eq__ for
+// How often a dict runs a key's __hash__ and __eq__: once a lookup, not when its table grows, and __eq__ for
 // an equal hash alone.
 module;
 
@@ -17,50 +16,43 @@ export module dict_hash_once;
 
 import snakehead;
 
-namespace snk::dict_hash_once {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::dict_hash_once
-
 export namespace snk::dict_hash_once {
 
 // L7: class Key:
-struct Key : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    list<str> log{};
+struct Key : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::list<snakehead::str> log{};
 
     // L8: def __init__(self, n: int, log: list[str]) -> None:
-    SNK_SMALL void init_(Int n, list<str> log);
+    SNK_SMALL void init_(snakehead::Int n, snakehead::list<snakehead::str> log);
 
     // L12: def __hash__(self) -> int:
-    SNK_SMALL Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     // L16: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Key* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
 // L21: class Sum:
-struct Sum : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int total{};
+struct Sum : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int total{};
 
     // L22: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: def shown(log: list[str]) -> str:
-SNK_SMALL str shown(list<str> log);
+SNK_SMALL snakehead::str shown(snakehead::list<snakehead::str> log);
 
 // L32: def main() -> None:
 void main();

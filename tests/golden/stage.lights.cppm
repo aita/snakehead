@@ -11,28 +11,20 @@ export module stage.lights;
 
 import snakehead;
 
-namespace snk::stage::lights {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::stage::lights
-
 export namespace snk::stage::lights {
 
-inline Int BRIGHT{};
+inline snakehead::Int BRIGHT{};
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, BRIGHT);
+    snakehead::trace(snk_h_tracer, BRIGHT);
 }
 
 // stage/lights.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (stage/lights.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (stage/lights.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::stage::lights

@@ -3,4 +3,4 @@ module counter_b (counter_b.py)
 imports counter_a
 def current() -> int: noalloc
 def $init() -> None: may raise RecursionError; noalloc
-cpp-interface b5b7e7cf61335b7e8daecbe4d0ab00d1
+cpp-interface 667c09d47654a8bc2ac56c3225b6fb99

@@ -15,12 +15,6 @@ export module std_pprint;
 
 import snakehead;
 
-namespace snk::std_pprint {
-
-namespace py = snakehead;
-
-}  // namespace snk::std_pprint
-
 export namespace snk::std_pprint {
 
 // L8: def main() -> None:
@@ -29,8 +23,7 @@ void main();
 // std_pprint.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_pprint.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_pprint.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L8: def main() -> None:

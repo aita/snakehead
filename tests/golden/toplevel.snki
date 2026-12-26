@@ -4,4 +4,4 @@ imports counts guarded stage stage.lights
 def main() -> None: may raise ValueError, NameError, UnicodeEncodeError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, NameError, KeyboardInterrupt, ValueError, AssertionError; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, NameError, KeyboardInterrupt, ValueError, AssertionError; may allocate
-cpp-interface b9b5b918ecd4fb5bf2c2017b7bb7d5f7
+cpp-interface 3d2b55924f3b24a09ba6a170fc98f480

@@ -2,4 +2,4 @@ snakehead-interface 1
 module Up_ (_Up.py)
 imports 
 def thrice(x: int) -> int: may allocate
-cpp-interface c9fd1e6d706e7e3bfb7d9b3f0bbbd029
+cpp-interface e3e2108dea81bff911c503e1b142f15c

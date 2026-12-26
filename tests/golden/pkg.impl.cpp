@@ -14,32 +14,28 @@ import pkg.slow;
 
 namespace snk::pkg {
 
-namespace py = snakehead;
-using py::str;
-
 // pkg/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    pkg::SPEED = py::stored_global<str>("slow");
+    ::snk::pkg::SPEED = snakehead::stored_global<snakehead::str>("slow");
 }
 
-// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (pkg/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

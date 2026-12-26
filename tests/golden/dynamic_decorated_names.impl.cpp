@@ -38,7 +38,7 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
                     (Int) snk_u_Zudyn_ZuZu11_12_big_1, (str) tmp_3, (Any) tmp_4, (str) tmp_5,
                     (str) tmp_6, (Any) tmp_7, (Any) tmp_8, (str) tmp_9, (str) tmp_10, (Any) tmp_11,
                     (str) tmp_12, (str) tmp_13, (Any) tmp_14, (Any) tmp_15, (str) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19);
+                    (Any) tmp_17, (Any) tmp_18);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     Any _ = py::dyn::unbound();  SNK_KEEP(_); SNK_CHECK(11);
@@ -111,13 +111,11 @@ Any inner_closure_0::operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
         }
     }
     // L13: return f(*a, **k)
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*1", {a});  SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-            SNK_KEEP(tmp_18); SNK_CHECK_GC(13);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_17, tmp_18});
-            SNK_KEEP(tmp_19); SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_17, tmp_18);
-            SNK_CHECK_GC(13);
-    return tmp_19;
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_17});
+            SNK_KEEP(tmp_18); SNK_DROP(_, _dyn_a, _dyn_k, a, k, tmp_1, tmp_17); SNK_CHECK_GC(13);
+    return tmp_18;
 }
 
 Any deco_closure_1::operator()(Any f)
@@ -223,9 +221,9 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
             SNK_ROOTS((Any) tmp_1, (Any) logged_1, (Any) tmp_2, (Any) tmp_3, (Any) logged_2,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) register_1, (Any) held44,
-                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
-                    (str) tmp_7);
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) register_1, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (str) tmp_13);
     dynamic_decorated_names::log = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_decorated_names::registry = py::stored_global<Any>(Any());  SNK_GC();
 
@@ -282,36 +280,29 @@ void snk_h_top()
     dynamic_decorated_names::one = py::stored_global<Any>(register_1);  SNK_CHECK(39);
 
     // L44: print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
-    Any held44 = py::dyn::call(dynamic_decorated_names::add, {py::box(Int(1))});
-            SNK_KEEP(held44); SNK_CHECK_GC(44);
-
-    Any held44_2 = py::dyn::run(py::dyn::Op(37), "/d",
+    Any tmp_7 = py::dyn::call(dynamic_decorated_names::add, {py::box(Int(1))});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(44);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(37), "/d",
             {dynamic_decorated_names::add, py::box(Int(1)), py::box(Int(5)), py::box(Int(6)),
-            py::box(Int(7))});  SNK_KEEP(held44_2); SNK_CHECK_GC(44);
-
-    Any held44_3 = py::dyn::call(dynamic_decorated_names::neg, {py::box(Int(4))});
-            SNK_KEEP(held44_3); SNK_CHECK_GC(44);
-
-    Any held44_4 = py::dyn::call(dynamic_decorated_names::one, {});
-            SNK_KEEP(held44_4); SNK_CHECK(44);
-
-    Any held44_5 = py::dyn::getattr(site_name_1, dynamic_decorated_names::one);
-            SNK_KEEP(held44_5); SNK_CHECK(44);
-
-    Any held44_6 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_decorated_names::registry});
-            SNK_KEEP(held44_6);
+            py::box(Int(7))});  SNK_KEEP(tmp_8); SNK_CHECK_GC(44);
+    Any tmp_9 = py::dyn::call(dynamic_decorated_names::neg, {py::box(Int(4))});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(44);
+    Any tmp_10 = py::dyn::call(dynamic_decorated_names::one, {});  SNK_KEEP(tmp_10); SNK_CHECK(44);
+    Any tmp_11 = py::dyn::getattr(site_name_1, dynamic_decorated_names::one);
+            SNK_KEEP(tmp_11); SNK_CHECK(44);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_decorated_names::registry});
+            SNK_KEEP(tmp_12);
             SNK_DROP(logged_1, logged_2, register_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
             SNK_DROP(tmp_6); SNK_CHECK_GC(44);
-
-    py::print_in_turn(held44, held44_2, held44_3, held44_4, held44_5, held44_6);
-            SNK_DROP(held44_2, held44_3, held44_4, held44_5, held44_6, held44); SNK_CHECK_GC(44);
+    py::print(tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(44);
     py::print(dynamic_decorated_names::log);  SNK_CHECK_GC(45);
     SNK_TRY {
         py::dyn::call(dynamic_decorated_names::neg, {});  SNK_CHECK(47);
     } SNK_EXCEPT(TypeError, e) {
         // L49: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(49);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(49);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(49);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(49);
     } SNK_END_TRY
 }
 

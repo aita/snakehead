@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file large_tuple_list.cppm large_tuple_list.py
 file large_tuple_list.impl.cpp large_tuple_list.py
-25 4 P: list[tuple[float, float, float]] = [
-1534 1506 print(len(P), P[0], P[-1])
-f 26 1536 1 <module>
-1540 4 P: list[tuple[float, float, float]] = [
+19 4 P: list[tuple[float, float, float]] = [
+1529 1506 print(len(P), P[0], P[-1])
+f 20 1532 1 <module>
+1535 4 P: list[tuple[float, float, float]] = [

@@ -1,68 +1,70 @@
 snakehead-sourcemap 1
 file typing_names.cppm typing_names.py
-30 17 class Parser:
-48 59 class Row(TypedDict):
-63 64 def numbers() -> Generator[int]:
+21 17 class Parser:
+39 59 class Row(TypedDict):
+54 64 def numbers() -> Generator[int]:
 file typing_names.impl.cpp typing_names.py
-30 18 def __init__(self, text: str) -> None:
-32 19 self.text = text
-36 21 def fail(self, why: str) -> NoReturn:
-41 22 raise SyntaxError(why)
-f 37 42 21 fail
-45 24 def number(self) -> int:
-49 25 if self.text.isdigit():
-51 26 return int(self.text)
-55 27 self.fail(f"no number: {self.text}")
-f 46 58 24 number
-77 65 yield 1
-87 66 yield 2
-c 67 99 64 numbers
-126 8 def stop(why: str) -> Never:
-131 9 raise ValueError(why)
-f 127 132 8 stop
-135 12 def again(why: str) -> NoReturn:
-139 13 print("again")
-140 14 stop(why)
-f 136 142 12 again
-145 30 def positive(x: int | None) -> int:
-149 31 if x is None:
-150 32 stop("none")
-153 33 if x > 0:
-154 34 return x
-156 36 again("negative")
-f 146 160 30 positive
-164 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
-174 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-f 166 193 39 old
-196 43 def literal(q: LiteralString) -> str:
-198 44 return q + "!"
-202 47 def kind(x: int | str | None | float) -> str:
-204 48 if isinstance(x, int | str):
-205 49 return "int or str"
-207 50 if isinstance(x, NoneType):
-208 51 return "none"
-210 52 return "float"
-214 55 def some(x: int | str | None) -> bool:
-216 56 return isinstance(x, int | None)
-220 69 def main() -> None:
-232 70 print(positive(3), Parser("12").number())
-237 71 for x in (None, -1):
-241 72 try:
-243 73 print(positive(x))
-l 242 245
-246 75 print("ValueError", e)
-l 246 247
-250 76 try:
-251 77 Parser("x").number()
-l 251 252
-253 79 print("SyntaxError", e)
-l 253 254
-256 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-260 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-273 82 n = assert_type(len("abc"), int)
-275 83 print(n, list(numbers()))
-283 84 row: Row = {"a": 1, "b": "x"}
-284 85 print(row["a"])
-f 221 285 69 main
-288 88 main()
-f 289 293 1 <module>
+22 18 def __init__(self, text: str) -> None:
+24 19 self.text = text
+28 21 def fail(self, why: str) -> NoReturn:
+34 22 raise SyntaxError(why)
+f 29 35 21 fail
+38 24 def number(self) -> int:
+45 25 if self.text.isdigit():
+47 26 return int(self.text)
+54 27 self.fail(f"no number: {self.text}")
+f 39 62 24 number
+113 65 yield 1
+124 66 yield 2
+c 101 137 64 numbers
+175 8 def stop(why: str) -> Never:
+181 9 raise ValueError(why)
+f 176 182 8 stop
+185 12 def again(why: str) -> NoReturn:
+190 13 print("again")
+191 14 stop(why)
+f 186 195 12 again
+198 30 def positive(x: int | None) -> int:
+203 31 if x is None:
+204 32 stop("none")
+209 33 if x > 0:
+210 34 return x
+212 36 again("negative")
+f 199 218 30 positive
+221 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
+244 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
+f 227 268 39 old
+271 43 def literal(q: LiteralString) -> str:
+273 44 return q + "!"
+277 47 def kind(x: int | str | None | float) -> str:
+280 48 if isinstance(x, int | str):
+281 49 return "int or str"
+283 50 if isinstance(x, NoneType):
+284 51 return "none"
+286 52 return "float"
+290 55 def some(x: int | str | None) -> bool:
+292 56 return isinstance(x, int | None)
+296 69 def main() -> None:
+315 70 print(positive(3), Parser("12").number())
+328 71 for x in (None, -1):
+338 72 try:
+342 73 print(positive(x))
+l 339 346
+350 75 print("ValueError", e)
+l 347 354
+355 72 try:
+358 76 try:
+361 77 Parser("x").number()
+l 359 364
+368 79 print("SyntaxError", e)
+l 365 377
+378 76 try:
+380 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+407 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+417 82 n = assert_type(len("abc"), int)
+419 83 print(n, list(numbers()))
+439 84 row: Row = {"a": 1, "b": "x"}
+442 85 print(row["a"])
+f 297 446 69 main
+449 88 main()
+f 450 457 1 <module>

@@ -16,15 +16,10 @@ import snakehead;
 
 namespace snk::exit_arguments {
 
-namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::KeyError, py::ValueError, py::none, py::str;
-
-constexpr const char* snk_file_ = "exit_arguments.py";
-
 // L8: def __init__(self, name: str) -> None:
-SNK_SMALL void Manager::init_(str name)
+SNK_SMALL void Manager::init_(snakehead::str name)
 {
-    this->name = py::stored<str>(this, name);
+    this->name = snakehead::stored<snakehead::str>(this, name);
 }
 
 // L11: def __enter__(self) -> "Manager":
@@ -33,30 +28,64 @@ SNK_SMALL Manager* Manager::enter_()
     return this;
 }
 
-// L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-//         TracebackType | None) -> bool:
-bool Manager::exit_(const py::Descriptor* exc_type, BaseException* exc, py::Traceback* tb)
+// L14: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> bool:
+bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException* exc,
+                    snakehead::Traceback* tb)
 {
-    SNK_DEF("__exit__", 14, bool);
-
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (str) print_arg0, (str) print_arg2, (str) print_arg3,
-                    (str) print_text1);
-    if (exc_type == none) {
-        py::print(this->name, "clean:", exc == none, tb == none);  SNK_CHECK_GC(17);
+    static constexpr snakehead::Function fn_{"__exit__", "exit_arguments.py", 14};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    snakehead::Unrooted unrooted_;
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, snakehead::str, snakehead::str,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    if (exc_type == nullptr) {
+        snakehead::print(name, "clean:", exc == nullptr, tb == nullptr);
+        SNK_CHECK(17);
+        snakehead::shadow::safe_point();
         return false;
     }
-    bool shown = tb != none || py::type_attr_name(exc_type) == "GeneratorExit";  SNK_GC();
+    bool shown = tb != nullptr || snakehead::type_attr_name(exc_type) == "GeneratorExit";
+    snakehead::shadow::safe_point();
     // L21: print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
-    str print_arg0 = this->name;  SNK_KEEP(print_arg0);
-    str print_arg2 = py::type_attr_name(exc_type);  SNK_KEEP(print_arg2); SNK_GC();
-    str print_arg3 = py::exception_repr_or_none(exc);  SNK_KEEP(print_arg3); SNK_CHECK_GC(21);
-    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(21);
-    str print_text1 = py::type_repr(exc_type);  SNK_KEEP(print_text1); SNK_GC();
-    py::print(print_text1, print_arg2, print_arg3, shown);
-            SNK_DROP(print_arg2, print_arg3, print_text1); SNK_CHECK_GC(21);
-    return this->name == "swallow";
+    snakehead::str snk_h_print_arg0_21_8 = name;
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_21_8);
+    snakehead::str snk_h_print_arg2_21_8 = snakehead::type_attr_name(exc_type);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_21_8);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_arg3_21_8 = snakehead::exception_repr_or_none(exc);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_21_8);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    snakehead::str snk_h_print_text1_21_8 = snakehead::type_repr(exc_type);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_21_8);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_h_print_arg0_21_8, snk_h_print_text1_21_8, snk_h_print_arg2_21_8,
+                     snk_h_print_arg3_21_8, shown);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg0_21_8);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_print_arg2_21_8);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_print_arg3_21_8);
+    snakehead::shadow::root<4>(snk_roots_, snk_h_print_text1_21_8);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(21);
+    snakehead::shadow::safe_point();
+    return name == "swallow";
 }
+
+void Manager::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+}
+
+const snakehead::GcType Manager::gc_type{sizeof(Manager), &snakehead::trace_object<Manager>,
+                                         nullptr, false, 0, &Manager::descriptor};
+const snakehead::Descriptor Manager::descriptor{"Manager", nullptr, &Manager::gc_type, "__main__",
+                                                snakehead::type_id("__main__", "Manager"),
+                                                snakehead::Kind::Class, 0,
+                                                snakehead::object_offset_of<Manager>};
 
 // L26: def __enter__(self) -> "Quiet":
 SNK_SMALL Quiet* Quiet::enter_()
@@ -64,25 +93,34 @@ SNK_SMALL Quiet* Quiet::enter_()
     return this;
 }
 
-// L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-//         TracebackType | None) -> None:
-SNK_SMALL bool Quiet::exit_(const py::Descriptor*, BaseException*, py::Traceback* tb)
+// L29: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException*,
+                            snakehead::Traceback* tb)
 {
-    SNK_DEF("__exit__", 29, bool);
-
-    if (tb != none) {
-        py::print("traceback");
+    static constexpr snakehead::Function fn_{"__exit__", "exit_arguments.py", 29};
+    SNK_FRAME(bool);
+    SNK_ENTER();
+    if (tb != nullptr) {
+        snakehead::print("traceback");
     }
     return false;
 }
 
+void Quiet::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
+                                       &Quiet::descriptor};
+const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Quiet"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Quiet>};
+
 numbers::numbers() {}
 
 // L36: with: the body, to its next yield (false when it ends)
-bool numbers::body_1(Int& out)
+bool numbers::body_1(snakehead::Int& out)
 {
-    SNK_PART_OF("numbers", 35);
-
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "exit_arguments.py", 35};
     switch (tstate_1) {
     case 0:
         // L37: yield 1
@@ -90,8 +128,8 @@ bool numbers::body_1(Int& out)
         tstate_1 = 1;
         return true;
     case 1:;
-        if (py::raised()) {
-            py::tb_here(&fn_, 37);
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 37);
             tstate_1 = 0;
             return false;
         }
@@ -100,8 +138,8 @@ bool numbers::body_1(Int& out)
         tstate_1 = 2;
         return true;
     case 2:;
-        if (py::raised()) {
-            py::tb_here(&fn_, 38);
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 38);
             tstate_1 = 0;
             return false;
         }
@@ -111,56 +149,59 @@ bool numbers::body_1(Int& out)
 }
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool numbers::snk_h_step(Int& out)
+bool numbers::snk_h_step(snakehead::Int& out)
 {
-    SNK_PART_OF("numbers", 35);
-
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
+    [[maybe_unused]] static constexpr snakehead::Function fn_{"numbers", "exit_arguments.py", 35};
+    const int snk_h_resume = state;
+    state = snakehead::running_state;
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(out));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, out);
+    switch (snk_h_resume) {
+    case snakehead::running_state:
+        return snakehead::detail::already_running();
     case 0:
         // L36: with Manager("in generator"):
-        with_1 = py::init(py::make<Manager>(), "in generator");
-        with_1->enter_();  SNK_GC();
+        with_1 = snakehead::init(snakehead::make<Manager>(), "in generator");
+        with_1->enter_();
+        snakehead::shadow::safe_point();
     case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
-                SNK_GC();
-        if (py::exit_with(with_1)) {
+        snakehead::shadow::safe_point();
+        if (snakehead::exit_with(with_1)) {
             state = -1;
-            return py::raised_out(this);
+            return snakehead::raised_out(this);
         }
-                SNK_GC();
+        snakehead::shadow::safe_point();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool numbers::snk_h_next(Int& out)
+SNK_ALWAYS_INLINE bool numbers::snk_h_next(snakehead::Int& out)
 {
-    if (!py::resume()) {
-        if (state != py::running_state)
+    if (!snakehead::resume()) {
+        if (state != snakehead::running_state)
             state = -1;
         return false;
     }
-    py::activation depth_;
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
+    snakehead::activation depth_;
+    snakehead::resuming(this);
+    return snakehead::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool numbers::next(Int& out)
+bool numbers::next(snakehead::Int& out)
 {
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
+    snakehead::Unrooted unrooted_;
+    snakehead::RunningLink running_;
+    snakehead::link_running(this, running_);
     const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
+    snakehead::unlink_running(running_);
     return yielded_;
 }
 
@@ -171,87 +212,156 @@ void numbers::snk_h_release()
     hexc_1 = nullptr;
 }
 
+void numbers::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
+    snakehead::trace(t, this->with_1);
+    snakehead::trace(t, this->tstate_1);
+    snakehead::trace(t, this->hexc_1);
+}
+
+const snakehead::GcType numbers::gc_type{sizeof(numbers), &snakehead::trace_object<numbers>,
+                                         nullptr, true, 0, &numbers::descriptor, nullptr, false,
+                                         nullptr, &snakehead::keep_suspended<numbers>};
+const snakehead::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type, nullptr, 0,
+                                                snakehead::Kind::Class, 0,
+                                                snakehead::object_offset_of<numbers>};
+
 // L41: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 41, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) n,
-            (exit_arguments::numbers*) numbers_1, (Generator<Int, py::NoneType, py::NoneType>*) g,
-            (Int) tmp_1);
-
+    static constexpr snakehead::Function fn_{"main", "exit_arguments.py", 41};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
+              snakehead::Int, ::snk::exit_arguments::numbers*, snakehead::Generator<snakehead::Int,
+              snakehead::NoneType, snakehead::NoneType>*, snakehead::Int);
     {
-        auto&& held = py::init(py::make<Manager>(), "swallow");  SNK_KEEP(held);
-        SNK_WITH(held, 42, Manager*) {
+        auto&& snk_held_1 = snakehead::init(snakehead::make<Manager>(), "swallow");
+        snakehead::shadow::root<0>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_fn_, 42, snk_held_1, [&](Manager*) {
+            SNK_FRAME(void);
             // L43: raise KeyError("x")
-            SNK_RAISE(py::exception_with<KeyError>(py::box(str("x"))), 43);
-        } SNK_END_WITH
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("x"))),
+                      43);
+        });
     }
-            SNK_PASS();
+    SNK_PASS
     {
-        auto&& held_2 = py::init(py::make<Manager>(), "plain");  SNK_KEEP(held_2);
-        SNK_WITH(held_2, 44, Manager*) {
-            py::print("body");  SNK_GC();
-        } SNK_END_WITH
+        auto&& snk_held_2 = snakehead::init(snakehead::make<Manager>(), "plain");
+        snakehead::shadow::root<1>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 44, snk_held_2, [&](Manager*) {
+            snakehead::print("body");
+            snakehead::shadow::safe_point();
+        });
     }
-            SNK_PASS();
-    SNK_TRY {
-        {
-            auto&& held_3 = py::init(py::make<Manager>(), "keep");  SNK_KEEP(held_3);
-            SNK_WITH(held_3, 47, Manager*) {
-                // L48: raise ValueError("y")
-                SNK_RAISE(py::exception_with<ValueError>(py::box(str("y"))), 48);
-            } SNK_END_WITH
-        }
-                SNK_PASS();
-    } SNK_EXCEPT(ValueError, e) {
-        py::print("outside", py::text_of_exception(e));  SNK_CHECK_GC(50);
-    } SNK_END_TRY
+    SNK_PASS
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            {
+                auto&& snk_held_3 = snakehead::init(snakehead::make<Manager>(), "keep");
+                snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+                snakehead::with_(snk_fn_, 47, snk_held_3, [&](Manager*) {
+                    SNK_FRAME(void);
+                    // L48: raise ValueError("y")
+                    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("y"))),
+                              48);
+                });
+            }
+            SNK_PASS
+        },
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
+            SNK_FRAME(void);
+            // L50: print("outside", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(50);
+            snakehead::shadow::safe_point();
+            snakehead::print("outside", tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(50);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
     {
-        auto&& held_4 = py::make<Quiet>();  SNK_KEEP(held_4);
-        SNK_WITH(held_4, 51, Quiet*) {
-            py::print(1);  SNK_GC();
-        } SNK_END_WITH
+        auto&& snk_held_4 = snakehead::make<Quiet>();
+        snakehead::shadow::root<4>(snk_roots_, snk_held_4);
+        snakehead::with_(snk_fn_, 51, snk_held_4, [&](Quiet*) {
+            snakehead::print(1);
+            snakehead::shadow::safe_point();
+        });
     }
-            SNK_PASS();
-    Int n;  SNK_KEEP(n);
-    exit_arguments::numbers* numbers_1 = py::make<exit_arguments::numbers>();  SNK_KEEP(numbers_1);
-    SNK_TRY {
-        while (numbers_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(53);
-            py::print(n);  SNK_CHECK(54);
-        }
-                SNK_KEEP(n); SNK_CHECK_GC(53);
-    } SNK_FINALLY {
-        py::close_generator(numbers_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(numbers_1); SNK_PASS();
-    Generator<Int, py::NoneType, py::NoneType>* g = py::make<exit_arguments::numbers>();
-            SNK_KEEP(g);
+    SNK_PASS
+    snakehead::Int n;
+    snakehead::shadow::root<5>(snk_roots_, n);
+    ::snk::exit_arguments::numbers* numbers_1 = snakehead::make<::snk::exit_arguments::numbers>();
+    snakehead::shadow::root<6>(snk_roots_, numbers_1);
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            while (numbers_1->snk_h_next(n)) {
+                snakehead::shadow::root<5>(snk_roots_, n);
+                snakehead::shadow::safe_point();
+                SNK_SAFEPOINT(53);
+                snakehead::print(n);
+                snakehead::shadow::root<5>(snk_roots_, n);
+                SNK_CHECK(54);
+            }
+            snakehead::shadow::root<5>(snk_roots_, n);
+            SNK_CHECK(53);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::finally([&] {
+            snakehead::close_generator(numbers_1);
+            snakehead::shadow::root<6>(snk_roots_, numbers_1);
+            snakehead::shadow::safe_point();
+        }));
+    snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_PASS
+    snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>* g = snakehead::make<::snk::exit_arguments::numbers>();
+    snakehead::shadow::root<7>(snk_roots_, g);
     // L56: print(next(g))
-    Int tmp_1 = py::next_or_stop(g);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    py::print(tmp_1);  SNK_CHECK_GC(56);
-    py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(57);
+    snakehead::Int tmp_2 = snakehead::next_or_stop(g);
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
+    snakehead::shadow::root<7>(snk_roots_, g);
+    SNK_CHECK(56);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_2);
+    snakehead::shadow::root<8>(snk_roots_, tmp_2);
+    SNK_CHECK(56);
+    snakehead::shadow::safe_point();
+    snakehead::close_by_hand(g);
+    snakehead::shadow::root<7>(snk_roots_, g);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(57);
+    snakehead::shadow::safe_point();
 }
 
 // exit_arguments.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    exit_arguments::main();  SNK_CHECK_GC(60);
+    static constexpr snakehead::Function fn_{"<module>", "exit_arguments.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::exit_arguments::main();
+    SNK_CHECK(60);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (exit_arguments.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -259,36 +369,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    exit_arguments::snk_h_init();  SNK_CHECK(60);
+    ::snk::exit_arguments::snk_h_init();
+    SNK_CHECK(60);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Manager::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->name);
-}
-
-SNK_CLASS_TABLES(Manager, "Manager", "__main__");
-
-void Quiet::trace_fields(py::Tracer&) const {}
-
-const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
-const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
-
-void numbers::trace_fields(py::Tracer& t) const
-{
-    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
-    py::trace(t, this->with_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-}
-
-const py::GcType numbers::gc_type{sizeof(numbers), &py::trace_object<numbers>, nullptr, true, 0,
-        &numbers::descriptor, nullptr, false, nullptr, &py::keep_suspended<numbers>};
-const py::Descriptor numbers::descriptor{"numbers", nullptr, &numbers::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<numbers>};
 
 }  // namespace snk::exit_arguments

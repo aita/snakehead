@@ -52,8 +52,9 @@ void place(Grid grid, std::int64_t x, std::int64_t y, std::string_view what) noe
 // How many cells of the grid are in row y.
 std::int64_t row_count(Grid grid, std::int64_t y) noexcept;
 
-// Float keys: the value at `at`, 0.0 when absent. This host takes no nan for a key, and
-// says so by a ValueError of its own (the runtime finds one by its bits).
+// Float keys: the value at `at`, 0.0 when absent. A nan key is checked by the host itself
+// (ValueError, as the script's own lookup faults): contains() and get() would fault by longjmp,
+// which host code must never do.
 double weigh(snakehead::dict<double, double> table, double at) noexcept;
 
 // Fixed-width keys, spelled as generated code spells them.

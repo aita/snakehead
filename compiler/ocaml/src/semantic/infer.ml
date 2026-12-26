@@ -494,9 +494,6 @@ and cdata_hint (u : unit_in) (c : cls) : string =
   let ffis = match Hashtbl.find_opt Context.pctx.module_globals u.cname with
     | None -> []
     | Some g -> Hashtbl.fold (fun n x acc -> match x with Context.GModule (Context.MCffi (cm, false)) -> (n, cm) :: acc | _ -> acc) g [] in
-  match List.find_opt (fun (_, cm) -> !Types.is_library_of cm c) (List.sort compare ffis) with
-  | Some (n, _) -> Printf.sprintf "Annotated[Any, %s.dlopen]" n
-  | None ->
   match List.find_map (fun (n, cm) -> Option.map (fun t -> (n, t)) (!Types.cdata_c_type cm c)) (List.sort compare ffis) with
   | Some (n, t) -> Printf.sprintf "Annotated[%s.CData, \"%s\"]" n t
   | None -> raise (Unwritable (Printf.sprintf "it is a cdata of a C type that no ffi %s imports declares (import the generated module's ffi there, or write the hint)" u.display))
@@ -634,10 +631,7 @@ let parametric (f : A.funcdef) ~(opaque : string list) ~(elem : string list) =
    the other, both in one container. Only then do they share a type parameter. *)
 let linked (f : A.funcdef) a b =
   let found = ref false in
-  let rec names e = W.target_names e @ (match e.A.desc with
-      | A.Name n -> [ n ]
-      | A.Call ({ desc = A.Name ("min" | "max"); _ }, (_ :: _ :: _ as xs), []) -> List.concat_map names xs   (* (one of them) *)
-      | _ -> []) in
+  let names e = W.target_names e @ (match e.A.desc with A.Name n -> [ n ] | _ -> []) in
   let both xs = List.mem a xs && List.mem b xs in
   let rec ex (e : A.expr) =
     (match e.desc with
@@ -647,7 +641,6 @@ let linked (f : A.funcdef) a b =
      | A.Call ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("append" | "add" | "insert")); _ }, args, _) ->
        if both (r :: List.concat_map names args) then found := true
      | A.NamedExpr (x, y) -> if both (names x @ names y) then found := true
-     | A.Call ({ desc = A.Name ("min" | "max"); _ }, (_ :: _ :: _), []) -> if both (names e) then found := true
      | _ -> ());
     List.iter ex (W.children e) in
   let rec st (s : A.stmt) =
@@ -944,9 +937,7 @@ let record_of (r : result) : Record.t =
 
 (* The warnings of a run, printed once the program is loaded: a module taken again with its names as Anys
    starts them over (Front.load_program). *)
-let notes : (string * A.loc * string) list ref = ref []
-(* ... and of dynamic modules, which `untyped` has (Untyped) *)
-let dynamic_notes : (string * A.loc * string) list ref = ref []
+let notes : string list ref = ref []
 
 (* Runs inference over [units] with [check] (the checker over the given trees, its state
    reset). The record [record] gives the hints inferred again. *)
@@ -1056,9 +1047,10 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
              error fi.iu fi.istmt.sloc "%s overrides a method called in a module checked before this one, which does not see it: its types cannot be inferred there yet, so it needs written hints"
                fi.iqual
          | _ -> ());
-        (* (dynamic code runs without its types: nothing to tell unless its types are asked for) *)
-        let notes = if Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname then dynamic_notes else notes in
-        notes := !notes @ [ (fi.iu.display, fi.istmt.sloc, fi.iqual) ]) uncalled;
+        (* (dynamic code runs without its types: nothing to tell) *)
+        if not (Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname) then
+        notes := !notes @ [ Printf.sprintf "%s:%d:%d: warning: %s is never called, so its types are not inferred: it is not compiled (add hints, or call it)"
+                         fi.iu.display fi.istmt.sloc.line (fi.istmt.sloc.col + 1) fi.iqual ]) uncalled;
     (* each function's hints *)
     let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
     (* in a dynamic module, what has no one type is an Any in the next run: the others are looked at too *)
@@ -1143,15 +1135,6 @@ let retry_at (r : result) ~file (loc : A.loc) =
       let l = ff.fstmt.sloc in
       ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line) r.fns with
   | Some ff -> ff.forms <- List.tl ff.forms; true
-  | None -> false
-
-(* The same in a run of the checker that goes on (Anys): once for a function in a run, [moved] being those taken
-   already; true for one of them too *)
-let retry_later (r : result) moved ~file (loc : A.loc) =
-  let holds ff = ff.fu.display = file && loc.line >= ff.fstmt.sloc.line && loc.line <= ff.fstmt.sloc.end_line in
-  List.exists holds !moved
-  || match List.find_opt (fun ff -> holds ff && List.length ff.forms > 1) r.fns with
-  | Some ff -> ff.forms <- List.tl ff.forms; moved := ff :: !moved; true
   | None -> false
 
 (* -- --show-inferred ---------------------------------------------------------------------- *)

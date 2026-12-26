@@ -2,6 +2,6 @@ K.__init__: noraise; noalloc
 K.__eq__: may raise IndexError; may allocate: line 11 makes an int that has no range (`LOG[0]` is an element of plain int), which may be a big int, which allocates
 K.__hash__: may raise IndexError; may allocate: line 15 makes an int that has no range (`LOG[0]` is an element of plain int), which may be a big int, which allocates
 both: noraise; may allocate: line 20 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
-main: may raise IndexError, KeyError, Exception; may allocate: line 24 allocates a K object (it escapes: passed to a built-in at line 24)
-$init: may raise IndexError, KeyError, Exception; may allocate: line 3 allocates a list
-$start: may raise IndexError, KeyError, Exception; may allocate: line 3 calls $init, which allocates a list (line 3)
+main: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 24 allocates a K object (it escapes: passed to a built-in at line 24)
+$init: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 3 allocates a list
+$start: may raise IndexError, KeyError, ValueError, Exception; may allocate: line 3 calls $init, which allocates a list (line 3)

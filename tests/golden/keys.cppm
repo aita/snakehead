@@ -19,19 +19,13 @@ export module keys;
 
 import snakehead;
 
-namespace snk::keys {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::keys
-
 export namespace snk::keys {
 
 // L6: class Side(Enum):
 enum class Side { LEFT, RIGHT };
-inline constexpr py::Descriptor Side_type_{"Side", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "Side"), py::Kind::Enum};
+inline constexpr snakehead::Descriptor Side_type_{"Side", nullptr, nullptr, "__main__",
+                                                  snakehead::type_id("__main__", "Side"),
+                                                  snakehead::Kind::Enum};
 
 inline constexpr std::array<Side, 2> enum_members_(Side)
 {
@@ -44,14 +38,14 @@ inline const char* enum_name_(Side c)
     return names[static_cast<int>(c)];
 }
 
-inline Int enum_value_(Side c)
+inline snakehead::Int enum_value_(Side c)
 {
     constexpr std::int64_t values[] = {1, 2};
     return values[static_cast<int>(c)];
 }
 
 // Side(value): the member's position, -1 for none (then the caller raises ValueError)
-inline int enum_index_(Side, Int value)
+inline int enum_index_(Side, snakehead::Int value)
 {
     for (Side c : enum_members_(Side{}))
         if (enum_value_(c) == value)
@@ -61,15 +55,15 @@ inline int enum_index_(Side, Int value)
 
 // the error's message (not inlined: the error is then reported at the caller's line; the
 // caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(Side, Int value, int)
+[[gnu::noinline]] inline const char* enum_missing_(Side, snakehead::Int value, int)
 {
     static std::string message;
-    message = py::to_text(value) + " is not a valid Side";
+    message = snakehead::to_text(value) + " is not a valid Side";
     return message.c_str();
 }
 
 // Side[name]: the member's position, -1 for none (then the caller raises KeyError)
-inline int enum_name_index_(Side, const str& name)
+inline int enum_name_index_(Side, const snakehead::str& name)
 {
     for (Side c : enum_members_(Side{}))
         if (name == enum_name_(c))
@@ -81,10 +75,10 @@ inline std::string to_text(Side c) { return std::string("Side.") + enum_name_(c)
 
 inline std::string repr_text(Side c)
 {
-    return std::string("<Side.") + enum_name_(c) + ": " + py::to_text(enum_value_(c)) + ">";
+    return std::string("<Side.") + enum_name_(c) + ": " + snakehead::to_text(enum_value_(c)) + ">";
 }
 
-inline std::uint64_t hash_key(Side c) { return py::hash_key(Int(static_cast<int>(c))); }
+inline std::uint64_t hash_key(Side c) { return snakehead::hash_key(snakehead::Int(static_cast<int>(c))); }
 inline bool key_equal(Side a, Side b) { return a == b; }
 
 // L11: def main() -> None:

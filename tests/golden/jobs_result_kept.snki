@@ -10,4 +10,4 @@ def label(name: str, n: int) -> str: may raise ValueError, RecursionError; may a
 def broken(name: str) -> int: may raise ValueError, RecursionError; noalloc
 def churn(n: int) -> int: may raise KeyboardInterrupt, ValueError, RecursionError; may allocate
 def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
-cpp-interface abf7f7c30d26dd49ed6ef7b9996f1268
+cpp-interface d0d3a3a28adee2f224b4353d9375e40d

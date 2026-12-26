@@ -20,47 +20,58 @@ import snakehead;
 
 namespace snk::literals {
 
-namespace py = snakehead;
-using py::Int, py::dict, py::list, py::str;
-
-constexpr const char* snk_file_ = "literals.py";
-
 // (the __init__ @dataclass generates)
-void Job::init_(str name, str mode)
+void Job::init_(snakehead::str name, snakehead::str mode)
 {
-    this->name = py::stored<str>(this, name);
-    this->mode = py::stored<str>(this, mode);
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    this->mode = snakehead::stored<snakehead::str>(this, mode);
 }
 
 // (the __repr__ @dataclass generates)
-str Job::repr_() const
+snakehead::str Job::repr_() const
 {
-    return py::format("Job(name=", py::repr(name), ", mode=", py::repr(mode), ")");
+    return snakehead::format("Job(name=", snakehead::repr(name), ", mode=", snakehead::repr(mode),
+                             ")");
 }
 
 // (object.__str__: its __repr__)
-str Job::str_()
+snakehead::str Job::str_()
 {
     return repr_();
 }
 
-// L20: def speed(m: Literal["fast", "slow"]) -> int:
-SNK_SMALL Int speed(str m)
+void Job::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("speed", 20, Int);
+    snakehead::trace(t, this->name);
+    snakehead::trace(t, this->mode);
+}
 
+const snakehead::GcType Job::gc_type{sizeof(Job), &snakehead::trace_object<Job>, nullptr, false, 0,
+                                     &Job::descriptor};
+const snakehead::Descriptor Job::descriptor{"Job", nullptr, &Job::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Job"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Job>};
+
+// L20: def speed(m: Literal["fast", "slow"]) -> int:
+SNK_SMALL snakehead::Int speed(snakehead::str m)
+{
+    static constexpr snakehead::Function fn_{"speed", "literals.py", 20};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (m == "fast") {
         return 10;
     } else if (m == "slow") {
         return 1;
     } else {
-        py::raise_assertion(str("Expected code to be unreachable"));  SNK_CHECK(26);
+        snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
+        SNK_CHECK(26);
     }
-    py::unreachable();
+    snakehead::unreachable();
 }
 
 // L29: def pick(n: int) -> Literal["fast", "slow"]:
-SNK_SMALL str pick(Int n)
+SNK_SMALL snakehead::str pick(snakehead::Int n)
 {
     if (n > 2) {
         return "fast";
@@ -69,10 +80,11 @@ SNK_SMALL str pick(Int n)
 }
 
 // L35: def shade(c: Color) -> str:
-SNK_SMALL str shade(Color c)
+SNK_SMALL snakehead::str shade(Color c)
 {
-    SNK_DEF("shade", 35, str);
-
+    static constexpr snakehead::Function fn_{"shade", "literals.py", 35};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     if (c == Color::RED) {
         return "warm";
     } else if (c == Color::GREEN) {
@@ -80,20 +92,24 @@ SNK_SMALL str shade(Color c)
     } else if (c == Color::BLUE) {
         return "cool";
     } else {
-        py::raise_assertion(str("Expected code to be unreachable"));  SNK_CHECK(43);
+        snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
+        SNK_CHECK(43);
     }
-    py::unreachable();
+    snakehead::unreachable();
 }
 
 // L46: def dice(d: Literal[1, 2, 3, 4, 5, 6]) -> str:
-SNK_SMALL str dice(Int d)
+SNK_SMALL snakehead::str dice(snakehead::Int d)
 {
-    SNK_DEF("dice", 46, str);  SNK_ROOTS(d);
-
+    static constexpr snakehead::Function fn_{"dice", "literals.py", 46};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(d));
+    snakehead::shadow::root<0>(snk_roots_, d);
     if (d == 1 || d == 2 || d == 3) {
-        return py::format("low ", d);
+        return snakehead::format("low ", d);
     }
-    return py::format("high ", d.value() + 0);
+    return snakehead::format("high ", d.value() + 0);
 }
 
 // L52: def warm(c: Literal[Color.RED, Color.GREEN]) -> bool:
@@ -103,13 +119,13 @@ SNK_SMALL bool warm(Color c)
 }
 
 // L56: def flag(on: Literal[True]) -> str:
-SNK_SMALL str flag(bool on)
+SNK_SMALL snakehead::str flag(bool on)
 {
-    return on ? str("on") : str("off");
+    return on ? snakehead::str("on") : snakehead::str("off");
 }
 
 // L60: def first_word(w: Literal["a", "b", "c"]) -> Literal["a", "b"]:
-SNK_SMALL str first_word(str w)
+SNK_SMALL snakehead::str first_word(snakehead::str w)
 {
     if (w != "a" && w != "b") {
         return "a";
@@ -121,81 +137,139 @@ SNK_SMALL str first_word(str w)
 // L73: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 73, void);
-
-    str m = "fast";
+    static constexpr snakehead::Function fn_{"main", "literals.py", 73};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::str m = "fast";
     // L75: print(m, speed(m), speed("slow"))
-    Int speed_1 = literals::speed(m);  SNK_CHECK(75);
-    Int speed_2 = literals::speed("slow");  SNK_CHECK(75);
-            SNK_ROOTS((str) x, (py::shadow::ErasedWide) held, (Color) c,
-                    (py::shadow::ErasedWide) held_2, (Int) d, (str) value_1, (Job*) j,
-                    (list<str>) modes, (list<Int>) comp, (str) k, (Int) level, (str) choice);
-    py::print(m, speed_1, speed_2);  SNK_CHECK_GC(75);
-    str x = literals::pick(5);  SNK_KEEP(x);
+    snakehead::Int speed_1 = ::snk::literals::speed(m);
+    SNK_CHECK(75);
+    snakehead::Int speed_2 = ::snk::literals::speed("slow");
+    SNK_CHECK(75);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::shadow::ErasedWide, Color,
+              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, Job*,
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>, snakehead::str,
+              snakehead::Int, snakehead::str);
+    snakehead::print(m, speed_1, speed_2);
+    SNK_CHECK(75);
+    snakehead::shadow::safe_point();
+    snakehead::str x = ::snk::literals::pick(5);
+    snakehead::shadow::root<0>(snk_roots_, x);
     // L77: print(x, speed(x))
-    Int speed_3 = literals::speed(x);  SNK_CHECK(77);
-    py::print(x, speed_3);  SNK_CHECK_GC(77);
-    x = literals::pick(1);  SNK_KEEP(x);
-    py::print(x, py::len(x), x.upper());  SNK_DROP(x); SNK_CHECK_GC(79);
+    snakehead::Int speed_3 = ::snk::literals::speed(x);
+    SNK_CHECK(77);
+    snakehead::print(x, speed_3);
+    snakehead::shadow::root<0>(snk_roots_, x);
+    SNK_CHECK(77);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<0>(snk_roots_, x = ::snk::literals::pick(1));
+    snakehead::print(x, snakehead::len(x), x.upper());
+    snakehead::shadow::root<0>(snk_roots_, x);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(79);
+    snakehead::shadow::safe_point();
     {
-        auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
-        for (Color c : held) {  SNK_KEEP(c); SNK_GC_POLL(80);
+        auto&& snk_held_1 = enum_members_(Color{});
+        snakehead::shadow::root<1>(snk_roots_, snk_held_1);
+        snakehead::shadow::safe_point();
+        for (Color c : snk_held_1) {
+            snakehead::shadow::root<2>(snk_roots_, c);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(80);
             // L81: print(shade(c))
-            str shade_1 = literals::shade(c);  SNK_CHECK(81);
-            py::print(shade_1);  SNK_CHECK(81);
+            snakehead::str shade_1 = ::snk::literals::shade(c);
+            SNK_CHECK(81);
+            snakehead::print(shade_1);
+            SNK_CHECK(81);
         }
     }
     {
-        auto&& held_2 = list<Int>{1, 4};  SNK_KEEP(held_2);
-        for (Int d : held_2) {  SNK_KEEP(d); SNK_GC_POLL(82);
+        auto&& snk_held_2 = snakehead::list<snakehead::Int>{1, 4};
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
+        for (snakehead::Int d : snk_held_2) {
+            snakehead::shadow::root<4>(snk_roots_, d);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(82);
             // L83: print(dice(1) if d == 1 else dice(6))
-            str value_1;  SNK_KEEP(value_1);
+            snakehead::str value_1;
+            snakehead::shadow::root<5>(snk_roots_, value_1);
             if (d == 1) {
-                str dice_1 = literals::dice(1);  SNK_CHECK(83);
-                value_1 = dice_1;  SNK_KEEP(value_1);
+                snakehead::str dice_1 = ::snk::literals::dice(1);
+                SNK_CHECK(83);
+                snakehead::shadow::root<5>(snk_roots_, value_1 = dice_1);
             } else {
-                str dice_2 = literals::dice(6);  SNK_CHECK(83);
-                value_1 = dice_2;  SNK_KEEP(value_1);
+                snakehead::str dice_2 = ::snk::literals::dice(6);
+                SNK_CHECK(83);
+                snakehead::shadow::root<5>(snk_roots_, value_1 = dice_2);
             }
-            py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(83);
+            snakehead::print(value_1);
+            snakehead::shadow::root<5>(snk_roots_, value_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(83);
         }
     }
-    py::print(literals::warm(Color::RED), literals::warm(Color::GREEN), literals::flag(true));
-            SNK_CHECK_GC(84);
-    py::print(literals::first_word("b"), literals::first_word("c"));  SNK_CHECK_GC(85);
-    Job* j = py::init_rooted(py::make<Job>(), "build", "slow");  SNK_KEEP(j); SNK_GC();
-    py::print(j->str_());  SNK_CHECK_GC(87);
-    j->mode = py::stored<str>(j, "fast");
+    snakehead::print(::snk::literals::warm(Color::RED), ::snk::literals::warm(Color::GREEN),
+                     ::snk::literals::flag(true));
+    SNK_CHECK(84);
+    snakehead::shadow::safe_point();
+    snakehead::print(::snk::literals::first_word("b"), ::snk::literals::first_word("c"));
+    SNK_CHECK(85);
+    snakehead::shadow::safe_point();
+    Job* j = snakehead::init_rooted(snakehead::make<Job>(), "build", "slow");
+    snakehead::shadow::root<6>(snk_roots_, j);
+    snakehead::shadow::safe_point();
+    snakehead::print(j->str_());
+    SNK_CHECK(87);
+    snakehead::shadow::safe_point();
+    j->mode = snakehead::stored<snakehead::str>(j, "fast");
     // L89: print(j.mode, speed(j.mode))
-    str snk_u = j->mode;
-    Int speed_4 = literals::speed(j->mode);  SNK_DROP(j); SNK_CHECK(89);
-    py::print(snk_u, speed_4);  SNK_CHECK_GC(89);
-    list<str> modes{"fast", "slow"};  SNK_KEEP(modes);
+    snakehead::str snk_u = j->mode;
+    snakehead::Int speed_4 = ::snk::literals::speed(j->mode);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(89);
+    snakehead::print(snk_u, speed_4);
+    SNK_CHECK(89);
+    snakehead::shadow::safe_point();
+    snakehead::list<snakehead::str> modes{"fast", "slow"};
+    snakehead::shadow::root<7>(snk_roots_, modes);
     modes.append("fast");
     // L92: print(modes, [speed(k) for k in modes])
-    list<Int> comp;  SNK_KEEP(comp);
-    for (str k : modes) {  SNK_KEEP(k); SNK_GC_POLL(92);
-        Int speed_5 = literals::speed(k);  SNK_CHECK(92);
-        comp.append(speed_5);
+    snakehead::list<snakehead::Int> snk_h_comp_92_17;
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_92_17);
+    for (snakehead::str snk_h_v_k_92_17 : modes) {
+        snakehead::shadow::root<9>(snk_roots_, snk_h_v_k_92_17);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(92);
+        // L92: [speed(k) for k in modes])
+        snakehead::Int speed_5 = ::snk::literals::speed(snk_h_v_k_92_17);
+        SNK_CHECK(92);
+        snk_h_comp_92_17.append(speed_5);
     }
-    py::print(modes, comp);  SNK_DROP(modes, comp); SNK_CHECK_GC(92);
-    dict<str, Int> counts = dict<str, Int>{{"fast", 0}};
+    snakehead::print(modes, snk_h_comp_92_17);
+    snakehead::shadow::root<7>(snk_roots_, modes);
+    snakehead::shadow::root<8>(snk_roots_, snk_h_comp_92_17);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(92);
+    snakehead::shadow::safe_point();
+    snakehead::dict<snakehead::str, snakehead::Int> counts = snakehead::dict<snakehead::str, snakehead::Int>{{"fast",
+                                                                                                              0}};
     counts.set("slow", LIMIT);
-    py::print(counts);  SNK_CHECK_GC(95);
-    Int level = 2;  SNK_KEEP(level);
-    py::print(level.value() * 10, level == 2);  SNK_GC();
-    str choice = level > 1 ? str("slow") : str("fast");  SNK_KEEP(choice); SNK_GC();
-    py::print(choice);  SNK_DROP(choice); SNK_CHECK_GC(99);
+    snakehead::print(counts);
+    SNK_CHECK(95);
+    snakehead::shadow::safe_point();
+    snakehead::Int level = 2;
+    snakehead::shadow::root<10>(snk_roots_, level);
+    snakehead::print(level.value() * 10, level == 2);
+    snakehead::shadow::safe_point();
+    snakehead::str choice = level > 1 ? snakehead::str("slow") : snakehead::str("fast");
+    snakehead::shadow::root<11>(snk_roots_, choice);
+    snakehead::shadow::safe_point();
+    snakehead::print(choice);
+    snakehead::shadow::root<11>(snk_roots_, choice);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(99);
+    snakehead::shadow::safe_point();
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Job::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->name);
-    py::trace(t, this->mode);
-}
-
-SNK_CLASS_TABLES(Job, "Job", "__main__");
 
 }  // namespace snk::literals

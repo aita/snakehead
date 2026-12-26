@@ -14,26 +14,19 @@ export module long_chain;
 
 import snakehead;
 
-namespace snk::long_chain {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::long_chain
-
 export namespace snk::long_chain {
 
 // L5: def ints(n: int, m: int) -> int:
-Int ints(Int n, Int m);
+snakehead::Int ints(snakehead::Int n, snakehead::Int m);
 
 // L410: def mixed(n: int) -> int:
-Int mixed(Int n);
+snakehead::Int mixed(snakehead::Int n);
 
 // L816: def floats(x: float) -> float:
 double floats(double x);
 
 // L1221: def strs(s: str) -> str:
-str strs(str s);
+snakehead::str strs(snakehead::str s);
 
 // L1626: def main() -> None:
 void main();

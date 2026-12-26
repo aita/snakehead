@@ -18,14 +18,11 @@ import snakehead;
 
 namespace snk::os_putenv {
 
-namespace py = snakehead;
-using py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +34,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -49,30 +46,27 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::os_putenv {
 
-inline str CHILD{};
+inline snakehead::str CHILD{};
 
 // L9: def child() -> str:
-str child();
+snakehead::str child();
 
 // L13: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, CHILD);
+    snakehead::trace(snk_h_tracer, CHILD);
 }
 
 // os_putenv.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_putenv.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (os_putenv.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """os.putenv() and os.unsetenv(): the process's own environment, which os.environ does not
-//         follow.""" import os import subprocess import sys CHILD = "import os;
-//         print(os.environ.get('SNAKEHEAD_PUTENV'))" def child() -> str:
+// L1: """os.putenv() and os.unsetenv(): the process's own environment, which os.environ does not follow.""" import os import subprocess import sys CHILD = "import os; print(os.environ.get('SNAKEHEAD_PUTENV'))" def child() -> str:
 void snk_h_start();
 
 }  // namespace snk::os_putenv

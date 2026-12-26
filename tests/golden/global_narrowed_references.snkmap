@@ -1,44 +1,45 @@
 snakehead-sourcemap 1
 file global_narrowed_references.cppm global_narrowed_references.py
-31 12 class A:
+22 12 class A:
 file global_narrowed_references.impl.cpp global_narrowed_references.py
-27 15 def __init__(self) -> None:
-31 16 self.g: Callable[[], int] | None = one
-f 28 32 15 __init__
-35 8 def one() -> int:
-37 9 return 1
-41 22 def clear(a: A) -> None:
-43 24 A.f = None
-44 25 a.g = None
-45 26 h = None
-49 29 def t1(a: A) -> int:
-53 30 if A.f is not None:
-54 31 clear(a)
-56 32 return A.f()
-60 33 return 0
-f 50 61 29 t1
-64 36 def t2(a: A) -> int:
-68 37 k = 0
-69 38 if a.g is not None:
-70 39 clear(a)
-72 40 g = a.g
-74 41 k = g()
-76 42 return k
-f 65 77 36 t2
-80 45 def t3(a: A) -> int:
-84 47 h = one
-86 48 if h is not None:
-87 49 clear(a)
-89 50 return h()
-93 51 return 0
-f 81 94 45 t3
-97 13 f: ClassVar[Callable[[], int] | None] = one
-104 19 h: Callable[[], int] | None = one
-107 54 for t in [t1, t2, t3]:
-116 55 try:
-118 56 print(t(A()))
-l 117 122
-123 58 print("TypeError")
-l 123 124
-f 98 127 1 <module>
-131 13 f: ClassVar[Callable[[], int] | None] = one
+20 15 def __init__(self) -> None:
+25 16 self.g: Callable[[], int] | None = one
+f 21 27 15 __init__
+42 8 def one() -> int:
+44 9 return 1
+48 22 def clear(a: A) -> None:
+50 24 A.f = None
+51 25 a.g = None
+52 26 h = None
+56 29 def t1(a: A) -> int:
+63 30 if A.f is not None:
+64 31 clear(a)
+66 32 return A.f()
+71 33 return 0
+f 57 72 29 t1
+75 36 def t2(a: A) -> int:
+80 37 k = 0
+84 38 if a.g is not None:
+85 39 clear(a)
+87 40 g = a.g
+91 41 k = g()
+95 42 return k
+f 76 96 36 t2
+99 45 def t3(a: A) -> int:
+104 47 h = one
+107 48 if h is not None:
+108 49 clear(a)
+110 50 return h()
+115 51 return 0
+f 100 116 45 t3
+119 13 f: ClassVar[Callable[[], int] | None] = one
+125 19 h: Callable[[], int] | None = one
+128 54 for t in [t1, t2, t3]:
+139 55 try:
+143 56 print(t(A()))
+l 140 152
+154 58 print("TypeError")
+l 153 155
+156 55 try:
+f 120 159 1 <module>
+162 13 f: ClassVar[Callable[[], int] | None] = one

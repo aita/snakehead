@@ -19,14 +19,11 @@ import snakehead;
 
 namespace snk::optional_truth {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +35,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -51,38 +48,41 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::optional_truth {
 
 // L5: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    py::member<Node> next{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::member<Node> next{};
 
     // L6: def __init__(self, name: str, next: "Node | None") -> None:
-    SNK_SMALL void init_(str name, Node* next);
+    SNK_SMALL void init_(snakehead::str name, Node* next);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: def give(s: str | None) -> str | None:
-SNK_SMALL Optional<str> give(Optional<str> s);
+SNK_SMALL std::variant<snakehead::str, std::monostate> give(std::variant<snakehead::str,
+                                                            std::monostate> s);
 
 // L16: def names(n: Node | None) -> list[str]:
-list<str> names(Node* n);
+snakehead::list<snakehead::str> names(Node* n);
 
 // L24: def second(n: Node | None) -> str:
-SNK_SMALL str second(Node* n);
+SNK_SMALL snakehead::str second(Node* n);
 
 // L30: def text(s: str | None) -> str:
-SNK_SMALL str text(Optional<str> s);
+SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s);
 
 // L35: def size(s: str | None) -> int:
-SNK_SMALL Int size(Optional<str> s);
+SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s);
 
 // L39: def early(s: str | None, k: int | None) -> int:
-SNK_SMALL Int early(Optional<str> s, Optional<Int> k);
+SNK_SMALL snakehead::Int early(std::variant<snakehead::str, std::monostate> s,
+                               std::variant<snakehead::Int, std::monostate> k);
 
 // L45: def picked(xs: list[str | None]) -> list[str]:
-list<str> picked(list<Optional<str>> xs);
+snakehead::list<snakehead::str> picked(snakehead::list<std::variant<snakehead::str,
+                                       std::monostate>> xs);
 
 // L49: def main() -> None:
 void main();

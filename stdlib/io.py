@@ -336,19 +336,13 @@ class _BinaryBase(IOBase):
         try:
             return self.write(data)
         finally:
-            try:
-                self.close()
-            except OSError as e:
-                _ignored(f"<_io.{type(self).__name__}>", e)
+            self.close()
 
     def _snk_then_close_writelines(self, lines: Iterator[bytes], /) -> None:
         try:
             self.writelines(lines)
         finally:
-            try:
-                self.close()
-            except OSError as e:
-                _ignored(f"<_io.{type(self).__name__}>", e)
+            self.close()
 
 
 class RawIOBase(_BinaryBase):
@@ -1776,19 +1770,13 @@ class TextIOBase(IOBase):
         try:
             return self.write(data)
         finally:
-            try:
-                self.close()
-            except OSError as e:
-                _ignored(f"<_io.{type(self).__name__}>", e)
+            self.close()
 
     def _snk_then_close_writelines(self, lines: Iterator[str], /) -> None:
         try:
             self.writelines(lines)
         finally:
-            try:
-                self.close()
-            except OSError as e:
-                _ignored(f"<_io.{type(self).__name__}>", e)
+            self.close()
 
 
 # The line ends a text was seen to have (TextIOWrapper.newlines)
@@ -2540,12 +2528,6 @@ class _Standard(BufferedIOBase):
 _stdin: TextIOWrapper | None = None
 _stdout: TextIOWrapper | None = None
 _stderr: TextIOWrapper | None = None
-
-
-def _ignored(file: str, e: OSError) -> None:
-    """The end of a file without a name after its one write: an error of what still waited is told, as CPython's
-    finalizer tells it, not raised."""
-    _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
 
 
 def _sys_stdin() -> TextIOWrapper:

@@ -13,25 +13,23 @@ import snakehead;
 
 namespace snk::pkg::slow {
 
-namespace py = snakehead;
-using py::Int, py::list;
-
-constexpr const char* snk_file_ = "pkg/slow.py";
-
 // L1: def fill(n: int) -> list[int]:
-SNK_SMALL list<Int> fill(Int n)
+SNK_SMALL snakehead::list<snakehead::Int> fill(snakehead::Int n)
 {
-    SNK_DEF("fill", 1, list<Int>);
-
+    static constexpr snakehead::Function fn_{"fill", "pkg/slow.py", 1};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
     // L2: return [n] * n
-    list<Int> value_1 = list<Int>{n} * n;  SNK_CHECK(2); SNK_GC_WITH(value_1);
+    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{n} * n;
+    SNK_CHECK(2);
+    snakehead::shadow::safe_point_with(value_1);
     return value_1;
 }
 
 // L5: def thrice(n: int) -> int:
-SNK_SMALL Int thrice(Int n)
+SNK_SMALL snakehead::Int thrice(snakehead::Int n)
 {
-    return py::own::add<1>(n + n, n);
+    return snakehead::own::add<1>(n + n, n);
 }
 
 }  // namespace snk::pkg::slow

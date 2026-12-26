@@ -14,51 +14,44 @@ export module traceback_field;
 
 import snakehead;
 
-namespace snk::traceback_field {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::traceback_field
-
 export namespace snk::traceback_field {
 
 // L7: class Report:
-struct Report : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    py::Traceback* tb{};
+struct Report : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Traceback* tb{};
     double at{};
 
     // L8: def __init__(self, tb: TracebackType, at: float) -> None:
-    SNK_SMALL void init_(py::Traceback* tb, double at);
+    SNK_SMALL void init_(snakehead::Traceback* tb, double at);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L13: class Late(Report):
 struct Late : Report {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     bool urgent{};
 
     // L14: def __init__(self, tb: TracebackType, at: float, urgent: bool) -> None:
-    SNK_SMALL void init_(py::Traceback* tb, double at, bool urgent);
+    SNK_SMALL void init_(snakehead::Traceback* tb, double at, bool urgent);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: def fail(n: int) -> None:
-void fail(Int n);
+void fail(snakehead::Int n);
 
 // L23: def report(n: int) -> Report:
-Report* report(Int n);
+Report* report(snakehead::Int n);
 
 // L33: def churn(n: int) -> int:
-Int churn(Int n);
+snakehead::Int churn(snakehead::Int n);
 
 // L42: def names(tb: TracebackType) -> list[str]:
-list<str> names(py::Traceback* tb);
+snakehead::list<snakehead::str> names(snakehead::Traceback* tb);
 
 // L46: def main() -> None:
 void main();
@@ -66,8 +59,7 @@ void main();
 // traceback_field.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (traceback_field.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (traceback_field.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L3: import traceback from types import TracebackType class Report:

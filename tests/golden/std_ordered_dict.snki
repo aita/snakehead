@@ -7,8 +7,8 @@ class LRU: heap
   field size: int
   field items: OrderedDict[int, str]
   def __init__(size: int) -> None: may raise RuntimeError, ValueError, KeyError, RecursionError; may allocate; escapes size
-  def get(k: int) -> str: may raise KeyError, ValueError, IndexError, RecursionError; may allocate; escapes k
+  def get(k: int) -> str: may raise ValueError, KeyError, IndexError, RecursionError; may allocate; escapes k
 def main() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError, IndexError, StopIteration; may allocate
 def $init() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError, IndexError, StopIteration; may allocate
 def $start() -> None: may raise RuntimeError, ValueError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError, IndexError, StopIteration; may allocate
-cpp-interface 78accef8cf7edbf6c3cb28a910a7de05
+cpp-interface f2e4a1f16c76889102f57f9604418925

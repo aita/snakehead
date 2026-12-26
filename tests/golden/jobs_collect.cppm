@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Jobs that allocate enough for collections while they run: what the caller holds is there after
-//         (with the mini
+// Jobs that allocate enough for collections while they run: what the caller holds is there after (with the mini
 // collector, a job is run at once, in the caller's heap).
 module;
 
@@ -15,30 +14,23 @@ export module jobs_collect;
 
 import snakehead;
 
-namespace snk::jobs_collect {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::jobs_collect
-
 export namespace snk::jobs_collect {
 
 // L6: class N:
-struct N : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int v{};
-    str name{};
+struct N : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int v{};
+    snakehead::str name{};
 
     // L7: def __init__(self, v: int) -> None:
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(snakehead::Int v);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L12: def work(n: int) -> int:
-Int work(Int n);
+snakehead::Int work(snakehead::Int n);
 
 // L20: def main() -> None:
 void main();

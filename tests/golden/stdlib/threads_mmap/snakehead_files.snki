@@ -1,8 +1,0 @@
-snakehead-interface 1
-module snakehead_files (../../stdlib/snakehead_files.py)
-imports 
-def check_signals() -> None: may raise Exception; may allocate
-def taken(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate; escapes n
-def _text(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
-def os_error(code: int) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
-cpp-interface 31703c65e749e459f785c70535ed1e46

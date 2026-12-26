@@ -149,17 +149,13 @@ inline Int id_number(const snakehead::gc::Object* o)
 
 // object.__hash__ of an object whose class has no __hash__ (dynamic code, both paths): from its
 // identity, as CPython's is from its id(): of a number (odd), its half, so that consecutive
-// numbers fill a table's slots, on top of a constant whose low bits are 0: an object does not
-// meet the small int that another's __hash__ gives, whose __eq__ may call the two equal (nor
-// does CPython's, of an address); of an address (even: an object outside every heap), the
-// address rotated right by 4 bits, as CPython rotates its id. The caller applies snk_hash_fix.
+// numbers fill a table's slots; of an address (even: an object outside every heap), the address
+// rotated right by 4 bits, as CPython rotates its id. The caller applies snk_hash_fix.
 inline std::int64_t identity_hash(const snakehead::gc::Object* o)
 {
     const std::uint64_t n = identity_of(o);
-    if ((n & 1) != 0) {
-        constexpr std::int64_t base = detail::word_bits == 32 ? 0x2b5d0000 : 0x2b5d4f1a90000000;
-        return base + static_cast<std::int64_t>(n >> 1);
-    }
+    if ((n & 1) != 0)
+        return static_cast<std::int64_t>(n >> 1);
     return static_cast<std::int64_t>((n >> 4) | (n << (8 * sizeof(std::uint64_t) - 4)));
 }
 template <class T>
@@ -188,8 +184,8 @@ Int id_of(const set<T>& s)
 
 // hash(x) as CPython 3.14 gives it on a 64-bit platform: of an int, its value modulo the
 // Mersenne prime 2 ** 61 - 1 (with its sign); of a float, the same of its exact value (so
-// hash(2.0) == hash(2)), infinities +-314159, and a nan's its bits' (CPython hashes the
-// float object's identity, which PyPy makes of the bits); of a str, SipHash-1-3 of its code points as CPython stores them
+// hash(2.0) == hash(2)), infinities +-314159, and a nan a ValueError (CPython hashes the
+// float object's identity); of a str, SipHash-1-3 of its code points as CPython stores them
 // with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
 // process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
@@ -228,6 +224,8 @@ inline Int hash_i64(std::int64_t v)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
     expect_clear();
+    if (std::isnan(v)) [[unlikely]]
+        return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
     return detail::word_bits == 32 ? Int(detail::hash_double_32(v)) : Int(snk_hash_double(v));
 }
 Int hash_str(const str& s);
@@ -330,7 +328,7 @@ public:
     Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
-        return o_->table.find(item) >= 0;
+        return key_ok(item) && o_->table.find(item) >= 0;
     }
 
     // sorted(s): the one way to walk it, as a set's
@@ -338,7 +336,7 @@ public:
     {
         std::vector<T> items;
         each([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
+        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return a < b; });
         list<T> out;
         for (const T& item : items)
             out.append(item);
@@ -392,7 +390,8 @@ public:
     // made only while it is built: no frozenset changes after it is made
     void add_(const T& item) const
     {
-        o_->table.add(item);
+        if (key_ok(item)) [[likely]]
+            o_->table.add(item);
     }
     // the elements of a set's or frozenset's table (CPython's set_merge)
     void merge_(const SetObject<T>* s) const { o_->table.merge(s->table); }
@@ -533,7 +532,7 @@ std::int64_t element_hash(const T& v)
     else if constexpr (std::is_integral_v<T>)
         return hash_i64(static_cast<std::int64_t>(v)).value();
     else if constexpr (std::is_floating_point_v<T>)
-        return hash_of(static_cast<double>(v));
+        return hash_of(static_cast<double>(v));   // (a nan raises: hash() of a tuple)
     else if constexpr (std::is_same_v<T, bytes>)
         return hash_seen_word(hash_binary(v));
     else if constexpr (std::is_same_v<T, std::monostate>)
@@ -703,20 +702,6 @@ bool exit_suppresses(BaseException* e, const T& result)
     return e != nullptr && truthy(result);
 }
 }  // namespace detail
-
-// The truth of an Optional: it holds a value, and that value is true.
-template <class T>
-SNAKEHEAD_INLINE bool truthy(const Optional<T>& v)
-{
-    if (v == none)
-        return false;
-    if constexpr (requires { len(*v); })
-        return len(*v) != 0;
-    else if constexpr (std::is_same_v<T, double>)
-        return *v != 0.0;
-    else
-        return *v != 0;
-}
 
 // iter(xs) of a list: CPython's list iterator, which reads the element at its next index
 // while the list has one (so it sees appends), and stays at its end once it got there.
@@ -1357,14 +1342,13 @@ SNAKEHEAD_INLINE std::int64_t range_next(std::int64_t i, std::int64_t step)
 // The next value of a range() loop's counter i < stop (> stop for a negative step) whose step
 // is not 1 or -1: stop itself where i + step would reach or pass it, so that a counter near
 // the 64-bit limit ends the loop instead of wrapping (CPython's range stops there).
-SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, std::int64_t stop)
+SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, Int stop)
 {
-    const auto u = static_cast<std::uint64_t>(i), t = static_cast<std::uint64_t>(stop);
+    const auto u = static_cast<std::uint64_t>(i), t = static_cast<std::uint64_t>(stop.value());
     const auto s = static_cast<std::uint64_t>(step);
     if (step > 0)
-        return t - u <= s ? stop : static_cast<std::int64_t>(u + s);
-    return u - t <= std::uint64_t(0) - s ? stop : static_cast<std::int64_t>(u + s);
+        return t - u <= s ? stop.value() : static_cast<std::int64_t>(u + s);
+    return u - t <= std::uint64_t(0) - s ? stop.value() : static_cast<std::int64_t>(u + s);
 }
-SNAKEHEAD_INLINE std::int64_t range_step(std::int64_t i, std::int64_t step, Int stop) { return range_step(i, step, stop.value()); }
 
 }  // namespace snakehead

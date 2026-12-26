@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// What a text layer takes of its buffer where the buffer is small, reads of far more than a file
-//         has, and
+// What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
 // readlines() up to its hint, as CPython's to the byte.
 module;
 
@@ -18,41 +17,30 @@ export module io_pieces;
 
 import snakehead;
 
-namespace snk::io_pieces {
-
-namespace py = snakehead;
-using py::Int, py::str;
-
-}  // namespace snk::io_pieces
-
 export namespace snk::io_pieces {
 
-inline str PATH{};
+inline snakehead::str PATH{};
 
 // L10: def lines(size: int) -> None:
 // The lines before one that cannot be decoded, and where the error is in its piece.
-void lines(Int size);
+void lines(snakehead::Int size);
 
 // L21: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, PATH);
+    snakehead::trace(snk_h_tracer, PATH);
 }
 
 // io_pieces.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_pieces.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (io_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """What a text layer takes of its buffer where the buffer is small, reads of far more than a
-//         file has, and readlines() up to its hint, as CPython's to the byte.""" import io import
-//         os os.makedirs("build", exist_ok=True) PATH = "build/io_pieces.tmp" def lines(size: int)
-//         -> None:
+// L1: """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and readlines() up to its hint, as CPython's to the byte.""" import io import os os.makedirs("build", exist_ok=True) PATH = "build/io_pieces.tmp" def lines(size: int) -> None:
 void snk_h_start();
 
 }  // namespace snk::io_pieces

@@ -7,4 +7,4 @@ def direct(k: int, n: int, z: int) -> float: may raise OverflowError, ValueError
 def main() -> None: may raise KeyError, KeyboardInterrupt, RecursionError, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, KeyError, KeyboardInterrupt, RecursionError, UnicodeEncodeError; may allocate
-cpp-interface 1f98ebd81fa76e922fbe4ae330ada64c
+cpp-interface 031321d89b98ac74d80d612d59370ee5

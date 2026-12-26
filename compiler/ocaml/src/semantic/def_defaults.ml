@@ -8,9 +8,8 @@
 
    Whether a name is a constant is known only once the modules are checked: a default of names and
    operators is taken for a constant first, and the program loaded again where one turns out to be
-   a variable (Check.def_time_var_read, as Class_consts does for its attributes). The variable of an
-   unannotated parameter is one too: inference gives it the default's type, and the parameter that of its
-   calls. A default of a type parameter's type stays as it is written, and dynamic code's others are Dynamic.defaults'. *)
+   a variable (Check.def_time_var_read, as Class_consts does for its attributes). A default of an
+   unannotated parameter (dynamic code's too), or of a type parameter's type, stays as it is written. *)
 
 module A = Syntax.Ast
 module W = Syntax.Ast_walk
@@ -42,33 +41,20 @@ let literal (d : A.expr) = match d.desc with
   | A.UnaryOp (A.USub, { desc = A.Constant (A.Float _); _ }) -> true
   | _ -> false
 
-(* [inferred]: the types of names without hints are looked for (not those of a dynamic module whose names are
-   all Anys) *)
-let module_ ~const_shape ~dynamic ~inferred (m : A.module_) : A.module_ =
+let module_ ~const_shape ~dynamic (m : A.module_) : A.module_ =
   let taken = Hashtbl.create 8 in
-  let assigned = lazy (W.assigned_names m.body) in
-  (* names of the module's variables, and operators on them *)
-  let of_variables (d : A.expr) =
-    const_shape d && W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name _ -> true | _ -> false) d
-    && not (W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name n -> not (Hashtbl.mem (Lazy.force assigned) n) | _ -> false) d) in
   let args owner generic out (f : A.funcdef) =
     let known (d : A.expr) =
       d.desc = A.Constant A.Ellipsis || (if dynamic then literal d else const_shape d && not (Hashtbl.mem computed (place d.loc))) in
-    let moved (x : A.arg) (d : A.expr) =
-      let assign n = match x.annotation with
-        | Some t when not (known d || W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name n -> List.mem n generic | _ -> false) t) ->
-          Some (A.AnnAssign (A.mk (A.Name n) d.loc, t, Some d, true))
-        | None when inferred && not (known d) && of_variables d -> Some (A.Assign ([ A.mk (A.Name n) d.loc ], d))
-        | _ -> None in
-      if assign "" = None then d
-      else begin
+    let moved (x : A.arg) (d : A.expr) = match x.annotation with
+      | Some t when (not (known d)) && not (W.exists_expr (fun (e : A.expr) -> match e.desc with A.Name n -> List.mem n generic | _ -> false) t) ->
         let rec fresh k =
           let n = Syntax.Made.name Syntax.Made.default (owner @ [ f.fname; x.name ] @ (if k = 0 then [] else [ string_of_int k ])) in
           if Hashtbl.mem taken n then fresh (k + 1) else (Hashtbl.replace taken n (); n) in
         let n = fresh 0 in
-        out := { A.s = Option.get (assign n); sloc = d.loc } :: !out;
+        out := { A.s = A.AnnAssign (A.mk (A.Name n) d.loc, t, Some d, true); sloc = d.loc } :: !out;
         A.mk (A.Name n) d.loc
-      end in
+      | _ -> d in
     let a = f.fargs in
     let positional = a.posonlyargs @ a.args in
     let first = List.length positional - List.length a.defaults in

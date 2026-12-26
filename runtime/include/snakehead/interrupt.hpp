@@ -23,7 +23,7 @@
 // - snakehead::set_interrupt_poll(): a host's poll callback (see there).
 // - A safe point costs one relaxed atomic load and a branch predicted not taken
 //   (snakehead::safepoint()); everything else is out of line.
-// - Generated code reaches these through the macros of check.hpp (SNK_ENTER_POLL, SNK_POLLED),
+// - Generated code reaches these through the macros of check.hpp (SNK_ENTER_POLL, SNK_POLL),
 //   which a shipping build under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS) turns into the depth
 //   count alone and `true`: the runtime itself is the same in every kind of build.
 #pragma once
@@ -42,10 +42,9 @@ namespace detail {
 // failed (print() returns nothing, so its OSError is raised at the next safe point: text.cpp).
 // Also, in a program with threads: the shared heap's collector asks every thread to stop at its
 // next stopping point (interrupt_stop), or for the mark of its own region of one that may be in a
-// loop that allocates nothing (interrupt_mark; threads.hpp); or one thread waits until each other one was at a
-// safe point (interrupt_pass: threading::wait_for_readers).
+// loop that allocates nothing (interrupt_mark; threads.hpp).
 enum : std::uint32_t {
-    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u, interrupt_pass = 32u
+    interrupt_requested = 1u, interrupt_poll_set = 2u, interrupt_stop = 4u, interrupt_mark = 8u, interrupt_output = 16u
 };
 inline constinit std::atomic<std::uint32_t> interrupt_state{0};
 // a signal handler may touch it: it must be lock-free on every target (a microcontroller has no

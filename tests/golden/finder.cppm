@@ -14,17 +14,10 @@ export module finder;
 
 import snakehead;
 
-namespace snk::finder {
-
-namespace py = snakehead;
-using py::str;
-
-}  // namespace snk::finder
-
 export namespace snk::finder {
 
 // L9: def load(name: str) -> None:
-void load(str name);
+void load(snakehead::str name);
 
 // L27: def main() -> None:
 void main();
@@ -32,8 +25,7 @@ void main();
 // finder.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (finder.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (finder.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L27: def main() -> None:

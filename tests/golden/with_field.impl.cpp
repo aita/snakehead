@@ -15,31 +15,37 @@ import snakehead;
 
 namespace snk::with_field {
 
-namespace py = snakehead;
-using py::BaseException, py::Int;
-
-constexpr const char* snk_file_ = "with_field.py";
-
 // L6: def __init__(self) -> None:
 SNK_SMALL void Gate::init_()
 {
-    this->n = 0;
+    n = 0;
 }
 
 // L9: def __enter__(self) -> bool:
 SNK_SMALL bool Gate::enter_()
 {
-    this->n += 1;
+    n += 1;
     return true;
 }
 
-// L13: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType
-//         | None) -> None:
-SNK_SMALL bool Gate::exit_(BaseException*)
+// L13: def __exit__(self, t: type[BaseException] | None, e: BaseException | None, tb: TracebackType | None) -> None:
+SNK_SMALL bool Gate::exit_(snakehead::BaseException*)
 {
-    this->n -= 1;
+    n -= 1;
     return false;
 }
+
+void Gate::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->n);
+}
+
+const snakehead::GcType Gate::gc_type{sizeof(Gate), &snakehead::trace_object<Gate>, nullptr, false,
+                                      0, &Gate::descriptor};
+const snakehead::Descriptor Gate::descriptor{"Gate", nullptr, &Gate::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Gate"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Gate>};
 
 // L18: def __init__(self, g: Gate) -> None:
 SNK_SMALL void Holder::init_(Gate* g)
@@ -48,61 +54,79 @@ SNK_SMALL void Holder::init_(Gate* g)
 }
 
 // L21: def use(self) -> int:
-Int Holder::use()
+snakehead::Int Holder::use()
 {
-    SNK_DEF("use", 21, Int);
-
-    Int first;  SNK_ROOTS(this, first, (Gate*) old, (py::shadow::ErasedWide) held);
+    static constexpr snakehead::Function fn_{"use", "with_field.py", 21};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    snakehead::Int first;
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, Gate*,
+              snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, first);
     Gate* old;
     {
-        auto&& held = this->g;  SNK_KEEP(held);
-        py::with_(held, [&](bool) {
-            first = this->g->n;  SNK_KEEP(first);
-            old = this->g;  SNK_KEEP(old);
-            this->g = py::init(py::make<Gate>());
+        auto&& snk_held_1 = g;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+        snakehead::with_(snk_held_1, [&](bool) {
+            snakehead::shadow::root<1>(snk_roots_, first = g->n);
+            snakehead::shadow::root<2>(snk_roots_, old = g);
+            g = snakehead::init(snakehead::make<Gate>());
         });
     }
-            py::expect_none_left(); SNK_GC();
-    return py::own::add<1>(py::own::add<1>(first * 10, old->n), this->g->n);
+    snakehead::expect_none_left();
+    snakehead::shadow::safe_point();
+    return snakehead::own::add<1>(snakehead::own::add<1>(first * 10, old->n), g->n);
 }
+
+void Holder::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->g);
+}
+
+const snakehead::GcType Holder::gc_type{sizeof(Holder), &snakehead::trace_object<Holder>, nullptr,
+                                        false, 0, &Holder::descriptor};
+const snakehead::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+                                               snakehead::type_id("__main__", "Holder"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Holder>};
 
 // L29: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 29, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Gate*) g, (Holder*) h,
-            (py::shadow::ErasedWide) held);
-
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    Gate* g = py::init(py::make<Gate>());  SNK_KEEP(g);
-    Holder* h = py::init(holder_obj.make(), g);  SNK_KEEP(h); SNK_GC();
+    static constexpr snakehead::Function fn_{"main", "with_field.py", 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Holder>, Gate*, Holder*,
+              snakehead::shadow::ErasedWide);
+    snakehead::stack<Holder> holder_obj;
+    snakehead::shadow::root<0>(snk_roots_, holder_obj);
+    Gate* g = snakehead::init(snakehead::make<Gate>());
+    snakehead::shadow::root<1>(snk_roots_, g);
+    Holder* h = snakehead::init(holder_obj.make(), g);
+    snakehead::shadow::root<2>(snk_roots_, h);
+    snakehead::shadow::safe_point();
     // L32: print(h.use(), g.n)
-    Int use_1 = h->use();  SNK_CHECK(32);
-    py::print(use_1, g->n);  SNK_DROP(g); SNK_CHECK_GC(32);
+    snakehead::Int use_1 = h->use();
+    SNK_CHECK(32);
+    snakehead::print(use_1, g->n);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(32);
+    snakehead::shadow::safe_point();
     {
-        auto&& held = h->g;  SNK_KEEP(held);
-        SNK_WITH(held, 33, bool entered) {
-            py::print(entered, h->g->n);  SNK_CHECK_GC(34);
-        } SNK_END_WITH
+        auto&& snk_held_2 = h->g;
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
+        snakehead::with_(snk_fn_, 33, snk_held_2, [&](bool entered) {
+            SNK_FRAME(void);
+            snakehead::print(entered, h->g->n);
+            SNK_CHECK(34);
+            snakehead::shadow::safe_point();
+        });
     }
-            SNK_PASS();
-    py::print(h->g->n);  SNK_CHECK_GC(35);
+    SNK_PASS
+    snakehead::print(h->g->n);
+    SNK_CHECK(35);
+    snakehead::shadow::safe_point();
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Gate::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->n);
-}
-
-SNK_CLASS_TABLES(Gate, "Gate", "__main__");
-
-void Holder::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->g);
-}
-
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
 
 }  // namespace snk::with_field

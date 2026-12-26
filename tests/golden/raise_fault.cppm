@@ -16,34 +16,27 @@ export module raise_fault;
 
 import snakehead;
 
-namespace snk::raise_fault {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::dict, py::list, py::str;
-
-}  // namespace snk::raise_fault
-
 export namespace snk::raise_fault {
 
 // L9: class Empty(Exception):
-struct Empty : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Empty : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L13: def checked_sqrt(x: float) -> float:
 double checked_sqrt(double x);
 
 // L19: def kind(n: int) -> str:
-str kind(Int n);
+snakehead::str kind(snakehead::Int n);
 
 // L29: def first(xs: list[int]) -> int:
-Int first(list<Int> xs);
+snakehead::Int first(snakehead::list<snakehead::Int> xs);
 
 // L37: def pick(d: dict[str, int], k: str) -> int:
-Int pick(dict<str, Int> d, str k);
+snakehead::Int pick(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead::str k);
 
 // L43: def main() -> None:
 void main();
@@ -51,8 +44,7 @@ void main();
 // raise_fault.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (raise_fault.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L43: def main() -> None:

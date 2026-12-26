@@ -1,31 +1,31 @@
 snakehead-sourcemap 1
 file print_top_order.cppm print_top_order.py
-27 7 class P:
-38 13 class D:
-57 22 class Q:
+20 7 class P:
+31 13 class D:
+50 22 class Q:
 file print_top_order.impl.cpp print_top_order.py
-g 33
-g 39
-45 8 def __str__(self) -> str:
-51 9 return f"P{n}"
-f 46 53 8 __str__
-56 24 def v(self) -> int:
-58 26 d = D(5, 6)
-59 27 return 9
-63 30 def side() -> str:
-65 32 n += 1
-67 33 return "-"
-71 18 n = 0
-92 19 d = D(1, 2)
-94 36 q = Q()
-96 37 print(P(), n, sep=side())
-102 38 print(n, P(), sep=side())
-109 39 print(replace(d, a=q.v), d)
-117 40 if n > 0:
-118 41 m = 4
-121 42 print(P(), m, n, side(), P())
-132 43 for i in range(2):
-138 44 print(P(), i, n, side())
-149 45 print(P(), n, side())
-f 72 154 1 <module>
-158 18 n = 0
+g 36
+g 42
+69 8 def __str__(self) -> str:
+77 9 return f"P{n}"
+f 70 82 8 __str__
+85 24 def v(self) -> int:
+87 26 d = D(5, 6)
+89 27 return 9
+93 30 def side() -> str:
+95 32 n += 1
+97 33 return "-"
+101 18 n = 0
+127 19 d = D(1, 2)
+130 36 q = Q()
+132 37 print(P(), n, sep=side())
+150 38 print(n, P(), sep=side())
+169 39 print(replace(d, a=q.v), d)
+189 40 if n > 0:
+190 41 m = 4
+193 42 print(P(), m, n, side(), P())
+225 43 for i in range(2):
+234 44 print(P(), i, n, side())
+257 45 print(P(), n, side())
+f 102 273 1 <module>
+276 18 n = 0

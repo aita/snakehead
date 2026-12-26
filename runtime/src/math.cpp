@@ -5,7 +5,7 @@
 //
 // Adapted from CPython 3.14's Modules/mathmodule.c: norm is vector_norm (with its DoubleLength,
 // dl_mul and dl_fast_sum), detail::nextafter_steps is math_nextafter_impl's steps= branch and ulp
-// is math_ulp, and gamma_of and lgamma_of are m_tgamma and m_lgamma with lanczos_sum and m_sinpi. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the
+// is math_ulp. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the
 // PSF License Agreement, with the rest of CPython's LICENSE (snakehead/runtime/LICENSE-CPYTHON).
 // Changes: C++ over a std::vector<double> copied from a snakehead::list; the steps as a uint64_t
 // already checked to be >= 0 (the caller faults on a negative count); std::fma for dl_mul and
@@ -24,118 +24,6 @@
 #endif
 
 namespace snakehead::math {
-
-namespace {
-
-constexpr double pi = 3.141592653589793238462643383279502884197;
-constexpr double lanczos_g = 6.024680040776729583740234375;
-constexpr double lanczos_g_minus_half = 5.524680040776729583740234375;
-constexpr int lanczos_n = 13;
-constexpr double lanczos_num[lanczos_n] = {
-    23531376880.410759688572007674451636754734846804940, 42919803642.649098768957899047001988850926355848959,
-    35711959237.355668049440185451547166705960488635843, 17921034426.037209699919755754458931112671403265390,
-    6039542586.3520280050642916443072979210699388420708, 1439720407.3117216736632230727949123939715485786772,
-    248874557.86205415651146038641322942321632125127801, 31426415.585400194380614231628318205362874684987640,
-    2876370.6289353724412254090516208496135991145378768, 186056.26539522349504029498971604569928220784236328,
-    8071.6720023658162106380029022722506138218516325024, 210.82427775157934587250973392071336271166969580291,
-    2.5066282746310002701649081771338373386264310793408};
-constexpr double lanczos_den[lanczos_n] = {0.0, 39916800.0, 120543840.0, 150917976.0, 105258076.0, 45995730.0, 13339535.0,
-                                           2637558.0, 357423.0, 32670.0, 1925.0, 66.0, 1.0};
-
-double lanczos_sum(double x)
-{
-    double num = 0.0, den = 0.0;
-    if (x < 5.0)
-        for (int i = lanczos_n; --i >= 0;) {
-            num = num * x + lanczos_num[i];
-            den = den * x + lanczos_den[i];
-        }
-    else
-        for (int i = 0; i < lanczos_n; i++) {
-            num = num / x + lanczos_num[i];
-            den = den / x + lanczos_den[i];
-        }
-    return num / den;
-}
-
-// sin(pi * x), of a finite x
-double sinpi(double x)
-{
-    const double y = std::fmod(std::fabs(x), 2.0);
-    double r = 0.0;
-    switch (static_cast<int>(std::round(2.0 * y))) {
-    case 0: r = std::sin(pi * y); break;
-    case 1: r = std::cos(pi * (y - 0.5)); break;
-    case 2: r = std::sin(pi * (1.0 - y)); break;   // (not sin(pi * (y - 1)) with a minus: the sign of 0)
-    case 3: r = -std::cos(pi * (y - 1.5)); break;
-    default: r = std::sin(pi * (y - 2.0));
-    }
-    return std::copysign(1.0, x) * r;
-}
-
-}  // namespace
-
-double detail::gamma_of(double x)
-{
-    static constexpr double of_ints[] = {
-        1.0, 1.0, 2.0, 6.0, 24.0, 120.0, 720.0, 5040.0, 40320.0, 362880.0, 3628800.0, 39916800.0, 479001600.0, 6227020800.0,
-        87178291200.0, 1307674368000.0, 20922789888000.0, 355687428096000.0, 6402373705728000.0, 121645100408832000.0,
-        2432902008176640000.0, 51090942171709440000.0, 1124000727777607680000.0};
-    if (x == std::floor(x) && x <= 23.0)
-        return of_ints[static_cast<int>(x) - 1];
-    const double absx = std::fabs(x);
-    if (absx < 1e-20)   // about 1/x
-        return 1.0 / x;
-    if (absx > 200.0)
-        return x < 0.0 ? 0.0 / sinpi(x) : HUGE_VAL;
-    const double y = absx + lanczos_g_minus_half;
-    double z = 0.0;   // the error of y
-    if (absx > lanczos_g_minus_half) {
-        const volatile double q = y - absx;   // (volatile, as CPython has it: no wider register, no other order)
-        z = q - lanczos_g_minus_half;
-    } else {
-        const volatile double q = y - lanczos_g_minus_half;
-        z = q - absx;
-    }
-    z = z * lanczos_g / y;
-    double r = 0.0;
-    if (x < 0.0) {
-        r = -pi / sinpi(absx) / absx * std::exp(y) / lanczos_sum(absx);
-        r -= z * r;
-        if (absx < 140.0) {
-            r /= std::pow(y, absx - 0.5);
-        } else {
-            const double root = std::pow(y, absx / 2.0 - 0.25);
-            r /= root;
-            r /= root;
-        }
-    } else {
-        r = lanczos_sum(absx) / std::exp(y);
-        r += z * r;
-        if (absx < 140.0) {
-            r *= std::pow(y, absx - 0.5);
-        } else {
-            const double root = std::pow(y, absx / 2.0 - 0.25);
-            r *= root;
-            r *= root;
-        }
-    }
-    return r;
-}
-
-double detail::lgamma_of(double x)
-{
-    if (x == std::floor(x) && x <= 2.0)
-        return 0.0;   // of 1 and 2
-    const double absx = std::fabs(x);
-    if (absx < 1e-20)
-        return -std::log(absx);
-    double r = std::log(lanczos_sum(absx)) - lanczos_g;
-    r += (absx - 0.5) * (std::log(absx + lanczos_g - 0.5) - 1.0);
-    if (x < 0.0)   // the reflection formula; log(pi)
-        r = 1.144729885849400174143427351353058711647 - std::log(std::fabs(sinpi(absx))) - std::log(absx) - r;
-    return r;
-}
 
 // nextafter(x, y, steps=n) of an n >= 0: CPython's, on the floats' bits
 double detail::nextafter_steps(double x, double y, std::uint64_t n)

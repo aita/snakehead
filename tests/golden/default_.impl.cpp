@@ -13,11 +13,8 @@ import snakehead;
 
 namespace snk::default_ {
 
-namespace py = snakehead;
-using py::str;
-
 // L1: def pick() -> str:
-SNK_SMALL str pick()
+SNK_SMALL snakehead::str pick()
 {
     return "default";
 }

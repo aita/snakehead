@@ -15,25 +15,18 @@ export module id_numbers;
 
 import snakehead;
 
-namespace snk::id_numbers {
-
-namespace py = snakehead;
-using py::Int, py::Object;
-
-}  // namespace snk::id_numbers
-
 export namespace snk::id_numbers {
 
 // L5: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L10: def main() -> None:
@@ -42,8 +35,7 @@ void main();
 // id_numbers.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (id_numbers.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (id_numbers.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L26: main()

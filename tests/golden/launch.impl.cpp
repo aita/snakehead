@@ -17,37 +17,33 @@ import snakehead;
 
 namespace snk::launch {
 
-namespace py = snakehead;
-using py::list, py::str;
-
-constexpr const char* snk_file_ = "launch/__init__.py";
-
 // launch/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    py::print("launch: __init__ runs first");  SNK_GC();
-    launch::STEPS = py::stored_global<list<str>>(list<str>{"init"});
+    static constexpr snakehead::Function fn_{"<module>", "launch/__init__.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::print("launch: __init__ runs first");
+    snakehead::shadow::safe_point();
+    ::snk::launch::STEPS = snakehead::stored_global<snakehead::list<snakehead::str>>(snakehead::list<snakehead::str>{"init"});
 }
 
-// The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (launch/__init__.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

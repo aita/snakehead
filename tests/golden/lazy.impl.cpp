@@ -16,49 +16,49 @@ import registry;
 
 namespace snk::lazy {
 
-namespace py = snakehead;
-using py::Int, py::list;
-
-constexpr const char* snk_file_ = "lazy.py";
-
 // L5: def made() -> list[int]:
-SNK_SMALL list<Int> made()
+SNK_SMALL snakehead::list<snakehead::Int> made()
 {
-    SNK_DEF("made", 5, list<Int>);
-
-    ::snk::registry::log("lazy");  SNK_GC();
-    return list<Int>();
+    static constexpr snakehead::Function fn_{"made", "lazy.py", 5};
+    SNK_FRAME(snakehead::list<snakehead::Int>);
+    SNK_ENTER();
+    ::snk::registry::log("lazy");
+    snakehead::shadow::safe_point();
+    return snakehead::list<snakehead::Int>();
 }
 
 // lazy.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::registry::snk_h_init();  SNK_CHECK_GC(2);
-
+    static constexpr snakehead::Function fn_{"<module>", "lazy.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::registry::snk_h_init();
+    SNK_CHECK(2);
+    snakehead::shadow::safe_point();
     // L10: calls = made()
-    list<Int> made_1 = lazy::made();  SNK_CHECK(10);
-    lazy::calls = py::stored_global<list<Int>>(made_1);  SNK_CHECK(10);
+    snakehead::list<snakehead::Int> made_1 = ::snk::lazy::made();
+    SNK_CHECK(10);
+    ::snk::lazy::calls = snakehead::stored_global<snakehead::list<snakehead::Int>>(made_1);
+    SNK_CHECK(10);
 }
 
-// The module's initialisation (lazy.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (lazy.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

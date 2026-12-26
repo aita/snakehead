@@ -15,45 +15,40 @@ import snakehead;
 
 namespace snk::counter_b {
 
-namespace py = snakehead;
-using py::Int;
-
-constexpr const char* snk_file_ = "counter_b.py";
-
 // L7: def current() -> int:
-SNK_SMALL Int current()
+SNK_SMALL snakehead::Int current()
 {
-    return counter_b::count;
+    return ::snk::counter_b::count;
 }
 
 // counter_b.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::counter_a::snk_h_init();  SNK_CHECK(2);
-    counter_b::count = py::stored_global<Int>(::snk::counter_a::count);
-
-    counter_b::first = py::stored_global<Int>(counter_b::count);
+    static constexpr snakehead::Function fn_{"<module>", "counter_b.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::counter_a::snk_h_init();
+    SNK_CHECK(2);
+    ::snk::counter_b::count = snakehead::stored_global<snakehead::Int>(::snk::counter_a::count);
+    ::snk::counter_b::first = snakehead::stored_global<snakehead::Int>(::snk::counter_b::count);
 }
 
-// The module's initialisation (counter_b.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (counter_b.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 

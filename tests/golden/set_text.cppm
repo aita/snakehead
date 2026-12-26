@@ -17,17 +17,10 @@ export module set_text;
 
 import snakehead;
 
-namespace snk::set_text {
-
-namespace py = snakehead;
-using py::Int, py::set;
-
-}  // namespace snk::set_text
-
 export namespace snk::set_text {
 
 // L7: def ops(a: set[int], b: set[int]) -> None:
-void ops(set<Int> a, set<Int> b);
+void ops(snakehead::set<snakehead::Int> a, snakehead::set<snakehead::Int> b);
 
 // L20: def main() -> None:
 void main();
@@ -35,8 +28,7 @@ void main();
 // set_text.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (set_text.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (set_text.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L68: main()

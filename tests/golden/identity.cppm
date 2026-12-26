@@ -15,39 +15,31 @@ export module identity;
 
 import snakehead;
 
-namespace snk::identity {
-
-namespace py = snakehead;
-using py::Object, py::str;
-
-}  // namespace snk::identity
-
 export namespace snk::identity {
 
 // L6: class Node:
-struct Node : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    py::member<Node> parent{};
-    static constexpr bool snk_reflects_eq_ = true;  
-            // (snakehead::py_eq: CPython's reflected operand)
+struct Node : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::member<Node> parent{};
+    static constexpr bool snk_reflects_eq_ = true;   // (snakehead::py_eq: CPython's reflected operand)
 
     // L7: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(str name);
+    SNK_SMALL void init_(snakehead::str name);
 
     // L11: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Node* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: class Leaf(Node):
 struct Leaf : Node {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: def root_of(n: Node) -> Node:

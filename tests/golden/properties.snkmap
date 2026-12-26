@@ -1,47 +1,48 @@
 snakehead-sourcemap 1
 file properties.cppm properties.py
-55 7 class Rect:
-80 20 class Square(Rect):
-94 29 class Counter:
+52 7 class Rect:
+77 20 class Square(Rect):
+91 29 class Counter:
 file properties.impl.cpp properties.py
-g 35
-g 41
-47 12 def area(self) -> float:
-49 13 return self.w * self.h
-53 16 def label(self) -> str:
-57 17 return f"{self.w}x{self.h}"
-f 54 58 16 label
-61 21 def __init__(self, s: float) -> None:
-65 22 super().__init__(s, s)
-f 62 66 21 __init__
-69 25 def label(self) -> str:
-73 26 return "square " + str(self.w)
-f 70 74 25 label
-77 30 def __init__(self) -> None:
-81 31 self.items: list[int] = []
-f 78 82 30 __init__
-85 34 def total(self) -> int:
-89 35 return sum(self.items)
-f 86 90 34 total
-93 38 def first(self) -> int | None:
-95 39 return self.items[0] if self.items else None
-100 42 def last(self) -> int:
-105 43 return self.items[-1]
-f 101 108 42 last
-111 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-124 47 for s in shapes:
-130 48 print(s.label, s.area)
-137 49 print(shapes[0], shapes[0].area * 2)
-141 50 c = Counter()
-145 51 print(c.total, c.first)
-147 52 c.items.append(5)
-148 53 c.items.append(7)
-150 54 print(c.total, c.first, c.last)
-155 55 c2 = Counter()
-158 56 try:
-160 57 print(c2.last)
-l 159 162
-163 59 print("IndexError", e)
-l 163 164
-f 112 165 1 <module>
-169 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+g 30
+g 36
+42 12 def area(self) -> float:
+44 13 return self.w * self.h
+48 16 def label(self) -> str:
+55 17 return f"{self.w}x{self.h}"
+f 49 56 16 label
+71 21 def __init__(self, s: float) -> None:
+76 22 super().__init__(s, s)
+f 72 77 21 __init__
+80 25 def label(self) -> str:
+87 26 return "square " + str(self.w)
+f 81 88 25 label
+104 30 def __init__(self) -> None:
+111 31 self.items: list[int] = []
+f 105 114 30 __init__
+117 34 def total(self) -> int:
+122 35 return sum(self.items)
+f 118 123 34 total
+126 38 def first(self) -> int | None:
+128 39 return self.items[0] if self.items else None
+133 42 def last(self) -> int:
+138 43 return self.items[-1]
+f 134 141 42 last
+156 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
+173 47 for s in shapes:
+183 48 print(s.label, s.area)
+199 49 print(shapes[0], shapes[0].area * 2)
+206 50 c = Counter()
+214 51 print(c.total, c.first)
+221 52 c.items.append(5)
+222 53 c.items.append(7)
+224 54 print(c.total, c.first, c.last)
+239 55 c2 = Counter()
+246 56 try:
+250 57 print(c2.last)
+l 247 255
+259 59 print("IndexError", e)
+l 256 268
+269 56 try:
+f 157 270 1 <module>
+273 46 shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]

@@ -10,8 +10,6 @@ closures.py: exit 0
   verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 containers.py: exit 0
   verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
-fields_and_defaults.py: exit 0
-  verified inference: 7 functions typed by it, 0 outside its slice (the compiler's inference)
 forward.py: exit 0
   verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
 generic_calls.py: exit 0

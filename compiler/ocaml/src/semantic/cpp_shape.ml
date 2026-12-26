@@ -362,13 +362,6 @@ let reversed_64 (ranges : Ranges.result Lazy.t) (a : expr) (z : expr) =
   let fits x = Ranges.within Ranges.i64_lo Ranges.i64_hi (Ranges.of_expr (Lazy.force ranges) x) in
   (not !Syntax.Int_mode.bigint) || (fits a && fits z)
 
-(* Whether the stop of a range() loop is proven far enough from the 64-bit limits that a counter on its near
-   side plus [step] does not wrap: both below 2**62 *)
-let stop_far (ranges : Ranges.result Lazy.t) (stop : expr) (step : int64) =
-  !Syntax.Int_mode.bigint
-  && Int64.compare (Int64.abs step) (Int64.shift_left 1L 62) < 0
-  && Ranges.in_small (Ranges.of_expr (Lazy.force ranges) stop)
-
 (* Where each local is declared; [raw] (the lowering): also mark the range()-proven counters
    (Hir.var.raw) and their loops. *)
 let place ?(raw = true) ?(generator = false) (body : stmt list) ~(params : var list) : placement =

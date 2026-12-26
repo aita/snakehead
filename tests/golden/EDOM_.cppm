@@ -11,28 +11,21 @@ export module EDOM_;
 
 import snakehead;
 
-namespace snk::EDOM_ {
-
-namespace py = snakehead;
-using py::Int, py::Object;
-
-}  // namespace snk::EDOM_
-
 export namespace snk::EDOM_ {
 
 // L5: class Err:
-struct Err : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Err : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L6: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L1: def code() -> int:
-SNK_SMALL Int code();
+SNK_SMALL snakehead::Int code();
 
 }  // namespace snk::EDOM_

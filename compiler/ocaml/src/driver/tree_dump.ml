@@ -35,7 +35,7 @@ let rec expr : expr -> json = function
   | Braced (t, xs) -> node "Braced" [ opt str t; list expr xs ]
   | Rows (make, row, xs) -> node "Rows" [ str make; str row; list expr xs ]
   | Post (op, a) -> node "Post" [ str op; expr a ]
-  | Lined (id, a) when id < 0 && id <> mark_none && id <> mark_optional -> expr a   (* a mark for the passes, which prints as nothing *)
+  | Lined (id, a) when id < 0 -> expr a   (* a mark of the lowering's, which prints as nothing *)
   | Lined (id, a) -> node "Lined" [ int id; expr a ]
 
 let init = function
@@ -79,7 +79,7 @@ and sdesc = function
 
 let func (f : func) : json =
   `List [ strs f.comment; str f.ret; str f.name; strs f.params; str f.qual;
-          list (fun (n, e) -> `List [ str n; expr e ]) f.inits; stmts f.body; opt int f.fsrc; str f.prefix; strs f.fields ]
+          list (fun (n, e) -> `List [ str n; expr e ]) f.inits; stmts f.body; opt int f.fsrc; str f.prefix ]
 
 let member = function
   | MField (t, n, i) -> node "MField" [ str t; str n; init i ]

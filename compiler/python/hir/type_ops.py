@@ -783,6 +783,8 @@ class Types:
                 return self.hashable(b)
             case TTuple(ts):
                 return all(self.hashable_item(u) for u in ts)
+            case TTupleOf(TFloat() | TFixed("f32")):
+                return False  # (a nan in one: only a fixed tuple's items are looked at)
             case TTupleOf(u):
                 return self.hashable_item(u)
             case TFrozenSet():
@@ -832,7 +834,7 @@ class Types:
 
     def hashable_field(self, t: Ty) -> bool:
         match t:
-            case TInt() | TFloat() | TStr() | TBool() | TEnum():
+            case TInt() | TStr() | TBool() | TEnum():
                 return True
             case TLiteral(b, _):
                 return self.hashable_field(b)

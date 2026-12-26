@@ -11,16 +11,9 @@ export module snk_u_a_Zub;
 
 import snakehead;
 
-namespace snk::snk_u_a_Zub {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::snk_u_a_Zub
-
 export namespace snk::snk_u_a_Zub {
 
 // L1: def twice(x: int) -> int:
-SNK_SMALL Int twice(Int x);
+SNK_SMALL snakehead::Int twice(snakehead::Int x);
 
 }  // namespace snk::snk_u_a_Zub

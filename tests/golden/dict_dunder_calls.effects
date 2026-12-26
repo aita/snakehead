@@ -2,16 +2,16 @@ V.__init__: noraise; noalloc
 V.__repr__: noraise; may allocate: line 12 allocates a str
 V.__eq__: may raise ValueError; noalloc
 V.__hash__: may raise ValueError; noalloc
-calls: may raise ValueError, KeyError, IndexError; may allocate: line 28 allocates a V object (it escapes: passed to a built-in at line 31)
+calls: may raise KeyError, IndexError, ValueError; may allocate: line 28 allocates a V object (it escapes: passed to a built-in at line 31)
 grows: may raise ValueError; may allocate: line 51 allocates a dict
 raises: may raise ValueError, IndexError; may allocate: line 59 allocates a V object (it escapes: passed to a built-in at line 59)
 K.__init__: noraise; noalloc
 K.__repr__: noraise; may allocate: line 120 allocates a str
 K.__eq__: may raise IndexError; may allocate: line 123 makes an int that has no range (`LOG[0]` is an element of plain int), which may be a big int, which allocates
 K.__hash__: may raise IndexError; may allocate: line 128 makes an int that has no range (`LOG[0]` is an element of plain int), which may be a big int, which allocates
-random_calls: may raise IndexError, KeyError; may allocate: line 135 allocates a dict
+random_calls: may raise IndexError, KeyError, ValueError; may allocate: line 135 allocates a dict
 M.__init__: noraise; noalloc
-M.__eq__: may raise IndexError, KeyError; may allocate: line 179 allocates a M object (it escapes: passed to a built-in at line 179)
+M.__eq__: may raise IndexError, KeyError, ValueError; may allocate: line 179 allocates a M object (it escapes: passed to a built-in at line 179)
 M.__hash__: noraise; noalloc
 changed: may raise IndexError, KeyError, ValueError; may allocate: line 193 allocates a dict
 main: may raise KeyError, IndexError, ValueError; may allocate: line 206 calls calls, which allocates a V object (it escapes: passed to a built-in at line 31) (line 28)

@@ -9,4 +9,4 @@ def capped(n: int) -> int: may raise RecursionError; noalloc; escapes n
 def take_all(stocks: list[Stock], n: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
 def main() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, ValueError, IndexError, ZeroDivisionError, inventory.StockError; may allocate
 def guarded(stocks: list[Stock]) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes stocks
-cpp-interface 469ed35a567ee5a8c318b29235216331
+cpp-interface cf74415fadfa36c2f0a4b0560fdcfacb

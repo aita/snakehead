@@ -15,53 +15,45 @@ export module key_raises;
 
 import snakehead;
 
-namespace snk::key_raises {
-
-namespace py = snakehead;
-using py::BaseException, py::Int, py::Object, py::str;
-
-}  // namespace snk::key_raises
-
 export namespace snk::key_raises {
 
-void note(str s);
+void note(snakehead::str s);
 
 // L55: class Quiet:
-struct Quiet : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Quiet : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L56: def __enter__(self) -> None:
     SNK_SMALL void enter_();
 
-    // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
-    //         TracebackType | None) -> None:
-    SNK_SMALL bool exit_(BaseException*);
+    // L59: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+    SNK_SMALL bool exit_(snakehead::BaseException*);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L7: def key(n: int) -> int:
-Int key(Int n);
+snakehead::Int key(snakehead::Int n);
 
 // L13: def deep(n: int) -> int:
-Int deep(Int n);
+snakehead::Int deep(snakehead::Int n);
 
 // L17: def deep_key(n: int) -> int:
-SNK_SMALL Int deep_key(Int n);
+SNK_SMALL snakehead::Int deep_key(snakehead::Int n);
 
 // L47: lambda n:
 struct lambda_closure_0 {
-    Int operator()(Int n);
+    snakehead::Int operator()(snakehead::Int n);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L21: def sorts() -> None:
 void sorts();
 
 // L51: def note(s: str) -> None:
-SNK_SMALL void note(str s);
+SNK_SMALL void note(snakehead::str s);
 
 // L64: def exits() -> None:
 void exits();
@@ -72,8 +64,7 @@ SNK_SMALL void main();
 // key_raises.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (key_raises.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (key_raises.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L74: main()

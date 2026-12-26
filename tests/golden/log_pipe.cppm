@@ -15,24 +15,17 @@ export module log_pipe;
 import snakehead;
 import _snakehead_log;
 
-namespace snk::log_pipe {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::str;
-
-}  // namespace snk::log_pipe
-
 export namespace snk::log_pipe {
 
 // L6: class Out:
-struct Out : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Out : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L7: def write(self, s: str, /) -> int:
-    SNK_SMALL Int write(str s);
+    SNK_SMALL snakehead::Int write(snakehead::str s);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L12: def unchanged(r: log.Record) -> log.Record | None:
@@ -51,7 +44,7 @@ SNK_SMALL ::snk::_snakehead_log::Record* no_peer(::snk::_snakehead_log::Record* 
 ::snk::_snakehead_log::Record* breaks(::snk::_snakehead_log::Record* r);
 
 // L35: def number(r: log.Record, key: str) -> int:
-SNK_SMALL Int number(::snk::_snakehead_log::Record* r, str key);
+SNK_SMALL snakehead::Int number(::snk::_snakehead_log::Record* r, snakehead::str key);
 
 // L40: def main() -> None:
 void main();
@@ -59,8 +52,7 @@ void main();
 // log_pipe.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_pipe.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (log_pipe.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L40: def main() -> None:

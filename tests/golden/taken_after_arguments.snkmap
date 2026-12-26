@@ -1,64 +1,65 @@
 snakehead-sourcemap 1
 file taken_after_arguments.cppm taken_after_arguments.py
-28 11 class Bag:
-42 21 def gen(n: int) -> Iterator[int]:
-70 15 def __iter__(self) -> Iterator[int]:
-108 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-115 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+20 11 class Bag:
+34 21 def gen(n: int) -> Iterator[int]:
+61 15 def __iter__(self) -> Iterator[int]:
+98 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+105 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
 file taken_after_arguments.impl.cpp taken_after_arguments.py
-37 22 for i in range(n):
-41 23 print("gen", i, end="; ")
-43 24 yield i
-c 28 52 21 gen
-91 16 for x in self.items:
-96 17 print("yield", x, end="; ")
-98 18 yield x
-c 82 107 15 Bag___iter__
-134 12 def __init__(self, items: list[int]) -> None:
-136 13 self.items = items
-140 15 def __iter__(self) -> Iterator[int]:
-f 141 145 15 __iter__
-148 6 def tr(n: int, x: int) -> int:
-152 7 print("tr", n, end="; ")
-153 8 return x
-f 149 154 6 tr
-157 27 def bad() -> int:
-162 28 raise ValueError("no default")
-f 158 163 27 bad
-166 31 def down(x: int) -> int:
-168 32 return -x
-172 35 def bags(n: int) -> Bag:
-176 36 print("bag", n, end="; ")
-177 37 return Bag([n, n + 1])
-f 173 178 35 bags
-180 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-185 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
-f 186 192 51 <lambda>
-f 195 201 51 <lambda>
-204 40 def main() -> None:
-208 41 b = Bag([1, 2])
-210 42 print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
-290 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
-330 44 print(max((x + 1 for x in b), default=tr(5, 9)))
-353 45 print(max(gen(2), key=down, default=tr(6, 9)))
-367 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
-382 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
-405 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
-l 416 420
-l 421 422
-l 430 434
-l 435 436
-440 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
-468 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
-482 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
-506 52 print(max(iter(b), default=tr(18, 1)))
-529 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
-588 54 try:
-590 55 print(max(bags(3), default=bad()))
-l 589 613
-615 57 print(e)
-l 614 617
-619 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
-f 205 638 40 main
-641 61 main()
-f 642 646 1 <module>
+46 22 for i in range(n):
+56 23 print("gen", i, end="; ")
+63 24 yield i
+c 34 77 21 gen
+135 16 for x in self.items:
+146 17 print("yield", x, end="; ")
+153 18 yield x
+c 123 167 15 Bag___iter__
+211 12 def __init__(self, items: list[int]) -> None:
+213 13 self.items = items
+217 15 def __iter__(self) -> Iterator[int]:
+f 218 223 15 __iter__
+226 6 def tr(n: int, x: int) -> int:
+231 7 print("tr", n, end="; ")
+233 8 return x
+f 227 234 6 tr
+237 27 def bad() -> int:
+243 28 raise ValueError("no default")
+f 238 245 27 bad
+248 31 def down(x: int) -> int:
+250 32 return -x
+254 35 def bags(n: int) -> Bag:
+261 36 print("bag", n, end="; ")
+265 37 return Bag([n, n + 1])
+f 255 266 35 bags
+268 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+275 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+f 276 284 51 <lambda>
+f 289 297 51 <lambda>
+302 40 def main() -> None:
+307 41 b = Bag([1, 2])
+309 42 print(max(b, default=tr(1, 9)), min(b, default=tr(2, 9)))
+412 43 print(max(gen(2), default=tr(3, 9)), min(gen(0), default=tr(4, 9)))
+480 44 print(max((x + 1 for x in b), default=tr(5, 9)))
+517 45 print(max(gen(2), key=down, default=tr(6, 9)))
+554 46 print(max(b, default=tr(7, 9), key=lambda x: -x))
+590 47 print(sum(b, tr(8, 1)), sum(gen(2), start=tr(9, 1)))
+637 48 print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
+l 660 669
+l 670 674
+l 691 700
+l 701 705
+717 49 print(sorted(b, reverse=bool(tr(13, 1))), sorted(gen(tr(12, 3)), reverse=bool(tr(14, 1))))
+778 50 print(sorted(gen(3), key=down, reverse=bool(tr(14, 0))))
+810 51 print(max(map(lambda x: tr(20, x), [1, 2]), default=tr(15, 9)))
+854 52 print(max(iter(b), default=tr(18, 1)))
+892 53 print(max(bags(tr(21, 4)), default=tr(22, 1)), sum(x * y for x in bags(1) for y in bags(5)), sum((x * y for x in bags(1) for y in bags(5)), tr(23, 1)))
+1004 54 try:
+1008 55 print(max(bags(3), default=bad()))
+l 1005 1045
+1049 57 print(e)
+l 1046 1058
+1059 54 try:
+1061 58 print([sum(gen(n), tr(n, n)) for n in range(3)])
+f 303 1101 40 main
+1104 61 main()
+f 1105 1112 1 <module>

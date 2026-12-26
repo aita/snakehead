@@ -6,8 +6,7 @@
 //
 // Jobs (SPEC.md 5.3): functions submitted to an InterpreterPoolExecutor run on another thread,
 // each on a heap of its own; their arguments are sendable values (copied into that heap) and
-// result() hands what the job built to the caller. An exception that leaves a job is raised again
-//         by
+// result() hands what the job built to the caller. An exception that leaves a job is raised again by
 // result(), each time it is called. Leaving the `with` block shuts the executor down, waiting for
 // its jobs; a submit after that is CPython's RuntimeError.
 module;
@@ -20,61 +19,55 @@ export module jobs_basic;
 
 import snakehead;
 
-namespace snk::jobs_basic {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object, py::list, py::str, py::tuple_of;
-
-}  // namespace snk::jobs_basic
-
 export namespace snk::jobs_basic {
 
 constexpr std::int64_t LIMIT = 200;
 
 // L14: @dataclass
 // L15: class Tally:
-struct Tally : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    Int total{};
-    list<Int> parts{};
+struct Tally : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::Int total{};
+    snakehead::list<snakehead::Int> parts{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, Int total, list<Int> parts);
+    void init_(snakehead::str name, snakehead::Int total, snakehead::list<snakehead::Int> parts);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L21: class Overflow(Exception):
-struct Overflow : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int limit{};
+struct Overflow : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int limit{};
 
     // L22: def __init__(self, limit: int) -> None:
-    SNK_SMALL void init_(Int limit);
+    SNK_SMALL void init_(snakehead::Int limit);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L27: def squares(n: int) -> list[int]:
-list<Int> squares(Int n);
+snakehead::list<snakehead::Int> squares(snakehead::Int n);
 
 // L31: def tally(name: str, n: int, step: int) -> Tally:
-Tally* tally(str name, Int n, Int step);
+Tally* tally(snakehead::str name, snakehead::Int n, snakehead::Int step);
 
 // L36: def collatz(start: int, limit: int) -> int:
-Int collatz(Int start, Int limit);
+snakehead::Int collatz(snakehead::Int start, snakehead::Int limit);
 
 // L47: def label(pair: tuple[str, int], scale: float) -> str:
-SNK_SMALL str label(std::pair<str, Int> pair, double scale);
+SNK_SMALL snakehead::str label(std::pair<snakehead::str, snakehead::Int> pair, double scale);
 
 // L51: def weigh(xs: tuple[float, ...], words: tuple[tuple[str, int], ...]) -> str:
-str weigh(tuple_of<double> xs, tuple_of<std::pair<str, Int>> words);
+snakehead::str weigh(snakehead::tuple_of<double> xs, snakehead::tuple_of<std::pair<snakehead::str,
+                     snakehead::Int>> words);
 
 // L56: def nothing(n: int) -> None:
-void nothing(Int n);
+void nothing(snakehead::Int n);
 
 // L61: def main() -> None:
 void main();

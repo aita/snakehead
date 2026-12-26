@@ -2,8 +2,7 @@
 """The port of the C++ printer to Snakehead (compiler/python/, docs/design/self-hosting.md) against the
 OCaml one: for every program of the corpus (tests/corpus_test.py: tests/cases, tests/modules,
 tests/cycles, tests/corpus, the hosts'...), in the header form and with --modules, `snakehead cpp`
-writes the program's files and its C++ trees (--dump-cpp-tree; with --values, so that ordinary classes held by
-value are in them as `build` compiles them), the port prints the trees, and each
+writes the program's files and its C++ trees (--dump-cpp-tree), the port prints the trees, and each
 file, the source map included, must be byte for byte the same; so must the function digests. The
 interface summaries (.snki) are not the printer's.
 
@@ -93,7 +92,7 @@ def generate(snakehead: Path, out: Path, name: str, file: str, form: str) -> tup
     """`snakehead cpp` of a program: its error, if any."""
     want = out / "want" / form / name
     want.mkdir(parents=True)
-    r = run([str(snakehead), "cpp", "--values", FORMS[form], str(ROOT / file), "-o", str(want), "--dump-cpp-tree", str(out / f"{form}.{name}.json")])
+    r = run([str(snakehead), "cpp", FORMS[form], str(ROOT / file), "-o", str(want), "--dump-cpp-tree", str(out / f"{form}.{name}.json")])
     return (f"{form} {name}", "" if r.returncode == 0 else r.stderr.strip())
 
 

@@ -12,20 +12,13 @@ export module int_from_bytes;
 
 import snakehead;
 
-namespace snk::int_from_bytes {
-
-namespace py = snakehead;
-using py::bytes, py::str;
-
-}  // namespace snk::int_from_bytes
-
 export namespace snk::int_from_bytes {
 
 // L6: def told(b: bytes, note: str) -> bytes:
-SNK_SMALL bytes told(bytes b, str note);
+SNK_SMALL snakehead::bytes told(snakehead::bytes b, snakehead::str note);
 
 // L11: def order(name: Literal["little", "big"], note: str) -> Literal["little", "big"]:
-SNK_SMALL str order(str name, str note);
+SNK_SMALL snakehead::str order(snakehead::str name, snakehead::str note);
 
 // L16: def main() -> None:
 void main();
@@ -33,8 +26,7 @@ void main();
 // int_from_bytes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_from_bytes.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (int_from_bytes.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L37: main()

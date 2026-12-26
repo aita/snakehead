@@ -152,7 +152,7 @@ let warnings out (p : program) =
   Semantic.Passes.cpython_diffs p;
   List.iter (fun (w : Syntax.Diag.warning) ->
       Printf.bprintf out "warning %s:%d:%d [%s] %s; %s: fine\n" (Filename.basename w.wfile) w.wloc.line w.wloc.col (Option.value w.once ~default:"") w.what w.hint)
-    (Syntax.Diag.given ~default:"")
+    (List.rev !Syntax.Diag.warnings)
 
 (* The HIR as it was where the error came: some of the analyses have marked it *)
 let rejected source out =
@@ -276,7 +276,9 @@ let () =
       | [ path; out ] -> write out (names (lines (read path)))
       | _ -> failwith job) (lines (read list))
   | [ "--rejected"; list ] ->
-    Syntax.Diag.all_off ();
+    Syntax.Diag.diff_mode := Off;
+    Syntax.Diag.may_diff_mode := Off;
+    Syntax.Diag.raises_mode := Off;
     List.iter (fun job -> match String.split_on_char ' ' job with
         | [ source; out ] -> (try rejected source out with Failure _ | Sys_error _ -> ())
         | _ -> failwith job) (lines (read list))

@@ -12,105 +12,93 @@ export module sum_objects;
 
 import snakehead;
 
-namespace snk::sum_objects {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::sum_objects
-
 export namespace snk::sum_objects {
 
 // L6: class V:
-struct V : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct V : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L7: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L10: def __add__(self, other: "V") -> "V":
     SNK_SMALL V* operator+(V* other);
 
     // L14: def __radd__(self, other: int) -> "V":
-    SNK_SMALL V* snk_u_ZuZuradd_Zu(Int other);
+    SNK_SMALL V* snk_u_ZuZuradd_Zu(snakehead::Int other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: class Num:
-struct Num : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Num : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L20: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L23: def __add__(self, other: "Num | int") -> "Num":
-    SNK_SMALL Num* operator+(std::variant<Num*, Int> other);
+    SNK_SMALL Num* operator+(std::variant<Num*, snakehead::Int> other);
 
     // L28: def __radd__(self, other: "Num | int") -> "Num":
-    SNK_SMALL Num* snk_u_ZuZuradd_Zu(std::variant<Num*, Int> other);
+    SNK_SMALL Num* snk_u_ZuZuradd_Zu(std::variant<Num*, snakehead::Int> other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L32: @dataclass(frozen=True)
 // L33: class P:
 struct P {
-    static const py::Descriptor descriptor;
+    static const snakehead::Descriptor descriptor;
     double x;
     double y;
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // L37: def __add__(self, other: "P") -> "P":
     SNK_SMALL P operator+(const P& other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L41: class Strict:
-struct Strict : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Strict : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L42: def __add__(self, other: "Strict") -> "Strict":
     Strict* operator+(Strict* other);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-inline list<V*> vs = list<V*>::of_object(nullptr);
-inline std::variant<V*, Int> total{};
-inline std::variant<V*, Int> none{};
+inline snakehead::list<V*> vs = snakehead::list<V*>::of_object(nullptr);
+inline std::variant<V*, snakehead::Int> total{};
+inline std::variant<V*, snakehead::Int> none{};
 
 // L67: def over(xs: list[V], first: V) -> int:
-Int over(list<V*> xs, V* first);
+snakehead::Int over(snakehead::list<V*> xs, V* first);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, vs);
-    py::trace(tracer, total);
-    py::trace(tracer, none);
+    snakehead::trace(snk_h_tracer, vs);
+    snakehead::trace(snk_h_tracer, total);
+    snakehead::trace(snk_h_tracer, none);
 }
 
 // sum_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sum_objects.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (sum_objects.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L46: vs = [V(1), V(2), V(3)] print(sum(vs, V(10)).n) total = sum(vs) print(total.n if
-//         isinstance(total, V) else total) none = sum(vs[:0]) print("none", none.n if
-//         isinstance(none, V) else none, sum(vs[:0], V(7)).n) print(sum([Num(x) for x in range(4)],
-//         Num(0)).n, sum((V(x) for x in range(3)), start=V(0)).n,) print(sum([P(1.0, 2.0), P(0.5,
-//         0.5)], P(0.0, 0.0)), sum([[1], [2, 3]], []), sum([[0.5]], [1.5]),) try:
+// L46: vs = [V(1), V(2), V(3)] print(sum(vs, V(10)).n) total = sum(vs) print(total.n if isinstance(total, V) else total) none = sum(vs[:0]) print("none", none.n if isinstance(none, V) else none, sum(vs[:0], V(7)).n) print(sum([Num(x) for x in range(4)], Num(0)).n, sum((V(x) for x in range(3)), start=V(0)).n,) print(sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)), sum([[1], [2, 3]], []), sum([[0.5]], [1.5]),) try:
 void snk_h_start();
 
 }  // namespace snk::sum_objects

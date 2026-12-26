@@ -3,24 +3,25 @@ file int_eager_jobs.cppm int_eager_jobs.py
 0 29 main()
 file int_eager_jobs.impl.cpp int_eager_jobs.py
 0 29 main()
-28 7 def total(k: int, n: int) -> int:
-32 8 s = 0
-33 9 p = 2**90 * k
-40 10 for i in range(n):
-51 11 s = s + p * (i + 1)
-52 12 s = s - (i + 1)
+23 7 def total(k: int, n: int) -> int:
+28 8 s = 0
+29 9 p = 2**90 * k
+35 10 for i in range(n):
+48 11 s = s + p * (i + 1)
+49 12 s = s - (i + 1)
+55 10 for i in range(n):
 59 11 s = s + p * (i + 1)
 60 12 s = s - (i + 1)
 64 13 return s
-f 29 65 7 total
+f 24 65 7 total
 68 16 def main() -> None:
-74 17 ex = InterpreterPoolExecutor()
-75 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
-87 19 whole = 0
-88 20 for f in futures:
-89 21 r = f.result()
-90 22 whole = whole + r
-91 23 print(r % 1000000007)
-94 24 print(whole)
-95 25 ex.shutdown()
-f 69 96 16 main
+77 17 ex = InterpreterPoolExecutor()
+81 18 futures = [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
+97 19 whole = 0
+99 20 for f in futures:
+103 21 r = f.result()
+106 22 whole = whole + r
+107 23 print(r % 1000000007)
+110 24 print(whole)
+114 25 ex.shutdown()
+f 69 115 16 main
