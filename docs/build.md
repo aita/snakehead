@@ -214,7 +214,7 @@ the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache in the shared cache) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: [stdlib-port.md](stdlib-port.md)); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache in the shared cache) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
