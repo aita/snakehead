@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -94,7 +95,7 @@ SNK_SMALL str g(std::variant<Cat*, Dog*, Rock*, Int> x)
     }
     if (x.index() == 2) {
         // L51: return str(x.kg)
-        str tmp_1 = py::to_str((*std::get_if<2>(&x))->kg);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
+        str tmp_1 = py::to_str(Int((*std::get_if<2>(&x))->kg));  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
         return tmp_1;
     }
     // L52: return str(x + 1)
@@ -125,7 +126,7 @@ str h(std::variant<Dog*, Rock*> x)
     if (part_is) {
         value_1 = (*std::get_if<0>(&x))->sound();  SNK_KEEP(value_1); SNK_GC();
     } else {
-        str tmp_1 = py::to_str((*std::get_if<1>(&x))->kg);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
+        str tmp_1 = py::to_str(Int((*std::get_if<1>(&x))->kg));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
     return value_1;

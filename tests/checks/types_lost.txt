@@ -1,5 +1,6 @@
 84 programs lose every type
 dyn_compressed_files: an Any value where only T was seen
+dyn_exception_attributes: getattr() or setattr() of a name computed
 dyn_operator: getattr() or setattr() of a name computed
 dyn_vars_loop: getattr() or setattr() of a name computed
 dynamic_bytes: getattr() or setattr() of a name computed
@@ -30,7 +31,6 @@ dynamic_slots: getattr() or setattr() of a name computed
 dynamic_slots_family: getattr() or setattr() of a name computed
 dynamic_spread_order: iterating a tuple whose items have no one type
 dynamic_std_functions: iterating a tuple whose items have no one type
-dynamic_union_alias: isinstance() with a type that is not a member of B | D | int
 dynfrozen: getattr() or setattr() of a name computed
 dynlists: a T made into an Any
 dynoverride: an Any value where only T was seen

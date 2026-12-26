@@ -1,48 +1,48 @@
 snakehead-sourcemap 1
 file isinstance_members_below.cppm isinstance_members_below.py
-26 6 class Animal:
-41 14 class Dog(Animal):
-52 19 class Puppy(Dog):
-60 23 class Cat(Animal):
-71 28 class Rock:
+27 6 class Animal:
+42 14 class Dog(Animal):
+53 19 class Puppy(Dog):
+61 23 class Cat(Animal):
+72 28 class Rock:
 file isinstance_members_below.impl.cpp isinstance_members_below.py
-24 7 def __init__(self, name: str) -> None:
-26 8 self.name = name
-30 10 def sound(self) -> str:
-32 11 return "..."
-36 15 def sound(self) -> str:
-38 16 return "woof"
-42 24 def sound(self) -> str:
-44 25 return "meow"
-48 29 def __init__(self) -> None:
-50 30 self.kg = 3
-54 33 def is_animal(x: object) -> TypeIs[Animal]:
-58 34 return isinstance(x, Animal)
-f 55 59 33 is_animal
-62 37 def named(x: object) -> TypeIs[Animal]:
-67 38 return isinstance(x, Animal) and len(x.name) > 0
-f 63 73 37 named
-76 41 def f(x: Dog | Cat | None) -> str:
-80 42 if isinstance(x, Animal):
-81 43 return x.name + x.sound()
-84 44 return "none"
-f 77 85 41 f
-88 47 def g(x: Dog | Cat | Rock | int) -> str:
-92 48 if is_animal(x):
-93 49 return x.name
-95 50 if isinstance(x, Rock):
-97 51 return str(x.kg)
-101 52 return str(x + 1)
-f 89 104 47 g
-107 55 def h(x: Dog | Rock) -> str:
-112 56 return x.sound() if named(x) else str(x.kg)
-f 108 132 55 h
-135 59 def one(x: Dog | None | int) -> str:
-139 60 if not isinstance(x, (Animal, int)):
-140 61 return "nothing"
-143 62 return x.name if isinstance(x, Animal) else str(x)
-f 136 151 59 one
-154 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
-189 66 print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()), one(Dog("d")), one(None), one(5))
-f 155 217 1 <module>
-221 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
+25 7 def __init__(self, name: str) -> None:
+27 8 self.name = name
+31 10 def sound(self) -> str:
+33 11 return "..."
+37 15 def sound(self) -> str:
+39 16 return "woof"
+43 24 def sound(self) -> str:
+45 25 return "meow"
+49 29 def __init__(self) -> None:
+51 30 self.kg = 3
+55 33 def is_animal(x: object) -> TypeIs[Animal]:
+59 34 return isinstance(x, Animal)
+f 56 60 33 is_animal
+63 37 def named(x: object) -> TypeIs[Animal]:
+68 38 return isinstance(x, Animal) and len(x.name) > 0
+f 64 74 37 named
+77 41 def f(x: Dog | Cat | None) -> str:
+81 42 if isinstance(x, Animal):
+82 43 return x.name + x.sound()
+85 44 return "none"
+f 78 86 41 f
+89 47 def g(x: Dog | Cat | Rock | int) -> str:
+93 48 if is_animal(x):
+94 49 return x.name
+96 50 if isinstance(x, Rock):
+98 51 return str(x.kg)
+102 52 return str(x + 1)
+f 90 105 47 g
+108 55 def h(x: Dog | Rock) -> str:
+113 56 return x.sound() if named(x) else str(x.kg)
+f 109 133 55 h
+136 59 def one(x: Dog | None | int) -> str:
+140 60 if not isinstance(x, (Animal, int)):
+141 61 return "nothing"
+144 62 return x.name if isinstance(x, Animal) else str(x)
+f 137 152 59 one
+155 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
+190 66 print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()), one(Dog("d")), one(None), one(5))
+f 156 218 1 <module>
+222 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
