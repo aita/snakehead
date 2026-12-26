@@ -69,7 +69,7 @@ SNK_SMALL bool A::operator+(Any o)
 }
 
 // L26: def __eq__(self, o) -> bool:
-SNK_SMALL bool snk_h_type_T::eq_(Any o)
+SNK_SMALL bool T::eq_(Any o)
 {
     SNK_DEF("__eq__", 26, bool);
 
@@ -81,7 +81,7 @@ SNK_SMALL bool snk_h_type_T::eq_(Any o)
 }
 
 // L29: def __lt__(self, o) -> bool:
-SNK_SMALL bool snk_h_type_T::snk_u_ZuZult_Zu(Any o)
+SNK_SMALL bool T::snk_u_ZuZult_Zu(Any o)
 {
     SNK_DEF("__lt__", 29, bool);
 
@@ -199,7 +199,7 @@ SNK_SMALL Any add(A* a, Int b)
 }
 
 // L43: def less(a, b):
-SNK_SMALL bool less(snk_h_type_T* a, snk_h_type_T* b)
+SNK_SMALL bool less(T* a, T* b)
 {
     SNK_DEF("less", 43, bool);  SNK_ROOTS(a, (Any) tmp_1);
 
@@ -316,8 +316,7 @@ void snk_h_top()
     }
 
     // L51: print(less(T(), T()))
-    bool less_1 = dynamic_declined_by_name::less(py::make<snk_h_type_T>(),
-            py::make<snk_h_type_T>());  SNK_CHECK_GC(51);
+    bool less_1 = dynamic_declined_by_name::less(py::make<T>(), py::make<T>());  SNK_CHECK_GC(51);
     py::print(less_1);  SNK_GC();
     // L52: print(A(1) / 2)
     Any tmp_1 = py::box(py::init(py::make<A>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
@@ -433,12 +432,12 @@ void A::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void snk_h_type_T::trace_fields(py::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(snk_h_type_T, "T", "__main__");
+SNK_CLASS_TABLES(T, "T", "__main__");
 
 void M::trace_fields(py::Tracer& t) const
 {

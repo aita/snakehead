@@ -697,6 +697,44 @@ let returned_names (f : A.funcdef) =
 
 let tparam_names = [ "T"; "U"; "V"; "W"; "X"; "Y"; "Z" ]
 
+(* The names that a function's definition reads or binds, in what is nested in it too, the type parameters of what it is in, and
+   the names of its module: none of them may be the name of a type parameter written for it *)
+let names_met (info : fn_info) =
+  let met = Hashtbl.create 16 in
+  let add n = Hashtbl.replace met n () in
+  let args (a : A.arguments) =
+    List.iter (fun (x : A.arg) -> add x.name) (a.posonlyargs @ a.args @ a.kwonlyargs @ Option.to_list a.vararg @ Option.to_list a.kwarg) in
+  let rec expr (e : A.expr) =
+    (match e.desc with
+     | A.Name n -> add n
+     | A.Lambda (a, _) -> args a
+     | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) -> List.iter (fun (g : A.comprehension) -> expr g.target) gs
+     | _ -> ());
+    List.iter expr (W.children e) in
+  let rec stmt (s : A.stmt) =
+    List.iter expr (W.own_exprs s);
+    (match s.s with
+     | A.FunctionDef f -> add f.fname; args f.fargs; List.iter (fun (t : A.type_param) -> add t.tname) f.type_params; List.iter stmt f.body
+     | A.ClassDef c -> add c.cname; List.iter (fun (t : A.type_param) -> add t.tname) c.ctype_params; List.iter stmt c.cbody
+     | A.Match (_, cases) -> List.iter (fun (c : A.match_case) -> List.iter add (W.pattern_names c.pattern)) cases
+     | A.Try (_, hs, _, _) -> List.iter (fun (h : A.handler) -> Option.iter add h.hname; Option.iter expr h.htype) hs
+     | A.Import _ | A.ImportFrom _ -> List.iter add (W.import_names s)
+     | _ -> ());
+    List.iter (List.iter stmt) (W.blocks s) in
+  W.names_in_stmt met info.istmt;   (* (its hints and defaults) *)
+  stmt info.istmt;
+  let rec around (outer : A.type_param list) (s : A.stmt) =
+    if s == info.istmt then List.iter (fun (t : A.type_param) -> add t.tname) outer
+    else match s.s with
+      | A.FunctionDef f -> List.iter (around (f.type_params @ outer)) f.body
+      | A.ClassDef c -> List.iter (around (c.ctype_params @ outer)) c.cbody
+      | _ -> List.iter (List.iter (around outer)) (W.blocks s) in
+  List.iter (around []) info.iu.ast.body;
+  (* (and the module's own, which the C++ would have to write another way: a class T) *)
+  Hashtbl.iter (fun n () -> add n) (W.assigned_names info.iu.ast.body);
+  List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> add c.cname | _ -> List.iter add (W.import_names s)) info.iu.ast.body;
+  met
+
 type slot = SParam of A.arg | SRet | SLocal of A.loc * string
 
 let equal a b = !Implicit.equal_hook a b
@@ -757,13 +795,24 @@ let forms_of (info : fn_info) ~(family : bool) (slots : slot list) (vectors : ty
       else `Whole c in
     let is_func k = List.for_all (function TFunc _ -> true | _ -> false) (col k) in
     let groups = ref [] in
+    (* (and what the hints of the other parameters name: a class T) *)
+    let met = lazy (
+      let met = names_met info in
+      let words t = String.iter (fun c -> if not (c = '_' || c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z') then Buffer.add_char t ' ' else Buffer.add_char t c) in
+      List.iter (List.iter (fun t -> match hint u t with
+          | text -> let b = Buffer.create 32 in words b text; List.iter (fun n -> Hashtbl.replace met n ()) (String.split_on_char ' ' (Buffer.contents b))
+          | exception Unwritable _ -> ())) cols;
+      met) in
     List.iter (fun (k, (x : A.arg)) ->
         if is_func k then () else
         let c = match shape k with `Elem (c, _) -> c | `Whole c -> c in
         match List.find_opt (fun (_, members, gc) -> List.for_all2 equal gc c && List.exists (fun (y : A.arg) -> linked f x.name y.name) members) !groups with
         | Some (n, members, gc) -> groups := List.map (fun (n', m, g) -> if n' = n then (n, x :: members, gc) else (n', m, g)) !groups; ignore members; ignore gc
         | None ->
-          let n = let i = List.length !groups in if i < List.length tparam_names then List.nth tparam_names i else "T" ^ string_of_int i in
+          let n =
+            let free n = not (Hashtbl.mem (Lazy.force met) n || List.exists (fun (m, _, _) -> m = n) !groups) in
+            let rec numbered i = let n = "T" ^ string_of_int i in if free n then n else numbered (i + 1) in
+            match List.find_opt free tparam_names with Some n -> n | None -> numbered (List.length tparam_names) in
           groups := !groups @ [ (n, [ x ], c) ]) pslots;
     let groups = !groups in
     let var_of (x : A.arg) = List.find_map (fun (n, ms, _) -> if List.memq x ms then Some n else None) groups in
