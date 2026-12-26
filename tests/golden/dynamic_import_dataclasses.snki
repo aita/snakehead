@@ -1,0 +1,17 @@
+snakehead-interface 1
+module dynamic_import_dataclasses (dynamic_import_dataclasses.py)
+imports _enum abc
+class J: heap dataclass frozen
+  field a: Any
+  field t: Any
+  dataclass eq hash repr; init(a: Any, t: Any = call(None))
+def f(x: J) -> Any: noalloc
+class E(_enum.Enum): heap
+class I(_enum.IntEnum): heap
+class S(abc.ABC): heap
+  def f() -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_import_dataclasses.T
+class T(S): heap
+  def f() -> Any: may raise RecursionError; noalloc
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface b42981ef0ccadb9272ce8aab7ec1a0b3
