@@ -99,6 +99,7 @@ from hir.hir import (
     TFloat,
     TFrozenSet,
     TFunc,
+    TGen,
     TInt,
     TIter,
     TList,
@@ -443,23 +444,32 @@ def iterates_dict(x: Expr) -> bool:
             return False
 
 
-def writes_dict(x: Expr) -> bool:
-    match x.e:
-        case Call(CBuiltin(Builtin("dict_set" | "del_item")), _):
+def holds_code(t: Ty) -> bool:
+    """Whether a value of type t holds, or may be, a generator or a function."""
+    match t:
+        case TGen() | TIter() | TFunc() | TAny() | TVar():
             return True
-        case Call(CBuiltin(Builtin(writes_receiver=True)), [Expr(ty=TDict()), *_]):
-            return True
-        case Call(CFunc() | CGeneric() | CMethod() | CGenericMethod() | CSuper() | CCtor(), _) | Operator() | CallValue():
-            return True
+        case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
+            return holds_code(x)
+        case TDict(k, v) | TDictView(_, k, v):
+            return holds_code(k) or holds_code(v)
+        case TTuple(xs) | TUnion(xs):
+            return any(holds_code(x) for x in xs)
         case _:
-            return any(writes_dict(y) for y in children(x))
+            return False
 
 
-def may_write_dict(body: list[Stmt]) -> bool:
-    for s in body:
-        if isinstance(s.s, With) or any(writes_dict(x) for x in stmt_exprs(s)) or any(may_write_dict(b) for b in sub_blocks(s)):
-            return True
-    return False
+def special_method(m: Meth) -> bool:
+    """One that the runtime may call, which the program wrote."""
+    return m.name.startswith("__") and m.name != "__init__" and not is_default_text(m)
+
+
+def special_below(c: Cls) -> bool:
+    return any(special_method(m) for m in c.methods) or any(special_below(s) for s in c.subclasses)
+
+
+def special_above(c: Cls) -> bool:
+    return any(special_method(m) for m in c.methods) or (c.base is not None and special_above(generic_of(c.base)))
 
 
 def own_attribute_read(x: Expr) -> bool:
@@ -718,6 +728,8 @@ class Effects:
         for f in c.dfields:
             for k in self.classes_in(f.ty):
                 out.extend(self.runtime_runs(k, name))
+            if name == "__repr__":
+                out.extend([NFunc(g) for g in self.texts.enum_texts(f.ty, True)])
             if name == "__eq__":
                 for k in self.hashed_in(f.ty):
                     out.extend(self.runtime_runs(k, "__hash__"))
@@ -931,6 +943,8 @@ class Effects:
                 return self.err("IndexError", "KeyError", "ValueError")
             case Builtin("any_get"):
                 return self.err("TypeError", "AttributeError")
+            case Builtin("dynamic", "builtin:unbound"):
+                return []
             case Builtin("dynamic"):
                 return self.dynamic_raises()
             case Builtin("reflect", "setattr" | "set" | "getattr" | "getattr_or" | "get" | "get_optional"):
@@ -991,6 +1005,8 @@ class Effects:
             own = union(own, self.meth_raises(o))
         if is_default_text(m):
             own = union(own, self.generated_text_raises(m.cls))
+            for g in self.texts.enum_texts(TClass(m.cls.index), True):
+                own = union(own, self.callee_raises(CFunc(g)))
             for held in self.generated_text_runs(m.cls):
                 if held is not m:
                     own = union(own, self.meth_raises(held))
@@ -1345,7 +1361,47 @@ class Effects:
 
     def loop_may_change(self, x: Expr, body: list[Stmt]) -> bool:
         """Whether a loop over x may find its dict changed: by its body, or by another thread."""
-        return iterates_dict(x) and (self.threads or may_write_dict(body))
+        return iterates_dict(x) and (self.threads or self.may_write_dict(body))
+
+    def runs_code(self, t: Ty) -> bool:
+        """Whether what the runtime does with a value of type t may run code of the program: a generator resumed, a function
+        called, a method of an object's (its text, a comparison, a hash, its length)."""
+        if holds_code(t) or len(self.texts.enum_texts(t)) > 0:
+            return True
+        return any(not c.builtin and (special_below(c) or special_above(c)) for c in self.classes_in(t))
+
+    def writes_dict(self, x: Expr) -> bool:
+        match x.e:
+            case Call(CBuiltin(Builtin("dict_set" | "del_item")), _):
+                return True
+            case Call(CBuiltin(Builtin(writes_receiver=True)), [Expr(ty=TDict()), *_]):
+                return True
+            case Call(CFunc() | CGeneric() | CMethod() | CGenericMethod() | CSuper() | CCtor(), _) | Operator() | CallValue():
+                return True
+            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect" | "snakehead::heap::freeze")), _):
+                return True  # (dropped generators' cleanups)
+            case Call(CBuiltin(Builtin("len")), [Expr(ty=TList() | TDict() | TSet() | TTuple() | TTupleOf() | TFrozenSet())]):
+                pass
+            case Call(CBuiltin(), _) | Format() | Compare() | Chain() | Index() | Test("truth") | Arith():
+                if any(self.runs_code(y.ty) for y in children(x)):
+                    return True
+            case _:
+                pass
+        return any(self.writes_dict(y) for y in children(x))
+
+    def may_write_dict(self, body: list[Stmt]) -> bool:
+        for s in body:
+            if any(self.writes_dict(x) for x in stmt_exprs(s)) or any(self.may_write_dict(b) for b in sub_blocks(s)):
+                return True
+            match s.s:
+                case With() | Yield() | YieldFrom() | Await() | ForIter():
+                    return True  # (a yield lets the consumer run, and a loop over a generator its body)
+                case Unpack() | AugLocal() | AugField() | AugIndex() | SetIndex():
+                    if any(self.runs_code(x.ty) for x in stmt_exprs(s)):
+                        return True
+                case _:
+                    pass
+        return False
 
     def has_checked_read(self, x: Expr) -> bool:
         if id(x) not in self.checked_reads:
@@ -1418,12 +1474,15 @@ class Effects:
         for s in c.subclasses:
             self.shown_fields(s, seen, found)
 
-    def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
+    def dunders_raise(self, names: list[str], x: Expr, by_repr: bool = False) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""
-        return self.dunders_raise_of(names, x.ty)
+        return self.dunders_raise_of(names, x.ty, by_repr)
 
-    def dunders_raise_of(self, names: list[str], t: Ty) -> list[Cls]:
+    def dunders_raise_of(self, names: list[str], t: Ty, by_repr: bool = False) -> list[Cls]:
         out: list[Cls] = []
+        if "__repr__" in names:
+            for f in self.texts.enum_texts(t, by_repr):
+                out = union(out, self.callee_raises(CFunc(f)))
         for c in self.classes_for(names, t):
             for n in names:
                 made = generated_name(n)
@@ -1444,7 +1503,10 @@ class Effects:
                 out = union(out, self.meth_raises(m))
             return out
         match x.e:
-            case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
+            case Call(CBuiltin(Builtin("repr")), xs):
+                for y in xs:
+                    out = union(out, self.dunders_raise(TEXT_DUNDERS, y, True))
+            case Call(CBuiltin(Builtin("print" | "str")), xs) | Format(xs):
                 for y in xs:
                     out = union(out, self.dunders_raise(TEXT_DUNDERS, y))
             case Call(CBuiltin(Builtin(cpp=form)), _) if form in NO_KEY_RUN:
@@ -1784,10 +1846,12 @@ class Effects:
             for b in sub_blocks(s):
                 self.calls_of(b, out)
 
-    def runs_on(self, names: list[str], x: Expr, out: list[Node]) -> None:
-        self.runs_on_type(names, x.ty, out)
+    def runs_on(self, names: list[str], x: Expr, out: list[Node], by_repr: bool = False) -> None:
+        self.runs_on_type(names, x.ty, out, by_repr)
 
-    def runs_on_type(self, names: list[str], t: Ty, out: list[Node]) -> None:
+    def runs_on_type(self, names: list[str], t: Ty, out: list[Node], by_repr: bool = False) -> None:
+        if "__repr__" in names:
+            out.extend([NFunc(f) for f in self.texts.enum_texts(t, by_repr)])
         for c in self.classes_for(names, t):
             for n in names:
                 out.extend(self.runtime_runs(c, n))
@@ -1813,7 +1877,10 @@ class Effects:
                 # ffi.release: a destructor, which may call the program as any C function
                 if len(self.program.called_by_c) > 0:
                     out.append(NSet(HOST_REENTRY))
-            case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
+            case Call(CBuiltin(Builtin("repr")), xs):
+                for y in xs:
+                    self.runs_on(TEXT_DUNDERS, y, out, True)
+            case Call(CBuiltin(Builtin("print" | "str")), xs) | Format(xs):
                 for y in xs:
                     self.runs_on(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(b), xs) if is_log_call(b):
@@ -1896,10 +1963,12 @@ class Effects:
 
     # -- what a body reads of other functions --
 
-    def dunder_reads(self, names: list[str], x: Expr, out: list[Node]) -> None:
-        self.dunder_reads_of(names, x.ty, out)
+    def dunder_reads(self, names: list[str], x: Expr, out: list[Node], by_repr: bool = False) -> None:
+        self.dunder_reads_of(names, x.ty, out, by_repr)
 
-    def dunder_reads_of(self, names: list[str], t: Ty, out: list[Node]) -> None:
+    def dunder_reads_of(self, names: list[str], t: Ty, out: list[Node], by_repr: bool = False) -> None:
+        if "__repr__" in names:
+            out.extend([NFunc(f) for f in self.texts.enum_texts(t, by_repr)])
         for c in self.classes_for(names, t):
             for n in names:
                 for m in self.runtime_dunder(c, n):
@@ -1914,6 +1983,7 @@ class Effects:
         if is_default_text(m):
             for held in self.generated_text_runs(m.cls):
                 out.append(NVirtual(held))
+            out.extend([NFunc(f) for f in self.texts.enum_texts(TClass(m.cls.index), True)])
 
     def reads_of(self, body: list[Stmt], out: list[Node]) -> bool:
         """Every function and method whose raise set or fail flag the effects of a body look at; the
@@ -1959,7 +2029,10 @@ class Effects:
                     self.meth_reads(made, out)
             case Call(CBuiltin(Builtin("generator_op" | "job_op")), _) | CallValue():
                 shared = True
-            case Call(CBuiltin(Builtin("print" | "str" | "repr")), xs) | Format(xs):
+            case Call(CBuiltin(Builtin("repr")), xs):
+                for y in xs:
+                    self.dunder_reads(TEXT_DUNDERS, y, out, True)
+            case Call(CBuiltin(Builtin("print" | "str")), xs) | Format(xs):
                 for y in xs:
                     self.dunder_reads(TEXT_DUNDERS, y, out)
             case Call(CBuiltin(b), xs) if is_log_call(b):
