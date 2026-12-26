@@ -3089,6 +3089,35 @@ bool takes_keys(Word v, const char* method)
     return is_dict_a(v) || (any_kind(v) == A_OBJ && is_dict_s(v.p)) || has_method(v, method);
 }
 
+// xs[lo:hi:st] and xs[lo:hi:st] = ys of lists of Anys, each bound None or an int of 48 bits (x: xs, lo, hi, st and ys): nothing to
+// ask, neither what they are nor for an __index__. false, having done nothing, for the general path
+bool dyn_slice_fast(DOp op, const Word* x, Word* out)
+{
+    const auto plain = [](Word w) { return any_kind(w) == A_OBJ && w.p->type == &ListObject<Word>::gc_type; };
+    if (!plain(x[0]) || (op == DOp::SetSlice && !plain(x[4])))
+        return false;
+    SNAKEHEAD_VM_DEFER(foreign(x[0]) || (op == DOp::SetSlice && foreign(x[4])), false)
+    snakehead::Bound at[3] = {nullptr, nullptr, nullptr};
+    for (int i = 0; i < 3; i++) {
+        if (x[1 + i].u == 0)
+            continue;
+        if (!anyw::is_int48(x[1 + i]))
+            return false;
+        at[i] = Int(static_cast<std::int64_t>(x[1 + i].u << 16) >> 16);
+    }
+    if (at[2].given && at[2].value == 0)
+        return false;
+    const Int step(at[2].given ? at[2].value : 1);
+    SNAKEHEAD_VM_HOLD(x[0].p);
+    if (op == DOp::GetSlice) {
+        *out = wp(list_at<Word>(x[0].p).slice_stepped(at[0], at[1], step).object());
+    } else {
+        list_at<Word>(x[0].p).set_slice(at[0], at[1], step, list_at<Word>(x[4].p));
+        out->u = 0;
+    }
+    return true;
+}
+
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetSlice, {}, {v, lo, hi, st}))
@@ -6813,8 +6842,15 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         return snakehead::raise(stop), Word();
     }
     case DOp::Iter: return dyn_iter(x[0], true);
-    case DOp::GetSlice: return dyn_getslice(x[0], x[1], x[2], x[3]);
-    case DOp::SetSlice: dyn_setslice(x[0], x[1], x[2], x[3], x[4]); return wp(nullptr);
+    case DOp::GetSlice:
+        if (Word out; dyn_slice_fast(op, x, &out))
+            return out;
+        return dyn_getslice(x[0], x[1], x[2], x[3]);
+    case DOp::SetSlice:
+        if (Word out; dyn_slice_fast(op, x, &out))
+            return out;
+        dyn_setslice(x[0], x[1], x[2], x[3], x[4]);
+        return wp(nullptr);
     case DOp::DelItem: dyn_delitem(x[0], x[1]); return wp(nullptr);
     case DOp::Unpack: return dyn_unpack(x[0], name);
     case DOp::Builtin: return dyn_builtin(name, x, n);

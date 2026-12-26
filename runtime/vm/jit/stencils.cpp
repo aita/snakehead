@@ -547,9 +547,13 @@ AI u64 any_place(const u64* o)
 {
     const Cell* const cell = reinterpret_cast<const Cell*>(H64(J_CELL));
     const u64 k = *o;
-    for (int i = 0; i < ways; i++)
-        if (const u64 place = cell->place[i]; (((k ^ place) & ~other_way) << 16) == 0)
+    for (int i = 0; i < ways; i++) {
+        const u64 place = cell->place[i];
+        if (place == 0)
+            break;
+        if ((((k ^ place) & ~other_way) << 16) == 0)
             return place;
+    }
     return 0;
 }
 #define FIELD_SET(B_) \
@@ -1294,6 +1298,8 @@ STENCIL(DCALL_MORE)
         SLOW;
     const void* const cls = *reinterpret_cast<const void* const*>(b);
     const Target* to = cell->target[0];   // (DAPPEND and DSETADD come here too)
+    if (to->cls == nullptr)   // (nothing yet, or a method that has no place in a cell: a list's)
+        SLOW;
     for (int i = 1; to->cls != cls; i++) {
         if (i == ways)
             SLOW;

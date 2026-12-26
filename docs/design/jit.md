@@ -311,6 +311,10 @@ and a class's own `append` and `add`. `==` of typed objects whose class has no `
 The other programs of the three suites are within 5% of what they were. A cell takes 32 bytes for 16. The code of an instruction with
 one is longer in the cold part: duum's 1,145 KB are 1,302 KB, richards's 35 KB 48.
 
+**Slices.** `xs[a:b:c]` and `xs[a:b:c] = ys` of lists of `Any`s, whose bounds are None or ints of 48 bits, went the way of every slice: is there an
+`__index__`, a member of an enum, a range; two fifths of fannkuch's instructions. `dyn_slice_fast` asks for the lists' type and
+the bounds' and goes to the list; the interpreter does the same. fannkuch: 386 -> 235 ms (365 before the cells above).
+
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
 this list (`NOT_COMPILED`) and runs 16 common loops without hints and 13 with them, compiled after 100 calls or rounds: it fails where one leaves
 compiled code at another instruction than the collector's step in a tenth of its rounds. Against the VM before this it named five loops.

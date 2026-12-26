@@ -716,6 +716,76 @@ def rounds(classes, n):
 """
 
 
+# Slices of lists: the bounds of the short way and those of the general one
+SLICES = """# snakehead: dynamic
+class Two:
+    def __index__(self):
+        return 2
+
+
+def get(xs, a, b, s):
+    return xs[a:b:s]
+
+
+def put(xs, a, b, s, ys):
+    xs[a:b:s] = ys
+    return xs
+
+
+def head(xs, b):
+    return xs[:b]
+
+
+def flip(xs, k):
+    xs[:k + 1] = xs[k::-1]
+    return xs
+
+
+def main():
+    n = 0
+    bounds = [None, 0, 1, 3, -1, -2, -9, 9, 2**47, -(2**62), 2**80, True, Two(), 1.5, "a"]
+    steps = [None, 1, 2, -1, -3, 0, 2**70, -(2**70), "s"]
+    kinds = [[0, 1, 2, 3, 4], [], ["a", None, 2.5, [1]], (1, 2, 3), "text", b"bytes", bytearray(b"array")]
+    values = [[7, 8], [], [1, 2, 3, 4, 5], (9,), "xy", 3, None]
+    for xs in kinds:
+        out = []
+        for a in bounds:
+            for b in bounds:
+                for s in steps:
+                    try:
+                        out.append(str(get(xs, a, b, s)))
+                    except (TypeError, ValueError) as e:
+                        out.append(str(e))
+        print(out)
+    for ys in values:
+        out = []
+        for a in bounds:
+            for b in bounds:
+                for s in steps:
+                    xs = [0, 1, 2, 3, 4]
+                    try:
+                        put(xs, a, b, s, ys)
+                    except (TypeError, ValueError) as e:
+                        n += 1
+                        out.append(type(e).__name__)
+                    out.append(str(xs))
+        print(out)
+    xs = [1, 2, 3, 4]
+    print(put(xs, 1, 2, None, xs), put(xs, None, None, None, xs), put(xs, None, None, -1, xs), n)
+    ys = head(xs, 3)
+    ys[0] = "own"
+    print(xs, ys, [flip([i, 1, 2, i], i) for i in range(6)])
+    big = [[i] for i in range(300)]
+    for i in range(300):
+        big[i % 7:] = big[: -(i % 7) or None] + [[i]] * (i % 3)
+        flip(big, i % 50)
+    print(len(big), sum(x[0] for x in big))
+
+
+main()
+"""
+
+
 def classes(snakehead: Path, shvm: Path, out: Path) -> int:
     """An instruction that meets several classes answers as CPython; one that meets four asks the VM for each class
     a few times, not at each round."""
@@ -1304,7 +1374,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("slices", SLICES),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"

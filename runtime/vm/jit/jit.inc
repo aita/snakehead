@@ -533,12 +533,12 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, CallCe
     const auto op = static_cast<DOp>(w & 0xff);
     Word* const x = R + opB(ins);
     const VClass* const c = op == DOp::CallMethod ? script_class(x[0]) : nullptr;
-    cache.asked += cell != nullptr && (c != nullptr || op == DOp::Call);
     MethodEntry* const e = c == nullptr ? nullptr : (ip[0] & 0xff) == QDYN ? &im->qslots[ip[1]]->method : entry_at<MethodEntry>(ip + 2, c);
     std::uint32_t skip;
     bool fn_value;
     std::uint8_t flags;
     const Func* f = dyn_direct(op, x, n, im, w, e, &skip, &fn_value, &flags);
+    cache.asked += cell != nullptr && f != nullptr;
     if (cell != nullptr && f != nullptr && (flags & ~D_BOX) == D_DIRECT && f->jit_code != nullptr
         && (c != nullptr ? !snakehead::load(c->hides) : fn_value && static_cast<FnObj*>(x[0].p)->self_ == nullptr)) {
         // (what DCALL does without a call from now on)
@@ -795,6 +795,16 @@ template <bool (*Op_)(Word*, std::uint32_t, const std::uint32_t*, const Image*)>
 JH(h_whole)
 {
     return Op_(R, ins, ip + 1, im) ? 0 : 1;
+}
+JH(h_slice)
+{
+    if (Word out; dyn_slice_fast(static_cast<DOp>(dyn_word(im, ip) & 0xff), R + opB(ins), &out)) {
+        if (raised())
+            return 1;
+        R[opA(ins)] = out;
+        return 0;
+    }
+    return h_dyn(R, ins, im, ip, cell);
 }
 JH(h_set_add)
 {
@@ -1392,6 +1402,10 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
         wrote_t(a);
         return true;
     }
+    case DOp::GetSlice:
+    case DOp::SetSlice:
+        helper(pc, two ? &h_dyn : &h_slice, a);
+        return true;
     case DOp::CallMethod: {
         const std::string_view name = const_name(im, w >> 8);
         // (append: of a list of Anys with room; the rest is FILL's, a class's own append too)
