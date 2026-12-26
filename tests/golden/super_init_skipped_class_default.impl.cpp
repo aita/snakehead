@@ -164,6 +164,7 @@ SNK_SMALL void Some::init_(bool go, snakehead::Int x)
     snakehead::stamp_field(s, this->fields_order_, 4) = 1;
     if (go) {
         Point::init_(x, 2, 5);
+        SNK_CHECK(59);
     }
 }
 
@@ -189,6 +190,7 @@ SNK_SMALL void Late::init_()
     SNK_ENTER();
     snakehead::stamp_field(f, this->fields_order_, 4) = 0;
     Point::init_(8, 2, 5);
+    SNK_CHECK(65);
     snakehead::set_field(this, &Late::g, &Late::fields_set_, 0, &Late::fields_order_, 5) = 3;
     snakehead::set_field(this, &Late::z, &Late::fields_set_, 1, &Late::fields_order_, 6) = 4;
 }

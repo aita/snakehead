@@ -6,7 +6,7 @@
 //
 // A field assigned after a super().__init__() that stands under an `if`, in a `try` or in a loop,
 // whose construction calls an override that reads the field: AttributeError, as where the call is at
-// the top level.
+// the top level. And nothing after the call runs where a dataclass's __post_init__ raised in it.
 module;
 
 #include <cstdint>
@@ -208,6 +208,7 @@ void Named::init_()
     for (std::int64_t i = 0; i < 2; i++) {
         if (i == 1) {
             Point::init_(3);
+            SNK_CHECK(53);
         }
     }
     snakehead::set_field(this, &Named::name, &Named::fields_set_,
@@ -241,21 +242,63 @@ const snakehead::Descriptor Named::descriptor{"Named", &Point::descriptor, &Name
                                               snakehead::object_offset_of<Named>, 1,
                                               snakehead::ancestors<Point>};
 
-// L60: def main() -> None:
-void main()
+// L61: def __init__(self) -> None:
+SNK_SMALL void Tested::init_()
 {
-    static constexpr snakehead::Function fn_{"main", "super_init_late_nested.py", 60};
+    static constexpr snakehead::Function fn_{"__init__", "super_init_late_nested.py", 61};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>, Tried*,
-              snakehead::str);
+    Point::init_(4);
+    SNK_CHECK(62);
+    snakehead::print("not here");
+    snakehead::set_field(this, &Tested::name, &Tested::fields_set_,
+                         0) = snakehead::stored<snakehead::str>(this, "tested");
+}
+
+// L66: def show(self) -> None:
+SNK_SMALL void Tested::show()
+{
+    static constexpr snakehead::Function fn_{"show", "super_init_late_nested.py", 66};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    // L67: print("Tested", self.name)
+    SNK_REQUIRE(snakehead::field_set_ok(this, &Tested::fields_set_, 0, "name"), 67);
+    snakehead::print("Tested",
+                     snakehead::get_field(this, &Tested::name, &Tested::fields_set_, 0, "name"));
+    SNK_CHECK(67);
+}
+
+void Tested::trace_fields(snakehead::Tracer& t) const
+{
+    Point::trace_fields(t);
+    snakehead::trace(t, this->name);
+}
+
+const snakehead::GcType Tested::gc_type{sizeof(Tested), &snakehead::trace_object<Tested>,
+                                        Point::gc_type.finalize, false, 0, &Tested::descriptor};
+const snakehead::Descriptor Tested::descriptor{"Tested", &Point::descriptor, &Tested::gc_type,
+                                               "__main__", snakehead::type_id("__main__", "Tested"),
+                                               snakehead::Kind::Class, 0,
+                                               snakehead::object_offset_of<Tested>, 1,
+                                               snakehead::ancestors<Point>};
+
+// L70: def main() -> None:
+void main()
+{
+    static constexpr snakehead::Function fn_{"main", "super_init_late_nested.py", 70};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Tried>, snakehead::stack<Named>,
+              snakehead::stack<Tested>, Tried*, snakehead::str, snakehead::str);
     snakehead::stack<Tried> tried_obj;
     snakehead::shadow::root<0>(snk_roots_, tried_obj);
     snakehead::stack<Named> named_obj;
     snakehead::shadow::root<1>(snk_roots_, named_obj);
+    snakehead::stack<Tested> tested_obj;
+    snakehead::shadow::root<2>(snk_roots_, tested_obj);
     for (std::int64_t k = 0; k < 2; ) {
         snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(61);
+        SNK_SAFEPOINT(71);
         const std::int64_t k_end_1 = snakehead::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {
             snakehead::shadow::safe_point();
@@ -264,46 +307,67 @@ void main()
                     SNK_FRAME(void);
                     Under* u = snakehead::init_rooted(snakehead::make<Under>(),
                                                       snakehead::small(k));
-                    SNK_CHECK(63);
+                    SNK_CHECK(73);
                     u->show();
-                    SNK_CHECK(64);
+                    SNK_CHECK(74);
                 },
                 snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
                     SNK_FRAME(void);
-                    // L66: print(k, e)
+                    // L76: print(k, e)
                     snakehead::str tmp_1 = snakehead::exception_str(e);
-                    SNK_CHECK(66);
+                    SNK_CHECK(76);
                     snakehead::print(k, tmp_1);
-                    SNK_CHECK(66);
+                    SNK_CHECK(76);
                 }));
             SNK_PASS
         }
     }
     Tried* t = snakehead::init_rooted(tried_obj.make());
-    snakehead::shadow::root<2>(snk_roots_, t);
-    SNK_CHECK(67);
+    snakehead::shadow::root<3>(snk_roots_, t);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
     t->show();
-    snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(68);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(78);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             snakehead::init(named_obj.make());
-            SNK_CHECK(70);
+            SNK_CHECK(80);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
             SNK_FRAME(void);
-            // L72: print(e)
+            // L82: print(e)
             snakehead::str tmp_2 = snakehead::exception_str(e);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            SNK_CHECK(72);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            SNK_CHECK(82);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_2);
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            SNK_CHECK(72);
+            snakehead::shadow::root<4>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(82);
+            snakehead::shadow::safe_point();
+        }));
+    SNK_PASS
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            snakehead::init(tested_obj.make());
+            SNK_CHECK(84);
+            snakehead::shadow::safe_point();
+        },
+        snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+            SNK_FRAME(void);
+            // L86: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            SNK_CHECK(86);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<5>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(86);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

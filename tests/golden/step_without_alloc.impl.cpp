@@ -517,6 +517,7 @@ SNK_SMALL void PostBelow::init_(snakehead::Int k)
     SNK_FRAME(void);
     SNK_ENTER();
     Post::init_(k);
+    SNK_CHECK(144);
     snakehead::shadow::safe_point();
 }
 

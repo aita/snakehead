@@ -302,6 +302,7 @@ SNK_SMALL void Custom::init_(snakehead::str name, snakehead::Int depth)
     SNK_FRAME(void);
     SNK_ENTER();
     Polygon::init_(name, 5, "blue");
+    SNK_CHECK(63);
     snakehead::set_field(this, &Custom::depth, &Custom::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, depth);
 }
