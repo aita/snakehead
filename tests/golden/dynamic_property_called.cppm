@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <tuple>
 #include "snakehead/check.hpp"
 
 export module dynamic_property_called;
