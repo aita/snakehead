@@ -7,4 +7,4 @@ class Sub(_dyn_collections.ChainMap): heap
 def ordered() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 47178ff78c4bc7cf399623716fedf0e3
+cpp-interface 7fc2c7b240eaad92be206e7ca46cdc21

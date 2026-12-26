@@ -27,19 +27,17 @@ void main()
     static constexpr snakehead::Function fn_{"main", "std_tomllib_typed.py", 7};
     SNK_FRAME(void);
     SNK_ENTER();
-    // L8: d = tomllib.loads('title = "x"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n')
     SNK_ROOTS(depth_.context(), snakehead::dict<snakehead::str, snakehead::Any>, snakehead::Any,
               snakehead::str, ::snk::io::TextIOWrapper*, ::snk::io::TextIOWrapper*,
               snakehead::dict<snakehead::str, snakehead::Any>, ::snk::io::BufferedReader*,
-              ::snk::io::BufferedReader*, snakehead::Any, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::str, snakehead::str, snakehead::str);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float, snakehead::FaultKind::AttributeError, "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"),
-                8);
-    snakehead::shadow::safe_point();
+              ::snk::io::BufferedReader*, snakehead::dict<snakehead::str, snakehead::Any>,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::dict<snakehead::str, snakehead::Any> d = ::snk::tomllib::_parser::loads("title = \"x\"\n[s]\nn = 3\nf = 2.5\nl = [1, 2]\nb = true\n",
                                                                                        ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
     snakehead::shadow::root<0>(snk_roots_, d);
     SNK_CHECK(8);
+    snakehead::shadow::safe_point();
     // L9: title = d["title"]
     snakehead::Any item_1{};
     SNK_REQUIRE(d.item("title", item_1), 9);
@@ -120,17 +118,13 @@ void main()
         SNK_FRAME(void);
         snakehead::shadow::root<7>(snk_roots_, g);
         // L17: loaded = tomllib.load(g)
-        snakehead::Any fp = snakehead::box(g);
-        snakehead::shadow::root<8>(snk_roots_, fp);
-        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadZd_parse_float, snakehead::FaultKind::AttributeError, "module 'tomllib._parser' has no attribute '$default_load$_parse_float'"),
-                    17);
-        snakehead::shadow::safe_point();
-        snakehead::shadow::safe_point();
-        snakehead::dict<snakehead::str, snakehead::Any> load_1 = ::snk::tomllib::_parser::load(fp,
+        snakehead::dict<snakehead::str, snakehead::Any> load_1 = ::snk::tomllib::_parser::load(snakehead::box(g),
                                                                                                ::snk::tomllib::_parser::snk_h_default_loadZd_parse_float);
-        snakehead::shadow::unroot<8>(snk_roots_);
+        snakehead::shadow::root<8>(snk_roots_, load_1);
         SNK_CHECK(17);
+        snakehead::shadow::safe_point();
         snakehead::shadow::root<5>(snk_roots_, loaded = load_1);
+        snakehead::shadow::unroot<8>(snk_roots_);
     });
     SNK_PASS
     snakehead::print(snakehead::len(loaded), loaded.contains("a"));
@@ -141,10 +135,6 @@ void main()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L21: tomllib.loads("x = ")
-            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float, snakehead::FaultKind::AttributeError, "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"),
-                        21);
-            snakehead::shadow::safe_point();
             ::snk::tomllib::_parser::loads("x = ",
                                            ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
             SNK_CHECK(21);

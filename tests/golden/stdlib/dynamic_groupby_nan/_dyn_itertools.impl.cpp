@@ -64,16 +64,11 @@ void Groups_::advance()
 {
     SNK_LIB_FRAME(void);
     snakehead::Any value = snakehead::dyn::unbound();
-    // L70: value = next(self.it, _missing)
-    snakehead::Any snk_u = it;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, value);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::_dyn_itertools::snk_h_set_Zumissing, snakehead::FaultKind::NameError, "name '_missing' is not defined"),
-                70);
     snakehead::shadow::root<1>(snk_roots_,
-                               value = snakehead::dyn::run(snakehead::dyn::Op(42), "", {snk_u, ::snk::_dyn_itertools::_missing}));
+                               value = snakehead::dyn::run(snakehead::dyn::Op(42), "", {it, ::snk::_dyn_itertools::_missing}));
     SNK_CHECK(70);
     // L71: if value is _missing:
     //          self.more = False
@@ -81,11 +76,8 @@ void Groups_::advance()
     //          self.value = value
     //          self.now = value if self.key is None else self.key(value)
     //          self.same = False
-    SNK_REQUIRE(snakehead::var_is_set(::snk::_dyn_itertools::snk_h_set_Zumissing, snakehead::FaultKind::NameError, "name '_missing' is not defined"),
-                71);
     bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
                                                              {value, ::snk::_dyn_itertools::_missing}));
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(71);
     if (tmp_1) {
         more = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
@@ -93,16 +85,16 @@ void Groups_::advance()
         this->value = snakehead::stored<snakehead::Any>(this, value);
         // L75: self.now = value if self.key is None else self.key(value)
         snakehead::Any value_1;
-        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
         if (key.is_none()) {
-            snakehead::shadow::root<3>(snk_roots_, value_1 = value);
+            snakehead::shadow::root<2>(snk_roots_, value_1 = value);
         } else {
             snakehead::Any tmp_2 = snakehead::dyn::call(key, {value});
             SNK_CHECK(75);
-            snakehead::shadow::root<3>(snk_roots_, value_1 = tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, value_1 = tmp_2);
         }
         now = snakehead::stored<snakehead::Any>(this, value_1);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<2>(snk_roots_);
         same = snakehead::stored<snakehead::Any>(this, snakehead::box(false));
     }
 }
@@ -111,24 +103,25 @@ void Groups_::advance()
 snakehead::Any Groups_::in_group()
 {
     SNK_LIB_FRAME(snakehead::Any);
-    // L79: return self.more and (self.same or self.target == self.now)
+    // L79: return self.more and (self.same or [self.target] == [self.now])   # (one object equals itself)
     snakehead::Any snk_h_boolop_79_15 = more;
-    // L79: self.more and (self.same or self.target == self.now)
+    // L79: self.more and (self.same or [self.target] == [self.now])   # (one object equals itself)
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, snk_h_boolop_79_15);
     bool tmp_1 = snakehead::dyn::truth(snk_h_boolop_79_15);
     SNK_CHECK(79);
     if (tmp_1) {
-        // L79: self.same or self.target == self.now)
+        // L79: self.same or [self.target] == [self.now])   # (one object equals itself)
         snakehead::Any snk_h_boolop_79_30 = same;
         snakehead::shadow::root<2>(snk_roots_, snk_h_boolop_79_30);
-        // L79: self.same or self.target == self.now)
+        // L79: self.same or [self.target] == [self.now])   # (one object equals itself)
         bool tmp_2 = snakehead::dyn::truth(snk_h_boolop_79_30);
         SNK_CHECK(79);
         if (!tmp_2) {
-            // L79: self.target == self.now)
-            bool tmp_3 = snakehead::dyn::eq(target, now);
+            // L79: [self.target] == [self.now])   # (one object equals itself)
+            bool tmp_3 = snakehead::dyn::eq(snakehead::box(snakehead::list<snakehead::Any>{target}),
+                                            snakehead::box(snakehead::list<snakehead::Any>{now}));
             SNK_CHECK(79);
             snakehead::shadow::root<2>(snk_roots_, snk_h_boolop_79_30 = snakehead::box(tmp_3));
         }
@@ -429,7 +422,6 @@ void snk_h_top()
     SNK_CHECK(11);
     ::snk::_dyn_itertools::_missing = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(11);
-    ::snk::_dyn_itertools::snk_h_set_Zumissing = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first import of the module (again after one that raised).

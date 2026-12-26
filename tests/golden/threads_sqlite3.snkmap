@@ -307,18 +307,22 @@ file sqlite3.cppm ../../stdlib/sqlite3.py
 302 466 class Row:
 331 506 class Cursor:
 394 783 class Connection:
-518 479 def __iter__(self) -> Iterator[Any]:
-554 745 def __iter__(self) -> Iterator[Any]:
-g 791
-792 745 def __iter__(self) -> Iterator[Any]:
+514 479 def __iter__(self) -> Iterator[Any]:
+550 745 def __iter__(self) -> Iterator[Any]:
+g 787
+788 745 def __iter__(self) -> Iterator[Any]:
+g 802
+g 803
+g 804
+g 805
 g 806
 g 807
 g 808
-g 809
-g 810
-g 811
-g 812
-813 745 def __iter__(self) -> Iterator[Any]:
+809 745 def __iter__(self) -> Iterator[Any]:
+g 839
+g 840
+g 841
+g 842
 g 843
 g 844
 g 845
@@ -327,7 +331,7 @@ g 847
 g 848
 g 849
 g 850
-851 745 def __iter__(self) -> Iterator[Any]:
+g 851
 g 852
 g 853
 g 854
@@ -336,29 +340,25 @@ g 856
 g 857
 g 858
 g 859
-g 860
-g 861
-g 862
-g 863
-864 745 def __iter__(self) -> Iterator[Any]:
+860 745 def __iter__(self) -> Iterator[Any]:
+g 886
+g 887
+g 888
+g 889
 g 890
 g 891
 g 892
 g 893
 g 894
 g 895
-896 745 def __iter__(self) -> Iterator[Any]:
+g 896
 g 897
 g 898
 g 899
 g 900
 g 901
 g 902
-g 903
-g 904
-g 905
-g 906
-907 745 def __iter__(self) -> Iterator[Any]:
+903 745 def __iter__(self) -> Iterator[Any]:
 file sqlite3.impl.cpp ../../stdlib/sqlite3.py
 58 369 def __init__(self, message: str = "") -> None:
 63 370 super().__init__(message)
@@ -816,137 +816,137 @@ l 2380 2388
 3199 433 e: Error = _error_of(code, _message(reply))
 3210 434 e.sqlite_errorcode = code
 3214 435 e.sqlite_errorname = _ERROR_NAMES.get(code, "unknown")
-3224 436 raise e
-3229 439 def _waits_for_dropped(reply: Any) -> bool:
-3236 441 if _failure(reply) != 1:
-3241 442 return False
-3245 443 if _number(reply) & 255 not in [SQLITE_BUSY, SQLITE_LOCKED] and _message(reply) != "cannot VACUUM - SQL statements in progress":
-3257 444 return False
-3261 445 return _tidy()
-3265 448 def _run_sql(connection: Any, sql: str) -> None:
-3268 449 """a statement of the module's own (BEGIN, COMMIT, ROLLBACK)"""
-3273 450 reply = _exec(connection, sql)
-3279 451 if _waits_for_dropped(reply):
-3282 452 reply = _exec(connection, sql)
-3289 453 _check(reply)
-3294 774 def _level_of(level: str | None) -> str | None:
-3298 775 if level is None:
-3300 776 return None
-3305 777 upper = level.upper()
-3310 778 if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
-3315 779 raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or 'EXCLUSIVE'")
-3319 780 return upper
-3339 982 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
-3351 989 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-3360 993 def complete_statement(statement: str) -> bool:
-3362 995 return _complete(statement)
-3366 0 
-3373 325 sqlite_version: str = _version()
-3376 326 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-3406 328 _ERROR_NAMES: dict[int, str] = {
-3517 654 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-3521 881 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-3528 0 
+3222 436 raise e
+3227 439 def _waits_for_dropped(reply: Any) -> bool:
+3234 441 if _failure(reply) != 1:
+3239 442 return False
+3243 443 if _number(reply) & 255 not in [SQLITE_BUSY, SQLITE_LOCKED] and _message(reply) != "cannot VACUUM - SQL statements in progress":
+3255 444 return False
+3259 445 return _tidy()
+3263 448 def _run_sql(connection: Any, sql: str) -> None:
+3266 449 """a statement of the module's own (BEGIN, COMMIT, ROLLBACK)"""
+3271 450 reply = _exec(connection, sql)
+3277 451 if _waits_for_dropped(reply):
+3280 452 reply = _exec(connection, sql)
+3287 453 _check(reply)
+3292 774 def _level_of(level: str | None) -> str | None:
+3296 775 if level is None:
+3298 776 return None
+3303 777 upper = level.upper()
+3308 778 if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
+3313 779 raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or 'EXCLUSIVE'")
+3317 780 return upper
+3337 982 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
+3349 989 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
+3358 993 def complete_statement(statement: str) -> bool:
+3360 995 return _complete(statement)
+3364 0 
+3371 325 sqlite_version: str = _version()
+3374 326 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+3403 328 _ERROR_NAMES: dict[int, str] = {
+3513 654 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+3515 881 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+3520 0 
 file threads_sqlite3.cppm threads_sqlite3.py
 file threads_sqlite3.impl.cpp threads_sqlite3.py
 23 12 def own(seed: int) -> None:
 33 13 con = sqlite3.connect(":memory:")
-41 14 con.execute("create table t (id integer primary key, v int, s text)")
-49 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
-65 16 total = 0
-67 17 for turn in range(5):
-80 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-89 19 if isinstance(row, tuple):
-92 20 v = row[0]
-100 21 if isinstance(v, int):
-103 22 total += v
-118 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
-120 23 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
-131 24 con.commit()
-133 25 con.close()
-136 26 with lock:
-140 27 sums.append(total)
-l 139 141
-143 26 with lock:
-f 24 144 12 own
-147 30 def churn(rounds: int) -> None:
-156 31 for n in range(rounds):
-180 32 kept.append([str(n), str(n + 1)])
-189 33 if len(kept) > 50:
-190 34 kept.clear()
-197 31 for n in range(rounds):
-201 32 kept.append([str(n), str(n + 1)])
-203 33 if len(kept) > 50:
-204 34 kept.clear()
-f 148 209 30 churn
-212 41 def add(who: int) -> None:
-220 42 for n in range(100):
-227 43 shared.execute(f"insert into c values ({who}, ?)", (n,))
-244 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
-263 46 if isinstance(row, tuple):
-266 47 v = row[0]
-277 48 if not isinstance(v, int) or v != n + 1:
-287 49 with lock:
-291 50 sums.append(-1)
-l 290 292
-294 49 with lock:
-303 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
-f 213 306 41 add
-309 57 def texts(who: int) -> None:
-317 58 for n in range(300):
-331 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
-350 60 if isinstance(row, tuple):
-353 61 v = row[0]
-364 62 if not isinstance(v, int) or v != n % 7 + who * 10:
-375 63 with lock:
-379 64 sums.append(-2)
-l 378 380
-382 63 with lock:
-391 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
-f 310 394 57 texts
-397 71 def refused() -> None:
-403 72 try:
-407 73 strict.execute("select 1")
-l 404 416
-420 75 said.append(str(e).split(".")[0])
-l 417 435
-436 72 try:
-f 398 437 71 refused
-440 82 def stop() -> None:
-447 83 while not stopped.wait(0.01):
-458 84 endless.interrupt()
-f 441 463 82 stop
-466 4 import sqlite3
-492 7 lock = threading.Lock()
-494 8 sums: list[int] = []
-497 9 kept: list[list[str]] = []
-501 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
-512 38 shared.execute("create table c (who int, n int)")
-522 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
-533 67 strict = sqlite3.connect(":memory:")
-543 68 said: list[str] = []
-548 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
-558 79 stopped = threading.Event()
-563 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
-601 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
-643 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
-673 90 threads.append(threading.Thread(target=stop))
-686 91 for t in threads:
-698 92 t.start()
-705 93 try:
-709 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
-719 95 print("it ended")
-l 706 721
-725 97 print(e, e.sqlite_errorname)
-l 722 738
-739 93 try:
-741 98 stopped.set()
-745 99 for t in threads:
-757 100 t.join()
-765 101 print(sorted(sums), said)
-781 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-824 103 if isinstance(row, tuple):
-829 104 print([v for v in row if isinstance(v, int)])
-862 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
-f 467 863 1 <module>
-866 4 import sqlite3
+40 14 con.execute("create table t (id integer primary key, v int, s text)")
+45 15 con.executemany("insert into t (v, s) values (?, ?)", [(i * seed, "text " + str(i)) for i in range(400)])
+61 16 total = 0
+63 17 for turn in range(5):
+76 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+85 19 if isinstance(row, tuple):
+88 20 v = row[0]
+96 21 if isinstance(v, int):
+99 22 total += v
+114 18 for row in con.execute("select v, s from t where id % 5 = ? order by v desc", (turn,)):
+116 23 con.execute("select id from t").fetchone()   # (left in the middle of its rows)
+125 24 con.commit()
+127 25 con.close()
+130 26 with lock:
+134 27 sums.append(total)
+l 133 135
+137 26 with lock:
+f 24 138 12 own
+141 30 def churn(rounds: int) -> None:
+150 31 for n in range(rounds):
+174 32 kept.append([str(n), str(n + 1)])
+183 33 if len(kept) > 50:
+184 34 kept.clear()
+191 31 for n in range(rounds):
+195 32 kept.append([str(n), str(n + 1)])
+197 33 if len(kept) > 50:
+198 34 kept.clear()
+f 142 203 30 churn
+206 41 def add(who: int) -> None:
+214 42 for n in range(100):
+221 43 shared.execute(f"insert into c values ({who}, ?)", (n,))
+236 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
+249 46 if isinstance(row, tuple):
+252 47 v = row[0]
+263 48 if not isinstance(v, int) or v != n + 1:
+273 49 with lock:
+277 50 sums.append(-1)
+l 276 278
+280 49 with lock:
+289 45 for row in shared.execute(f"select count(*) from c where who = {who}"):
+f 207 292 41 add
+295 57 def texts(who: int) -> None:
+303 58 for n in range(300):
+317 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
+330 60 if isinstance(row, tuple):
+333 61 v = row[0]
+344 62 if not isinstance(v, int) or v != n % 7 + who * 10:
+355 63 with lock:
+359 64 sums.append(-2)
+l 358 360
+362 63 with lock:
+371 59 for row in small.execute(f"select {n % 7} + {who} * 10"):
+f 296 374 57 texts
+377 71 def refused() -> None:
+383 72 try:
+386 73 strict.execute("select 1")
+l 384 390
+394 75 said.append(str(e).split(".")[0])
+l 391 406
+407 72 try:
+f 378 408 71 refused
+411 82 def stop() -> None:
+418 83 while not stopped.wait(0.01):
+426 84 endless.interrupt()
+f 412 429 82 stop
+432 4 import sqlite3
+456 7 lock = threading.Lock()
+458 8 sums: list[int] = []
+461 9 kept: list[list[str]] = []
+465 37 shared = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None)
+474 38 shared.execute("create table c (who int, n int)")
+479 54 small = sqlite3.connect(":memory:", check_same_thread=False, isolation_level=None, cached_statements=2)
+489 67 strict = sqlite3.connect(":memory:")
+498 68 said: list[str] = []
+502 78 endless = sqlite3.connect(":memory:", check_same_thread=False)
+511 79 stopped = threading.Event()
+515 87 threads = [threading.Thread(target=own, args=(s,)) for s in (1, 2, 3)] + [threading.Thread(target=churn, args=(20000,))]
+553 88 threads += [threading.Thread(target=add, args=(n,)) for n in range(3)] + [threading.Thread(target=refused)]
+595 89 threads += [threading.Thread(target=texts, args=(n,)) for n in range(3)]
+625 90 threads.append(threading.Thread(target=stop))
+638 91 for t in threads:
+650 92 t.start()
+657 93 try:
+660 94 endless.execute("with recursive c(n) as (select 1 union all select n + 1 from c) select count(*) from c")
+664 95 print("it ended")
+l 658 666
+670 97 print(e, e.sqlite_errorname)
+l 667 683
+684 93 try:
+685 98 stopped.set()
+687 99 for t in threads:
+699 100 t.join()
+706 101 print(sorted(sums), said)
+715 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+748 103 if isinstance(row, tuple):
+753 104 print([v for v in row if isinstance(v, int)])
+786 102 for row in shared.execute("select who, count(*) = 100 from c group by who order by who"):
+f 433 787 1 <module>
+790 4 import sqlite3

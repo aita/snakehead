@@ -2934,12 +2934,12 @@ snakehead::Any lambda_closure_153::operator()()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L176: N.to_bytes())
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                176);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N, {});
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(176);
+    snakehead::shadow::safe_point();
     return tmp_1;
 }
 
@@ -2953,9 +2953,6 @@ snakehead::Any lambda_closure_154::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L177: N.to_bytes(0))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                177);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N,
                                                       {snakehead::box(snakehead::Int(0))});
@@ -2975,9 +2972,6 @@ snakehead::Any lambda_closure_155::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L178: N.to_bytes(-1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                178);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N,
                                                       {snakehead::box(snakehead::Int(-1))});
@@ -3052,9 +3046,6 @@ snakehead::Any lambda_closure_159::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L182: N.to_bytes(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                182);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N,
                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
@@ -3074,9 +3065,6 @@ snakehead::Any lambda_closure_160::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L183: N.to_bytes(1, v(5)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                183);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N,
                                                       {snakehead::box(snakehead::Int(1)), ::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5)))});
@@ -3096,9 +3084,6 @@ snakehead::Any lambda_closure_161::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L184: N.to_bytes(1, "x"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                184);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N,
                                                       {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("x"))});
@@ -3118,9 +3103,6 @@ snakehead::Any lambda_closure_162::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     // L185: N.to_bytes(1, "big", True))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                185);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       ::snk::dynamic_bytes_errors::N,
                                                       {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("big")), snakehead::box(true)});
@@ -3139,9 +3121,6 @@ snakehead::Any lambda_closure_163::operator()()
     SNK_ENTER();
     // L186: N.to_bytes(foo=1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                186);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "to_bytes/foo",
                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -3159,9 +3138,6 @@ snakehead::Any lambda_closure_164::operator()()
     SNK_ENTER();
     // L187: N.to_bytes(length=2, byteorder="little"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_N, snakehead::FaultKind::NameError, "name 'N' is not defined"),
-                187);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "to_bytes/length,byteorder",
                                                {::snk::dynamic_bytes_errors::N, snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("little"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -3199,9 +3175,6 @@ snakehead::Any lambda_closure_166::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L189: I.from_bytes(b""))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                189);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {snakehead::box(snakehead::bytes_literal<"">())});
@@ -3267,9 +3240,6 @@ snakehead::Any lambda_closure_169::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L192: I.from_bytes(v("a")))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                192);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::str("a")))});
@@ -3289,9 +3259,6 @@ snakehead::Any lambda_closure_170::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L193: I.from_bytes(v(5)))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                193);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5)))});
@@ -3311,9 +3278,6 @@ snakehead::Any lambda_closure_171::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L194: I.from_bytes(v([1, 2])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                194);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(2))}))});
@@ -3333,9 +3297,6 @@ snakehead::Any lambda_closure_172::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L195: I.from_bytes(v([1, 300])))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                195);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(300))}))});
@@ -3355,12 +3316,6 @@ snakehead::Any lambda_closure_173::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L196: I.from_bytes(AA, "x"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                196);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                196);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("x"))});
@@ -3380,12 +3335,6 @@ snakehead::Any lambda_closure_174::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L197: I.from_bytes(AA, 5))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                197);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                197);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::Int(5))});
@@ -3404,12 +3353,12 @@ snakehead::Any lambda_closure_175::operator()()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L198: I.from_bytes())
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                198);
-    snakehead::shadow::safe_point();
+    SNK_ROOTS(depth_.context(), snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I, {});
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(198);
+    snakehead::shadow::safe_point();
     return tmp_1;
 }
 
@@ -3423,12 +3372,6 @@ snakehead::Any lambda_closure_176::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L199: I.from_bytes(AA, "big", True))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                199);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                199);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("big")), snakehead::box(true)});
@@ -3447,12 +3390,6 @@ snakehead::Any lambda_closure_177::operator()()
     SNK_ENTER();
     // L200: I.from_bytes(bytes=AA, byteorder="big"))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                200);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                200);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/bytes,byteorder",
                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::str("big"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -3470,12 +3407,6 @@ snakehead::Any lambda_closure_178::operator()()
     SNK_ENTER();
     // L201: I.from_bytes(AA, foo=1))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                201);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                201);
-    snakehead::shadow::safe_point();
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/foo",
                                                {::snk::dynamic_bytes_errors::I, ::snk::dynamic_bytes_errors::AA, snakehead::box(snakehead::Int(1))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -3494,9 +3425,6 @@ snakehead::Any lambda_closure_179::operator()()
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L202: I.from_bytes(None))
     SNK_ROOTS(depth_.context(), snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                202);
-    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_from_bytes_1,
                                                       ::snk::dynamic_bytes_errors::I,
                                                       {snakehead::Any()});
@@ -3515,23 +3443,19 @@ snakehead::Any lambda_closure_180::operator()()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L203: I.from_bytes(bytes(range(1, 30))))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                203);
-    snakehead::shadow::safe_point();
-    snakehead::Any snk_u = ::snk::dynamic_bytes_errors::I;
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
                                                {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(30))});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(203);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {tmp_1});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(203);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_from_bytes_1, snk_u, {tmp_2});
+    snakehead::Any tmp_3 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I, {tmp_2});
     SNK_CHECK(203);
     return tmp_3;
 }
@@ -3544,27 +3468,21 @@ snakehead::Any lambda_closure_181::operator()()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L204: I.from_bytes(bytes(range(200, 230)), "little", signed=True))
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                204);
-    snakehead::shadow::safe_point();
-    snakehead::Any snk_u = ::snk::dynamic_bytes_errors::I;
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
                                                {snakehead::box(snakehead::Int(200)), snakehead::box(snakehead::Int(230))});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(204);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "bytes", {tmp_1});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     SNK_CHECK(204);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(36), "from_bytes/signed",
-                                               {snk_u, tmp_2, snakehead::box(snakehead::str("little")), snakehead::box(true)});
-    snakehead::shadow::root<3>(snk_roots_, tmp_3);
+                                               {::snk::dynamic_bytes_errors::I, tmp_2, snakehead::box(snakehead::str("little")), snakehead::box(true)});
+    snakehead::shadow::root<2>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(204);
     snakehead::shadow::safe_point();
     return tmp_3;
@@ -3580,28 +3498,23 @@ snakehead::Any lambda_closure_182::operator()()
     static constinit const snakehead::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const snakehead::dyn::Site site_from_bytes_1{"from_bytes"};
     // L205: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7)
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_I, snakehead::FaultKind::NameError, "name 'I' is not defined"),
-                205);
-    snakehead::shadow::safe_point();
-    snakehead::Any snk_u = ::snk::dynamic_bytes_errors::I;
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_to_bytes_1,
                                                       snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())),
                                                       {snakehead::box(snakehead::Int(12)), snakehead::box(snakehead::str("little"))});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(205);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_from_bytes_1, snk_u,
+    snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_from_bytes_1,
+                                                      ::snk::dynamic_bytes_errors::I,
                                                       {tmp_1, snakehead::box(snakehead::str("little"))});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(205);
     snakehead::shadow::safe_point();
     bool tmp_3 = snakehead::dyn::eq(tmp_2,
                                     snakehead::box(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {7u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(205);
     snakehead::shadow::safe_point();
     return snakehead::box(tmp_3);
@@ -3729,9 +3642,6 @@ snakehead::Any lambda_closure_187::operator()()
                                                {snakehead::box(snakehead::str("bytes"))});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(210);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                210);
-    snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
     snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_upper_1, tmp_1,
                                                       {::snk::dynamic_bytes_errors::AA});
@@ -3786,8 +3696,6 @@ snakehead::Any lambda_closure_188::operator()()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(211);
             // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)])
-            SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_bytes_errors::snk_h_set_AA, snakehead::FaultKind::NameError, "name 'AA' is not defined"),
-                        211);
             snakehead::Any tmp_6 = snakehead::dyn::call(snk_h_v_f_211_18,
                                                         {::snk::dynamic_bytes_errors::AA});
             SNK_CHECK(211);
@@ -5728,10 +5636,8 @@ void snk_h_top()
     SNK_CHECK(172);
     ::snk::dynamic_bytes_errors::AA = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::bytes_literal<"a">())));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::snk_h_set_AA = true;
     ::snk::dynamic_bytes_errors::N = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(snakehead::box(snakehead::Int(5))));
     snakehead::shadow::safe_point();
-    ::snk::dynamic_bytes_errors::snk_h_set_N = true;
     // L175: I = v(int)
     snakehead::Any tmp_154 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
                                                  {snakehead::box(snakehead::str("int"))});
@@ -5739,7 +5645,6 @@ void snk_h_top()
     SNK_CHECK(175);
     snakehead::shadow::safe_point();
     ::snk::dynamic_bytes_errors::I = snakehead::stored_global<snakehead::Any>(::snk::dynamic_bytes_errors::v(tmp_154));
-    ::snk::dynamic_bytes_errors::snk_h_set_I = true;
     // L176: show(201, lambda: N.to_bytes())
     snakehead::Any what_153 = snakehead::box(snakehead::Int(201));
     snakehead::shadow::root<307>(snk_roots_, what_153);

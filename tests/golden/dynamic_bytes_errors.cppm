@@ -20,9 +20,6 @@ inline snakehead::Any AA{};
 inline snakehead::Any N{};
 inline snakehead::Any I{};
 inline snakehead::bytearray B = snakehead::bytearray::of_object(nullptr);
-inline bool snk_h_set_AA{};
-inline bool snk_h_set_N{};
-inline bool snk_h_set_I{};
 
 // L9: def v(x):
 SNK_SMALL snakehead::Any v(snakehead::Any x);

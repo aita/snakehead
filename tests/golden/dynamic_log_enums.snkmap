@@ -621,9 +621,9 @@ file dynamic_log_enums.cppm dynamic_log_enums.py
 27 15 class Level(IntEnum):
 35 19 class Kind(StrEnum):
 43 23 class Own(Enum):
-g 125
-g 126
-127 23 class Own(Enum):
+g 134
+g 135
+136 23 class Own(Enum):
 file dynamic_log_enums.impl.cpp dynamic_log_enums.py
 67 26 def __repr__(self):
 69 27 return "own"
@@ -632,23 +632,23 @@ file dynamic_log_enums.impl.cpp dynamic_log_enums.py
 97 33 def same(x):
 99 34 return x
 103 37 def main():
-113 38 same(1)
-116 39 log.configure(sink=log.Text(sys.stdout, time=False))
-130 40 log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
-170 41 log.info("held", xs=[same(Color.RED), 1], d={"k": same(Own.X)}, t=(same(Level.LOW),))
-f 104 216 37 main
-219 5 from enum import Enum, IntEnum, StrEnum
-228 7 from snakehead import log
-231 0 
-243 10 class Color(Enum):
-250 11 RED = 1
-266 12 BLUE = "b"
-283 15 class Level(IntEnum):
-290 16 LOW = 1
-307 19 class Kind(StrEnum):
-314 20 A = "a:b"
-337 23 class Own(Enum):
-360 24 X = 1
-374 44 main()
-f 220 376 1 <module>
-379 5 from enum import Enum, IntEnum, StrEnum
+114 38 same(1)
+117 39 log.configure(sink=log.Text(sys.stdout, time=False))
+132 40 log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
+192 41 log.info("held", xs=[same(Color.RED), 1], d={"k": same(Own.X)}, t=(same(Level.LOW),))
+f 104 253 37 main
+256 5 from enum import Enum, IntEnum, StrEnum
+266 7 from snakehead import log
+269 0 
+281 10 class Color(Enum):
+289 11 RED = 1
+307 12 BLUE = "b"
+326 15 class Level(IntEnum):
+334 16 LOW = 1
+353 19 class Kind(StrEnum):
+361 20 A = "a:b"
+386 23 class Own(Enum):
+414 24 X = 1
+431 44 main()
+f 257 433 1 <module>
+436 5 from enum import Enum, IntEnum, StrEnum

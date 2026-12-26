@@ -197,7 +197,6 @@ void t(snakehead::Any name, snakehead::Any g, snakehead::tuple_of<snakehead::Any
     snakehead::shadow::safe_point();
     snakehead::Any r = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, r);
-    SNK_CHECK(19);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -976,7 +975,6 @@ SNK_SMALL snakehead::Any d6(snakehead::Any x)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(77);
     SNK_ROOTS(depth_.context(), decltype(x), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
@@ -1004,6 +1002,10 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_raising_operations.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dynamic_raising_operations::b = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_raising_operations::n = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_raising_operations::g = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    // L22: b = B()
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
@@ -1039,14 +1041,7 @@ void snk_h_top()
               std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>, snakehead::shadow::ErasedWide,
-              std::pair<snakehead::Any, snakehead::Any>);
-    ::snk::dynamic_raising_operations::b = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_raising_operations::n = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_raising_operations::g = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    // L22: b = B()
+              std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::box(snakehead::make<B>());
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(22);
@@ -1432,11 +1427,15 @@ void snk_h_top()
             // L80: n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
             snakehead::Any _dyn_n_80_0_1 = ::snk::dynamic_raising_operations::_dyn_n_80_0;
             ::snk::dynamic_raising_operations::n = snakehead::stored_global<snakehead::Any>(_dyn_n_80_0_1);
+            ::snk::dynamic_raising_operations::snk_h_set_n = true;
             // L80: n, g in [("a1", a1), ("a2", a2), ("a5", a5), ("a6", a6), ("a7", a7), ("a8", a8), ("a9", a9), ("b1", b1), ("b4", b4), ("b5", b5), ("b6", b6), ("b7", b7), ("b8", b8), ("b9", b9), ("c1", c1), ("c2", c2), ("c3", c3), ("c4", c4), ("c5", c5), ("c6", c6), ("c7", c7), ("c8", c8), ("c9", c9), ("d1", d1), ("d3", d3), ("d4", d4), ("d5", d5), ("d6", d6)]: t(n, g, b)
             snakehead::Any _dyn_g_80_0_1 = ::snk::dynamic_raising_operations::_dyn_g_80_0;
             ::snk::dynamic_raising_operations::g = snakehead::stored_global<snakehead::Any>(_dyn_g_80_0_1);
-            ::snk::dynamic_raising_operations::t(::snk::dynamic_raising_operations::n,
-                                                 ::snk::dynamic_raising_operations::g,
+            ::snk::dynamic_raising_operations::snk_h_set_g = true;
+            // L80: t(n, g, b)
+            snakehead::Any n_1 = ::snk::dynamic_raising_operations::n;
+            snakehead::Any g_1 = ::snk::dynamic_raising_operations::g;
+            ::snk::dynamic_raising_operations::t(n_1, g_1,
                                                  snakehead::tuple_of<snakehead::Any>{::snk::dynamic_raising_operations::b});
             SNK_CHECK(80);
         }
@@ -1584,12 +1583,20 @@ void snk_h_top()
             // L81: n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
             snakehead::Any _dyn_n_81_0_1 = ::snk::dynamic_raising_operations::_dyn_n_81_0;
             ::snk::dynamic_raising_operations::n = snakehead::stored_global<snakehead::Any>(_dyn_n_81_0_1);
+            ::snk::dynamic_raising_operations::snk_h_set_n = true;
             // L81: n, g in [("a3", a3), ("a4", a4), ("b2", b2), ("b3", b3), ("d2", d2)]: t(n, g, b, 1)
             snakehead::Any _dyn_g_81_0_1 = ::snk::dynamic_raising_operations::_dyn_g_81_0;
             ::snk::dynamic_raising_operations::g = snakehead::stored_global<snakehead::Any>(_dyn_g_81_0_1);
-            ::snk::dynamic_raising_operations::t(::snk::dynamic_raising_operations::n,
-                                                 ::snk::dynamic_raising_operations::g,
+            ::snk::dynamic_raising_operations::snk_h_set_g = true;
+            // L81: t(n, g, b, 1)
+            snakehead::Any n_2 = ::snk::dynamic_raising_operations::n;
+            snakehead::shadow::root<104>(snk_roots_, n_2);
+            snakehead::Any g_2 = ::snk::dynamic_raising_operations::g;
+            snakehead::shadow::root<105>(snk_roots_, g_2);
+            ::snk::dynamic_raising_operations::t(n_2, g_2,
                                                  snakehead::tuple_of<snakehead::Any>{::snk::dynamic_raising_operations::b, snakehead::box(snakehead::Int(1))});
+            snakehead::shadow::unroot<105>(snk_roots_);
+            snakehead::shadow::unroot<104>(snk_roots_);
             SNK_CHECK(81);
         }
     }

@@ -186,11 +186,6 @@ snakehead::Any t(snakehead::Any f)
 
 snakehead::Any lambda_closure_0::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_unassigned_globals.py", 59};
-    SNK_FRAME(snakehead::Any);
-    // L59: n)())
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_unassigned_globals::snk_h_set_n, snakehead::FaultKind::NameError, "name 'n' is not defined"),
-                59);
     return ::snk::dynamic_unassigned_globals::n;
 }
 
@@ -198,11 +193,6 @@ void lambda_closure_0::trace_fields(snakehead::Tracer&) const {}
 
 snakehead::Any lambda_closure_1::operator()()
 {
-    static constexpr snakehead::Function fn_{"<lambda>", "dynamic_unassigned_globals.py", 65};
-    SNK_FRAME(snakehead::Any);
-    // L65: zz))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_unassigned_globals::snk_h_set_zz, snakehead::FaultKind::NameError, "name 'zz' is not defined"),
-                65);
     return ::snk::dynamic_unassigned_globals::zz;
 }
 
@@ -270,12 +260,12 @@ void snk_h_top()
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any,
               snakehead::list<snakehead::Any>, snakehead::str, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_unassigned_globals::early>, snakehead::fn<snakehead::Any()>>(::snk::dynamic_unassigned_globals::early,
                                                                                                                                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"early", nullptr, 0}; return &info; }(),
                                                                                                                                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
@@ -495,33 +485,27 @@ void snk_h_top()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(56);
         ::snk::dynamic_unassigned_globals::n = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
-        ::snk::dynamic_unassigned_globals::snk_h_set_n = true;
         break;
     }
     // L59: print(n, [n for _ in range(2)], (lambda: n)())
-    snakehead::Any n_1 = ::snk::dynamic_unassigned_globals::n;
-    snakehead::shadow::root<22>(snk_roots_, n_1);
     snakehead::list<snakehead::Any> snk_h_comp_59_9;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_59_9);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_59_9);
     for (std::int64_t snk_h_v_ZuZu59_9 = 0; snk_h_v_ZuZu59_9 < 2; snk_h_v_ZuZu59_9++) {
         snakehead::shadow::safe_point();
-        // L59: [n for _ in range(2)], (lambda: n)())
-        snakehead::Any n_2 = ::snk::dynamic_unassigned_globals::n;
-        snk_h_comp_59_9.append(n_2);
+        snk_h_comp_59_9.append(::snk::dynamic_unassigned_globals::n);
         SNK_CHECK(59);
     }
     snakehead::Any snk_u = snakehead::box(snk_h_comp_59_9);
-    snakehead::shadow::root<24>(snk_roots_, snk_u);
-    snakehead::shadow::root<23>(snk_roots_, snk_h_comp_59_9);
+    snakehead::shadow::root<23>(snk_roots_, snk_u);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_comp_59_9);
     snakehead::shadow::safe_point();
     snakehead::Any result_1 = lambda_closure_0{}();
-    snakehead::shadow::root<25>(snk_roots_, result_1);
+    snakehead::shadow::root<24>(snk_roots_, result_1);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
-    snakehead::print(n_1, snk_u, result_1);
-    snakehead::shadow::root<22>(snk_roots_, n_1);
-    snakehead::shadow::root<25>(snk_roots_, result_1);
-    snakehead::shadow::root<24>(snk_roots_, snk_u);
+    snakehead::print(::snk::dynamic_unassigned_globals::n, snk_u, result_1);
+    snakehead::shadow::root<24>(snk_roots_, result_1);
+    snakehead::shadow::root<23>(snk_roots_, snk_u);
     SNK_CHECK(59);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -529,20 +513,19 @@ void snk_h_top()
             SNK_FRAME(void);
             // L61: print([zz for _ in range(1)])
             snakehead::list<snakehead::Any> snk_h_comp_61_10;
-            snakehead::shadow::root<26>(snk_roots_, snk_h_comp_61_10);
+            snakehead::shadow::root<25>(snk_roots_, snk_h_comp_61_10);
             for (std::int64_t snk_h_v_ZuZu61_10 = 0; snk_h_v_ZuZu61_10 < 1; snk_h_v_ZuZu61_10++) {
                 snakehead::shadow::safe_point();
                 // L61: [zz for _ in range(1)])
-                snakehead::Any zz_1 = ::snk::dynamic_unassigned_globals::zz;
-                snakehead::Any tmp_16 = snakehead::dyn::defined(zz_1, "zz");
+                snakehead::Any tmp_16 = snakehead::dyn::defined(::snk::dynamic_unassigned_globals::zz,
+                                                                "zz");
                 SNK_CHECK(61);
-                snakehead::Any zz_2 = tmp_16;
-                snk_h_comp_61_10.append(zz_2);
+                snk_h_comp_61_10.append(tmp_16);
                 SNK_CHECK(61);
             }
             snakehead::print(snakehead::box(snk_h_comp_61_10));
-            snakehead::shadow::root<26>(snk_roots_, snk_h_comp_61_10);
-            snakehead::shadow::unroot<26>(snk_roots_);
+            snakehead::shadow::root<25>(snk_roots_, snk_h_comp_61_10);
+            snakehead::shadow::unroot<25>(snk_roots_);
             SNK_CHECK(61);
             snakehead::shadow::safe_point();
         },
@@ -550,34 +533,30 @@ void snk_h_top()
             SNK_FRAME(void);
             // L63: print(e)
             snakehead::str tmp_17 = snakehead::exception_str(e);
-            snakehead::shadow::root<27>(snk_roots_, tmp_17);
+            snakehead::shadow::root<26>(snk_roots_, tmp_17);
             SNK_CHECK(63);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_17);
-            snakehead::shadow::root<27>(snk_roots_, tmp_17);
-            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::shadow::root<26>(snk_roots_, tmp_17);
+            snakehead::shadow::unroot<26>(snk_roots_);
             SNK_CHECK(63);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     ::snk::dynamic_unassigned_globals::zz = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
-    ::snk::dynamic_unassigned_globals::snk_h_set_zz = true;
     // L65: print(zz, tried(lambda: zz))
-    snakehead::Any zz_3 = ::snk::dynamic_unassigned_globals::zz;
-    snakehead::shadow::root<28>(snk_roots_, zz_3);
     snakehead::Any tmp_18 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_1{}),
                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                      [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
-    snakehead::shadow::root<29>(snk_roots_, tmp_18);
+    snakehead::shadow::root<27>(snk_roots_, tmp_18);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     snakehead::Any tried_5 = ::snk::dynamic_unassigned_globals::tried(tmp_18);
-    snakehead::shadow::root<30>(snk_roots_, tried_5);
+    snakehead::shadow::root<28>(snk_roots_, tried_5);
     SNK_CHECK(65);
-    snakehead::print(zz_3, tried_5);
-    snakehead::shadow::root<30>(snk_roots_, tried_5);
-    snakehead::shadow::root<28>(snk_roots_, zz_3);
+    snakehead::print(::snk::dynamic_unassigned_globals::zz, tried_5);
+    snakehead::shadow::root<28>(snk_roots_, tried_5);
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     ::snk::dynamic_unassigned_globals::a = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::make<A>()));
@@ -585,21 +564,21 @@ void snk_h_top()
     // L75: print(t(a.go), t(a.__str__))
     snakehead::Any tmp_19 = snakehead::dyn::getattr(site_go_1,
                                                     ::snk::dynamic_unassigned_globals::a);
-    snakehead::shadow::root<31>(snk_roots_, tmp_19);
+    snakehead::shadow::root<29>(snk_roots_, tmp_19);
     SNK_CHECK(75);
     snakehead::Any t_1 = ::snk::dynamic_unassigned_globals::t(tmp_19);
-    snakehead::shadow::root<32>(snk_roots_, t_1);
+    snakehead::shadow::root<30>(snk_roots_, t_1);
     SNK_CHECK(75);
     snakehead::Any tmp_20 = snakehead::dyn::getattr(site_str_1,
                                                     ::snk::dynamic_unassigned_globals::a);
-    snakehead::shadow::root<33>(snk_roots_, tmp_20);
+    snakehead::shadow::root<31>(snk_roots_, tmp_20);
     SNK_CHECK(75);
     snakehead::Any t_2 = ::snk::dynamic_unassigned_globals::t(tmp_20);
-    snakehead::shadow::root<34>(snk_roots_, t_2);
+    snakehead::shadow::root<32>(snk_roots_, t_2);
     SNK_CHECK(75);
     snakehead::print(t_1, t_2);
-    snakehead::shadow::root<32>(snk_roots_, t_1);
-    snakehead::shadow::root<34>(snk_roots_, t_2);
+    snakehead::shadow::root<30>(snk_roots_, t_1);
+    snakehead::shadow::root<32>(snk_roots_, t_2);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
     snakehead::try_(
@@ -613,12 +592,12 @@ void snk_h_top()
             SNK_FRAME(void);
             // L77: print(e)
             snakehead::str tmp_21 = snakehead::exception_str(e);
-            snakehead::shadow::root<35>(snk_roots_, tmp_21);
+            snakehead::shadow::root<33>(snk_roots_, tmp_21);
             SNK_CHECK(77);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_21);
-            snakehead::shadow::root<35>(snk_roots_, tmp_21);
-            snakehead::shadow::unroot<35>(snk_roots_);
+            snakehead::shadow::root<33>(snk_roots_, tmp_21);
+            snakehead::shadow::unroot<33>(snk_roots_);
             SNK_CHECK(77);
             snakehead::shadow::safe_point();
         }));
@@ -629,24 +608,24 @@ void snk_h_top()
             // L78: print(sorted([3, 1], key=lambda x: x * sign))
             snakehead::Any snk_u_1 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)),
                                                                                     snakehead::box(snakehead::Int(1))});
-            snakehead::shadow::root<36>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<34>(snk_roots_, snk_u_1);
             snakehead::shadow::safe_point();
             snakehead::Any tmp_22 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_2{}),
                                                              []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
                                                              [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
-            snakehead::shadow::root<37>(snk_roots_, tmp_22);
+            snakehead::shadow::root<35>(snk_roots_, tmp_22);
             SNK_CHECK(78);
             snakehead::shadow::safe_point();
             snakehead::Any tmp_23 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key",
                                                         {snk_u_1, tmp_22});
-            snakehead::shadow::root<38>(snk_roots_, tmp_23);
-            snakehead::shadow::unroot<36>(snk_roots_);
-            snakehead::shadow::unroot<37>(snk_roots_);
+            snakehead::shadow::root<36>(snk_roots_, tmp_23);
+            snakehead::shadow::unroot<34>(snk_roots_);
+            snakehead::shadow::unroot<35>(snk_roots_);
             SNK_CHECK(78);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_23);
-            snakehead::shadow::root<38>(snk_roots_, tmp_23);
-            snakehead::shadow::unroot<38>(snk_roots_);
+            snakehead::shadow::root<36>(snk_roots_, tmp_23);
+            snakehead::shadow::unroot<36>(snk_roots_);
             SNK_CHECK(78);
             snakehead::shadow::safe_point();
         },
@@ -654,12 +633,12 @@ void snk_h_top()
             SNK_FRAME(void);
             // L79: print(e)
             snakehead::str tmp_24 = snakehead::exception_str(e);
-            snakehead::shadow::root<39>(snk_roots_, tmp_24);
+            snakehead::shadow::root<37>(snk_roots_, tmp_24);
             SNK_CHECK(79);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_24);
-            snakehead::shadow::root<39>(snk_roots_, tmp_24);
-            snakehead::shadow::unroot<39>(snk_roots_);
+            snakehead::shadow::root<37>(snk_roots_, tmp_24);
+            snakehead::shadow::unroot<37>(snk_roots_);
             SNK_CHECK(79);
             snakehead::shadow::safe_point();
         }));
@@ -673,54 +652,52 @@ void snk_h_top()
     // L81: print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
     snakehead::Any tmp_25 = snakehead::dyn::callmethod(site_go_2,
                                                        ::snk::dynamic_unassigned_globals::a, {});
-    snakehead::shadow::root<40>(snk_roots_, tmp_25);
+    snakehead::shadow::root<38>(snk_roots_, tmp_25);
     SNK_CHECK(81);
     snakehead::Any snk_u_2 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(3)),
                                                                             snakehead::box(snakehead::Int(1))});
-    snakehead::shadow::root<41>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<39>(snk_roots_, snk_u_2);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_26 = snakehead::dyn::function(snakehead::fn<snakehead::Any(snakehead::Any)>(lambda_closure_3{}),
                                                      []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"x", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
                                                      [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
-    snakehead::shadow::root<42>(snk_roots_, tmp_26);
+    snakehead::shadow::root<40>(snk_roots_, tmp_26);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_27 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/key",
                                                 {snk_u_2, tmp_26});
-    snakehead::shadow::root<43>(snk_roots_, tmp_27);
+    snakehead::shadow::root<41>(snk_roots_, tmp_27);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<41>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::unroot<32>(snk_roots_);
-    snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::dynamic_unassigned_globals::a, tmp_25, tmp_27);
-    snakehead::shadow::root<40>(snk_roots_, tmp_25);
-    snakehead::shadow::root<43>(snk_roots_, tmp_27);
-    snakehead::shadow::unroot<40>(snk_roots_);
-    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::root<38>(snk_roots_, tmp_25);
+    snakehead::shadow::root<41>(snk_roots_, tmp_27);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<41>(snk_roots_);
     SNK_CHECK(81);
     snakehead::shadow::safe_point();
 }

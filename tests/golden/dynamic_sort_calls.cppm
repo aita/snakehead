@@ -195,7 +195,7 @@ inline const snakehead::dyn::Method snk_dyn_Rng_methods_[] = {
     {"choice", snk_dyn_Rng_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_list(a[0]); if (snakehead::raised()) return snakehead::Any(); return static_cast<Rng*>(o)->choice(a0_); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Rng_init_[] = {{"seed", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Rng_{&Rng::descriptor, snk_dyn_Rng_fields_, 1, snk_dyn_Rng_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Rng*>(o)->dyn_attrs_; }, snk_dyn_Rng_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Rng>(), a0_))); }, "Rng.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Rng>};
+inline const snakehead::dyn::ClassTable snk_dyn_Rng_{&Rng::descriptor, snk_dyn_Rng_fields_, 1, snk_dyn_Rng_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Rng*>(o)->dyn_attrs_; }, snk_dyn_Rng_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Rng>(), a0_))); }, "Rng.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Rng>};
 inline const bool snk_dyn_Rng_registered_ = snakehead::dyn::register_class(&snk_dyn_Rng_);
 
 // the names of class Version for dynamic code (snakehead::dyn::ClassTable)
@@ -211,7 +211,7 @@ inline const snakehead::dyn::Method snk_dyn_Version_methods_[] = {
     {"__gt__", snk_dyn_Version_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Version*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Version_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Version_{&Version::descriptor, snk_dyn_Version_fields_, 1, snk_dyn_Version_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Version*>(o)->dyn_attrs_; }, snk_dyn_Version_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Version>(), a0_))); }, "Version.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Version>};
+inline const snakehead::dyn::ClassTable snk_dyn_Version_{&Version::descriptor, snk_dyn_Version_fields_, 1, snk_dyn_Version_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Version*>(o)->dyn_attrs_; }, snk_dyn_Version_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Version>(), a0_))); }, "Version.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Version>};
 inline const bool snk_dyn_Version_registered_ = snakehead::dyn::register_class(&snk_dyn_Version_);
 
 // the names of class Dev for dynamic code (snakehead::dyn::ClassTable)
@@ -222,7 +222,7 @@ inline const snakehead::dyn::Method snk_dyn_Dev_methods_[] = {
     {"__gt__", snk_dyn_Dev_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Dev*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Dev_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Dev_{&Dev::descriptor, nullptr, 0, snk_dyn_Dev_methods_, 2, nullptr, 0, nullptr, snk_dyn_Dev_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Dev>(), a0_))); }, "Version.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Dev>};
+inline const snakehead::dyn::ClassTable snk_dyn_Dev_{&Dev::descriptor, nullptr, 0, snk_dyn_Dev_methods_, 2, nullptr, 0, nullptr, snk_dyn_Dev_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Dev>(), a0_))); }, "Version.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Dev>};
 inline const bool snk_dyn_Dev_registered_ = snakehead::dyn::register_class(&snk_dyn_Dev_);
 
 // the names of class Job for dynamic code (snakehead::dyn::ClassTable)
@@ -237,7 +237,7 @@ inline const snakehead::dyn::Method snk_dyn_Job_methods_[] = {
     {"__lt__", snk_dyn_Job_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Job*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Job_init_[] = {{"name", 0, false}, {"pri", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Job_{&Job::descriptor, snk_dyn_Job_fields_, 2, snk_dyn_Job_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Job*>(o)->dyn_attrs_; }, snk_dyn_Job_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None"); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Job>(), a0_, a1_))); }, "Job.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Job>};
+inline const snakehead::dyn::ClassTable snk_dyn_Job_{&Job::descriptor, snk_dyn_Job_fields_, 2, snk_dyn_Job_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Job*>(o)->dyn_attrs_; }, snk_dyn_Job_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1], "int | None"); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Job>(), a0_, a1_))); }, "Job.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Job>};
 inline const bool snk_dyn_Job_registered_ = snakehead::dyn::register_class(&snk_dyn_Job_);
 
 // the names of class Grows for dynamic code (snakehead::dyn::ClassTable)
@@ -251,7 +251,7 @@ inline const snakehead::dyn::Method snk_dyn_Grows_methods_[] = {
     {"__lt__", snk_dyn_Grows_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Grows*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Grows_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Grows_{&Grows::descriptor, snk_dyn_Grows_fields_, 1, snk_dyn_Grows_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Grows*>(o)->dyn_attrs_; }, snk_dyn_Grows_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Grows>(), a0_))); }, "Grows.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Grows>};
+inline const snakehead::dyn::ClassTable snk_dyn_Grows_{&Grows::descriptor, snk_dyn_Grows_fields_, 1, snk_dyn_Grows_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Grows*>(o)->dyn_attrs_; }, snk_dyn_Grows_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_int(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Grows>(), a0_))); }, "Grows.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Grows>};
 inline const bool snk_dyn_Grows_registered_ = snakehead::dyn::register_class(&snk_dyn_Grows_);
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
@@ -265,7 +265,7 @@ inline const snakehead::dyn::Method snk_dyn_C_methods_[] = {
     {"__lt__", snk_dyn_C_params1_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<C*>(o)->snk_u_ZuZult_Zu(a[0])); }},
 };
 inline const snakehead::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1, snk_dyn_C_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<C>(), a[0]))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
+inline const snakehead::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1, snk_dyn_C_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<C>(), a[0]))); }, "C.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<C>};
 inline const bool snk_dyn_C_registered_ = snakehead::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_sort_calls

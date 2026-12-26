@@ -108,8 +108,9 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::fn<void(::snk::_snakehead_log::Record*)>, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
-              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::list<snakehead::Any>,
-              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>);
+              snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any,
+              snakehead::list<snakehead::Any>, std::variant<snakehead::dict<snakehead::str,
+              snakehead::Any>, std::monostate>);
     ::snk::dynamic_log_enums::same(snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
     // L39: log.configure(sink=log.Text(sys.stdout, time=False))
@@ -127,14 +128,34 @@ void main()
                                      std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
                                      std::monostate>{std::in_place_index<1>});
     SNK_CHECK(39);
+    // L40: log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_RED, snakehead::FaultKind::NameError, "name '_dyncls_Color$_RED' is not defined"),
+                40);
+    snakehead::shadow::safe_point();
     snakehead::Any a_40_98_ = ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED;
     snakehead::shadow::root<1>(snk_roots_, a_40_98_);
+    // L40: log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_BLUE, snakehead::FaultKind::NameError, "name '_dyncls_Color$_BLUE' is not defined"),
+                40);
+    snakehead::shadow::safe_point();
     snakehead::Any b_40_98_ = ::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE);
     snakehead::shadow::root<2>(snk_roots_, b_40_98_);
+    // L40: log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_LOW, snakehead::FaultKind::NameError, "name '_dyncls_Level$_LOW' is not defined"),
+                40);
+    snakehead::shadow::safe_point();
     snakehead::Any c_40_98_ = ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW;
     snakehead::shadow::root<3>(snk_roots_, c_40_98_);
+    // L40: log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_KindZd_A, snakehead::FaultKind::NameError, "name '_dyncls_Kind$_A' is not defined"),
+                40);
+    snakehead::shadow::safe_point();
     snakehead::Any d_40_98_ = ::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_A);
     snakehead::shadow::root<4>(snk_roots_, d_40_98_);
+    // L40: log.info("enums", a=Color.RED, b=same(Color.BLUE), c=Level.LOW, d=same(Kind.A), e=same(Own.X))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_X, snakehead::FaultKind::NameError, "name '_dyncls_Own$_X' is not defined"),
+                40);
+    snakehead::shadow::safe_point();
     snakehead::Any e_40_98_ = ::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_X);
     snakehead::shadow::root<5>(snk_roots_, e_40_98_);
     if (snakehead::log::on<"dynamic_log_enums", 20>()) {
@@ -167,23 +188,39 @@ void main()
         snakehead::shadow::unroot<6>(snk_roots_);
     }
     snakehead::shadow::safe_point();
+    // L41: log.info("held", xs=[same(Color.RED), 1], d={"k": same(Own.X)}, t=(same(Level.LOW),))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_RED, snakehead::FaultKind::NameError, "name '_dyncls_Color$_RED' is not defined"),
+                41);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> xs_41_89_{::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED),
                                               snakehead::box(snakehead::Int(1))};
     snakehead::shadow::root<7>(snk_roots_, xs_41_89_);
     snakehead::shadow::safe_point();
+    // L41: log.info("held", xs=[same(Color.RED), 1], d={"k": same(Own.X)}, t=(same(Level.LOW),))
+    snakehead::Any snk_u = snakehead::box(snakehead::str("k"));
+    snakehead::shadow::root<8>(snk_roots_, snk_u);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_X, snakehead::FaultKind::NameError, "name '_dyncls_Own$_X' is not defined"),
+                41);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point();
     snakehead::Any d_41_89_ = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
-                                                  {snakehead::box(snakehead::str("k")), ::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_X)});
-    snakehead::shadow::root<8>(snk_roots_, d_41_89_);
+                                                  {snk_u, ::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_X)});
+    snakehead::shadow::root<9>(snk_roots_, d_41_89_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(41);
     snakehead::shadow::safe_point();
+    // L41: log.info("held", xs=[same(Color.RED), 1], d={"k": same(Own.X)}, t=(same(Level.LOW),))
+    SNK_REQUIRE(snakehead::var_is_set(::snk::dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_LOW, snakehead::FaultKind::NameError, "name '_dyncls_Level$_LOW' is not defined"),
+                41);
+    snakehead::shadow::safe_point();
     snakehead::list<snakehead::Any> t_41_89_{::snk::dynamic_log_enums::same(::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW)};
-    snakehead::shadow::root<9>(snk_roots_, t_41_89_);
+    snakehead::shadow::root<10>(snk_roots_, t_41_89_);
     if (snakehead::log::on<"dynamic_log_enums", 20>()) {
         std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_41_89_ = snakehead::log::emit("dynamic_log_enums",
                                                                                                                          20,
@@ -195,22 +232,22 @@ void main()
                                                                                                                          xs_41_89_,
                                                                                                                          d_41_89_,
                                                                                                                          t_41_89_);
-        snakehead::shadow::root<10>(snk_roots_, made_41_89_);
+        snakehead::shadow::root<11>(snk_roots_, made_41_89_);
         snakehead::shadow::root<7>(snk_roots_, xs_41_89_);
-        snakehead::shadow::root<8>(snk_roots_, d_41_89_);
-        snakehead::shadow::root<9>(snk_roots_, t_41_89_);
+        snakehead::shadow::root<9>(snk_roots_, d_41_89_);
+        snakehead::shadow::root<10>(snk_roots_, t_41_89_);
         SNK_CHECK(41);
         snakehead::shadow::safe_point();
         if (made_41_89_.index() != 1) {
             ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_41_89_), "dynamic_log_enums", 20,
                                             "held", "dynamic_log_enums.py", 41, "main");
-            snakehead::shadow::root<10>(snk_roots_, made_41_89_);
+            snakehead::shadow::root<11>(snk_roots_, made_41_89_);
             snakehead::shadow::safe_point();
         }
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
     }
-    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::safe_point();
 }
@@ -221,10 +258,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_log_enums.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, Color*, snakehead::Any, snakehead::Any, Color*,
-              snakehead::Any, snakehead::Any, snakehead::Any, Level*, snakehead::Any,
-              snakehead::Any, snakehead::Any, Kind*, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::Any, Color*, snakehead::Any, snakehead::Any,
+              snakehead::Any, Color*, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, Level*, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, Kind*, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     ::snk::_snakehead_log::snk_h_init();
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
@@ -246,86 +284,97 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(10);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = true;
     // L11: RED = 1
     Color* self_1 = snakehead::class_object<Color>();
     snakehead::shadow::root<1>(snk_roots_, self_1);
     snakehead::shadow::safe_point();
+    snakehead::Any _dyncls_Color_members_1 = ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
+    snakehead::shadow::root<2>(snk_roots_, _dyncls_Color_members_1);
     snakehead::Any tmp_2 = snakehead::box(snakehead::init(snakehead::make<Color>(),
                                                           snakehead::box(snakehead::str("RED")),
                                                           snakehead::box(snakehead::Int(1))));
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, tmp_2);
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
-    snakehead::Any _add_1 = Color::_add_(::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu,
-                                         tmp_2);
-    snakehead::shadow::root<3>(snk_roots_, _add_1);
+    snakehead::Any _add_1 = Color::_add_(_dyncls_Color_members_1, tmp_2);
+    snakehead::shadow::root<4>(snk_roots_, _add_1);
     SNK_CHECK(11);
     ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_RED = snakehead::stored_global<snakehead::Any>(_add_1);
     SNK_CHECK(11);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_RED = true;
     // L12: BLUE = "b"
     Color* self_2 = snakehead::class_object<Color>();
-    snakehead::shadow::root<4>(snk_roots_, self_2);
+    snakehead::shadow::root<5>(snk_roots_, self_2);
     snakehead::shadow::safe_point();
+    snakehead::Any _dyncls_Color_members_2 = ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu;
+    snakehead::shadow::root<6>(snk_roots_, _dyncls_Color_members_2);
     snakehead::Any tmp_3 = snakehead::box(snakehead::init(snakehead::make<Color>(),
                                                           snakehead::box(snakehead::str("BLUE")),
                                                           snakehead::box(snakehead::str("b"))));
-    snakehead::shadow::root<5>(snk_roots_, tmp_3);
+    snakehead::shadow::root<7>(snk_roots_, tmp_3);
     SNK_CHECK(12);
     snakehead::shadow::safe_point();
-    snakehead::Any _add_2 = Color::_add_(::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu,
-                                         tmp_3);
-    snakehead::shadow::root<6>(snk_roots_, _add_2);
+    snakehead::Any _add_2 = Color::_add_(_dyncls_Color_members_2, tmp_3);
+    snakehead::shadow::root<8>(snk_roots_, _add_2);
     SNK_CHECK(12);
     ::snk::dynamic_log_enums::snk_u_Zudyncls_ColorZd_BLUE = snakehead::stored_global<snakehead::Any>(_add_2);
     SNK_CHECK(12);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_ColorZd_BLUE = true;
     // L15: class Level(IntEnum):
     //          LOW = 1
     snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-    snakehead::shadow::root<7>(snk_roots_, tmp_4);
+    snakehead::shadow::root<9>(snk_roots_, tmp_4);
     SNK_CHECK(15);
     snakehead::shadow::safe_point();
     ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_4);
     SNK_CHECK(15);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu = true;
     // L16: LOW = 1
     Level* self_3 = snakehead::class_object<Level>();
-    snakehead::shadow::root<8>(snk_roots_, self_3);
+    snakehead::shadow::root<10>(snk_roots_, self_3);
     snakehead::shadow::safe_point();
+    snakehead::Any _dyncls_Level_members_1 = ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu;
+    snakehead::shadow::root<11>(snk_roots_, _dyncls_Level_members_1);
     snakehead::Any tmp_5 = snakehead::box(snakehead::init(snakehead::make<Level>(),
                                                           snakehead::box(snakehead::str("LOW")),
                                                           snakehead::box(snakehead::Int(1))));
-    snakehead::shadow::root<9>(snk_roots_, tmp_5);
+    snakehead::shadow::root<12>(snk_roots_, tmp_5);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
-    snakehead::Any _add_3 = Level::_add_(::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu,
-                                         tmp_5);
-    snakehead::shadow::root<10>(snk_roots_, _add_3);
+    snakehead::Any _add_3 = Level::_add_(_dyncls_Level_members_1, tmp_5);
+    snakehead::shadow::root<13>(snk_roots_, _add_3);
     SNK_CHECK(16);
     ::snk::dynamic_log_enums::snk_u_Zudyncls_LevelZd_LOW = snakehead::stored_global<snakehead::Any>(_add_3);
     SNK_CHECK(16);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_LevelZd_LOW = true;
     // L19: class Kind(StrEnum):
     //          A = "a:b"
     snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-    snakehead::shadow::root<11>(snk_roots_, tmp_6);
+    snakehead::shadow::root<14>(snk_roots_, tmp_6);
     SNK_CHECK(19);
     snakehead::shadow::safe_point();
     ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_6);
     SNK_CHECK(19);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu = true;
     // L20: A = "a:b"
     Kind* self_4 = snakehead::class_object<Kind>();
-    snakehead::shadow::root<12>(snk_roots_, self_4);
+    snakehead::shadow::root<15>(snk_roots_, self_4);
     snakehead::shadow::safe_point();
+    snakehead::Any _dyncls_Kind_members_1 = ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu;
+    snakehead::shadow::root<16>(snk_roots_, _dyncls_Kind_members_1);
     snakehead::Any tmp_7 = snakehead::box(snakehead::init(snakehead::make<Kind>(),
                                                           snakehead::box(snakehead::str("A")),
                                                           snakehead::box(snakehead::str("a:b"))));
-    snakehead::shadow::root<13>(snk_roots_, tmp_7);
+    snakehead::shadow::root<17>(snk_roots_, tmp_7);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
-    snakehead::Any _add_4 = Kind::_add_(::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_ZuZumembers_Zu,
-                                        tmp_7);
-    snakehead::shadow::root<14>(snk_roots_, _add_4);
+    snakehead::Any _add_4 = Kind::_add_(_dyncls_Kind_members_1, tmp_7);
+    snakehead::shadow::root<18>(snk_roots_, _add_4);
     SNK_CHECK(20);
     ::snk::dynamic_log_enums::snk_u_Zudyncls_KindZd_A = snakehead::stored_global<snakehead::Any>(_add_4);
     SNK_CHECK(20);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_KindZd_A = true;
     // L23: class Own(Enum):
     //          X = 1
     //
@@ -335,42 +384,50 @@ void snk_h_top()
     //          def __str__(self):
     //              return "text"
     snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-    snakehead::shadow::root<15>(snk_roots_, tmp_8);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::root<19>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_8);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(23);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_ZuZumembers_Zu = true;
     // L24: X = 1
     Own* self_5 = snakehead::class_object<Own>();
     snakehead::shadow::safe_point();
+    snakehead::Any _dyncls_Own_members_1 = ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu;
+    snakehead::shadow::root<20>(snk_roots_, _dyncls_Own_members_1);
     snakehead::Any tmp_9 = snakehead::box(snakehead::init(snakehead::make<Own>(),
                                                           snakehead::box(snakehead::str("X")),
                                                           snakehead::box(snakehead::Int(1))));
-    snakehead::shadow::root<16>(snk_roots_, tmp_9);
+    snakehead::shadow::root<21>(snk_roots_, tmp_9);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
-    snakehead::Any _add_5 = Own::_add_(::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_ZuZumembers_Zu,
-                                       tmp_9);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::Any _add_5 = Own::_add_(_dyncls_Own_members_1, tmp_9);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(24);
     ::snk::dynamic_log_enums::snk_u_Zudyncls_OwnZd_X = snakehead::stored_global<snakehead::Any>(_add_5);
     SNK_CHECK(24);
+    ::snk::dynamic_log_enums::snk_h_set_Zudyncls_OwnZd_X = true;
     ::snk::dynamic_log_enums::main();
     SNK_CHECK(44);
 }

@@ -22,13 +22,9 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
 
 inline snakehead::Any TYPE_CHECKING{};
 inline snakehead::str TIME_RE_STR_{};
-inline bool snk_h_set_ZuTIME_RE_STR{};
 inline ::snk::re::Pattern<snakehead::str>* RE_NUMBER{};
-inline bool snk_h_set_RE_NUMBER{};
 inline ::snk::re::Pattern<snakehead::str>* RE_LOCALTIME{};
-inline bool snk_h_set_RE_LOCALTIME{};
 inline ::snk::re::Pattern<snakehead::str>* RE_DATETIME{};
-inline bool snk_h_set_RE_DATETIME{};
 
 // L54: def match_to_datetime(match: re.Match[str]) -> datetime | date:
 std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> match_to_datetime(::snk::re::Match<snakehead::str>* match);

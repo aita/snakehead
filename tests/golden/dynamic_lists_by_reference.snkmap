@@ -3,19 +3,19 @@ file dynamic_lists_by_reference.cppm dynamic_lists_by_reference.py
 22 7 class C:
 38 15 class T:
 55 123 class Q:
-85 72 l.sort(key=lambda v: -v)
-92 70 def srt(l):
-99 77 def walk(l):
-106 87 def back(l):
-113 103 def clear(l):
-g 151
+86 72 l.sort(key=lambda v: -v)
+93 70 def srt(l):
+100 77 def walk(l):
+107 87 def back(l):
+114 103 def clear(l):
 g 152
-153 103 def clear(l):
-g 167
-168 103 def clear(l):
-g 179
+g 153
+154 103 def clear(l):
+g 168
+169 103 def clear(l):
 g 180
-181 103 def clear(l):
+g 181
+182 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 23 8 def __init__(self, n):
 25 9 self.n = n
@@ -145,8 +145,8 @@ f 760 824 119 ints
 854 133 n = ints(3)
 863 134 n.append("x")
 870 135 q = Q(1)
-877 136 q.add(7)
-879 137 q.items[0] = None
-883 138 print(p, n, q.items)
-f 828 901 1 <module>
-904 0 
+879 136 q.add(7)
+885 137 q.items[0] = None
+893 138 print(p, n, q.items)
+f 828 915 1 <module>
+918 0 

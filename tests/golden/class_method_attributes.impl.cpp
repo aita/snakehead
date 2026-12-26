@@ -434,6 +434,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     ::snk::class_method_attributes::snk_u_Zudyncls_OwnZd_entries = snakehead::stored_global<snakehead::Any>(tmp_2);
     SNK_CHECK(52);
+    ::snk::class_method_attributes::snk_h_set_Zudyncls_OwnZd_entries = true;
 }
 
 // The module's initialisation (class_method_attributes.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -36,6 +36,7 @@ inline std::uint64_t hash_key(Never* o) { return snakehead::hash_key(o->hash_())
 inline bool key_equal(Never* a, Never* b) { return snakehead::py_eq(a, b); }
 
 inline snakehead::Any nan{};
+inline snakehead::Any one{};
 inline snakehead::Any old{};
 inline snakehead::Iterator<snakehead::Any>* both{};
 inline snakehead::Any k{};
@@ -57,6 +58,7 @@ struct lambda_closure_0 {
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
     snakehead::trace(snk_h_tracer, nan);
+    snakehead::trace(snk_h_tracer, one);
     snakehead::trace(snk_h_tracer, old);
     snakehead::trace(snk_h_tracer, both);
     snakehead::trace(snk_h_tracer, k);

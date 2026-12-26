@@ -296,12 +296,12 @@ l 2226 2236
 2256 363 safe = True
 2262 364 for c in s.encode("utf-8", "surrogatepass"):
 2273 366 if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c == 64 or c == 37):
-2304 367 safe = False
-2305 368 break
-2312 370 if safe:
-2316 371 return s
-2318 375 return "'" + s.replace("'", "'\"'\"'") + "'"
-2322 0 
+2325 367 safe = False
+2326 368 break
+2333 370 if safe:
+2337 371 return s
+2339 375 return "'" + s.replace("'", "'\"'\"'") + "'"
+2343 0 
 file std_shlex.cppm std_shlex.py
 0 41 main()
 file std_shlex.impl.cpp std_shlex.py

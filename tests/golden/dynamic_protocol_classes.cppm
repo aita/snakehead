@@ -130,7 +130,7 @@ inline const snakehead::dyn::Method snk_dyn_Square_methods_[] = {
     {"area", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Square*>(o)->area(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1, snk_dyn_Square_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Square*>(o)->dyn_attrs_; }, snk_dyn_Square_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Square>(), a[0]))); }, "Square.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Square>};
+inline const snakehead::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1, snk_dyn_Square_methods_, 2, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Square*>(o)->dyn_attrs_; }, snk_dyn_Square_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Square>(), a[0]))); }, "Square.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Square>};
 inline const bool snk_dyn_Square_registered_ = snakehead::dyn::register_class(&snk_dyn_Square_);
 
 // the names of class Movie for dynamic code (snakehead::dyn::ClassTable)

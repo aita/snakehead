@@ -115,10 +115,8 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_double_3{"double"};
     static constinit const snakehead::dyn::Site site_triple_1{"triple"};
     static constinit const snakehead::dyn::Site site_double_4{"double"};
-    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_properties::p = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_properties::q = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L19: print(f(P(4)))
     snakehead::Any f_1 = ::snk::dynamic_properties::f(snakehead::box(snakehead::init(snakehead::make<P>(),
                                                                                      4)));

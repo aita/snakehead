@@ -320,8 +320,6 @@ void Formatter::init_(std::variant<snakehead::str, std::monostate> fmt, std::var
         SNK_CHECK(112);
         // L113: if field not in _fields:
         //           raise ValueError("logging: %(" + field + ") is not supported")
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zufields, snakehead::FaultKind::NameError, "name '_fields' is not defined"),
-                    113);
         bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(20), "",
                                                                  {field, ::snk::logging::_fields}));
         SNK_CHECK(113);
@@ -567,22 +565,12 @@ snakehead::str Handler::format(snakehead::Any record)
     SNK_LIB_FRAME(snakehead::str);
     static constinit const snakehead::dyn::Site site_format_1{"format"};
     snakehead::Any fmt = snakehead::dyn::unbound();
-    // L156: fmt = self.formatter if self.formatter is not None else _defaultFormatter
-    snakehead::Any value_1;
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(record), snakehead::Any, snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(record), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, record);
     snakehead::shadow::root<2>(snk_roots_, fmt);
-    snakehead::shadow::root<3>(snk_roots_, value_1);
-    if (!formatter.is_none()) {
-        snakehead::shadow::root<3>(snk_roots_, value_1 = formatter);
-    } else {
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_ZudefaultFormatter, snakehead::FaultKind::NameError, "name '_defaultFormatter' is not defined"),
-                    156);
-        snakehead::shadow::root<3>(snk_roots_, value_1 = ::snk::logging::_defaultFormatter);
-    }
-    snakehead::shadow::root<2>(snk_roots_, fmt = value_1);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::root<2>(snk_roots_,
+                               fmt = !formatter.is_none() ? formatter : ::snk::logging::_defaultFormatter);
     // L157: return fmt.format(record)
     snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_format_1, fmt, {record});
     SNK_CHECK(157);
@@ -662,12 +650,9 @@ void Handler::handleError(snakehead::Any record, snakehead::Exception* error)
 void StreamHandler::init_(snakehead::Any stream)
 {
     SNK_LIB_FRAME(void);
-    // L176: super().__init__()
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(stream));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, stream);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zddefault_HandlerZd_ZuZuinit_ZuZd_level, snakehead::FaultKind::NameError, "name '$default_Handler$___init__$_level' is not defined"),
-                176);
     Handler::init_(::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level);
     SNK_CHECK(176);
     this->stream = snakehead::stored<snakehead::Any>(this, stream);
@@ -796,8 +781,6 @@ bool Logger::isEnabledFor(snakehead::Int level)
     SNK_CHECK(226);
     bool or_1 = tmp_1;
     if (!or_1) {
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zudisable, snakehead::FaultKind::NameError, "name '_disable' is not defined"),
-                    226);
         snakehead::Any tmp_2 = snakehead::dyn::getitem(::snk::logging::_disable,
                                                        snakehead::box(snakehead::Int(0)));
         snakehead::shadow::root<2>(snk_roots_, tmp_2);
@@ -1464,30 +1447,22 @@ SNK_SMALL snakehead::Any getLevelName(snakehead::Any level)
     //          return _names[level]
     SNK_ROOTS(snakehead::ctx(), decltype(level));
     snakehead::shadow::root<0>(snk_roots_, level);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zunames, snakehead::FaultKind::NameError, "name '_names' is not defined"),
-                48);
     bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
                                                              {level, ::snk::logging::_names}));
     SNK_CHECK(48);
     if (tmp_1) {
         // L49: return _names[level]
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zunames, snakehead::FaultKind::NameError, "name '_names' is not defined"),
-                    49);
         snakehead::Any tmp_2 = snakehead::dyn::getitem(::snk::logging::_names, level);
         SNK_CHECK(49);
         return tmp_2;
     }
     // L50: if level in _levels:
     //          return _levels[level]
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zulevels, snakehead::FaultKind::NameError, "name '_levels' is not defined"),
-                50);
     bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
                                                              {level, ::snk::logging::_levels}));
     SNK_CHECK(50);
     if (tmp_3) {
         // L51: return _levels[level]
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zulevels, snakehead::FaultKind::NameError, "name '_levels' is not defined"),
-                    51);
         snakehead::Any tmp_4 = snakehead::dyn::getitem(::snk::logging::_levels, level);
         SNK_CHECK(51);
         return tmp_4;
@@ -1503,28 +1478,17 @@ SNK_SMALL snakehead::Any getLevelName(snakehead::Any level)
 SNK_SMALL void addLevelName(snakehead::Int level, snakehead::str levelName)
 {
     SNK_LIB_FRAME(void);
-    // L57: _names[level] = levelName
-    SNK_ROOTS(snakehead::ctx(), decltype(level), decltype(levelName), snakehead::Any,
-              snakehead::Any);
+    SNK_ROOTS(snakehead::ctx(), decltype(level), decltype(levelName));
     snakehead::shadow::root<0>(snk_roots_, level);
     snakehead::shadow::root<1>(snk_roots_, levelName);
-    snakehead::Any snk_u = snakehead::box(levelName);
-    snakehead::shadow::root<2>(snk_roots_, snk_u);
-    snakehead::shadow::root<1>(snk_roots_, levelName);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zunames, snakehead::FaultKind::NameError, "name '_names' is not defined"),
-                57);
-    snakehead::dyn::setitem(::snk::logging::_names, snakehead::box(level), snk_u);
+    snakehead::dyn::setitem(::snk::logging::_names, snakehead::box(level),
+                            snakehead::box(levelName));
     snakehead::shadow::root<0>(snk_roots_, level);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::root<1>(snk_roots_, levelName);
     SNK_CHECK(57);
-    // L58: _levels[levelName] = level
-    snakehead::Any snk_u_1 = snakehead::box(level);
-    snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+    snakehead::dyn::setitem(::snk::logging::_levels, snakehead::box(levelName),
+                            snakehead::box(level));
     snakehead::shadow::root<0>(snk_roots_, level);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zulevels, snakehead::FaultKind::NameError, "name '_levels' is not defined"),
-                58);
-    snakehead::dyn::setitem(::snk::logging::_levels, snakehead::box(levelName), snk_u_1);
     snakehead::shadow::root<1>(snk_roots_, levelName);
     SNK_CHECK(58);
 }
@@ -1553,8 +1517,6 @@ snakehead::Int _checkLevel(snakehead::Any level)
         snakehead::shadow::root<0>(snk_roots_, level);
         // L65: if level not in _levels:
         //          raise ValueError("Unknown level: %r" % level)
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zulevels, snakehead::FaultKind::NameError, "name '_levels' is not defined"),
-                    65);
         bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(20), "",
                                                                  {level, ::snk::logging::_levels}));
         SNK_CHECK(65);
@@ -1566,8 +1528,6 @@ snakehead::Int _checkLevel(snakehead::Any level)
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(tmp_3), 66);
         }
         // L67: return _levels[level]
-        SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zulevels, snakehead::FaultKind::NameError, "name '_levels' is not defined"),
-                    67);
         snakehead::Any tmp_4 = snakehead::dyn::getitem(::snk::logging::_levels, level);
         SNK_CHECK(67);
         snakehead::Int tmp_5 = snakehead::dyn::to_int(tmp_4);
@@ -1672,8 +1632,6 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
         snakehead::shadow::root<0>(snk_roots_, name);
     }
     // L337: logger = Logger(name)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zddefault_LoggerZd_ZuZuinit_ZuZd_level, snakehead::FaultKind::NameError, "name '$default_Logger$___init__$_level' is not defined"),
-                337);
     Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), *std::get_if<0>(&name),
                                               ::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
     snakehead::shadow::root<9>(snk_roots_, logger_1);
@@ -1814,13 +1772,11 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
 SNK_SMALL void disable(snakehead::Int level)
 {
     SNK_LIB_FRAME(void);
-    // L358: _disable[0] = level
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any);
-    snakehead::Any snk_u = snakehead::box(level);
-    snakehead::shadow::root<0>(snk_roots_, snk_u);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::logging::snk_h_set_Zudisable, snakehead::FaultKind::NameError, "name '_disable' is not defined"),
-                358);
-    snakehead::dyn::setitem(::snk::logging::_disable, snakehead::box(snakehead::Int(0)), snk_u);
+    SNK_ROOTS(snakehead::ctx(), decltype(level));
+    snakehead::shadow::root<0>(snk_roots_, level);
+    snakehead::dyn::setitem(::snk::logging::_disable, snakehead::box(snakehead::Int(0)),
+                            snakehead::box(level));
+    snakehead::shadow::root<0>(snk_roots_, level);
     SNK_CHECK(358);
 }
 
@@ -2366,7 +2322,6 @@ void snk_h_top()
     SNK_CHECK(40);
     ::snk::logging::_names = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(40);
-    ::snk::logging::snk_h_set_Zunames = true;
     // L42: _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
     //                 "NOTSET": 0}
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
@@ -2375,13 +2330,11 @@ void snk_h_top()
     SNK_CHECK(42);
     ::snk::logging::_levels = snakehead::stored_global<snakehead::Any>(tmp_2);
     SNK_CHECK(42);
-    ::snk::logging::snk_h_set_Zulevels = true;
     ::snk::logging::_fields = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any,
                                                                                       snakehead::Any,
                                                                                       snakehead::Any,
                                                                                       snakehead::Any,
                                                                                       snakehead::Any>{snakehead::box(snakehead::str("name")), snakehead::box(snakehead::str("levelname")), snakehead::box(snakehead::str("levelno")), snakehead::box(snakehead::str("message")), snakehead::box(snakehead::str("asctime"))}));
-    ::snk::logging::snk_h_set_Zufields = true;
     // L139: _defaultFormatter = Formatter()
     Formatter* formatter_1 = snakehead::init_rooted(snakehead::make<Formatter>(),
                                                     std::variant<snakehead::str,
@@ -2393,13 +2346,9 @@ void snk_h_top()
     ::snk::logging::_defaultFormatter = snakehead::stored_global<snakehead::Any>(snakehead::box(formatter_1));
     snakehead::shadow::root<1>(snk_roots_, formatter_1);
     snakehead::shadow::unroot<1>(snk_roots_);
-    ::snk::logging::snk_h_set_ZudefaultFormatter = true;
     ::snk::logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::logging::NOTSET));
-    ::snk::logging::snk_h_set_Zddefault_HandlerZd_ZuZuinit_ZuZd_level = true;
     ::snk::logging::_disable = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0))}));
-    ::snk::logging::snk_h_set_Zudisable = true;
     ::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level = snakehead::stored_global<snakehead::Any>(snakehead::box(::snk::logging::NOTSET));
-    ::snk::logging::snk_h_set_Zddefault_LoggerZd_ZuZuinit_ZuZd_level = true;
     // L327: root = Logger("root", WARNING)
     Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), "root",
                                               snakehead::box(::snk::logging::WARNING));

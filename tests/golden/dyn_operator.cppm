@@ -58,7 +58,6 @@ inline bool snk_h_set_Zudyn_k_32_0{};
 inline bool snk_h_set_Zudyn_f_32_0{};
 inline bool snk_h_set_k{};
 inline bool snk_h_set_f{};
-inline bool snk_h_set_xs{};
 inline snakehead::Any _dyn_g_47_0{};
 inline bool snk_h_set_Zudyn_g_47_0{};
 inline bool snk_h_set_g{};

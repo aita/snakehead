@@ -45,6 +45,8 @@ inline snakehead::Any _dyn_a_14_0{};
 inline snakehead::Any _dyn_b_14_0{};
 inline bool snk_h_set_Zudyn_a_14_0{};
 inline bool snk_h_set_Zudyn_b_14_0{};
+inline bool snk_h_set_a{};
+inline bool snk_h_set_b{};
 
 // L42: def ordered():
 void ordered();
@@ -80,7 +82,7 @@ inline const snakehead::dyn::Method snk_dyn_Sub_methods_[] = {
     {"__missing__", snk_dyn_Sub_params0_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Sub*>(o)->snk_u_ZuZumissing_Zu(a[0]); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Sub_init_[] = {{"_dyn_maps", 3, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1, nullptr, 0, nullptr, snk_dyn_Sub_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_tuple(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Sub>(), a0_))); }, "ChainMap.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Sub>};
+inline const snakehead::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1, nullptr, 0, nullptr, snk_dyn_Sub_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_tuple(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Sub>(), a0_))); }, "ChainMap.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Sub>};
 inline const bool snk_dyn_Sub_registered_ = snakehead::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_mapping_views

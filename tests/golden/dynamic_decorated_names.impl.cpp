@@ -146,7 +146,6 @@ snakehead::Any outer()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
     snakehead::Any nested = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     snakehead::fn<snakehead::Any(snakehead::Any)> _decorated_nested = _decorated_nested_closure_1{};
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::fn<snakehead::Any(snakehead::Any)>,
               snakehead::Any, snakehead::Any);
@@ -291,7 +290,6 @@ snakehead::Any around()
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any nested = snakehead::dyn::unbound();
-    SNK_CHECK(33);
     snakehead::fn<snakehead::Any(snakehead::Any)> snk_u_Zudecorated_nestedZd_2 = snk_u_Zudecorated_nestedZd_2_closure_3{};
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::fn<snakehead::Any(snakehead::Any)>,
               snakehead::Any);

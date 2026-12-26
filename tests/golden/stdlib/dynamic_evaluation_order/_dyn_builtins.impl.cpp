@@ -29,39 +29,22 @@ snakehead::Any bind_(snakehead::Any name, snakehead::Any names, snakehead::Any k
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     static constinit const snakehead::dyn::Site site_join_2{"join"};
     snakehead::Any kwds = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any part = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any values = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any have = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any positional = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any least = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any most = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any takes = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any rest = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any at = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any what = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any letters = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any missing = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     snakehead::Any shown = snakehead::dyn::unbound();
-    SNK_CHECK(125);
     SNK_ROOTS(snakehead::ctx(), decltype(name), decltype(names), decltype(kinds), decltype(given),
               decltype(defaults), decltype(args), decltype(keywords), decltype(module_),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

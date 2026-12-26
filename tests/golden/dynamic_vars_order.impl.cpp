@@ -330,11 +330,10 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_more_1{"more"};
+    ::snk::dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), D*, snakehead::Any, Base*, snakehead::Any, snakehead::Any, Lazy*,
               snakehead::Any, Lazy*, snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
-              N*, E*);
-    ::snk::dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+              N*, snakehead::Any, D2*, D2*, E*);
     ::snk::dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(5)));
     snakehead::shadow::safe_point();
     // L25: for o in [D(0), Base(1), Mid(), Lazy(0), Lazy(1)]: show(o)
@@ -418,22 +417,36 @@ void snk_h_top()
     SNK_CHECK(44);
     ::snk::dynamic_vars_order::d = snakehead::stored_global<D2*>(d2_1);
     SNK_CHECK(44);
-    snakehead::dyn::setattr(site_more_1, snakehead::box(::snk::dynamic_vars_order::d),
-                            snakehead::box(snakehead::Int(5)));
+    ::snk::dynamic_vars_order::snk_h_set_d = true;
+    // L44: d.more = 5; show(d)
+    snakehead::Any snk_u = snakehead::box(snakehead::Int(5));
+    snakehead::shadow::root<12>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    D2* d_2 = ::snk::dynamic_vars_order::d;
+    snakehead::shadow::root<13>(snk_roots_, d_2);
+    snakehead::dyn::setattr(site_more_1, snakehead::box(d_2), snk_u);
+    snakehead::shadow::root<13>(snk_roots_, d_2);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
-    ::snk::dynamic_vars_order::show(snakehead::box(::snk::dynamic_vars_order::d));
+    // L44: show(d)
+    D2* d_3 = ::snk::dynamic_vars_order::d;
+    snakehead::shadow::root<14>(snk_roots_, d_3);
+    ::snk::dynamic_vars_order::show(snakehead::box(d_3));
+    snakehead::shadow::root<14>(snk_roots_, d_3);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(44);
     snakehead::shadow::safe_point();
     // L50: show(E(1))
     // L50: show(E(1))
     E* e_1 = snakehead::init_rooted(snakehead::make<E>(), 1);
-    snakehead::shadow::root<12>(snk_roots_, e_1);
+    snakehead::shadow::root<15>(snk_roots_, e_1);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     ::snk::dynamic_vars_order::show(snakehead::box(e_1));
-    snakehead::shadow::root<12>(snk_roots_, e_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::root<15>(snk_roots_, e_1);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(50);
     snakehead::shadow::safe_point();
     snakehead::Any snk_h_shorter_value_50_0 = snakehead::Any();

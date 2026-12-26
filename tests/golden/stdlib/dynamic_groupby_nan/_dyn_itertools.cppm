@@ -49,7 +49,6 @@ struct Groups_ : snakehead::Object {
 export namespace snk::_dyn_itertools {
 
 inline snakehead::Any _missing{};
-inline bool snk_h_set_Zumissing{};
 
 }  // namespace snk::_dyn_itertools
 
@@ -170,7 +169,7 @@ inline const snakehead::dyn::Method snk_dyn_Groups_p_methods_[] = {
     {"in_group", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return static_cast<Groups_*>(o)->in_group(); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Groups_p_init_[] = {{"it", 0, false}, {"key", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Groups_p_{&Groups_::descriptor, snk_dyn_Groups_p_fields_, 8, snk_dyn_Groups_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Groups_*>(o)->dyn_attrs_; }, snk_dyn_Groups_p_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Groups_>(), a[0], a[1]))); }, "_Groups.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Groups_>};
+inline const snakehead::dyn::ClassTable snk_dyn_Groups_p_{&Groups_::descriptor, snk_dyn_Groups_p_fields_, 8, snk_dyn_Groups_p_methods_, 3, nullptr, 0, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Groups_*>(o)->dyn_attrs_; }, snk_dyn_Groups_p_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Groups_>(), a[0], a[1]))); }, "_Groups.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Groups_>};
 inline const bool snk_dyn_Groups_p_registered_ = snakehead::dyn::register_class(&snk_dyn_Groups_p_);
 
 }  // namespace snk::_dyn_itertools

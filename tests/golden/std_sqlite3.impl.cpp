@@ -55,16 +55,6 @@ bool parameters_that_use::snk_h_step(snakehead::list<snakehead::Any>& out)
             return snakehead::raised_out(this);
         }
         if (how == 0) {
-            // L188: cur.execute("select 1")
-            if (!snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters,
-                                       snakehead::FaultKind::AttributeError,
-                                       "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'")) {
-                snakehead::tb_here(&fn_, 188);
-                snakehead::shadow::safe_point();
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::safe_point();
             cur->execute("select 1", ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
             snakehead::shadow::safe_point();
             if (snakehead::raised()) {
@@ -372,9 +362,6 @@ void values(::snk::sqlite3::Connection* con)
         SNK_CHECK(38);
     }
     // L39: print(rows(con.execute("select x'00ff10' is not null, typeof(x'00ff10'), 1/0, 7/2, 7/2.0")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                39);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute("select x'00ff10' is not null, typeof(x'00ff10'), 1/0, 7/2, 7/2.0",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<14>(snk_roots_, execute_1);
@@ -482,9 +469,6 @@ void parameters(::snk::sqlite3::Connection* con)
                                      snakehead::box(std::pair<snakehead::Int, snakehead::Int>{1, 2}));
                         SNK_CHECK(54);
                     } else if (turn == 1) {
-                        // L56: con.execute("select ?, ?")
-                        SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                                    56);
                         con->execute("select ?, ?",
                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                         SNK_CHECK(56);
@@ -508,16 +492,10 @@ void parameters(::snk::sqlite3::Connection* con)
                         con->execute("select ?", snakehead::box(snakehead::str("ab")));
                         SNK_CHECK(66);
                     } else if (turn == 7) {
-                        // L68: con.execute("select 1; select 2")
-                        SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                                    68);
                         con->execute("select 1; select 2",
                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                         SNK_CHECK(68);
                     } else {
-                        // L70: con.execute("select 1 \0")
-                        SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                                    70);
                         con->execute(snakehead::str(std::string_view("select 1 \000", 10)),
                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                         SNK_CHECK(70);
@@ -541,9 +519,6 @@ void parameters(::snk::sqlite3::Connection* con)
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     // L74: print(rows(con.execute(" /* a comment */ select 1; -- and one after it\n /* another */ ")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                74);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_3 = con->execute(" /* a comment */ select 1; -- and one after it\n /* another */ ",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(74);
@@ -553,18 +528,12 @@ void parameters(::snk::sqlite3::Connection* con)
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     // L75: print(rows(con.execute("")), con.execute("-- nothing").fetchone() is None)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                75);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_4 = con->execute("",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(75);
     snakehead::str rows_4 = ::snk::std_sqlite3::rows(execute_4);
     snakehead::shadow::root<6>(snk_roots_, rows_4);
     SNK_CHECK(75);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                75);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_5 = con->execute("-- nothing",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<7>(snk_roots_, execute_5);
@@ -608,10 +577,6 @@ void cursors(::snk::sqlite3::Connection* con)
                      cur->description.index() == 1, cur->arraysize);
     SNK_CHECK(80);
     snakehead::shadow::safe_point();
-    // L81: cur.execute("create table t (id integer primary key, name text unique, x real)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                81);
-    snakehead::shadow::safe_point();
     cur->execute("create table t (id integer primary key, name text unique, x real)",
                  ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
     SNK_CHECK(81);
@@ -625,10 +590,6 @@ void cursors(::snk::sqlite3::Connection* con)
     snakehead::print(snk_u, snk_u_1, in_transaction_1);
     snakehead::shadow::root<2>(snk_roots_, snk_u);
     SNK_CHECK(82);
-    snakehead::shadow::safe_point();
-    // L83: cur.execute("insert into t (name, x) values ('zero', 0)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                83);
     snakehead::shadow::safe_point();
     cur->execute("insert into t (name, x) values ('zero', 0)",
                  ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
@@ -679,10 +640,6 @@ void cursors(::snk::sqlite3::Connection* con)
     bool in_transaction_3 = con->in_transaction();
     SNK_CHECK(91);
     snakehead::print(in_transaction_3);
-    snakehead::shadow::safe_point();
-    // L92: cur.execute("select id, name as title, x * 2 from t order by id")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                92);
     snakehead::shadow::safe_point();
     cur->execute("select id, name as title, x * 2 from t order by id",
                  ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
@@ -739,18 +696,10 @@ void cursors(::snk::sqlite3::Connection* con)
     snakehead::shadow::root<14>(snk_roots_, snk_u_7);
     snakehead::shadow::root<16>(snk_roots_, snk_u_8);
     snakehead::shadow::safe_point();
-    // L100: a = con.execute("select id from t order by id")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                100);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* a = con->execute("select id from t order by id",
                                              ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<20>(snk_roots_, a);
     SNK_CHECK(100);
-    // L101: b = con.execute("select id from t order by id")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                101);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* b = con->execute("select id from t order by id",
                                              ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<21>(snk_roots_, b);
@@ -786,10 +735,6 @@ void cursors(::snk::sqlite3::Connection* con)
     snakehead::shadow::root<22>(snk_roots_, out_);
     SNK_CHECK(106);
     snakehead::shadow::safe_point();
-    // L108: a.execute("select name from t where id = 2")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                108);
-    snakehead::shadow::safe_point();
     a->execute("select name from t where id = 2",
                ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
     SNK_CHECK(108);
@@ -804,10 +749,6 @@ void cursors(::snk::sqlite3::Connection* con)
     snakehead::shadow::root<26>(snk_roots_, rows_1);
     snakehead::shadow::root<27>(snk_roots_, rows_2);
     SNK_CHECK(109);
-    snakehead::shadow::safe_point();
-    // L110: cur.execute("insert into t (name) values ('six') returning id, name")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                110);
     snakehead::shadow::safe_point();
     cur->execute("insert into t (name) values ('six') returning id, name",
                  ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
@@ -824,9 +765,6 @@ void cursors(::snk::sqlite3::Connection* con)
     con->rollback();
     SNK_CHECK(112);
     // L113: print(rows(con.execute("select count(*) from t")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                113);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute("select count(*) from t",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<29>(snk_roots_, execute_1);
@@ -903,9 +841,6 @@ void errors(::snk::sqlite3::Connection* con)
             snakehead::try_(
                 [&] {
                     SNK_FRAME(void);
-                    // L125: con.execute(sql)
-                    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                                125);
                     con->execute(sql,
                                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                     SNK_CHECK(125);
@@ -934,10 +869,6 @@ void errors(::snk::sqlite3::Connection* con)
             SNK_PASS
         }
     }
-    // L130: cur = con.execute("select abs(column1) from (values (1), (-2), (-9223372036854775808), (4))")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                130);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* cur = con->execute("select abs(column1) from (values (1), (-2), (-9223372036854775808), (4))",
                                                ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<6>(snk_roots_, cur);
@@ -975,10 +906,6 @@ void errors(::snk::sqlite3::Connection* con)
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
-    // L137: cur = con.execute("select cast(x'61ff62' as text) as c")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                137);
-    snakehead::shadow::safe_point();
     snakehead::shadow::root<6>(snk_roots_,
                                cur = con->execute("select cast(x'61ff62' as text) as c", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters));
     SNK_CHECK(137);
@@ -1069,9 +996,6 @@ void nones()
     snakehead::list<bool> snk_h_comp_158_10;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_158_10);
     // L158: [v is None for v in con.execute(sql).fetchall()], len(con.execute(sql).fetchmany(2)), len([1 for _ in con.execute(sql)]))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                158);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<4>(snk_roots_, execute_1);
@@ -1087,9 +1011,6 @@ void nones()
         snk_h_comp_158_10.append(snk_h_v_v_158_10.is_none());
     }
     snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                158);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_2 = con->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<7>(snk_roots_, execute_2);
@@ -1105,9 +1026,6 @@ void nones()
     snakehead::Any snk_h_v_ZuZu158_100;
     snakehead::shadow::root<10>(snk_roots_, snk_h_v_ZuZu158_100);
     // L158: [1 for _ in con.execute(sql)]))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                158);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_3 = con->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(158);
@@ -1144,9 +1062,6 @@ void nones()
     SNK_CHECK(160);
     bool snk_u_2 = cursor_1->row_factory.is_none();
     snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                160);
-    snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_4 = cur->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
@@ -1195,17 +1110,9 @@ void levels()
     snakehead::shadow::root<3>(snk_roots_, isolation_level_2);
     SNK_CHECK(167);
     seen.append(isolation_level_2);
-    // L168: con.execute("create table t (v int)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                168);
-    snakehead::shadow::safe_point();
     con->execute("create table t (v int)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(168);
-    snakehead::shadow::safe_point();
-    // L169: con.execute("insert into t values (1)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                169);
     snakehead::shadow::safe_point();
     con->execute("insert into t values (1)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1233,9 +1140,6 @@ void levels()
     con->rollback();
     SNK_CHECK(173);
     // L174: print(rows(con.execute("select v from t")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                174);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute("select v from t",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(174);
@@ -1296,10 +1200,6 @@ void recursion()
     snakehead::shadow::root<0>(snk_roots_, con);
     SNK_CHECK(199);
     snakehead::shadow::safe_point();
-    // L200: con.execute("create table t (v int)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                200);
-    snakehead::shadow::safe_point();
     con->execute("create table t (v int)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(200);
@@ -1334,8 +1234,6 @@ void recursion()
                 }));
             SNK_PASS
             // L208: print(rows(cur.execute("select count(*) from t")))
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                        208);
             ::snk::sqlite3::Cursor* execute_1 = cur->execute("select count(*) from t",
                                                              ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
             snakehead::shadow::unroot<1>(snk_roots_);
@@ -1356,20 +1254,16 @@ SNK_SMALL snakehead::list<snakehead::str> first(::snk::sqlite3::Connection* con,
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     // L213: return values_of(con.execute(sql).fetchone())
-    SNK_ROOTS(depth_.context(), decltype(con), decltype(sql), ::snk::sqlite3::Cursor*);
+    SNK_ROOTS(depth_.context(), decltype(con), ::snk::sqlite3::Cursor*);
     snakehead::shadow::root<0>(snk_roots_, con);
-    snakehead::shadow::root<1>(snk_roots_, sql);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                213);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-    snakehead::shadow::root<2>(snk_roots_, execute_1);
+    snakehead::shadow::root<1>(snk_roots_, execute_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(213);
+    snakehead::shadow::safe_point();
     snakehead::Any fetchone_1 = execute_1->fetchone();
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(213);
     snakehead::list<snakehead::str> values_of_1 = ::snk::std_sqlite3::values_of(fetchone_1);
     SNK_CHECK(213);
@@ -1383,10 +1277,9 @@ void dropped()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), ::snk::sqlite3::Connection*, ::snk::sqlite3::Connection*,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
+              snakehead::shadow::ErasedWide, snakehead::str, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              ::snk::sqlite3::Cursor*, snakehead::str);
+              snakehead::list<snakehead::str>, ::snk::sqlite3::Cursor*, snakehead::str);
     ::snk::sqlite3::Connection* a = ::snk::sqlite3::connect("file:dropped_db?mode=memory&cache=shared",
                                                             0.0, std::variant<snakehead::str,
                                                             std::monostate>{std::in_place_index<0>, ""},
@@ -1407,18 +1300,13 @@ void dropped()
             snakehead::shadow::root<3>(snk_roots_, name);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(220);
-            // L221: a.execute(f"create table {name} (v int)")
-            snakehead::str sql = snakehead::format("create table ", name, " (v int)");
-            snakehead::shadow::root<4>(snk_roots_, sql);
+            a->execute(snakehead::format("create table ", name, " (v int)"),
+                       ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             snakehead::shadow::root<3>(snk_roots_, name);
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        221);
-            a->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(221);
             a->executemany(snakehead::format("insert into ", name, " values (?)"),
                            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Int>{1}), snakehead::box(std::tuple<snakehead::Int>{2}), snakehead::box(std::tuple<snakehead::Int>{3})}));
             snakehead::shadow::root<3>(snk_roots_, name);
-            snakehead::shadow::unroot<4>(snk_roots_);
             SNK_CHECK(222);
         }
     }
@@ -1426,29 +1314,21 @@ void dropped()
     SNK_CHECK(223);
     // L224: print(first(a, "select v from t"))
     snakehead::list<snakehead::str> first_1 = ::snk::std_sqlite3::first(a, "select v from t");
-    snakehead::shadow::root<5>(snk_roots_, first_1);
+    snakehead::shadow::root<4>(snk_roots_, first_1);
     SNK_CHECK(224);
     snakehead::print(first_1);
-    snakehead::shadow::root<5>(snk_roots_, first_1);
+    snakehead::shadow::root<4>(snk_roots_, first_1);
     SNK_CHECK(224);
-    snakehead::shadow::safe_point();
-    // L225: a.execute("drop table t")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                225);
     snakehead::shadow::safe_point();
     a->execute("drop table t", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(225);
     // L226: print(first(b, "select v from u"))
     snakehead::list<snakehead::str> first_2 = ::snk::std_sqlite3::first(b, "select v from u");
-    snakehead::shadow::root<6>(snk_roots_, first_2);
+    snakehead::shadow::root<5>(snk_roots_, first_2);
     SNK_CHECK(226);
     snakehead::print(first_2);
-    snakehead::shadow::root<6>(snk_roots_, first_2);
+    snakehead::shadow::root<5>(snk_roots_, first_2);
     SNK_CHECK(226);
-    snakehead::shadow::safe_point();
-    // L227: a.execute("insert into u values (4)")   # (another connection's)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                227);
     snakehead::shadow::safe_point();
     a->execute("insert into u values (4)",
                ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
@@ -1458,40 +1338,32 @@ void dropped()
     SNK_CHECK(228);
     // L229: print(first(a, "select v from w"))
     snakehead::list<snakehead::str> first_3 = ::snk::std_sqlite3::first(a, "select v from w");
-    snakehead::shadow::root<7>(snk_roots_, first_3);
+    snakehead::shadow::root<6>(snk_roots_, first_3);
     SNK_CHECK(229);
     snakehead::print(first_3);
-    snakehead::shadow::root<7>(snk_roots_, first_3);
+    snakehead::shadow::root<6>(snk_roots_, first_3);
     SNK_CHECK(229);
-    snakehead::shadow::safe_point();
-    // L230: a.execute("vacuum")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                230);
     snakehead::shadow::safe_point();
     a->execute("vacuum", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(230);
     // L231: print(first(a, "select v from w"))
     snakehead::list<snakehead::str> first_4 = ::snk::std_sqlite3::first(a, "select v from w");
-    snakehead::shadow::root<8>(snk_roots_, first_4);
+    snakehead::shadow::root<7>(snk_roots_, first_4);
     SNK_CHECK(231);
     snakehead::print(first_4);
-    snakehead::shadow::root<8>(snk_roots_, first_4);
+    snakehead::shadow::root<7>(snk_roots_, first_4);
     SNK_CHECK(231);
     snakehead::shadow::safe_point();
     a->executescript("drop table w; create table x (v int);");
+    snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(232);
-    snakehead::shadow::safe_point();
-    // L234: held = b.execute("select v from u")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                234);
     snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* held = b->execute("select v from u",
                                               ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-    snakehead::shadow::root<9>(snk_roots_, held);
+    snakehead::shadow::root<8>(snk_roots_, held);
     SNK_CHECK(234);
     // L235: print(values_of(held.fetchone()))
     snakehead::Any fetchone_1 = held->fetchone();
@@ -1504,10 +1376,6 @@ void dropped()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L237: a.execute("drop table u")
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        237);
-            snakehead::shadow::safe_point();
             a->execute("drop table u",
                        ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(237);
@@ -1518,24 +1386,20 @@ void dropped()
             SNK_FRAME(void);
             // L240: print("locked" in str(e))
             snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<10>(snk_roots_, tmp_1);
+            snakehead::shadow::root<9>(snk_roots_, tmp_1);
             SNK_CHECK(240);
             snakehead::shadow::safe_point();
             snakehead::print(tmp_1.contains("locked"));
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L241: print(rows(held))
     snakehead::str rows_1 = ::snk::std_sqlite3::rows(held);
-    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(241);
     snakehead::print(rows_1);
     SNK_CHECK(241);
-    snakehead::shadow::safe_point();
-    // L242: a.execute("drop table u")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                242);
     snakehead::shadow::safe_point();
     a->execute("drop table u", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(242);
@@ -1570,9 +1434,6 @@ void transactions()
     // L250: print(con.in_transaction, rows(con.execute("select sum(v) from n")))
     bool in_transaction_1 = con->in_transaction();
     SNK_CHECK(250);
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                250);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute("select sum(v) from n",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<1>(snk_roots_, execute_1);
@@ -1587,10 +1448,6 @@ void transactions()
     snakehead::shadow::safe_point();
     snakehead::with_(snk_fn_, 251, con, [&](::snk::sqlite3::Connection*) {
         SNK_FRAME(void);
-        // L252: con.execute("insert into n values (10)")
-        SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                    252);
-        snakehead::shadow::safe_point();
         con->execute("insert into n values (10)",
                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
         SNK_CHECK(252);
@@ -1602,10 +1459,6 @@ void transactions()
             SNK_FRAME(void);
             snakehead::with_(snk_fn_, 254, con, [&](::snk::sqlite3::Connection*) {
                 SNK_FRAME(void);
-                // L255: con.execute("insert into n values (100)")
-                SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                            255);
-                snakehead::shadow::safe_point();
                 con->execute("insert into n values (100)",
                              ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                 SNK_CHECK(255);
@@ -1633,9 +1486,6 @@ void transactions()
         }));
     SNK_PASS
     // L259: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                259);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_2 = con->execute("select sum(v) from n",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<4>(snk_roots_, execute_2);
@@ -1648,10 +1498,6 @@ void transactions()
     snakehead::shadow::root<5>(snk_roots_, rows_2);
     SNK_CHECK(259);
     snakehead::shadow::safe_point();
-    // L260: con.execute("insert into n values (1000)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                260);
-    snakehead::shadow::safe_point();
     con->execute("insert into n values (1000)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(260);
@@ -1661,9 +1507,6 @@ void transactions()
     con->rollback();
     SNK_CHECK(262);
     // L263: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                263);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_3 = con->execute("select sum(v) from n",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<6>(snk_roots_, execute_3);
@@ -1698,9 +1541,6 @@ void transactions()
         }));
     SNK_PASS
     // L268: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                268);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_4 = con->execute("select sum(v) from n",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<9>(snk_roots_, execute_4);
@@ -1716,10 +1556,6 @@ void transactions()
     con->snk_h_set_isolation_level(std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<1>});
     SNK_CHECK(269);
-    // L270: con.execute("insert into n values (7)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                270);
-    snakehead::shadow::safe_point();
     con->execute("insert into n values (7)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(270);
@@ -1729,16 +1565,8 @@ void transactions()
     SNK_CHECK(271);
     snakehead::print(in_transaction_2);
     snakehead::shadow::safe_point();
-    // L272: con.execute("begin")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                272);
-    snakehead::shadow::safe_point();
     con->execute("begin", ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(272);
-    // L273: con.execute("insert into n values (8)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                273);
-    snakehead::shadow::safe_point();
     con->execute("insert into n values (8)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(273);
@@ -1751,9 +1579,6 @@ void transactions()
     con->rollback();
     SNK_CHECK(275);
     // L276: print(rows(con.execute("select sum(v) from n")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                276);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_5 = con->execute("select sum(v) from n",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<11>(snk_roots_, execute_5);
@@ -1776,10 +1601,6 @@ void transactions()
     con->snk_h_set_isolation_level(std::variant<snakehead::str,
                                    std::monostate>{std::in_place_index<0>, "IMMEDIATE"});
     SNK_CHECK(277);
-    // L278: con.execute("delete from n where v < 3")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                278);
-    snakehead::shadow::safe_point();
     con->execute("delete from n where v < 3",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(278);
@@ -1805,10 +1626,6 @@ void transactions()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L283: con.execute("select 1")
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        283);
-            snakehead::shadow::safe_point();
             con->execute("select 1",
                          ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(283);
@@ -1875,20 +1692,12 @@ void shared()
                                                             true, 128, true);
     snakehead::shadow::root<1>(snk_roots_, b);
     SNK_CHECK(295);
-    // L296: a.execute("create table s (v int)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                296);
-    snakehead::shadow::safe_point();
     a->execute("create table s (v int)",
                ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(296);
     snakehead::shadow::safe_point();
     a->commit();
     SNK_CHECK(297);
-    // L298: a.execute("insert into s values (1)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                298);
-    snakehead::shadow::safe_point();
     a->execute("insert into s values (1)",
                ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(298);
@@ -1896,10 +1705,6 @@ void shared()
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
-            // L300: b.execute("insert into s values (2)")
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        300);
-            snakehead::shadow::safe_point();
             b->execute("insert into s values (2)",
                        ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(300);
@@ -1927,10 +1732,6 @@ void shared()
     SNK_PASS
     a->commit();
     SNK_CHECK(304);
-    // L305: b.execute("insert into s values (2)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                305);
-    snakehead::shadow::safe_point();
     b->execute("insert into s values (2)",
                ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(305);
@@ -1938,9 +1739,6 @@ void shared()
     b->commit();
     SNK_CHECK(306);
     // L307: print(rows(a.execute("select v from s order by v")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                307);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = a->execute("select v from s order by v",
                                                    ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(307);
@@ -1962,7 +1760,7 @@ void many()
     static constexpr snakehead::Function fn_{"many", "std_sqlite3.py", 312};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::sqlite3::Connection*, snakehead::Int, snakehead::str,
+    SNK_ROOTS(depth_.context(), ::snk::sqlite3::Connection*, snakehead::Int,
               ::snk::sqlite3::Cursor*, snakehead::Any, snakehead::Any, ::snk::sqlite3::Connection*,
               snakehead::list<std::tuple<snakehead::str>>, ::snk::sqlite3::Cursor*);
     ::snk::sqlite3::Connection* con = ::snk::sqlite3::connect(":memory:", 5.0,
@@ -1980,46 +1778,39 @@ void many()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            // L317: cur = con.execute(f"select {i % 40} union all select 1000")
-            snakehead::str sql = snakehead::format("select ", snakehead::mod64(i, 40),
-                                                   " union all select 1000");
-            snakehead::shadow::root<2>(snk_roots_, sql);
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        317);
-            ::snk::sqlite3::Cursor* cur = con->execute(sql,
+            ::snk::sqlite3::Cursor* cur = con->execute(snakehead::format("select ", snakehead::mod64(i, 40), " union all select 1000"),
                                                        ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-            snakehead::shadow::root<3>(snk_roots_, cur);
-            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::root<2>(snk_roots_, cur);
             SNK_CHECK(317);
             snakehead::Any row = cur->fetchone();
-            snakehead::shadow::root<4>(snk_roots_, row);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::root<3>(snk_roots_, row);
+            snakehead::shadow::unroot<2>(snk_roots_);
             SNK_CHECK(318);
             if (snakehead::any_is_tuple(row)) {
-                snakehead::shadow::root<4>(snk_roots_, row);
+                snakehead::shadow::root<3>(snk_roots_, row);
                 // L320: v = row[0]
                 snakehead::tuple_of<snakehead::Any> tmp_1 = snakehead::unbox_tuple(row, nullptr);
-                snakehead::shadow::root<4>(snk_roots_, row);
+                snakehead::shadow::root<3>(snk_roots_, row);
                 SNK_CHECK(320);
                 snakehead::Any item_1{};
                 SNK_REQUIRE(tmp_1.item(0, item_1), 320);
                 snakehead::Any v = item_1;
-                snakehead::shadow::root<5>(snk_roots_, v);
+                snakehead::shadow::root<4>(snk_roots_, v);
                 if (snakehead::any_is_int(v)) {
-                    snakehead::shadow::root<5>(snk_roots_, v);
+                    snakehead::shadow::root<4>(snk_roots_, v);
                     // L322: total += v
                     snakehead::Int tmp_2 = snakehead::unbox_int(v, nullptr);
-                    snakehead::shadow::root<5>(snk_roots_, v);
+                    snakehead::shadow::root<4>(snk_roots_, v);
                     SNK_CHECK(322);
                     snakehead::shadow::root<1>(snk_roots_, total += tmp_2);
                 } else {
-                    snakehead::shadow::root<5>(snk_roots_, v);
+                    snakehead::shadow::root<4>(snk_roots_, v);
                 }
-                snakehead::shadow::unroot<5>(snk_roots_);
+                snakehead::shadow::unroot<4>(snk_roots_);
             } else {
-                snakehead::shadow::root<4>(snk_roots_, row);
+                snakehead::shadow::root<3>(snk_roots_, row);
             }
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     for (std::int64_t _ = 0; _ < 150; ) {
@@ -2032,51 +1823,41 @@ void many()
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<0>, ""},
                                                                         true, 128, false);
-            snakehead::shadow::root<6>(snk_roots_, other);
+            snakehead::shadow::root<5>(snk_roots_, other);
             SNK_CHECK(324);
-            // L325: other.execute("create table z (a)")
-            SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                        325);
             other->execute("create table z (a)",
                            ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(325);
             snakehead::shadow::root<1>(snk_roots_, total += 1);
         }
     }
-    // L327: con.execute("create table big (id integer primary key, s text)")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                327);
-    snakehead::shadow::safe_point();
     con->execute("create table big (id integer primary key, s text)",
                  ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(327);
     snakehead::shadow::safe_point();
     // L328: con.executemany("insert into big (s) values (?)", [("text " + str(i),) for i in range(3000)])
     snakehead::list<std::tuple<snakehead::str>> snk_h_comp_328_54;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_328_54);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_328_54);
     for (std::int64_t snk_h_v_i_328_54 = 0; snk_h_v_i_328_54 < 3000; snk_h_v_i_328_54++) {
         snakehead::shadow::safe_point();
         snk_h_comp_328_54.append(std::tuple<snakehead::str>{snakehead::format("text ",
                                                                               snk_h_v_i_328_54)});
     }
     con->executemany("insert into big (s) values (?)", snakehead::dyn::box_copy(snk_h_comp_328_54));
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_328_54);
+    snakehead::shadow::root<6>(snk_roots_, snk_h_comp_328_54);
     SNK_CHECK(328);
     snakehead::shadow::safe_point();
     // L329: print(total, rows(con.execute("select count(*), sum(length(s)), max(id) from big")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                329);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute("select count(*), sum(length(s)), max(id) from big",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
-    snakehead::shadow::root<8>(snk_roots_, execute_1);
+    snakehead::shadow::root<7>(snk_roots_, execute_1);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     SNK_CHECK(329);
     snakehead::shadow::safe_point();
     snakehead::str rows_1 = ::snk::std_sqlite3::rows(execute_1);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(329);
     snakehead::print(total, rows_1);
     snakehead::shadow::root<1>(snk_roots_, total);
@@ -2160,9 +1941,6 @@ void factories()
     //                       print(show(row[wrong]))
     //                   except IndexError as e:
     //                       print(e)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                342);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_1 = con->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<5>(snk_roots_, execute_1);
@@ -2345,9 +2123,6 @@ void factories()
     snakehead::list<::snk::sqlite3::Row*> snk_h_comp_354_12;
     snakehead::shadow::root<28>(snk_roots_, snk_h_comp_354_12);
     // L354: [row for row in con.execute(sql).fetchall() if isinstance(row, sqlite3.Row)]
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                354);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_2 = con->execute(sql,
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::root<29>(snk_roots_, execute_2);
@@ -2419,9 +2194,6 @@ void factories()
     snakehead::shadow::root<33>(snk_roots_, tmp_14);
     snakehead::shadow::safe_point();
     // L356: print(values_of(before.execute(sql).fetchone()))   # (made before the store)
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                356);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_3 = before->execute(sql,
                                                         ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
     snakehead::shadow::root<42>(snk_roots_, execute_3);
@@ -2444,9 +2216,6 @@ void factories()
     snakehead::shadow::safe_point();
     before->row_factory = snakehead::stored<snakehead::Any>(before, tmp_17);
     // L358: got = before.execute(sql).fetchone()
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Cursor$_execute$_parameters'"),
-                358);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_4 = before->execute(sql,
                                                         ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);
     snakehead::shadow::root<46>(snk_roots_, execute_4);
@@ -2515,9 +2284,6 @@ void factories()
     // L362: for row in con.execute("select 5"):
     //           if isinstance(row, list):
     //               print(values_of(row[0]), show(row[1]))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                362);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_5 = con->execute("select 5",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     SNK_CHECK(362);
@@ -2560,9 +2326,6 @@ void factories()
     con->row_factory = snakehead::stored<snakehead::Any>(con, snakehead::Any());
     snakehead::shadow::safe_point();
     // L366: print(rows(con.execute("select 6")))
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters, snakehead::FaultKind::AttributeError, "module 'sqlite3' has no attribute '$default_Connection$_execute$_parameters'"),
-                366);
-    snakehead::shadow::safe_point();
     ::snk::sqlite3::Cursor* execute_6 = con->execute("select 6",
                                                      ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
     snakehead::shadow::unroot<0>(snk_roots_);

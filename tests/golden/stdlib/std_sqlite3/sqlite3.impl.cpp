@@ -3179,8 +3179,6 @@ void _check(snakehead::Any reply)
     SNK_CHECK(434);
     e->sqlite_errorcode = snakehead::stored<snakehead::Int>(e, tmp_7);
     // L435: e.sqlite_errorname = _ERROR_NAMES.get(code, "unknown")
-    SNK_REQUIRE(snakehead::var_is_set(::snk::sqlite3::snk_h_set_ZuERROR_NAMES, snakehead::FaultKind::NameError, "name '_ERROR_NAMES' is not defined"),
-                435);
     snakehead::Int tmp_8 = snakehead::dyn::to_int(code);
     snakehead::shadow::root<5>(snk_roots_, tmp_8);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -3366,7 +3364,6 @@ void snk_h_top()
     SNK_CHECK(326);
     ::snk::sqlite3::sqlite_version_info = snakehead::stored_global<snakehead::tuple_of<snakehead::Any>>(tmp_4);
     SNK_CHECK(326);
-    ::snk::sqlite3::snk_h_set_sqlite_version_info = true;
     ::snk::sqlite3::ERROR_NAMES_ = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>([] {
         static constexpr std::pair<std::int32_t, snakehead::TextRow> snk_rows_[] = {
             {4, "SQLITE_ABORT"},
@@ -3477,11 +3474,8 @@ void snk_h_top()
         };
         return snakehead::of_rows<snakehead::dict<snakehead::Int, snakehead::str>>(snk_rows_);
     }());
-    ::snk::sqlite3::snk_h_set_ZuERROR_NAMES = true;
     ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<>{}));
-    ::snk::sqlite3::snk_h_set_Zddefault_CursorZd_executeZd_parameters = true;
     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<>{}));
-    ::snk::sqlite3::snk_h_set_Zddefault_ConnectionZd_executeZd_parameters = true;
 }
 
 // The module's initialisation (../../stdlib/sqlite3.py's top): it runs once, at the first import of the module (again after one that raised).

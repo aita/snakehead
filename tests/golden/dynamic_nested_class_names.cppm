@@ -96,6 +96,8 @@ inline snakehead::Any snk_u_Zudyncls_OuterZd_Item{};
 inline snakehead::Any snk_u_Zudyncls_OuterZd_Color{};
 inline snakehead::Any snk_u_Zudyncls_OuterZd_Num{};
 inline snakehead::Any snk_u_Zudyncls_OuterZd_Error{};
+inline bool snk_h_set_Zudyncls_OuterZpColorZd_RED{};
+inline bool snk_h_set_Zudyncls_OuterZpNumZd_ONE{};
 
 // L34: def attempt(f):
 void attempt(snakehead::fn<snakehead::Any()> f);

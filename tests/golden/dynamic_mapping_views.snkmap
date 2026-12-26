@@ -531,8 +531,8 @@ l 3463 3468
 3896 0 
 file dynamic_mapping_views.cppm dynamic_mapping_views.py
 22 30 class Sub(ChainMap):
-g 86
-87 30 class Sub(ChainMap):
+g 82
+83 30 class Sub(ChainMap):
 file dynamic_mapping_views.impl.cpp dynamic_mapping_views.py
 23 31 def __missing__(self, key): return key * 2
 f 24 37 31 __missing__
@@ -553,57 +553,57 @@ f 24 37 31 __missing__
 549 55 print(k <= {'a','b','c','d'}, k.isdisjoint({'q'}), k == ['a'], v == v, i == i)
 f 74 648 42 ordered
 651 3 import collections
-708 0 
-718 5 c = ChainMap({'a': 1}, {'b': 2})
-742 6 k = c.keys(); v = c.values(); i = c.items()
-769 7 print(type(k).__name__, k == {'a', 'b'}, k & {'a'}, k | {'z'} == {'a','b','z'}, k - {'a'}, sorted(k), isinstance(k, dict))
-852 8 c['q'] = 1
-862 9 print(len(k), list(v), list(i), ('q', 1) in i, 5 in v, i)
-916 10 print(isinstance(c, dict), type(c).__name__, c == {'a': 1, 'b': 2, 'q': 1}, c != {}, c.copy() is c)
-972 11 print({'z': 1} | c, c | {'z': 1})
-998 12 d = {}
-1005 13 d.update(c); print(d)
-1015 14 for a, b in c.items(): print(a, b)
-1060 15 try: c.popitem(1)
-l 1061 1070
-1072 16 except TypeError as e: print("TypeError")
-l 1071 1074
-1075 15 try: c.popitem(1)
-1077 17 print(c.fromkeys("ab", 0), ChainMap.fromkeys("xy"))
-1094 18 try: print(k[0])
-l 1095 1111
-1115 19 except TypeError as e: print(e)
-l 1112 1124
-1125 18 try: print(k[0])
-1127 20 print({**c})
-1138 21 print(c.new_child(z=1), c.parents)
-1157 22 print(c.pop('zz', None), c.setdefault('b', 7), c.setdefault('w'), c)
-1193 23 c.update(r=3); c.update([(1, 2)]); c.update({3: 4}, s=1); print(c)
-1225 24 try: c.popitem(); print(c); c.clear(); c.popitem()
-l 1226 1245
-1249 25 except KeyError as e: print(e)
-l 1246 1258
-1259 24 try: c.popitem(); print(c); c.clear(); c.popitem()
-1261 26 print(c)
-1268 28 ee = ChainMap(defaultdict(int), {'b': 2})
-1304 29 print(ee['b'], ee, "zz" in ee)
-1322 32 s = Sub({'a': 1}); print(s['q'], s.new_child(), type(s.copy()).__name__, 'q' in s, s.get('q', 0))
-1375 33 print(k ^ {'a', 'b', 'zz'} == {'zz'} , sorted({'a', 'k'} - k), {'b'} <= k, k >= {'b'}, k.isdisjoint([1]), k == [1])
-1442 34 try: print(c['nope'])
-l 1443 1459
-1463 35 except KeyError as x: print(repr(x))
-l 1460 1472
-1473 34 try: print(c['nope'])
-1474 36 try: c.pop('nope')
-l 1475 1484
-1488 37 except KeyError as x: print(repr(x), x.__cause__, x.__suppress_context__)
-l 1485 1511
-1512 36 try: c.pop('nope')
-1513 38 try: del c['nope']
-l 1514 1524
-1528 39 except KeyError as x: print(repr(x))
-l 1525 1537
-1655 38 try: del c['nope']
-1656 58 ordered()
-f 652 1658 1 <module>
-1661 3 import collections
+697 0 
+707 5 c = ChainMap({'a': 1}, {'b': 2})
+730 6 k = c.keys(); v = c.values(); i = c.items()
+751 7 print(type(k).__name__, k == {'a', 'b'}, k & {'a'}, k | {'z'} == {'a','b','z'}, k - {'a'}, sorted(k), isinstance(k, dict))
+817 8 c['q'] = 1
+822 9 print(len(k), list(v), list(i), ('q', 1) in i, 5 in v, i)
+854 10 print(isinstance(c, dict), type(c).__name__, c == {'a': 1, 'b': 2, 'q': 1}, c != {}, c.copy() is c)
+896 11 print({'z': 1} | c, c | {'z': 1})
+918 12 d = {}
+924 13 d.update(c); print(d)
+933 14 for a, b in c.items(): print(a, b)
+977 15 try: c.popitem(1)
+l 978 984
+986 16 except TypeError as e: print("TypeError")
+l 985 988
+989 15 try: c.popitem(1)
+991 17 print(c.fromkeys("ab", 0), ChainMap.fromkeys("xy"))
+1007 18 try: print(k[0])
+l 1008 1021
+1025 19 except TypeError as e: print(e)
+l 1022 1034
+1035 18 try: print(k[0])
+1037 20 print({**c})
+1047 21 print(c.new_child(z=1), c.parents)
+1062 22 print(c.pop('zz', None), c.setdefault('b', 7), c.setdefault('w'), c)
+1089 23 c.update(r=3); c.update([(1, 2)]); c.update({3: 4}, s=1); print(c)
+1110 24 try: c.popitem(); print(c); c.clear(); c.popitem()
+l 1111 1122
+1126 25 except KeyError as e: print(e)
+l 1123 1135
+1136 24 try: c.popitem(); print(c); c.clear(); c.popitem()
+1137 26 print(c)
+1141 28 ee = ChainMap(defaultdict(int), {'b': 2})
+1177 29 print(ee['b'], ee, "zz" in ee)
+1195 32 s = Sub({'a': 1}); print(s['q'], s.new_child(), type(s.copy()).__name__, 'q' in s, s.get('q', 0))
+1248 33 print(k ^ {'a', 'b', 'zz'} == {'zz'} , sorted({'a', 'k'} - k), {'b'} <= k, k >= {'b'}, k.isdisjoint([1]), k == [1])
+1304 34 try: print(c['nope'])
+l 1305 1318
+1322 35 except KeyError as x: print(repr(x))
+l 1319 1331
+1332 34 try: print(c['nope'])
+1333 36 try: c.pop('nope')
+l 1334 1340
+1344 37 except KeyError as x: print(repr(x), x.__cause__, x.__suppress_context__)
+l 1341 1367
+1368 36 try: c.pop('nope')
+1369 38 try: del c['nope']
+l 1370 1376
+1380 39 except KeyError as x: print(repr(x))
+l 1377 1389
+1458 38 try: del c['nope']
+1459 58 ordered()
+f 652 1461 1 <module>
+1464 3 import collections

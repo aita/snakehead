@@ -3,12 +3,12 @@ file itertools.cppm ../../stdlib/itertools.py
 file itertools.impl.cpp ../../stdlib/itertools.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 25 57 class _Groups:
-60 82 def _grouper(g, id):
-98 88 def groupby(iterable, key=None):
+59 82 def _grouper(g, id):
+97 88 def groupby(iterable, key=None):
+g 167
 g 168
 g 169
-g 170
-171 88 def groupby(iterable, key=None):
+170 88 def groupby(iterable, key=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 50 58 def __init__(self, it, key):
 52 59 self.it = it
@@ -21,36 +21,36 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 59 67 self.more = True
 63 69 def advance(self):
 66 70 value = next(self.it, _missing)
-84 71 if value is _missing:
-91 72 self.more = False
-93 74 self.value = value
-95 75 self.now = value if self.key is None else self.key(value)
-106 76 self.same = False
-111 78 def in_group(self):
-115 79 return self.more and (self.same or self.target == self.now)
-157 83 while g.id == id and g.in_group():
-185 84 yield g.value
-198 85 g.advance()
-264 89 """make an iterator that returns consecutive keys and groups from the iterable
-266 98 g = _Groups(iter(iterable), key)
-272 99 g.advance()
-284 100 while g.more:
-298 101 g.id += 1
-317 102 g.target = g.now
-327 103 g.same = True
-333 104 yield (g.target, _grouper(g, g.id))
-354 105 while g.in_group():
-367 106 g.advance()
-423 0 
-428 11 _missing = object()
-436 0 
+79 71 if value is _missing:
+83 72 self.more = False
+85 74 self.value = value
+87 75 self.now = value if self.key is None else self.key(value)
+98 76 self.same = False
+103 78 def in_group(self):
+107 79 return self.more and (self.same or [self.target] == [self.now])   # (one object equals itself)
+150 83 while g.id == id and g.in_group():
+178 84 yield g.value
+191 85 g.advance()
+257 89 """make an iterator that returns consecutive keys and groups from the iterable
+259 98 g = _Groups(iter(iterable), key)
+265 99 g.advance()
+277 100 while g.more:
+291 101 g.id += 1
+310 102 g.target = g.now
+320 103 g.same = True
+326 104 yield (g.target, _grouper(g, g.id))
+347 105 while g.in_group():
+360 106 g.advance()
+416 0 
+421 11 _missing = object()
+428 0 
 file dynamic_groupby_nan.cppm dynamic_groupby_nan.py
 19 7 class Never:
-50 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 78
-g 79
+51 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 g 80
-81 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 81
+g 82
+83 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 file dynamic_groupby_nan.impl.cpp dynamic_groupby_nan.py
 21 8 def __eq__(self, other):
 23 9 return False
@@ -64,17 +64,19 @@ f 52 115 18 groups
 117 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
 f 118 131 24 <lambda>
 136 4 import itertools
-152 0 
-154 22 nan = float("nan")
-160 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
-182 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-g 196
-197 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
-209 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
-236 26 old = list(itertools.groupby([1, 1, 2]))
-244 27 print([(k, list(g)) for k, g in old])
-282 28 both = itertools.groupby([1, 1, 2, 2])
-286 29 k, g = next(both)
-300 30 print(k, next(g), next(both)[0], list(g))
-f 137 353 1 <module>
-356 4 import itertools
+153 0 
+156 22 nan = float("nan")
+162 23 print(groups([nan, 1.0]), groups([1.0, 1, nan, "b"]), groups([Never(), 2, Never()]))
+184 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+g 198
+199 24 print(groups([1, "a", "a", None]), groups([1, 2, 4, 5, 6], lambda n: n % 2))
+211 25 print([k for k, g in itertools.groupby([nan, 2, 2, "x"])])
+237 26 one = Never()
+240 27 print(groups([one, one, Never()]), groups(["a", one, one, 1]))
+256 28 old = list(itertools.groupby([1, 1, 2]))
+264 29 print([(k, list(g)) for k, g in old])
+302 30 both = itertools.groupby([1, 1, 2, 2])
+306 31 k, g = next(both)
+320 32 print(k, next(g), next(both)[0], list(g))
+f 137 375 1 <module>
+378 4 import itertools

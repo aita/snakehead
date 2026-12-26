@@ -26,9 +26,6 @@ export namespace snk::_dyn_functools {
 inline snakehead::Any _missing{};
 inline snakehead::Any snk_u_Zudyndef_reduceZd_initial{};
 inline snakehead::Any _kwd_mark{};
-inline bool snk_h_set_Zumissing{};
-inline bool snk_h_set_Zudyndef_reduceZd_initial{};
-inline bool snk_h_set_Zukwd_mark{};
 
 // L16: def reduce(function, iterable, initial=_missing, /):
 snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable,

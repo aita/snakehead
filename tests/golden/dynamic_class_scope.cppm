@@ -47,6 +47,10 @@ inline snakehead::Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
 inline snakehead::Any snk_u_Zudyncls_EZd_A{};
 inline snakehead::Any snk_u_Zudyncls_EZd_B{};
 inline snakehead::Any snk_u_Zudyncls_EZd_D{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_EZd_A{};
+inline bool snk_h_set_Zudyncls_EZd_B{};
+inline bool snk_h_set_Zudyncls_EZd_D{};
 
 // L12: lambda:
 struct lambda_closure_0 {
@@ -115,7 +119,7 @@ inline const snakehead::dyn::Field snk_dyn_E_attrs_[] = {
     {"D", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dynamic_class_scope::snk_u_Zudyncls_EZd_D; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dynamic_class_scope::snk_u_Zudyncls_EZd_D = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dynamic_class_scope::snk_u_Zudyncls_EZd_D},
 };
 inline const snakehead::dyn::Param snk_dyn_E_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0, snk_dyn_E_attrs_, 4, nullptr, snk_dyn_E_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<E>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<E>};
+inline const snakehead::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0, snk_dyn_E_attrs_, 4, nullptr, snk_dyn_E_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<E>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = snakehead::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_class_scope

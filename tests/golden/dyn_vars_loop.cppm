@@ -144,6 +144,8 @@ inline snakehead::Any k{};
 inline snakehead::Any name{};
 inline snakehead::Any v{};
 inline snakehead::Any bad{};
+inline bool snk_h_set_n{};
+inline bool snk_h_set_m{};
 inline bool snk_h_set_k{};
 inline snakehead::Any _dyn_name_53_0{};
 inline bool snk_h_set_Zudyn_name_53_0{};

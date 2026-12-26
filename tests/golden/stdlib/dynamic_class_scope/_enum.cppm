@@ -90,7 +90,7 @@ inline const snakehead::dyn::Field snk_dyn_Enum_attrs_[] = {
     {"value", [](snakehead::Object* o) -> snakehead::Any { return static_cast<Enum*>(o)->value(); }, &snakehead::dyn::property_set},
 };
 inline const snakehead::dyn::Param snk_dyn_Enum_init_[] = {{"member_name_", 0, false}, {"member_value_", 0, false}};
-inline const snakehead::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_fields_, 3, snk_dyn_Enum_methods_, 8, snk_dyn_Enum_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Enum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Enum>};
+inline const snakehead::dyn::ClassTable snk_dyn_Enum_{&Enum::descriptor, snk_dyn_Enum_fields_, 3, snk_dyn_Enum_methods_, 8, snk_dyn_Enum_attrs_, 2, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Enum*>(o)->dyn_attrs_; }, snk_dyn_Enum_init_, 2, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init_rooted(snakehead::make<Enum>(), a[0], a[1]))); }, "Enum.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Enum>};
 inline const bool snk_dyn_Enum_registered_ = snakehead::dyn::register_class(&snk_dyn_Enum_);
 
 }  // namespace snk::_enum

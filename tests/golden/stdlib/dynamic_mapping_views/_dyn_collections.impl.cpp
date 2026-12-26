@@ -392,7 +392,6 @@ void DictBase::update(snakehead::Any other, snakehead::dict<snakehead::str,
     snakehead::shadow::root<2>(snk_roots_, _dyn_kwds);
     snakehead::Any key = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, key);
-    SNK_CHECK(78);
     if (!other.is_none()) {
         // L79: _fill(self._d, other)
         SNK_REQUIRE(snakehead::field_set_ok(this, &DictBase::fields_set_, 0, "_d"), 79);
@@ -460,7 +459,6 @@ void defaultdict::init_(snakehead::Any default_factory, snakehead::Any iterable,
     snakehead::shadow::root<3>(snk_roots_, _dyn_kwds);
     snakehead::Any key = snakehead::dyn::unbound();
     snakehead::shadow::root<5>(snk_roots_, key);
-    SNK_CHECK(108);
     // L108: if default_factory is not None and not callable(default_factory):
     //           raise TypeError("first argument must be callable or None")
     if (!default_factory.is_none()) {
@@ -561,7 +559,6 @@ snakehead::Any defaultdict::snk_u_ZuZumissing_Zu(snakehead::Any key)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(122);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
@@ -675,7 +672,6 @@ snakehead::Any defaultdict::snk_u_ZuZuor_Zu(snakehead::Any other)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_d_1{"_d"};
     snakehead::Any new_ = snakehead::dyn::unbound();
-    SNK_CHECK(145);
     // L145: if not isinstance(other, dict):
     //           return NotImplemented
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any);
@@ -714,7 +710,6 @@ snakehead::Any defaultdict::snk_u_ZuZuror_Zu(snakehead::Any other)
     static constinit const snakehead::dyn::Site site_d_1{"_d"};
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     snakehead::Any new_ = snakehead::dyn::unbound();
-    SNK_CHECK(152);
     // L152: if not isinstance(other, dict):
     //           return NotImplemented
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any, snakehead::Any);
@@ -1244,7 +1239,6 @@ snakehead::Any SetView_::operator-(snakehead::Any other)
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Unrooted unrooted_;
     snakehead::Any theirs = snakehead::dyn::unbound();
-    SNK_CHECK(218);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*);
@@ -1396,7 +1390,6 @@ snakehead::Any SetView_::isdisjoint(snakehead::Any other)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(231);
     snakehead::Any _dyn_x_232_8;
     // L232: for x in other:
     //           if x in self:
@@ -1647,10 +1640,8 @@ void OrderedDict::update(snakehead::Any other, snakehead::dict<snakehead::str,
     snakehead::shadow::root<2>(snk_roots_, _dyn_kwds);
     snakehead::Any key = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, key);
-    SNK_CHECK(274);
     snakehead::Any value = snakehead::dyn::unbound();
     snakehead::shadow::root<5>(snk_roots_, value);
-    SNK_CHECK(274);
     if (snakehead::type_of(this) == &OrderedDict::descriptor) {
         if (!other.is_none()) {
             // L277: _fill(self._d, other)
@@ -1976,7 +1967,6 @@ snakehead::Any OrderedDict::popitem(snakehead::Any last)
     static constinit const snakehead::dyn::Site site_popitem_1{"popitem"};
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(312);
     // L316: if not self._d:
     //           raise KeyError("dictionary is empty")
     SNK_REQUIRE(snakehead::field_set_ok(this, &DictBase::fields_set_, 0, "_d"), 316);
@@ -2064,9 +2054,7 @@ void OrderedDict::move_to_end(snakehead::Any key, snakehead::Any last)
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(334);
     snakehead::Any rest = snakehead::dyn::unbound();
-    SNK_CHECK(334);
     // L338: value = self._d.pop(key)
     SNK_REQUIRE(snakehead::field_set_ok(this, &DictBase::fields_set_, 0, "_d"), 338);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(last), snakehead::Any,
@@ -2132,7 +2120,6 @@ snakehead::Any OrderedDict::copy()
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     snakehead::Any new_ = snakehead::dyn::unbound();
-    SNK_CHECK(348);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, new_);
@@ -2165,7 +2152,6 @@ snakehead::Any OrderedDict::snk_u_ZuZuor_Zu(snakehead::Any other)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     snakehead::Any new_ = snakehead::dyn::unbound();
-    SNK_CHECK(357);
     // L357: if not isinstance(other, dict):
     //           return NotImplemented
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any);
@@ -2201,7 +2187,6 @@ snakehead::Any OrderedDict::snk_u_ZuZuror_Zu(snakehead::Any other)
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     static constinit const snakehead::dyn::Site site_update_2{"update"};
     snakehead::Any new_ = snakehead::dyn::unbound();
-    SNK_CHECK(364);
     // L364: if not isinstance(other, dict):
     //           return NotImplemented
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any);
@@ -2362,12 +2347,12 @@ bool _items_of::body_1(snakehead::Any& out)
         while (generator_1->next(_dyn_key_613_4)) {
             key = _dyn_key_613_4;
             // L614: yield (key, mapping[key])
-            tmp_3 = snakehead::dyn::getitem(mapping, key);
+            tmp_2 = snakehead::dyn::getitem(mapping, key);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{key, tmp_3});
+            out = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{key, tmp_2});
             tstate_1 = 1;
             return true;
         case 1:;
@@ -2397,21 +2382,14 @@ bool _items_of::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
+        key = snakehead::dyn::unbound();
         // L613: for key in mapping:
-        //           yield (key, mapping[key])
-        tmp_1 = snakehead::dyn::unbound();
+        tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {mapping}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        key = tmp_1;
-        // L613: for key in mapping:
-        tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {mapping}));
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        generator_1 = tmp_2;
+        generator_1 = tmp_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -2459,7 +2437,6 @@ void _items_of::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_key_613_4);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -2482,12 +2459,12 @@ bool _values_of::body_1(snakehead::Any& out)
         while (generator_1->next(_dyn_key_618_4)) {
             key = _dyn_key_618_4;
             // L619: yield mapping[key]
-            tmp_3 = snakehead::dyn::getitem(mapping, key);
+            tmp_2 = snakehead::dyn::getitem(mapping, key);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_3;
+            out = tmp_2;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -2517,21 +2494,14 @@ bool _values_of::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
+        key = snakehead::dyn::unbound();
         // L618: for key in mapping:
-        //           yield mapping[key]
-        tmp_1 = snakehead::dyn::unbound();
+        tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {mapping}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        key = tmp_1;
-        // L618: for key in mapping:
-        tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {mapping}));
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        generator_1 = tmp_2;
+        generator_1 = tmp_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -2579,7 +2549,6 @@ void _values_of::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_key_618_4);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -2604,11 +2573,8 @@ bool ItemsView::snk_u_ZuZucontains_Zu(snakehead::Any item)
     bool result = false;
     bool returning = false;
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(629);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(629);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(629);
     // L629: key, value = item
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(item), snakehead::Any, snakehead::Any,
               snakehead::Any, std::pair<snakehead::Any, snakehead::Any>);
@@ -2667,9 +2633,7 @@ bool ValuesView::snk_u_ZuZucontains_Zu(snakehead::Any value)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(642);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(642);
     snakehead::Any _dyn_key_642_8;
     // L642: for key in self._mapping:
     //           v = self._mapping[key]
@@ -2760,7 +2724,6 @@ snakehead::Any ChainMap::snk_u_ZuZugetitem_Zu(snakehead::Any key)
     snakehead::Any result = {};
     bool returning = false;
     snakehead::Any mapping = snakehead::dyn::unbound();
-    SNK_CHECK(665);
     snakehead::Any _dyn_mapping_665_8;
     // L665: for mapping in self.maps:
     //           try:
@@ -2857,11 +2820,8 @@ snakehead::Any ChainMap::_merged()
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(679);
     snakehead::Any mapping = snakehead::dyn::unbound();
-    SNK_CHECK(679);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(679);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Any,
@@ -2951,7 +2911,6 @@ bool ChainMap::snk_u_ZuZucontains_Zu(snakehead::Any key)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Any mapping = snakehead::dyn::unbound();
-    SNK_CHECK(692);
     snakehead::Any _dyn_mapping_692_8;
     // L692: for mapping in self.maps:
     //           if key in mapping:
@@ -3533,10 +3492,8 @@ void ChainMap::update(snakehead::Any other, snakehead::dict<snakehead::str,
     snakehead::shadow::root<2>(snk_roots_, _dyn_kwds);
     snakehead::Any key = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, key);
-    SNK_CHECK(781);
     snakehead::Any value = snakehead::dyn::unbound();
     snakehead::shadow::root<5>(snk_roots_, value);
-    SNK_CHECK(781);
     // L780: (), /, **kwds):
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "omitted", {});
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
@@ -3677,7 +3634,6 @@ snakehead::Any ChainMap::snk_u_ZuZuor_Zu(snakehead::Any other)
     static constinit const snakehead::dyn::Site site_maps_1{"maps"};
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     snakehead::Any m = snakehead::dyn::unbound();
-    SNK_CHECK(796);
     // L796: if not isinstance(other, (dict, ChainMap)):
     //           return NotImplemented
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any, snakehead::Any);
@@ -3722,9 +3678,7 @@ snakehead::Any ChainMap::snk_u_ZuZuror_Zu(snakehead::Any other)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     snakehead::Any m = snakehead::dyn::unbound();
-    SNK_CHECK(803);
     snakehead::Any child = snakehead::dyn::unbound();
-    SNK_CHECK(803);
     // L803: if not isinstance(other, (dict, ChainMap)):
     //           return NotImplemented
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(other), snakehead::Any, snakehead::Any,
@@ -3883,7 +3837,6 @@ snakehead::Any _is_set(snakehead::Any x)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(183);
     // L183: name = type(x).__name__
     SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, x);
@@ -3935,7 +3888,7 @@ namespace snk::_dyn_collections {
 // ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::_dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::_dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::_dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<>{}));
 }
 

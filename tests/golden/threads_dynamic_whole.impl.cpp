@@ -242,7 +242,6 @@ void change(snakehead::Any done)
     static constinit const snakehead::dyn::Site site_clear_2{"clear"};
     static constinit const snakehead::dyn::Site site_set_1{"set"};
     snakehead::Any more = snakehead::dyn::unbound();
-    SNK_CHECK(37);
     SNK_ROOTS(depth_.context(), decltype(done), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, done);
     snakehead::shadow::root<1>(snk_roots_, more);
@@ -708,11 +707,9 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_whole::ONES,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_whole::TABLE,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_whole::ONES,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>())));
     snakehead::shadow::safe_point();
