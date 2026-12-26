@@ -1,0 +1,26 @@
+snakehead-interface 1
+module struct_ (../../stdlib/struct.py)
+imports 
+class error(Exception): heap
+def _snapshot(buffer: bytearray) -> bytearray: may allocate
+def _read_uint(buffer: bytes, at: int, size: int, little: bool) -> int: may allocate
+def _read_int(buffer: bytes, at: int, size: int, little: bool) -> int: may allocate
+def _read_bool(buffer: bytes, at: int) -> bool: noalloc
+def _read_float(buffer: bytes, at: int, size: int, little: bool) -> float: noalloc
+def _read_bytes(buffer: bytes, at: int, n: int) -> bytes: may allocate
+def _read_pascal(buffer: bytes, at: int, n: int) -> bytes: may allocate
+def _native_long() -> int: may allocate
+def _native_pointer() -> int: may allocate
+def _number(value: Any, kind: int) -> Any: may raise Exception; may allocate; escapes value
+def _name(value: Any) -> str: may raise Exception, TypeError, AttributeError; may allocate; escapes value
+def _index(offset: Any) -> int: may raise Exception, TypeError, AttributeError; may allocate; escapes offset
+def _start(length: int, offset: int, size: int) -> int: may raise ValueError, struct.error; may allocate; escapes length, offset
+const _MAX: int = 9223372036854775807
+def _item_size(code: str, native: bool) -> int: may allocate
+def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]: may raise TypeError, struct.error, ZeroDivisionError; may allocate
+def _text(format: bytes | str) -> str: may raise UnicodeEncodeError, struct.error; may allocate; escapes format
+def _items(format: str, buffer: bytes, start: int) -> list[Any]: may raise TypeError, struct.error, ZeroDivisionError; may allocate
+def _held(buffer: bytearray | bytes) -> bytes: may allocate; escapes buffer
+def unpack_from(format: bytes | str, buffer: bytearray | bytes, offset: Any) -> tuple[Any, ...]: may raise UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError, ValueError; may allocate; escapes format, buffer, offset
+def $init() -> None: noalloc
+cpp-interface 4bfdf6b5b4cf16a9aa4f5b1e622b2168

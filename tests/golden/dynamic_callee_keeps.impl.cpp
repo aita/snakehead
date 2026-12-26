@@ -84,7 +84,10 @@ Any Node::alone()
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
             SNK_ROOTS(this, (Any) snk_u, (str) tmp_1, (Any) snk_u_1);
-    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(28);
+    // L28: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 28);  SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(28);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(29);
     // L30: return self.name + str(self.items)
     Any snk_u = this->name;  SNK_KEEP(snk_u);
@@ -103,7 +106,10 @@ Any Node::swap(Any other)
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};  SNK_ROOTS(this, other, (Any) tmp_2);
-    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(33);
+    // L33: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 33);  SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(33);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(34);
     // L35: self.items = [other, other.name]
     Any tmp_1 = py::dyn::getattr(site_name_1, other);  SNK_CHECK(35);
@@ -135,6 +141,9 @@ Any Node::many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn
     Any rest = py::box(_dyn_rest);  SNK_KEEP(rest); SNK_GC();
 
     Any more = py::box(_dyn_more);  SNK_KEEP(more); SNK_GC();
+    // L40: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 40);  SNK_GC();
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(40);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(41);
     // L42: return [self.name, first.name, [r.name for r in rest], last, sorted(more), [more[k].name
@@ -179,7 +188,10 @@ list<Any> Node::defaulted(Any a, Any b, Any c)
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(this, a, b, c, (Any) tmp_1);
-    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(45);
+    // L45: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 45);  SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(45);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(46);
     // L47: return [self.name, a.name, b, c]
     Any tmp_1 = this->name;  SNK_KEEP(tmp_1);
@@ -194,7 +206,10 @@ Any Node::snk_u_ZuZucall_Zu(Any x)
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(this, x, (Any) snk_u);
-    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(50);
+    // L50: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 50);  SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(50);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(51);
     // L52: return self.name + x.name
     Any snk_u = this->name;  SNK_KEEP(snk_u);
@@ -261,7 +276,10 @@ Any run_closure_0::operator()(Any x, Any y)
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(x, y, (str) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (str) tmp_5, (Any) tmp_6);
-    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(60);
+    // L60: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 60);  SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(60);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(61);
     // L62: return str(words) + node.name + x.name + str(y)
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {py::box(words)}));
@@ -319,6 +337,9 @@ Any run_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw)
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
 
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
+    // L71: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 71);  SNK_GC();
     py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(71);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(72);
     // L73: return node.name + "".join([a.name for a in args]) + "".join([kw[k].name for k in
@@ -430,7 +451,7 @@ SNK_SMALL Any armed(Any name)
     SNK_DEF("armed", 103, Any);
 
     static constinit const py::dyn::Site site_f_1{"f"};
-    Any h = py::dyn::unbound();  SNK_CHECK(105);
+    Any h = py::dyn::unbound();
     // L105: h = pick(Holder())
     Holder* holder_1 = py::init(py::make<Holder>());  SNK_CHECK(105);  SNK_ROOTS(name, h, holder_1);
     h = py::box(dynamic_callee_keeps::pick(holder_1));  SNK_KEEP(h); SNK_DROP(holder_1); SNK_GC();
@@ -446,7 +467,10 @@ void run_closure_3::operator()(Any x)
 
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_name_1{"name"};  SNK_ROOTS(x, (Any) snk_u);
-    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK_GC(114);
+    // L114: box.clear()
+    SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box, py::FaultKind::NameError,
+            "name 'box' is not defined"), 114);  SNK_GC();
+    py::dyn::callmethod(site_clear_1, dynamic_callee_keeps::box, {});  SNK_CHECK(114);
     dynamic_callee_keeps::churn(40);  SNK_CHECK(115);
     // L116: raise ValueError(node.name + x.name)
     Any snk_u = node->name;  SNK_KEEP(snk_u);
@@ -522,39 +546,40 @@ void main()
     static constinit const py::dyn::Site site_drop_1{"drop"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
-    Any r = py::dyn::unbound();  SNK_CHECK(122);
-    Any h = py::dyn::unbound();  SNK_CHECK(122);
-            SNK_ROOTS_GROUPS((r, h, (str) tmp_1, (Node*) node_1, (Any) snk_u, (Any) tmp_2,
-                    (Any) tmp_3, (str) tmp_4, (Node*) node_2, (Any) snk_u_1, (Any) tmp_5,
-                    (str) tmp_6, (Node*) node_3, (Any) tmp_7, (str) tmp_8, (Node*) node_4,
-                    (Any) snk_u_2, (Any) tmp_9, (Node*) node_5, (Any) snk_u_3, (Node*) node_6,
-                    (Any) snk_u_4, (Node*) node_7, (Any) snk_u_5, (Any) snk_u_6, (Node*) node_8,
-                    (Any) snk_u_7, (Node*) node_9, (Any) snk_u_8, (Any) tmp_10, (str) tmp_11,
-                    (Node*) node_10, (Any) snk_u_9, (Any) tmp_12, (Node*) node_11, (Any) snk_u_10,
-                    (Node*) node_12, (Any) snk_u_11, (Any) tmp_13, (Any) snk_u_12, (Node*) node_13,
-                    (Any) snk_u_13, (Any) snk_u_14, (Node*) node_14, (Any) snk_u_15, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (str) tmp_17, (Node*) node_15, (Any) snk_u_16,
+    Any r = py::dyn::unbound();
+    Any h = py::dyn::unbound();
+            SNK_ROOTS_GROUPS((r, h, (str) tmp_1, (Node*) node_1, (Any) snk_u, (Any) snk_u_1,
+                    (Any) tmp_2, (Any) tmp_3, (str) tmp_4, (Node*) node_2, (Any) snk_u_2,
+                    (Any) snk_u_3, (Any) tmp_5, (str) tmp_6, (Node*) node_3, (Any) tmp_7,
+                    (str) tmp_8, (Node*) node_4, (Any) snk_u_4, (Any) snk_u_5, (Any) tmp_9,
+                    (Node*) node_5, (Any) snk_u_6, (Node*) node_6, (Any) snk_u_7, (Node*) node_7,
+                    (Any) snk_u_8, (Any) snk_u_9, (Node*) node_8, (Any) snk_u_10, (Node*) node_9,
+                    (Any) snk_u_11, (Any) tmp_10, (str) tmp_11, (Node*) node_10, (Any) snk_u_12,
+                    (Any) snk_u_13, (Any) tmp_12, (Node*) node_11, (Any) snk_u_14, (Node*) node_12,
+                    (Any) snk_u_15, (Any) tmp_13, (Any) snk_u_16, (Node*) node_13, (Any) snk_u_17,
+                    (Any) snk_u_18, (Node*) node_14, (Any) snk_u_19, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (str) tmp_17, (Node*) node_15, (Any) snk_u_20, (Any) snk_u_21,
                     (Any) tmp_18, (Node*) node_16, (Any) tmp_19, (str) tmp_20, (Node*) node_17,
-                    (Any) snk_u_17, (Any) tmp_21, (str) tmp_22, (Any) snk_u_18, (Node*) node_18,
-                    (Any) snk_u_19, (Any) tmp_23, (str) tmp_24),
-                    ((Node*) node_19, (Any) snk_u_20, (Any) tmp_25, (Node*) node_20, (Any) tmp_26,
-                    (str) tmp_27, (Node*) node_21, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (str) tmp_31, (Node*) node_22, (Any) tmp_32, (Any) tmp_33, (Node*) node_23,
-                    (Any) tmp_34, (str) tmp_35, (Any) closure_1, (Any) tmp_36, (Node*) node_24,
-                    (Any) tmp_37, (str) tmp_38, (Any) closure_2, (Any) tmp_39, (Any) snk_u_21,
-                    (Node*) node_25, (Any) snk_u_22, (Any) tmp_40, (str) tmp_41, (Any) keeper_1,
-                    (Any) tmp_42, (Node*) node_26, (Any) snk_u_23, (Node*) node_27, (Any) snk_u_24,
-                    (Node*) node_28, (Any) snk_u_25, (Any) tmp_43, (str) tmp_44, (Any) keeper_2,
-                    (Any) tmp_45, (Node*) node_29, (Any) snk_u_26, (Node*) node_30, (Any) snk_u_27,
-                    (Any) tmp_46, (Any) snk_u_28, (Node*) node_31, (Any) snk_u_29, (Any) tmp_47,
-                    (Any) tmp_48, (Any) tmp_49, (str) tmp_50, (Any) armed_1, (Any) tmp_51,
-                    (str) tmp_52, (Node*) node_32, (Any) tmp_53, (Node*) node_33, (Any) tmp_54,
-                    (str) tmp_55, (Any) raises_1, (Any) tmp_56, (Node*) node_34),
-                    ((Node*) node_35, (Any) tmp_58, (Node*) node_36, (Any) tmp_59, (Any) snk_u_30,
-                    (Any) tmp_60, (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (list<Any>) comp,
-                    (Any) v, (Any) tmp_64, (Node*) node_37, (Any) tmp_65, (Node*) node_38,
-                    (Any) tmp_66, (Any) tmp_67, (Iterator<Any>*) tmp_68,
-                    (Iterator<Any>*) generator_1));
+                    (Any) snk_u_22, (Any) snk_u_23, (Any) tmp_21),
+                    ((str) tmp_22, (Any) snk_u_24, (Node*) node_18, (Any) snk_u_25, (Any) tmp_23,
+                    (str) tmp_24, (Node*) node_19, (Any) snk_u_26, (Any) snk_u_27, (Any) tmp_25,
+                    (Node*) node_20, (Any) tmp_26, (str) tmp_27, (Node*) node_21, (Any) tmp_28,
+                    (Any) tmp_29, (Any) tmp_30, (str) tmp_31, (Node*) node_22, (Any) tmp_32,
+                    (Any) tmp_33, (Node*) node_23, (Any) tmp_34, (str) tmp_35, (Any) closure_1,
+                    (Any) tmp_36, (Node*) node_24, (Any) tmp_37, (str) tmp_38, (Any) closure_2,
+                    (Any) tmp_39, (Any) snk_u_28, (Node*) node_25, (Any) snk_u_29, (Any) tmp_40,
+                    (str) tmp_41, (Any) keeper_1, (Any) tmp_42, (Node*) node_26, (Any) snk_u_30,
+                    (Node*) node_27, (Any) snk_u_31, (Node*) node_28, (Any) snk_u_32, (Any) tmp_43,
+                    (str) tmp_44, (Any) keeper_2, (Any) tmp_45, (Node*) node_29, (Any) snk_u_33,
+                    (Node*) node_30, (Any) snk_u_34, (Any) tmp_46, (Any) snk_u_35, (Node*) node_31,
+                    (Any) snk_u_36, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (str) tmp_50,
+                    (Any) armed_1, (Any) tmp_51, (str) tmp_52, (Node*) node_32),
+                    ((Any) tmp_53, (Node*) node_33, (Any) tmp_54, (str) tmp_55, (Any) raises_1,
+                    (Any) tmp_56, (Node*) node_34, (Node*) node_35, (Any) tmp_58, (Node*) node_36,
+                    (Any) tmp_59, (Any) snk_u_37, (Any) tmp_60, (Any) tmp_61, (Any) tmp_62,
+                    (Any) tmp_63, (list<Any>) comp, (Any) v, (Any) tmp_64, (Node*) node_37,
+                    (Any) tmp_65, (Node*) node_38, (Any) tmp_66, (Any) tmp_67,
+                    (Iterator<Any>*) tmp_68, (Iterator<Any>*) generator_1));
     for (std::int64_t _dyn_r_122_4 = 0; _dyn_r_122_4 < 3; ) {  SNK_GC_POLL(122);
         const std::int64_t _dyn_r_122_4_end_1 = py::range_block_end(_dyn_r_122_4, 3, 1);
         for (; _dyn_r_122_4 < _dyn_r_122_4_end_1; _dyn_r_122_4++) {  SNK_GC();
@@ -565,8 +590,13 @@ void main()
             Node* node_1 = py::init_rooted(py::make<Node>(), py::box("recv" + tmp_1));
                     SNK_KEEP(node_1); SNK_CHECK(123);
             Any snk_u = py::box(node_1);  SNK_KEEP(snk_u);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u);  SNK_CHECK(123);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 123);
+            Any snk_u_1 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_1);
+            py::dyn::setitem(snk_u_1, py::box(str("n")), snk_u);  SNK_CHECK(123);
             // L124: print(box["n"].alone())
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 124);
             Any tmp_2 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_2); SNK_CHECK(124);
             Any tmp_3 = py::dyn::callmethod(site_alone_1, tmp_2, {});
@@ -577,10 +607,14 @@ void main()
                     SNK_KEEP(tmp_4); SNK_CHECK(125);
             Node* node_2 = py::init_rooted(py::make<Node>(), py::box("recv" + tmp_4));
                     SNK_KEEP(node_2); SNK_CHECK(125);
-            Any snk_u_1 = py::box(node_2);  SNK_KEEP(snk_u_1);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_1);
-                    SNK_CHECK(125);
+            Any snk_u_2 = py::box(node_2);  SNK_KEEP(snk_u_2);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 125);
+            Any snk_u_3 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_3);
+            py::dyn::setitem(snk_u_3, py::box(str("n")), snk_u_2);  SNK_CHECK(125);
             // L126: print(box["n"].swap(Node("other" + str(r))))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 126);
             Any tmp_5 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_5); SNK_CHECK(126);
             str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
@@ -595,31 +629,35 @@ void main()
                     SNK_KEEP(tmp_8); SNK_CHECK(127);
             Node* node_4 = py::init_rooted(py::make<Node>(), py::box("args" + tmp_8));
                     SNK_KEEP(node_4); SNK_CHECK(127);
-            Any snk_u_2 = py::box(node_4);  SNK_KEEP(snk_u_2);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_2);
-                    SNK_CHECK(127);
+            Any snk_u_4 = py::box(node_4);  SNK_KEEP(snk_u_4);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 127);
+            Any snk_u_5 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_5);
+            py::dyn::setitem(snk_u_5, py::box(str("n")), snk_u_4);  SNK_CHECK(127);
             // L128: print(box["n"].many(Node("a"), Node("b"), Node("c"), last="L", k=Node("k"),
             //         j=Node("j")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 128);
             Any tmp_9 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_9); SNK_CHECK(128);
             Node* node_5 = py::init_rooted(py::make<Node>(), py::box(str("a")));
                     SNK_KEEP(node_5); SNK_CHECK(128);
-            Any snk_u_3 = py::box(node_5);  SNK_KEEP(snk_u_3);
+            Any snk_u_6 = py::box(node_5);  SNK_KEEP(snk_u_6);
             Node* node_6 = py::init_rooted(py::make<Node>(), py::box(str("b")));
                     SNK_KEEP(node_6); SNK_CHECK(128);
-            Any snk_u_4 = py::box(node_6);  SNK_KEEP(snk_u_4);
+            Any snk_u_7 = py::box(node_6);  SNK_KEEP(snk_u_7);
             Node* node_7 = py::init_rooted(py::make<Node>(), py::box(str("c")));
                     SNK_KEEP(node_7); SNK_CHECK(128);
-            Any snk_u_5 = py::box(node_7);  SNK_KEEP(snk_u_5);
-            Any snk_u_6 = py::box(str("L"));  SNK_KEEP(snk_u_6);
+            Any snk_u_8 = py::box(node_7);  SNK_KEEP(snk_u_8);
+            Any snk_u_9 = py::box(str("L"));  SNK_KEEP(snk_u_9);
             Node* node_8 = py::init_rooted(py::make<Node>(), py::box(str("k")));
                     SNK_KEEP(node_8); SNK_CHECK(128);
-            Any snk_u_7 = py::box(node_8);  SNK_KEEP(snk_u_7);
+            Any snk_u_10 = py::box(node_8);  SNK_KEEP(snk_u_10);
             Node* node_9 = py::init_rooted(py::make<Node>(), py::box(str("j")));
                     SNK_KEEP(node_9); SNK_CHECK(128);
-            Any snk_u_8 = py::box(node_9);  SNK_KEEP(snk_u_8);
+            Any snk_u_11 = py::box(node_9);  SNK_KEEP(snk_u_11);
             Any tmp_10 = py::dyn::run(py::dyn::Op(36), "many/last,k,j",
-                    {tmp_9, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8});
+                    {tmp_9, snk_u_6, snk_u_7, snk_u_8, snk_u_9, snk_u_10, snk_u_11});
                     SNK_KEEP(tmp_10); SNK_CHECK(128);
             py::print(tmp_10);  SNK_CHECK(128);
             // L129: box["n"] = Node("spread" + str(r))
@@ -627,31 +665,35 @@ void main()
                     SNK_KEEP(tmp_11); SNK_CHECK(129);
             Node* node_10 = py::init_rooted(py::make<Node>(), py::box("spread" + tmp_11));
                     SNK_KEEP(node_10); SNK_CHECK(129);
-            Any snk_u_9 = py::box(node_10);  SNK_KEEP(snk_u_9);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_9);
-                    SNK_CHECK(129);
+            Any snk_u_12 = py::box(node_10);  SNK_KEEP(snk_u_12);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 129);
+            Any snk_u_13 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_13);
+            py::dyn::setitem(snk_u_13, py::box(str("n")), snk_u_12);  SNK_CHECK(129);
             // L130: print(box["n"].many(*[Node("a"), Node("b")], **{"k": Node("k"), "j":
             //         Node("j")}))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 130);
             Any tmp_12 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_12); SNK_CHECK(130);
             Node* node_11 = py::init_rooted(py::make<Node>(), py::box(str("a")));
                     SNK_KEEP(node_11); SNK_CHECK(130);
-            Any snk_u_10 = py::box(node_11);  SNK_KEEP(snk_u_10);
+            Any snk_u_14 = py::box(node_11);  SNK_KEEP(snk_u_14);
             Node* node_12 = py::init_rooted(py::make<Node>(), py::box(str("b")));
                     SNK_KEEP(node_12); SNK_CHECK(130);
-            Any snk_u_11 = py::box(node_12);  SNK_KEEP(snk_u_11);
-            Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*00", {snk_u_10, snk_u_11});
+            Any snk_u_15 = py::box(node_12);  SNK_KEEP(snk_u_15);
+            Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*00", {snk_u_14, snk_u_15});
                     SNK_KEEP(tmp_13); SNK_CHECK(130);
-            Any snk_u_12 = py::box(str("k"));  SNK_KEEP(snk_u_12);
+            Any snk_u_16 = py::box(str("k"));  SNK_KEEP(snk_u_16);
             Node* node_13 = py::init_rooted(py::make<Node>(), py::box(str("k")));
                     SNK_KEEP(node_13); SNK_CHECK(130);
-            Any snk_u_13 = py::box(node_13);  SNK_KEEP(snk_u_13);
-            Any snk_u_14 = py::box(str("j"));  SNK_KEEP(snk_u_14);
+            Any snk_u_17 = py::box(node_13);  SNK_KEEP(snk_u_17);
+            Any snk_u_18 = py::box(str("j"));  SNK_KEEP(snk_u_18);
             Node* node_14 = py::init_rooted(py::make<Node>(), py::box(str("j")));
                     SNK_KEEP(node_14); SNK_CHECK(130);
-            Any snk_u_15 = py::box(node_14);  SNK_KEEP(snk_u_15);
+            Any snk_u_19 = py::box(node_14);  SNK_KEEP(snk_u_19);
             Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                    {snk_u_12, snk_u_13, snk_u_14, snk_u_15});  SNK_KEEP(tmp_14); SNK_CHECK(130);
+                    {snk_u_16, snk_u_17, snk_u_18, snk_u_19});  SNK_KEEP(tmp_14); SNK_CHECK(130);
             Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_14});
                     SNK_KEEP(tmp_15); SNK_CHECK(130);
             Any tmp_16 = py::dyn::run(py::dyn::Op(36), "many/*", {tmp_12, tmp_13, tmp_15});
@@ -662,10 +704,14 @@ void main()
                     SNK_KEEP(tmp_17); SNK_CHECK(131);
             Node* node_15 = py::init_rooted(py::make<Node>(), py::box("dflt" + tmp_17));
                     SNK_KEEP(node_15); SNK_CHECK(131);
-            Any snk_u_16 = py::box(node_15);  SNK_KEEP(snk_u_16);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_16);
-                    SNK_CHECK(131);
+            Any snk_u_20 = py::box(node_15);  SNK_KEEP(snk_u_20);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 131);
+            Any snk_u_21 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_21);
+            py::dyn::setitem(snk_u_21, py::box(str("n")), snk_u_20);  SNK_CHECK(131);
             // L132: print(box["n"].defaulted(Node("a")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 132);
             Any tmp_18 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_18); SNK_CHECK(132);
             Node* node_16 = py::init_rooted(py::make<Node>(), py::box(str("a")));
@@ -678,30 +724,38 @@ void main()
                     SNK_KEEP(tmp_20); SNK_CHECK(133);
             Node* node_17 = py::init_rooted(py::make<Node>(), py::box("dflt" + tmp_20));
                     SNK_KEEP(node_17); SNK_CHECK(133);
-            Any snk_u_17 = py::box(node_17);  SNK_KEEP(snk_u_17);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_17);
-                    SNK_CHECK(133);
+            Any snk_u_22 = py::box(node_17);  SNK_KEEP(snk_u_22);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 133);
+            Any snk_u_23 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_23);
+            py::dyn::setitem(snk_u_23, py::box(str("n")), snk_u_22);  SNK_CHECK(133);
             // L134: print(box["n"].defaulted(c="C" + str(r), a=Node("a")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 134);
             Any tmp_21 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_21); SNK_CHECK(134);
             str tmp_22 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_22); SNK_CHECK(134);
-            Any snk_u_18 = py::box("C" + tmp_22);  SNK_KEEP(snk_u_18);
+            Any snk_u_24 = py::box("C" + tmp_22);  SNK_KEEP(snk_u_24);
             Node* node_18 = py::init_rooted(py::make<Node>(), py::box(str("a")));
                     SNK_KEEP(node_18); SNK_CHECK(134);
-            Any snk_u_19 = py::box(node_18);  SNK_KEEP(snk_u_19);
+            Any snk_u_25 = py::box(node_18);  SNK_KEEP(snk_u_25);
             Any tmp_23 = py::dyn::run(py::dyn::Op(36), "defaulted/c,a",
-                    {tmp_21, snk_u_18, snk_u_19});  SNK_KEEP(tmp_23); SNK_CHECK(134);
+                    {tmp_21, snk_u_24, snk_u_25});  SNK_KEEP(tmp_23); SNK_CHECK(134);
             py::print(tmp_23);  SNK_CHECK(134);
             // L135: box["n"] = Node("call" + str(r))
             str tmp_24 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_24); SNK_CHECK(135);
             Node* node_19 = py::init_rooted(py::make<Node>(), py::box("call" + tmp_24));
                     SNK_KEEP(node_19); SNK_CHECK(135);
-            Any snk_u_20 = py::box(node_19);  SNK_KEEP(snk_u_20);
-            py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), snk_u_20);
-                    SNK_CHECK(135);
+            Any snk_u_26 = py::box(node_19);  SNK_KEEP(snk_u_26);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 135);
+            Any snk_u_27 = dynamic_callee_keeps::box;  SNK_KEEP(snk_u_27);
+            py::dyn::setitem(snk_u_27, py::box(str("n")), snk_u_26);  SNK_CHECK(135);
             // L136: print(box["n"](Node("x")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 136);
             Any tmp_25 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_25); SNK_CHECK(136);
             Node* node_20 = py::init_rooted(py::make<Node>(), py::box(str("x")));
@@ -716,8 +770,12 @@ void main()
                     SNK_KEEP(node_21); SNK_CHECK(137);
             Any tmp_28 = py::dyn::getattr(site_alone_2, py::box(node_21));
                     SNK_KEEP(tmp_28); SNK_CHECK(137);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 137);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), tmp_28);  SNK_CHECK(137);
             // L138: print(box["n"]())
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 138);
             Any tmp_29 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_29); SNK_CHECK(138);
             Any tmp_30 = py::dyn::call(tmp_29, {});  SNK_KEEP(tmp_30); SNK_CHECK(138);
@@ -729,8 +787,12 @@ void main()
                     SNK_KEEP(node_22); SNK_CHECK(139);
             Any tmp_32 = py::dyn::getattr(site_swap_2, py::box(node_22));
                     SNK_KEEP(tmp_32); SNK_CHECK(139);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 139);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), tmp_32);  SNK_CHECK(139);
             // L140: print(box["n"](Node("x")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 140);
             Any tmp_33 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_33); SNK_CHECK(140);
             Node* node_23 = py::init_rooted(py::make<Node>(), py::box(str("x")));
@@ -743,9 +805,13 @@ void main()
                     SNK_KEEP(tmp_35); SNK_CHECK(141);
             Any closure_1 = dynamic_callee_keeps::closure(py::box("clo" + tmp_35));
                     SNK_KEEP(closure_1); SNK_CHECK(141);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 141);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), closure_1);
                     SNK_CHECK(141);
             // L142: print(box["n"](Node("x")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 142);
             Any tmp_36 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_36); SNK_CHECK(142);
             Node* node_24 = py::init_rooted(py::make<Node>(), py::box(str("x")));
@@ -758,16 +824,20 @@ void main()
                     SNK_KEEP(tmp_38); SNK_CHECK(143);
             Any closure_2 = dynamic_callee_keeps::closure(py::box("clo" + tmp_38));
                     SNK_KEEP(closure_2); SNK_CHECK(143);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 143);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), closure_2);
                     SNK_CHECK(143);
             // L144: print(box["n"](y=[r], x=Node("x")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 144);
             Any tmp_39 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_39); SNK_CHECK(144);
-            Any snk_u_21 = py::box(list<Any>{r});  SNK_KEEP(snk_u_21);
+            Any snk_u_28 = py::box(list<Any>{r});  SNK_KEEP(snk_u_28);
             Node* node_25 = py::init_rooted(py::make<Node>(), py::box(str("x")));
                     SNK_KEEP(node_25); SNK_CHECK(144);
-            Any snk_u_22 = py::box(node_25);  SNK_KEEP(snk_u_22);
-            Any tmp_40 = py::dyn::run(py::dyn::Op(37), "/y,x", {tmp_39, snk_u_21, snk_u_22});
+            Any snk_u_29 = py::box(node_25);  SNK_KEEP(snk_u_29);
+            Any tmp_40 = py::dyn::run(py::dyn::Op(37), "/y,x", {tmp_39, snk_u_28, snk_u_29});
                     SNK_KEEP(tmp_40); SNK_CHECK(144);
             py::print(tmp_40);  SNK_CHECK(144);
             // L145: box["n"] = keeper("keep" + str(r))
@@ -775,46 +845,54 @@ void main()
                     SNK_KEEP(tmp_41); SNK_CHECK(145);
             Any keeper_1 = dynamic_callee_keeps::keeper(py::box("keep" + tmp_41));
                     SNK_KEEP(keeper_1); SNK_CHECK(145);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 145);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), keeper_1);
                     SNK_CHECK(145);
             // L146: print(box["n"](Node("a"), Node("b"), k=Node("k")))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 146);
             Any tmp_42 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_42); SNK_CHECK(146);
             Node* node_26 = py::init_rooted(py::make<Node>(), py::box(str("a")));
                     SNK_KEEP(node_26); SNK_CHECK(146);
-            Any snk_u_23 = py::box(node_26);  SNK_KEEP(snk_u_23);
+            Any snk_u_30 = py::box(node_26);  SNK_KEEP(snk_u_30);
             Node* node_27 = py::init_rooted(py::make<Node>(), py::box(str("b")));
                     SNK_KEEP(node_27); SNK_CHECK(146);
-            Any snk_u_24 = py::box(node_27);  SNK_KEEP(snk_u_24);
+            Any snk_u_31 = py::box(node_27);  SNK_KEEP(snk_u_31);
             Node* node_28 = py::init_rooted(py::make<Node>(), py::box(str("k")));
                     SNK_KEEP(node_28); SNK_CHECK(146);
-            Any snk_u_25 = py::box(node_28);  SNK_KEEP(snk_u_25);
+            Any snk_u_32 = py::box(node_28);  SNK_KEEP(snk_u_32);
             Any tmp_43 = py::dyn::run(py::dyn::Op(37), "/k",
-                    {tmp_42, snk_u_23, snk_u_24, snk_u_25});  SNK_KEEP(tmp_43); SNK_CHECK(146);
+                    {tmp_42, snk_u_30, snk_u_31, snk_u_32});  SNK_KEEP(tmp_43); SNK_CHECK(146);
             py::print(tmp_43);  SNK_CHECK(146);
             // L147: box["n"] = keeper("keep" + str(r))
             str tmp_44 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {r}));
                     SNK_KEEP(tmp_44); SNK_CHECK(147);
             Any keeper_2 = dynamic_callee_keeps::keeper(py::box("keep" + tmp_44));
                     SNK_KEEP(keeper_2); SNK_CHECK(147);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 147);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), keeper_2);
                     SNK_CHECK(147);
             // L148: print(box["n"](*[Node("a"), Node("b")], **{"k": Node("k")}))
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 148);
             Any tmp_45 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                     SNK_KEEP(tmp_45); SNK_CHECK(148);
             Node* node_29 = py::init_rooted(py::make<Node>(), py::box(str("a")));
                     SNK_KEEP(node_29); SNK_CHECK(148);
-            Any snk_u_26 = py::box(node_29);  SNK_KEEP(snk_u_26);
+            Any snk_u_33 = py::box(node_29);  SNK_KEEP(snk_u_33);
             Node* node_30 = py::init_rooted(py::make<Node>(), py::box(str("b")));
                     SNK_KEEP(node_30); SNK_CHECK(148);
-            Any snk_u_27 = py::box(node_30);  SNK_KEEP(snk_u_27);
-            Any tmp_46 = py::dyn::run(py::dyn::Op(49), "list*00", {snk_u_26, snk_u_27});
+            Any snk_u_34 = py::box(node_30);  SNK_KEEP(snk_u_34);
+            Any tmp_46 = py::dyn::run(py::dyn::Op(49), "list*00", {snk_u_33, snk_u_34});
                     SNK_KEEP(tmp_46); SNK_CHECK(148);
-            Any snk_u_28 = py::box(str("k"));  SNK_KEEP(snk_u_28);
+            Any snk_u_35 = py::box(str("k"));  SNK_KEEP(snk_u_35);
             Node* node_31 = py::init_rooted(py::make<Node>(), py::box(str("k")));
                     SNK_KEEP(node_31); SNK_CHECK(148);
-            Any snk_u_29 = py::box(node_31);  SNK_KEEP(snk_u_29);
-            Any tmp_47 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_28, snk_u_29});
+            Any snk_u_36 = py::box(node_31);  SNK_KEEP(snk_u_36);
+            Any tmp_47 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_35, snk_u_36});
                     SNK_KEEP(tmp_47); SNK_CHECK(148);
             Any tmp_48 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_47});
                     SNK_KEEP(tmp_48); SNK_CHECK(148);
@@ -856,7 +934,8 @@ void main()
                     SNK_DROP(snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
                     SNK_DROP(snk_u_15, snk_u_16, snk_u_17, snk_u_18, snk_u_19, snk_u_2, snk_u_20);
                     SNK_DROP(snk_u_21, snk_u_22, snk_u_23, snk_u_24, snk_u_25, snk_u_26, snk_u_27);
-                    SNK_DROP(snk_u_28, snk_u_29, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
+                    SNK_DROP(snk_u_28, snk_u_29, snk_u_3, snk_u_30, snk_u_31, snk_u_32, snk_u_33);
+                    SNK_DROP(snk_u_34, snk_u_35, snk_u_36, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
                     SNK_DROP(snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
                     SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
                     SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
@@ -867,10 +946,14 @@ void main()
                     SNK_CHECK(153);
             Any raises_1 = dynamic_callee_keeps::raises(py::box("up" + tmp_55));
                     SNK_KEEP(raises_1); SNK_DROP(tmp_55); SNK_CHECK(153);
+            SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                    py::FaultKind::NameError, "name 'box' is not defined"), 153);
             py::dyn::setitem(dynamic_callee_keeps::box, py::box(str("n")), raises_1);
                     SNK_DROP(raises_1); SNK_CHECK(153);
             SNK_TRY {
                 // L155: box["n"](Node("x"))
+                SNK_REQUIRE(py::var_is_set(dynamic_callee_keeps::snk_h_set_box,
+                        py::FaultKind::NameError, "name 'box' is not defined"), 155);
                 Any tmp_56 = py::dyn::getitem(dynamic_callee_keeps::box, py::box(str("n")));
                         SNK_KEEP(tmp_56); SNK_CHECK(155);
                 Node* node_34 = py::init_rooted(py::make<Node>(), py::box(str("x")));
@@ -892,14 +975,14 @@ void main()
     Node* node_36 = py::init_rooted(py::make<Node>(), py::box(str("a")));
             SNK_KEEP(node_36); SNK_CHECK_GC(159);
     Any tmp_59 = py::box(node_36);  SNK_KEEP(tmp_59); SNK_GC();
-    Any snk_u_30 = py::box(list<Any>{tmp_58, tmp_59});  SNK_KEEP(snk_u_30); SNK_GC();
+    Any snk_u_37 = py::box(list<Any>{tmp_58, tmp_59});  SNK_KEEP(snk_u_37); SNK_GC();
     Any tmp_60 = py::dyn::function(fn<Any(Any)>(lambda_closure_5{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             });  SNK_KEEP(tmp_60); SNK_CHECK_GC(159);
-    Any tmp_61 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_30, tmp_60});
+    Any tmp_61 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u_37, tmp_60});
             SNK_KEEP(tmp_61); SNK_CHECK_GC(159);
     Any tmp_62 = py::dyn::getitem(tmp_61, py::box(Int(0)));  SNK_KEEP(tmp_62); SNK_CHECK_GC(159);
     Any tmp_63 = py::dyn::getattr(site_name_1, tmp_62);  SNK_KEEP(tmp_63); SNK_CHECK(159);
@@ -922,7 +1005,7 @@ void main()
     Any tmp_67 = py::dyn::run(py::dyn::Op(49), "map", {tmp_64, py::box(list<Any>{tmp_65, tmp_66})});
             SNK_KEEP(tmp_67); SNK_CHECK_GC(160);
     Iterator<Any>* tmp_68 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_67}));
-            SNK_KEEP(tmp_68); SNK_DROP(h, node_35, node_36, node_37, node_38, r, snk_u_30, tmp_58);
+            SNK_KEEP(tmp_68); SNK_DROP(h, node_35, node_36, node_37, node_38, r, snk_u_37, tmp_58);
             SNK_DROP(tmp_59, tmp_60, tmp_61, tmp_62, tmp_63, tmp_64, tmp_65, tmp_66);
             SNK_DROP(tmp_67); SNK_CHECK_GC(160);
     Iterator<Any>* generator_1 = tmp_68;  SNK_KEEP(generator_1); SNK_DROP(tmp_68);
@@ -937,13 +1020,15 @@ void main()
 // dynamic_callee_keeps.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<module>", 1, void);
 
-    dynamic_callee_keeps::box = py::stored_global<Any>(Any());  SNK_GC();
-
+    dynamic_callee_keeps::box = py::stored_global<Any>(py::dyn::unbound());  SNK_ROOTS((Any) tmp_1);
     // L7: box = {}
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     dynamic_callee_keeps::box = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(7);
+
+    dynamic_callee_keeps::snk_h_set_box = true;
 
     dynamic_callee_keeps::main();  SNK_CHECK(163);
 }

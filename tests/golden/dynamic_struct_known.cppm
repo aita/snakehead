@@ -18,11 +18,12 @@ module;
 export module dynamic_struct_known;
 
 import snakehead;
+import struct_;
 
 namespace snk::dynamic_struct_known {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_struct_known
 
@@ -44,19 +45,19 @@ struct R : Object {
 struct Reader : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any s{};
-    Any two{};
-    Any at{};
+    py::member<::snk::struct_::Struct> s{};
+    py::member<::snk::struct_::Struct> two{};
+    Int at{};
     Any dyn_attrs_{};
 
     // L71: def __init__(self, big):
-    void init_(Any big);
+    SNK_SMALL void init_(Any big);
 
     // L78: def go(self, d):
-    SNK_SMALL Any go(Any d);
+    Any go(Any d);
 
     // L82: def go2(self, d):
-    SNK_SMALL Any go2(Any d);
+    Any go2(Any d);
 
     // L85: def next(self, d):
     Any next(Any d);
@@ -76,13 +77,13 @@ struct H : Object {
 
     static Any h(Any d, Any fmt = py::box(str("<hhi")));
 
-    SNK_SMALL static Any snk_h_ov200_h(Any d, Any fmt = py::box(str("<hhI")));
+    static Any snk_h_ov200_h(Any d, Any fmt = py::box(str("<hhI")));
 
-    SNK_SMALL static Any snk_h_ov250_h(Any d, Any fmt = py::box(str("<hhi")));
+    static Any snk_h_ov250_h(Any d, Any fmt = py::box(str("<hhi")));
 
-    SNK_SMALL static Any snk_h_ov300_h(Any d, Any fmt = py::box(str("<ii")));
+    static Any snk_h_ov300_h(Any d, Any fmt = py::box(str("<ii")));
 
-    SNK_SMALL static Any snk_h_ov350_h(Any d, Any fmt = py::box(str("<q")));
+    static Any snk_h_ov350_h(Any d, Any fmt = py::box(str("<q")));
 
     SNK_SMALL Any named(Any name);
 
@@ -97,13 +98,11 @@ struct K : H {
     static const py::Descriptor descriptor;
 
     // L119: def f2(self, d):
-    Any f2(Any d);
+    SNK_SMALL Any f2(Any d);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any E1{};
-inline Any SIZE{};
 inline Any snk_u_Zudyncls_RZd_F{};
 inline Any d{};
 inline Any snk_u_Zudyncls_ReaderZd_HEAD{};
@@ -112,30 +111,31 @@ inline Any r{};
 inline Any snk_u_Zudyncls_HZd_FMT{};
 inline Any m{};
 inline Any n{};
+inline str E1{};
+inline Int SIZE{};
+inline bool snk_h_set_n{};
 
 // L11: def local(d):
-Any local(Any d);
+Int local(Any d);
 
 // L17: def choice(d, big):
-Any choice(Any d, Any big);
+std::pair<Int, Int> choice(Any d, bool big);
 
 // L23: def mixed(d, big):
-Any mixed(Any d, Any big);
+SNK_SMALL Any mixed(Any d, bool big);
 
 // L27: def named(d):
-Any named(Any d);
+Int named(Any d);
 
 // L31: def counts(d, n):
-Any counts(Any d, Any n);
+std::pair<Int, tuple_of<Int>> counts(Any d, Int n);
 
 // L39: def again(d, k):
-Any again(Any d, Any k);
+Any again(Any d, Int k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, E1);
-    py::trace(tracer, SIZE);
     py::trace(tracer, snk_u_Zudyncls_RZd_F);
     py::trace(tracer, d);
     py::trace(tracer, snk_u_Zudyncls_ReaderZd_HEAD);
@@ -144,6 +144,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_HZd_FMT);
     py::trace(tracer, m);
     py::trace(tracer, n);
+    py::trace(tracer, E1);
+    py::trace(tracer, SIZE);
 }
 
 // dynamic_struct_known.py's top, which the initialisation runs.
@@ -179,9 +181,21 @@ inline const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
 
 // the names of class Reader for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Reader_fields_[] = {
-    py::dyn::any_field("s", [](Object* o) -> Any* { return &static_cast<Reader*>(o)->s; }),
-    py::dyn::any_field("two", [](Object* o) -> Any* { return &static_cast<Reader*>(o)->two; }),
-    py::dyn::any_field("at", [](Object* o) -> Any* { return &static_cast<Reader*>(o)->at; }),
+    {"s",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::struct_::Struct*>(static_cast<Reader*>(o)->s)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::struct_::Struct>(v, false); if (py::raised()) return;
+        static_cast<Reader*>(o)->s = x; }},
+    {"two",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::struct_::Struct*>(static_cast<Reader*>(o)->two)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::struct_::Struct>(v, false); if (py::raised()) return;
+        static_cast<Reader*>(o)->two = x; }},
+    {"at", [](Object* o) -> Any { return py::box(static_cast<Reader*>(o)->at); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Reader*>(o)->at = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Reader_params0_[] = {{"big", 0, false}};
 inline const py::dyn::Param snk_dyn_Reader_params1_[] = {{"d", 0, false}};
@@ -227,12 +241,12 @@ inline const py::dyn::Method snk_dyn_H_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<H*>(o)->f(a[0]);
         }},
     {"g", snk_dyn_H_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<H*>(o)->g(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<H*>(o)->g(a[0]); },
+        true},
     {"h", snk_dyn_H_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("<hhi"))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<H*>(o)->h(a[0], a1_); }},
+        if (py::raised()) return Any(); return static_cast<H*>(o)->h(a[0], a1_); }, true},
     {"named", snk_dyn_H_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<H*>(o)->named(a[0]); }},

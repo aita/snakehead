@@ -59,14 +59,14 @@ l 189 190
 l 191 194
 f 147 195 55 main
 198 0 
-215 6 total = 0
-217 7 label = "c"
-219 21 _one = None
-222 31 entries = {}
-225 32 tag = "R"
-227 48 tag = "S"
-230 52 entries = {}
-f 199 234 1 <module>
-238 0 
-257 55 def main():
-262 71 main()
+216 6 total = 0
+218 7 label = "c"
+220 21 _one = None
+223 31 entries = {}
+226 32 tag = "R"
+228 48 tag = "S"
+231 52 entries = {}
+f 199 235 1 <module>
+239 0 
+258 55 def main():
+263 71 main()

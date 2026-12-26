@@ -93,6 +93,7 @@ struct Movie : Object {
     static const py::Descriptor descriptor;
     str title{};
     Int year{};
+    Any dyn_attrs_{};
     py::KeyOrder<2> keys_;
 
     // (made from a dict literal or keyword arguments: the keys given, in the order given)
@@ -164,8 +165,8 @@ inline const py::dyn::DataField snk_dyn_Movie_data_[] = {
     {"year", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Movie_{&Movie::descriptor, snk_dyn_Movie_fields_, 2,
-        nullptr, 0, nullptr, 0, nullptr, snk_dyn_Movie_init_, 2, nullptr, "Movie.__init__", 3,
-        snk_dyn_Movie_data_, 2, nullptr};
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Movie*>(o)->dyn_attrs_;
+        }, snk_dyn_Movie_init_, 2, nullptr, "Movie.__init__", 3, snk_dyn_Movie_data_, 2, nullptr};
 inline const bool snk_dyn_Movie_registered_ = py::dyn::register_class(&snk_dyn_Movie_);
 
 }  // namespace snk::dynamic_protocol_classes

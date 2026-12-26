@@ -155,15 +155,13 @@ inline Any snk_u_Zudyncls_MZd_z{};
 inline Any n{};
 inline Any m{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any name{};
+inline bool snk_h_set_name{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any bad{};
-inline Any _dyn_name_53_0{};
-inline bool snk_h_set_Zudyn_name_53_0{};
-inline Any _dyn_v_55_0{};
-inline bool snk_h_set_Zudyn_v_55_0{};
-inline Any _dyn_bad_57_0{};
-inline bool snk_h_set_Zudyn_bad_57_0{};
+inline bool snk_h_set_bad{};
 
 // L35: def pairs(o):
 Any pairs(Any o);
@@ -178,9 +176,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, name);
     py::trace(tracer, v);
     py::trace(tracer, bad);
-    py::trace(tracer, _dyn_name_53_0);
-    py::trace(tracer, _dyn_v_55_0);
-    py::trace(tracer, _dyn_bad_57_0);
 }
 
 // dyn_vars_loop.py's top, which the initialisation runs.

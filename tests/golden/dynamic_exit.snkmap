@@ -7,35 +7,35 @@ file dynamic_exit.cppm dynamic_exit.py
 86 98 class Bools:
 101 108 class Nones:
 116 128 class Keep:
-141 59 def gen(m: W):
-g 210
-211 59 def gen(m: W):
-g 229
-230 59 def gen(m: W):
-g 232
-233 59 def gen(m: W):
-g 235
-236 59 def gen(m: W):
-g 252
-253 59 def gen(m: W):
-g 268
-269 59 def gen(m: W):
-g 271
-272 59 def gen(m: W):
-g 288
-289 59 def gen(m: W):
-g 291
-292 59 def gen(m: W):
-g 307
-308 59 def gen(m: W):
-g 310
-311 59 def gen(m: W):
-g 329
-330 59 def gen(m: W):
-g 332
-333 59 def gen(m: W):
-g 335
-336 59 def gen(m: W):
+142 59 def gen(m: W):
+g 211
+212 59 def gen(m: W):
+g 230
+231 59 def gen(m: W):
+g 233
+234 59 def gen(m: W):
+g 236
+237 59 def gen(m: W):
+g 253
+254 59 def gen(m: W):
+g 269
+270 59 def gen(m: W):
+g 272
+273 59 def gen(m: W):
+g 289
+290 59 def gen(m: W):
+g 292
+293 59 def gen(m: W):
+g 308
+309 59 def gen(m: W):
+g 311
+312 59 def gen(m: W):
+g 330
+331 59 def gen(m: W):
+g 333
+334 59 def gen(m: W):
+g 336
+337 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
 30 5 def __bool__(self):
 34 6 print("asked")
@@ -101,84 +101,84 @@ l 284 289
 f 274 290 30 go
 293 39 def noexc(m: W):
 300 40 for i in range(3):
-305 41 with m as x:
-308 42 if i == 0:
-309 43 continue
-312 44 if i == 1:
-313 45 break
-l 305 316
-320 41 with m as x:
-326 46 with m:
-328 47 return x.r
-l 326 332
-336 46 with m:
-f 294 339 39 noexc
-342 50 def fin(m: W):
-348 51 with m:
-349 52 try:
-350 53 return 1
-l 350 352
-354 55 raise ValueError("f")
-l 353 355
-356 52 try:
-l 348 358
-361 51 with m:
-364 56 return 2
-f 343 365 50 fin
-368 81 def callit(o):
-374 82 return o.__exit__(1, "two", [3])
-f 369 378 81 callit
-381 142 def keep(k: Keep):
-386 143 for i in range(400):
-387 144 with k:
-389 145 raise ValueError("n" * i)
-l 387 391
-394 146 print(len(k.seen), k.seen[3])
-398 147 try:
-399 148 with k:
-l 399 400
-l 399 401
-403 151 print(e)
-l 402 405
-f 382 406 142 keep
-409 0 
-431 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-450 67 go(W(r))
-453 68 go(V(r))
-458 69 print(noexc(W(3)))
-462 70 print(noexc(V(T())) is None)
-466 71 print(fin(W(1)))
-470 72 print(list(gen(W("x"))))
-l 475 479
-l 480 481
-483 73 try:
-485 74 print(list(gen(W(T()))))
-l 490 494
-l 495 496
-l 484 498
-500 76 print(repr(e), repr(e.__context__))
-l 499 504
-505 77 w = W(5)
-508 78 print(w.__exit__(None, None, None))
-513 85 print(callit(W(7)), callit(V("s")))
-521 116 with Mixed() as three:
-528 117 print(three)
-530 118 raise OSError(2, "no")
-l 524 531
-533 116 with Mixed() as three:
-534 119 with Bools():
-538 120 raise KeyError(1)
-l 536 539
-541 119 with Bools():
-542 121 try:
-543 122 with Bools(), Nones():
-550 123 raise IndexError("i")
-l 548 551
-553 122 with Bools(), Nones():
-l 545 554
-l 543 557
-559 125 print(e)
-l 558 561
-564 154 keep(Keep())
-f 410 566 1 <module>
-570 0 
+304 41 with m as x:
+307 42 if i == 0:
+308 43 continue
+311 44 if i == 1:
+312 45 break
+l 304 315
+319 41 with m as x:
+325 46 with m:
+327 47 return x.r
+l 325 331
+335 46 with m:
+f 294 338 39 noexc
+341 50 def fin(m: W):
+347 51 with m:
+348 52 try:
+349 53 return 1
+l 349 351
+353 55 raise ValueError("f")
+l 352 354
+355 52 try:
+l 347 357
+360 51 with m:
+363 56 return 2
+f 342 364 50 fin
+367 81 def callit(o):
+373 82 return o.__exit__(1, "two", [3])
+f 368 377 81 callit
+380 142 def keep(k: Keep):
+385 143 for i in range(400):
+386 144 with k:
+388 145 raise ValueError("n" * i)
+l 386 390
+393 146 print(len(k.seen), k.seen[3])
+397 147 try:
+398 148 with k:
+l 398 399
+l 398 400
+402 151 print(e)
+l 401 404
+f 381 405 142 keep
+408 0 
+430 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+449 67 go(W(r))
+452 68 go(V(r))
+457 69 print(noexc(W(3)))
+461 70 print(noexc(V(T())) is None)
+465 71 print(fin(W(1)))
+469 72 print(list(gen(W("x"))))
+l 474 478
+l 479 480
+482 73 try:
+484 74 print(list(gen(W(T()))))
+l 489 493
+l 494 495
+l 483 497
+499 76 print(repr(e), repr(e.__context__))
+l 498 503
+504 77 w = W(5)
+507 78 print(w.__exit__(None, None, None))
+512 85 print(callit(W(7)), callit(V("s")))
+520 116 with Mixed() as three:
+530 117 print(three)
+533 118 raise OSError(2, "no")
+l 523 534
+536 116 with Mixed() as three:
+537 119 with Bools():
+541 120 raise KeyError(1)
+l 539 542
+544 119 with Bools():
+545 121 try:
+546 122 with Bools(), Nones():
+553 123 raise IndexError("i")
+l 551 554
+556 122 with Bools(), Nones():
+l 548 557
+l 546 560
+562 125 print(e)
+l 561 564
+567 154 keep(Keep())
+f 409 569 1 <module>
+573 0 

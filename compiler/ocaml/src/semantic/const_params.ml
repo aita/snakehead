@@ -247,10 +247,12 @@ let before_all units u n =
     | s :: rest -> List.memq s (bindings u n) || (quiet units u s && go rest) in
   not u.cyclic && go u.ast.body
 
-(* No default of [f] but literals, which are the same whichever copy makes them *)
+(* No default of [f] but literals and names, which give the same object whichever copy's def reads them (not the
+   compiler's own names for a computed one: Def_defaults, Dynamic) *)
 let plain_defaults (f : A.funcdef) =
   let rec literal (e : A.expr) = match e.desc with
     | A.Constant _ -> true
+    | A.Name n -> not (Names.is_hidden n || Def_defaults.is_hidden n || String.contains n '$' || String.starts_with ~prefix:"_dyn" n)
     | A.Tuple xs -> List.for_all literal xs
     | A.UnaryOp (_, x) -> literal x
     | _ -> false in

@@ -138,10 +138,13 @@ inline Any ws{};
 inline list<Any> heap = list<Any>::of_object(nullptr);
 inline Any x{};
 inline bool snk_h_set_x{};
+inline bool snk_h_set_held{};
 inline Rng* rng{};
+inline bool snk_h_set_xs{};
 inline list<Any> h = list<Any>::of_object(nullptr);
 inline double nan{};
 inline list<Int> count = list<Int>::of_object(nullptr);
+inline bool snk_h_set_count{};
 
 // L43: def shown(vs):
 str shown(Any vs);
@@ -236,10 +239,10 @@ inline const py::dyn::Method snk_dyn_Version_methods_[] = {
         static_cast<Version*>(o)->init_(a0_); return Any(); }},
     {"__lt__", snk_dyn_Version_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Version*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+         return py::box(static_cast<Version*>(o)->Version::snk_u_ZuZult_Zu(a[0])); }},
     {"__gt__", snk_dyn_Version_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Version*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
+         return py::box(static_cast<Version*>(o)->Version::snk_u_ZuZugt_Zu(a[0])); }},
 };
 inline const py::dyn::Param snk_dyn_Version_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Version_{&Version::descriptor, snk_dyn_Version_fields_, 1,

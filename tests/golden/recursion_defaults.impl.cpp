@@ -149,7 +149,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(Any());  SNK_GC();
+    recursion_defaults::snk_u_Zudyndef_grownZd_acc = py::stored_global<Any>(py::dyn::unbound());
 
     recursion_defaults::snk_u_Zudyndef_grownZd_acc =
             py::stored_global<Any>(py::box(std::tuple<>{}));  SNK_GC();

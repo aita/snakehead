@@ -4,23 +4,23 @@ file dynamic_class_functions.cppm dynamic_class_functions.py
 59 30 class B(A):
 70 35 class C(B):
 78 39 class I(NamedTuple):
-112 71 table = {"m": B.m, "v": lambda o: o.v}
-g 157
-158 71 table = {"m": B.m, "v": lambda o: o.v}
-g 160
-161 71 table = {"m": B.m, "v": lambda o: o.v}
+114 71 table = {"m": B.m, "v": lambda o: o.v}
+g 159
+160 71 table = {"m": B.m, "v": lambda o: o.v}
 g 162
 163 71 table = {"m": B.m, "v": lambda o: o.v}
-g 166
-167 71 table = {"m": B.m, "v": lambda o: o.v}
-g 169
-170 71 table = {"m": B.m, "v": lambda o: o.v}
-g 188
-189 71 table = {"m": B.m, "v": lambda o: o.v}
-g 216
-217 71 table = {"m": B.m, "v": lambda o: o.v}
-g 219
-220 71 table = {"m": B.m, "v": lambda o: o.v}
+g 164
+165 71 table = {"m": B.m, "v": lambda o: o.v}
+g 168
+169 71 table = {"m": B.m, "v": lambda o: o.v}
+g 171
+172 71 table = {"m": B.m, "v": lambda o: o.v}
+g 190
+191 71 table = {"m": B.m, "v": lambda o: o.v}
+g 218
+219 71 table = {"m": B.m, "v": lambda o: o.v}
+g 221
+222 71 table = {"m": B.m, "v": lambda o: o.v}
 file dynamic_class_functions.impl.cpp dynamic_class_functions.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -70,15 +70,15 @@ f 120 176 51 reads
 f 179 186 71 <lambda>
 f 189 196 71 <lambda>
 199 0 
-224 39 class I(NamedTuple):
-227 46 xs = [A(3), A(1), B(2)]
-232 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
-252 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
-266 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
-297 70 print(reads(c, o))
-303 71 table = {"m": B.m, "v": lambda o: o.v}
-g 309
-310 71 table = {"m": B.m, "v": lambda o: o.v}
-318 72 print([f(C(7)) for f in table.values()])
-f 200 329 1 <module>
-333 0 
+225 39 class I(NamedTuple):
+228 46 xs = [A(3), A(1), B(2)]
+233 47 print(min(xs, key=A.m).v, A.add(xs[0]), A.add(xs[2], 4), B(7).m(), A.s(4))
+253 48 print(max([I(1), I(5)], key=I.twice), I.twice(I(4)), A.m.__name__)
+267 69 for c, o in ((A, A(1)), (A, B(2)), (B, B(3)), (C, C(4))):
+302 70 print(reads(c, o))
+309 71 table = {"m": B.m, "v": lambda o: o.v}
+g 315
+316 71 table = {"m": B.m, "v": lambda o: o.v}
+324 72 print([f(C(7)) for f in table.values()])
+f 200 335 1 <module>
+339 0 

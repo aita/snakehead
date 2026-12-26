@@ -35,7 +35,7 @@ SNK_SMALL Any P::_make(Any iterable)
 {
     SNK_DEF("_make", 7, Any);
 
-    Any made = py::dyn::unbound();  SNK_CHECK(7);
+    Any made = py::dyn::unbound();
             SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
@@ -72,6 +72,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_zz_1{"zz"};
+    dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_delete_refused::v = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_delete_refused::k = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held, (Any) _dyn_v_19_0_item_1,
@@ -79,10 +83,7 @@ void snk_h_top()
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
                     (py::shadow::ErasedWide) held_3, (Any) _dyn_v_31_0_item_1, (Any) _dyn_v_31_0_1,
-                    (str) held34, (Any) held34_2);
-    dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_delete_refused::v = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_delete_refused::k = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) v_2, (Any) v_3, (str) held34, (Any) held34_2);
 
     dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("x"))}));  SNK_GC();
@@ -125,6 +126,8 @@ void snk_h_top()
 
             Any _dyn_v_19_0_1 = dynamic_delete_refused::_dyn_v_19_0;
             dynamic_delete_refused::v = py::stored_global<Any>(_dyn_v_19_0_1);
+
+            dynamic_delete_refused::snk_h_set_v = true;
             {
                 auto&& held_2 = list<Any>{py::box(Int(0)), py::box(str("k")), py::box(true)};
                         SNK_KEEP(held_2);
@@ -133,9 +136,12 @@ void snk_h_top()
                     dynamic_delete_refused::snk_h_set_Zudyn_k_20_4 = true;
                     Any _dyn_k_20_4_1 = dynamic_delete_refused::_dyn_k_20_4;
                     dynamic_delete_refused::k = py::stored_global<Any>(_dyn_k_20_4_1);
+                    dynamic_delete_refused::snk_h_set_k = true;
                     SNK_TRY {
-                        dynamic_delete_refused::drop(dynamic_delete_refused::v,
-                                dynamic_delete_refused::k);  SNK_CHECK(22);
+                        // L22: drop(v, k)
+                        Any v_1 = dynamic_delete_refused::v;
+                        Any k_1 = dynamic_delete_refused::k;
+                        dynamic_delete_refused::drop(v_1, k_1);  SNK_CHECK(22);
                     } SNK_EXCEPT(TypeError, e) {
                         // L24: print(e)
                         str tmp_12 = py::exception_str(e);  SNK_CHECK(24);
@@ -176,17 +182,19 @@ void snk_h_top()
 
             Any _dyn_v_31_0_1 = dynamic_delete_refused::_dyn_v_31_0;  SNK_KEEP(_dyn_v_31_0_1);
             dynamic_delete_refused::v = py::stored_global<Any>(_dyn_v_31_0_1);
+
+            dynamic_delete_refused::snk_h_set_v = true;
             SNK_TRY {
-                dynamic_delete_refused::store(dynamic_delete_refused::v, py::box(Int(1)));
-                        SNK_CHECK(33);
+                // L33: store(v, 1)
+                Any v_2 = dynamic_delete_refused::v;  SNK_KEEP(v_2);
+                dynamic_delete_refused::store(v_2, py::box(Int(1)));  SNK_CHECK(33);
                 // L34: print(type(v).__name__, v.zz)
-                str held34 = py::dyn::as_str(
-                        py::dyn::run(py::dyn::Op(49), "typename", {dynamic_delete_refused::v}));
-                        SNK_KEEP(held34); SNK_CHECK(34);
-                Any held34_2 = py::dyn::getattr(site_zz_1, dynamic_delete_refused::v);
-                        SNK_KEEP(held34_2); SNK_CHECK(34);
-                py::print_with(" ", " ", held34);  SNK_DROP(held34); SNK_CHECK(34);
-                py::print_with(" ", "\n", held34_2);  SNK_DROP(held34_2); SNK_CHECK(34);
+                Any v_3 = dynamic_delete_refused::v;  SNK_KEEP(v_3);
+                str held34 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {v_3}));
+                        SNK_KEEP(held34); SNK_DROP(v_2, v_3); SNK_CHECK(34);
+                Any v_4 = dynamic_delete_refused::v;
+                Any held34_2 = py::dyn::getattr(site_zz_1, v_4);  SNK_KEEP(held34_2); SNK_CHECK(34);
+                py::print_in_turn(held34, held34_2);  SNK_DROP(held34, held34_2); SNK_CHECK(34);
             } SNK_EXCEPT(AttributeError, e) {
                 // L36: print(e)
                 str tmp_23 = py::exception_str(e);  SNK_CHECK(36);

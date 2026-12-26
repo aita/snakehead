@@ -28,10 +28,13 @@ inline Any b{};
 inline Any c{};
 inline Any _dyn_a_30_0{};
 inline bool snk_h_set_Zudyn_a_30_0{};
+inline bool snk_h_set_a{};
 inline Optional<double> _dyn_b_31_4 = Optional<double>{std::monostate{}};
 inline bool snk_h_set_Zudyn_b_31_4{};
+inline bool snk_h_set_b{};
 inline Any _dyn_c_32_8{};
 inline bool snk_h_set_Zudyn_c_32_8{};
+inline bool snk_h_set_c{};
 
 // L6: def told(name, v):
 SNK_SMALL Any told(str name, Any v);

@@ -40,11 +40,11 @@ Any Writer::writerow(Any row)
     static constinit const py::dyn::Site site_quoting_1{"quoting"};
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_write_2{"write"};
-    Any how = py::dyn::unbound();  SNK_CHECK(25);
-    Any value = py::dyn::unbound();  SNK_CHECK(25);
-    Any null = py::dyn::unbound();  SNK_CHECK(25);
-    Any text = py::dyn::unbound();  SNK_CHECK(25);
-    Any wrap = py::dyn::unbound();  SNK_CHECK(25);
+    Any how = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any null = py::dyn::unbound();
+    Any text = py::dyn::unbound();
+    Any wrap = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, row, how, value, null, text, wrap, (list<str>) fields,
                     (Any) _dyn_value_30_12, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
                     (str) value_1, (str) value_2, (Any) snk_u, (list<bool>) quoted,
@@ -207,9 +207,9 @@ void Writer::writerows(list<list<str>> rows)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_write_1{"write"};
-    Any write = py::dyn::unbound();  SNK_CHECK(52);
-    Any dialect = py::dyn::unbound();  SNK_CHECK(52);
-    Any row = py::dyn::unbound();  SNK_CHECK(52);
+    Any write = py::dyn::unbound();
+    Any dialect = py::dyn::unbound();
+    Any row = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, rows, write, dialect, row, (list<str>) _dyn_row_55_8,
                     (Any) from56, (::snk::csv::_core::Dialect*) arg56, (str) gave56);
     write = py::dyn::getattr(site_write_1, this->_file);  SNK_KEEP(write); SNK_CHECK(53);
@@ -253,7 +253,7 @@ SNK_SMALL Writer* writer(Any f, std::variant<::snk::csv::_core::Dialect*, str> d
 void snk_h_top()
 {
     ::snk::csv::_core::snk_h_init();
-    _writer::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    _writer::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/csv/_writer.py's top): it runs once, at the first

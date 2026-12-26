@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file dynamic_object_text.cppm dynamic_object_text.py
 29 4 class V:
 43 7 class D:
-57 11 class E:
-g 102
-103 11 class E:
+58 11 class E:
+g 104
+105 11 class E:
 file dynamic_object_text.impl.cpp dynamic_object_text.py
 27 5 def __init__(self, x): self.x = x
 46 13 def cut(s): return "?".join([p.split(" at 0x")[0] for p in s.split(">")])

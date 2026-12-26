@@ -170,6 +170,7 @@ inline Any b{};
 inline Any c{};
 inline Any d{};
 inline Any s{};
+inline bool snk_h_set_d{};
 
 // L59: def use(xs):
 Any use(Any xs);

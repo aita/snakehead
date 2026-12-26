@@ -448,32 +448,8 @@ bool catches::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L38: try:
-        //          x = yield 1
-        //      except ValueError as e:
-        //          got = yield str(e)
-        //          print("got", got)
-        //          return "returned"
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 38);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        x = tmp_1;
-        // L38: try:
-        //          x = yield 1
-        //      except ValueError as e:
-        //          got = yield str(e)
-        //          print("got", got)
-        //          return "returned"
-        tmp_2 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 38);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        got = tmp_2;
+        x = py::dyn::unbound();
+        got = py::dyn::unbound();
         // L38: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -486,13 +462,13 @@ bool catches::snk_h_step(Any& out)
             e = py::take_raised<ValueError>();  SNK_GC();
             py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L41: got = yield str(e)
-            tmp_3 = py::exception_str(e);  SNK_GC();
+            tmp_1 = py::exception_str(e);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 41);  SNK_GC();
                 state = -1;
                 return py::raised_out(this);
             }
-            out = py::box(tmp_3);  SNK_KEEP(out); SNK_GC();
+            out = py::box(tmp_1);  SNK_KEEP(out); SNK_GC();
             state = 2;
             return true;
         case 2:;
@@ -795,10 +771,10 @@ void main()
     static constinit const py::dyn::Site site_throw_8{"throw"};
     static constinit const py::dyn::Site site_throw_9{"throw"};
     static constinit const py::dyn::Site site_close_5{"close"};
-    Any c = py::dyn::unbound();  SNK_CHECK(55);
-    Any o = py::dyn::unbound();  SNK_CHECK(55);
-    Any k = py::dyn::unbound();  SNK_CHECK(55);
-    Any n = py::dyn::unbound();  SNK_CHECK(55);
+    Any c = py::dyn::unbound();
+    Any o = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any n = py::dyn::unbound();
     Iterator<Int>* g = py::make<dynamic_generator_methods::loop>();
             SNK_ROOTS(c, o, k, n, g, (Int) held56, (Any) snk_u, (Any) snk_u_1, (Any) held56_2,
                     (Int) held56_3, (Any) snk_u_2, (Any) snk_u_3, (Any) held56_4, (Any) snk_u_4,
@@ -1041,8 +1017,6 @@ void catches::trace_fields(py::Tracer& t) const
     py::trace(t, this->got);
     py::trace(t, this->e);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
     py::trace(t, this->hprev_1);

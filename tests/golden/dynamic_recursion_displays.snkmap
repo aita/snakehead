@@ -37,7 +37,7 @@ f 126 142 27 mixed
 f 146 165 33 pairs
 168 12 print(queens(6, 0, []))
 180 26 print(walk(3, set()), fill(3, {}), last(4, None))
-189 32 print(mixed(3, []), mixed(2, [None]))
-200 35 print(pairs(3, {}), pairs(1, {5: 5}))
-f 169 212 1 <module>
-216 12 print(queens(6, 0, []))
+188 32 print(mixed(3, []), mixed(2, [None]))
+196 35 print(pairs(3, {}), pairs(1, {5: 5}))
+f 169 206 1 <module>
+210 12 print(queens(6, 0, []))

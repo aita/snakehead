@@ -246,7 +246,7 @@ str PrettyPrinter::pformat(Any object)
     SNK_LIB_FRAME(str);
 
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
-    Any sio = py::dyn::unbound();  SNK_CHECK(197);
+    Any sio = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, sio, (Any) indent, (Any) allowance, (Any) tmp_1);
     sio = py::box(py::init_rooted(py::make<Text_>()));  SNK_KEEP(sio);
     // L198: self._format(object, sio, 0, 0, {}, 0)
@@ -280,9 +280,9 @@ bool PrettyPrinter::isreadable(Any object)
 {
     SNK_LIB_FRAME(bool);
 
-    Any s = py::dyn::unbound();  SNK_CHECK(205);
-    Any readable = py::dyn::unbound();  SNK_CHECK(205);
-    Any recursive = py::dyn::unbound();  SNK_CHECK(205);
+    Any s = py::dyn::unbound();
+    Any readable = py::dyn::unbound();
+    Any recursive = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, s, readable, recursive, (Any) tmp_1,
                     (Any) format_1, (std::tuple<Any, Any, Any>) values_1, (Any) boolop);
     // L205: s, readable, recursive = self.format(object, {}, 0, 0)
@@ -320,11 +320,11 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
     static constinit const py::dyn::Site site_pprint_str_1{"_pprint_str"};
     static constinit const py::dyn::Site site_pprint_set_1{"_pprint_set"};
     static constinit const py::dyn::Site site_write_2{"write"};
-    Any objid = py::dyn::unbound();  SNK_CHECK(209);
-    Any rep = py::dyn::unbound();  SNK_CHECK(209);
-    Any max_width = py::dyn::unbound();  SNK_CHECK(209);
-    Any typ = py::dyn::unbound();  SNK_CHECK(209);
-    Any p = py::dyn::unbound();  SNK_CHECK(209);
+    Any objid = py::dyn::unbound();
+    Any rep = py::dyn::unbound();
+    Any max_width = py::dyn::unbound();
+    Any typ = py::dyn::unbound();
+    Any p = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, objid,
                     rep, max_width, typ, p, (Any) tmp_2, (Int) tmp_3, (Any) tmp_5, (Any) value_1,
                     (Any) tmp_8, (Any) value_2, (Any) tmp_11, (Any) value_3, (Any) value_4,
@@ -462,9 +462,9 @@ void PrettyPrinter::_pprint_dict(Any object, Any stream, Any indent, Any allowan
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    Any write = py::dyn::unbound();  SNK_CHECK(230);
-    Any length = py::dyn::unbound();  SNK_CHECK(230);
-    Any items = py::dyn::unbound();  SNK_CHECK(230);
+    Any write = py::dyn::unbound();
+    Any length = py::dyn::unbound();
+    Any items = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, write,
                     length, items, (Any) tmp_2, (Int) tmp_4, (Any) tmp_7, (Any) tmp_8);
     write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK(230);
@@ -549,7 +549,7 @@ void PrettyPrinter::_pprint_tuple(Any object, Any stream, Any indent, Any allowa
 
     static constinit const py::dyn::Site site_write_1{"write"};
     static constinit const py::dyn::Site site_write_2{"write"};
-    Any endchar = py::dyn::unbound();  SNK_CHECK(251);
+    Any endchar = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level,
                     endchar, (Int) tmp_1, (Int) tmp_2);
     py::dyn::callmethod(site_write_1, stream, {py::box(str("("))});  SNK_CHECK(251);
@@ -577,8 +577,8 @@ void PrettyPrinter::_pprint_set(Any object, Any stream, Any indent, Any allowanc
     static constinit const py::dyn::Site site_write_3{"write"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
     static constinit const py::dyn::Site site_write_4{"write"};
-    Any typ = py::dyn::unbound();  SNK_CHECK(258);
-    Any endchar = py::dyn::unbound();  SNK_CHECK(258);
+    Any typ = py::dyn::unbound();
+    Any endchar = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, typ,
                     endchar, (Int) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_5, (Int) tmp_8,
                     (Int) tmp_9);
@@ -641,20 +641,20 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_append_3{"append"};
-    Any write = py::dyn::unbound();  SNK_CHECK(275);
-    Any chunks = py::dyn::unbound();  SNK_CHECK(275);
-    Any lines = py::dyn::unbound();  SNK_CHECK(275);
-    Any max_width1 = py::dyn::unbound();  SNK_CHECK(275);
-    Any max_width = py::dyn::unbound();  SNK_CHECK(275);
-    Any i = py::dyn::unbound();  SNK_CHECK(275);
-    Any line = py::dyn::unbound();  SNK_CHECK(275);
-    Any rep = py::dyn::unbound();  SNK_CHECK(275);
-    Any parts = py::dyn::unbound();  SNK_CHECK(275);
-    Any max_width2 = py::dyn::unbound();  SNK_CHECK(275);
-    Any current = py::dyn::unbound();  SNK_CHECK(275);
-    Any j = py::dyn::unbound();  SNK_CHECK(275);
-    Any part = py::dyn::unbound();  SNK_CHECK(275);
-    Any candidate = py::dyn::unbound();  SNK_CHECK(275);
+    Any write = py::dyn::unbound();
+    Any chunks = py::dyn::unbound();
+    Any lines = py::dyn::unbound();
+    Any max_width1 = py::dyn::unbound();
+    Any max_width = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any line = py::dyn::unbound();
+    Any rep = py::dyn::unbound();
+    Any parts = py::dyn::unbound();
+    Any max_width2 = py::dyn::unbound();
+    Any current = py::dyn::unbound();
+    Any j = py::dyn::unbound();
+    Any part = py::dyn::unbound();
+    Any candidate = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, write,
                     chunks, lines, max_width1, max_width, i, line, rep, parts, max_width2, current,
                     j, part, candidate, (Int) tmp_1, (str) tmp_2, (Any) chained284_8,
@@ -901,14 +901,14 @@ void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any al
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_write_1{"write"};
-    Any write = py::dyn::unbound();  SNK_CHECK(321);
-    Any delimnl = py::dyn::unbound();  SNK_CHECK(321);
-    Any last_index = py::dyn::unbound();  SNK_CHECK(321);
-    Any i = py::dyn::unbound();  SNK_CHECK(321);
-    Any key = py::dyn::unbound();  SNK_CHECK(321);
-    Any ent = py::dyn::unbound();  SNK_CHECK(321);
-    Any last = py::dyn::unbound();  SNK_CHECK(321);
-    Any rep = py::dyn::unbound();  SNK_CHECK(321);
+    Any write = py::dyn::unbound();
+    Any delimnl = py::dyn::unbound();
+    Any last_index = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any ent = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any rep = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, items, stream, indent, allowance, context, level, write,
                     delimnl, last_index, i, key, ent, last, rep, (Any) snk_u, (Any) tmp_1,
                     (Int) tmp_2, (Int) count325_29, (Any) counted325_29,
@@ -983,17 +983,17 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
 
     static constinit const py::dyn::Site site_write_1{"write"};
     bool returning = false;
-    Any write = py::dyn::unbound();  SNK_CHECK(337);
-    Any delimnl = py::dyn::unbound();  SNK_CHECK(337);
-    Any delim = py::dyn::unbound();  SNK_CHECK(337);
-    Any width = py::dyn::unbound();  SNK_CHECK(337);
-    Any max_width = py::dyn::unbound();  SNK_CHECK(337);
-    Any it = py::dyn::unbound();  SNK_CHECK(337);
-    Any next_ent = py::dyn::unbound();  SNK_CHECK(337);
-    Any last = py::dyn::unbound();  SNK_CHECK(337);
-    Any ent = py::dyn::unbound();  SNK_CHECK(337);
-    Any rep = py::dyn::unbound();  SNK_CHECK(337);
-    Any w = py::dyn::unbound();  SNK_CHECK(337);
+    Any write = py::dyn::unbound();
+    Any delimnl = py::dyn::unbound();
+    Any delim = py::dyn::unbound();
+    Any width = py::dyn::unbound();
+    Any max_width = py::dyn::unbound();
+    Any it = py::dyn::unbound();
+    Any next_ent = py::dyn::unbound();
+    Any last = py::dyn::unbound();
+    Any ent = py::dyn::unbound();
+    Any rep = py::dyn::unbound();
+    Any w = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, items, stream, indent, allowance, context, level, write,
                     delimnl, delim, width, max_width, it, next_ent, last, ent, rep, w, (Any) tmp_2,
                     (Any) snk_u, (Any) tmp_4, (Any) tmp_5, (Any) chained343_8, (Int) tmp_12);
@@ -1140,9 +1140,9 @@ Any PrettyPrinter::_repr(Any object, Any context, Any level)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_copy_1{"copy"};
-    Any repr = py::dyn::unbound();  SNK_CHECK(378);
-    Any readable = py::dyn::unbound();  SNK_CHECK(378);
-    Any recursive = py::dyn::unbound();  SNK_CHECK(378);
+    Any repr = py::dyn::unbound();
+    Any readable = py::dyn::unbound();
+    Any recursive = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, context, level, repr, readable, recursive,
                     (Any) tmp_1, (Any) format_1, (std::tuple<Any, Any, Any>) values_1);
     // L378: repr, readable, recursive = self.format(object, context.copy(),
@@ -1198,27 +1198,27 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_join_2{"join"};
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
-    Any typ = py::dyn::unbound();  SNK_CHECK(395);
-    Any objid = py::dyn::unbound();  SNK_CHECK(395);
-    Any readable = py::dyn::unbound();  SNK_CHECK(395);
-    Any recursive = py::dyn::unbound();  SNK_CHECK(395);
-    Any components = py::dyn::unbound();  SNK_CHECK(395);
-    Any append = py::dyn::unbound();  SNK_CHECK(395);
-    Any items = py::dyn::unbound();  SNK_CHECK(395);
-    Any k = py::dyn::unbound();  SNK_CHECK(395);
-    Any v = py::dyn::unbound();  SNK_CHECK(395);
-    Any krepr = py::dyn::unbound();  SNK_CHECK(395);
-    Any kreadable = py::dyn::unbound();  SNK_CHECK(395);
-    Any krecur = py::dyn::unbound();  SNK_CHECK(395);
-    Any vrepr = py::dyn::unbound();  SNK_CHECK(395);
-    Any vreadable = py::dyn::unbound();  SNK_CHECK(395);
-    Any vrecur = py::dyn::unbound();  SNK_CHECK(395);
-    Any format = py::dyn::unbound();  SNK_CHECK(395);
-    Any o = py::dyn::unbound();  SNK_CHECK(395);
-    Any orepr = py::dyn::unbound();  SNK_CHECK(395);
-    Any oreadable = py::dyn::unbound();  SNK_CHECK(395);
-    Any orecur = py::dyn::unbound();  SNK_CHECK(395);
-    Any rep = py::dyn::unbound();  SNK_CHECK(395);
+    Any typ = py::dyn::unbound();
+    Any objid = py::dyn::unbound();
+    Any readable = py::dyn::unbound();
+    Any recursive = py::dyn::unbound();
+    Any components = py::dyn::unbound();
+    Any append = py::dyn::unbound();
+    Any items = py::dyn::unbound();
+    Any k = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any krepr = py::dyn::unbound();
+    Any kreadable = py::dyn::unbound();
+    Any krecur = py::dyn::unbound();
+    Any vrepr = py::dyn::unbound();
+    Any vreadable = py::dyn::unbound();
+    Any vrecur = py::dyn::unbound();
+    Any format = py::dyn::unbound();
+    Any o = py::dyn::unbound();
+    Any orepr = py::dyn::unbound();
+    Any oreadable = py::dyn::unbound();
+    Any orecur = py::dyn::unbound();
+    Any rep = py::dyn::unbound();
             SNK_ROOTS_GROUPS((this, object, context, maxlevels, level, typ, objid, readable,
                     recursive, components, append, items, k, v, krepr, kreadable, krecur, vrepr,
                     vreadable, vrecur, format, o, orepr, oreadable, orecur, rep, (str) tmp_3,
@@ -1645,7 +1645,7 @@ SNK_SMALL void pprint(Any object, Any stream, Int indent, Int width, Optional<In
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_pprint_1{"pprint"};
-    Any printer = py::dyn::unbound();  SNK_CHECK(67);
+    Any printer = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), object, stream, indent, width, depth, printer);
     // L68: printer = PrettyPrinter(
     //          stream=stream, indent=indent, width=width, depth=depth,
@@ -1779,9 +1779,9 @@ Any _words(Any line)
     static constinit const py::dyn::Site site_isspace_1{"isspace"};
     static constinit const py::dyn::Site site_isspace_2{"isspace"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any parts = py::dyn::unbound();  SNK_CHECK(127);
-    Any start = py::dyn::unbound();  SNK_CHECK(127);
-    Any i = py::dyn::unbound();  SNK_CHECK(127);
+    Any parts = py::dyn::unbound();
+    Any start = py::dyn::unbound();
+    Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), line, parts, start, i, (Int) tmp_1, (Int) tmp_3, (Int) tmp_8);
     parts = py::box(list<Any>());  SNK_KEEP(parts);
     start = py::box(Int(0));  SNK_KEEP(start);
@@ -1876,7 +1876,7 @@ namespace snk::pprint {
 // ../../stdlib/pprint.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    pprint::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    pprint::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/pprint.py's top): it runs once, at the first import of

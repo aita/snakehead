@@ -51,7 +51,7 @@ Any Text_::read(Any size)
 {
     SNK_LIB_FRAME(Any);
 
-    Any chars = py::dyn::unbound();  SNK_CHECK(35);
+    Any chars = py::dyn::unbound();
     // L35: chars = self.text[self.pos:self.pos + size]
     Any snk_u = this->text;
     Any snk_u_1 = this->pos;
@@ -75,9 +75,8 @@ Any Text_::readline()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_find_1{"find"};
-    Any end = py::dyn::unbound();  SNK_CHECK(40);
-    Any line = py::dyn::unbound();  SNK_CHECK(40);
-            SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) value_1);
+    Any end = py::dyn::unbound();
+    Any line = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, end, line, (Any) value_1);
     end = py::dyn::callmethod(site_find_1, this->text, {py::box(str("\n")), this->pos});
             SNK_KEEP(end); SNK_CHECK(40);
     // L41: end = len(self.text) if end < 0 else end + 1
@@ -135,7 +134,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     static constinit const py::dyn::Site site_maketrans_1{"maketrans"};
     static constinit const py::dyn::Site site_translate_1{"translate"};
-    Any t = py::dyn::unbound();  SNK_CHECK(68);
+    Any t = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, instream, infile, punctuation_chars, t, (Any) snk_u,
                     (Any) tmp_5, (Any) tmp_6, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_7);
     if (py::any_is_str(instream)) {
@@ -321,11 +320,11 @@ Optional<str> shlex::get_token()
     SNK_LIB_DEF_RECURSIVE(Optional<str>);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
-    Any tok = py::dyn::unbound();  SNK_CHECK(145);
-    Any raw = py::dyn::unbound();  SNK_CHECK(145);
-    Any spec = py::dyn::unbound();  SNK_CHECK(145);
-    Any newfile = py::dyn::unbound();  SNK_CHECK(145);
-    Any newstream = py::dyn::unbound();  SNK_CHECK(145);
+    Any tok = py::dyn::unbound();
+    Any raw = py::dyn::unbound();
+    Any spec = py::dyn::unbound();
+    Any newfile = py::dyn::unbound();
+    Any newstream = py::dyn::unbound();
             SNK_ROOTS(this, tok, raw, spec, newfile, newstream, (str) tmp_2, (Any) tmp_3,
                     (Optional<str>) tmp_4, (Optional<str>) read_token_1,
                     (Optional<str>) read_token_2, (std::pair<Any, Any>) values_1,
@@ -472,10 +471,10 @@ Optional<str> shlex::read_token()
     static constinit const py::dyn::Site site_pushback_chars_4{"_pushback_chars"};
     static constinit const py::dyn::Site site_append_2{"append"};
     static constinit const py::dyn::Site site_insert_1{"insert"};
-    Any quoted = py::dyn::unbound();  SNK_CHECK(177);
-    Any escapedstate = py::dyn::unbound();  SNK_CHECK(177);
-    Any nextchar = py::dyn::unbound();  SNK_CHECK(177);
-    Any result = py::dyn::unbound();  SNK_CHECK(177);
+    Any quoted = py::dyn::unbound();
+    Any escapedstate = py::dyn::unbound();
+    Any nextchar = py::dyn::unbound();
+    Any result = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, quoted, escapedstate, nextchar, result, (str) tmp_6,
                     (str) tmp_7, (str) tmp_10, (str) tmp_14, (str) tmp_17, (str) tmp_19,
                     (str) tmp_24, (Any) aug_item237_24, (Any) aug_item247_20, (str) tmp_31,
@@ -1814,7 +1813,7 @@ str shlex::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(str);
 
-    Any token = py::dyn::unbound();  SNK_CHECK(338);
+    Any token = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, token, (Optional<str>) get_token_1);
     // L338: token = self.get_token()
     Optional<str> get_token_1 = get_token();  SNK_KEEP(get_token_1); SNK_CHECK(338);
@@ -1839,8 +1838,7 @@ list<str> split(str s, bool comments, bool posix)
 
     static constinit const py::dyn::Site site_whitespace_split_1{"whitespace_split"};
     static constinit const py::dyn::Site site_commenters_1{"commenters"};
-    Any lex = py::dyn::unbound();  SNK_CHECK(345);
-            SNK_ROOTS_IN(py::ctx(), s, lex, (shlex*) shlex_1);
+    Any lex = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), s, lex, (shlex*) shlex_1);
     // L346: lex = shlex(s, posix=posix)
     shlex* shlex_1 = py::init_rooted(py::make<shlex>(), py::box(s), Any(), posix, py::box(false));
             SNK_KEEP(shlex_1); SNK_CHECK(346);
@@ -1894,8 +1892,8 @@ str quote(str s)
 {
     SNK_LIB_FRAME(str);
 
-    Any safe = py::dyn::unbound();  SNK_CHECK(359);
-    Any c = py::dyn::unbound();  SNK_CHECK(359);
+    Any safe = py::dyn::unbound();
+    Any c = py::dyn::unbound();
     if (py::len(s) == 0) {
         return "''";
     }
@@ -1957,7 +1955,7 @@ str quote(str s)
 // ../../stdlib/shlex.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::shlex::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    ::snk::shlex::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/shlex.py's top): it runs once, at the first import of

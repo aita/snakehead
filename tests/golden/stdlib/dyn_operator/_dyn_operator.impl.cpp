@@ -100,7 +100,7 @@ void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
             (Any) _dyn_name_328_8, (Iterator<Any>*) generator_1);
 
     Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
-    Any name = py::dyn::unbound();  SNK_KEEP(name); SNK_CHECK(327);
+    Any name = py::dyn::unbound();  SNK_KEEP(name);
     // L327: self._attrs = (attr,) + attrs
     Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);
             SNK_KEEP(tmp_1); SNK_CHECK(327);
@@ -219,7 +219,7 @@ str methodcaller::repr_()
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any args = py::dyn::unbound();  SNK_CHECK(360);
+    Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (list<Any>) comp, (Any) a,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_3,
                     (list<Any>) comp_2, (Any) item362_38, (Any) tmp_4, (Iterator<Any>*) tmp_5,
@@ -496,8 +496,8 @@ Any countOf(Any a, Any b)
 {
     SNK_LIB_FRAME(Any);
 
-    Any count = py::dyn::unbound();  SNK_CHECK(181);
-    Any i = py::dyn::unbound();  SNK_CHECK(181);
+    Any count = py::dyn::unbound();
+    Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, b, count, i, (Any) _dyn_i_183_4, (Iterator<Any>*) tmp_1,
                     (Iterator<Any>*) generator_1);
     count = py::box(Int(0));  SNK_KEEP(count);
@@ -531,8 +531,8 @@ Any indexOf(Any a, Any b)
 {
     SNK_LIB_FRAME(Any);
 
-    Any i = py::dyn::unbound();  SNK_CHECK(190);
-    Any j = py::dyn::unbound();  SNK_CHECK(190);
+    Any i = py::dyn::unbound();
+    Any j = py::dyn::unbound();
     Int count191_16 = 0;
     Any counted191_16;
             SNK_ROOTS_IN(py::ctx(), a, b, i, j, count191_16, counted191_16, (Iterator<Any>*) tmp_1,
@@ -639,7 +639,7 @@ Any _resolve(Any obj, Any attr)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_split_1{"split"};
-    Any name = py::dyn::unbound();  SNK_CHECK(312);
+    Any name = py::dyn::unbound();
     Any _dyn_name_312_4;
             SNK_ROOTS_IN(py::ctx(), obj, attr, name, _dyn_name_312_4, (Any) tmp_1,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);

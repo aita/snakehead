@@ -175,9 +175,7 @@ struct catches final : Generator<Any, Any, Any> {
     Any x;
     Any got;
     ValueError* e = nullptr;
-    Any tmp_1;
-    Any tmp_2;
-    str tmp_3;
+    str tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;

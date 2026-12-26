@@ -99,7 +99,9 @@ struct Bag : Object {
 inline Any names{};
 inline Square* s{};
 inline bool snk_h_set_s{};
+inline bool snk_h_set_names{};
 inline Bag* b{};
+inline bool snk_h_set_b{};
 
 // L65: def gen(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -216,7 +218,7 @@ inline const py::dyn::Method snk_dyn_Square_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("="))) : a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("."))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Square*>(o)->label(a0_, a1_); }},
+        if (py::raised()) return Any(); return static_cast<Square*>(o)->Square::label(a0_, a1_); }},
 };
 inline const py::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,

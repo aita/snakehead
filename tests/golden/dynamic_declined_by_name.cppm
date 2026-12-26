@@ -98,8 +98,10 @@ inline A* a{};
 inline bool snk_h_set_a{};
 inline Any _dyn_x_86_0{};
 inline bool snk_h_set_Zudyn_x_86_0{};
+inline bool snk_h_set_x{};
 inline M* o{};
 inline bool snk_h_set_o{};
+inline bool snk_h_set_f{};
 
 template <class T> Any div(A* a, T b);
 

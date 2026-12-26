@@ -188,6 +188,8 @@ inline Any u{};
 inline Any x{};
 inline Any _dyn_o_61_0{};
 inline bool snk_h_set_Zudyn_o_61_0{};
+inline bool snk_h_set_o{};
+inline bool snk_h_set_x{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

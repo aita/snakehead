@@ -40,10 +40,10 @@ SNK_SMALL Any pick(Int k, Any a, str b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) item_1, (Any) item_2, (Any) pick_1, (Any) item_3, (Any) is_1, (Any) item_4,
-            (Any) tmp_5, (Any) tmp_6);
 
-    dynamic_tuple_identity::p = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_tuple_identity::p = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) item_1, (Any) item_2, (Any) pick_1, (Any) item_3, (Any) is_1,
+                    (Any) item_4, (Any) tmp_5, (Any) tmp_6);
     dynamic_tuple_identity::p = py::stored_global<Any>(
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     dynamic_tuple_identity::b = py::stored_global<P*>(

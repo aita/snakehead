@@ -113,7 +113,6 @@ void main()
     }
     // L29: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
     std::int64_t held29 = py::len(ba).value();
-    // L29: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Int b : ba) {  SNK_KEEP(b); SNK_POLL(29);
         sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -122,8 +121,7 @@ void main()
     std::int64_t held29_3 = py::len(xs).value();
     Any held29_4 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(xs)});
             SNK_KEEP(held29_4); SNK_DROP(ba, comp, comp_2, start, t, ts, xs); SNK_CHECK_GC(29);
-    py::print_with(" ", " ", held29, held29_2, held29_3);  SNK_CHECK_GC(29);
-    py::print_with(" ", "\n", held29_4);  SNK_DROP(held29_4); SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_DROP(held29_4); SNK_CHECK_GC(29);
 }
 
 // L36: def change(done):
@@ -136,7 +134,7 @@ void change(Any done)
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_clear_2{"clear"};
     static constinit const py::dyn::Site site_set_1{"set"};
-    Any more = py::dyn::unbound();  SNK_CHECK(37);  SNK_ROOTS(done, more);
+    Any more = py::dyn::unbound();  SNK_ROOTS(done, more, (Any) snk_u);
     more = py::dyn::box_copy(list<Int>{1} * 64);  SNK_KEEP(more); SNK_CHECK_GC(37);
     for (std::int64_t k = 0; k < 1500; ) {  SNK_GC_POLL(38);
         const std::int64_t k_end_1 = py::range_block_end(k, 1500, 1);
@@ -144,14 +142,21 @@ void change(Any done)
             py::dyn::callmethod(site_extend_1, py::load_global(threads_dynamic_whole::ONES),
                     {more});  SNK_CHECK(39);
             for (std::int64_t i = 0; i < 64; i++) {  SNK_GC();
+                // L41: TABLE[i + k] = 1
+                Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u);
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_whole::snk_h_set_TABLE),
+                        py::FaultKind::NameError, "name 'TABLE' is not defined"), 41);
                 py::dyn::setitem(py::load_global(threads_dynamic_whole::TABLE), py::box(Int(i + k)),
-                        py::box(Int(1)));  SNK_CHECK(41);
+                        snk_u);  SNK_DROP(snk_u); SNK_CHECK(41);
             }
             if (py::mod64(k, 5) == 4) {
                 py::dyn::callmethod(site_reverse_1, py::load_global(threads_dynamic_whole::ONES),
                         {});  SNK_CHECK(43);
                 py::dyn::callmethod(site_clear_1, py::load_global(threads_dynamic_whole::ONES), {});
                         SNK_CHECK(44);
+                // L45: TABLE.clear()
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_whole::snk_h_set_TABLE),
+                        py::FaultKind::NameError, "name 'TABLE' is not defined"), 45);
                 py::dyn::callmethod(site_clear_2, py::load_global(threads_dynamic_whole::TABLE),
                         {});  SNK_CHECK(45);
             }
@@ -332,6 +337,9 @@ void look(Any done, Any torn)
             auto held = list<Any>{tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32};
                     SNK_KEEP(held);
             for (Any read : held) {  SNK_KEEP(read); SNK_GC_POLL(54);
+                // L55: read(TABLE)
+                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_whole::snk_h_set_TABLE),
+                        py::FaultKind::NameError, "name 'TABLE' is not defined"), 55);
                 py::dyn::call(read, {py::load_global(threads_dynamic_whole::TABLE)});
                         SNK_CHECK(55);
             }
@@ -394,8 +402,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1);
 
     ::snk::threading::snk_h_init();  SNK_GC();
-    py::store_global(threads_dynamic_whole::ONES, py::stored_global<Any>(Any()));  SNK_GC();
-    py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(Any()));  SNK_GC();
+    py::store_global(threads_dynamic_whole::ONES, py::stored_global<Any>(py::dyn::unbound()));
+    py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(py::dyn::unbound()));
 
     py::store_global(threads_dynamic_whole::ONES, py::stored_global<Any>(py::box(list<Any>())));
             SNK_GC();
@@ -403,6 +411,7 @@ void snk_h_top()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(33);
+    py::store_global(threads_dynamic_whole::snk_h_set_TABLE, true);
 
     threads_dynamic_whole::main();  SNK_CHECK(69);
     threads_dynamic_whole::whole();  SNK_CHECK(70);

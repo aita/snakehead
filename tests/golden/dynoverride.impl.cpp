@@ -488,14 +488,14 @@ void snk_h_top()
                     (Any) held54, (Any) held55, (Any) held56, (Any) held57, (Any) held60,
                     (Any) held60_2, (::snk::bases::Base*) tmp_1, (str) held60_3,
                     (::snk::bases::Base*) tmp_2, (str) held60_4, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_o_61_0_item_1, (Any) _dyn_o_61_0_1, (Any) held62, (Any) held62_2,
-                    (Any) tmp_3, (Any) held63, (Any) held63_2, (Any) tmp_4, (Any) tmp_5,
-                    (Int) count_1, (Any) own_5_ident_C_1, (Any) held67_2, (Any) tmp_6,
-                    (Any) held107, (Any) held107_2, (Any) held107_3, (::snk::bases::T*) tmp_7,
-                    (::snk::bases::U*) tmp_8, (Any) tmp_9, (Any) held113_3, (Any) held113_4,
-                    (Any) tmp_10, (Any) held113_5, (V*) self_1, (Any) tmp_11, (str) tmp_12,
-                    (Any) tmp_13, (Any) snk_u, (str) tmp_14, (Any) held123, (Any) held123_2,
-                    (Any) held123_3, (::snk::bases::T*) tmp_15);
+                    (Any) _dyn_o_61_0_item_1, (Any) _dyn_o_61_0_1, (Any) o_1, (Any) held62,
+                    (Any) o_2, (Any) held62_2, (Any) tmp_3, (Any) held63, (Any) held63_2,
+                    (Any) tmp_4, (Any) tmp_5, (Int) count_1, (Any) own_5_ident_C_1, (Any) held67_2,
+                    (Any) tmp_6, (Any) held107, (Any) held107_2, (Any) held107_3,
+                    (::snk::bases::T*) tmp_7, (::snk::bases::U*) tmp_8, (Any) tmp_9,
+                    (Any) held113_3, (Any) held113_4, (Any) tmp_10, (Any) held113_5, (V*) self_1,
+                    (Any) tmp_11, (str) tmp_12, (Any) tmp_13, (Any) snk_u, (str) tmp_14, (Any) x_1,
+                    (Any) held123, (Any) held123_2, (Any) held123_3, (::snk::bases::T*) tmp_15);
     py::stack<::snk::bases::Base> base_obj;  SNK_KEEP(base_obj);
     py::stack<::snk::bases::Item> item_obj;  SNK_KEEP(item_obj);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
@@ -510,14 +510,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_pair_1{"pair"};
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_off_5{"off"};
-    dynoverride::a = py::stored_global<Any>(Any());  SNK_GC();
-    dynoverride::b = py::stored_global<Any>(Any());  SNK_GC();
-    dynoverride::o = py::stored_global<Any>(Any());  SNK_GC();
-    dynoverride::f = py::stored_global<Any>(Any());  SNK_GC();
-    dynoverride::u = py::stored_global<Any>(Any());  SNK_GC();
-    dynoverride::x = py::stored_global<Any>(Any());  SNK_GC();
+    dynoverride::a = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::b = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::o = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::f = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::u = py::stored_global<Any>(py::dyn::unbound());
+    dynoverride::x = py::stored_global<Any>(py::dyn::unbound());
 
-    ::snk::bases::run(py::make<A>());  SNK_CHECK(47);
+    ::snk::bases::run(py::make<A>());  SNK_CHECK_GC(47);
     dynoverride::a = py::stored_global<Any>(py::box(py::make<A>()));  SNK_GC();
     // L49: print(
     //          a.count(2),
@@ -571,12 +571,15 @@ void snk_h_top()
             // L61: o
             Any _dyn_o_61_0_1 = dynoverride::_dyn_o_61_0;  SNK_KEEP(_dyn_o_61_0_1);
             dynoverride::o = py::stored_global<Any>(_dyn_o_61_0_1);
+            dynoverride::snk_h_set_o = true;
             // L62: print(o.count(3), o.count(3, more=1))
-            Any held62 = py::dyn::callmethod(site_count_4, dynoverride::o, {py::box(Int(3))});
+            Any o_1 = dynoverride::o;  SNK_KEEP(o_1);
+            Any held62 = py::dyn::callmethod(site_count_4, o_1, {py::box(Int(3))});
                     SNK_KEEP(held62); SNK_CHECK(62);
+            Any o_2 = dynoverride::o;  SNK_KEEP(o_2);
             Any held62_2 = py::dyn::run(py::dyn::Op(36), "count/more",
-                    {dynoverride::o, py::box(Int(3)), py::box(Int(1))});
-                    SNK_KEEP(held62_2); SNK_DROP(_dyn_o_61_0_1); SNK_CHECK(62);
+                    {o_2, py::box(Int(3)), py::box(Int(1))});
+                    SNK_KEEP(held62_2); SNK_DROP(_dyn_o_61_0_1, o_1, o_2); SNK_CHECK(62);
             py::print_in_turn(held62, held62_2);  SNK_DROP(held62, held62_2); SNK_CHECK(62);
         }
     }
@@ -678,17 +681,21 @@ void snk_h_top()
         py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(121);
     } SNK_END_TRY
     dynoverride::x = py::stored_global<Any>(py::box(py::make<X>()));  SNK_GC();
+    dynoverride::snk_h_set_x = true;
     // L123: print(x.pair(1), x.names(), x.off())
-    Any held123 = py::dyn::callmethod(site_pair_1, dynoverride::x, {py::box(Int(1))});
-            SNK_KEEP(held123); SNK_CHECK_GC(123);
-    Any held123_2 = py::dyn::callmethod(site_names_1, dynoverride::x, {});
+    Any x_1 = dynoverride::x;  SNK_KEEP(x_1);
+    Any held123 = py::dyn::callmethod(site_pair_1, x_1, {py::box(Int(1))});
+            SNK_KEEP(held123); SNK_DROP(x_1); SNK_CHECK_GC(123);
+    Any x_2 = dynoverride::x;
+    Any held123_2 = py::dyn::callmethod(site_names_1, x_2, {});
             SNK_KEEP(held123_2); SNK_CHECK(123);
-    Any held123_3 = py::dyn::callmethod(site_off_5, dynoverride::x, {});
-            SNK_KEEP(held123_3); SNK_CHECK(123);
+    Any x_3 = dynoverride::x;
+    Any held123_3 = py::dyn::callmethod(site_off_5, x_3, {});  SNK_KEEP(held123_3); SNK_CHECK(123);
     py::print_in_turn(held123, held123_2, held123_3);
             SNK_DROP(held123_2, held123_3, held123); SNK_CHECK_GC(123);
     // L124: bases.show(x)
-    ::snk::bases::T* tmp_15 = py::dyn::to_object<::snk::bases::T>(dynoverride::x, false);
+    Any x_4 = dynoverride::x;
+    ::snk::bases::T* tmp_15 = py::dyn::to_object<::snk::bases::T>(x_4, false);
             SNK_KEEP(tmp_15); SNK_CHECK_GC(124);
     ::snk::bases::show(tmp_15);  SNK_CHECK(124);
 }

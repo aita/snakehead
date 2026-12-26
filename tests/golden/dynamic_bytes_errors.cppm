@@ -28,6 +28,9 @@ inline Any AA{};
 inline Any N{};
 inline Any I{};
 inline bytearray B = bytearray::of_object(nullptr);
+inline bool snk_h_set_AA{};
+inline bool snk_h_set_N{};
+inline bool snk_h_set_I{};
 
 // L9: def v(x):
 SNK_SMALL Any v(Any x);

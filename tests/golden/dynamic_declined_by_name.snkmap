@@ -3,34 +3,34 @@ file dynamic_declined_by_name.cppm dynamic_declined_by_name.py
 28 7 class A:
 52 25 class T:
 69 55 class M:
-106 35 def div(a, b):
-111 36 return a / b
-f 107 115 35 div
-117 35 def div(a, b):
-122 36 return a / b
-f 118 126 35 div
-g 176
-177 36 return a / b
-g 180
-181 36 return a / b
-g 183
-184 36 return a / b
-g 186
-187 36 return a / b
-g 204
-205 36 return a / b
-g 207
-208 36 return a / b
-g 229
-230 36 return a / b
-g 232
-233 36 return a / b
-g 235
-236 36 return a / b
-g 238
-239 36 return a / b
-g 241
-242 36 return a / b
+108 35 def div(a, b):
+113 36 return a / b
+f 109 117 35 div
+119 35 def div(a, b):
+124 36 return a / b
+f 120 128 35 div
+g 178
+179 36 return a / b
+g 182
+183 36 return a / b
+g 185
+186 36 return a / b
+g 188
+189 36 return a / b
+g 206
+207 36 return a / b
+g 209
+210 36 return a / b
+g 231
+232 36 return a / b
+g 234
+235 36 return a / b
+g 237
+238 36 return a / b
+g 240
+241 36 return a / b
+g 243
+244 36 return a / b
 file dynamic_declined_by_name.impl.cpp dynamic_declined_by_name.py
 22 8 def __init__(self, n):
 26 9 self.n = n
@@ -104,15 +104,15 @@ f 248 270 94 lt
 279 105 return o.__eq__
 f 274 281 104 taken
 284 0 
-298 47 for a in [A(1), A(2)]:
-309 48 print(div(a, 1), div(a, a), add(a, 1))
-325 51 print(less(T(), T()))
-329 52 print(A(1) / 2)
-337 86 for x in [M(1), M(2), 5]:
-353 87 print(eq(M(1), x))
-361 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-380 108 for o in [M(1)]:
-390 109 f = taken(o)
-395 110 print(f(3), f(M(1)))
-f 285 403 1 <module>
-407 0 
+293 47 for a in [A(1), A(2)]:
+310 48 print(div(a, 1), div(a, a), add(a, 1))
+326 51 print(less(T(), T()))
+330 52 print(A(1) / 2)
+338 86 for x in [M(1), M(2), 5]:
+356 87 print(eq(M(1), x))
+364 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+383 108 for o in [M(1)]:
+393 109 f = taken(o)
+399 110 print(f(3), f(M(1)))
+f 285 409 1 <module>
+413 0 

@@ -216,10 +216,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_m_3{"m"};
-    dynamic_class_functions::snk_u_Zudyncls_IZd_Zufields = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_functions::xs = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_functions::c = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_class_functions::o = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_class_functions::snk_u_Zudyncls_IZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_functions::xs = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_functions::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_class_functions::o = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_class_functions::snk_u_Zudyncls_IZd_Zufields =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("a"))}));  SNK_GC();
@@ -291,11 +292,16 @@ void snk_h_top()
             Any _dyn_c_69_0_1 = dynamic_class_functions::_dyn_c_69_0;
             dynamic_class_functions::c = py::stored_global<Any>(_dyn_c_69_0_1);
 
+            dynamic_class_functions::snk_h_set_c = true;
+
             Any _dyn_o_69_0_1 = dynamic_class_functions::_dyn_o_69_0;
             dynamic_class_functions::o = py::stored_global<Any>(_dyn_o_69_0_1);
+
+            dynamic_class_functions::snk_h_set_o = true;
             // L70: print(reads(c, o))
-            Any reads_1 = dynamic_class_functions::reads(dynamic_class_functions::c,
-                    dynamic_class_functions::o);  SNK_CHECK(70);
+            Any c_1 = dynamic_class_functions::c;
+            Any o_1 = dynamic_class_functions::o;
+            Any reads_1 = dynamic_class_functions::reads(c_1, o_1);  SNK_CHECK(70);
             py::print(reads_1);  SNK_CHECK(70);
         }
     }

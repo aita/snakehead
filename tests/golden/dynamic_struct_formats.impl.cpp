@@ -538,11 +538,9 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
             SNK_KEEP(held76_3); SNK_CHECK_GC(76);
 
-    py::print_with(" ", " ", held76);  SNK_DROP(held76); SNK_GC();
+    py::print_in_turn(held76, held76_2, held76_3);
+            SNK_DROP(held76_2, held76_3, held76); SNK_CHECK_GC(76);
 
-    py::print_with(" ", " ", held76_2);  SNK_DROP(held76_2); SNK_CHECK_GC(76);
-
-    py::print_with(" ", "\n", held76_3);  SNK_DROP(held76_3); SNK_CHECK_GC(76);
     SNK_TRY {
         // L78: print(join([(1, 2, 3)], []))
         bytes join_1 = dynamic_struct_formats::join<std::tuple<Int, Int, Int>>(

@@ -392,7 +392,7 @@ void snk_h_top()
                     (Any) result_1, (C*) c_1, (Any) held127, (C*) c_2, (C*) c_3, (Any) tmp_4,
                     (str) tmp_5, (A*) a_1, (Any) held153, (A*) a_2, (str) tmp_6);
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(Any());  SNK_GC();
+    dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(py::dyn::unbound());
 
     // L41: w = Store("main")
     Store* store_1 = py::init_rooted(py::make<Store>(), "main");

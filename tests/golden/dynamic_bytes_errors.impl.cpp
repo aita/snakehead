@@ -1832,10 +1832,11 @@ Any lambda_closure_153::operator()()
 {
     SNK_DEF("<lambda>", 176, Any);
 
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     // L176: N.to_bytes()
-    Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(176);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 176);  SNK_GC();
+    Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {});  SNK_CHECK(176);
     return tmp_1;
 }
 
@@ -1845,6 +1846,8 @@ Any lambda_closure_154::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L177: N.to_bytes(0)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 177);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {py::box(Int(0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
     return tmp_1;
@@ -1856,6 +1859,8 @@ Any lambda_closure_155::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L178: N.to_bytes(-1)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 178);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N, {py::box(Int(-1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(178);
     return tmp_1;
@@ -1900,6 +1905,8 @@ Any lambda_closure_159::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L182: N.to_bytes(v("a"))
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 182);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {dynamic_bytes_errors::v(py::box(str("a")))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(182);
     return tmp_1;
@@ -1911,6 +1918,8 @@ Any lambda_closure_160::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L183: N.to_bytes(1, v(5))
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 183);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {py::box(Int(1)), dynamic_bytes_errors::v(py::box(Int(5)))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(183);
@@ -1923,6 +1932,8 @@ Any lambda_closure_161::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L184: N.to_bytes(1, "x")
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 184);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {py::box(Int(1)), py::box(str("x"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(184);
     return tmp_1;
@@ -1934,6 +1945,8 @@ Any lambda_closure_162::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L185: N.to_bytes(1, "big", True)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 185);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1, dynamic_bytes_errors::N,
             {py::box(Int(1)), py::box(str("big")), py::box(true)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(185);
@@ -1945,6 +1958,8 @@ Any lambda_closure_163::operator()()
     SNK_DEF("<lambda>", 186, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L186: N.to_bytes(foo=1)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 186);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "to_bytes/foo",
             {dynamic_bytes_errors::N, py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(186);
     return tmp_1;
@@ -1955,6 +1970,8 @@ Any lambda_closure_164::operator()()
     SNK_DEF("<lambda>", 187, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L187: N.to_bytes(length=2, byteorder="little")
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_N, py::FaultKind::NameError,
+            "name 'N' is not defined"), 187);  SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "to_bytes/length,byteorder",
             {dynamic_bytes_errors::N, py::box(Int(2)), py::box(str("little"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(187);
@@ -1978,6 +1995,8 @@ Any lambda_closure_166::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L189: I.from_bytes(b"")
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 189);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {py::box(py::bytes_literal<"">())});  SNK_KEEP(tmp_1); SNK_CHECK_GC(189);
     return tmp_1;
@@ -2016,6 +2035,8 @@ Any lambda_closure_169::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L192: I.from_bytes(v("a"))
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 192);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(str("a")))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(192);
     return tmp_1;
@@ -2027,6 +2048,8 @@ Any lambda_closure_170::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L193: I.from_bytes(v(5))
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 193);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(Int(5)))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(193);
     return tmp_1;
@@ -2038,6 +2061,8 @@ Any lambda_closure_171::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L194: I.from_bytes(v([1, 2]))
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 194);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(194);
@@ -2050,6 +2075,8 @@ Any lambda_closure_172::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L195: I.from_bytes(v([1, 300]))
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 195);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::v(py::box(list<Any>{py::box(Int(1)), py::box(Int(300))}))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(195);
@@ -2062,6 +2089,10 @@ Any lambda_closure_173::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L196: I.from_bytes(AA, "x")
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 196);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+            "name 'AA' is not defined"), 196);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::AA, py::box(str("x"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(196);
     return tmp_1;
@@ -2073,6 +2104,10 @@ Any lambda_closure_174::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L197: I.from_bytes(AA, 5)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 197);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+            "name 'AA' is not defined"), 197);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::AA, py::box(Int(5))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(197);
     return tmp_1;
@@ -2082,10 +2117,12 @@ Any lambda_closure_175::operator()()
 {
     SNK_DEF("<lambda>", 198, Any);
 
-    static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
+    static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
     // L198: I.from_bytes()
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 198);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(198);
+            SNK_CHECK(198);
     return tmp_1;
 }
 
@@ -2095,6 +2132,10 @@ Any lambda_closure_176::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L199: I.from_bytes(AA, "big", True)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 199);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+            "name 'AA' is not defined"), 199);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
             {dynamic_bytes_errors::AA, py::box(str("big")), py::box(true)});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(199);
@@ -2106,6 +2147,10 @@ Any lambda_closure_177::operator()()
     SNK_DEF("<lambda>", 200, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L200: I.from_bytes(bytes=AA, byteorder="big")
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 200);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+            "name 'AA' is not defined"), 200);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "from_bytes/bytes,byteorder",
             {dynamic_bytes_errors::I, dynamic_bytes_errors::AA, py::box(str("big"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(200);
@@ -2117,6 +2162,10 @@ Any lambda_closure_178::operator()()
     SNK_DEF("<lambda>", 201, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L201: I.from_bytes(AA, foo=1)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 201);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+            "name 'AA' is not defined"), 201);  SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(36), "from_bytes/foo",
             {dynamic_bytes_errors::I, dynamic_bytes_errors::AA, py::box(Int(1))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(201);
@@ -2129,6 +2178,8 @@ Any lambda_closure_179::operator()()
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};  SNK_ROOTS((Any) tmp_1);
     // L202: I.from_bytes(None)
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 202);  SNK_GC();
     Any tmp_1 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I, {Any()});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(202);
     return tmp_1;
@@ -2139,31 +2190,39 @@ Any lambda_closure_180::operator()()
     SNK_DEF("<lambda>", 203, Any);
 
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
+            SNK_ROOTS((Any) snk_u, (list<Int>) comp, (bytes) tmp_1, (Any) snk_u_1);
     // L203: I.from_bytes(bytes(range(1, 30)))
-    list<Int> comp;  SNK_ROOTS(comp, (bytes) tmp_1, (Any) tmp_2);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 203);  SNK_GC();
+    Any snk_u = dynamic_bytes_errors::I;  SNK_KEEP(snk_u);
+    list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t elt = 1; elt < 30; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(203);
-    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I, {py::box(tmp_1)});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(203);
+    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_1); SNK_GC();
+    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, snk_u, {snk_u_1});  SNK_CHECK(203);
     return tmp_2;
 }
 
 Any lambda_closure_181::operator()()
 {
     SNK_DEF("<lambda>", 204, Any);
+    SNK_ROOTS((Any) snk_u, (list<Int>) comp, (bytes) tmp_1, (Any) snk_u_1, (Any) tmp_2);
 
     // L204: I.from_bytes(bytes(range(200, 230)), "little", signed=True)
-    list<Int> comp;  SNK_ROOTS(comp, (bytes) tmp_1, (Any) snk_u, (Any) tmp_2);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 204);  SNK_GC();
+    Any snk_u = dynamic_bytes_errors::I;  SNK_KEEP(snk_u);
+    list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t elt = 200; elt < 230; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
     bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(204);
-    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(36), "from_bytes/signed",
-            {dynamic_bytes_errors::I, snk_u, py::box(str("little")), py::box(true)});
-            SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u, tmp_1); SNK_CHECK_GC(204);
+            {snk_u, snk_u_1, py::box(str("little")), py::box(true)});
+            SNK_KEEP(tmp_2); SNK_DROP(comp, snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(204);
     return tmp_2;
 }
 
@@ -2173,16 +2232,19 @@ Any lambda_closure_182::operator()()
 
     static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_from_bytes_1{"from_bytes"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS((Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L205: I.from_bytes((2**80 + 7).to_bytes(12, "little"), "little") == 2**80 + 7
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_I, py::FaultKind::NameError,
+            "name 'I' is not defined"), 205);  SNK_GC();
+    Any snk_u = dynamic_bytes_errors::I;  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::callmethod(site_to_bytes_1,
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {7u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())),
             {py::box(Int(12)), py::box(str("little"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(205);
-    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, dynamic_bytes_errors::I,
-            {tmp_1, py::box(str("little"))});  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(205);
+    Any tmp_2 = py::dyn::callmethod(site_from_bytes_1, snk_u, {tmp_1, py::box(str("little"))});
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(205);
     bool tmp_3 =
             py::dyn::eq(tmp_2,
             py::box(
@@ -2260,7 +2322,9 @@ Any lambda_closure_187::operator()()
     static constinit const py::dyn::Site site_upper_1{"upper"};  SNK_ROOTS((Any) tmp_1);
     // L210: bytes.upper(AA)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("bytes"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(210);
+            SNK_KEEP(tmp_1); SNK_CHECK(210);
+    SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+            "name 'AA' is not defined"), 210);  SNK_GC(); SNK_GC();
     Any tmp_2 = py::dyn::callmethod(site_upper_1, tmp_1, {dynamic_bytes_errors::AA});
             SNK_CHECK(210);
     return tmp_2;
@@ -2289,6 +2353,8 @@ Any lambda_closure_188::operator()()
         auto&& held = list<Any>{tmp_2, tmp_4, tmp_5};  SNK_KEEP(held);
         for (Any f : held) {  SNK_KEEP(f); SNK_GC_POLL(211);
             // L211: [f(AA) for f in (bytes.title, bytes.hex, bytearray)]
+            SNK_REQUIRE(py::var_is_set(dynamic_bytes_errors::snk_h_set_AA, py::FaultKind::NameError,
+                    "name 'AA' is not defined"), 211);
             Any tmp_6 = py::dyn::call(f, {dynamic_bytes_errors::AA});  SNK_CHECK(211);
             comp.append(tmp_6);  SNK_CHECK(211);
         }
@@ -2300,82 +2366,88 @@ Any lambda_closure_188::operator()()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((Any) what, (Any) tmp_1, (Any) what_1, (Any) tmp_2, (Any) what_2, (Any) tmp_3,
-            (Any) what_3, (Any) tmp_4, (Any) what_4, (Any) tmp_5, (Any) what_5, (Any) tmp_6,
-            (Any) what_6, (Any) tmp_7, (Any) what_7, (Any) tmp_8, (Any) what_8, (Any) tmp_9,
-            (Any) what_9, (Any) tmp_10, (Any) what_10, (Any) tmp_11, (Any) what_11, (Any) tmp_12,
-            (Any) what_12, (Any) tmp_13, (Any) what_13, (Any) tmp_14, (Any) what_14, (Any) tmp_15,
-            (Any) what_15, (Any) tmp_16, (Any) what_16, (Any) tmp_17, (Any) what_17, (Any) tmp_18,
-            (Any) what_18, (Any) tmp_19, (Any) what_19, (Any) tmp_20, (Any) what_20, (Any) tmp_21,
-            (Any) what_21, (Any) tmp_22, (Any) what_22, (Any) tmp_23, (Any) what_23, (Any) tmp_24,
-            (Any) what_24, (Any) tmp_25, (Any) what_25, (Any) tmp_26, (Any) what_26, (Any) tmp_27,
-            (Any) what_27, (Any) tmp_28, (Any) what_28, (Any) tmp_29, (Any) what_29, (Any) tmp_30,
-            (Any) what_30, (Any) tmp_31, (Any) what_31, (Any) tmp_32),
-            ((Any) what_32, (Any) tmp_33, (Any) what_33, (Any) tmp_34, (Any) what_34, (Any) tmp_35,
-            (Any) what_35, (Any) tmp_36, (Any) what_36, (Any) tmp_37, (Any) what_37, (Any) tmp_38,
-            (Any) what_38, (Any) tmp_39, (Any) what_39, (Any) tmp_40, (Any) what_40, (Any) tmp_41,
-            (Any) what_41, (Any) tmp_42, (Any) what_42, (Any) tmp_43, (Any) what_43, (Any) tmp_44,
-            (Any) what_44, (Any) tmp_45, (Any) what_45, (Any) tmp_46, (Any) what_46, (Any) tmp_47,
-            (Any) what_47, (Any) tmp_48, (Any) what_48, (Any) tmp_49, (Any) what_49, (Any) tmp_50,
-            (Any) what_50, (Any) tmp_51, (Any) what_51, (Any) tmp_52, (Any) what_52, (Any) tmp_53,
-            (Any) what_53, (Any) tmp_54, (Any) what_54, (Any) tmp_55, (Any) what_55, (Any) tmp_56,
-            (Any) what_56, (Any) tmp_57, (Any) what_57, (Any) tmp_58, (Any) what_58, (Any) tmp_59,
-            (Any) what_59, (Any) tmp_60, (Any) what_60, (Any) tmp_61, (Any) what_61, (Any) tmp_62,
-            (Any) what_62, (Any) tmp_63, (Any) what_63, (Any) tmp_64),
-            ((Any) what_64, (Any) tmp_65, (Any) what_65, (Any) tmp_66, (Any) what_66, (Any) tmp_67,
-            (Any) what_67, (Any) tmp_68, (Any) what_68, (Any) tmp_69, (Any) what_69, (Any) tmp_70,
-            (Any) what_70, (Any) tmp_71, (Any) what_71, (Any) tmp_72, (Any) what_72, (Any) tmp_73,
-            (Any) what_73, (Any) tmp_74, (Any) what_74, (Any) tmp_75, (Any) what_75, (Any) tmp_76,
-            (Any) what_76, (Any) tmp_77, (Any) what_77, (Any) tmp_78, (Any) what_78, (Any) tmp_79,
-            (Any) what_79, (Any) tmp_80, (Any) what_80, (Any) tmp_81, (Any) what_81, (Any) tmp_82,
-            (Any) what_82, (Any) tmp_83, (Any) what_83, (Any) tmp_84, (Any) what_84, (Any) tmp_85,
-            (Any) what_85, (Any) tmp_86, (Any) what_86, (Any) tmp_87, (Any) what_87, (Any) tmp_88,
-            (Any) what_88, (Any) tmp_89, (Any) what_89, (Any) tmp_90, (Any) what_90, (Any) tmp_91,
-            (Any) what_91, (Any) tmp_92, (Any) what_92, (Any) tmp_93, (Any) what_93, (Any) tmp_94,
-            (Any) what_94, (Any) tmp_95, (Any) what_95, (Any) tmp_96),
-            ((Any) what_96, (Any) tmp_97, (Any) what_97, (Any) tmp_98, (Any) what_98, (Any) tmp_99,
-            (Any) what_99, (Any) tmp_100, (Any) what_100, (Any) tmp_101, (Any) what_101,
-            (Any) tmp_102, (Any) what_102, (Any) tmp_103, (Any) what_103, (Any) tmp_104,
-            (Any) what_104, (Any) tmp_105, (Any) what_105, (Any) tmp_106, (Any) what_106,
-            (Any) tmp_107, (Any) what_107, (Any) tmp_108, (Any) what_108, (Any) tmp_109,
-            (Any) what_109, (Any) tmp_110, (Any) what_110, (Any) tmp_111, (Any) what_111,
-            (Any) tmp_112, (Any) what_112, (Any) tmp_113, (Any) what_113, (Any) tmp_114,
-            (Any) what_114, (Any) tmp_115, (Any) what_115, (Any) tmp_116, (Any) what_116,
-            (Any) tmp_117, (Any) what_117, (Any) tmp_118, (Any) what_118, (Any) tmp_119,
-            (Any) what_119, (Any) tmp_120, (Any) what_120, (Any) tmp_121, (Any) what_121,
-            (Any) tmp_122, (Any) what_122, (Any) tmp_123, (Any) what_123, (Any) tmp_124,
-            (Any) what_124, (Any) tmp_125, (Any) what_125, (Any) tmp_126, (Any) what_126,
-            (Any) tmp_127, (Any) what_127, (Any) tmp_128),
-            ((Any) what_128, (Any) tmp_129, (Any) what_129, (Any) tmp_130, (Any) what_130,
-            (Any) tmp_131, (Any) what_131, (Any) tmp_132, (Any) what_132, (Any) tmp_133,
-            (Any) what_133, (Any) tmp_134, (Any) what_134, (Any) tmp_135, (Any) what_135,
-            (Any) tmp_136, (Any) what_136, (Any) tmp_137, (Any) what_137, (Any) tmp_138,
-            (Any) what_138, (Any) tmp_139, (Any) what_139, (Any) tmp_140, (Any) what_140,
-            (Any) tmp_141, (Any) what_141, (Any) tmp_142, (Any) what_142, (Any) tmp_143,
-            (Any) what_143, (Any) tmp_144, (Any) what_144, (Any) tmp_145, (Any) what_145,
-            (Any) tmp_146, (Any) what_146, (Any) tmp_147, (Any) what_147, (Any) tmp_148,
-            (Any) what_148, (Any) tmp_149, (Any) what_149, (Any) tmp_150, (Any) what_150,
-            (Any) tmp_151, (Any) what_151, (Any) tmp_152, (Any) what_152, (Any) tmp_153,
-            (Any) tmp_154, (Any) what_153, (Any) tmp_155, (Any) what_154, (Any) tmp_156,
-            (Any) what_155, (Any) tmp_157, (Any) what_156, (Any) tmp_158, (Any) what_157,
-            (Any) tmp_159, (Any) what_158, (Any) tmp_160, (Any) what_159),
-            ((Any) tmp_161, (Any) what_160, (Any) tmp_162, (Any) what_161, (Any) tmp_163,
-            (Any) what_162, (Any) tmp_164, (Any) what_163, (Any) tmp_165, (Any) what_164,
-            (Any) tmp_166, (Any) what_165, (Any) tmp_167, (Any) what_166, (Any) tmp_168,
-            (Any) what_167, (Any) tmp_169, (Any) what_168, (Any) tmp_170, (Any) what_169,
-            (Any) tmp_171, (Any) what_170, (Any) tmp_172, (Any) what_171, (Any) tmp_173,
-            (Any) what_172, (Any) tmp_174, (Any) what_173, (Any) tmp_175, (Any) what_174,
-            (Any) tmp_176, (Any) what_175, (Any) tmp_177, (Any) what_176, (Any) tmp_178,
-            (Any) what_177, (Any) tmp_179, (Any) what_178, (Any) tmp_180, (Any) what_179,
-            (Any) tmp_181, (Any) what_180, (Any) tmp_182, (Any) what_181, (Any) tmp_183,
-            (Any) what_182, (Any) tmp_184, (Any) what_183, (Any) tmp_185, (Any) what_184,
-            (Any) tmp_186, (Any) what_185, (Any) tmp_187, (Any) what_186, (Any) tmp_188,
-            (Any) what_187, (Any) tmp_189, (Any) what_188, (Any) tmp_190));
 
-    dynamic_bytes_errors::A = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_bytes_errors::AA = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_bytes_errors::N = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_bytes_errors::I = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_bytes_errors::A = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_bytes_errors::AA = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_bytes_errors::N = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_bytes_errors::I = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_GROUPS(((Any) what, (Any) tmp_1, (Any) what_1, (Any) tmp_2, (Any) what_2,
+                    (Any) tmp_3, (Any) what_3, (Any) tmp_4, (Any) what_4, (Any) tmp_5, (Any) what_5,
+                    (Any) tmp_6, (Any) what_6, (Any) tmp_7, (Any) what_7, (Any) tmp_8, (Any) what_8,
+                    (Any) tmp_9, (Any) what_9, (Any) tmp_10, (Any) what_10, (Any) tmp_11,
+                    (Any) what_11, (Any) tmp_12, (Any) what_12, (Any) tmp_13, (Any) what_13,
+                    (Any) tmp_14, (Any) what_14, (Any) tmp_15, (Any) what_15, (Any) tmp_16,
+                    (Any) what_16, (Any) tmp_17, (Any) what_17, (Any) tmp_18, (Any) what_18,
+                    (Any) tmp_19, (Any) what_19, (Any) tmp_20, (Any) what_20, (Any) tmp_21,
+                    (Any) what_21, (Any) tmp_22, (Any) what_22, (Any) tmp_23, (Any) what_23,
+                    (Any) tmp_24, (Any) what_24, (Any) tmp_25, (Any) what_25, (Any) tmp_26,
+                    (Any) what_26, (Any) tmp_27, (Any) what_27, (Any) tmp_28, (Any) what_28,
+                    (Any) tmp_29, (Any) what_29, (Any) tmp_30, (Any) what_30, (Any) tmp_31,
+                    (Any) what_31, (Any) tmp_32),
+                    ((Any) what_32, (Any) tmp_33, (Any) what_33, (Any) tmp_34, (Any) what_34,
+                    (Any) tmp_35, (Any) what_35, (Any) tmp_36, (Any) what_36, (Any) tmp_37,
+                    (Any) what_37, (Any) tmp_38, (Any) what_38, (Any) tmp_39, (Any) what_39,
+                    (Any) tmp_40, (Any) what_40, (Any) tmp_41, (Any) what_41, (Any) tmp_42,
+                    (Any) what_42, (Any) tmp_43, (Any) what_43, (Any) tmp_44, (Any) what_44,
+                    (Any) tmp_45, (Any) what_45, (Any) tmp_46, (Any) what_46, (Any) tmp_47,
+                    (Any) what_47, (Any) tmp_48, (Any) what_48, (Any) tmp_49, (Any) what_49,
+                    (Any) tmp_50, (Any) what_50, (Any) tmp_51, (Any) what_51, (Any) tmp_52,
+                    (Any) what_52, (Any) tmp_53, (Any) what_53, (Any) tmp_54, (Any) what_54,
+                    (Any) tmp_55, (Any) what_55, (Any) tmp_56, (Any) what_56, (Any) tmp_57,
+                    (Any) what_57, (Any) tmp_58, (Any) what_58, (Any) tmp_59, (Any) what_59,
+                    (Any) tmp_60, (Any) what_60, (Any) tmp_61, (Any) what_61, (Any) tmp_62,
+                    (Any) what_62, (Any) tmp_63, (Any) what_63, (Any) tmp_64),
+                    ((Any) what_64, (Any) tmp_65, (Any) what_65, (Any) tmp_66, (Any) what_66,
+                    (Any) tmp_67, (Any) what_67, (Any) tmp_68, (Any) what_68, (Any) tmp_69,
+                    (Any) what_69, (Any) tmp_70, (Any) what_70, (Any) tmp_71, (Any) what_71,
+                    (Any) tmp_72, (Any) what_72, (Any) tmp_73, (Any) what_73, (Any) tmp_74,
+                    (Any) what_74, (Any) tmp_75, (Any) what_75, (Any) tmp_76, (Any) what_76,
+                    (Any) tmp_77, (Any) what_77, (Any) tmp_78, (Any) what_78, (Any) tmp_79,
+                    (Any) what_79, (Any) tmp_80, (Any) what_80, (Any) tmp_81, (Any) what_81,
+                    (Any) tmp_82, (Any) what_82, (Any) tmp_83, (Any) what_83, (Any) tmp_84,
+                    (Any) what_84, (Any) tmp_85, (Any) what_85, (Any) tmp_86, (Any) what_86,
+                    (Any) tmp_87, (Any) what_87, (Any) tmp_88, (Any) what_88, (Any) tmp_89,
+                    (Any) what_89, (Any) tmp_90, (Any) what_90, (Any) tmp_91, (Any) what_91,
+                    (Any) tmp_92, (Any) what_92, (Any) tmp_93, (Any) what_93, (Any) tmp_94,
+                    (Any) what_94, (Any) tmp_95, (Any) what_95, (Any) tmp_96),
+                    ((Any) what_96, (Any) tmp_97, (Any) what_97, (Any) tmp_98, (Any) what_98,
+                    (Any) tmp_99, (Any) what_99, (Any) tmp_100, (Any) what_100, (Any) tmp_101,
+                    (Any) what_101, (Any) tmp_102, (Any) what_102, (Any) tmp_103, (Any) what_103,
+                    (Any) tmp_104, (Any) what_104, (Any) tmp_105, (Any) what_105, (Any) tmp_106,
+                    (Any) what_106, (Any) tmp_107, (Any) what_107, (Any) tmp_108, (Any) what_108,
+                    (Any) tmp_109, (Any) what_109, (Any) tmp_110, (Any) what_110, (Any) tmp_111,
+                    (Any) what_111, (Any) tmp_112, (Any) what_112, (Any) tmp_113, (Any) what_113,
+                    (Any) tmp_114, (Any) what_114, (Any) tmp_115, (Any) what_115, (Any) tmp_116,
+                    (Any) what_116, (Any) tmp_117, (Any) what_117, (Any) tmp_118, (Any) what_118,
+                    (Any) tmp_119, (Any) what_119, (Any) tmp_120, (Any) what_120, (Any) tmp_121,
+                    (Any) what_121, (Any) tmp_122, (Any) what_122, (Any) tmp_123, (Any) what_123,
+                    (Any) tmp_124, (Any) what_124, (Any) tmp_125, (Any) what_125, (Any) tmp_126,
+                    (Any) what_126, (Any) tmp_127, (Any) what_127, (Any) tmp_128),
+                    ((Any) what_128, (Any) tmp_129, (Any) what_129, (Any) tmp_130, (Any) what_130,
+                    (Any) tmp_131, (Any) what_131, (Any) tmp_132, (Any) what_132, (Any) tmp_133,
+                    (Any) what_133, (Any) tmp_134, (Any) what_134, (Any) tmp_135, (Any) what_135,
+                    (Any) tmp_136, (Any) what_136, (Any) tmp_137, (Any) what_137, (Any) tmp_138,
+                    (Any) what_138, (Any) tmp_139, (Any) what_139, (Any) tmp_140, (Any) what_140,
+                    (Any) tmp_141, (Any) what_141, (Any) tmp_142, (Any) what_142, (Any) tmp_143,
+                    (Any) what_143, (Any) tmp_144, (Any) what_144, (Any) tmp_145, (Any) what_145,
+                    (Any) tmp_146, (Any) what_146, (Any) tmp_147, (Any) what_147, (Any) tmp_148,
+                    (Any) what_148, (Any) tmp_149, (Any) what_149, (Any) tmp_150, (Any) what_150,
+                    (Any) tmp_151, (Any) what_151, (Any) tmp_152, (Any) what_152, (Any) tmp_153,
+                    (Any) tmp_154, (Any) what_153, (Any) tmp_155, (Any) what_154, (Any) tmp_156,
+                    (Any) what_155, (Any) tmp_157, (Any) what_156, (Any) tmp_158, (Any) what_157,
+                    (Any) tmp_159, (Any) what_158, (Any) tmp_160, (Any) what_159),
+                    ((Any) tmp_161, (Any) what_160, (Any) tmp_162, (Any) what_161, (Any) tmp_163,
+                    (Any) what_162, (Any) tmp_164, (Any) what_163, (Any) tmp_165, (Any) what_164,
+                    (Any) tmp_166, (Any) what_165, (Any) tmp_167, (Any) what_166, (Any) tmp_168,
+                    (Any) what_167, (Any) tmp_169, (Any) what_168, (Any) tmp_170, (Any) what_169,
+                    (Any) tmp_171, (Any) what_170, (Any) tmp_172, (Any) what_171, (Any) tmp_173,
+                    (Any) what_172, (Any) tmp_174, (Any) what_173, (Any) tmp_175, (Any) what_174,
+                    (Any) tmp_176, (Any) what_175, (Any) tmp_177, (Any) what_176, (Any) tmp_178,
+                    (Any) what_177, (Any) tmp_179, (Any) what_178, (Any) tmp_180, (Any) what_179,
+                    (Any) tmp_181, (Any) what_180, (Any) tmp_182, (Any) what_181, (Any) tmp_183,
+                    (Any) what_182, (Any) tmp_184, (Any) what_183, (Any) tmp_185, (Any) what_184,
+                    (Any) tmp_186, (Any) what_185, (Any) tmp_187, (Any) what_186, (Any) tmp_188,
+                    (Any) what_187, (Any) tmp_189, (Any) what_188, (Any) tmp_190));
     dynamic_bytes_errors::A = py::stored_global<Any>(py::box(py::bytes_literal<"abc">()));
             SNK_GC();
     dynamic_bytes_errors::B = py::stored_global<bytearray>(
@@ -3607,12 +3679,15 @@ void snk_h_top()
     dynamic_bytes_errors::show(what_152, tmp_153);  SNK_CHECK(172);
     dynamic_bytes_errors::AA = py::stored_global<Any>(
             dynamic_bytes_errors::v(py::box(py::bytes_literal<"a">())));  SNK_GC();
+    dynamic_bytes_errors::snk_h_set_AA = true;
     dynamic_bytes_errors::N = py::stored_global<Any>(dynamic_bytes_errors::v(py::box(Int(5))));
             SNK_GC();
+    dynamic_bytes_errors::snk_h_set_N = true;
     // L175: I = v(int)
     Any tmp_154 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_154); SNK_CHECK_GC(175);
     dynamic_bytes_errors::I = py::stored_global<Any>(dynamic_bytes_errors::v(tmp_154));
+    dynamic_bytes_errors::snk_h_set_I = true;
     // L176: show(201, lambda: N.to_bytes())
     Any what_153 = py::box(Int(201));  SNK_KEEP(what_153); SNK_GC();
     Any tmp_155 = py::dyn::function(fn<Any()>(lambda_closure_153{}),

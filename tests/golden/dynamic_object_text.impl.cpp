@@ -189,6 +189,7 @@ void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
@@ -196,6 +197,7 @@ SNK_CLASS_TABLES(D, "D", "__main__");
 void E::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->d);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(E, "E", "__main__");

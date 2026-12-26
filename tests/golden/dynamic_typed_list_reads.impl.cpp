@@ -58,8 +58,8 @@ void use(Any l, Int n)
 {
     SNK_DEF("use", 22, void);
 
-    Any a = py::dyn::unbound();  SNK_CHECK(23);
-    Any b = py::dyn::unbound();  SNK_CHECK(23);
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
             SNK_ROOTS(l, n, a, b, (std::pair<Any, Any>) values_1, (Any) held26, (Any) held26_2,
                     (Any) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6, (Any) tmp_2,
                     (str) tmp_3, (str) snk_u, (str) tmp_4, (str) snk_u_1, (str) tmp_5,
@@ -200,7 +200,7 @@ void nums(Any l)
 {
     SNK_DEF("nums", 51, void);
 
-    Any ys = py::dyn::unbound();  SNK_CHECK(52);
+    Any ys = py::dyn::unbound();
             SNK_ROOTS(l, ys, (Any) held52, (Any) held52_2, (Any) held52_3, (Any) held52_4,
                     (Any) held52_5, (Any) held52_6, (Any) held52_8, (Any) held52_9,
                     (Any) unpacked53_4, (std::pair<Any, Any>) items53_4, (Any) x, (Any) rest,

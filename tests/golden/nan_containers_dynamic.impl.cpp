@@ -151,7 +151,7 @@ void sets(Any n)
     static constinit const py::dyn::Site site_remove_1{"remove"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
     static constinit const py::dyn::Site site_remove_2{"remove"};
-    Any s = py::dyn::unbound();  SNK_CHECK(54);
+    Any s = py::dyn::unbound();
             SNK_ROOTS(n, s, (Int) held56, (Any) tmp_1, (Any) tmp_2, (Any) held56_4, (Any) tmp_3,
                     (Any) tmp_4, (Int) held56_5, (Any) tmp_5, (Int) held56_6, (Any) tmp_7,
                     (Int) tmp_8, (Any) tmp_9);
@@ -213,9 +213,9 @@ void lists(Any n)
     static constinit const py::dyn::Site site_count_4{"count"};
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    Any xs = py::dyn::unbound();  SNK_KEEP(xs); SNK_CHECK(67);
-    Any ts = py::dyn::unbound();  SNK_KEEP(ts); SNK_CHECK(67);
-    Any v = py::dyn::unbound();  SNK_KEEP(v); SNK_CHECK(67);
+    Any xs = py::dyn::unbound();  SNK_KEEP(xs);
+    Any ts = py::dyn::unbound();  SNK_KEEP(ts);
+    Any v = py::dyn::unbound();  SNK_KEEP(v);
     xs = py::box(list<Any>{py::box(1.0), n, py::box(2.0), n});  SNK_KEEP(xs); SNK_GC();
     // L68: print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
     bool held68 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {n, xs}));  SNK_CHECK_GC(68);
@@ -325,15 +325,34 @@ void main()
     nan_containers_dynamic::dicts(n);  SNK_CHECK(85);
     nan_containers_dynamic::sets(py::box(n));  SNK_CHECK_GC(86);
     nan_containers_dynamic::lists(py::box(n));  SNK_CHECK_GC(87);
+    // L88: half(n)
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_half, py::FaultKind::NameError,
+            "name 'half' is not defined"), 88);  SNK_GC();
     py::dyn::call(nan_containers_dynamic::half, {py::box(n)});  SNK_CHECK_GC(88);
+    // L89: half(n)
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_half, py::FaultKind::NameError,
+            "name 'half' is not defined"), 89);  SNK_GC();
     py::dyn::call(nan_containers_dynamic::half, {py::box(n)});  SNK_CHECK_GC(89);
+    // L90: pair(n, 1)
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
+            "name 'pair' is not defined"), 90);  SNK_GC();
     py::dyn::call(nan_containers_dynamic::pair, {py::box(n), py::box(Int(1))});  SNK_CHECK_GC(90);
+    // L91: pair(n, 1)
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
+            "name 'pair' is not defined"), 91);  SNK_GC();
     py::dyn::call(nan_containers_dynamic::pair, {py::box(n), py::box(Int(1))});  SNK_CHECK_GC(91);
+    // L92: pair(n, 2)
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
+            "name 'pair' is not defined"), 92);  SNK_GC();
     py::dyn::call(nan_containers_dynamic::pair, {py::box(n), py::box(Int(2))});  SNK_CHECK_GC(92);
     // L93: print(calls, half.cache_info(), pair.cache_info())
     list<str> held93 = nan_containers_dynamic::calls;  SNK_KEEP(held93);
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_half, py::FaultKind::NameError,
+            "name 'half' is not defined"), 93);  SNK_GC();
     Any held93_2 = py::dyn::callmethod(site_cache_info_1, nan_containers_dynamic::half, {});
             SNK_KEEP(held93_2); SNK_CHECK(93);
+    SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
+            "name 'pair' is not defined"), 93);  SNK_GC();
     Any held93_3 = py::dyn::callmethod(site_cache_info_2, nan_containers_dynamic::pair, {});
             SNK_KEEP(held93_3); SNK_CHECK(93);
     py::print_in_turn(held93, held93_2, held93_3);  SNK_CHECK_GC(93);
@@ -359,8 +378,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) lru_cache_1, (Any) tmp_1, (Any) cache_1);
 
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
-    nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields = py::stored_global<Any>(Any());
-            SNK_GC();
+    nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields =
+            py::stored_global<Any>(py::dyn::unbound());
 
     nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields =
             py::stored_global<Any>(py::box(
@@ -383,6 +402,8 @@ void snk_h_top()
             return py::box(f(a0_)); })});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     nan_containers_dynamic::half = py::stored_global<Any>(tmp_1);  SNK_CHECK(22);
 
+    nan_containers_dynamic::snk_h_set_half = true;
+
     // L28: cache
     Any cache_1 = ::snk::_dyn_functools::cache(
             py::dyn::module_function<py::dyn::FunctionTag<&nan_containers_dynamic::_decorated_pair>,
@@ -395,6 +416,8 @@ void snk_h_top()
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); }));
             SNK_KEEP(cache_1); SNK_DROP(lru_cache_1, tmp_1); SNK_CHECK_GC(28);
     nan_containers_dynamic::pair = py::stored_global<Any>(cache_1);  SNK_CHECK(28);
+
+    nan_containers_dynamic::snk_h_set_pair = true;
 }
 
 // The module's initialisation (nan_containers_dynamic.py's top): it runs once, at the first import

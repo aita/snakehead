@@ -36,8 +36,6 @@ GENERATOR = "send(), throw() or close() of a generator by dynamic code is a Type
 NARROWED = "a None where the class that inference found is expected is a TypeError at once, another than the later AttributeError"
 # (in both back ends)
 GAPS = {
-    **dict.fromkeys(("cases/hunted", "cases/generator_kinds",
-                     "vm/cases/yield_into_globals"), GENERATOR),
     **dict.fromkeys(("cases/narrowed_none_attribute", "cases/nonlocal_narrowed"), NARROWED),
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
@@ -53,13 +51,13 @@ GAPS = {
 }
 # (on the VM alone)
 ONLY_VM = {
-    "cases/generator_expressions": GENERATOR,
     "cases/many_locals": "a function of more than 256 registers",
 }
 UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
 COMPILED = {
     **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
+    "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
     "cases/nan_containers": "`in` of a deque of Anys does not compile yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
@@ -108,7 +106,7 @@ REFUSED: dict[str, str] = {
         "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
         "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
-        "cases/generator_values", "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
+        "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
         "cases/threads_globals", "cases/with_narrowing_kept", "cases/with_reraising_manager"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",

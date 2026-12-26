@@ -53,7 +53,7 @@ Box.e40: may raise TypeError; noalloc
 Box.e41: may raise TypeError; noalloc
 Box.e42: may raise TypeError; noalloc
 Box.e43: noraise; noalloc
-Box.e44: may raise TypeError; noalloc
+Box.e44: noraise; noalloc
 Box.e45: may raise TypeError; noalloc
 Box.e46: may raise TypeError; noalloc
 Box.e47: may raise TypeError; noalloc
@@ -144,7 +144,7 @@ lambda (line 417): may raise TypeError; noalloc
 lambda (line 418): may raise TypeError; noalloc
 lambda (line 419): may raise TypeError; noalloc
 lambda (line 420): noraise; noalloc
-lambda (line 421): may raise TypeError; noalloc
+lambda (line 421): noraise; noalloc
 lambda (line 422): may raise TypeError; noalloc
 lambda (line 423): may raise TypeError; noalloc
 lambda (line 424): may raise TypeError; noalloc

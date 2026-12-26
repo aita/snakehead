@@ -217,9 +217,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();
+    ::snk::copy::snk_h_init();  SNK_GC();
 
-    dyntyped::main();  SNK_CHECK_GC(113);
+    dyntyped::main();  SNK_CHECK(113);
 }
 
 // The module's initialisation (dyntyped.py's top): it runs once, at the first import of the module

@@ -45,8 +45,10 @@ inline Any s{};
 inline Any x{};
 inline Any _dyn_r_67_0{};
 inline bool snk_h_set_Zudyn_r_67_0{};
+inline bool snk_h_set_r{};
 inline Any _dyn_x_75_0{};
 inline bool snk_h_set_Zudyn_x_75_0{};
+inline bool snk_h_set_x{};
 
 // L5: def f(px, py):
 Any f(Any px, Any py);

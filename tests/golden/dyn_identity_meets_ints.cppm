@@ -56,8 +56,11 @@ inline Any nodes{};
 inline Any d{};
 inline Any s{};
 inline Any x{};
+inline bool snk_h_set_d{};
+inline bool snk_h_set_s{};
 inline Any _dyn_x_21_0{};
 inline bool snk_h_set_Zudyn_x_21_0{};
+inline bool snk_h_set_x{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

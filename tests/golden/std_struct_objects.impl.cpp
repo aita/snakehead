@@ -171,8 +171,8 @@ void main()
     SNK_DEF("main", 46, void);
 
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
-    Any b = py::dyn::unbound();  SNK_CHECK(47);
-    Any off = py::dyn::unbound();  SNK_CHECK(47);
+    Any b = py::dyn::unbound();
+    Any off = py::dyn::unbound();
     // L47: b = bytes(range(16))
     list<Int> comp;
             SNK_ROOTS(b, off, comp, (bytes) tmp_1, (py::shadow::ErasedWide) held,
@@ -507,7 +507,7 @@ void resized()
 {
     SNK_DEF("resized", 87, void);
 
-    Any vals = py::dyn::unbound();  SNK_CHECK(88);
+    Any vals = py::dyn::unbound();
             SNK_ROOTS(vals, (py::shadow::ErasedWide) held, (bytearray) b, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3);
     {
@@ -568,7 +568,7 @@ void made_again()
     static constinit const py::dyn::Site site_format_1{"format"};
     static constinit const py::dyn::Site site_size_1{"size"};
     static constinit const py::dyn::Site site_pack_1{"pack"};
-    Any s = py::dyn::unbound();  SNK_CHECK(103);
+    Any s = py::dyn::unbound();
             SNK_ROOTS(s, (::snk::struct_::Struct*) struct_1, (py::shadow::ErasedWide) held,
                     (str) bad, (Any) held110, (Any) held110_2, (Any) held110_3);
     // L103: s = struct.Struct(">h")

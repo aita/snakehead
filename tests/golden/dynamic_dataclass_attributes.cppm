@@ -220,6 +220,9 @@ struct F : Object {
     // (the __init__ @dataclass generates)
     void init_(Int a = 1);
 
+    // (the __repr__ @dataclass generates)
+    str repr_() const;
+
     void trace_fields(py::Tracer& t) const;
 };
 // F's member table (step 1)
@@ -251,6 +254,7 @@ inline Any snk_u_Zudyncls_GZd_level{};
 inline Any snk_u_Zudyncls_FZd_k{};
 inline Any _dyn_c_35_0{};
 inline bool snk_h_set_Zudyn_c_35_0{};
+inline bool snk_h_set_c{};
 
 // L27: def sets(o):
 Any sets(Any o);
@@ -262,7 +266,7 @@ void generated(G* o);
 SNK_SMALL Any swap(Any o);
 
 // L88: def refused(o):
-void refused(Any o);
+void refused(F* o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

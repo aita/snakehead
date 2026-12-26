@@ -69,7 +69,7 @@ str methodcaller::repr_()
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any args = py::dyn::unbound();  SNK_CHECK(360);
+    Any args = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (list<Any>) comp, (Any) a,
                     (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_3,
                     (list<Any>) comp_2, (Any) item362_38, (Any) tmp_4, (Iterator<Any>*) tmp_5,

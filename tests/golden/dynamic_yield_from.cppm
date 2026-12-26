@@ -68,8 +68,11 @@ inline Any g{};
 inline Any c{};
 inline Any _dyn_f_67_0{};
 inline bool snk_h_set_Zudyn_f_67_0{};
+inline bool snk_h_set_f{};
+inline bool snk_h_set_g{};
 inline const py::Descriptor* _dyn_c_79_0{};
 inline bool snk_h_set_Zudyn_c_79_0{};
+inline bool snk_h_set_c{};
 
 // L6: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -84,11 +87,9 @@ struct gen final : Generator<Any, Any, Any> {
     Any got;
     Any sent_1;
     KeyError* e = nullptr;
-    Any tmp_1;
-    Any tmp_2;
-    Int tmp_3;
-    str tmp_5;
-    Int tmp_4;
+    Int tmp_1;
+    str tmp_3;
+    Int tmp_2;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* held_1 = nullptr;
@@ -222,10 +223,9 @@ struct flat final : Generator<Any, Any, Any> {
     Any x;
     Any y;
     Any _dyn_y_89_8;
-    Any tmp_1;
     bool or_1;
-    bool tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
+    bool tmp_1;
+    Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     dynamic_yield_from::flat* inner_1 = nullptr;
     int tstate_1 = 0;
@@ -271,10 +271,8 @@ struct two final : Generator<Any, Any, Any> {
     Any _dyn_from_sent_97_8;
     Any tmp_1;
     Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Int tmp_5;
-    Iterator<Any>* tmp_6 = nullptr;
+    Int tmp_3;
+    Iterator<Any>* tmp_4 = nullptr;
     dynamic_yield_from::flat* inner_1 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -312,7 +310,6 @@ struct three final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any returned_1;
-    Any tmp_1;
     dynamic_yield_from::two* inner_1 = nullptr;
 
     explicit three(Any x);

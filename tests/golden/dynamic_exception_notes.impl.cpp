@@ -45,12 +45,12 @@ void main()
     static constinit const py::dyn::Site site_notes_4{"__notes__"};
     static constinit const py::dyn::Site site_upper_1{"upper"};
     static constinit const py::dyn::Site site_x_1{"x"};
-    Any e = py::dyn::unbound();  SNK_CHECK(20);
+    Any e = py::dyn::unbound();
             SNK_ROOTS(e, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
                     (Any) _dyn_e_20_4, (Any) notes_1, (Any) notes_2, (Any) held25, (Any) tmp_4,
                     (Int) held25_2, (Any) snk_u, (Any) tmp_5, (list<Any>) comp, (Any) n,
                     (Any) tmp_6, (Iterator<Any>*) generator_1, (Any) held25_4, (str) tmp_9,
-                    (Any) notes_3, (Any) tmp_11, (str) tmp_12);
+                    (Any) notes_3, (Any) tmp_10, (str) tmp_11);
     // L20: for e in (ValueError("a"), Own("b"), OSError(2, "c")):
     //          print(notes(e))
     //          note(e, "n1")
@@ -110,30 +110,24 @@ void main()
             str tmp_9 = py::exception_str(e_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(29);
             py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(29);
         } SNK_FINALLY {
-            // L28: except TypeError as e:
-            //          print(e)
-            Any tmp_10 = py::dyn::unbound();  SNK_CHECK(28);
-            e = tmp_10;  SNK_KEEP(e);
+            e = py::dyn::unbound();  SNK_KEEP(e);
         } SNK_END_TRY
     } SNK_END_TRY
     SNK_TRY {
         // L31: notes(ValueError())[0].x
         Any notes_3 = dynamic_exception_notes::notes(py::box(py::exception_with<ValueError>()));
                 SNK_KEEP(notes_3); SNK_CHECK_GC(31);
-        Any tmp_11 = py::dyn::getitem(notes_3, py::box(Int(0)));
-                SNK_KEEP(tmp_11); SNK_DROP(notes_3); SNK_CHECK_GC(31);
-        py::dyn::getattr(site_x_1, tmp_11);  SNK_CHECK(31);
+        Any tmp_10 = py::dyn::getitem(notes_3, py::box(Int(0)));
+                SNK_KEEP(tmp_10); SNK_DROP(notes_3); SNK_CHECK_GC(31);
+        py::dyn::getattr(site_x_1, tmp_10);  SNK_CHECK(31);
     } SNK_EXCEPT(AttributeError, e_3) {
         SNK_TRY {
             e = py::box(e_3);  SNK_KEEP(e); SNK_GC();
             // L33: print(e)
-            str tmp_12 = py::exception_str(e_3);  SNK_KEEP(tmp_12); SNK_CHECK_GC(33);
-            py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(33);
+            str tmp_11 = py::exception_str(e_3);  SNK_KEEP(tmp_11); SNK_CHECK_GC(33);
+            py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(33);
         } SNK_FINALLY {
-            // L32: except AttributeError as e:
-            //          print(e)
-            Any tmp_13 = py::dyn::unbound();  SNK_CHECK(32);
-            e = tmp_13;  SNK_KEEP(e);
+            e = py::dyn::unbound();  SNK_KEEP(e);
         } SNK_END_TRY
     } SNK_END_TRY
 }

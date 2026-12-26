@@ -99,8 +99,11 @@ struct Buf : Object {
 inline Any d{};
 inline Any c{};
 inline Any k{};
+inline bool snk_h_set_d{};
+inline bool snk_h_set_c{};
 inline str _dyn_k_76_0{};
 inline bool snk_h_set_Zudyn_k_76_0{};
+inline bool snk_h_set_k{};
 
 // L16: def show(f):
 void show(fn<Any()> f);

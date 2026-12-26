@@ -133,7 +133,7 @@ struct Box : Object {
     SNK_SMALL void e0();
 
     // L72: def e1(self):
-    SNK_SMALL void e1();
+    void e1();
 
     // L75: def e2(self):
     SNK_SMALL void e2();
@@ -148,7 +148,7 @@ struct Box : Object {
     void e5();
 
     // L87: def e6(self):
-    SNK_SMALL void e6();
+    void e6();
 
     // L90: def e7(self):
     void e7();

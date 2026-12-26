@@ -78,18 +78,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_index_1{"index"};
+    dynamic_dataclass_eq::a = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_dataclass_eq::g = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Never*) tmp_3, (Any) tmp_4, (Any) tmp_5, (Never*) tmp_6,
                     (Any) tmp_7, (Never*) tmp_8, (D*) snk_u, (Never*) tmp_9, (list<D*>) snk_u_1,
                     (Any) snk_u_2, (Never*) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) snk_u_3,
                     (Never*) tmp_14, (Any) tmp_15, (Any) tmp_16, (Never*) tmp_18, (Any) tmp_19,
                     (Any) tmp_20, (Never*) tmp_21, (Any) tmp_22, (Never*) tmp_23, (Any) tmp_24,
                     (Never*) tmp_25, (Any) tmp_26, (Any) held36, (Any) held36_2, (Any) held36_3,
-                    (Any) held36_4, (Any) held38, (Any) held38_2, (Any) value_1, (Any) tmp_28,
-                    (Any) held38_3);
-    dynamic_dataclass_eq::a = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_dataclass_eq::g = py::stored_global<Any>(Any());  SNK_GC();
-
+                    (Any) held36_4, (Any) held38, (Any) held38_2, (Any) value_1, (Any) tmp_28);
     // L27: a = Never(1)
+
     Any tmp_1 = py::box(py::init(py::make<Never>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     dynamic_dataclass_eq::a = py::stored_global<Any>(tmp_1);  SNK_CHECK(27);
     // L28: nan = float("nan")
@@ -144,9 +143,6 @@ void snk_h_top()
     chain_2 = py::dyn::eq(tmp_20, py::box(std::tuple<Any>{tmp_22}));  SNK_GC();
     py::print(chain_1, tmp_10, tmp_17, chain_2);  SNK_GC();
 
-
-    // L36: print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)],
-    //         [G(nan)]))
     // L36: print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)],
     //         [G(nan)]))
     Never* tmp_23 = py::dyn::to_object<Never>(dynamic_dataclass_eq::a, false);
@@ -180,13 +176,7 @@ void snk_h_top()
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
             py::box(Int(1))))}));  SNK_KEEP(held36_4); SNK_CHECK_GC(36);
 
-    py::print_with(" ", " ", held36);  SNK_CHECK_GC(36);
-
-    py::print_with(" ", " ", held36_2);  SNK_CHECK_GC(36);
-
-    py::print_with(" ", " ", held36_3);  SNK_CHECK_GC(36);
-
-    py::print_with(" ", "\n", held36_4);  SNK_CHECK_GC(36);
+    py::print_in_turn(held36, held36_2, held36_3, held36_4);  SNK_CHECK_GC(36);
     dynamic_dataclass_eq::g = py::stored_global<Any>(
             py::box(py::init_rooted(py::make<G>(), py::box(dynamic_dataclass_eq::nan),
             py::box(Int(1)))));  SNK_GC();
@@ -195,7 +185,6 @@ void snk_h_top()
             SNK_KEEP(held38); SNK_CHECK(38);
     Any held38_2 = dynamic_dataclass_eq::same(py::box(list<Any>{dynamic_dataclass_eq::g}),
             py::box(list<Any>{dynamic_dataclass_eq::g}));  SNK_KEEP(held38_2); SNK_CHECK_GC(38);
-    // L38: print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
     bool tmp_27 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
             {py::box(py::init_rooted(py::make<G>(), dynamic_dataclass_eq::a, py::box(Int(1)))),
@@ -219,10 +208,8 @@ void snk_h_top()
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
-    Any held38_3 = value_1;  SNK_KEEP(held38_3); SNK_DROP(value_1);
-    py::print_with(" ", " ", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
-    py::print_with(" ", " ", held38_2);  SNK_DROP(held38_2); SNK_CHECK_GC(38);
-    py::print_with(" ", "\n", held38_3);  SNK_DROP(held38_3); SNK_CHECK_GC(38);
+    py::print_in_turn(held38, held38_2, value_1);
+            SNK_DROP(held38_2, held38, value_1); SNK_CHECK_GC(38);
 }
 
 // The module's initialisation (dynamic_dataclass_eq.py's top): it runs once, at the first import of
@@ -268,6 +255,7 @@ void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");
@@ -276,6 +264,7 @@ void G::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->v);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(G, "G", "__main__");

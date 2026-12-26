@@ -40,7 +40,7 @@ void main()
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_y_2{"y"};
     static constinit const py::dyn::Site site_init_2{"__init__"};
-    Any o = py::dyn::unbound();  SNK_CHECK(15);
+    Any o = py::dyn::unbound();
             SNK_ROOTS(o, (py::shadow::ErasedWide) held, (const py::Descriptor*) c, (A*) tcall_value,
                     (const py::Descriptor*) tcall_type, (Any) held19, (Any) held19_2,
                     (Any) held19_3, (Any) f, (Any) held22, (Any) held22_2);

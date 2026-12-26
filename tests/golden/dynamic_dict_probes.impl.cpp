@@ -72,8 +72,8 @@ void main()
     static constinit const py::dyn::Site site_clear_2{"clear"};
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_clear_3{"clear"};
-    Any d = py::dyn::unbound();  SNK_CHECK(22);
-    Any d2 = py::dyn::unbound();  SNK_CHECK(22);
+    Any d = py::dyn::unbound();
+    Any d2 = py::dyn::unbound();
             SNK_ROOTS(d, d2, (Any) tmp_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
                     (Any) snk_u_3, (Any) tmp_3, (Any) snk_u_4, (Any) snk_u_5, (Any) tmp_4,
                     (Any) snk_u_6, (Any) snk_u_7, (Any) tmp_5, (Any) snk_u_8, (Any) snk_u_9,
@@ -171,7 +171,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dict_probes::LOG = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_dict_probes::LOG = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_dict_probes::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
 

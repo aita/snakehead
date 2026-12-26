@@ -67,7 +67,7 @@ void work(Any o, Any k, Any bad)
     static constinit const py::dyn::Site site_append_7{"append"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_append_8{"append"};
-    Any v = py::dyn::unbound();  SNK_CHECK(22);
+    Any v = py::dyn::unbound();
             SNK_ROOTS(o, k, bad, v, (Any) tmp_2, (Any) snk_u, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Node*) node_1, (Any) tmp_9,
                     (list<Any>) values, (str) t, (Any) tmp_10, (Any) tmp_13, (Any) tmp_15,
@@ -293,7 +293,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
-            py::stored_global<Any>(Any()));  SNK_GC();
+            py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
             py::stored_global<Any>(py::box(Int(0))));  SNK_GC();
 

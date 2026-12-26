@@ -44,9 +44,13 @@ struct Sub : ::snk::_dyn_collections::ChainMap {
 
 inline Any c{};
 inline Any d{};
+inline bool snk_h_set_c{};
 inline Any k{};
+inline bool snk_h_set_k{};
 inline Any v{};
+inline bool snk_h_set_v{};
 inline Any i{};
+inline bool snk_h_set_i{};
 inline Any a{};
 inline Any b{};
 inline bool snk_h_set_a{};

@@ -14,3 +14,5 @@ $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 8)
 lambda (line 12): noraise; noalloc
 lambda (line 15): noraise; noalloc
+lambda (line 15): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 makes a function value, which allocates
+lambda (line 15): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 makes a function value, which allocates

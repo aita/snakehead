@@ -32,8 +32,6 @@ struct echo final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     Any x;
     Any y;
-    Any tmp_1;
-    Any tmp_2;
 
     echo();
 

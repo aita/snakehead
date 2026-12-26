@@ -2,11 +2,11 @@ snakehead-sourcemap 1
 file dynamic_dataclass_eq.cppm dynamic_dataclass_eq.py
 30 6 class Never:
 47 16 class D:
-64 22 class G:
-g 111
-112 22 class G:
-g 115
-116 22 class G:
+65 22 class G:
+g 113
+114 22 class G:
+g 117
+118 22 class G:
 file dynamic_dataclass_eq.impl.cpp dynamic_dataclass_eq.py
 28 7 def __init__(self, x):
 30 8 self.x = x
@@ -19,11 +19,11 @@ g 50
 68 33 return x == y, x != y
 f 64 73 32 same
 76 0 
-93 27 a = Never(1)
-96 28 nan = float("nan")
-100 29 print([D(a, 1)] == [D(a, 1)], D(a, 1) in [D(a, 1)], {"k": D(a, 1)} == {"k": D(a, 1)}, (D(a, 1),) == (D(a, 1),))
-152 36 print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)], [G(nan)]))
-190 37 g = G(nan)
-194 38 print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
-f 77 226 1 <module>
-230 0 
+92 27 a = Never(1)
+95 28 nan = float("nan")
+99 29 print([D(a, 1)] == [D(a, 1)], D(a, 1) in [D(a, 1)], {"k": D(a, 1)} == {"k": D(a, 1)}, (D(a, 1),) == (D(a, 1),))
+148 36 print(same(D(a, 1), D(a, 1)), same(G(a), G(a)), same(G(nan), G(nan)), same([G(nan)], [G(nan)]))
+180 37 g = G(nan)
+184 38 print(same(g, g), same([g], [g]), [G(a)].index(G(a)) if G(a) in [G(a)] else None)
+f 77 213 1 <module>
+217 0 

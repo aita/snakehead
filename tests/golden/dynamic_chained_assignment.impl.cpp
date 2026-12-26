@@ -33,12 +33,12 @@ void f(Any o, Any k)
     static constinit const py::dyn::Site site_q_2{"q"};
     static constinit const py::dyn::Site site_p_3{"p"};
     static constinit const py::dyn::Site site_p_4{"p"};
-    Any x = py::dyn::unbound();  SNK_CHECK(6);
-    Any y = py::dyn::unbound();  SNK_CHECK(6);
-    Any d = py::dyn::unbound();  SNK_CHECK(6);
-    Any a = py::dyn::unbound();  SNK_CHECK(6);
-    Any b = py::dyn::unbound();  SNK_CHECK(6);
-    Any z = py::dyn::unbound();  SNK_CHECK(6);
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();
+    Any d = py::dyn::unbound();
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+    Any z = py::dyn::unbound();
             SNK_ROOTS(o, k, x, y, d, a, b, z, (Any) part_same, (Any) part_same_2, (Any) tmp_2,
                     (Any) tmp_3, (Any) part_same_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8,
                     (Any) chained17_4, (Any) tmp_13);
@@ -103,9 +103,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
+    dynamic_chained_assignment::c = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_chained_assignment::g = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) part_same, (Any) tmp_1, (Any) tmp_3);
-    dynamic_chained_assignment::c = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_chained_assignment::g = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_chained_assignment::c = py::stored_global<Any>(py::box(py::make<C>()));  SNK_GC();
     dynamic_chained_assignment::f(dynamic_chained_assignment::c, py::box(Int(1)));
             SNK_CHECK_GC(21);

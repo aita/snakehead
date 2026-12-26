@@ -58,8 +58,10 @@ inline Any v{};
 inline Any k{};
 inline Any _dyn_v_19_0{};
 inline bool snk_h_set_Zudyn_v_19_0{};
+inline bool snk_h_set_v{};
 inline Any _dyn_k_20_4{};
 inline bool snk_h_set_Zudyn_k_20_4{};
+inline bool snk_h_set_k{};
 inline Any _dyn_v_31_0{};
 inline bool snk_h_set_Zudyn_v_31_0{};
 
@@ -101,7 +103,7 @@ inline const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_P_methods_[] = {
     {"_make", snk_dyn_P_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<P*>(o)->_make(a[0]); }},
+         return static_cast<P*>(o)->_make(a[0]); }, true},
 };
 inline const py::dyn::Field snk_dyn_P_attrs_[] = {
     {"_fields", [](Object* ) -> Any { return dynamic_delete_refused::snk_u_Zudyncls_PZd_Zufields; },

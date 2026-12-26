@@ -15,4 +15,4 @@ class Enum: heap
   def __deepcopy__(memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; noalloc; escapes self
   def _add_(members: Any, member: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes members, member
   def _auto_(members: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes members
-cpp-interface 15b18bd971a565aaabbe3a0b479ed1d1
+cpp-interface 01fda0bc762646b5f8a2833ada44f2b6

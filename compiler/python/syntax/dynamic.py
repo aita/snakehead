@@ -488,35 +488,6 @@ def yields(x: Expr) -> bool:
             return False
 
 
-def yields_inside(x: Expr) -> bool:
-    match x.e:
-        case Yield() | YieldFrom():
-            return True
-        case Lambda():
-            return False
-        case _:
-            return any(yields_inside(y) for y in children(x))
-
-
-def gives_value(ss: list[Stmt]) -> bool:
-    """Whether a generator's body has a `return x`, or reads what is sent to it."""
-    return any(gives(s) for s in ss)
-
-
-def gives(s: Stmt) -> bool:
-    match s.s:
-        case Return(x) if x is not None:
-            match x.e:
-                case Constant("None"):
-                    return False
-                case _:
-                    return True
-        case ExprStmt(Expr(e=Yield() | YieldFrom())) | FunctionDef() | ClassDef():
-            return False
-        case _:
-            return any(yields_inside(x) for x in own_exprs(s)) or any(gives_value(b) for b in blocks(s))
-
-
 def returns_value(only_yield: bool, ss: list[Stmt]) -> bool:
     """Whether a body returns a value or yields (not looking into nested functions and classes)."""
     for s in ss:
@@ -573,7 +544,7 @@ class Function:
         if t == "":
             t = "None"
             if returns_value(True, f.body):
-                t = "Generator" if gives_value(f.body) else "Iterator"
+                t = "Generator"  # (any may be sent to, and delegated to)
             elif returns_value(False, f.body):
                 t = "Any"
         if t == "Any" and len(f.body) > 0:

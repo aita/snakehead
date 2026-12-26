@@ -30,8 +30,8 @@ Any parts(Any s)
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_split_2{"split"};
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(7);
-    Any n = py::dyn::unbound();  SNK_CHECK(7);
+    Any out_ = py::dyn::unbound();
+    Any n = py::dyn::unbound();
             SNK_ROOTS(s, out_, n, (Any) piece, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
                     (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) unpacked11_8,
                     (std::pair<Any, Any>) items11_8, (Any) word, (Any) rest);

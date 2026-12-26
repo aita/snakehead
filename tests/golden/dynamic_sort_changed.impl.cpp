@@ -99,8 +99,8 @@ void main()
 {
     SNK_DEF("main", 24, void);
 
-    Any make = py::dyn::unbound();  SNK_CHECK(25);
-    Any xs = py::dyn::unbound();  SNK_CHECK(25);
+    Any make = py::dyn::unbound();
+    Any xs = py::dyn::unbound();
             SNK_ROOTS(make, xs, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held,
                     (Any) _dyn_make_25_4, (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) held38,
                     (Any) held38_2, (Any) tmp_7, (Any) held38_3, (Any) snk_u, (Any) tmp_8,

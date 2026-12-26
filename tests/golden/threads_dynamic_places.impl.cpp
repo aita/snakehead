@@ -175,7 +175,7 @@ void work(Any make, Any out_, Any at)
 {
     SNK_DEF("work", 63, void);
 
-    Any total = py::dyn::unbound();  SNK_CHECK(64);  SNK_ROOTS(make, out_, at, total);
+    Any total = py::dyn::unbound();  SNK_ROOTS(make, out_, at, total);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     for (std::int64_t i = 0; i < 4000; ) {  SNK_GC_POLL(65);
         const std::int64_t i_end_1 = py::range_block_end(i, 4000, 1);
@@ -197,9 +197,9 @@ void main()
 
     static constinit const py::dyn::Site site_start_1{"start"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any makers = py::dyn::unbound();  SNK_CHECK(71);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(71);
-    Any threads = py::dyn::unbound();  SNK_CHECK(71);
+    Any makers = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
+    Any threads = py::dyn::unbound();
             SNK_ROOTS(makers, out_, threads, (list<Int>) tmp_1, (Int) tmp_2, (list<Int>) value_1,
                     (list<Any>) comp, (Int) count73_75, (Any) counted73_75, (Iterator<Any>*) tmp_3,
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held,
@@ -268,8 +268,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::threading::snk_h_init();  SNK_GC();
-    py::store_global(threads_dynamic_places::snk_u_Zudyncls_CZd_k, py::stored_global<Any>(Any()));
-            SNK_GC();
+    py::store_global(threads_dynamic_places::snk_u_Zudyncls_CZd_k,
+            py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_places::snk_u_Zudyncls_CZd_k,
             py::stored_global<Any>(py::box(Int(7))));  SNK_GC();
 

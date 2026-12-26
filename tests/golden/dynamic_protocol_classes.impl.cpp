@@ -141,6 +141,7 @@ void Movie::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->title);
     py::trace(t, this->year);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Movie, "Movie", "__main__");

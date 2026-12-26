@@ -4284,8 +4284,8 @@ f 165 223 34 back
 269 45 print(back(i, False), back(i, True))
 276 46 out = io.BytesIO()
 280 47 with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as g:
-288 48 g.write(b"abc")
-l 285 289
-291 49 print(gzip.decompress(out.getvalue()))
-f 227 294 1 <module>
-298 1 """A compressed file open for writing and let go of is finished by the collection that finds it, or at the program's end."""
+290 48 g.write(b"abc")
+l 285 292
+294 49 print(gzip.decompress(out.getvalue()))
+f 227 297 1 <module>
+301 1 """A compressed file open for writing and let go of is finished by the collection that finds it, or at the program's end."""

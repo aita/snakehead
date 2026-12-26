@@ -69,11 +69,11 @@ void main()
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
-    Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(4);
-    Any e = py::dyn::unbound();  SNK_KEEP(e); SNK_CHECK(4);
-    Any v = py::dyn::unbound();  SNK_KEEP(v); SNK_CHECK(4);
-    Any w = py::dyn::unbound();  SNK_KEEP(w); SNK_CHECK(4);
-    Any t = py::dyn::unbound();  SNK_KEEP(t); SNK_CHECK(4);
+    Any d = py::dyn::unbound();  SNK_KEEP(d);
+    Any e = py::dyn::unbound();  SNK_KEEP(e);
+    Any v = py::dyn::unbound();  SNK_KEEP(v);
+    Any w = py::dyn::unbound();  SNK_KEEP(w);
+    Any t = py::dyn::unbound();  SNK_KEEP(t);
     py::set<Int> s = py::set<Int>{1, 2};  SNK_KEEP(s);
     py::set<Int> a = s;  SNK_KEEP(a);
     s |= py::set<Int>{3};  SNK_KEEP(s); SNK_GC();
@@ -148,11 +148,8 @@ void main()
                     e = py::box(e_2);  SNK_KEEP(e);
                     py::print("TypeError");
                 } SNK_FINALLY {
-                    // L46: except TypeError as e:
-                    //          print("TypeError")
-                    Any tmp_4 = py::dyn::unbound();  SNK_CHECK(46);
-                    e = tmp_4;  SNK_KEEP(e);
-                } SNK_END_TRY
+                    e = py::dyn::unbound();  SNK_KEEP(e);
+                } SNK_END_GUARD  py::expect_none_left();
             } SNK_END_TRY
         }
     }

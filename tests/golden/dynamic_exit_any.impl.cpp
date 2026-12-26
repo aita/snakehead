@@ -103,7 +103,7 @@ void go(Any m)
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
     static constinit const py::dyn::Site site_exit_1{"__exit__"};
     static constinit const py::dyn::Site site_exit_2{"__exit__"};
-    Any x = py::dyn::unbound();  SNK_CHECK(32);
+    Any x = py::dyn::unbound();
     Any _dyn_with_mgr_32_9 = m;
             SNK_ROOTS(m, x, _dyn_with_mgr_32_9, (Any) _dyn_with_got_32_9, (Any) tmp_2);
     Any _dyn_with_got_32_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_32_9, {});

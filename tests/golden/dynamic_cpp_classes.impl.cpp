@@ -390,7 +390,7 @@ void money()
     static constinit const py::dyn::Site site_scaled_2{"scaled"};
     static constinit const py::dyn::Site site_scaled_3{"scaled"};
     static constinit const py::dyn::Site site_scaled_4{"scaled"};
-    Any a = py::dyn::unbound();  SNK_CHECK(109);
+    Any a = py::dyn::unbound();
             SNK_ROOTS(a, (Money*) b, (Any) tmp_1, (Any) held111, (Any) held111_2, (Any) held111_3,
                     (Any) tmp_2, (Any) held111_4, (Any) held111_5, (Any) tmp_3, (Any) tmp_4,
                     (str) held112, (Any) tmp_5, (Any) held112_2, (str) held112_3, (str) tmp_6,
@@ -589,8 +589,8 @@ void shapes()
     static constinit const py::dyn::Site site_color_3{"color"};
     static constinit const py::dyn::Site site_missing_1{"missing"};
     static constinit const py::dyn::Site site_area_2{"area"};
-    Any sq = py::dyn::unbound();  SNK_CHECK(157);
-    Any m = py::dyn::unbound();  SNK_CHECK(157);
+    Any sq = py::dyn::unbound();
+    Any m = py::dyn::unbound();
     // L157: for s in [Shape(1), Square(3)]:
     //           print(s.describe(), s.area(), s.sides, s.name)
     Shape* shape_1 = py::init(py::make<Shape>(), 1);  SNK_CHECK(157);
@@ -696,11 +696,11 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = py::stored_global<Any>(Any());  SNK_GC();
+    dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = py::stored_global<Any>(py::box(Int(1)));
             SNK_GC();
     dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = py::stored_global<Any>(py::box(Int(0)));

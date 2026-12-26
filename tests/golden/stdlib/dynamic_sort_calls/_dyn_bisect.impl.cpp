@@ -30,7 +30,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
 {
     SNK_LIB_FRAME(Any);
 
-    Any mid = py::dyn::unbound();  SNK_CHECK(30);
+    Any mid = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_9);
     // L42: if lo < 0:
     //          raise ValueError('lo must be non-negative')
@@ -116,7 +116,7 @@ Any bisect_left(Any a, Any x, Any lo, Any hi, Any key)
 {
     SNK_LIB_FRAME(Any);
 
-    Any mid = py::dyn::unbound();  SNK_CHECK(84);
+    Any mid = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_9);
     // L96: if lo < 0:
     //          raise ValueError('lo must be non-negative')

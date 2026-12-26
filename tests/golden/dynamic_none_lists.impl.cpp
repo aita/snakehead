@@ -62,8 +62,8 @@ void Piles::push(D* d, Int i)
     // L12: self.piles[i] = d
     SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object does not support item assignment"),
             12);
-    list<D*> part_none_held = py::not_none(this->piles);
-    SNK_REQUIRE(part_none_held.put(i, d), 12);
+    list<D*> part_none_held_12_21 = py::not_none(this->piles);
+    SNK_REQUIRE(part_none_held_12_21.put(i, d), 12);
 }
 
 // L13: def pop(self, i):
@@ -80,12 +80,12 @@ D* Piles::pop(Int i)
         // L15: raise Exception("empty")
         SNK_RAISE(py::exception_with<Exception>(py::box(str("empty"))), 15);
     }
-    D* part_none_value = top->next;
+    D* part_none_value_16_21 = top->next;
     // L16: self.piles[i] = top.next
     SNK_REQUIRE(py::not_none_or(this->piles, "'NoneType' object does not support item assignment"),
             16);
-    list<D*> part_none_held = py::not_none(this->piles);
-    SNK_REQUIRE(part_none_held.put(i, part_none_value), 16);
+    list<D*> part_none_held_16_21 = py::not_none(this->piles);
+    SNK_REQUIRE(part_none_held_16_21.put(i, part_none_value_16_21), 16);
     top->next = nullptr;
     return top;
 }

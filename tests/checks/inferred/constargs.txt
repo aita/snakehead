@@ -7,9 +7,9 @@
 ./recs.py:10: out: list[tuple[bytes]]
 ./recs.py:10: out: list[tuple[int]]
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> Any
-./recs.py:16: def first(data: bytes, fmt: str = ...) -> int
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> bytes
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> float
+./recs.py:16: def first(data: bytes, fmt: str = ...) -> int
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> int
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> int
 ./recs.py:16: def first(data: bytes, fmt: str = ...) -> int

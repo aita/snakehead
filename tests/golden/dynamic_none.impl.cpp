@@ -166,15 +166,16 @@ SNK_SMALL void Box::e0()
 }
 
 // L72: def e1(self):
-SNK_SMALL void Box::e1()
+void Box::e1()
 {
     SNK_DEF("e1", 72, void);
 
     // L73: print(self.item.heavy(noisy(3)))
     SNK_REQUIRE(py::not_none_attr_ok(this->item, "heavy"), 73);
-    Item* self_1 = py::not_none(this->item);
+    Item* part_called_on = py::not_none(this->item);
     Int noisy_1 = dynamic_none::noisy(3);  SNK_CHECK(73);
-    py::print(self_1->heavy(noisy_1));
+    bool part_called_on_result = part_called_on->heavy(noisy_1);
+    py::print(part_called_on_result);  SNK_GC();
 }
 
 // L75: def e2(self):
@@ -219,31 +220,38 @@ void Box::e5()
     SNK_DEF("e5", 84, void);
 
     // L85: print(self.xs[noisy(1)])
-    Optional<list<Int>> part_none_of = this->xs;
-    Int part_none_index0 = dynamic_none::noisy(1);  SNK_CHECK(85);
-            SNK_ROOTS(part_none_of, part_none_index0);
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object is not subscriptable"), 85);
+    Optional<list<Int>> part_none_of_85_31 = this->xs;
+    Int part_none_index0_85_30 = dynamic_none::noisy(1);  SNK_CHECK(85);
+            SNK_ROOTS(part_none_of_85_31, part_none_index0_85_30);
+    SNK_REQUIRE(py::not_none_or(part_none_of_85_31, "'NoneType' object is not subscriptable"), 85);
             SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(py::not_none(part_none_of).item(part_none_index0, item_1), 85);
-            SNK_DROP(part_none_of);
-    Int part_none_item = item_1;
-    py::print(part_none_item);  SNK_CHECK_GC(85);
+    SNK_REQUIRE(py::not_none(part_none_of_85_31).item(part_none_index0_85_30, item_1), 85);
+            SNK_DROP(part_none_of_85_31);
+    Int part_none_item_85_31 = item_1;
+    py::print(part_none_item_85_31);  SNK_CHECK_GC(85);
 }
 
 // L87: def e6(self):
-SNK_SMALL void Box::e6()
+void Box::e6()
 {
     SNK_DEF("e6", 87, void);
 
     // L88: print(self.xs[self.m])
-    SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not subscriptable"), 88);
-    list<Int> tmp_1 = py::not_none(this->xs);
-    SNK_REQUIRE(py::not_none_or(this->m, "list indices must be integers or slices, not NoneType"),
-            88);
+    Optional<list<Int>> part_none_of_88_29 = this->xs;
+    Optional<Int> part_none_index0_88_28 = this->m;
+            SNK_ROOTS(part_none_of_88_29, part_none_index0_88_28, (list<Int>) tmp_1);
+    SNK_REQUIRE(py::not_none_or(part_none_of_88_29, "'NoneType' object is not subscriptable"), 88);
+            SNK_GC();
+    list<Int> tmp_1 = py::not_none(part_none_of_88_29);
+            SNK_KEEP(tmp_1); SNK_DROP(part_none_of_88_29);
+    SNK_REQUIRE(py::not_none_or(part_none_index0_88_28,
+            "list indices must be integers or slices, not NoneType"), 88);  SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_1.item(py::not_none(this->m), item_1), 88);
-    py::print(item_1);  SNK_CHECK(88);
+    SNK_REQUIRE(tmp_1.item(py::not_none(part_none_index0_88_28), item_1), 88);
+            SNK_DROP(part_none_index0_88_28, tmp_1);
+    Int part_none_item_88_29 = item_1;
+    py::print(part_none_item_88_29);  SNK_CHECK_GC(88);
 }
 
 // L90: def e7(self):
@@ -252,14 +260,15 @@ void Box::e7()
     SNK_DEF("e7", 90, void);
 
     // L91: print(self.xs[noisy(0) : 2])
-    Optional<list<Int>> part_none_of = this->xs;
-    Int part_none_index0 = dynamic_none::noisy(0);  SNK_CHECK(91);
-            SNK_ROOTS(part_none_of, part_none_index0, (list<Int>) part_none_item);
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object is not subscriptable"), 91);
+    Optional<list<Int>> part_none_of_91_35 = this->xs;
+    Int part_none_index0_91_30 = dynamic_none::noisy(0);  SNK_CHECK(91);
+            SNK_ROOTS(part_none_of_91_35, part_none_index0_91_30, (list<Int>) part_none_item_91_35);
+    SNK_REQUIRE(py::not_none_or(part_none_of_91_35, "'NoneType' object is not subscriptable"), 91);
             SNK_GC();
-    list<Int> part_none_item = py::not_none(part_none_of).slice(part_none_index0, 2);
-            SNK_KEEP(part_none_item); SNK_DROP(part_none_of); SNK_GC();
-    py::print(part_none_item);  SNK_DROP(part_none_item); SNK_CHECK_GC(91);
+    list<Int> part_none_item_91_35 =
+            py::not_none(part_none_of_91_35).slice(part_none_index0_91_30, 2);
+            SNK_KEEP(part_none_item_91_35); SNK_DROP(part_none_of_91_35); SNK_GC();
+    py::print(part_none_item_91_35);  SNK_DROP(part_none_item_91_35); SNK_CHECK_GC(91);
 }
 
 // L93: def e8(self):
@@ -279,17 +288,17 @@ void Box::e9()
     SNK_DEF("e9", 96, void);
 
     // L97: print(self.xs[self.item.w - 3])
-    Optional<list<Int>> part_none_of = this->xs;
+    Optional<list<Int>> part_none_of_97_38 = this->xs;
     SNK_REQUIRE(py::not_none_attr_ok(this->item, "w"), 97);
-    Int part_none_index0 = py::not_none(this->item)->w - 3;
-            SNK_ROOTS(part_none_of, part_none_index0);
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object is not subscriptable"), 97);
+    Int part_none_index0_97_37 = py::not_none(this->item)->w - 3;
+            SNK_ROOTS(part_none_of_97_38, part_none_index0_97_37);
+    SNK_REQUIRE(py::not_none_or(part_none_of_97_38, "'NoneType' object is not subscriptable"), 97);
             SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(py::not_none(part_none_of).item(part_none_index0, item_1), 97);
-            SNK_DROP(part_none_of);
-    Int part_none_item = item_1;
-    py::print(part_none_item);  SNK_CHECK_GC(97);
+    SNK_REQUIRE(py::not_none(part_none_of_97_38).item(part_none_index0_97_37, item_1), 97);
+            SNK_DROP(part_none_of_97_38);
+    Int part_none_item_97_38 = item_1;
+    py::print(part_none_item_97_38);  SNK_CHECK_GC(97);
 }
 
 // L99: def e10(self):
@@ -811,15 +820,9 @@ SNK_SMALL void Box::e44()
     SNK_DEF("e44", 201, void);
 
     // L202: print(1 < self.n < 100)
-    SNK_REQUIRE(py::not_none_or(this->n,
-            "'<' not supported between instances of 'int' and 'NoneType'"), 202);
-    bool and_1 = 1 < py::not_none(this->n);
-    if (and_1) {
-        SNK_REQUIRE(py::not_none_or(this->n,
-                "'<' not supported between instances of 'NoneType' and 'int'"), 202);
-        and_1 = py::not_none(this->n) < 100;
-    }
-    py::print(and_1);
+    Any tmp_1 = py::box(Int(1));
+    Any tmp_2 = std::visit([](const auto& v) { return py::box(v); }, this->n);
+    py::print(py::dyn::lt(tmp_1, tmp_2) && py::dyn::lt(tmp_2, py::box(Int(100))));
 }
 
 // L204: def e45(self):
@@ -942,15 +945,15 @@ void Box::e53()
     SNK_DEF("e53", 228, void);
 
     // L229: print(self.call(noisy(3)))
-    fn<Any(Any)> part_none_called = this->call;
-    Int part_none_argument0 = dynamic_none::noisy(3);  SNK_CHECK(229);
-            SNK_ROOTS(part_none_called, part_none_argument0, (Any) result_1);
-    SNK_REQUIRE(py::not_none_or(part_none_called, "'NoneType' object is not callable"), 229);
+    fn<Any(Any)> part_none_called_229_33 = this->call;
+    Int part_none_argument0_229_33 = dynamic_none::noisy(3);  SNK_CHECK(229);
+            SNK_ROOTS(part_none_called_229_33, part_none_argument0_229_33, (Any) result_1);
+    SNK_REQUIRE(py::not_none_or(part_none_called_229_33, "'NoneType' object is not callable"), 229);
             SNK_GC();
-    Any result_1 = py::not_none(part_none_called)(py::box(part_none_argument0));
-            SNK_KEEP(result_1); SNK_DROP(part_none_called); SNK_CHECK_GC(229);
-    Any part_none_result = result_1;  SNK_DROP(result_1);
-    py::print(part_none_result);  SNK_CHECK_GC(229);
+    Any result_1 = py::not_none(part_none_called_229_33)(py::box(part_none_argument0_229_33));
+            SNK_KEEP(result_1); SNK_DROP(part_none_called_229_33); SNK_CHECK_GC(229);
+    Any part_none_result_229_33 = result_1;  SNK_DROP(result_1);
+    py::print(part_none_result_229_33);  SNK_CHECK_GC(229);
 }
 
 // L231: def e54(self):
@@ -1075,13 +1078,14 @@ SNK_SMALL void Box::s0()
 {
     SNK_DEF("s0", 252, void);
 
-    Optional<Int> part_none_before = this->n;
-    std::int64_t part_none_given = 1;
+    Optional<Int> part_none_before_253_14 = this->n;
+    std::int64_t part_none_given_253_14 = 1;
     // L253: self.n += 1
-    SNK_REQUIRE(py::not_none_or(part_none_before,
+    SNK_REQUIRE(py::not_none_or(part_none_before_253_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'int'"), 253);
-    Int part_none_after = py::not_none(part_none_before) + py::small(part_none_given);
-    this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::some, part_none_after});
+    Int part_none_after_253_14 = py::not_none(part_none_before_253_14) +
+            py::small(part_none_given_253_14);
+    this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::some, part_none_after_253_14});
     py::print(0);
 }
 
@@ -1090,13 +1094,13 @@ SNK_SMALL void Box::s1()
 {
     SNK_DEF("s1", 256, void);
 
-    Optional<Int> part_none_before = this->n;
-    Int part_none_given = dynamic_none::noisy(1);  SNK_CHECK(257);
+    Optional<Int> part_none_before_257_14 = this->n;
+    Int part_none_given_257_14 = dynamic_none::noisy(1);  SNK_CHECK(257);
     // L257: self.n -= noisy(1)
-    SNK_REQUIRE(py::not_none_or(part_none_before,
+    SNK_REQUIRE(py::not_none_or(part_none_before_257_14,
             "unsupported operand type(s) for -=: 'NoneType' and 'int'"), 257);
-    Int part_none_after = py::not_none(part_none_before) - part_none_given;
-    this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::some, part_none_after});
+    Int part_none_after_257_14 = py::not_none(part_none_before_257_14) - part_none_given_257_14;
+    this->n = py::stored<Optional<Int>>(this, Optional<Int>{py::some, part_none_after_257_14});
     py::print(0);
 }
 
@@ -1105,15 +1109,16 @@ void Box::s2()
 {
     SNK_DEF("s2", 260, void);
 
-    Optional<double> part_none_before = this->f;
-    Optional<Int> part_none_given = this->n;
+    Optional<double> part_none_before_261_14 = this->f;
+    Optional<Int> part_none_given_261_14 = this->n;
     // L261: self.f += self.n
-    Optional<double> part_none_left = part_none_before;
+    Optional<double> part_none_left = part_none_before_261_14;
     // L261: self.f += self.n
-    Optional<Int> part_none_right = part_none_given;
+    Optional<Int> part_none_right = part_none_given_261_14;
     // L261: self.f += self.n
     double value_1;
-            SNK_ROOTS(this, part_none_before, part_none_given, part_none_left, part_none_right);
+            SNK_ROOTS(this, part_none_before_261_14, part_none_given_261_14, part_none_left,
+                    part_none_right);
     if (part_none_right == none) {
         SNK_REQUIRE(py::not_none_or(part_none_left,
                 "unsupported operand type(s) for +=: 'NoneType' and 'NoneType'"), 261);  SNK_GC();
@@ -1125,14 +1130,14 @@ void Box::s2()
     }
     SNK_REQUIRE(py::not_none_or(part_none_right,
             "unsupported operand type(s) for +=: 'float' and 'NoneType'"), 261);
-            SNK_DROP(part_none_before, part_none_given, part_none_left); SNK_GC();
+            SNK_DROP(part_none_before_261_14, part_none_given_261_14, part_none_left); SNK_GC();
     double value_2{};
     SNK_REQUIRE(py::to_float(py::not_none(part_none_right), value_2), 261);
             SNK_DROP(part_none_right);
     double part_none_right_result = value_1 + value_2;
     double part_none_left_result = part_none_right_result;
-    double part_none_after = part_none_left_result;
-    this->f = Optional<double>{py::some, part_none_after};
+    double part_none_after_261_14 = part_none_left_result;
+    this->f = Optional<double>{py::some, part_none_after_261_14};
     py::print(0);  SNK_GC();
 }
 
@@ -1141,16 +1146,18 @@ SNK_SMALL void Box::s3()
 {
     SNK_DEF("s3", 264, void);
 
-    Optional<str> part_none_before = this->s;
-    str part_none_given = "d";
-            SNK_ROOTS(this, part_none_before, part_none_given, (str) part_none_after);
+    Optional<str> part_none_before_265_14 = this->s;
+    str part_none_given_265_14 = "d";
+            SNK_ROOTS(this, part_none_before_265_14, part_none_given_265_14,
+                    (str) part_none_after_265_14);
     // L265: self.s += "d"
-    SNK_REQUIRE(py::not_none_or(part_none_before,
+    SNK_REQUIRE(py::not_none_or(part_none_before_265_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'str'"), 265);  SNK_GC();
-    str part_none_after = py::not_none(part_none_before) + part_none_given;
-            SNK_KEEP(part_none_after); SNK_DROP(part_none_before, part_none_given); SNK_GC();
-    this->s = py::stored<Optional<str>>(this, Optional<str>{py::some, part_none_after});
-            SNK_DROP(part_none_after);
+    str part_none_after_265_14 = py::not_none(part_none_before_265_14) + part_none_given_265_14;
+            SNK_KEEP(part_none_after_265_14);
+            SNK_DROP(part_none_before_265_14, part_none_given_265_14); SNK_GC();
+    this->s = py::stored<Optional<str>>(this, Optional<str>{py::some, part_none_after_265_14});
+            SNK_DROP(part_none_after_265_14);
     py::print(0);  SNK_GC();
 }
 
@@ -1159,16 +1166,19 @@ SNK_SMALL void Box::s4()
 {
     SNK_DEF("s4", 268, void);
 
-    Optional<bytes> part_none_before = this->b;
-            SNK_ROOTS(this, part_none_before, (bytes) part_none_given, (bytes) part_none_after);
-    bytes part_none_given = py::bytes_literal<"z">();  SNK_KEEP(part_none_given); SNK_GC();
+    Optional<bytes> part_none_before_269_14 = this->b;
+            SNK_ROOTS(this, part_none_before_269_14, (bytes) part_none_given_269_14,
+                    (bytes) part_none_after_269_14);
+    bytes part_none_given_269_14 = py::bytes_literal<"z">();
+            SNK_KEEP(part_none_given_269_14); SNK_GC();
     // L269: self.b += b"z"
-    SNK_REQUIRE(py::not_none_or(part_none_before,
+    SNK_REQUIRE(py::not_none_or(part_none_before_269_14,
             "unsupported operand type(s) for +=: 'NoneType' and 'bytes'"), 269);  SNK_GC();
-    bytes part_none_after = py::not_none(part_none_before) + part_none_given;
-            SNK_KEEP(part_none_after); SNK_DROP(part_none_before, part_none_given); SNK_GC();
-    this->b = py::stored<Optional<bytes>>(this, Optional<bytes>{py::some, part_none_after});
-            SNK_DROP(part_none_after);
+    bytes part_none_after_269_14 = py::not_none(part_none_before_269_14) + part_none_given_269_14;
+            SNK_KEEP(part_none_after_269_14);
+            SNK_DROP(part_none_before_269_14, part_none_given_269_14); SNK_GC();
+    this->b = py::stored<Optional<bytes>>(this, Optional<bytes>{py::some, part_none_after_269_14});
+            SNK_DROP(part_none_after_269_14);
     py::print(0);  SNK_GC();
 }
 
@@ -1177,18 +1187,22 @@ SNK_SMALL void Box::s5()
 {
     SNK_DEF("s5", 272, void);
 
-    Optional<list<Int>> part_none_before = this->xs;
+    Optional<list<Int>> part_none_before_273_15 = this->xs;
     // L273: self.xs += [noisy(4)]
     Int noisy_1 = dynamic_none::noisy(4);  SNK_CHECK(273);
-    list<Int> part_none_given{noisy_1};
-            SNK_ROOTS(this, part_none_before, noisy_1, part_none_given, (list<Int>) part_none_held);
+    list<Int> part_none_given_273_15{noisy_1};
+            SNK_ROOTS(this, part_none_before_273_15, noisy_1, part_none_given_273_15,
+                    (list<Int>) part_none_held_273_15);
     // L273: self.xs += [noisy(4)]
-    SNK_REQUIRE(py::not_none_or(part_none_before,
+    SNK_REQUIRE(py::not_none_or(part_none_before_273_15,
             "unsupported operand type(s) for +=: 'NoneType' and 'list'"), 273);  SNK_GC();
-    list<Int> part_none_held = py::not_none(part_none_before);
-            SNK_KEEP(part_none_held); SNK_DROP(part_none_before);
-    py::dyn::own_list(part_none_held);  SNK_CHECK_GC(273);
-    part_none_held += part_none_given;  SNK_DROP(part_none_given, part_none_held); SNK_GC();
+    list<Int> part_none_held_273_15 = py::not_none(part_none_before_273_15);
+            SNK_KEEP(part_none_held_273_15); SNK_DROP(part_none_before_273_15);
+    py::dyn::own_list(part_none_held_273_15);  SNK_CHECK_GC(273);
+    part_none_held_273_15 += part_none_given_273_15;
+            SNK_KEEP(part_none_held_273_15); SNK_DROP(part_none_given_273_15); SNK_GC();
+    this->xs = py::stored<Optional<list<Int>>>(this,
+            Optional<list<Int>>{py::some, part_none_held_273_15});  SNK_DROP(part_none_held_273_15);
     py::print(0);  SNK_GC();
 }
 
@@ -1199,12 +1213,12 @@ SNK_SMALL void Box::s6()
 
     // L277: self.xs[0] += 5
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not subscriptable"), 277);
-    list<Int> part_none_held = py::not_none(this->xs);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(277);
+    list<Int> part_none_held_277_18 = py::not_none(this->xs);
+    py::dyn::own_list(part_none_held_277_18);  SNK_CHECK(277);
     // L277: self.xs[0] += 5
     Int item_1{};
-    SNK_REQUIRE(part_none_held.item(0, item_1), 277);
-    SNK_REQUIRE(part_none_held.put(0, item_1 + 5), 277);
+    SNK_REQUIRE(part_none_held_277_18.item(0, item_1), 277);
+    SNK_REQUIRE(part_none_held_277_18.put(0, item_1 + 5), 277);
     py::print(0);
 }
 
@@ -1213,17 +1227,18 @@ void Box::s7()
 {
     SNK_DEF("s7", 280, void);
 
-    Optional<list<Int>> part_none_of = this->xs;
-    Int part_none_index0 = dynamic_none::noisy(1);  SNK_CHECK(281);
+    Optional<list<Int>> part_none_of_281_25 = this->xs;
+    Int part_none_index0_281_24 = dynamic_none::noisy(1);  SNK_CHECK(281);
     // L281: self.xs[noisy(1)] *= noisy(2)
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object is not subscriptable"), 281);
-    list<Int> part_none_held = py::not_none(part_none_of);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(281);
+    SNK_REQUIRE(py::not_none_or(part_none_of_281_25, "'NoneType' object is not subscriptable"),
+            281);
+    list<Int> part_none_held_281_25 = py::not_none(part_none_of_281_25);
+    py::dyn::own_list(part_none_held_281_25);  SNK_CHECK(281);
     // L281: self.xs[noisy(1)] *= noisy(2)
     Int item_1{};
-    SNK_REQUIRE(part_none_held.item(part_none_index0, item_1), 281);
+    SNK_REQUIRE(part_none_held_281_25.item(part_none_index0_281_24, item_1), 281);
     Int noisy_1 = dynamic_none::noisy(2);  SNK_CHECK(281);
-    SNK_REQUIRE(part_none_held.put(part_none_index0, item_1 * noisy_1), 281);
+    SNK_REQUIRE(part_none_held_281_25.put(part_none_index0_281_24, item_1 * noisy_1), 281);
     py::print(0);
 }
 
@@ -1235,9 +1250,9 @@ SNK_SMALL void Box::s8()
     // L285: self.xs[1] = 9
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object does not support item assignment"),
             285);
-    list<Int> part_none_held = py::not_none(this->xs);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(285);
-    SNK_REQUIRE(part_none_held.put(1, 9), 285);
+    list<Int> part_none_held_285_18 = py::not_none(this->xs);
+    py::dyn::own_list(part_none_held_285_18);  SNK_CHECK(285);
+    SNK_REQUIRE(part_none_held_285_18.put(1, 9), 285);
     py::print(0);
 }
 
@@ -1246,15 +1261,15 @@ void Box::s9()
 {
     SNK_DEF("s9", 288, void);
 
-    Int part_none_value = dynamic_none::noisy(8);  SNK_CHECK(289);
-    Optional<list<Int>> part_none_of = this->xs;
-    Int part_none_index0 = dynamic_none::noisy(1);  SNK_CHECK(289);
+    Int part_none_value_289_25 = dynamic_none::noisy(8);  SNK_CHECK(289);
+    Optional<list<Int>> part_none_of_289_25 = this->xs;
+    Int part_none_index0_289_24 = dynamic_none::noisy(1);  SNK_CHECK(289);
     // L289: self.xs[noisy(1)] = noisy(8)
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object does not support item assignment"),
-            289);
-    list<Int> part_none_held = py::not_none(part_none_of);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(289);
-    SNK_REQUIRE(part_none_held.put(part_none_index0, part_none_value), 289);
+    SNK_REQUIRE(py::not_none_or(part_none_of_289_25,
+            "'NoneType' object does not support item assignment"), 289);
+    list<Int> part_none_held_289_25 = py::not_none(part_none_of_289_25);
+    py::dyn::own_list(part_none_held_289_25);  SNK_CHECK(289);
+    SNK_REQUIRE(part_none_held_289_25.put(part_none_index0_289_24, part_none_value_289_25), 289);
     py::print(0);
 }
 
@@ -1263,14 +1278,15 @@ SNK_SMALL void Box::s10()
 {
     SNK_DEF("s10", 292, void);
 
-    list<Int> part_none_value{5, 6};  SNK_ROOTS(this, part_none_value, (list<Int>) part_none_held);
+    list<Int> part_none_value_293_20{5, 6};
+            SNK_ROOTS(this, part_none_value_293_20, (list<Int>) part_none_held_293_20);
     // L293: self.xs[0:1] = [5, 6]
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object does not support item assignment"),
             293);  SNK_GC();
-    list<Int> part_none_held = py::not_none(this->xs);  SNK_KEEP(part_none_held);
-    py::dyn::own_list(part_none_held);  SNK_CHECK_GC(293);
-    part_none_held.set_slice(0, 1, part_none_value);
-            SNK_DROP(part_none_held, part_none_value); SNK_CHECK_GC(293);
+    list<Int> part_none_held_293_20 = py::not_none(this->xs);  SNK_KEEP(part_none_held_293_20);
+    py::dyn::own_list(part_none_held_293_20);  SNK_CHECK_GC(293);
+    part_none_held_293_20.set_slice(0, 1, part_none_value_293_20);
+            SNK_DROP(part_none_held_293_20, part_none_value_293_20); SNK_CHECK_GC(293);
     py::print(0);  SNK_GC();
 }
 
@@ -1282,8 +1298,8 @@ SNK_SMALL void Box::s11()
     // L297: self.d["b"] = 2
     SNK_REQUIRE(py::not_none_or(this->d, "'NoneType' object does not support item assignment"),
             297);  SNK_GC();
-    dict<str, Int> part_none_held = py::not_none(this->d);
-    part_none_held.set("b", 2);
+    dict<str, Int> part_none_held_297_19 = py::not_none(this->d);
+    part_none_held_297_19.set("b", 2);
     py::print(0);  SNK_GC();
 }
 
@@ -1292,15 +1308,17 @@ void Box::s12()
 {
     SNK_DEF("s12", 300, void);
 
-    Int part_none_value = dynamic_none::noisy(3);  SNK_CHECK(301);
-    Optional<dict<str, Int>> part_none_of = this->d;
-    str part_none_index0 = dynamic_none::said("c");  SNK_CHECK(301);
-            SNK_ROOTS(part_none_value, part_none_of, part_none_index0);
+    Int part_none_value_301_25 = dynamic_none::noisy(3);  SNK_CHECK(301);
+    Optional<dict<str, Int>> part_none_of_301_25 = this->d;
+    str part_none_index0_301_24 = dynamic_none::said("c");  SNK_CHECK(301);
+            SNK_ROOTS(part_none_value_301_25, part_none_of_301_25, part_none_index0_301_24);
     // L301: self.d[said("c")] = noisy(3)
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object does not support item assignment"),
-            301);  SNK_GC();
-    dict<str, Int> part_none_held = py::not_none(part_none_of);  SNK_DROP(part_none_of);
-    part_none_held.set(part_none_index0, part_none_value);  SNK_DROP(part_none_index0);
+    SNK_REQUIRE(py::not_none_or(part_none_of_301_25,
+            "'NoneType' object does not support item assignment"), 301);  SNK_GC();
+    dict<str, Int> part_none_held_301_25 = py::not_none(part_none_of_301_25);
+            SNK_DROP(part_none_of_301_25);
+    part_none_held_301_25.set(part_none_index0_301_24, part_none_value_301_25);
+            SNK_DROP(part_none_index0_301_24);
     py::print(0);  SNK_GC();
 }
 
@@ -1311,12 +1329,12 @@ SNK_SMALL void Box::s13()
 
     // L305: self.d["a"] += noisy(1)
     SNK_REQUIRE(py::not_none_or(this->d, "'NoneType' object is not subscriptable"), 305);
-    dict<str, Int> part_none_held = py::not_none(this->d);
+    dict<str, Int> part_none_held_305_19 = py::not_none(this->d);
     // L305: self.d["a"] += noisy(1)
     Int item_1{};
-    SNK_REQUIRE(part_none_held.item("a", item_1), 305);
+    SNK_REQUIRE(part_none_held_305_19.item("a", item_1), 305);
     Int noisy_1 = dynamic_none::noisy(1);  SNK_CHECK(305);
-    part_none_held.set("a", item_1 + noisy_1);
+    part_none_held_305_19.set("a", item_1 + noisy_1);
     py::print(0);
 }
 
@@ -1327,9 +1345,9 @@ SNK_SMALL void Box::s14()
 
     // L309: del self.xs[0]
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object does not support item deletion"), 309);
-    list<Int> part_none_held = py::not_none(this->xs);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(309);
-    part_none_held.erase(0);  SNK_CHECK(309);
+    list<Int> part_none_held_309_22 = py::not_none(this->xs);
+    py::dyn::own_list(part_none_held_309_22);  SNK_CHECK(309);
+    part_none_held_309_22.erase(0);  SNK_CHECK(309);
     py::print(0);
 }
 
@@ -1338,14 +1356,14 @@ SNK_SMALL void Box::s15()
 {
     SNK_DEF("s15", 312, void);
 
-    Optional<list<Int>> part_none_of = this->xs;
-    Int part_none_index0 = dynamic_none::noisy(0);  SNK_CHECK(313);
+    Optional<list<Int>> part_none_of_313_29 = this->xs;
+    Int part_none_index0_313_28 = dynamic_none::noisy(0);  SNK_CHECK(313);
     // L313: del self.xs[noisy(0)]
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object does not support item deletion"),
-            313);
-    list<Int> part_none_held = py::not_none(part_none_of);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(313);
-    part_none_held.erase(part_none_index0);  SNK_CHECK(313);
+    SNK_REQUIRE(py::not_none_or(part_none_of_313_29,
+            "'NoneType' object does not support item deletion"), 313);
+    list<Int> part_none_held_313_29 = py::not_none(part_none_of_313_29);
+    py::dyn::own_list(part_none_held_313_29);  SNK_CHECK(313);
+    part_none_held_313_29.erase(part_none_index0_313_28);  SNK_CHECK(313);
     py::print(0);
 }
 
@@ -1354,14 +1372,14 @@ SNK_SMALL void Box::s16()
 {
     SNK_DEF("s16", 316, void);
 
-    Optional<list<Int>> part_none_of = this->xs;
-    Int part_none_index1 = dynamic_none::noisy(1);  SNK_CHECK(317);
+    Optional<list<Int>> part_none_of_317_31 = this->xs;
+    Int part_none_index1_317_30 = dynamic_none::noisy(1);  SNK_CHECK(317);
     // L317: del self.xs[: noisy(1)]
-    SNK_REQUIRE(py::not_none_or(part_none_of, "'NoneType' object does not support item deletion"),
-            317);
-    list<Int> part_none_held = py::not_none(part_none_of);
-    py::dyn::own_list(part_none_held);  SNK_CHECK(317);
-    part_none_held.erase_slice(nullptr, part_none_index1);  SNK_CHECK(317);
+    SNK_REQUIRE(py::not_none_or(part_none_of_317_31,
+            "'NoneType' object does not support item deletion"), 317);
+    list<Int> part_none_held_317_31 = py::not_none(part_none_of_317_31);
+    py::dyn::own_list(part_none_held_317_31);  SNK_CHECK(317);
+    part_none_held_317_31.erase_slice(nullptr, part_none_index1_317_30);  SNK_CHECK(317);
     py::print(0);
 }
 
@@ -1372,8 +1390,8 @@ SNK_SMALL void Box::s17()
 
     // L321: del self.d["a"]
     SNK_REQUIRE(py::not_none_or(this->d, "'NoneType' object does not support item deletion"), 321);
-    dict<str, Int> part_none_held = py::not_none(this->d);
-    part_none_held.erase("a");  SNK_CHECK(321);
+    dict<str, Int> part_none_held_321_23 = py::not_none(this->d);
+    part_none_held_321_23.erase("a");  SNK_CHECK(321);
     py::print(0);
 }
 
@@ -1384,10 +1402,12 @@ void Box::s18()
 
     // L325: self.xs.append(noisy(3))
     SNK_REQUIRE(py::not_none_attr_ok(this->xs, "append"), 325);
-    list<Int> own325 = py::not_none(this->xs);  SNK_ROOTS(own325);
-    py::dyn::own_list(own325);  SNK_CHECK_GC(325);
+    list<Int> part_called_on = py::not_none(this->xs);  SNK_ROOTS(part_called_on);
+    py::dyn::own_list(part_called_on);  SNK_CHECK_GC(325);
+    // L325: self.xs.append(noisy(3))
     Int noisy_1 = dynamic_none::noisy(3);  SNK_CHECK(325);
-    own325.append(noisy_1);  SNK_DROP(own325);
+    part_called_on.append(noisy_1);  SNK_DROP(part_called_on);
+    py::NoneType part_called_on_result = nullptr;
     py::print(0);  SNK_GC();
 }
 
@@ -1483,35 +1503,16 @@ void Box::show()
     //           self.b,
     //           self.item and self.item.w,
     //       )
-    Optional<list<Int>> held356 =
-            this->xs;
-    Optional<dict<str, Int>> held357 =
-            this->d;
-    Optional<Int> held358 =
-            this->n;
-    Optional<Int> held359 =
-            this->m;
-    Optional<str> held360 =
-            this->s;
-    Optional<std::pair<Int, Int>> held361 =
-            this->pt;
-    Optional<double> held362 =
-            this->f;
-    Optional<bytes> held363 =
-            this->b;
+    Optional<list<Int>> held356 = this->xs;
+    Optional<dict<str, Int>> held357 = this->d;
+    Optional<Int> held358 = this->n;
+    Optional<Int> held359 = this->m;
+    Optional<str> held360 = this->s;
+    Optional<std::pair<Int, Int>> held361 = this->pt;
+    Optional<double> held362 = this->f;
+    Optional<bytes> held363 = this->b;
             SNK_ROOTS(this, held356, held357, held358, held359, held360, held361, held362, held363,
                     (Any) boolop, (Any) held364);
-    // L355: print(
-    //           self.xs,
-    //           self.d,
-    //           self.n,
-    //           self.m,
-    //           self.s,
-    //           self.pt,
-    //           self.f,
-    //           self.b,
-    //           self.item and self.item.w,
-    //       )
     Any boolop = py::box(this->item);  SNK_KEEP(boolop); SNK_GC();
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(364);
     if (tmp_1) {
@@ -1525,7 +1526,7 @@ void Box::show()
             dynamic_none::union_text_(held362), dynamic_none::union_text_(held363));
             SNK_DROP(held356, held357, held358, held359, held360, held361, held362, held363);
             SNK_CHECK_GC(355);
-    py::print_with(" ", "\n", held364);  SNK_DROP(held364); SNK_CHECK_GC(355);
+    py::print(held364);  SNK_DROP(held364); SNK_CHECK_GC(355);
 }
 
 // L65: lambda n:
@@ -1583,10 +1584,10 @@ Any lambda_closure_0::operator()()
 
 Any lambda_closure_1::operator()()
 {
-    SNK_DEF("<lambda>", 378, Any);
+    SNK_DEF("<lambda>", 378, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L378: box.e1()
-    box->e1();  SNK_CHECK(378);  SNK_ROOTS((Any) shorter_value);
+    box->e1();  SNK_CHECK_GC(378);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
@@ -1633,10 +1634,10 @@ Any lambda_closure_5::operator()()
 
 Any lambda_closure_6::operator()()
 {
-    SNK_DEF("<lambda>", 383, Any);
+    SNK_DEF("<lambda>", 383, Any);  SNK_ROOTS((Any) shorter_value);
 
     // L383: box.e6()
-    box->e6();  SNK_CHECK(383);  SNK_ROOTS((Any) shorter_value);
+    box->e6();  SNK_CHECK_GC(383);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }

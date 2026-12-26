@@ -1,0 +1,6 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+const pi: float
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface e881f2411c49996a7c2499fb10d753e9
