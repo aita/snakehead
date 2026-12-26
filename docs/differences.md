@@ -575,6 +575,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   written out, which is CPython's TypeError.
 - A coroutine that dynamic code drives with `send()` gives no `RuntimeWarning` where it is never awaited, its class is `_dyn_coroutines.coroutine`, not a built-in one, and
   it has no `cr_await`, `cr_code`, `cr_frame` and `cr_running` ([concurrency.md](concurrency.md)).
+- `m.f = v` in dynamic code gives a function or a variable of another module of the program another value, for all that read it, and so it does for the functions of `re`
+  (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
+  with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
 - An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
   `AttributeError` of a function that has none, and so it is for a nested or a decorated function.

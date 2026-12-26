@@ -16898,8 +16898,13 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
          modules they import, for the code after them *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
+        (* (an import inside a try, an if ...: its names are read only after it in its block, Front.nested_imports) *)
+        let rec inside (s : stmt) = List.concat_map (List.concat_map (fun t -> Option.to_list (import_of t) @ inside t)) (stmt_blocks s) in
         List.iter (fun s ->
+            let before = !local_inited in
+            List.iter (fun g -> local_inited := imported_by !local_inited g) (inside s);
             body who [ s ];
+            local_inited := before;
             Option.iter (fun g -> local_inited := imported_by !local_inited g) (import_of s)) b;
         local_inited := saved
       and stmt_ops who (st : stmt) =

@@ -334,6 +334,8 @@ PROGRAMS += [
     ("std_decimal_ops", "tests/modules/std_decimal_ops/std_decimal_ops.py",
      "tests/modules/std_decimal_ops/std_decimal_ops.py", []),
     ("dynamic_hints_import", "tests/modules/dynamic_hints_import/dynamic_hints_import.py", "tests/modules/dynamic_hints_import/dynamic_hints_import.py", []),
+    ("dynamic_module_stores", "tests/modules/dynamic_module_stores/dynamic_module_stores.py", "tests/modules/dynamic_module_stores/dynamic_module_stores.py", []),
+    ("import_in_blocks", "tests/modules/import_in_blocks/import_in_blocks.py", "tests/modules/import_in_blocks/import_in_blocks.py", []),
     ("dynamic_protocols_import", "tests/modules/dynamic_protocols_import/dynamic_protocols_import.py", "tests/modules/dynamic_protocols_import/dynamic_protocols_import.py", []),
     ("dynamic_fraction_args", "tests/modules/dynamic_fraction_args/dynamic_fraction_args.py", "tests/modules/dynamic_fraction_args/dynamic_fraction_args.py", []),
     ("std_decimal_large", "tests/modules/std_decimal_large/std_decimal_large.py",
