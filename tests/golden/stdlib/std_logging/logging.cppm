@@ -232,7 +232,6 @@ inline bool snk_h_set_root{};
 inline dict<str, Any> _loggers = dict<str, Any>::of_object(nullptr);
 inline bool snk_h_set_Zuloggers{};
 inline Int snk_h_default_disableZd_level{};
-inline bool snk_h_set_Zddefault_disableZd_level{};
 
 // L46: def getLevelName(level: Any) -> Any:
 // Return the textual representation of logging level 'level' (or the level of a name).

@@ -1731,8 +1731,6 @@ void snk_h_top()
     logging::snk_h_set_Zuloggers = true;
 
     logging::snk_h_default_disableZd_level = py::stored_global<Int>(logging::CRITICAL);
-
-    logging::snk_h_set_Zddefault_disableZd_level = true;
 }
 
 // The module's initialisation (../../stdlib/logging/__init__.py's top): it runs once, at the first
