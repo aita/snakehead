@@ -2037,7 +2037,38 @@ let behind_bridges (cls : cls) (b : cls) (bm : meth) (m : meth) =
 
 (* A method a subclass overrides is virtual: same signature (the "may raise" part is checked
    with the effects). *)
+(* A method of a program's class by the name of a private method of a standard module's class above it that CPython's
+   class has not (Private_names): it would run for ours, where CPython has no method to replace. One that CPython's class
+   has too is overridden as there. *)
+let over_private classes =
+  let std (c : cls) = Stdmods.is_std_module (generic_of c).cmod in
+  (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
+  let ours (c : cls) = std c || match Hashtbl.find_opt mod_files (generic_of c).cmod with
+    | Some f -> Stdmods.in_dir (Filename.concat (Sys.getcwd ()) f)
+    | None -> false in
+  let theirs (c : cls) n =
+    let g = generic_of c in
+    match List.assoc_opt (g.cmod, g.cname) Private_names.names with
+    | Some names -> List.mem n (String.split_on_char ' ' names)
+    | None -> false in
+  let shown (c : cls) =
+    let g = generic_of c in
+    Syntax.Twins.python_name g.cmod ^ "." ^ (match given_name g with Some (n, _) -> n | None -> g.cname) in
+  List.iter (fun ((cls : cls), _, _) ->
+      if List.exists std (strict_ancestors cls) && not (ours cls) then
+        match List.filter std (strict_ancestors cls) with
+        | [] -> ()
+        | first :: _ as above ->
+          List.iter (fun (m : meth) ->
+              match find_method first m.mname with
+              | Some bm when W.is_private m.mname && Syntax.Ctxmgr.source_name m.mname m.mloc.line = None && std bm.mcls
+                             && not (List.exists (fun c -> theirs c m.mname) above) ->
+                error m.mloc "%s of %s has the name of a private method of Snakehead's own %s, which it would replace: not supported yet, give it another name"
+                  m.mname cls.cname (shown first)
+              | _ -> ()) cls.methods) classes
+
 let overrides classes =
+  over_private classes;
   (* a method over a base's constant, or the reverse *)
   List.iter (fun ((cls : cls), _, (s : A.stmt)) ->
       match cls.base with
