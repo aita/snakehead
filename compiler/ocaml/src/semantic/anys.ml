@@ -285,6 +285,10 @@ let flow_blame : (key list list -> key list) ref = ref (fun _ -> [])
 (* (whether the type tried is one that a call from dynamic code converts to exactly: a built-in type, a class, None) *)
 let flow_plain : (key -> bool) ref = ref (fun _ -> false)
 let upgrading = ref false
+(* (the order turned round, an experiment: the hints are there from the first load, and names are added beside them) *)
+let flow_first = ref false
+(* (the names that an Any reached beside their hint: without it in the next load, and tried again at the end) *)
+let flow_postponed : key list ref = ref []
 let flow_blamed : key list ref = ref []
 let flow_failed = ref false
 (* While the names an error is about are only asked for: they are gathered here, and none is added *)
@@ -294,9 +298,19 @@ let asked : key list list ref option ref = ref None
    or some were new in this load *)
 let rec add ks =
   match !asked with Some acc -> acc := !acc @ [ ks ]; false | None ->
-  if not !upgrading then add_ ks
+  if not (!upgrading || !flow_first) then add_ ks
   else match !cause with
     | Unbound | Follows _ -> add_ ks
+    | c when not !upgrading ->
+      (* (a name with the solver's hint is not added: it loses the hint in the next load, where its type is one
+         that the cause does not go with) *)
+      let mine, others = List.partition (fun k -> !flow_live k) ks in
+      (match c with
+       (* (an error: the names of the step that have no hint of the solver's are Anys, as ever; a step of none but
+          names with one is theirs, and they lose it) *)
+       | Stopped _ -> if others <> [] then add_ others else if mine <> [] then (flow_postponed := mine @ !flow_postponed; true) else false
+       | No_call_seen | By (Read _ | Called _) -> flow_postponed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_postponed; add_ others
+       | _ -> flow_postponed := mine @ !flow_postponed; add_ others)
     | c ->
       let mine, others = List.partition (fun k -> !flow_live k) (List.filter (fun k -> not (Hashtbl.mem names k)) ks) in
       (match c with
@@ -823,7 +837,7 @@ let close () =
     (* (in a try of the flow of types: what dynamic code may call gives its result to dynamic code, which takes a
        built-in type, a class or None as it is, and no other) *)
     let given fns =
-      if !upgrading then flow_blamed := List.filter (fun k -> !flow_live k && not (!flow_plain k)) (List.concat_map result fns) @ !flow_blamed;
+      if !upgrading || !flow_first then flow_blamed := List.filter (fun k -> !flow_live k && not (!flow_plain k)) (List.concat_map result fns) @ !flow_blamed;
       List.concat_map params fns in
     Hashtbl.fold (fun r () acc ->
         cause := By r;

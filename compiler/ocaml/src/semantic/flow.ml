@@ -1661,6 +1661,21 @@ let live : (Anys.key, unit) Hashtbl.t = Hashtbl.create 64
 let rejected : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
 (* The names that keep their hint, the loads it took to try them, and the solver's time: SNAKEHEAD_FLOW_STATS=1 *)
 let loads = ref 0
+(* An experiment, SNAKEHEAD_FLOW_FIRST=1: the order turned round. The solver's types are the hints of the first
+   load, for every name that it has one type for, and the inference finds what is left; a name whose hint the
+   checker does not take loses it in the next load. [all_names]: while the loads of that order go on, [live] is
+   every name that has its hint in the load *)
+(* ([gave_up]: the program is loaded in the present order after all, as the turned one ended with every name of a
+   module an Any) *)
+let gave_up = ref false
+(* SNAKEHEAD_FLOW_WAVES: how many loads may take hints away before the present order is taken after all *)
+let waves = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_WAVES") int_of_string_opt with Some n -> n | None -> 1000
+let first () = Sys.getenv_opt "SNAKEHEAD_FLOW_FIRST" <> None && not !gave_up
+let all_names = ref false
+(* (every load of the program, whichever asked for it: SNAKEHEAD_FLOW_STATS=1) *)
+let every_load = ref 0
+(* (names that lost their hint because an Any reached them, not for an error about it: tried again at the end) *)
+let postponed : (Anys.key, unit) Hashtbl.t = Hashtbl.create 16
 
 (* What the object of the attribute or method call at [loc] of the module [cname] can be, as CPython names the
    types ("int", "NoneType", a class by its name): for the passes that test an Any's class where it is used. None:
@@ -1691,7 +1706,7 @@ let receiver_classes cname (loc : A.loc) : (string * string) list option =
       | _ -> None)
 
 let reset_hook : (unit -> unit) ref = ref ignore
-let reset () = solved := false; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; loads := 0; !reset_hook ()
+let reset () = solved := false; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
 
 (* The rounds of tries after the first, after which the names still tried are given up (SNAKEHEAD_FLOW_ROUNDS). Each
    round is a load, about a seventh of what the inference takes on a program of some size, and the rounds past the
@@ -1946,11 +1961,15 @@ let supporting () =
 
 (* The hints of the names that are tried in this load, for the trees [units] as they are in it *)
 let hints (units : unit_in list) : fn_hint list * var_hint list =
-  if not !solved || Hashtbl.length live = 0 then ([], [])
+  if not !solved || (Hashtbl.length live = 0 && not !all_names) then ([], [])
   else begin
     let s = s () in
     let fns = ref [] and vars = ref [] in
-    let is_live k = Hashtbl.mem live k in
+    if !all_names then Hashtbl.reset live;
+    let is_live k =
+      if not !all_names then Hashtbl.mem live k
+      else if Hashtbl.mem Anys.names k || Hashtbl.mem postponed k || not (candidate k) then false
+      else (Hashtbl.replace live k (); true) in
     (* the first plain assignment of each name in a body, its nested functions and classes left out *)
     let firsts (body : A.stmt list) =
       let found = Hashtbl.create 8 in

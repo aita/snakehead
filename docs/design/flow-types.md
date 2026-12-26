@@ -335,3 +335,66 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    field that every member has with one type read through the base, at most four versions of what follows a
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
+
+## 9. The solver first: an experiment
+
+`SNAKEHEAD_FLOW_FIRST=1` turns the order round (off by default, for measuring): the solver runs in the first load, every
+name for which it has one type gets that hint at once, and the inference finds the rest. The checker judges as ever. A
+hinted name that an error or an `Any` reaches loses its hint in the next load; one that is an `Any` at the end is tried
+once more, as in section 4. A program that ends with every name of a module an `Any` is loaded again in today's order.
+`SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away.
+
+**Measured** (2026-12-26), same compiler, today's order and the turned one. Seconds are `check`'s user time.
+
+| programs | loads | seconds | names left `Any` |
+|---|---|---|---|
+| are-we-fast-yet, 14 | 115, 178 | 4.9, 6.1 | 454, 424 of 1,933 |
+| pyperformance, 5 (its deltablue has a base class `list`, refused in both) | 37, 51 | 2.1, 2.7 | 61, 99 of 395 |
+| `tests/cases/dyn*.py`, 207 | 1,412, 1,530 | 56, 54 | 10,028, 10,004 of 11,844 |
+| a program that imports `json`; `re`; `argparse` | 1, 1 each | 0.2; 0.5; 2.3, no difference | the same |
+| duum | 29, 29 | 9.8, 12.0 | the same: the solver does not run |
+
+- Better: List, Mandelbrot and NBody pass in one load in place of three; CD, Havlak and Json need fewer loads and end
+  with fewer `Any`s. Worse: Richards 4 loads to 30, DeltaBlue 36 to 88 (both end in today's order), pyperformance's
+  richards 10 `Any`s to 47. A limit on the waves (0, 1, 2, 3, 6) makes neither suite cheaper than today's order.
+- Instructions an iteration: CD 92.8M to 89.9M, Json 120.4M to 115.9M, NBody 244.8M to 237.6M, Havlak 5,176M to
+  5,151M, Mandelbrot the same.
+- No program ran otherwise than under CPython (`corpus_test.py`, the dynamic and flow cases). One that compiles today is
+  refused: `numeric_class.py` with the marker ("Vec[int] where Any is expected"). It must not be on by default for that alone.
+
+**Why it does not pay yet.** The solver mostly has the type, and the checker cannot use it. Of are-we-fast-yet's 3,061
+sets 59 are open and 112 hold two to four types, yet 454 names end as `Any`s. One name without a type gives its `Any` to a
+hinted one, "an Any value where only T was seen", and the hints go in waves, one load each. Today's order lets the
+`Any`s spread first and tries the hints together, which is why it needs fewer loads.
+
+**What keeps today's inference**, in the order of what hangs on it:
+
+1. An `Any` that meets a name with the solver's type. The set is an upper bound, so the value is of that type: the checker
+   could convert it there, with the test that such a conversion has, in place of refusing the hint. This is a rule of the
+   checker and not of the solver; in both Richards nearly every wave is this error, the other programs were not counted. Its gain is not
+   measured.
+2. Programs that the solver leaves alone: 31 of the 207 cases, and every program that imports `argparse` or `copy`, whose own
+   code names attributes by computed names. Such a module could be open by itself and the rest solved. Also those
+   whose first load ends in an error before the solver's turn (duum). Solving in a later load was tried: duum had 542
+   names an `Any` in place of 478 with one round, and 22 names typed for half as much time again with eight.
+3. Two to four types in one set (112 names of are-we-fast-yet, 197 of the tests' shapes and pyperformance, 237 of the
+   cases): section 8, item 3.
+4. What the solver does not follow. Open sets by where they begin, in the 207 cases (1,635 of 6,123 sets):
+
+   | begins at | names | programs | what it takes |
+   |---|---|---|---|
+   | a value given to code that is not followed, and what that code may then call | about 1,090 | 124 | the library's functions that call back, `with`, decorators; a rule each |
+   | more than 16 types | 167 | 7 | nothing: such a name is an `Any` |
+   | generators and `yield` | 131 | 25 | a place for what a generator gives, as a list's items |
+   | functions of standard modules without a hint that is followed | 83 | 16 | reading `list[T]`, `dict[K, V]` and the like in written hints |
+   | built-in exceptions and their names as values | about 100 | up to 50 | exceptions as classes of the solver's |
+   | `bytearray` | 35 | 11 | a kind of its own, as `bytes` |
+   | special methods of operators and comparisons | 17 | 9 | a call by the class of the left operand, then of the right |
+
+   In are-we-fast-yet nothing of this list has a name hanging on it but `sys.argv`.
+
+**What could go, and when.** Nothing before item 1: `Anys` is what makes a program pass that the checker refuses, and
+the turned order used it on every program but the simplest. After items 1 and 2 the tries of section 4 (`typed_more`, the
+blame and the second chance) have no work left. `Infer` itself can only go when every program is solved, those with
+a host, `register=` and loaded modules too, for which the solver has no whole program to look at; it also serves
+code without the marker. That is not near.
