@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file dynamic_generic_base.cppm dynamic_generic_base.py
+28 5 class A[T]:
+43 6 def v(self) -> int:
+45 7 return 5
+49 9 def w(self):
+54 10 return self.v()
+f 50 56 9 w
+66 13 class B(A[int]):
+74 17 class C(B):
+g 100
+101 17 class C(B):
+g 103
+104 17 class C(B):
+g 115
+116 17 class C(B):
+file dynamic_generic_base.impl.cpp dynamic_generic_base.py
+22 18 def v(self) -> int:
+24 19 return 6
+28 22 def f(o):
+36 23 return o.v(), o.w(), hasattr(o, "v"), getattr(o, "zz", 1)
+f 29 44 22 f
+47 26 print(f(B()), f(C()), B().w())
+f 48 65 1 <module>

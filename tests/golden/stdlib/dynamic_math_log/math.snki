@@ -13,4 +13,4 @@ def log2(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivi
 def log10(x: float | int) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes x
 def _bit_length(n: int) -> int: noalloc; escapes n
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface f20c4e463c99fe8d47be1a53a2bc4d61
+cpp-interface f8c918be462da5e465e268630c32e679

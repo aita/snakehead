@@ -1,0 +1,4 @@
+snakehead-interface 1
+module time (../../stdlib/time.py)
+imports 
+cpp-interface 0289219d4fd917e928e18319e4a54295

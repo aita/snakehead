@@ -2,6 +2,19 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
 
+## What you will notice
+
+Most programs meet few of the differences below. The ones to know first:
+
+- An `int` where a `float` is expected becomes a float, and prints as `2.0`.
+- A file or a generator that is let go of is closed later than in CPython. Use `with`.
+- A set is not iterated in its own order: write `sorted(s)`.
+- Printing an object needs `__repr__` or `__str__`.
+- A traceback has no `^^^^` lines, and leaves out library frames.
+
+Snakehead warns at the place in your code where it can see a difference (`[cpython-diff]`,
+`[cpython-may-diff]`): [Warnings](#warnings), and [Options](options.md#warnings) to set or silence them.
+
 ## Differences from CPython (documented)
 
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
@@ -71,12 +84,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
-  ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
+  ([ffi.md](ffi.md); `tests/ffi/destructors_end.py`).
 - **A C library that `ffi.dlopen` opened** and the program lets go of without `ffi.dlclose` stays open until
   the process ends, where cffi closes it as its last reference goes. A function of a closed one, kept in a variable,
   raises `ffi.error` when it is called, where cffi calls into memory that is gone; on Windows a bare name is
   looked for in the safe directories alone, never the current one or `PATH`
-  ([hosts.md](hosts.md), "snakehead.ffi").
+  ([ffi.md](ffi.md)).
 - **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
   `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
   then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
@@ -146,7 +159,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   RuntimeError ("dictionary changed size during iteration"), as a loop over it does; CPython's
   `dict.__repr__` goes on over the changed table.
 - `__file__` of a build to be moved (`--release`, `--kind=bytecode`, `--kind=bundle`, `--pack`) is where the source would be beside
-  the files laid with the program, not where it was compiled ([usage.md](usage.md), "Packing a program"). Another
+  the files laid with the program, not where it was compiled ([packaging.md](packaging.md#packing-a-program)). Another
   module's (`m.__file__`) is not supported.
 - On the register VM (`snakehead vm`, `--kind=bytecode`) a program that ends in `if __name__ == "__main__": main()` starts at
   `main`, so an uncaught exception's report has no line of `<module>` above it (`tests/build_kinds_test.py`).
@@ -513,10 +526,24 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
   taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in
   (`print(sep=)`).
-- Dynamic code has `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
-  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap` and
-  `zip_longest` for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
+- What those have not: a `Field` of `fields()` has `name`, `init`, `repr`, `compare` and `kw_only`, not `type`, `default`,
+  `default_factory`, `hash` or `metadata`; a `Template` has no `delimiter`, `idpattern` or `braceidpattern`, and no class derives
+  from it. A method of a standard class called by its name for an operand it does not take, `d.__sub__(5)`, is a TypeError, where
+  CPython's gives NotImplemented (`d - 5` is CPython's TypeError). `"%d" % x` of a Decimal or a Fraction is a TypeError.
+- A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
+  (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one is a compile-time error in another module than
+  P's, in a tuple of classes, and of an `x` that is no name or attribute; so is `P()`, which is CPython's TypeError.
+- Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
+  `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
+  `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
+  `string.Template`, `asdict`, `astuple`, `fields`, `replace`, `is_dataclass`, `random.choice`, `choices` and `sample`,
+  and `statistics`' averages and spread
+  for values of any types (`stdlib/_dyn_*.py`); a `NamedTuple`, or what `namedtuple()`
   makes, is an object there that behaves as a tuple (`isinstance(p, tuple)`, unpacking, `==`, slices).
+  `x.__dict__` and `vars(x)` are an object there that reads and sets x's attributes (`stdlib/_dyn_vars.py`): those `__init__` sets come
+  first in it, whatever their order, and what it gives to iterate over is a copy; it removes none, and has none of a class.
+  `__slots__` is obeyed there: another name set is the AttributeError as it runs, or an error at compile time where a method of
+  the class sets it on `self`; its names are written out in the class.
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but

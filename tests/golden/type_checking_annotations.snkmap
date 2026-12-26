@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-45 46 inf: Final = float("inf")
-53 47 nan: Final = float("nan")
-59 46 inf: Final = float("inf")
+47 46 inf: Final = float("inf")
+55 47 nan: Final = float("nan")
+61 46 inf: Final = float("inf")
 file string.cppm ../../stdlib/string.py
 50 70 class Template:
 file string.impl.cpp ../../stdlib/string.py

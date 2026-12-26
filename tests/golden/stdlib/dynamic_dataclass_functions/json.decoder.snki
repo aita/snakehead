@@ -1,0 +1,31 @@
+snakehead-interface 1
+module json.decoder (../../stdlib/json/decoder.py)
+imports json._scan
+class JSONDecodeError(ValueError): heap
+  field msg: str
+  field doc: str
+  field pos: int
+  field lineno: int
+  field colno: int
+  def __init__(msg: str, doc: str, pos: int) -> None: may raise ValueError; may allocate; escapes msg, doc, pos
+def _space(s: str, end: int) -> int: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes end
+def py_scanstring(s: Any, end: Any, strict: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError; may allocate; escapes s, end, strict
+def JSONObject(decoder: Any, s: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes decoder, s, end
+def JSONArray(decoder: Any, s: Any, end: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes decoder, s, end
+def _number(s: Any, idx: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes s, idx
+def _scan_once(decoder: Any, string: Any, idx: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes decoder, string, idx
+class JSONDecoder: heap
+  field object_hook: Any
+  field parse_float: Any
+  field parse_int: Any
+  field parse_constant: Any
+  field strict: Any
+  field object_pairs_hook: Any
+  field memo: Any
+  field _plain: bool
+  def __init__(object_hook: Any, parse_float: Any, parse_int: Any, parse_constant: Any, strict: bool, object_pairs_hook: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes object_hook, parse_float, parse_int, parse_constant, strict, object_pairs_hook
+  def decode(s: str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate; escapes self, s
+  def scan_once(s: Any, idx: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, UnicodeEncodeError, LookupError; may allocate; escapes self, s, idx
+  def raw_decode(s: str, idx: int) -> tuple[Any, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, UnicodeEncodeError, LookupError; may allocate; escapes self, s, idx
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError; may allocate
+cpp-interface 2865006bbc8dc3ab3e5a53a409fba238

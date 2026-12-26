@@ -122,7 +122,7 @@ inline const py::dyn::Method snk_dyn_Box_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Box_init_[] = {{"o", 0, false}};
 inline const py::dyn::DataField snk_dyn_Box_data_[] = {
-    {"o", 7},
+    {"o", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
         snk_dyn_Box_methods_, 1, nullptr, 0,
@@ -130,7 +130,7 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<N>(a[0], false); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_))); },
-        "Box.__init__", 3, snk_dyn_Box_data_, 1, &py::dyn::clone_object<Box>};
+        "Box.__init__", 131, snk_dyn_Box_data_, 1, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_typed_place_keeps

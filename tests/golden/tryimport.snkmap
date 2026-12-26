@@ -19,10 +19,10 @@ file pkg.impl.cpp pkg/__init__.py
 28 6 from .slow import fill as fill
 file math.cppm ../../../stdlib/math.py
 file math.impl.cpp ../../../stdlib/math.py
-46 54 def sqrt(x: float, /) -> float:
-58 46 inf: Final = float("inf")
-66 47 nan: Final = float("nan")
-72 46 inf: Final = float("inf")
+48 54 def sqrt(x: float, /) -> float:
+60 46 inf: Final = float("inf")
+68 47 nan: Final = float("nan")
+74 46 inf: Final = float("inf")
 file compat.cppm compat.py
 file compat.impl.cpp compat.py
 27 4 import fast as fast

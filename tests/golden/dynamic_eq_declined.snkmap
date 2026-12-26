@@ -35,13 +35,13 @@ f 63 71 20 __ne__
 82 35 print(b == a, end=" | ")
 85 36 print(a != b, end=" | ")
 88 37 print(b != a, end=" | ")
-90 38 print([a] == [b])
-f 75 91 33 f
-94 41 def main():
-101 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
-108 43 for a in xs:
-109 44 for b in xs:
-110 45 f(a, b)
-f 95 113 41 main
-116 48 main()
-f 117 121 1 <module>
+91 38 print([a] == [b])
+f 75 94 33 f
+97 41 def main():
+104 42 xs = [A(), B(), C(), D(), E(), 1, "s", None]
+111 43 for a in xs:
+112 44 for b in xs:
+113 45 f(a, b)
+f 98 116 41 main
+119 48 main()
+f 120 124 1 <module>

@@ -1,0 +1,1 @@
+err_import.py:1:8: error: import numpy: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no numpy.py beside it)
