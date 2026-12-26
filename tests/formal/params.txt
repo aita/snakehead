@@ -1,0 +1,40 @@
+type parameters: 16 instances of generic code, 10 operations on their values
+int ranges: 7 functions verified (0 locals with a range, 37 expressions)
+has: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+among[Plain]: outside the slice (a for whose variable is not of the element type)
+distinct[Key]: accepted with 3 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+less[Own]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+less[Place]: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified given the compiler's for opaque parts, pure verified given the compiler's for opaque parts, allocating nothing verified given the compiler's for opaque parts
+order[Own]: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+order[Rank]: accepted with 2 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+main: outside the slice (a print of a value outside the slice)
+$init: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
+$start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+same: outside the slice (a closure)
+lambda: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified, allocating nothing verified given the compiler's for opaque parts
+Own.__init__: accepted, raise set verified, frame placement verified, pure verified
+Own.__lt__: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Own.__le__: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Own.__gt__: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Own.__ge__: accepted, raise set verified, frame placement verified, pure verified, allocating nothing verified
+Ranks.__init__: outside the slice (the class Ranks)
+among (value): outside the slice (a function value of a function outside the slice)
+distinct (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+less (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+less (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+order (value): accepted, raise set verified given the compiler's for opaque parts, frame placement verified
+generic has: checked once for every type with 1 opaque part, 0 instances
+generic among: checked once for every type with 6 opaque parts, 1 instance (1 outside the slice by itself)
+generic distinct: checked once for every type with 3 opaque parts, 1 instance
+generic less: checked once for every type with 1 opaque part, 2 instances
+generic order: checked once for every type with 2 opaque parts, 2 instances
+generic same: checked per instance (a closure)
+generic lambda: checked once for every type with 1 opaque part, 0 instances
+class Plain: every field set before it is read, verified
+class Below: every field set before it is read, verified
+class Key: every field set before it is read, verified
+class Rank: every field set before it is read, verified
+class Own: every field set before it is read, verified
+class Bag: every field set before it is read, verified
+class Ranks: every field set before it is read, verified
+formal: 18 accepted (8 with opaque parts), 0 rejected, 5 outside the slice; raise sets: 5 verified, 13 given the compiler's for opaque parts; frame placements: 16 verified, 2 given the compiler's

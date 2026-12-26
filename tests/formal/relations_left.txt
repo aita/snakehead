@@ -1,9 +1,9 @@
-# indexes: 2913 of 3411; 2684 of 3201; 1347 of 1484
+# indexes: 2914 of 3412; 2685 of 3202; 1348 of 1485
 # divisors: 156 of 157; 105 of 106; 55 of 55
 # shift counts: 359 of 361; 253 of 253; 64 of 68
 # pop()s: 117 of 138; 116 of 137; 69 of 73
 # bounds: 24098 of 25446; none claimed; none claimed
-# programs with threads, not checked: 105 of 1418; 105 of 1406; 91 of 1284
+# programs with threads, not checked: 105 of 1420; 105 of 1408; 91 of 1286
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -521,6 +521,7 @@ tests/cases/generic_base.py:
 tests/cases/generic_base_match.py:
 tests/cases/generic_base_members.py:
 tests/cases/generic_base_operators.py:
+tests/cases/generic_base_text.py:
 tests/cases/generic_class_bounds.py:
 tests/cases/generic_class_constrained.py:
 tests/cases/generic_class_more.py:
@@ -545,6 +546,7 @@ tests/cases/generic_protocol_bound.py:
 tests/cases/generic_recursion.py:
 tests/cases/generic_union_none_param.py:
   lst: index
+tests/cases/generic_value_order.py:
 tests/cases/generics.py:
 tests/cases/genexp_stop_consumer.py:
 tests/cases/genexp_stop_iteration.py:

@@ -538,6 +538,24 @@ def mutations(exe: Path, update: bool) -> int:
     return 0
 
 
+def forgotten(exe: Path, programs: list[Path]) -> int:
+    """The control of the check of the type parameters' classes (formal/param_classes.ml): each class and each generated
+    method that an instance of generic code needs, taken from what the compiler keeps, is refused; and there are some of each kind."""
+    kinds: Counter[str] = Counter()
+    failed = 0
+    for f in programs:
+        r = formal(exe, "forget", f)
+        lines = re.findall(r"^(\w+) .*: (refused|PASSES)$", r.stdout, re.M)
+        if died(r) or r.returncode != 0 or len(lines) != len(r.stdout.splitlines()) or any(how != "refused" for _, how in lines):
+            print(f"FAIL {f.name}: forget (exit {r.returncode})\n{r.stderr}{r.stdout}")
+            failed += 1
+        kinds.update(kind for kind, _ in lines)
+    if missing := {"known", "compared", "hashed", "printed", "ordered", "lt_"} - set(kinds):
+        print(f"FAIL the classes of type parameters: nothing taken away of {', '.join(sorted(missing))}")
+        failed += 1
+    return failed
+
+
 def controls(exe: Path, update: bool) -> int:
     """The checks refuse what is wrong: every range of the compiler's narrower by one at one end, with
     big integers and with ints of 64 and of 32 bits (but where its own is wider than the rules', as many as WIDER says); a
@@ -564,7 +582,7 @@ def controls(exe: Path, update: bool) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
-    failed += mutations(exe, update) + relations_control(exe, update)
+    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
@@ -585,7 +603,8 @@ def controls(exe: Path, update: bool) -> int:
 REWRITTEN_NOT_RUN = 0
 
 # What the check says of a claim that does not hold
-BROKEN = (": REJECTED", "but RAISES", "FRAME OBJECT", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word")
+BROKEN = (": REJECTED", "but RAISES", "FRAME OBJECT", "A FIELD MAY", "AN OBJECT MAY", "AN INT ", "beyond the compiler's word",
+          "A CLASS OF A TYPE PARAMETER", "OF A TYPE PARAMETER'S CLASS")
 
 
 def told(stderr: str) -> str:
