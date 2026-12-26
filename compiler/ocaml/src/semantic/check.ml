@@ -13788,9 +13788,9 @@ and no_private_clash fs (target : A.expr) =
   match target.desc with
   | A.Attribute (b, f) when W.is_private f && not (Stdmods.in_std_module ()) -> (
     match (check_expr_ fs b).ty with
-    | TClass c | TOptional (TClass c) -> Decl.private_clash target.loc ~field:true c f
+    | TClass c | TOptional (TClass c) -> Decl.private_clash target.loc `Field c f
     (* (an object of dynamic code: of any class of the program below a standard module's) *)
-    | TAny -> List.iter (fun (c : cls) -> if not (Stdmods.is_std_module c.cmod) then Decl.private_clash target.loc ~field:true c f) !all_classes
+    | TAny -> List.iter (fun (c : cls) -> if not (Stdmods.is_std_module c.cmod) then Decl.private_clash target.loc `Field c f) !all_classes
     | _ -> ())
   | _ -> ()
 

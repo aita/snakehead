@@ -1559,8 +1559,8 @@ let text_defaults (cls : cls) =
 
 (* What [x], a method, a field or an attribute of the class [cls] in a program, would replace: a private method or field that a
    standard module's class has here and CPython's has not (Private_names). CPython's class has no such name, so there both work;
-   here ours would run or read the program's. *)
-let private_clash loc ~field (cls : cls) x =
+   here ours would run or read the program's. A field and a method of one name are two members, and both work; not a property. *)
+let private_clash loc (what : [ `Field | `Method | `Property ]) (cls : cls) x =
   let std (c : cls) = Stdmods.is_std_module (generic_of c).cmod in
   if W.is_private x && not (Stdmods.in_std_module ()) then
     match List.find_opt std (cls :: strict_ancestors cls) with
@@ -1569,10 +1569,10 @@ let private_clash loc ~field (cls : cls) x =
       let g = generic_of first in
       let has names = List.mem x (String.split_on_char ' ' names) in
       Option.iter (fun (methods, fields) ->
-          let kind = if has methods then Some "method" else if has fields then Some "field" else None in
+          let kind = if what <> `Field && has methods then Some "method" else if what <> `Method && has fields then Some "field" else None in
           Option.iter (fun kind ->
               error loc "%s%s of %s has the name of a private %s of Snakehead's own %s.%s, which it would replace: not supported yet, give it another name"
-                (if field then "the field " else "") x cls.cname kind (Syntax.Twins.python_name g.cmod)
+                (if what = `Field then "the field " else "") x cls.cname kind (Syntax.Twins.python_name g.cmod)
                 (match given_name g with Some (n, _) -> n | None -> g.cname)) kind)
         (List.assoc_opt (g.cmod, g.cname) Private_names.names)
     | _ -> ()
@@ -1582,7 +1582,7 @@ let private_clash loc ~field (cls : cls) x =
 let private_clashes (cls : cls) (c : A.classdef) =
   if cls.base <> None then begin
     let rec store self (t : A.expr) = match t.desc with
-      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash t.loc ~field:true cls x
+      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash t.loc `Field cls x
       | A.Tuple ts | A.List ts -> List.iter (store self) ts
       | A.Starred t -> store self t
       | _ -> () in
@@ -1596,20 +1596,23 @@ let private_clashes (cls : cls) (c : A.classdef) =
        | _ -> ());
       List.iter (List.iter (inside self)) (W.blocks s) in
     let rec bound (t : A.expr) = match t.desc with
-      | A.Name x -> private_clash t.loc ~field:true cls x
+      | A.Name x -> private_clash t.loc `Field cls x
       | A.Tuple ts | A.List ts -> List.iter bound ts
       | _ -> () in
     List.iter (fun (s : A.stmt) ->
         match s.s with
         | A.FunctionDef f ->
-          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then private_clash s.sloc ~field:false cls f.fname;
+          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then begin
+            let property = List.exists (fun (d : A.expr) -> d.desc = A.Name "property") f.decorators in
+            private_clash s.sloc (if property then `Property else `Method) cls f.fname
+          end;
           (match f.fargs.posonlyargs @ f.fargs.args with
            | first :: _ -> List.iter (inside (Some first.name)) f.body
            | [] -> ())
         | A.Assign (ts, _) -> List.iter bound ts
         | A.AnnAssign (t, _, _, _) -> bound t
         | _ -> ()) c.cbody;
-    Hashtbl.iter (fun (file, k, x) loc -> if file = !Syntax.Diag.file && k = cls.cname then private_clash loc ~field:true cls x) Dynamic.attr_places
+    Hashtbl.iter (fun (file, k, x) loc -> if file = !Syntax.Diag.file && k = cls.cname then private_clash loc `Field cls x) Dynamic.attr_places
   end
 
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
