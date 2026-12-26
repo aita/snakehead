@@ -10,6 +10,7 @@
 // the first store of another value says what they hold.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -72,7 +73,7 @@ struct Piles : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<list<D*>> piles{};
-    Int count{};
+    std::int64_t count{};
     Any dyn_attrs_{};
 
     // L7: def __init__(self):
@@ -198,9 +199,8 @@ inline const py::dyn::Field snk_dyn_Piles_fields_[] = {
         [](const Any& x) -> D* { return py::dyn::to_object<D>(x, true); })); }(v); });
         if (py::raised()) return; static_cast<Piles*>(o)->piles =
         py::stored<Optional<list<D*>>>(o, x); }},
-    {"count", [](Object* o) -> Any { return py::box(static_cast<Piles*>(o)->count); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Piles*>(o)->count = py::stored<Int>(o, x); }, true},
+    {"count", [](Object* o) -> Any { return py::box(Int(static_cast<Piles*>(o)->count)); }, nullptr,
+        true},
 };
 inline const py::dyn::Param snk_dyn_Piles_params1_[] = {{"d", 0, false}, {"i", 0, false}};
 inline const py::dyn::Param snk_dyn_Piles_params2_[] = {{"i", 0, false}};

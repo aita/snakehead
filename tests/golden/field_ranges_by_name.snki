@@ -10,7 +10,7 @@ class Box: heap
 class Other: heap
   field given: Any
   def __init__() -> None: may raise RecursionError; noalloc
-def give(o: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, v
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 70e6880a69372e4a3d17019350a0d15a
+def give(o: Any, v: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes o, v
+def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
+def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError; may allocate
+cpp-interface bcfa16957233b25f2505aed2b817f556

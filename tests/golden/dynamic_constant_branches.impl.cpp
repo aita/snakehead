@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <variant>
@@ -356,7 +357,7 @@ Any lambda_closure_0::operator()(Any p)
 
     static constinit const py::dyn::Site site_v_1{"v"};  SNK_ROOTS(p, (Any) tmp_1, (Any) tmp_2);
     // L9: p.v + 1
-    Any tmp_1 = py::dyn::is_exactly<P>(p) ? py::box(py::dyn::as_a<P>(p)->v)
+    Any tmp_1 = py::dyn::is_exactly<P>(p) ? py::box(Int(py::dyn::as_a<P>(p)->v))
             : py::dyn::getattr(site_v_1, p);  SNK_KEEP(tmp_1); SNK_DROP(p); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(9);

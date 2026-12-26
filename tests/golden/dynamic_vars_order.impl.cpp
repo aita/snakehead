@@ -183,9 +183,10 @@ Any names(Any o)
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) tmp_6,
                     (list<Any>) comp_2, (Any) item61_110, (Any) attributes_to_sort_4, (Any) tmp_7,
                     (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held_2, (Any) tmp_10);
+                    (py::shadow::ErasedWide) held_2, (Any) tmp_9, (Any) object_dict_1,
+                    (Any) tmp_10);
     // L61: return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()),
-    //         sorted((k, v) for k, v in vars(o).items() if v != 2)
+    //         sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
     Any attributes_to_sort_1 = ::snk::_dyn_vars::attributes_to_sort(o);
             SNK_KEEP(attributes_to_sort_1); SNK_CHECK_GC(61);
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted", {attributes_to_sort_1});
@@ -239,10 +240,7 @@ Any names(Any o)
             part_running_2 = true;
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item61_110, 2));  SNK_KEEP(held_2);
             auto& [k_2, v] = held_2;  SNK_CHECK(61);
-            bool tmp_9 = py::dyn::ne(v, py::box(Int(2)));  SNK_CHECK(61);
-            if (tmp_9) {
-                comp_2.append(py::box(std::pair<Any, Any>{k_2, v}));  SNK_CHECK(61);
-            }
+            comp_2.append(py::box(std::pair<Any, Any>{k_2, v}));  SNK_CHECK(61);
         }
                 SNK_DROP(generator_2, item61_110); SNK_CHECK(61);
     } SNK_EXCEPT(StopIteration, part_stop_2) {
@@ -253,11 +251,19 @@ Any names(Any o)
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_2), 61);
     } SNK_END_TRY
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp_2)});
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp_2)});
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(61);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);  SNK_KEEP(object_dict_1); SNK_CHECK(61);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(str("a")), py::box(Int(2)), py::box(str("late")), py::box(Int(3)),
+            py::box(str("p")), py::box(Int(1))});
             SNK_KEEP(tmp_10);
             SNK_DROP(attributes_to_sort_1, attributes_to_sort_2, o, comp, comp_2, tmp_2);
             SNK_CHECK_GC(61);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_1, tmp_3, tmp_6, tmp_10});
+    bool tmp_11 = py::dyn::eq(object_dict_1, tmp_10);
+            SNK_DROP(object_dict_1, tmp_10); SNK_CHECK(61);
+    return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_3, tmp_6, tmp_9,
+            py::box(tmp_11)});
 }
 
 // dynamic_vars_order.py's top, which the initialisation runs.

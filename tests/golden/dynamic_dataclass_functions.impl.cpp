@@ -8,6 +8,7 @@
 // asdict(), astuple(), fields(), replace() and is_dataclass() of objects of no known type.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

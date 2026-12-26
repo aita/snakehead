@@ -64,57 +64,57 @@ struct ObjectDict : ::snk::_dyn_collections::DictBase {
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
     // L35: def __eq__(self, other):
-    SNK_SMALL bool eq_(Any other) override;
+    bool eq_(Any other) override;
 
-    // L38: def keys(self):
+    // L42: def keys(self):
     SNK_SMALL Any keys() override;
 
-    // L41: def values(self):
+    // L45: def values(self):
     SNK_SMALL Any values() override;
 
-    // L44: def items(self):
+    // L48: def items(self):
     SNK_SMALL Any items() override;
 
-    // L47: def get(self, key, default=None):
+    // L51: def get(self, key, default=None):
     SNK_SMALL Any get(Any key, Any default_ = Any()) override;
 
-    // L50: def __setitem__(self, key, value):
+    // L54: def __setitem__(self, key, value):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
 
-    // L53: def __delitem__(self, key):
+    // L57: def __delitem__(self, key):
     void snk_u_ZuZudelitem_Zu(Any key) override;
 
-    // L58: def __getitem__(self, key):
+    // L62: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key) override;
 
-    // L61: def __repr__(self):
+    // L65: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L64: def __or__(self, other):
+    // L68: def __or__(self, other):
     SNK_SMALL Any snk_u_ZuZuor_Zu(Any other);
 
-    // L67: def __ror__(self, other):
+    // L71: def __ror__(self, other):
     SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
 
-    // L70: def __ior__(self, other):
+    // L74: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
-    // L74: def copy(self):
+    // L78: def copy(self):
     SNK_SMALL Any copy();
 
-    // L77: def setdefault(self, key, default=None):
+    // L81: def setdefault(self, key, default=None):
     Any setdefault(Any key, Any default_ = Any()) override;
 
-    // L84: def pop(self, key, *default):
+    // L88: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default) override;
 
-    // L93: def popitem(self):
+    // L97: def popitem(self):
     Any popitem() override;
 
-    // L99: def clear(self):
+    // L103: def clear(self):
     void clear() override;
 
-    // L103: def update(self, other=None, /, **kwds):
+    // L107: def update(self, other=None, /, **kwds):
     void update(Any other, dict<str, Any> _dyn_kwds) override;
 
     void trace_fields(py::Tracer& t) const;
@@ -151,10 +151,10 @@ inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_membe
 #pragma GCC diagnostic pop
 #endif
 
-// L112: def attributes_to_sort(of):
+// L116: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L118: def object_dict(of):
+// L122: def object_dict(of):
 Any object_dict(Any of);
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
