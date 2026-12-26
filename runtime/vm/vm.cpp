@@ -8958,8 +8958,10 @@ int run(Image* image, bool program)
     for (Word* w = regs; w < regs_used; w++)
         w->u = 0;
     regs_used = regs;
-    // the frames' records too: a generator's frame there would keep it from the collector
-    std::memset(static_cast<void*>(frames), 0, sizeof frames);
+    // the frames' records too: a generator's frame there would keep it from the collector (those that were used, which come
+    // first: the others have no memory yet)
+    for (Frame* f = frames; f < frames + SNAKEHEAD_VM_FRAME_ROOM && f->fn != nullptr; f++)
+        *f = Frame{};
     if (stopped() != Fatal::none) {
         restart();
         return 2;

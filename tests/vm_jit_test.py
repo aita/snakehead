@@ -1342,6 +1342,7 @@ with open("/proc/self/status") as f:
             print(line.split()[1])
 '''
 IDLE_KB = 2500   # (0.9 MB measured; 5.6 where the room for 50,000 frames was filled in at the start)
+IDLE_PAGES = 900   # (330 measured; 1,500 where all of that room was cleared at the end)
 
 
 def memory(snakehead: Path, shvm: Path, out: Path) -> int:
@@ -1355,7 +1356,11 @@ def memory(snakehead: Path, shvm: Path, out: Path) -> int:
     vm = subprocess.run([str(shvm), str(image)], capture_output=True, text=True)
     held = int(vm.stdout.strip() or 10**9)
     print(f"{'ok  ' if held <= IDLE_KB else 'FAIL'} memory of a program that does nothing: {held} KB, at most {IDLE_KB}")
-    return int(held > IDLE_KB)
+    # (and at its end, which no /proc shows any more: the pages it touched in all, the system's libraries and its own code with them)
+    ended = subprocess.Popen([str(shvm), str(image)], stdout=subprocess.DEVNULL)
+    _, ended.returncode, used = os.wait4(ended.pid, 0)
+    print(f"{'ok  ' if used.ru_minflt <= IDLE_PAGES else 'FAIL'} pages it touched to its end: {used.ru_minflt}, at most {IDLE_PAGES}")
+    return int(held > IDLE_KB) + int(used.ru_minflt > IDLE_PAGES)
 
 
 def main() -> int:
