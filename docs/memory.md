@@ -907,6 +907,12 @@ is less memory and more marks (2 is then a mark after 2 MiB). The mini collector
 benchmarks) 187 to 161 ms, 502 to 451 on the register VM; a linked list built and dropped 341 to 328; Havlak's loops 256 to 250, its 71 MB the
 same; 3 million objects of which 1,000 live, 21 ms before and after; 14 MB of peak memory, the program's own, in each of the others.
 
+**What the default costs in memory** is most where one round of a program allocates about as much as all that is live, as a mark
+starts after whole rounds and one more is made while it runs: 4.4 MB live and a dict of 4.2 MB copied over and over allocates 25 MB, 5.7 times
+what is live, from one collection's end to the next (3.8 times with `SNAKEHEAD_GC_PACE=1`); a list of 0.4 MB copied, 3.4 times (1.9).
+The bound is 2 x (live + a round + what is made during a mark and its sweep) + those two again; what is made meanwhile stays
+within what is live and two rounds (`tests/runtime/steps_in_pieces.cpp`).
+
 The pauses stay what they were: at a safe point of `bench/threads/pauses.py` 0.11 ms in the middle and 0.16 to 0.18 at the 99th
 percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. A floor alone was worse: with 16 MiB and once what is live, the small
 programs no longer fit the processor's cache and took up to a quarter longer.
