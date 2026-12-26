@@ -1884,7 +1884,9 @@ let named_call (m : meth) =
   Hashtbl.mem Types.dynamic_mods m.mcls.cmod && not (is_class_level m) && not (is_property m) && m.mast.type_params = [] && m.mhost = None
   && (m.mname = "__call__" || not (String.starts_with ~prefix:"__" m.mname)) && not (Names.is_hidden m.mname)
 
-let by_name (m : meth) = named_call m && (!Class_consts.open_ended || List.memq m !loose_methods)
+(* (a standard module's code calls its own methods through their table there too: CALLV) *)
+let by_name (m : meth) =
+  named_call m && ((!Class_consts.open_ended && not (Stdmods.in_std_module () && Stdmods.is_std_module m.mcls.cmod)) || List.memq m !loose_methods)
 
 let loosely (bm : meth) (m : meth) = named_call bm && named_call m && (!Class_consts.open_ended || bm.mcls.cmod = m.mcls.cmod)
 

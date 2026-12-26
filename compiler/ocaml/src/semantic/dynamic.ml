@@ -970,7 +970,8 @@ let class_attrs (body : A.stmt list) =
    stored, which may be any. Lifetime: a build. *)
 let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
-let is_stored n = !any_stored || !late_names || Hashtbl.mem stored n
+(* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
+let is_stored n = !any_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n

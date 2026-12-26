@@ -2095,7 +2095,9 @@ and call fc loc ty callee args order d =
     word fc (funcref link);
     if base <> d then abc fc "MOV" d base 0
   | GenericMethod (m, tys) ->
-    if m.mvirtual || !late_bind then unsupported loc "a generic method that a subclass overrides in the VM";
+    (* (a REPL's later class may override one; a standard module calls its own only to make the instance that dynamic code
+       finds by name, Decl.dynamic_instances) *)
+    if m.mvirtual || (!late_bind && not (Semantic.Stdmods.is_std_module m.mcls.cmod)) then unsupported loc "a generic method that a subclass overrides in the VM";
     (* (of a generic class: the method of the receiver's instance, in its arguments too) *)
     let owner = if not (is_generic_cls m.mcls) then None else begin
         let g = generic_of m.mcls in

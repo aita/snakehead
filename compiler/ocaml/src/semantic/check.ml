@@ -11685,7 +11685,7 @@ and object_attribute _fs loc (o : cls) f =
     error loc "Cannot assign to class variable \"%s\" via instance (a ClassVar of %s)" f o.cname;
   if List.exists (fun (d : cls) -> derives d k && Hashtbl.mem Class_consts.assigned (key d)) !all_classes then
     error loc "%s is assigned on the class %s elsewhere: giving an object one of its own too is not supported yet" f o.cname;
-  if k.ckind <> CKPlain || k.dataclass || k.value || !Class_consts.open_ended then
+  if k.ckind <> CKPlain || k.dataclass || k.value || (!Class_consts.open_ended && not (Stdmods.is_std_module k.cmod)) then
     error loc "%s is a constant of the class %s: assigning it through an object is not supported yet (name the class, %s.%s)" f o.cname o.cname f;
   Class_consts.make_instance_attribute k.cmod k.cname f
 
