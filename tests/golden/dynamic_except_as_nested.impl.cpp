@@ -38,14 +38,12 @@ void f(Any n)
             e = py::box(e_2);  SNK_KEEP(e); SNK_GC();
             // L6: print(type(e).__name__, e.args[0], str(e))
             str held6 = py::type_attr_name(py::type_of(e_2));  SNK_KEEP(held6); SNK_GC();
-            // L6: print(type(e).__name__, e.args[0], str(e))
             Any tmp_1 = py::dyn::getattr(site_args_1, py::box(e_2));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
             Any held6_2 = py::dyn::getitem(tmp_1, py::box(Int(0)));
                     SNK_KEEP(held6_2); SNK_CHECK_GC(6);
             str held6_3 = py::exception_str(e_2);  SNK_KEEP(held6_3); SNK_CHECK_GC(6);
-            py::print_with(" ", " ", held6);  SNK_CHECK_GC(6);
-            py::print_with(" ", "\n", held6_2, held6_3);  SNK_CHECK_GC(6);
+            py::print_in_turn(held6, held6_2, held6_3);  SNK_CHECK_GC(6);
             SNK_TRY {
                 // L8: if n:
                 //         raise KeyError("inner")

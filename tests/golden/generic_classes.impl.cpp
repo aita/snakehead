@@ -59,10 +59,11 @@ void main()
             (py::stack<Box<Unit*>>) box_obj_2, (py::stack<Stack<double>>) stack_obj,
             (py::stack<Pair<str, Int>>) pair_obj, (py::stack<Pair<str, list<Int>>>) pair_obj_1,
             (py::stack<Tagged<Int>>) tagged_obj, (py::stack<Stack<str>>) stack_obj_1, (Box<Int>*) b,
-            (Box<str>*) s, (Box<Int>*) c, (Box<Unit*>*) u, (Unit*) print_arg1, (Stack<double>*) st,
-            (Int) snk_u_2, (Stack<Int>*) stack_1, (Stack<Int>*) ints, (Pair<str, Int>*) p,
-            (Pair<str, list<Int>>*) q, (str) print_arg2, (list<Int>) print_arg3, (Int) print_arg4,
-            (Tagged<Int>*) tagged_1, (Mark<str>) mark, (Stack<str>*) empty);
+            (Box<str>*) s, (Box<Int>*) c, (Box<Unit*>*) u, (str) print_arg0, (Unit*) print_arg1,
+            (Stack<double>*) st, (Int) snk_u_2, (Stack<Int>*) stack_1, (Stack<Int>*) ints,
+            (Pair<str, Int>*) p, (Pair<str, list<Int>>*) q, (str) print_arg2,
+            (list<Int>) print_arg3, (Int) print_arg4, (Tagged<Int>*) tagged_1, (Mark<str>) mark,
+            (Stack<str>*) empty);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -90,11 +91,10 @@ void main()
     Box<Unit*>* u = py::init_rooted(box_obj_2.make(), py::init_rooted(py::make<Unit>(), "orc"));
             SNK_KEEP(u); SNK_CHECK_GC(78);
     // L79: print(u.get().name, u.get())
-    str print_arg0 = u->get()->name;
+    str print_arg0 = u->get()->name;  SNK_KEEP(print_arg0);
     Unit* print_arg1 = u->get();  SNK_KEEP(print_arg1); SNK_DROP(u);
-    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(79);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1);
-    py::print(print_text1);  SNK_CHECK_GC(79);
+    py::print(print_arg0, py::text_of(print_arg1));
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(79);
     Stack<double>* st = py::init_rooted(stack_obj.make());  SNK_KEEP(st); SNK_CHECK_GC(80);
     st->push(1.5);
     st->push(2.5);
@@ -118,11 +118,8 @@ void main()
     str print_arg2 = p->key;  SNK_KEEP(print_arg2);
     list<Int> print_arg3 = q->value;  SNK_KEEP(print_arg3);
     Int print_arg4 = q->count;  SNK_KEEP(print_arg4);
-    str print_text0 = p->str_();  SNK_DROP(p); SNK_CHECK(89);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(89);
-    str print_text1_2 = q->str_();  SNK_DROP(q); SNK_CHECK(89);
-    py::print(print_text1_2, print_arg2, print_arg3, print_arg4);
-            SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(89);
+    py::print(py::text_of(p), py::text_of(q), print_arg2, print_arg3, print_arg4);
+            SNK_DROP(p, q, print_arg2, print_arg3); SNK_CHECK_GC(89);
     // L90: print(Tagged[int](3).tag.s)
     Tagged<Int>* tagged_1 = py::init_rooted(tagged_obj.make(), 3);
             SNK_KEEP(tagged_1); SNK_CHECK_GC(90);

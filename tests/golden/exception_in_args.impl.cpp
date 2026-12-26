@@ -36,7 +36,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) print_arg0, (str) print_arg1, (str) tmp_1, (str) tmp_2, (str) print_arg0_2,
-            (KeyError*) print_arg1_2, (str) print_arg2, (str) print_text1);
+            (KeyError*) print_arg1_2, (str) print_arg2);
 
     exception_in_args::e = py::stored_global<A*>(py::exception_with<A>(py::box(str("x"))));
             SNK_GC();
@@ -65,10 +65,8 @@ void snk_h_top()
             py::exception_with<B>(py::box(
             py::exception_with<KeyError>(py::box(exception_in_args::e)))));
             SNK_KEEP(print_arg2); SNK_CHECK_GC(18);
-    py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(18);
-    str print_text1 = py::exception_own_str(print_arg1_2);
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK_GC(18);
-    py::print(print_text1, print_arg2);  SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(18);
+    py::print(print_arg0_2, py::own_text_of_exception(print_arg1_2), print_arg2);
+            SNK_DROP(print_arg0_2, print_arg1_2, print_arg2); SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (exception_in_args.py's top): it runs once, at the first import of

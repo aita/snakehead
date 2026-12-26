@@ -169,14 +169,14 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 46 72 return max(*args, **kwds)
 file dynamic_bytes.cppm dynamic_bytes.py
 30 10 class Rec:
-46 17 class Free:
-60 23 class Ix:
-g 185
-186 23 class Ix:
-g 204
-205 23 class Ix:
-g 207
-208 23 class Ix:
+47 17 class Free:
+61 23 class Ix:
+g 187
+188 23 class Ix:
+g 206
+207 23 class Ix:
+g 209
+210 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
 39 18 def __init__(self, data):
 43 19 self.data = data
@@ -301,61 +301,61 @@ g 519
 530 121 r.buf.append(1)
 532 122 r.opt = b
 534 123 print(r, r.tag, r.buf, r.opt)
-542 124 r.tag = b"new"
-544 125 print(r.tag[0], r)
-550 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
-578 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
-591 129 f = Free(b)
-594 130 f.parts[1][0] = 90
-599 131 print(f.data, f.parts)
-603 132 c = copy.copy(f)
-604 133 d = copy.deepcopy(f)
-606 134 d.parts[1][0] = 89
-611 135 print(f.parts, d.parts, c.parts is f.parts)
-620 136 x = y = bytearray(b)
-624 137 x += b"++"
-625 138 x *= 2
-627 139 print(x, y, x is y)
-629 140 z = b
-630 141 z += b"!"
-631 142 print(z, b)
-632 143 p, q, *s = b
-641 144 print(p, q, s)
-642 145 ba = bytearray(b"ab")
-648 146 for v in ba:
-653 147 print(v, end=" ")
-656 148 if len(ba) < 6:
-659 149 ba.append(v + 1)
-664 150 print(ba)
-665 151 it = iter(b)
-667 152 print(next(it), list(it))
-674 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
-692 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
-713 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
-763 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 780
-781 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 790
-791 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-814 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
-834 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
-f 234 866 101 run
-869 5 import copy
-883 0 
-886 161 run(b"abcd")
-887 162 try:
-889 163 raise ValueError(b"bad", bytearray(b"x"))
-l 888 891
-893 165 print(e, repr(e), e.args)
-l 892 900
-901 166 try:
-903 167 {b"a": 1}[b"zz"]
-l 902 908
-909 169 print("KeyError", e)
-l 909 910
-911 170 h = "616263"
-914 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-934 172 n = 258
-936 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 870 942 1 <module>
-946 5 import copy
+539 124 r.tag = b"new"
+541 125 print(r.tag[0], r)
+547 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
+575 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
+588 129 f = Free(b)
+591 130 f.parts[1][0] = 90
+596 131 print(f.data, f.parts)
+599 132 c = copy.copy(f)
+600 133 d = copy.deepcopy(f)
+602 134 d.parts[1][0] = 89
+607 135 print(f.parts, d.parts, c.parts is f.parts)
+614 136 x = y = bytearray(b)
+618 137 x += b"++"
+619 138 x *= 2
+621 139 print(x, y, x is y)
+623 140 z = b
+624 141 z += b"!"
+625 142 print(z, b)
+626 143 p, q, *s = b
+635 144 print(p, q, s)
+636 145 ba = bytearray(b"ab")
+642 146 for v in ba:
+647 147 print(v, end=" ")
+650 148 if len(ba) < 6:
+653 149 ba.append(v + 1)
+658 150 print(ba)
+659 151 it = iter(b)
+661 152 print(next(it), list(it))
+666 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
+681 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
+698 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
+734 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 749
+750 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 759
+760 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+778 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
+797 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
+f 234 826 101 run
+829 5 import copy
+843 0 
+846 161 run(b"abcd")
+847 162 try:
+849 163 raise ValueError(b"bad", bytearray(b"x"))
+l 848 851
+853 165 print(e, repr(e), e.args)
+l 852 858
+859 166 try:
+861 167 {b"a": 1}[b"zz"]
+l 860 866
+867 169 print("KeyError", e)
+l 867 868
+869 170 h = "616263"
+872 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+886 172 n = 258
+888 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 830 893 1 <module>
+897 5 import copy

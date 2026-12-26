@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dyn_fields_typed {
 
 namespace py = snakehead;
-using py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dyn_fields_typed
 
@@ -27,6 +27,7 @@ struct Body : Object {
     static const py::Descriptor descriptor;
     double x{};
     double m{};
+    Any dyn_attrs_{};
 
     // L6: def __init__(self, x, m):
     SNK_SMALL void init_(double x, double m);
@@ -39,6 +40,7 @@ struct Sys : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Body*> bodies{};
+    Any dyn_attrs_{};
 
     // L12: def __init__(self):
     SNK_SMALL void init_();
@@ -53,11 +55,12 @@ struct Sys : Object {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L25: def loop(self, n):
-    virtual bool loop(Int n);
+    virtual Any loop(Int n);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L29: class NB(Base):
@@ -66,7 +69,7 @@ struct NB : Base {
     static const py::Descriptor descriptor;
 
     // L30: def loop(self, n):
-    bool loop(Int n) override;
+    Any loop(Int n) override;
 
     // L36: def _ok(self, r, n):
     SNK_SMALL bool _ok(double r, Int n);
@@ -83,5 +86,99 @@ void snk_h_init();
 
 // L40: print(NB().loop(3))
 void snk_h_start();
+
+// the names of class Body for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Body_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Body*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<Body*>(o)->x = x; }, true},
+    {"m", [](Object* o) -> Any { return py::box(static_cast<Body*>(o)->m); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<Body*>(o)->m = x; }, true},
+};
+inline const py::dyn::Param snk_dyn_Body_params0_[] = {{"x", 0, false}, {"m", 0, false}};
+inline const py::dyn::Method snk_dyn_Body_methods_[] = {
+    {"__init__", snk_dyn_Body_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_float(a[1]);
+        if (py::raised()) return Any(); static_cast<Body*>(o)->init_(a0_, a1_); return Any(); }},
+};
+inline const py::dyn::Param snk_dyn_Body_init_[] = {{"x", 0, false}, {"m", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Body_{&Body::descriptor, snk_dyn_Body_fields_, 2,
+        snk_dyn_Body_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Body*>(o)->dyn_attrs_; }, snk_dyn_Body_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
+        const auto a1_ = py::dyn::to_float(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Body>(), a0_, a1_))); },
+        "Body.__init__", 0, nullptr, 0, &py::dyn::clone_object<Body>};
+inline const bool snk_dyn_Body_registered_ = py::dyn::register_class(&snk_dyn_Body_);
+
+// the names of class Sys for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Sys_fields_[] = {
+    {"bodies",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Sys*>(o)->bodies, "list[Body]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Body*> {
+         return py::dyn::to_list_by<Body*>(v, "list[Body]",
+        [](const Any& x) -> Body* { return py::dyn::to_object<Body>(x, false); }); });
+        if (py::raised()) return; static_cast<Sys*>(o)->bodies = py::stored<list<Body*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Sys*>(o)->bodies, set, fill); }},
+};
+inline const py::dyn::Param snk_dyn_Sys_params1_[] = {{"dt", 0, false}};
+inline const py::dyn::Method snk_dyn_Sys_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sys*>(o)->init_();
+        return Any(); }},
+    {"adv", snk_dyn_Sys_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
+        static_cast<Sys*>(o)->adv(a0_); return Any(); }},
+};
+inline const py::dyn::ClassTable snk_dyn_Sys_{&Sys::descriptor, snk_dyn_Sys_fields_, 1,
+        snk_dyn_Sys_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Sys*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init(py::make<Sys>()))); }, "Sys.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<Sys>};
+inline const bool snk_dyn_Sys_registered_ = py::dyn::register_class(&snk_dyn_Sys_);
+
+// the names of class Base for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Base_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Method snk_dyn_Base_methods_[] = {
+    {"loop", snk_dyn_Base_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<Base*>(o)->Base::loop(a0_); }},
+};
+inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
+        &py::dyn::clone_object<Base>};
+inline const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
+
+// the names of class NB for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_NB_params0_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_NB_params1_[] = {{"r", 0, false}, {"n", 0, false}};
+inline const py::dyn::Method snk_dyn_NB_methods_[] = {
+    {"loop", snk_dyn_NB_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<NB*>(o)->loop(a0_); }},
+    {"_ok", snk_dyn_NB_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); return py::box(static_cast<NB*>(o)->_ok(a0_, a1_)); }},
+};
+inline const py::dyn::ClassTable snk_dyn_NB_{&NB::descriptor, nullptr, 0, snk_dyn_NB_methods_, 2,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<NB>())); }, "NB", 0, nullptr, 0,
+        &py::dyn::clone_object<NB>};
+inline const bool snk_dyn_NB_registered_ = py::dyn::register_class(&snk_dyn_NB_);
 
 }  // namespace snk::dyn_fields_typed

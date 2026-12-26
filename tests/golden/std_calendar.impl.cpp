@@ -130,8 +130,7 @@ void main()
     } SNK_EXCEPT(::snk::calendar::IllegalWeekdayError, e) {
         // L28: print(e, e.weekday)
         Int print_arg1 = e->weekday;  SNK_KEEP(print_arg1);
-        str print_text0 = e->str_();  SNK_CHECK(28);
-        py::print(print_text0, print_arg1);  SNK_CHECK_GC(28);
+        py::print(py::text_of(e), print_arg1);  SNK_CHECK_GC(28);
     } SNK_END_TRY
     // L29: print(Marked(6).formatweekheader(2))
     str formatweekheader_1 = py::init(py::make<Marked>(), 6)->formatweekheader(2);  SNK_CHECK(29);

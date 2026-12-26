@@ -5,11 +5,9 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A decorated function's __name__, __qualname__ and repr() without hints: its own.
+// A decorated function is known to its decorator by its own name.
 module;
 
-#include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_decorated_names;
@@ -19,119 +17,68 @@ import snakehead;
 namespace snk::dynamic_decorated_names {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::tuple_of;
+using py::Any, py::Int, py::dict, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_decorated_names
 
 export namespace snk::dynamic_decorated_names {
 
-// L37: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
+inline Any log{};
+inline Any registry{};
+inline Any add{};
+inline Any neg{};
+inline Any one{};
 
-    void trace_fields(py::Tracer& t) const;
-};
-
-inline Any area{};
-inline Any same{};
-inline Any size{};
-
-// L6: def inner(*args):
+// L10: def inner(*a, **k):
 struct inner_closure_0 {
-    Any fn;
-    Any operator()(tuple_of<Any> _dyn_args);
+    Any times;
+    Any prefix;
+    Any f;
+    Any operator()(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L5: def told(fn):
-Any told(Any fn);
-
-}  // namespace snk::dynamic_decorated_names
-
-namespace snk::dynamic_decorated_names {
-
-// L10: @told def area(w, h):
-SNK_SMALL Any _decorated_area(Any w, Any h);
-
-}  // namespace snk::dynamic_decorated_names
-
-export namespace snk::dynamic_decorated_names {
-
-// L15: @told def nested(x):
-struct _decorated_nested_closure_1 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L14: def outer():
-Any outer();
-
-// L19: def plain(fn):
-SNK_SMALL Any plain(Any fn);
-
-}  // namespace snk::dynamic_decorated_names
-
-namespace snk::dynamic_decorated_names {
-
-// L20: @plain def same(x):
-SNK_SMALL Any _decorated_same(Any x);
-
-}  // namespace snk::dynamic_decorated_names
-
-export namespace snk::dynamic_decorated_names {
-
-// L26: def inner(*args):
-struct inner_closure_2 {
-    Any fn;
-    Any operator()(tuple_of<Any> _dyn_args);
+// L9: def deco(f):
+struct deco_closure_1 {
+    Any times;
+    Any prefix;
+    Any operator()(Any f);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L25: def names(fn):
-Any names(Any fn);
+// L8: def logged(prefix="", *, times=1):
+Any logged(Any prefix = py::box(str("")), Any times = py::box(Int(1)));
+
+// L23: def register(f):
+SNK_SMALL Any register_(Any f);
 
 }  // namespace snk::dynamic_decorated_names
 
 namespace snk::dynamic_decorated_names {
 
-// L29: @names def size(w, h):
-SNK_SMALL Any _decorated_size(Any w, Any h);
+// L29: @logged("> ") def add(a, b=2, *c, d=1):
+SNK_SMALL Any _decorated_add(Any a, Any b, tuple_of<Any> _dyn_c, Any d = py::box(Int(1)));
+
+// L34: @logged(times=2) def neg(a):
+SNK_SMALL Any _decorated_neg(Any a);
+
+// L39: @register def one():
+SNK_SMALL Any _decorated_one();
 
 }  // namespace snk::dynamic_decorated_names
 
 export namespace snk::dynamic_decorated_names {
-
-// L33: @names def nested(x):
-struct snk_u_Zudecorated_nestedZd_2_closure_3 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L32: def around():
-Any around();
-
-// L41: def b():
-struct b_closure_4 {
-    Any operator()();
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L40: def a():
-Any a();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, area);
-    py::trace(tracer, same);
-    py::trace(tracer, size);
+    py::trace(tracer, log);
+    py::trace(tracer, registry);
+    py::trace(tracer, add);
+    py::trace(tracer, neg);
+    py::trace(tracer, one);
 }
 
 // dynamic_decorated_names.py's top, which the initialisation runs.
@@ -141,15 +88,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L10: told def area(w, h):
+// L0: """A decorated function is known to its decorator by its own name.""" log = [] def
+//         logged(prefix="", *, times=1):
 void snk_h_start();
-
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
-        &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_decorated_names

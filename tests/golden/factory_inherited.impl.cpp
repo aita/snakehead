@@ -89,12 +89,8 @@ void snk_h_top()
             SNK_KEEP(print_arg3); SNK_GC();
     bool print_arg4 = py::py_eq(py::init_rooted(t_obj_1.make(), 0, list<Int>())->s,
             py::init_rooted(s_obj_1.make(), 0, list<Int>())->s);  SNK_GC();
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(29);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(29);
-    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(29);
-    py::print_with(" ", " ", print_text1, print_arg2);  SNK_CHECK_GC(29);
-    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(29);
-    py::print(print_text3, print_arg4);  SNK_CHECK_GC(29);
+    py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2, py::text_of(print_arg3),
+            print_arg4);  SNK_DROP(print_arg0, print_arg1, print_arg3); SNK_CHECK_GC(29);
 }
 
 // The module's initialisation (factory_inherited.py's top): it runs once, at the first import of

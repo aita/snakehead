@@ -170,7 +170,8 @@ void main()
     SNK_DEF("main", 80, void);
     SNK_ROOTS((py::stack<Thermostat>) thermostat_obj, (py::stack<Limited>) limited_obj,
             (Thermostat*) t, (list<Thermostat*>) both, (Thermostat*) b, (Limited*) lim,
-            (Account*) a, (list<str>) tags_1, (py::shadow::ErasedWide) held);
+            (Account*) a, (Int) print_arg1, (list<str>) tags_1, (list<str>) print_arg1_2,
+            (py::shadow::ErasedWide) held);
 
     py::stack<Thermostat> thermostat_obj;  SNK_KEEP(thermostat_obj);
     py::stack<Limited> limited_obj;  SNK_KEEP(limited_obj);
@@ -218,9 +219,8 @@ void main()
     a->snk_h_set_euros(five_1);
     a->snk_h_set_euros(a->euros() + 2);
     // L102: print(a, a.euros)
-    Int print_arg1 = a->euros();
-    str print_text0 = a->str_();  SNK_CHECK(102);
-    py::print(print_text0, print_arg1);  SNK_CHECK_GC(102);
+    Int print_arg1 = a->euros();  SNK_KEEP(print_arg1);
+    py::print(py::text_of(a), print_arg1);  SNK_CHECK_GC(102);
     Int value103_30 = property_setters::five();  SNK_CHECK(103);
     // L103: note("target", a).euros = five()
     Account* note_1 = property_setters::note("target", a);  SNK_CHECK(103);
@@ -234,9 +234,8 @@ void main()
     list<str> tags_1 = a->tags();  SNK_KEEP(tags_1); SNK_CHECK(105);
     a->snk_h_set_tags(tags_1 + list<str>{"bob"});  SNK_DROP(tags_1); SNK_CHECK_GC(105);
     // L106: print(a, a.tags)
-    list<str> print_arg1_2 = a->tags();  SNK_CHECK(106);
-    str print_text0_2 = a->str_();  SNK_CHECK(106);
-    py::print(print_text0_2, print_arg1_2);  SNK_CHECK_GC(106);
+    list<str> print_arg1_2 = a->tags();  SNK_KEEP(print_arg1_2); SNK_CHECK(106);
+    py::print(py::text_of(a), print_arg1_2);  SNK_DROP(print_arg1_2); SNK_CHECK_GC(106);
     a->snk_h_set_euros(9);
     py::print(a->cents, a->euros(), true);  SNK_CHECK_GC(108);
     auto held = std::pair<Int, str>{3, "carl"};  SNK_KEEP(held);

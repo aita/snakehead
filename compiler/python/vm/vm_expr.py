@@ -1054,7 +1054,7 @@ def is_list_or_tuple_with(t: Ty) -> bool:
 
 def is_tuple_list(t: Ty) -> bool:
     match t:
-        case TList(TTuple()):
+        case TList(TTuple() | TTupleOf()):
             return True
         case _:
             return False

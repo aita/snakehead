@@ -130,22 +130,16 @@ void snk_h_top()
             SNK_KEEP(held45_3); SNK_CHECK_GC(45);
     Any held45_4 = dynamic_when_run_mixed::ip(py::box(Int(3)), 2);
             SNK_KEEP(held45_4); SNK_CHECK_GC(45);
-    // L45: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
     Any snk_u = py::box(Int(2));  SNK_KEEP(snk_u); SNK_GC();
     Int tmp_2 = py::parse_int("-3");  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
     Any held45_5 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u, py::box(tmp_2)});
             SNK_KEEP(held45_5); SNK_CHECK_GC(45);
-    // L45: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
     Any snk_u_1 = py::box(Int(2));  SNK_KEEP(snk_u_1); SNK_GC();
     Int tmp_3 = py::parse_int("3");  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
     Any held45_6 = py::dyn::run(py::dyn::Op(49), "pow", {snk_u_1, py::box(tmp_3)});
             SNK_KEEP(held45_6); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45);  SNK_DROP(held45); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45_2);  SNK_DROP(held45_2); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45_3);  SNK_DROP(held45_3); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45_4);  SNK_DROP(held45_4); SNK_CHECK_GC(45);
-    py::print_with(" ", " ", held45_5);  SNK_DROP(held45_5); SNK_CHECK_GC(45);
-    py::print_with(" ", "\n", held45_6);  SNK_DROP(held45_6); SNK_CHECK_GC(45);
+    py::print_in_turn(held45, held45_2, held45_3, held45_4, held45_5, held45_6);
+            SNK_DROP(held45_2, held45_3, held45_4, held45_5, held45_6, held45); SNK_CHECK_GC(45);
     // L46: print(code(a), code(b), code(c), code(d))
     Any held46 = dynamic_when_run_mixed::code(dynamic_when_run_mixed::a);
             SNK_KEEP(held46); SNK_CHECK(46);
@@ -155,10 +149,8 @@ void snk_h_top()
             SNK_KEEP(held46_3); SNK_CHECK(46);
     Any held46_4 = dynamic_when_run_mixed::code(dynamic_when_run_mixed::d);
             SNK_KEEP(held46_4); SNK_CHECK(46);
-    py::print_with(" ", " ", held46);  SNK_DROP(held46); SNK_CHECK_GC(46);
-    py::print_with(" ", " ", held46_2);  SNK_DROP(held46_2); SNK_CHECK_GC(46);
-    py::print_with(" ", " ", held46_3);  SNK_DROP(held46_3); SNK_CHECK_GC(46);
-    py::print_with(" ", "\n", held46_4);  SNK_DROP(held46_4); SNK_CHECK_GC(46);
+    py::print_in_turn(held46, held46_2, held46_3, held46_4);
+            SNK_DROP(held46_2, held46_3, held46_4, held46); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (dynamic_when_run_mixed.py's top): it runs once, at the first import

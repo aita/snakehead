@@ -170,10 +170,9 @@ void dict_iteration()
     list<Int> seen;
     Int k;
             SNK_ROOTS(d, seen, k, (Int) k_item_1, (dict<Int, Int>) e, (list<Int>) got,
-                    (Int) k_item_2, (str) print_text1, (dict<Int, Int>) f, (Int) k_item_3,
-                    (dict<str, Int>) g, (list<Int>) vals, (py::shadow::ErasedWide) held, (Int) v,
-                    (dict<Int, Int>) h, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
-                    (Int) tmp_4);
+                    (Int) k_item_2, (dict<Int, Int>) f, (Int) k_item_3, (dict<str, Int>) g,
+                    (list<Int>) vals, (py::shadow::ErasedWide) held, (Int) v, (dict<Int, Int>) h,
+                    (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4);
     for (Int k_item_1 : d) {  SNK_KEEP(k_item_1); SNK_GC();
         k = k_item_1;  SNK_KEEP(k); SNK_POLL(38);
         seen.append(k);
@@ -197,10 +196,7 @@ void dict_iteration()
         }
                 SNK_CHECK(48);
     } SNK_EXCEPT(RuntimeError, err) {
-        // L54: print("RuntimeError", err, got)
-        py::print_with(" ", " ", "RuntimeError");  SNK_GC();
-        str print_text1 = py::exception_str(err);  SNK_KEEP(print_text1); SNK_CHECK_GC(54);
-        py::print(print_text1, got);  SNK_DROP(print_text1); SNK_CHECK_GC(54);
+        py::print("RuntimeError", py::text_of_exception(err), got);  SNK_CHECK_GC(54);
     } SNK_END_GUARD  SNK_DROP(e, got); SNK_PASS();
     dict<Int, Int> f = dict<Int, Int>{{1, 1}, {2, 2}};  SNK_KEEP(f);
     SNK_TRY {

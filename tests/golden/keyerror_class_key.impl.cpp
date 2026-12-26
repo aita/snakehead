@@ -97,8 +97,7 @@ void classes()
                 // L37: print(e, repr(e), len(e.args))
                 str print_arg1 = py::exception_repr(e);  SNK_KEEP(print_arg1); SNK_CHECK(37);
                 std::int64_t print_arg2 = py::len(py::exception_args(e)).value();
-                str print_text0 = py::exception_str(e);  SNK_CHECK(37);
-                py::print(print_text0, print_arg1, print_arg2);
+                py::print(py::text_of_exception(e), print_arg1, print_arg2);
                         SNK_DROP(print_arg1); SNK_CHECK(37);
             } SNK_END_TRY
         }
@@ -108,7 +107,7 @@ void classes()
 // L40: def fixed(m: u64, k: dict[int, int]) -> None:
 void fixed(std::uint64_t m, dict<Int, Int> k)
 {
-    SNK_DEF("fixed", 40, void);  SNK_ROOTS(k, (str) print_arg1, (str) print_text0);
+    SNK_DEF("fixed", 40, void);  SNK_ROOTS(k, (str) print_arg1);
 
     SNK_TRY {
         // L42: print(k[m])
@@ -119,9 +118,8 @@ void fixed(std::uint64_t m, dict<Int, Int> k)
         // L44: print(e, repr(e), len(e.args))
         str print_arg1 = py::exception_repr(e);  SNK_KEEP(print_arg1); SNK_CHECK_GC(44);
         std::int64_t print_arg2 = py::len(py::exception_args(e)).value();  SNK_GC();
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(44);
-        py::print(print_text0, print_arg1, print_arg2);
-                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(44);
+        py::print(py::text_of_exception(e), print_arg1, print_arg2);
+                SNK_DROP(print_arg1); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

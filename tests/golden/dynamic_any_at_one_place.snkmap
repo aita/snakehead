@@ -1191,5 +1191,5 @@ f 712 722 101 <lambda>
 805 100 show(lambda: c.has(d["i"]))
 806 101 show(lambda: c.has(d["s"]))
 808 102 print(c.b, c.xs)
-f 726 814 1 <module>
-818 4 import json
+f 726 813 1 <module>
+817 4 import json

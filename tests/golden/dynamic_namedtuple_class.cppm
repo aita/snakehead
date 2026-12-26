@@ -185,7 +185,7 @@ inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"_make", snk_dyn_Q_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Q*>(o)->_make(a[0]); }},
+         return static_cast<Q*>(o)->_make(a[0]); }, true},
 };
 inline const py::dyn::Field snk_dyn_Q_attrs_[] = {
     {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields;

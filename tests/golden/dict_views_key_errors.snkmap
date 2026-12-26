@@ -23,15 +23,15 @@ f 43 51 11 __eq__
 83 25 return t
 f 55 84 17 f
 87 28 print(f({K1(1): 2, K1(3): 4}))
-101 30 d = {K1(1): 2}
-103 31 try:
-105 32 print(K1(9) in d, d[K1(1)])
-111 33 d[K1(17)] = 1
-112 34 for i in range(20):
-118 35 d[K1(i)] = i
-124 36 print(f(d))
-l 104 126
-129 38 print(e, len(d))
-l 127 133
-f 88 134 1 <module>
-138 28 print(f({K1(1): 2, K1(3): 4}))
+100 30 d = {K1(1): 2}
+102 31 try:
+104 32 print(K1(9) in d, d[K1(1)])
+110 33 d[K1(17)] = 1
+111 34 for i in range(20):
+117 35 d[K1(i)] = i
+123 36 print(f(d))
+l 103 125
+128 38 print(e, len(d))
+l 126 131
+f 88 132 1 <module>
+136 28 print(f({K1(1): 2, K1(3): 4}))

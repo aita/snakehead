@@ -224,9 +224,7 @@ str attempt(Int k)
     if (k == 5) {
         // L66: print(xs, W.d, xs)
         dict<Int, Item*> held66 = text_changes_container::W->d;  SNK_KEEP(held66);
-        py::print_with(" ", " ", xs);  SNK_CHECK_GC(66);
-        py::print_with(" ", " ", held66);  SNK_DROP(held66); SNK_CHECK_GC(66);
-        py::print_with(" ", "\n", xs);  SNK_CHECK_GC(66);
+        py::print_in_turn(xs, held66, xs);  SNK_DROP(held66); SNK_CHECK_GC(66);
         return "printed";
     }
     if (k == 6) {

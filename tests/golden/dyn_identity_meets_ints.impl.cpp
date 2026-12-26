@@ -111,7 +111,6 @@ void snk_h_top()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
     dyn_identity_meets_ints::s = py::stored_global<Any>(tmp_4);  SNK_CHECK(19);
     // L20: print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
-    // L20: print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
     list<Any> comp_3;  SNK_KEEP(comp_3);
     bool part_running = false;
     SNK_TRY {
@@ -140,7 +139,6 @@ void snk_h_top()
     } SNK_END_TRY
     Any held20 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_3)});
             SNK_KEEP(held20); SNK_CHECK_GC(20);
-    // L20: print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))
     list<Any> comp_4;  SNK_KEEP(comp_4);
     bool part_running_2 = false;
     SNK_TRY {
@@ -170,8 +168,7 @@ void snk_h_top()
     Any held20_2 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_4)});
             SNK_KEEP(held20_2); SNK_CHECK_GC(20);
     Int held20_3 = py::dyn::len(dyn_identity_meets_ints::d);  SNK_KEEP(held20_3); SNK_CHECK(20);
-    py::print_with(" ", " ", held20);  SNK_CHECK_GC(20);
-    py::print_with(" ", "\n", held20_2, held20_3);  SNK_CHECK_GC(20);
+    py::print_in_turn(held20, held20_2, held20_3);  SNK_CHECK_GC(20);
     // L21: for x in nodes:
     //          d[x] = -1
     //          s.add(x)
@@ -192,7 +189,6 @@ void snk_h_top()
     // L24: print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
     Int held24 = py::dyn::len(dyn_identity_meets_ints::d);  SNK_KEEP(held24); SNK_CHECK(24);
     Int held24_2 = py::dyn::len(dyn_identity_meets_ints::s);  SNK_KEEP(held24_2); SNK_CHECK(24);
-    // L24: print(len(d), len(s), sum(1 for i in range(60) if d.get(i) is not None))
     list<Any> comp_5;  SNK_KEEP(comp_5);
     SNK_TRY {
         for (std::int64_t i_2 = 0; i_2 < 60; i_2++) {  SNK_GC();
@@ -210,8 +206,7 @@ void snk_h_top()
     } SNK_END_TRY
     Any held24_3 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_5)});
             SNK_KEEP(held24_3); SNK_CHECK_GC(24);
-    py::print_with(" ", " ", held24, held24_2);  SNK_CHECK_GC(24);
-    py::print_with(" ", "\n", held24_3);  SNK_CHECK_GC(24);
+    py::print_in_turn(held24, held24_2, held24_3);  SNK_CHECK_GC(24);
     // L25: print(all(hash(x) == hash(x) and hash(x) >= 0 for x in nodes), len({hash(x) for x in
     //         nodes}), min(map(hash, nodes)) > 100000)
     bool comp_6 = true;

@@ -59,10 +59,6 @@ let is_dynamic_source (src : string) =
     | l :: rest -> String.trim l = marker || scan (n + 1) rest in
   scan 0 (String.split_on_char '\n' src)
 
-(* Whether each generator is a Generator, what it is sent and returns Anys too, and not an Iterator where it gives neither:
-   in a module that is compiled alone, any generator may delegate to any (`yield from`) *)
-let full_generators = ref false
-
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
 
@@ -353,20 +349,6 @@ and stmt_returns ~only_yield (s : A.stmt) =
   | A.Match (_, cases) -> List.exists (fun (c : A.match_case) -> returns_value c.mbody) cases
   | _ -> false
 
-(* Whether a generator's body has a `return x`, or reads what is sent to it *)
-let rec gives_value (body : A.stmt list) =
-  let rec yields (e : A.expr) = match e.desc with
-    | A.Yield _ | A.YieldFrom _ -> true
-    | A.Lambda _ -> false
-    | _ -> List.exists yields (Ast_walk.children e) in
-  List.exists (fun (s : A.stmt) -> match s.s with
-      | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
-      | A.Return (Some _) -> true
-      | A.Expr { desc = A.Yield _ | A.YieldFrom _; _ } -> false
-      | A.FunctionDef _ | A.ClassDef _ -> false
-      | _ when List.exists yields (Ast_walk.own_exprs s) -> true
-      | _ -> List.exists gives_value (Ast_walk.blocks s)) body
-
 (* The methods that give None alone and that another class's overrides with one that gives a value (Decl.overrides
    finds them): by the module's path and the def's place. Their result is an Any, for what calls one may get the
    other's. [found]: whether this load found more, for which the program is loaded again. Lifetime: one program
@@ -413,7 +395,7 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then (if gives_value f.body || !full_generators then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
+        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then "Generator" (* (any may be sent to, and delegated to) *) else if returns_value f.body then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
@@ -869,7 +851,7 @@ let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_ap
    is the argument *)
 let omitted = Names.hidden "omitted"
 
-let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> Def_defaults.is_hidden n | _ -> false)
+let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> n = omitted || Def_defaults.is_hidden n | _ -> false)
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
@@ -1083,6 +1065,11 @@ let built_ins_module = Hir.built_ins_module
 
 let bind_name = "_dyn_bind"   (* its bind_, as a module that uses it imports it *)
 let bind_keyword = "<bind>"
+let delegate_name = "_dyn_delegate"   (* its delegate_, for a `yield from` (Check.delegate_any) *)
+let from_name = "<yield from>"
+let iterator_name = "<iter>"
+let delegates_name = "<delegates>"
+let as_generator_name = "<as_generator>"
 
 let built_in_values ~known (body : A.stmt list) =
   let bound = Hashtbl.create 16 in
@@ -1112,7 +1099,7 @@ let built_in_values ~known (body : A.stmt list) =
      | _ -> ());
     List.iter (List.iter stmt) (Ast_walk.blocks s) in
   List.iter stmt body;
-  let used = ref 0 and binds = ref false in
+  let used = ref 0 and binds = ref false and delegates = ref false in
   let one (e : A.expr) = match e.desc with
     | A.Name n when List.mem n built_ins && not (Hashtbl.mem bound n) -> { e with desc = A.Attribute (A.mk (A.Name built_ins_module) e.loc, n ^ "_") } |> fun e -> incr used; e
     (* (an expression's parts come first: a callee goes back to what it was) *)
@@ -1125,13 +1112,18 @@ let built_in_values ~known (body : A.stmt list) =
       when List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) a || List.exists (fun (k : A.keyword) -> k.arg = None) k ->
       binds := true;
       { e with desc = A.Call (f, a, k @ [ { A.arg = Some bind_keyword; value = A.mk (A.Name bind_name) e.loc; kloc = e.loc } ]) }
+    (* `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other *)
+    | A.YieldFrom g ->
+      delegates := true;
+      { e with desc = A.YieldFrom (A.mk (A.Call (A.mk (A.Name from_name) g.loc, [ g; A.mk (A.Name delegate_name) g.loc ], [])) g.loc) }
     | _ -> e in
   let body = List.map (Ctxmgr.map_stmt one) body in
   let import d = { A.s = d; sloc = { A.no_loc with line = 0 } } in
   let alias aname asname = { A.aname; asname; alias_loc = A.no_loc } in
   (body,
    (if !used > 0 then [ import (A.Import [ alias built_ins_module None ]) ] else [])
-   @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else []))
+   @ (if !binds then [ import (A.ImportFrom (Some built_ins_module, [ alias "bind_" (Some bind_name) ], 0)) ] else [])
+   @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
 let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.module_) : A.module_ =

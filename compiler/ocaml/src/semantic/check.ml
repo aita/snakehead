@@ -599,6 +599,12 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ x ], []) when n = Cdata_check.release_name -> Cdata_check.released loc (check_expr fs x)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Enum_twins.twin_call ->
     dyn "builtin:enum_twin" TNone loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.iterator_name ->
+    dyn "builtin:iter" TAny loc [ to_any a.loc (check_expr fs a) ]
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.delegates_name ->
+    dyn_to loc ~target:TInt (dyn "builtin:delegates" TAny loc [ check_expr fs a ])
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.as_generator_name ->
+    dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && late_name () && builtin_name fs "vars") ->
@@ -1863,6 +1869,21 @@ and check_lambda fs ?expected loc (args : A.arguments) (body : A.expr) =
     let r = if open_ r then x.ty else r in
     let b = if r = TNone then expr_stmt x body.loc else [ mk_stmt (Return (Some x)) body.loc ] in
     mk (Closure (make_closure fs inner "lambda" loc params r b)) (TFunc (pts, r)) loc
+  (* ... with a default that is no constant (`lambda x, i=i: ...`), a value of its own for each lambda made: another
+     lambda's parameter, called with it at once *)
+  | _ when dynamic_now () && not (List.for_all Dynamic.constant_default args.defaults) && args.posonlyargs = [] && args.kwonlyargs = [] ->
+    let name n = a_name n loc and np = List.length args.args and nd = List.length args.defaults in
+    let held i = Printf.sprintf "%s%d_%d_%d" lambda_default loc.line loc.col i in
+    let of_ i = (List.nth args.args (np - nd + i)).A.name in
+    let mine = List.filteri (fun i _ -> not (Dynamic.constant_default (List.nth args.defaults i))) (List.init nd Fun.id) in
+    let filled i = A.mk (A.IfExp (A.mk (A.Compare (name (of_ i), [ A.Is ], [ name Dynamic.omitted ])) loc, name (held i), name (of_ i))) loc in
+    let plain names = { args with args = List.map (fun n -> { A.name = n; annotation = None; aloc = loc }) names; defaults = []; vararg = None; kwarg = None } in
+    (* (a function's place tells it from the others: the parameter's, and the one after it) *)
+    let at = (List.nth args.args (np - nd + List.hd mine)).A.aloc in
+    let defaults = List.mapi (fun i d -> if List.mem i mine then name Dynamic.omitted else d) args.defaults in
+    let filled = A.mk (A.Call (A.mk (A.Lambda (plain (List.map of_ mine), body)) { at with col = at.col + 1 }, List.map filled mine, [])) body.loc in
+    let inner = A.mk (A.Lambda ({ args with defaults }, filled)) loc in
+    check_expr fs (A.mk (A.Call (A.mk (A.Lambda (plain (List.map held mine), inner)) at, List.map (List.nth args.defaults) mine, [])) loc)
   (* a lambda of dynamic code: its parameters and result are Anys *)
   | _ when dynamic_now () ->
     check_lambda fs ~expected:(TFunc (List.map (fun _ -> TAny) args.args, TAny)) loc args body
@@ -9478,6 +9499,7 @@ and generic_ref fs loc (fn : func) pts r =
     | t -> map_ty subst t in
   let ret = subst fn.fsig.ret in
   if not (equal_ty ret r) then mismatch ();
+  Type_args.note tys;   (* as a call does: the effects read which classes a T may be *)
   mk (GenericRef (fn, tys)) (TFunc (pts, ret)) loc
 
 (* key=None of sort(), sorted(), min() and max(): no key, as CPython takes it *)
@@ -12555,13 +12577,15 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
   match iter.desc with
   | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" && not (dynamic_now () && (later_runs args || computed_step args)) ->
     let start, stop, step = range_args fs iter.loc args in
-    loop TInt (fun var b -> ForRange (var, start, stop, step, b))
+    let pre, start, stop = range_room fs loc target source_body iter.loc start stop step in
+    pre @ loop TInt (fun var b -> ForRange (var, start, stop, step, b))
   | A.Call ({ desc = A.Name "reversed"; _ }, [ { desc = A.Call ({ desc = A.Name "range"; _ }, args, []); loc = rloc } ], [])
     when builtin_name fs "reversed" && builtin_name fs "range" ->
     (* the range backwards: from its last value down to start, by -step *)
     let start, stop, step = range_args fs rloc args in
+    let room, start, stop = range_room fs loc target source_body rloc start stop step in
     let pre, start = match start.e with
-      | Int _ | Const _ | Local _ -> ([], start)
+      | Int _ | Const _ | Local _ -> (room, start)
       | _ ->
         (* start is read twice: once into a temporary *)
         let v = declare_var fs rloc (Hidden.start rloc) TInt in
@@ -12701,6 +12725,41 @@ and int_arg fs (a : A.expr) message =
   let x = if dyn_any [ x ] then dyn_to a.loc ~target:TInt (dyn "builtin:index_of" TAny a.loc [ x ]) else x in
   if x.ty <> TInt then error a.loc "%s" message;
   x
+
+(* list(range(a, b)) and its like in dynamic code: how many items there are is known before the first is made. More
+   than a list can hold are the errors CPython gives at once (SPEC.md 4.3), not a loop that ends when memory does.
+   The statements before the loop, and its bounds, held. *)
+and range_room fs loc (target : A.expr) (body : A.stmt list) rloc (start : expr) (stop : expr) step =
+  let whole = match fs.comp_state, body with
+    | Some { cs_kind = `List; cs_append; _ }, [ s ] -> s == cs_append && target.desc = A.Name Hidden.elt
+    | _ -> false in
+  let small (e : expr) = match const_int e with Some n -> Int64.abs n < 0x100000000000000L && n <> Int64.min_int | None -> false in
+  if not (whole && dynamic_now () && !Syntax.Int_mode.bigint) || (small start && small stop) then ([], start, stop)
+  else begin
+    let at desc = A.mk desc rloc in
+    let int n = at (A.Constant (A.Int (Int64.to_string n))) in
+    let name part = at (A.Name (Hidden.part part rloc)) in
+    let hold part x =
+      let v = declare_var fs rloc (Hidden.part part rloc) TInt in
+      (mk_stmt (Assign (v, x)) loc, mk (Local v) TInt rloc) in
+    let first, start = hold "range_start" start in
+    let second, stop = hold "range_stop" stop in
+    let span = at (A.BinOp (name "range_stop", A.Sub, name "range_start")) in
+    let count =
+      if step = 1L then span
+      else if step > 0L then at (A.BinOp (at (A.BinOp (span, A.Add, int (Int64.pred step))), A.FloorDiv, int step))
+      else
+        (* (the same of the range the other way round: -step may be no int of 64 bits, so step stays below 0) *)
+        at (A.BinOp (at (A.BinOp (span, A.Add, at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))))), A.FloorDiv, at (A.BinOp (at (A.UnaryOp (A.USub, int (Int64.neg (Int64.succ step)))), A.Sub, int 1L)))) in
+    let stmt s = { A.s; sloc = loc } in
+    let raised exc args = stmt (A.Raise (Some (a_call (Hidden.builtin exc) args rloc), None)) in
+    let above n b = stmt (A.If (at (A.Compare (count, [ A.Gt ], [ int n ])), b, [])) in
+    let checked = check_block fs [
+      above 0x200000000000000L   (* (2 ** 60 bytes, 8 an item) *)
+        [ above Int64.max_int [ raised "OverflowError" [ at (A.Constant (A.Str "Python int too large to convert to C ssize_t")) ] ];
+          raised "MemoryError" [] ] ] in
+    ((first :: second :: checked), start, stop)
+  end
 
 and range_args fs loc (args : A.expr list) =
   let ints = List.map (fun a -> int_arg fs a "range() takes ints") args in
@@ -14089,6 +14148,33 @@ and nested_generator fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
+(* `yield from g` of a value of dynamic code, any iterable. An iterator that takes what is sent or thrown is given it: a
+   generator of dynamic code runs inside this one, as a typed one does, another goes through one that does it as PEP 380 writes it
+   out ([delegate], _dyn_builtins.delegate_); the rest are walked. [target]: the name its result is for. *)
+and delegate_any fs (loc : A.loc) (g : A.expr) (delegate : A.expr) target =
+  let hid what = Printf.sprintf "_dyn_from_%s_%d_%d" what loc.line loc.col in
+  let name n = a_name (hid n) loc in
+  let e d = A.mk d loc and st s = { A.s; sloc = loc } in
+  let none = e (A.Constant A.None_) in
+  let set n v = st (A.Assign ([ name n ], v)) in
+  let let_ n v = st (A.AnnAssign (name n, a_name "Any" loc, Some v, true)) in
+  let has k = a_cmp (name "kind") A.Eq (a_int k loc) loc in
+  let asks = e (A.Compare (name "sent", [ A.IsNot ], [ none ])) in
+  let send = st (A.Expr (e (A.Call (e (A.Attribute (name "it", "send")), [ name "sent" ], [])))) in   (* (CPython's AttributeError) *)
+  let result = match target with
+    | Some (l, n, _) -> [ { A.s = A.Assign ([ A.mk (A.Name n) l ], name "result"); sloc = loc } ]
+    | None -> [] in
+  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ name "it" ] loc)) in
+  List.concat_map (check_stmt fs)
+    ((if target = None then [] else [ let_ "result" none ])
+     @ [ let_ "it" (a_call Dynamic.iterator_name [ g ] loc);
+       a_assign (hid "kind") (a_call Dynamic.delegates_name [ name "it" ] loc) loc;
+       a_if (has 1) [ set "it" (e (A.Call (delegate, [ name "it" ], []))) ] [] loc;
+       a_if (has 0)
+         [ st (A.For (name "value", name "it", [ st (A.Assign ([ name "sent" ], e (A.Yield (Some (name "value"))))); a_if asks [ send ] [] loc ], [])) ]
+         [ (match target with None -> st (A.Expr inner) | Some _ -> set "result" inner) ] loc ]
+     @ result)
+
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),
    which takes what the generator was sent, the return value of the generator delegated to,
@@ -14133,8 +14219,18 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       one (Yield (x, bind sent)))
   | A.YieldFrom g -> (
     if coroutine then error v.loc "yield from in an async def is not supported: await the coroutine";
+    let g, delegate = match g.desc with
+      | A.Call ({ desc = A.Name n; _ }, [ g; d ], []) when n = Dynamic.from_name -> (g, Some d)
+      | _ -> (g, None) in
     match fs.gen_elt with
     | None -> error v.loc "yield outside a generator"
+    | Some TAny when dynamic_now () && (match fs.ret with TGen (_, TAny, _) -> true | _ -> false)
+                     && delegate <> None
+                     && (match (check_expr fs g).ty with TGen (TAny, TAny, _) -> false | _ -> true) ->
+      delegate_any fs v.loc g (Option.get delegate) target
+    (* (one whose result was inferred: an Any, for it to take what it is sent and hand on what its yields are thrown; Anys) *)
+    | Some _ when dynamic_now () && delegate <> None && not (hinted_ret fs) && (check_expr fs g).ty = TAny ->
+      error loc "the result of a generator that yields from an Any is not inferred: add a hint"
     | Some _ when dynamic_now () && target = None && (match (check_expr fs g).ty with TIter _ | TGen _ -> false | _ -> true) ->
       (* any iterable of dynamic code: each value yielded in turn (nothing is sent or thrown into it) *)
       let x = A.mk (A.Name (Printf.sprintf "_dyn_from_%d_%d" v.loc.line v.loc.col)) v.loc in
@@ -14933,7 +15029,9 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
   let set x = check_stmt fs { A.s = A.Assign ([ v ], x); sloc = loc } in
   let as_list (x : A.expr) =   (* (not list(): that asks an object for its length) *)
     if iterator_arg fs x then as_list_arg fs x else a_call (Hidden.builtin "list") [ x ] x.loc in
-  let ty () = (Option.get (lookup_local fs whole)).vty in
+  let ty () = match lookup_local fs whole with
+    | Some v -> v.vty
+    | None -> error value.loc "%s" Anys.cascade in   (* (the value's own error is told, and names an Any) *)
   let first = match value.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> set (as_list value)
     | _ -> set value in

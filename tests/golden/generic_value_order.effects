@@ -1,0 +1,18 @@
+V.__init__: noraise; noalloc
+V.__lt__: noraise; noalloc
+V.__le__: noraise; noalloc
+V.__gt__: noraise; noalloc
+V.__ge__: noraise; noalloc
+Bad.__lt__: may raise ValueError; noalloc
+Bad.__le__: may raise ValueError; noalloc
+Bad.__gt__: may raise ValueError; noalloc
+Bad.__ge__: may raise ValueError; noalloc
+less: may raise ValueError; noalloc
+order: may raise ValueError; may allocate: line 51 makes a function value, which allocates
+least: may raise ValueError; may allocate: line 55 makes a function value, which allocates
+holds: noraise; noalloc
+main: may raise ValueError; may allocate: line 63 makes a function value, which allocates
+$init: may raise ValueError; may allocate: line 79 calls main, which makes a function value, which allocates (line 63)
+$start: may raise ValueError; may allocate: line 79 calls $init, which calls main, which makes a function value, which allocates (line 63)
+lambda (line 51): may raise ValueError; noalloc
+lambda (line 55): may raise ValueError; noalloc

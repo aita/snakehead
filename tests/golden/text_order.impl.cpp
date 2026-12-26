@@ -159,7 +159,7 @@ void snk_h_top()
     SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (str) _format_1,
             (str) _format_2, (str) value_1, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
             (str) _str_3, (str) _str_4, (str) tmp_3, (str) formatted, (str) value_2,
-            (Shown*) print_arg1, (Shown*) print_arg2, (str) value_3, (str) print_text1,
+            (Shown*) print_arg1, (Shown*) print_arg2, (str) value_3, (str) print_text0,
             (Holder*) holder_1, (str) _format_7, (str) _format_8, (Int) tmp_4, (Int) tmp_5,
             (str) value_4, (str) value_5, (str) _format_9, (Int) tmp_6, (str) value_6,
             (Holder*) holder_2, (str) value_7, (str) tmp_7, (str) _format_12, (str) value_8,
@@ -217,12 +217,9 @@ void snk_h_top()
     Shown* print_arg2 = text_order::shown;  SNK_KEEP(print_arg2);
     // L56: print([shown, shown], shown, shown)
     str value_3 = py::format(print_arg0);  SNK_KEEP(value_3); SNK_CHECK_GC(56);
-    str print_text0 = value_3;  SNK_DROP(value_3);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(56);
-    str print_text1 = print_arg1->str_();
-            SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(56);
-    py::print(print_text1, py::text_of(print_arg2));
-            SNK_DROP(print_arg2, print_text1); SNK_CHECK_GC(56);
+    str print_text0 = value_3;  SNK_KEEP(print_text0); SNK_DROP(value_3);
+    py::print(print_text0, py::text_of(print_arg1), py::text_of(print_arg2));
+            SNK_DROP(print_arg1, print_arg2, print_text0); SNK_CHECK_GC(56);
     // L57: h = Holder()
     Holder* holder_1 = py::init_rooted(py::make<Holder>());  SNK_KEEP(holder_1); SNK_CHECK_GC(57);
     text_order::h = py::stored_global<Holder*>(holder_1);  SNK_DROP(holder_1); SNK_CHECK(57);

@@ -72,7 +72,7 @@ void main()
             (Int) snk_u, (str) name_3, (::snk::tempfile::NamedTextFile*) tmp_5,
             (::snk::io::TextIOWrapper*) only, (::snk::tempfile::NamedBinaryFile*) tmp_6,
             (::snk::io::BufferedRandom*) bytes_only, (str) print_arg0, (str) print_arg0_2,
-            (list<str>) print_arg1, (str) print_text0, (::snk::tempfile::NamedTextFile*) kept,
+            (list<str>) print_arg1, (::snk::tempfile::NamedTextFile*) kept,
             (::snk::tempfile::NamedBinaryFile*) late, (::snk::tempfile::NamedBinaryFile*) closed,
             (::snk::io::BufferedRandom*) tmp_7, (::snk::io::BufferedRandom*) g,
             (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) h, (str) d,
@@ -347,8 +347,7 @@ void main()
         list<str> print_arg1 = ::snk::os::listdir(
                 std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                 std::in_place_index<1>, std_tempfile::ROOT});  SNK_KEEP(print_arg1); SNK_CHECK(61);
-        str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(61);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(61);
+        py::print(py::text_of_exception(e), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(61);
     } SNK_END_TRY
     // L62: kept = tempfile.NamedTemporaryFile("w", dir=ROOT, delete=False)
     std::variant<::snk::tempfile::NamedBinaryFile*,

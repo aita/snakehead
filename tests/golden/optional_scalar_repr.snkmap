@@ -24,7 +24,7 @@ f 104 110 30 nested
 131 37 print(A(n=-7, s="a\nb"))
 136 38 print(repr(A(b=False)), str(A(score=1e20)))
 146 39 print(Span(), Span((2, 3)), Span(name="x"))
-159 40 print(pair(), pair((3, 4)))
-163 41 print(label(), label(("y", 1, 2.0), "-"))
-169 42 print(nested(), nested(((0, 0), False)))
-f 114 175 34 run
+155 40 print(pair(), pair((3, 4)))
+159 41 print(label(), label(("y", 1, 2.0), "-"))
+165 42 print(nested(), nested(((0, 0), False)))
+f 114 171 34 run

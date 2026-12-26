@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_slices_raise {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::KeyError, py::ValueError,
+using py::Any, py::Exception, py::Generator, py::Int, py::KeyError, py::ValueError,
         py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_slices_raise.py";
@@ -79,6 +79,7 @@ bool g::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
+        sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L8: raise ValueError("mid")
         py::raise(py::exception_with<ValueError>(py::box(str("mid"))));  SNK_GC();
         py::tb_here(&fn_, 8);  SNK_GC();
@@ -116,17 +117,15 @@ bool g::next(Any& out)
 // L30: def tries(f, a, v):
 void tries(Any f, Any a, Any v)
 {
-    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0, (str) print_text1);
+    SNK_DEF("tries", 30, void);  SNK_ROOTS(f, a, v, (str) print_arg0);
 
     SNK_TRY {
         py::dyn::call(f, {a, v});  SNK_CHECK_GC(32);
     } SNK_EXCEPT(Exception, e) {
         // L34: print(type(e).__name__, e, a)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(34);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(34);
-        py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(34);
-        py::print(a);  SNK_CHECK_GC(34);
+        py::print_in_turn(print_arg0, py::text_of_exception(e), a);
+                SNK_DROP(print_arg0); SNK_CHECK_GC(34);
     } SNK_END_TRY
 }
 
@@ -224,12 +223,17 @@ void snk_h_top()
             dynamic_slices_raise::f = py::stored_global<Any>(_dyn_f_53_0_1);
             // L54: for v in (g, Bad, Bad2):
             //          tries(f, [1, 2, 3, 4], v())
-            Any tmp_5 = py::dyn::module_function<dynamic_slices_raise::g, fn<Iterator<Any>*()>>(
-                    +[]() -> Iterator<Any>* { return py::make<dynamic_slices_raise::g>(); },
+            Any tmp_5 =
+                    py::dyn::module_function<dynamic_slices_raise::g,
+                    fn<Generator<Any, Any, Any>*()>>(
+                    +[]() -> Generator<Any, Any, Any>* { return py::make<dynamic_slices_raise::g>();
+                    },
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::FuncInfo info{"g", nullptr, 0}; return &info; }(),
-                    [](const fn<Iterator<Any>*()>& f, [[maybe_unused]] const Any* a) -> Any {
-                     return py::dyn::from_iterator(f()); });
+                    [](
+                    const fn<Generator<Any, Any, Any>*(
+                    )>& f, [[maybe_unused]] const Any* a) -> Any {
+                     return py::dyn::from_generator(f()); });
                     SNK_KEEP(tmp_5); SNK_DROP(_dyn_f_53_0_1); SNK_CHECK(54);
             {
                 auto&& held_2 = list<Any>{tmp_5, py::box(&Bad::descriptor),
@@ -300,7 +304,7 @@ SNK_CLASS_TABLES(Bad2, "Bad2", "__main__");
 
 void g::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Any, Any, Any>::trace_fields(t);
 }
 
 SNK_GENERATOR_TABLES(g, "g");

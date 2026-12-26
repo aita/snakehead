@@ -388,12 +388,10 @@ void main()
     SNK_DEF("main", 60, void);
     SNK_ROOTS((py::stack<Counter>) counter_obj, (Int) x,
             (generator_stop_iteration::through_a_call*) through_a_call_1, (str) print_arg3,
-            (str) print_text1, (generator_stop_iteration::explicit_*) explicit_1,
-            (str) print_arg3_2, (str) print_text1_2,
+            (generator_stop_iteration::explicit_*) explicit_1, (str) print_arg3_2,
             (Generator<Int, py::NoneType, py::NoneType>*) t, (Int) tmp_1, (str) print_arg3_3,
-            (str) print_text1_3, (generator_stop_iteration::kept*) kept_1, (Counter*) c,
-            (list<Int>) comp, (Int) elt, (generator_stop_iteration::counting*) counting_1,
-            (Iterator<Int>*) it, (str) tmp_2);
+            (generator_stop_iteration::kept*) kept_1, (Counter*) c, (list<Int>) comp, (Int) elt,
+            (generator_stop_iteration::counting*) counting_1, (Iterator<Int>*) it, (str) tmp_2);
 
     py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
     Int x;  SNK_KEEP(x);
@@ -412,10 +410,8 @@ void main()
         bool print_arg5 = py::same_object(py::exception_context(e), py::exception_cause(e));
                 SNK_GC();
         bool print_arg6 = py::exception_suppress_context(e);  SNK_GC();
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(65);
-        py::print(print_text1, "| cause", print_arg3, "| context", print_arg5, print_arg6);
-                SNK_DROP(print_arg3, print_text1); SNK_CHECK_GC(65);
+        py::print("RuntimeError:", py::text_of_exception(e), "| cause", print_arg3, "| context",
+                print_arg5, print_arg6);  SNK_DROP(print_arg3); SNK_CHECK_GC(65);
     } SNK_END_TRY
 
     SNK_TRY {
@@ -429,10 +425,8 @@ void main()
         // L72: print("RuntimeError:", e, "| cause", repr(e.__cause__))
         str print_arg3_2 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(print_arg3_2); SNK_CHECK_GC(72);
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(72);
-        py::print(print_text1_2, "| cause", print_arg3_2);
-                SNK_DROP(print_arg3_2, print_text1_2); SNK_CHECK_GC(72);
+        py::print("RuntimeError:", py::text_of_exception(e), "| cause", print_arg3_2);
+                SNK_DROP(print_arg3_2); SNK_CHECK_GC(72);
     } SNK_END_TRY
 
     Generator<Int, py::NoneType, py::NoneType>* t = py::make<generator_stop_iteration::thrown>();
@@ -446,10 +440,8 @@ void main()
         // L79: print("RuntimeError:", e, "| cause", repr(e.__cause__))
         str print_arg3_3 = py::exception_repr_or_none(py::exception_cause(e));
                 SNK_KEEP(print_arg3_3); SNK_CHECK_GC(79);
-        py::print_with(" ", " ", "RuntimeError:");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(79);
-        py::print(print_text1_3, "| cause", print_arg3_3);
-                SNK_DROP(print_arg3_3, print_text1_3); SNK_CHECK_GC(79);
+        py::print("RuntimeError:", py::text_of_exception(e), "| cause", print_arg3_3);
+                SNK_DROP(print_arg3_3); SNK_CHECK_GC(79);
     } SNK_END_TRY
     SNK_TRY {
         py::next_or_stop(t);  SNK_CHECK_GC(81);

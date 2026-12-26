@@ -95,10 +95,10 @@ inline const py::dyn::Param snk_dyn_B_params1_[] = {{"r", 0, false}};
 inline const py::dyn::Param snk_dyn_B_params2_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_B_methods_[] = {
     {"bench", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->bench();
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->B::bench();
         return Any(); }},
     {"verify", snk_dyn_B_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->verify(a[0]);
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->B::verify(a[0]);
         return Any(); }},
     {"loop", snk_dyn_B_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

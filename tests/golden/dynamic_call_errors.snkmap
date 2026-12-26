@@ -48,8 +48,8 @@ g 175
 235 50 f(*args, **kw)
 241 51 print(args, kw, "ok")
 l 234 242
-244 53 print(args, kw, e)
-l 243 249
-f 67 256 41 main
-259 56 main()
-f 260 264 1 <module>
+243 53 print(args, kw, e)
+l 243 245
+f 67 252 41 main
+255 56 main()
+f 256 260 1 <module>

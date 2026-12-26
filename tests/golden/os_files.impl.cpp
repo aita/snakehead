@@ -191,7 +191,7 @@ void directories()
             (::snk::os::ScandirIterator*) entries, (list<::snk::os::DirEntry*>) comp,
             (::snk::os::DirEntry*) elt,
             (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1,
-            (::snk::os::DirEntry*) entry, (str) print_arg1);
+            (::snk::os::DirEntry*) entry, (str) print_arg1, (str) print_arg6);
 
     ::snk::os::mkdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             os_files::ROOT}, 511);  SNK_CHECK_GC(45);
@@ -366,10 +366,9 @@ void directories()
             bool print_arg5 = stat_1->st_size > 0;
             str print_arg6 = ::snk::os::path::basename(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    entry->path});  SNK_CHECK(85);
-            str print_text0 = entry->str_();
-            py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
-                    print_arg6);  SNK_DROP(print_arg1); SNK_CHECK(85);
+                    entry->path});  SNK_KEEP(print_arg6); SNK_CHECK(85);
+            py::print(py::text_of(entry), print_arg1, print_arg2, print_arg3, print_arg4,
+                    print_arg5, print_arg6);  SNK_DROP(print_arg1, print_arg6); SNK_CHECK(85);
         }
     } SNK_END_WITH  SNK_PASS();
 }

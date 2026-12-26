@@ -194,13 +194,8 @@ void snk_h_top()
             SNK_KEEP(held54_6); SNK_CHECK(54);
     Any held54_7 = dynamic_types_kept::smaller<double, Int>(1.0, 1);
             SNK_KEEP(held54_7); SNK_CHECK(54);
-    py::print_with(" ", " ", held54);  SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54_2);  SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54_3);  SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54_4);  SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54_5);  SNK_CHECK_GC(54);
-    py::print_with(" ", " ", held54_6);  SNK_CHECK_GC(54);
-    py::print_with(" ", "\n", held54_7);  SNK_CHECK_GC(54);
+    py::print_in_turn(held54, held54_2, held54_3, held54_4, held54_5, held54_6, held54_7);
+            SNK_CHECK_GC(54);
     // L55: print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3),
     //         min(2.5, 1.5), max("x", "ab"))
     std::int64_t held55 = py::max_of<Int>(2, 1).value();
@@ -211,8 +206,7 @@ void snk_h_top()
     std::int64_t held55_5 = py::max_of<Int>(py::max_of<Int>(1, 2), 3).value();
     double held55_6 = py::min_of<double>(2.5, 1.5);
     str held55_7 = py::max_of<str>("x", "ab");  SNK_KEEP(held55_7); SNK_GC();
-    py::print_with(" ", " ", held55);  SNK_GC();
-    py::print_with(" ", "\n", held55_2, held55_3, held55_4, held55_5, held55_6, held55_7);
+    py::print_in_turn(held55, held55_2, held55_3, held55_4, held55_5, held55_6, held55_7);
             SNK_CHECK_GC(55);
     // L56: print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5),
     //         sum(x > 1 for x in [1, 2, 3]))
@@ -226,8 +220,6 @@ void snk_h_top()
     Any held56_4 = py::dyn::run(py::dyn::Op(49), "sum",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(0.5)});
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
-    // L56: print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5),
-    //         sum(x > 1 for x in [1, 2, 3]))
     list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<Int>{1, 2, 3};  SNK_KEEP(held);
@@ -237,11 +229,7 @@ void snk_h_top()
     }
     Any held56_5 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
             SNK_KEEP(held56_5); SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56);  SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56_2);  SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56_3, 0);  SNK_CHECK_GC(56);
-    py::print_with(" ", " ", held56_4);  SNK_CHECK_GC(56);
-    py::print_with(" ", "\n", held56_5);  SNK_CHECK_GC(56);
+    py::print_in_turn(held56, held56_2, held56_3, 0, held56_4, held56_5);  SNK_CHECK_GC(56);
     // L57: print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3),
     //         pow(2, -1), pow(2.0, 2))
     Int tmp_1 = py::round_float(2.5);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
@@ -264,15 +252,11 @@ void snk_h_top()
             SNK_KEEP(held58_2); SNK_CHECK_GC(58);
     Any held58_3 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(str("cab"))});
             SNK_KEEP(held58_3); SNK_CHECK_GC(58);
-    // L58: print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0,
-    //         1]), all([]), str(True), chr(97), ord("a"), hex(255))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t elt = 0; elt < 3; elt++) {  SNK_GC();
         comp_2.append(py::small(elt));
     }
     list<Int> held58_4 = comp_2;  SNK_KEEP(held58_4);
-    // L58: print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0,
-    //         1]), all([]), str(True), chr(97), ord("a"), hex(255))
     bool comp_3 = false;
     {
         auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
@@ -286,21 +270,15 @@ void snk_h_top()
     bool held58_5 = comp_3;
     str held58_6 = py::to_str(true);  SNK_KEEP(held58_6); SNK_GC();
     str held58_7 = py::chr(97);  SNK_KEEP(held58_7); SNK_CHECK_GC(58);
-    // L58: print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0,
-    //         1]), all([]), str(True), chr(97), ord("a"), hex(255))
     Int tmp_5 = py::ord("a");  SNK_KEEP(tmp_5); SNK_CHECK(58);
     std::int64_t held58_8 = tmp_5.value();
     str held58_9 = py::format(py::format_int(255, "#x"));  SNK_KEEP(held58_9); SNK_GC();
-    py::print_with(" ", " ", held58);  SNK_CHECK_GC(58);
-    py::print_with(" ", " ", held58_2);  SNK_CHECK_GC(58);
-    py::print_with(" ", "\n", held58_3, held58_4, held58_5, true, held58_6, held58_7, held58_8,
-            held58_9);  SNK_CHECK_GC(58);
+    py::print_in_turn(held58, held58_2, held58_3, held58_4, held58_5, true, held58_6, held58_7,
+            held58_8, held58_9);  SNK_CHECK_GC(58);
     // L59: print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)),
     //         bytes(PAIR))
     bytes held59 = bytes::of_ints(list<Int>{1, 2});  SNK_KEEP(held59); SNK_CHECK_GC(59);
     bytes held59_2 = bytes::of_ints(list<Int>{3, 4});  SNK_KEEP(held59_2); SNK_CHECK_GC(59);
-    // L59: print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)),
-    //         bytes(PAIR))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp_4.append(py::small(i * 2));
@@ -309,8 +287,7 @@ void snk_h_top()
     bytearray held59_4 = bytearray::of_ints(list<Int>{5});  SNK_KEEP(held59_4); SNK_CHECK_GC(59);
     Any held59_5 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_types_kept::PAIR});
             SNK_KEEP(held59_5); SNK_CHECK_GC(59);
-    py::print_with(" ", " ", held59, held59_2, held59_3, held59_4);  SNK_GC();
-    py::print_with(" ", "\n", held59_5);  SNK_CHECK_GC(59);
+    py::print_in_turn(held59, held59_2, held59_3, held59_4, held59_5);  SNK_CHECK_GC(59);
 
     list<Any> comp_5;  SNK_KEEP(comp_5);
 
@@ -328,14 +305,12 @@ void snk_h_top()
     // L64: print(squares, halves, [i > 0 for i in range(2)])
     Any held64 = dynamic_types_kept::squares;  SNK_KEEP(held64);
     Any held64_2 = dynamic_types_kept::halves;  SNK_KEEP(held64_2);
-    // L64: print(squares, halves, [i > 0 for i in range(2)])
     list<Any> comp_7;  SNK_KEEP(comp_7);
     for (std::int64_t i_5 = 0; i_5 < 2; i_5++) {  SNK_GC();
         comp_7.append(py::box(i_5 > 0));  SNK_CHECK(64);
     }
     Any held64_3 = py::box(comp_7);  SNK_KEEP(held64_3); SNK_GC();
-    py::print_with(" ", " ", held64, held64_2);  SNK_CHECK_GC(64);
-    py::print_with(" ", "\n", held64_3);  SNK_CHECK_GC(64);
+    py::print_in_turn(held64, held64_2, held64_3);  SNK_CHECK_GC(64);
     py::dyn::callmethod(site_append_1, dynamic_types_kept::squares, {py::box(1.5)});
             SNK_CHECK_GC(65);
     py::dyn::callmethod(site_append_2, dynamic_types_kept::halves, {py::box(Int(1))});
@@ -349,9 +324,7 @@ void snk_h_top()
             SNK_KEEP(held68_3); SNK_CHECK_GC(68);
     Any held68_4 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_types_kept::squares});
             SNK_KEEP(held68_4); SNK_CHECK_GC(68);
-    py::print_with(" ", " ", held68, held68_2);  SNK_CHECK_GC(68);
-    py::print_with(" ", " ", held68_3);  SNK_CHECK_GC(68);
-    py::print_with(" ", "\n", held68_4);  SNK_CHECK_GC(68);
+    py::print_in_turn(held68, held68_2, held68_3, held68_4);  SNK_CHECK_GC(68);
     list<list<Int>> comp_8;  SNK_KEEP(comp_8);
     for (std::int64_t y = 0; y < 2; ) {  SNK_GC_POLL(69);
         const std::int64_t y_end_1 = py::range_block_end(y, 2, 1);
@@ -424,13 +397,7 @@ void snk_h_top()
     Any held83_4 = dynamic_types_kept::total(py::box(list<Any>{py::box(true), py::box(true)}));
             SNK_KEEP(held83_4); SNK_CHECK_GC(83);
 
-    py::print_with(" ", " ", held83);  SNK_CHECK_GC(83);
-
-    py::print_with(" ", " ", held83_2);  SNK_CHECK_GC(83);
-
-    py::print_with(" ", " ", held83_3);  SNK_CHECK_GC(83);
-
-    py::print_with(" ", "\n", held83_4);  SNK_CHECK_GC(83);
+    py::print_in_turn(held83, held83_2, held83_3, held83_4);  SNK_CHECK_GC(83);
     // L84: for v in PAIR:
     //          print(v, end=" ")
     Iterator<Any>* tmp_7 = py::dyn::iterate(
@@ -476,7 +443,6 @@ void snk_h_top()
             {dynamic_types_kept::PAIR, py::box(Int(3))});  SNK_KEEP(tmp_8); SNK_CHECK_GC(92);
     py::print(tmp_8);  SNK_CHECK_GC(92);
     // L93: print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-    // L93: print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
     list<Any> comp_11;  SNK_KEEP(comp_11);
     Any v;  SNK_KEEP(v);
     Iterator<Any>* tmp_9 = py::dyn::iterate(
@@ -489,12 +455,10 @@ void snk_h_top()
     }
             SNK_KEEP(v); SNK_CHECK(93);
     Any held93 = py::box(comp_11);  SNK_KEEP(held93); SNK_GC();
-    // L93: print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "zip",
             {dynamic_types_kept::PAIR, py::box(str("ab"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(93);
     Any held93_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_11});
             SNK_KEEP(held93_2); SNK_CHECK_GC(93);
-    // L93: print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(93);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map", {tmp_12, dynamic_types_kept::PAIR});
@@ -503,10 +467,7 @@ void snk_h_top()
             SNK_KEEP(held93_3); SNK_CHECK_GC(93);
     Any held93_4 = py::dyn::run(py::dyn::Op(49), "dict",
             {py::box(list<Any>{dynamic_types_kept::PAIR})});  SNK_KEEP(held93_4); SNK_CHECK_GC(93);
-    py::print_with(" ", " ", held93);  SNK_CHECK_GC(93);
-    py::print_with(" ", " ", held93_2);  SNK_CHECK_GC(93);
-    py::print_with(" ", " ", held93_3);  SNK_CHECK_GC(93);
-    py::print_with(" ", "\n", held93_4);  SNK_CHECK_GC(93);
+    py::print_in_turn(held93, held93_2, held93_3, held93_4);  SNK_CHECK_GC(93);
     // L94: print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v
     //         in PAIR))
     Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u); SNK_GC();
@@ -580,13 +541,7 @@ void snk_h_top()
     Any held97_4 = dynamic_types_kept::scaled(py::box(1.0), py::box(Int(1)), py::box(Int(1)));
             SNK_KEEP(held97_4); SNK_CHECK_GC(97);
 
-    py::print_with(" ", " ", held97);  SNK_CHECK_GC(97);
-
-    py::print_with(" ", " ", held97_2);  SNK_CHECK_GC(97);
-
-    py::print_with(" ", " ", held97_3);  SNK_CHECK_GC(97);
-
-    py::print_with(" ", "\n", held97_4);  SNK_CHECK_GC(97);
+    py::print_in_turn(held97, held97_2, held97_3, held97_4);  SNK_CHECK_GC(97);
     // L98: print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
     bool tmp_19 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
@@ -645,25 +600,20 @@ void snk_h_top()
     Any held101 = dynamic_types_kept::b->w;  SNK_KEEP(held101);
     Any held101_2 = dynamic_types_kept::b->h;  SNK_KEEP(held101_2);
     Any held101_3 = dynamic_types_kept::b->cells;  SNK_KEEP(held101_3);
-    // L101: print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
     Box* box_2 = py::init_rooted(box_obj.make(), py::box(Int(2)), py::box(Int(1)));
             SNK_KEEP(box_2); SNK_CHECK_GC(101);
     Any held101_4 = box_2->h;  SNK_KEEP(held101_4); SNK_DROP(box_2);
-    // L101: print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
     Box* box_3 = py::init_rooted(box_obj_1.make(), py::box(2.5),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
             SNK_KEEP(box_3); SNK_CHECK_GC(101);
     Any held101_5 = box_3->w;  SNK_KEEP(held101_5); SNK_DROP(box_3);
-    // L101: print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
     Box* box_4 = py::init_rooted(box_obj_2.make(), py::box(true),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h);
             SNK_KEEP(box_4); SNK_CHECK_GC(101);
     Any held101_6 = box_4->cells;  SNK_KEEP(held101_6); SNK_DROP(box_4);
-    py::print_with(" ", " ", held101, held101_2, held101_3);
-            SNK_DROP(held101_2, held101_3, held101); SNK_CHECK_GC(101);
-    py::print_with(" ", " ", held101_4);  SNK_DROP(held101_4); SNK_CHECK_GC(101);
-    py::print_with(" ", " ", held101_5);  SNK_DROP(held101_5); SNK_CHECK_GC(101);
-    py::print_with(" ", "\n", held101_6);  SNK_DROP(held101_6); SNK_CHECK_GC(101);
+    py::print_in_turn(held101, held101_2, held101_3, held101_4, held101_5, held101_6);
+            SNK_DROP(held101_2, held101_3, held101_4, held101_5, held101_6, held101);
+            SNK_CHECK_GC(101);
 }
 
 // The module's initialisation (dynamic_types_kept.py's top): it runs once, at the first import of

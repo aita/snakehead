@@ -56,10 +56,10 @@ l 153 163
 l 164 167
 168 37 xs.sort(reverse=True)
 170 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-g 187
-188 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 99 196 24 main
-199 0 
-203 41 main()
-f 200 204 1 <module>
-208 0 
+g 185
+186 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 99 192 24 main
+195 0 
+199 41 main()
+f 196 200 1 <module>
+204 0 

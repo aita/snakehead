@@ -373,7 +373,7 @@ void main()
             (str) tagged_text_2, (py::shadow::ErasedWide) held, (Root*) r, (Money*) m, (Euros*) e,
             (list<Euros*>) print_arg1, (Point*) p, (Pixel*) q, (list<Point*>) print_arg2,
             (Shade) print_arg0, (str) print_arg1_2, (str) print_arg2_2, (str) print_arg3,
-            (str) print_arg4, (list<Shade>) print_arg5);
+            (str) print_arg4, (list<Shade>) print_arg5, (str) print_text0);
 
     py::stack<Three> three_obj;  SNK_KEEP(three_obj);
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
@@ -461,9 +461,7 @@ void main()
     py::print(euros_text_1);  SNK_CHECK_GC(171);
     // L172: print(e, [e])
     list<Euros*> print_arg1{e};  SNK_KEEP(print_arg1);
-    str print_text0 = e->str_();  SNK_DROP(e); SNK_CHECK(172);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(172);
-    py::print(print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(172);
+    py::print_in_turn(py::text_of(e), print_arg1);  SNK_DROP(e, print_arg1); SNK_CHECK_GC(172);
 
     Point* p = py::init_rooted(py::make<Point>(), 1, 2);  SNK_KEEP(p); SNK_GC();
     Pixel* q = py::init_rooted(py::make<Pixel>(), 3, 4);  SNK_KEEP(q); SNK_GC();
@@ -475,11 +473,8 @@ void main()
     py::print(point_text_2);  SNK_CHECK_GC(177);
     // L178: print(p, q, [p, q])
     list<Point*> print_arg2{p, q};  SNK_KEEP(print_arg2);
-    str print_text0_2 = p->str_();  SNK_DROP(p); SNK_CHECK(178);
-    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(178);
-    str print_text1 = q->str_();  SNK_DROP(q); SNK_CHECK(178);
-    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(178);
-    py::print(print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(178);
+    py::print_in_turn(py::text_of(p), py::text_of(q), print_arg2);
+            SNK_DROP(p, q, print_arg2); SNK_CHECK_GC(178);
 
     py::print(Color::RED, str(to_text(Color::GREEN)), str(repr_text(Color::RED)),
             py::format(Color::RED), py::format(Color::GREEN), list<Color>{Color::RED});
@@ -494,10 +489,11 @@ void main()
     str print_arg4 = py::format(str_repr_family::Shade_str_(Shade::DARK));
             SNK_KEEP(print_arg4); SNK_GC();
     list<Shade> print_arg5{Shade::DARK};  SNK_KEEP(print_arg5);
-    str print_text0_3 = str_repr_family::Shade_str_(print_arg0);  SNK_DROP(print_arg0);
-    py::print_with(" ", " ", print_text0_3, print_arg1_2, print_arg2_2, print_arg3, print_arg4);
-            SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4); SNK_CHECK_GC(181);
-    py::print(print_arg5);  SNK_DROP(print_arg5); SNK_CHECK_GC(181);
+    str print_text0 = str_repr_family::Shade_str_(print_arg0);
+            SNK_KEEP(print_text0); SNK_DROP(print_arg0);
+    py::print_in_turn(print_text0, print_arg1_2, print_arg2_2, print_arg3, print_arg4, print_arg5);
+            SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4, print_arg5, print_text0);
+            SNK_CHECK_GC(181);
 
     str_repr_family::maybe(nullptr);  SNK_CHECK(183);
     str_repr_family::maybe(root_obj.make());  SNK_CHECK_GC(184);

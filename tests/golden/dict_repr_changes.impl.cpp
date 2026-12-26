@@ -72,8 +72,7 @@ void snk_h_top()
     // L27: print(str(ds), [ds])
     str held27 = str(repr_text(dict_repr_changes::ds));  SNK_KEEP(held27); SNK_CHECK_GC(27);
     list<dict<str, K*>> held27_2{dict_repr_changes::ds};  SNK_KEEP(held27_2);
-    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(27);
-    py::print_with(" ", "\n", held27_2);  SNK_DROP(held27_2); SNK_CHECK_GC(27);
+    py::print_in_turn(held27, held27_2);  SNK_DROP(held27_2, held27); SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (dict_repr_changes.py's top): it runs once, at the first import of

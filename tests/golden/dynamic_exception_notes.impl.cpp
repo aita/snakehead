@@ -78,18 +78,12 @@ void main()
             // L25: print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in
             //         e.__notes__])
             Any held25 = py::dyn::getattr(site_notes_1, e);  SNK_KEEP(held25); SNK_CHECK(25);
-            // L25: print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in
-            //         e.__notes__])
             Any tmp_4 = py::dyn::getattr(site_notes_2, e);  SNK_KEEP(tmp_4); SNK_CHECK(25);
             Int held25_2 = py::dyn::len(tmp_4);  SNK_KEEP(held25_2); SNK_CHECK(25);
-            // L25: print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in
-            //         e.__notes__])
             Any snk_u = py::box(str("n2"));  SNK_KEEP(snk_u);
             Any tmp_5 = py::dyn::getattr(site_notes_3, e);  SNK_KEEP(tmp_5); SNK_CHECK(25);
             bool held25_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
                     SNK_CHECK(25);
-            // L25: print(e.__notes__, len(e.__notes__), "n2" in e.__notes__, [n.upper() for n in
-            //         e.__notes__])
             list<Any> comp;  SNK_KEEP(comp);
             Any n;  SNK_KEEP(n);
             Any tmp_6 = py::dyn::getattr(site_notes_4, e);  SNK_KEEP(tmp_6); SNK_CHECK(25);
@@ -102,8 +96,8 @@ void main()
             }
                     SNK_DROP(generator_1, n); SNK_CHECK(25);
             Any held25_4 = py::box(comp);  SNK_KEEP(held25_4); SNK_DROP(comp);
-            py::print_with(" ", " ", held25, held25_2, held25_3);  SNK_DROP(held25); SNK_CHECK(25);
-            py::print_with(" ", "\n", held25_4);  SNK_DROP(held25_4); SNK_CHECK(25);
+            py::print_in_turn(held25, held25_2, held25_3, held25_4);
+                    SNK_DROP(held25, held25_4); SNK_CHECK(25);
         }
     }
     SNK_TRY {

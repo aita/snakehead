@@ -122,6 +122,7 @@ struct P : Object {
     static const py::Descriptor descriptor;
     Int x{};
     str y{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int x, str y = "y");
@@ -268,7 +269,8 @@ inline const py::dyn::DataField snk_dyn_P_data_[] = {
     {"y", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_P_init_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; },
+        snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("y") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();

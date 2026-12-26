@@ -661,14 +661,14 @@ Int printed(Int w)
     SNK_DEF("printed", 334, Int);
 
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
+            SNK_ROOTS((Shown*) print_arg0, (Int) print_arg1);
     if (global_narrowed_dunders::cur != none) {
         // L338: print(shown, cur.k)
-        Shown* print_arg0 = global_narrowed_dunders::shown;
+        Shown* print_arg0 = global_narrowed_dunders::shown;  SNK_KEEP(print_arg0);
         // L338: print(shown, cur.k)
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 338);
-        Int print_arg1 = py::not_none(global_narrowed_dunders::cur)->k;
-        str print_text0 = print_arg0->str_();  SNK_CHECK(338);
-        py::print(print_text0, print_arg1);  SNK_CHECK_GC(338);
+        Int print_arg1 = py::not_none(global_narrowed_dunders::cur)->k;  SNK_KEEP(print_arg1);
+        py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(338);
         return 0;
     }
     return 0;

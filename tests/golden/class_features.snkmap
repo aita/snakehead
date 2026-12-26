@@ -35,8 +35,8 @@ f 121 131 59 __str__
 141 63 return "Money(" + str(self.cents) + ")"
 f 135 144 62 __repr__
 147 66 def main() -> None:
-173 67 a = Item("  Apple ", ["red"], 0)
-176 68 print(a, a.name, a.qty)
+174 67 a = Item("  Apple ", ["red"], 0)
+177 68 print(a, a.name, a.qty)
 180 69 b = Item("apple", ["red"])
 182 70 c = Item("apple", ["green"])
 184 71 print(a == b, a == c, a != c)

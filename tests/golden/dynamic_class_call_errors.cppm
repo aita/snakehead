@@ -91,6 +91,7 @@ struct G : Object {
     static const py::Descriptor descriptor;
     Int a{};
     Int b{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Int b = 2);
@@ -288,7 +289,8 @@ inline const py::dyn::DataField snk_dyn_G_data_[] = {
     {"b", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, snk_dyn_G_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_G_init_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<G*>(o)->dyn_attrs_; },
+        snk_dyn_G_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(2) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
@@ -341,7 +343,7 @@ inline const py::dyn::Param snk_dyn_N_params0_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_N_methods_[] = {
     {"_make", snk_dyn_N_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<N*>(o)->_make(a[0]); }},
+         return static_cast<N*>(o)->_make(a[0]); }, true},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<N*>(o)->repr_()); }},

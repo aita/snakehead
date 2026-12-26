@@ -366,9 +366,8 @@ void main()
             py::init_rooted(py::make<Card>(), 2, "s")});  SNK_KEEP(print_arg0); SNK_CHECK_GC(136);
     Point print_arg1 = ordered_objects::largest<Point>(list<Point>{Point{1, 2}, Point{1, 9}});
             SNK_KEEP(print_arg1); SNK_CHECK(136);
-    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(136);
-    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(136);
-    py::print(print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(136);
+    py::print_in_turn(py::text_of(print_arg0), print_arg1);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(136);
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
     //         Card(2, "a"), Card(3, "a")))
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
