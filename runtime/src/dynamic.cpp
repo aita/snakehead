@@ -3290,7 +3290,7 @@ list<Any> dict_list(const Any& d, int what)
     const bool again = on_dict(d, either{[&](const ADict& own) {
                                              for (auto [k, v] : own.stable().items())
                                                  add(k.a, v);
-                                             return out.size() == Int(0) && was_adict && meets_successor(d);
+                                             return out.size() == Int(0) && meets_successor(d);
                                          },
                                          [&](const dict<str, Any>& strs) {
                                              for (auto [k, v] : strs.stable().items())
@@ -3427,7 +3427,7 @@ bool set_has_h(SetObj* s, const Any& key, std::int64_t h)
 // elements, as in CPython
 std::int64_t looked_hash(const Any& key)
 {
-    return is_set(key) && !is_frozenset(key) ? elements_hash(set_obj(key)) : py_hash(key, "set element");
+    return is_set(key) && !is_frozenset(key) ? elements_hash(set_read(key)) : py_hash(key, "set element");
 }
 bool set_has(SetObj* s, const Any& key)
 {
@@ -8071,12 +8071,6 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
                     pair(data, of_str(str(std::string(type_name(a)))), name);
             return 'e';
         }
-    if (successor_of(a) != nullptr) {
-        if (pair != nullptr)
-            for (auto [k, v] : sdict_of(a).stable().items())
-                pair(data, of_str(k), v);
-        return 'd';
-    }
     if (!is_dict(a) || a.type() == &DictObject<str, Any>::descriptor)   // (that one is the caller's)
         return 0;
     if (pair != nullptr) {
