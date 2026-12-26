@@ -84,7 +84,7 @@ let value_repr (t : ty) (v : C.expr) =
   | TClass k when k.value -> C.Call (C.Dot (v, "repr_"), [])
   | TClass _ -> C.Call (C.Arrow (v, "repr_"), [])
   | TOptional (TClass _) -> C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ]))
-  | TUnion _ -> union_text "union_repr_" v   (* the repr of the member it holds *)
+  | t when is_union t -> union_text "union_repr_" v   (* the repr of the member it holds *)
   | _ -> v
 
 (* Its repr: a dict's, {'title': 'x', 'year': 1}, in the order of its keys *)

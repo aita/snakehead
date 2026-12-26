@@ -980,6 +980,8 @@ template <class A, class B>
 std::string to_text(const std::pair<A, B>& p);
 template <class... Ts>
 std::string to_text(const std::tuple<Ts...>& t);
+template <class... Ts>
+std::string to_text(const std::variant<Ts...>& v);
 template <class T>
 std::string to_text(const tuple_of<T>& xs);
 
@@ -1066,6 +1068,18 @@ std::string str_text(const T& v)
         return to_text(v);
 }
 
+// a union (a type parameter's, in generic code): its member's
+template <class... Ts>
+std::string to_text(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
 namespace detail {
 // v's repr put after `out`, and whether the text goes on: a __repr__ (or an int of more than 4300 digits) may
 // raise, and nothing more of the program's runs then
@@ -1148,6 +1162,9 @@ std::string to_text(const tuple_of<T>& xs)
 
 // str(x)
 inline str to_str(const str& s) { return s; }
+// repr(x) of a type parameter's value or a `T | None` of one, whatever the instance's type is
+template <class T>
+str repr_of(const T& v) { return str(repr_text(v)); }
 // str(x) of a `T | None`: None, or its __str__ (str_text)
 template <class T>
 str to_str(T* object) { return str(str_text(object)); }

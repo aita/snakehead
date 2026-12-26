@@ -136,6 +136,8 @@ public:
     }
 #endif
 
+    friend bool operator==(const Any& a, none_t) { return a.is_none(); }
+
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
@@ -155,6 +157,12 @@ private:
         Object* p_;
         const Descriptor* d_;
     };
+};
+
+// Any | None: Any holds None
+template <>
+struct detail::or_none<Any> {
+    using type = Any;
 };
 
 // -- boxing -----------------------------------------------------------------------------

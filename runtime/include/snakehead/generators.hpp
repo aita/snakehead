@@ -52,49 +52,10 @@ template <class R>
 Object* return_args(const R& r);
 }  // namespace detail
 
-namespace detail {
-template <class T>
-inline constexpr bool is_variant_v = false;
-template <class... Ts>
-inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
-
-// S | None as the compiler spells it (Cnames.cty of the union): S itself where it holds None
-// already (a pointer, a union with None, None), otherwise a std::variant with std::monostate last.
-template <class S>
-struct SentSlot {
-    using type = std::variant<S, std::monostate>;
-};
-template <>
-struct SentSlot<NoneType> {
-    using type = NoneType;
-};
-template <class T>
-struct SentSlot<T*> {
-    using type = T*;
-};
-template <class... Ts>
-struct SentSlot<std::variant<Ts...>> {
-    using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), std::variant<Ts...>,
-                                    std::variant<Ts..., std::monostate>>;
-};
-}  // namespace detail
-
 // What `x = yield v` takes for a generator of send type S: S | None (SPEC.md 7.4), None when
 // next() resumed it.
 template <class S>
-using sent_slot_t = typename detail::SentSlot<S>::type;
-
-// None as a value of T (a type that holds it: NoneType, a pointer, a union with None).
-template <class T>
-T none_value()
-{
-    if constexpr (std::is_same_v<T, NoneType>)
-        return T{};
-    else if constexpr (std::is_pointer_v<T>)
-        return nullptr;
-    else
-        return T{std::in_place_type<std::monostate>};
-}
+using sent_slot_t = Optional<S>;
 
 namespace detail {
 template <class T>
@@ -110,19 +71,19 @@ To slot_as(const From& v)
 {
     if constexpr (std::is_same_v<To, From>) {
         return v;
-    } else if constexpr (detail::is_variant_v<From>) {
+    } else if constexpr (is_variant_v<From>) {
         return std::visit([](const auto& x) -> To {
             using X = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<X, std::monostate>) {
-                if constexpr (std::is_same_v<To, NoneType> || std::is_pointer_v<To> || detail::holds_none_v<To>)
+                if constexpr (detail::holds_none_v<To>)
                     return none_value<To>();
                 else
-                    return To{};   // (an S that cannot hold None: take_sent tested it first)
+                    return To{};   // (None, or an S that cannot hold None: take_sent tested it first)
             } else {
                 return slot_as<To>(x);
             }
         }, v);
-    } else if constexpr (std::is_pointer_v<From> && detail::is_variant_v<To>) {
+    } else if constexpr (std::is_pointer_v<From> && is_variant_v<To>) {
         if (v == nullptr)
             return none_value<To>();
         return To{v};
@@ -454,7 +415,7 @@ Y next_or_stop(Iterator<Y>* g)
 // next(g, default): the next value, or the default when the generator has finished. A
 // default of another type comes as the union of the two (`int | None`), which is returned.
 template <class Y, class D>
-std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_or(Iterator<Y>* g, const D& otherwise)
+std::conditional_t<is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_or(Iterator<Y>* g, const D& otherwise)
 {
     Y out{};
     if (g->next(out))
@@ -483,6 +444,9 @@ bool is_none_value(const T& v)
     else
         return false;
 }
+
+template <class F>
+bool is_none_value(const fn<F>& f) { return f == nullptr; }
 
 // The TypeError of a yield whose value must be an S that cannot hold None, resumed with None.
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void sent_none(const char* type_name);
@@ -588,7 +552,7 @@ Y element_of(Iterator<Y>*);
 template <class Target, class E>
 Target as_element(const E& v)
 {
-    if constexpr (detail::is_variant_v<E> && !std::is_same_v<E, Target>)
+    if constexpr (is_variant_v<E> && !std::is_same_v<E, Target>)
         return widen_union<Target>(v);   // the inner members are among the outer ones
     else
         return v;

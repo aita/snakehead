@@ -497,7 +497,7 @@ let type_ty (t : ty) =
    Anys *)
 let union_boxes (t : ty) = kind_of t <> KR || (match base_ty t with TTuple _ | TTupleOf _ -> true | _ -> false)
 
-let union_ok (t : ty) = match Hir.base_ty t with TUnion ts -> List.for_all union_member_ok ts | _ -> false
+let union_ok (t : ty) = match Hir.base_ty (match t with TVar _ -> resolve t | t -> t) with TUnion ts -> List.for_all union_member_ok ts | _ -> false
 
 (* an enum the VM shows by its members (Enum, IntEnum, StrEnum: not a Flag, an int) *)
 let rec enum_of (t : ty) =

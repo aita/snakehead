@@ -376,7 +376,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
                 ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
-            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = small_prefix (Semantic.Small.func_size f) ^ template_prefix f }
+            body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
 
 (* A constrained generic function checked once per combination of its constraints (Hir.func.mono):
    the function template declared, then an explicit specialisation for each combination with its
@@ -840,8 +840,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fields; fsrc = Some (def_id m me.mloc);
-             prefix = small_prefix (Semantic.Small.meth_size me) ^ template_head me.mast.type_params
-                      ^ method_prefix c me } in
+             prefix = template_head me.mast.type_params ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
@@ -1114,13 +1113,13 @@ let repr_method (c : cls) : C.member =
          | TClass _ -> first f (C.Call (C.Arrow (v, "repr_"), []))
          | TOptional (TClass _) -> first f (C.Cond (v, C.Call (C.Arrow (v, "repr_"), []), C.Call (C.Id "snakehead::str", [ C.Id "\"None\"" ])))
          (* a union's (a value struct or None): the repr of the member it holds *)
-         | TUnion _ -> first f (union_text "union_repr_" v)
+         | t when is_union t -> first f (union_text "union_repr_" v)
          (* a type parameter's: whatever the instance's type is (an Enum's next to it) *)
-         | TVar _ -> first f (C.Call (C.Id "repr_text", [ v ]))
+         | TVar _ | TUnion _ -> first f (C.Call (C.Id "repr_text", [ v ]))
          | TFixed U64 -> v   (* to_text(std::uint64_t): the whole range *)
          | TFixed U32 -> C.Call (C.Id "static_cast<std::int64_t>", [ v ])
          | _ -> v) ]) fields) in
-  let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | _ -> false) fields
+  let using = if List.exists (fun (f : field) -> match f.fty with TVar _ -> true | t -> open_optional t <> None) fields
     then [ C.s (C.ExprS (C.Id "using snakehead::repr_text")) ] else [] in
   let parts = match fields with
     | [] -> [ C.Id (c_string (if named then "()" else c.cname ^ "()")) ]
@@ -1695,6 +1694,7 @@ let var_decl (v : var) =
     | TMaybe t' -> unset (or_none t')
     | TTuple ts when List.exists (fun t -> unset t <> None) ts ->
       Some (cty t ^ "{" ^ String.concat ", " (List.map (fun t -> Option.value (unset t) ~default:(cty t ^ "{}")) ts) ^ "}")
+    | TUnion [ (TVar _ as v); TNone ] -> Some ("snakehead::none_of<" ^ cty v ^ ">()")
     | TUnion ts when List.mem TNone ts -> Some (cty t ^ "{std::monostate{}}")
     | TUnion (first :: _) -> Option.map (fun x -> cty t ^ "{" ^ x ^ "}") (unset first)
     | _ -> None in

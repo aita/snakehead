@@ -47,6 +47,7 @@ from hir.hir import (
     Ty,
     Var,
     generic_of,
+    or_none,
 )
 from semantic.defassign import unbound_reads
 from semantic.qualname import qualnames
@@ -254,6 +255,9 @@ def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
             return TType(resolve(g, e, ask))
         case TTuple(ts):
             return TTuple(tuple([resolve(g, u, ask) for u in ts]))
+        case TUnion(ts, maybe) if len(ts) == 2 and ts[1] == TNone():
+            u = resolve(g, ts[0], ask)
+            return t if u == ts[0] else or_none(u, isinstance(u, TClass) and g.program.classes[u.cls].value, maybe)
         case TUnion(ts, maybe):
             return TUnion(tuple([resolve(g, u, ask) for u in ts]), maybe)
         case TDict(k, v):
@@ -666,6 +670,9 @@ def union_ok(g: Gen, t: Ty) -> bool:
     match t:
         case TUnion(ts):
             return all(union_member_ok(g, u) for u in ts)
+        case TVar(name):
+            u = bound_type(name)
+            return u is not None and union_ok(g, u)
         case _:
             return False
 

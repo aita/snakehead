@@ -83,9 +83,30 @@
 
 // None and Optional[T] as generated code writes them (docs/design/readable-cpp.md).
 SNAKEHEAD_EXPORT namespace snakehead {
-// T | None where None is no null pointer.
+// T | None, as one type for each T, whether T is written out or a type parameter's argument: a pointer is None where it
+// is null; a type that holds None already (a union with None, None itself, Any) stays as it is, and a union gains None as
+// its last member; any other is a std::variant with std::monostate. (fn, Any: beside those classes.)
 template <class T>
-using Optional = std::variant<T, std::monostate>;
+inline constexpr bool is_variant_v = false;
+template <class... Ts>
+inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
+namespace detail {
+template <class T>
+struct or_none {
+    using type = std::variant<T, std::monostate>;
+};
+template <class T>
+struct or_none<T*> {
+    using type = T*;
+};
+template <class... Ts>
+struct or_none<std::variant<Ts...>> {
+    using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), std::variant<Ts...>,
+                                    std::variant<Ts..., std::monostate>>;
+};
+}  // namespace detail
+template <class T>
+using Optional = typename detail::or_none<T>::type;
 // Optional<T>{some, x} holds x, made in place; Optional<T>{nothing} is None.
 inline constexpr std::in_place_index_t<0> some{};
 inline constexpr std::in_place_index_t<1> nothing{};
@@ -677,6 +698,11 @@ struct NoneType {
     constexpr NoneType() = default;
     SNAKEHEAD_INLINE constexpr NoneType(std::nullptr_t) {}   // (None given to a parameter that takes nothing else)
     friend constexpr bool operator==(NoneType, NoneType) { return true; }
+    friend constexpr bool operator==(NoneType, none_t) { return true; }
+};
+template <>
+struct detail::or_none<NoneType> {
+    using type = NoneType;
 };
 inline void trace(Tracer&, const NoneType&) {}
 // Declared before their definitions, which call one another: a variant of a pair, a tuple of
@@ -2502,41 +2528,39 @@ Target widen_union(const std::variant<Ts...>& v)
 // gives: union_holds<Target>(v, function, expected, names, NarrowForm::overload) first, another
 // member a TypeError (4.3 row 12)
 
-// A generic function's `T | None` parameter (std::variant<T, std::monostate>) where the call
-// binds T to a union or an optional: Python's union is flat, the C++ one nested. The
-// flat argument in the nested form (None: the outer None), and a nested result back flat.
-template <class Target, class... Ts>
-Target nest_union(const std::variant<Ts...>& v)
+// None as a value of T, a type that holds it: a pointer, a union with None, Any, a function's, None's own.
+template <class T>
+SNAKEHEAD_INLINE T none_value()
 {
-    if (std::holds_alternative<std::monostate>(v))
-        return Target{std::in_place_index<1>};
-    return Target{std::in_place_index<0>, union_cast<std::variant_alternative_t<0, Target>>(v)};
-}
-template <class Target, class P>
-Target nest_union(P* p)
-{
-    if (p == nullptr)
-        return Target{std::in_place_index<1>};
-    return Target{std::in_place_index<0>, p};
-}
-template <class V>
-inline constexpr bool is_variant_v = false;
-template <class... Ts>
-inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
-template <class Flat, class Inner>
-Flat flat_union(const std::variant<Inner, std::monostate>& n)
-{
-    if (n.index() == 1) {
-        if constexpr (std::is_pointer_v<Flat>)
-            return nullptr;
-        else
-            return Flat{std::in_place_type<std::monostate>};
-    }
-    const Inner& x = *std::get_if<0>(&n);
-    if constexpr (is_variant_v<Inner>)
-        return union_cast<Flat>(x);
+    if constexpr (is_variant_v<T>)
+        return T{std::in_place_type<std::monostate>};
     else
-        return Flat{x};
+        return T{};
+}
+
+// In a generic class or function, whose T may be any type: x as a T | None, None as one, and the T of a T | None that is
+// not None (Python's union is flat: where T holds None itself, its None is the None of T | None).
+template <class T>
+SNAKEHEAD_INLINE Optional<T> some_of(const T& x)
+{
+    if constexpr (std::is_same_v<Optional<T>, T>)
+        return x;
+    else if constexpr (is_variant_v<T>)
+        return widen_union<Optional<T>>(x);
+    else
+        return Optional<T>{some, x};
+}
+template <class T>
+SNAKEHEAD_INLINE Optional<T> none_of() { return none_value<Optional<T>>(); }
+template <class T>
+SNAKEHEAD_INLINE decltype(auto) value_of(const Optional<T>& v)
+{
+    if constexpr (std::is_same_v<Optional<T>, T>)
+        return (v);
+    else if constexpr (is_variant_v<T>)
+        return union_cast<T>(v);
+    else
+        return (*std::get_if<0>(&v));
 }
 
 // t + u of two fixed tuples: their items joined in order. A pair is a std::pair in the
@@ -2562,6 +2586,15 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_member(const std::var
 {
     if (v.index() != K) [[unlikely]]
         return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, names, v.index(), detail::held_object_name(v)), false;
+    return true;
+}
+
+// ... and a T | None of a type parameter T, read again as a T: None by now is the TypeError
+template <class O>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_value(const O& v, const char* where, const char* expected)
+{
+    if (v == none) [[unlikely]]
+        return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, nullptr, 0, "NoneType"), false;
     return true;
 }
 
@@ -2617,6 +2650,11 @@ public:
 
 private:
     FnObject<R, A...>* o_ = nullptr;
+};
+
+template <class F>
+struct detail::or_none<fn<F>> {   // (None: no function)
+    using type = fn<F>;
 };
 
 // isinstance(o, d) of an object (not null).

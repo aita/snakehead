@@ -40,18 +40,6 @@ class bytearray;
 
 namespace detail {
 
-// The type of a V or None (d.get(k)'s), and a V as one
-template <class V>
-struct or_none {
-    using type = std::conditional_t<std::is_pointer_v<V>, V, std::variant<V, std::monostate>>;
-    SNAKEHEAD_INLINE static type of(const V& v) { return v; }
-};
-template <class... Ts>
-struct or_none<std::variant<Ts...>> {
-    using type = std::variant<Ts..., std::monostate>;
-    SNAKEHEAD_INLINE static type of(const std::variant<Ts...>& v) { return widen_union<type>(v); }
-};
-
 struct NoValue {
     inline void trace_fields(Tracer&) const {}
 };
@@ -1698,26 +1686,14 @@ public:
     // d.get(key): None when the key is absent. An object's None is the null pointer (V
     // itself); a value's is a std::variant with std::monostate (as a `T | None` union is), a
     // union's the same variant with it as one member more.
-    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> typename detail::or_none<V>::type
+    SNAKEHEAD_INLINE auto get_or_none(const K& key, [[maybe_unused]] Asked asked = {}) const -> Optional<V>
     {
         if constexpr (atomic_operations) {
             const std::optional<V> v = read(key, asked);
-            if constexpr (std::is_pointer_v<V>)
-                return v ? *v : V{};
-            else {
-                if (!v)
-                    return std::monostate{};
-                return detail::or_none<V>::of(*v);
-            }
+            return v ? some_of<V>(*v) : none_of<V>();
         }
         const std::int64_t at = o_->table.find(key);
-        if constexpr (std::is_pointer_v<V>)
-            return at < 0 ? V{} : o_->table.entries[static_cast<std::size_t>(at)].value;
-        else {
-            if (at < 0)
-                return std::monostate{};
-            return detail::or_none<V>::of(o_->table.entries[static_cast<std::size_t>(at)].value);
-        }
+        return at < 0 ? none_of<V>() : some_of<V>(o_->table.entries[static_cast<std::size_t>(at)].value);
     }
 
     // d.copy(): a new dict with the same entries
@@ -1856,23 +1832,19 @@ public:
     SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
     {
         if constexpr (atomic_operations) {
-            std::optional<V> v = take_out(key);
-            if constexpr (std::is_pointer_v<V>)
-                return v ? *v : V{};
-            else {
-                if (!v)
-                    return std::monostate{};
-                return detail::or_none<V>::of(*v);
-            }
+            const std::optional<V> v = take_out(key);
+            return v ? some_of<V>(*v) : none_of<V>();
         }
         const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
-        if constexpr (std::is_pointer_v<V>)
-            return at < 0 ? V{} : take(at);
-        else {
-            if (at < 0)
-                return std::monostate{};
-            return detail::or_none<V>::of(take(at));
-        }
+        return at < 0 ? none_of<V>() : some_of<V>(take(at));
+    }
+    // d.pop(key) of dynamic code: the value, which may be None, or nothing where the key is absent
+    SNAKEHEAD_INLINE std::optional<V> pop_found(const K& key) const
+    {
+        if constexpr (atomic_operations)
+            return take_out(key);
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
+        return at < 0 ? std::optional<V>() : std::optional<V>(take(at));
     }
 
     // del d[key]: a KeyError when absent

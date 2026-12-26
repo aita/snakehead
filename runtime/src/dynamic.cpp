@@ -4943,8 +4943,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
         // (of a dict[str, Any]: an adict's is above; one operation, T7)
         str k;
         if (sdict_key(self, args[0], k)) {
-            const auto taken = sdict_of(self).pop_or_none(k);
-            if (const Any* v = std::get_if<0>(&taken))
+            if (const std::optional<Any> v = sdict_of(self).pop_found(k))
                 return *v;
         }
         if (raised())

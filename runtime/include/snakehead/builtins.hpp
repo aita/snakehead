@@ -706,7 +706,7 @@ bool exit_suppresses(BaseException* e, const T& result)
 
 // The truth of an Optional: it holds a value, and that value is true.
 template <class T>
-SNAKEHEAD_INLINE bool truthy(const Optional<T>& v)
+SNAKEHEAD_INLINE bool truthy(const std::variant<T, std::monostate>& v)
 {
     if (v == none)
         return false;

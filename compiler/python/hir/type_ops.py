@@ -50,6 +50,7 @@ from hir.hir import (
     Ty,
     find_method,
     generic_of,
+    or_none,
     ordered_class,
     subclass,
 )
@@ -400,6 +401,9 @@ class Types:
                 return TDictView(w, f(k), f(v))
             case TTuple(ts):
                 return TTuple(tuple([f(u) for u in ts]))
+            case TUnion(ts) if len(ts) == 2 and ts[1] == NONE:
+                u = f(ts[0])
+                return t if u == ts[0] else or_none(u, not self.is_reference(u))  # (of a type parameter: one flat union)
             case TUnion(ts):
                 return TUnion(tuple([f(u) for u in ts]))
             case TFunc(params, r):

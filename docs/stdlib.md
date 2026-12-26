@@ -675,15 +675,11 @@ What the modules needed of the language, generally available now:
   nothing, and an argument that is itself a union with None binds its other members (`int |
   str | None` gives T = `int | str`). A type parameter bound to a union, an optional or
   an object makes `T | None` one flat union, as Python's is (`int | str | None`, `Node | None`);
-  the C++ template's parameter is `std::variant<T, std::monostate>`, so the call passes the
-  argument nested (`snakehead::nest_union`) and takes a `T | None` result back flat
-  (`snakehead::flat_union`). This is done for a parameter or result that is `T | None` itself,
-  of a generic function (not a method). Elsewhere, with T bound to a union, an optional or an
-  object, `T | None` is a compile-time error at the call (`Check.none_of_flat_unions`;
-  CPython runs it): nested in another type (`tuple[T | None, int]`, `list[T | None]`,
-  `Callable[[T | None], int]`), and anywhere in a generic method's parameters or result
-  (`tests/rejects/generic_none_union_nested.py`, `generic_method_none_union.py`,
-  `generic_method_none_object.py`).
+  in C++ it is `snakehead::Optional<T>`, an alias that is for each T the type `T | None` has outside
+  generics, a generic class's fields, methods and containers included: a null pointer for an object, a
+  union with None as one more member, T itself where it holds None already (then T's None is the None of
+  `T | None`). Generic code makes, tests and reads one with `some_of<T>`, `none_of<T>`, `== none` and
+  `value_of<T>` (`tests/cases/generic_optional.py`, `generic_none_union_nested.py`).
 - A lambda whose parameter types are still open, and a generic function given as a value, are
   checked after a generic call's other arguments, which may fix them
   (`takewhile(lambda x: x < 5, xs)`, `reduce(operator.add, xs)`); evaluation order is
