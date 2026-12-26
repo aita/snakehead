@@ -105,7 +105,7 @@ Counter.__iadd__: may raise RuntimeError, ValueError, IndexError, KeyError; may 
 Counter.__isub__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 974 makes an int that has no range (`$aug_item974_12` has no range), which may be a big int, which allocates
 Counter.__ior__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 981 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)
 Counter.__iand__: may raise RuntimeError, ValueError, IndexError, KeyError; may allocate: line 988 calls Counter.__setitem__, which stores into a dict, which can allocate (line 794)
-Counter_elements: noraise; may allocate: line 814 is a generator, whose call allocates its frame
+Counter_elements: may raise RuntimeError; may allocate: line 814 is a generator, whose call allocates its frame
 lambda (line 809): noraise; noalloc
 [counter_with_json.py]
 $init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ScanError, JSONDecodeError, _Other, UnicodeEncodeError, LookupError; may allocate: line 2 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 51)

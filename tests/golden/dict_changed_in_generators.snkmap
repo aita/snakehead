@@ -1,0 +1,77 @@
+snakehead-sourcemap 1
+file dict_changed_in_generators.cppm dict_changed_in_generators.py
+19 5 def gen(d: dict[int, str]) -> Iterator[str]:
+45 12 def keys(d: dict[int, str]) -> Iterator[int]:
+71 18 def items(d: dict[int, str]) -> Iterator[int]:
+100 24 def twice(k: int) -> Iterator[int]:
+123 29 def pairs(d: dict[int, str]) -> Iterator[int]:
+150 35 def grower(d: dict[int, str]) -> Iterator[int]:
+file dict_changed_in_generators.impl.cpp dict_changed_in_generators.py
+33 6 for v in d.values():
+46 7 yield v
+57 6 for v in d.values():
+63 8 print("after the values")
+66 9 yield "more"
+c 21 79 5 gen
+136 13 for k in d:
+148 14 yield k
+159 13 for k in d:
+165 15 print("after the keys")
+c 124 170 12 keys
+227 19 for k, v in d.items():
+244 20 yield k
+255 19 for k, v in d.items():
+261 21 print("after the items")
+c 215 266 18 items
+327 25 yield k
+338 26 yield k
+c 314 351 24 twice
+405 30 for k in d:
+417 31 yield from twice(k)
+433 30 for k in d:
+439 32 print("after the pairs")
+c 393 444 29 pairs
+502 36 d[len(d) + 1000] = "new"
+504 37 yield 1
+c 490 517 35 grower
+556 40 def walks(d: dict[int, str]) -> None:
+564 41 for k in d:
+573 42 for i in grower(d):
+579 43 print(k, i)
+586 42 for i in grower(d):
+589 41 for k in d:
+590 44 print("after the walk")
+f 557 592 40 walks
+595 47 def main() -> None:
+600 48 e = {1: "a", 2: "b"}
+610 49 try:
+615 50 for v in gen(e):
+621 51 print(v)
+624 52 e[len(e) + 5] = "c"
+629 50 for v in gen(e):
+l 611 631
+635 54 print(x)
+l 632 644
+645 49 try:
+655 55 for g in (keys(e), items(e), pairs(e)):
+669 56 n = 0
+671 57 try:
+680 58 for k in g:
+686 59 n += 1
+687 60 if n == 2:
+688 61 e[len(e) + 50] = "c"
+693 58 for k in g:
+l 672 694
+698 63 print(n, x)
+l 695 703
+704 57 try:
+707 64 try:
+710 65 walks(e)
+l 708 713
+717 67 print(x)
+l 714 726
+728 64 try:
+730 68 print(list(keys({1: "x", 2: "y"})))
+f 596 752 47 main
+755 71 main()
+f 756 763 1 <module>

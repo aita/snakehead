@@ -104,8 +104,7 @@ void basics()
     snakehead::shadow::root<4>(snk_roots_, snk_h_elt_37_65);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
+    SNK_CHECK(37);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_h_comp_37_65);
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_37_65);
     snakehead::shadow::root<1>(snk_roots_, snk_u);
@@ -427,8 +426,7 @@ void basics()
     snakehead::shadow::root<35>(snk_roots_, section);
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<35>(snk_roots_);
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
+    SNK_CHECK(49);
     for (std::int64_t k = 0; k < 4; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(51);
@@ -926,8 +924,7 @@ void options()
     snakehead::shadow::root<22>(snk_roots_, snk_h_elt_127_41);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::expect_none_left();
-    snakehead::shadow::safe_point();
+    SNK_CHECK(127);
     snakehead::print(_getitem_12, _getitem_14, snk_h_comp_127_41);
     snakehead::shadow::root<18>(snk_roots_, _getitem_12);
     snakehead::shadow::root<20>(snk_roots_, _getitem_14);
