@@ -11,17 +11,10 @@ export module neg_of_big_part;
 
 import snakehead;
 
-namespace snk::neg_of_big_part {
-
-namespace py = snakehead;
-using py::Int;
-
-}  // namespace snk::neg_of_big_part
-
 export namespace snk::neg_of_big_part {
 
 // L2: def two(n: int) -> int:
-SNK_SMALL Int two(Int n);
+SNK_SMALL snakehead::Int two(snakehead::Int n);
 
 // L6: def main() -> None:
 void main();
@@ -29,8 +22,7 @@ void main();
 // neg_of_big_part.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (neg_of_big_part.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (neg_of_big_part.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L12: main()

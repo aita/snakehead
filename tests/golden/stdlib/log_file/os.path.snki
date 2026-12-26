@@ -9,4 +9,4 @@ def expanduser(path: PathLike | str) -> str: may allocate; escapes path
 def expandvars(path: PathLike | str) -> str: may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes path
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface d92952973f1dd75acee1b54488c339b7
+cpp-interface edbb65baaff073499945f2dda6db91bb

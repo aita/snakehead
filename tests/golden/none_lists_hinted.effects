@@ -1,4 +1,0 @@
-D.__init__: noraise; noalloc
-f: may raise MemoryError, IndexError; may allocate: line 5 allocates a list
-$init: may raise MemoryError, IndexError; may allocate: line 12 calls f, which allocates a list (line 5)
-$start: may raise MemoryError, IndexError; may allocate: line 12 calls $init, which calls f, which allocates a list (line 5)

@@ -38,7 +38,7 @@ struct Key : Object {
     void trace_fields(Tracer&) const {}
     bool eq_(Key* other)
     {
-        SNK_ROOT_SLOTS(ctx(), Key*, Key*);
+        SNK_ROOTS(ctx(), Key*, Key*);
         shadow::root<0>(snk_roots_, this);
         shadow::root<1>(snk_roots_, other);
         shadow::safe_point();
@@ -86,7 +86,7 @@ Key* key_of(std::int64_t n)
 
 void work(std::int64_t id, int rounds)
 {
-    SNK_ROOT_SLOTS(ctx(), Key*, str, dict<str, Int>);
+    SNK_ROOTS(ctx(), Key*, str, dict<str, Int>);
     for (int i = 0; i < rounds; ++i) {
         numbers.append(id * 1000 + i);
         texts.append(name_of(i % 50));
@@ -196,7 +196,7 @@ void body()
     fatal_under_a_lock();
     constexpr int threads_ = 4, rounds = 1200;
     {
-        SNK_ROOT_SLOTS(ctx(), list<Thread*>);
+        SNK_ROOTS(ctx(), list<Thread*>);
         list<Thread*> ts = shadow::root<0>(snk_roots_, list<Thread*>());
         for (int i = 0; i < threads_; ++i) {
             Thread* t = make<Thread>();

@@ -18,39 +18,57 @@ import _snakehead_log;
 
 namespace snk::log_colors {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::fn, py::list,
-        py::none, py::str;
-using py::operator*;
-
-constexpr const char* snk_file_ = "log_colors.py";
-
 // L7: def write(self, s: str, /) -> int:
-SNK_SMALL Int Out::write(str s)
+SNK_SMALL snakehead::Int Out::write(snakehead::str s)
 {
-    SNK_DEF("write", 7, Int);  SNK_ROOTS(s);
-
-    py::print_with(" ", "", s.replace("\033", "^"));  SNK_CHECK_GC(8);
-    return py::len(s);
+    static constexpr snakehead::Function fn_{"write", "log_colors.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(s));
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::print_with(" ", "", s.replace("\033", "^"));
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
+    return snakehead::len(s);
 }
+
+void Out::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
+const snakehead::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
+                                            snakehead::type_id("__main__", "Out"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Out>};
 
 // L12: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 12, void);
-    SNK_ROOTS((fn<void(::snk::_snakehead_log::Record*)>) Text_1, (py::shadow::ErasedWide) held,
-            (Int) level, (Optional<dict<str, Any>>) made_15_48_,
-            (Optional<dict<str, Any>>) made_23_51_);
-
+    static constexpr snakehead::Function fn_{"main", "log_colors.py", 12};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L13: log.configure(sink=log.Text(Out(), color=True, time=False), level=0)
-    fn<void(::snk::_snakehead_log::Record*)> Text_1 =
-            ::snk::_snakehead_log::Text(py::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(
-            py::make<Out>()), true, false);  SNK_KEEP(Text_1); SNK_CHECK_GC(13);
-    ::snk::_snakehead_log::configure(Optional<Int>{py::some, 0},
-            Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
-            Optional<dict<str, Any>>{py::nothing});  SNK_DROP(Text_1); SNK_CHECK(13);
+    SNK_ROOTS(depth_.context(), snakehead::fn<void(::snk::_snakehead_log::Record*)>,
+              snakehead::shadow::ErasedWide, snakehead::Int,
+              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>,
+              std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>);
+    snakehead::fn<void(::snk::_snakehead_log::Record*)> Text_1 = ::snk::_snakehead_log::Text(snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(snakehead::make<Out>()),
+                                                                                             true,
+                                                                                             false);
+    snakehead::shadow::root<0>(snk_roots_, Text_1);
+    SNK_CHECK(13);
+    snakehead::shadow::safe_point();
+    ::snk::_snakehead_log::configure(std::variant<snakehead::Int,
+                                     std::monostate>{std::in_place_index<0>, 0},
+                                     std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
+                                     std::monostate>{std::in_place_index<1>}, Text_1,
+                                     std::variant<snakehead::list<snakehead::str>,
+                                     std::monostate>{std::in_place_index<1>},
+                                     std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
+                                     std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(13);
     {
-        auto&& held = [] {
+        auto&& snk_held_11 = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 5,
                 10,
@@ -62,67 +80,110 @@ void main()
                 50,
                 60,
             };
-            return py::of_rows<list<Int>>(snk_rows_);
-        }();  SNK_KEEP(held);
-        for (Int level : held) {  SNK_KEEP(level); SNK_GC_POLL(14);
-            if (py::log::wanted("log_colors", level)) {
-                Optional<dict<str, Any>> made_15_48_ =
-                        py::log::emit("log_colors", level, "m", "key d", "log_colors.py", 15,
-                        "main", "v", dict<str, Any>{{"x", py::box(Int(1))}});
-                        SNK_KEEP(made_15_48_); SNK_CHECK(15);
-                if (made_15_48_ != none) {
-                    ::snk::_snakehead_log::_deliver(*made_15_48_, "log_colors", level, "m",
-                            "log_colors.py", 15, "main");
+            return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
+        }();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_11);
+        for (snakehead::Int level : snk_held_11) {
+            snakehead::shadow::root<2>(snk_roots_, level);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(14);
+            if (snakehead::log::wanted("log_colors", level)) {
+                snakehead::shadow::root<2>(snk_roots_, level);
+                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_15_48_ = snakehead::log::emit("log_colors",
+                                                                                                                                 level,
+                                                                                                                                 "m",
+                                                                                                                                 "key d",
+                                                                                                                                 "log_colors.py",
+                                                                                                                                 15,
+                                                                                                                                 "main",
+                                                                                                                                 "v",
+                                                                                                                                 snakehead::dict<snakehead::str,
+                                                                                                                                 snakehead::Any>{{"x", snakehead::box(snakehead::Int(1))}});
+                snakehead::shadow::root<3>(snk_roots_, made_15_48_);
+                snakehead::shadow::root<2>(snk_roots_, level);
+                SNK_CHECK(15);
+                if (made_15_48_.index() != 1) {
+                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_15_48_), "log_colors",
+                                                    level, "m", "log_colors.py", 15, "main");
+                    snakehead::shadow::root<3>(snk_roots_, made_15_48_);
                 }
-                        SNK_DROP(made_15_48_);
+                snakehead::shadow::unroot<3>(snk_roots_);
+            } else {
+                snakehead::shadow::root<2>(snk_roots_, level);
             }
         }
     }
-    SNK_TRY {
-        // L17: raise KeyError("k")
-        SNK_RAISE(py::exception_with<KeyError>(py::box(str("k"))), 17);
-    } SNK_EXCEPT(KeyError, e) {
-        py::exception_add_note(e, "noted");  SNK_GC();
-        SNK_TRY {
-            // L21: raise ValueError() from e
-            SNK_RAISE(py::with_cause(py::exception_with<ValueError>(), e), 21);
-        } SNK_EXCEPT(ValueError, f) {
-            if (py::log::on<"log_colors", 40>()) {
-                Optional<dict<str, Any>> made_23_51_ =
-                        py::log::emit("log_colors", 40, "failed", "error after", "log_colors.py",
-                        23, "main", f, list<Any>{py::box(Int(1))});
-                        SNK_KEEP(made_23_51_); SNK_CHECK_GC(23);
-                if (made_23_51_ != none) {
-                    ::snk::_snakehead_log::_deliver(*made_23_51_, "log_colors", 40, "failed",
-                            "log_colors.py", 23, "main");  SNK_GC();
-                }
-                        SNK_DROP(made_23_51_);
-            }
-                    SNK_GC();
-        } SNK_END_TRY
-    } SNK_END_TRY
+    snakehead::try_(
+        [&] {
+            SNK_FRAME(void);
+            // L17: raise KeyError("k")
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("k"))),
+                      17);
+        },
+        snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
+            SNK_FRAME(void);
+            snakehead::exception_add_note(e, "noted");
+            snakehead::shadow::safe_point();
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    // L21: raise ValueError() from e
+                    SNK_RAISE(snakehead::with_cause(snakehead::exception_with<snakehead::ValueError>(), e),
+                              21);
+                },
+                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* f) {
+                    SNK_FRAME(void);
+                    if (snakehead::log::on<"log_colors", 40>()) {
+                        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_23_51_ = snakehead::log::emit("log_colors",
+                                                                                                                                         40,
+                                                                                                                                         "failed",
+                                                                                                                                         "error after",
+                                                                                                                                         "log_colors.py",
+                                                                                                                                         23,
+                                                                                                                                         "main",
+                                                                                                                                         f,
+                                                                                                                                         snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))});
+                        snakehead::shadow::root<4>(snk_roots_, made_23_51_);
+                        SNK_CHECK(23);
+                        snakehead::shadow::safe_point();
+                        if (made_23_51_.index() != 1) {
+                            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_23_51_),
+                                                            "log_colors", 40, "failed",
+                                                            "log_colors.py", 23, "main");
+                            snakehead::shadow::root<4>(snk_roots_, made_23_51_);
+                            snakehead::shadow::safe_point();
+                        }
+                        snakehead::shadow::unroot<4>(snk_roots_);
+                    }
+                    snakehead::shadow::safe_point();
+                }));
+            SNK_PASS
+        }));
+    SNK_PASS
 }
 
 // log_colors.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::_snakehead_log::snk_h_init();  SNK_CHECK_GC(3);
+    static constexpr snakehead::Function fn_{"<module>", "log_colors.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::_snakehead_log::snk_h_init();
+    SNK_CHECK(3);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (log_colors.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (log_colors.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -130,17 +191,10 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    log_colors::snk_h_init();  SNK_CHECK(12);
-    log_colors::main();  SNK_CHECK(27);
+    ::snk::log_colors::snk_h_init();
+    SNK_CHECK(12);
+    ::snk::log_colors::main();
+    SNK_CHECK(27);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Out::trace_fields(py::Tracer&) const {}
-
-const py::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
-const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
-        py::type_id("__main__", "Out"), py::Kind::Class, 0, py::object_offset_of<Out>};
 
 }  // namespace snk::log_colors

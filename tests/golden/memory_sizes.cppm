@@ -18,30 +18,23 @@ export module memory_sizes;
 
 import snakehead;
 
-namespace snk::memory_sizes {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::str;
-
-}  // namespace snk::memory_sizes
-
 export namespace snk::memory_sizes {
 
 // L9: @noraise
 // L10: def small_repeats() -> int:
-SNK_SMALL Int small_repeats();
+SNK_SMALL snakehead::Int small_repeats();
 
 // L16: def show(what: str, e: Exception) -> None:
-SNK_SMALL void show(str what, Exception* e);
+SNK_SMALL void show(snakehead::str what, snakehead::Exception* e);
 
 // L20: def lists(n: int) -> None:
-void lists(Int n);
+void lists(snakehead::Int n);
 
 // L48: def strs(n: int) -> None:
-void strs(Int n);
+void strs(snakehead::Int n);
 
 // L81: def byte_seqs(n: int) -> None:
-void byte_seqs(Int n);
+void byte_seqs(snakehead::Int n);
 
 // L114: def main() -> None:
 void main();

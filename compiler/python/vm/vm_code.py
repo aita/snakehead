@@ -150,15 +150,10 @@ class Code:
     def word(self, w: int) -> None:
         self.words.append(w & 0xFFFFFFFF)
 
-    # (a call without arguments at the top of the registers gives its result there: a register of the function's too)
     def abc(self, op: int, a: int, b: int, c: int) -> None:
-        if a >= self.maxreg:
-            self.maxreg = a + 1
         self.words.append((op | a << 8 | b << 16 | c << 24) & 0xFFFFFFFF)
 
     def abx(self, op: int, a: int, bx: int) -> None:
-        if a >= self.maxreg:
-            self.maxreg = a + 1
         self.words.append(op | a << 8 | (bx & 0xFFFF) << 16)
 
     def move(self, d: int, r: int) -> None:

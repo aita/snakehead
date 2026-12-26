@@ -13,544 +13,717 @@ export module read_params;
 
 import snakehead;
 
-namespace snk::read_params {
-
-namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::dict,
-        py::fn, py::list, py::str, py::tuple_of;
-
-}  // namespace snk::read_params
-
 export namespace snk::read_params {
 
-inline constexpr const char* snk_file_ = "read_params.py";
-
 // L75: class Bag:
-struct Bag : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> items{};
+struct Bag : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> items{};
 
     // L76: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L79: def add_all(self, xs: Iterable[int]) -> "Bag":
-    virtual Bag* add_all(list<Int> xs);
+    virtual Bag* add_all(snakehead::list<snakehead::Int> xs);
 
     // L79: def add_all(self, xs: Iterable[int]) -> "Bag":
-    virtual Bag* snk_h_ov1_add_all(tuple_of<Int> xs);
+    virtual Bag* snk_h_ov1_add_all(snakehead::tuple_of<snakehead::Int> xs);
 
     // L79: def add_all(self, xs: Iterable[int]) -> "Bag":
-    virtual Bag* snk_h_ov2_add_all(Iterator<Int>* xs);
+    virtual Bag* snk_h_ov2_add_all(snakehead::Iterator<snakehead::Int>* xs);
 
     // L83: def has_all(self, xs: Sequence[int]) -> bool:
-    bool has_all(list<Int> xs);
+    bool has_all(snakehead::list<snakehead::Int> xs);
 
     // L83: def has_all(self, xs: Sequence[int]) -> bool:
-    bool snk_h_ov1_has_all(tuple_of<Int> xs);
+    bool snk_h_ov1_has_all(snakehead::tuple_of<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L87: class Loud(Bag):
 struct Loud : Bag {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L88: def add_all(self, xs: Iterable[int]) -> "Bag":
-    SNK_SMALL Bag* add_all(list<Int> xs) override;
+    SNK_SMALL Bag* add_all(snakehead::list<snakehead::Int> xs) override;
 
     // L88: def add_all(self, xs: Iterable[int]) -> "Bag":
-    SNK_SMALL Bag* snk_h_ov1_add_all(tuple_of<Int> xs) override;
+    SNK_SMALL Bag* snk_h_ov1_add_all(snakehead::tuple_of<snakehead::Int> xs) override;
 
     // L88: def add_all(self, xs: Iterable[int]) -> "Bag":
-    SNK_SMALL Bag* snk_h_ov2_add_all(Iterator<Int>* xs) override;
+    SNK_SMALL Bag* snk_h_ov2_add_all(snakehead::Iterator<snakehead::Int>* xs) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline dict<Int, str> d = dict<Int, str>::of_object(nullptr);
+inline snakehead::dict<snakehead::Int, snakehead::str> d = snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
 inline Bag* b{};
 
 // L66: def doubled(xs: Iterable[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct doubled final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct doubled final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    list<Int> xs;
-    Int x;
-    list<Int> x_seq_1;
-    py::iterator_of<list<Int>> x_it_1;
+    snakehead::list<snakehead::Int> xs;
+    snakehead::Int x;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
 
-    explicit doubled(list<Int> xs);
+    explicit doubled(snakehead::list<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L66: def doubled(xs: Iterable[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct snk_h_ov1_doubled final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct snk_h_ov1_doubled final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    tuple_of<Int> xs;
-    Int x;
-    list<Int> x_seq_1;
-    py::iterator_of<list<Int>> x_it_1;
+    snakehead::tuple_of<snakehead::Int> xs;
+    snakehead::Int x;
+    snakehead::list<snakehead::Int> x_seq_1;
+    snakehead::iterator_of<snakehead::list<snakehead::Int>> x_it_1;
 
-    explicit snk_h_ov1_doubled(tuple_of<Int> xs);
+    explicit snk_h_ov1_doubled(snakehead::tuple_of<snakehead::Int> xs);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L66: def doubled(xs: Iterable[int]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct snk_h_ov2_doubled final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct snk_h_ov2_doubled final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Iterator<Int>* xs = nullptr;
-    Int x;
-    Iterator<Int>* generator_1 = nullptr;
+    void close_dropped() override { snakehead::close_generator(this); }
+    snakehead::Iterator<snakehead::Int>* xs = nullptr;
+    snakehead::Int x;
+    snakehead::Iterator<snakehead::Int>* generator_1 = nullptr;
     int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* hexc_1 = nullptr;
 
-    explicit snk_h_ov2_doubled(Iterator<Int>* xs);
+    explicit snk_h_ov2_doubled(snakehead::Iterator<snakehead::Int>* xs);
 
     // L67: for: the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L93: def numbers() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct numbers final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct numbers final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     numbers();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L9: def total(xs: Iterable[int]) -> int:
-Int total(list<Int> xs);
+snakehead::Int total(snakehead::list<snakehead::Int> xs);
 
 // L9: def total(xs: Iterable[int]) -> int:
-Int snk_h_ov1_total(tuple_of<Int> xs);
+snakehead::Int snk_h_ov1_total(snakehead::tuple_of<snakehead::Int> xs);
 
 // L9: def total(xs: Iterable[int]) -> int:
-Int snk_h_ov2_total(Iterator<Int>* xs);
+snakehead::Int snk_h_ov2_total(snakehead::Iterator<snakehead::Int>* xs);
 
 // L16: def spread(xs: Iterable[int]) -> tuple[int, int]:
-SNK_SMALL std::pair<Int, Int> spread(list<Int> xs);
+SNK_SMALL std::pair<snakehead::Int, snakehead::Int> spread(snakehead::list<snakehead::Int> xs);
 
 // L16: def spread(xs: Iterable[int]) -> tuple[int, int]:
-std::pair<Int, Int> snk_h_ov1_spread(tuple_of<Int> xs);
+std::pair<snakehead::Int, snakehead::Int> snk_h_ov1_spread(snakehead::tuple_of<snakehead::Int> xs);
 
 // L16: def spread(xs: Iterable[int]) -> tuple[int, int]:
-std::pair<Int, Int> snk_h_ov2_spread(Iterator<Int>* xs);
+std::pair<snakehead::Int, snakehead::Int> snk_h_ov2_spread(snakehead::Iterator<snakehead::Int>* xs);
 
 // L21: def mean(xs: Iterable[float]) -> float:
-SNK_SMALL double mean(list<double> xs);
+SNK_SMALL double mean(snakehead::list<double> xs);
 
 // L21: def mean(xs: Iterable[float]) -> float:
-double snk_h_ov1_mean(tuple_of<double> xs);
+double snk_h_ov1_mean(snakehead::tuple_of<double> xs);
 
 // L21: def mean(xs: Iterable[float]) -> float:
-double snk_h_ov2_mean(Iterator<double>* xs);
+double snk_h_ov2_mean(snakehead::Iterator<double>* xs);
 
 // L26: def first[T](xs: Iterable[T], default: T) -> T:
-template <class T> T first(list<T> xs, T default_)
+template <class T> T first(snakehead::list<T> xs, T default_)
 {
-    SNK_DEF("first", 26, T);
-
-    for (T x : xs) {  SNK_POLL(27);
+    static constexpr snakehead::Function fn_{"first", "read_params.py", 26};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    for (T x : xs) {
+        SNK_SAFEPOINT(27);
         return x;
     }
     return default_;
 }
 
 // L26: def first[T](xs: Iterable[T], default: T) -> T:
-template <class T> T snk_h_ov1_first(tuple_of<T> xs, T default_)
+template <class T> T snk_h_ov1_first(snakehead::tuple_of<T> xs, T default_)
 {
-    SNK_DEF("first", 26, T);
-
-    for (T x : xs) {  SNK_POLL(27);
+    static constexpr snakehead::Function fn_{"first", "read_params.py", 26};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    for (T x : xs) {
+        SNK_SAFEPOINT(27);
         return x;
     }
     return default_;
 }
 
 // L26: def first[T](xs: Iterable[T], default: T) -> T:
-template <class T> T snk_h_ov2_first(Iterator<T>* xs, T default_)
+template <class T> T snk_h_ov2_first(snakehead::Iterator<T>* xs, T default_)
 {
-    SNK_DEF("first", 26, T);
-
-    T x = py::unset<T>();
+    static constexpr snakehead::Function fn_{"first", "read_params.py", 26};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    T x = snakehead::unset<T>();
     // L27: for x in xs:
     //          return x
-    Iterator<T>* generator_1 = xs;  SNK_ROOTS(default_, x, generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
+    snakehead::Iterator<T>* generator_1 = xs;
+    SNK_ROOTS(depth_.context(), decltype(default_), T, snakehead::Iterator<T>*);
+    snakehead::shadow::root<0>(snk_roots_, default_);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, generator_1);
+    while (generator_1->next(x)) {
+        snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(27);
         return x;
     }
-            SNK_DROP(generator_1, x); SNK_CHECK_GC(27);
+    snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(27);
+    snakehead::shadow::safe_point();
     return default_;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> pairs(list<S> xs, list<T> ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> pairs(snakehead::list<S> xs,
+                                                                   snakehead::list<T> ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_16;
+    std::pair<S, T> snk_h_elt_33_16 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_16);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_16);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(xs),
+                                                                            snakehead::iter_list(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_16)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_16);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_16.append(snk_h_elt_33_16);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_16);
+    SNK_CHECK(33);
+    return snk_h_comp_33_16;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov1_pairs(list<S> xs, tuple_of<T> ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov1_pairs(snakehead::list<S> xs,
+                                                                             snakehead::tuple_of<T> ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4100016;
+    std::pair<S, T> snk_h_elt_33_4100016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4100016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4100016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(xs),
+                                                                            snakehead::iter_list(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4100016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4100016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4100016.append(snk_h_elt_33_4100016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4100016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4100016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov2_pairs(list<S> xs, Iterator<T>* ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov2_pairs(snakehead::list<S> xs,
+                                                                             snakehead::Iterator<T>* ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::borrow(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4200016;
+    std::pair<S, T> snk_h_elt_33_4200016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4200016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4200016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(xs),
+                                                                            snakehead::borrow(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4200016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4200016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4200016.append(snk_h_elt_33_4200016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4200016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4200016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov3_pairs(tuple_of<S> xs, list<T> ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov3_pairs(snakehead::tuple_of<S> xs,
+                                                                             snakehead::list<T> ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4300016;
+    std::pair<S, T> snk_h_elt_33_4300016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4300016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4300016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(xs),
+                                                                            snakehead::iter_list(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4300016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4300016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4300016.append(snk_h_elt_33_4300016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4300016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4300016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov4_pairs(tuple_of<S> xs, tuple_of<T> ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov4_pairs(snakehead::tuple_of<S> xs,
+                                                                             snakehead::tuple_of<T> ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4400016;
+    std::pair<S, T> snk_h_elt_33_4400016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4400016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4400016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(xs),
+                                                                            snakehead::iter_list(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4400016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4400016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4400016.append(snk_h_elt_33_4400016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4400016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4400016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov5_pairs(tuple_of<S> xs, Iterator<T>* ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov5_pairs(snakehead::tuple_of<S> xs,
+                                                                             snakehead::Iterator<T>* ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::iter_list(xs), py::borrow(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4500016;
+    std::pair<S, T> snk_h_elt_33_4500016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4500016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4500016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::iter_list(xs),
+                                                                            snakehead::borrow(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4500016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4500016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4500016.append(snk_h_elt_33_4500016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4500016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4500016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov6_pairs(Iterator<S>* xs, list<T> ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov6_pairs(snakehead::Iterator<S>* xs,
+                                                                             snakehead::list<T> ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4600016;
+    std::pair<S, T> snk_h_elt_33_4600016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4600016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4600016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::borrow(xs),
+                                                                            snakehead::iter_list(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4600016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4600016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4600016.append(snk_h_elt_33_4600016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4600016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4600016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov7_pairs(Iterator<S>* xs, tuple_of<T> ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov7_pairs(snakehead::Iterator<S>* xs,
+                                                                             snakehead::tuple_of<T> ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::iter_list(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4700016;
+    std::pair<S, T> snk_h_elt_33_4700016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4700016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4700016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::borrow(xs),
+                                                                            snakehead::iter_list(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4700016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4700016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4700016.append(snk_h_elt_33_4700016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4700016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4700016;
 }
 
 // L32: def pairs[S, T](xs: Iterable[S], ys: Iterable[T]) -> list[tuple[S, T]]:
-template <class S, class T> list<std::pair<S, T>> snk_h_ov8_pairs(Iterator<S>* xs, Iterator<T>* ys)
+template <class S, class T> snakehead::list<std::pair<S, T>> snk_h_ov8_pairs(snakehead::Iterator<S>* xs,
+                                                                             snakehead::Iterator<T>* ys)
 {
-    SNK_DEF("pairs", 32, list<std::pair<S, T>>);
-
+    static constexpr snakehead::Function fn_{"pairs", "read_params.py", 32};
+    SNK_FRAME(snakehead::list<std::pair<S, T>>);
+    SNK_ENTER();
     // L33: return list(zip(xs, ys))
-    list<std::pair<S, T>> comp;
-    std::pair<S, T> elt = py::unset<std::pair<S, T>>();
-            SNK_ROOTS(xs, ys, comp, elt, (Iterator<std::pair<S, T>>*) generator_1);
-    Iterator<std::pair<S, T>>* generator_1 = py::zip_iter(py::borrow(xs), py::borrow(ys));
-            SNK_KEEP(generator_1); SNK_DROP(xs, ys); SNK_GC();
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(33);
-        comp.append(elt);
+    snakehead::list<std::pair<S, T>> snk_h_comp_33_4800016;
+    std::pair<S, T> snk_h_elt_33_4800016 = snakehead::unset<std::pair<S, T>>();
+    // L33: zip(xs, ys))
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(ys), snakehead::list<std::pair<S, T>>,
+              std::pair<S, T>, snakehead::Iterator<std::pair<S, T>>*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_comp_33_4800016);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4800016);
+    snakehead::Iterator<std::pair<S, T>>* generator_1 = snakehead::zip_iter(snakehead::borrow(xs),
+                                                                            snakehead::borrow(ys));
+    snakehead::shadow::root<4>(snk_roots_, generator_1);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    snakehead::shadow::root<1>(snk_roots_, ys);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
+    while (generator_1->next(snk_h_elt_33_4800016)) {
+        snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4800016);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(33);
+        snk_h_comp_33_4800016.append(snk_h_elt_33_4800016);
     }
-            SNK_KEEP(elt); SNK_CHECK(33);
-    return comp;
+    snakehead::shadow::root<3>(snk_roots_, snk_h_elt_33_4800016);
+    SNK_CHECK(33);
+    return snk_h_comp_33_4800016;
 }
 
 // L36: def middle[T: Ordered](xs: Sequence[T]) -> T:
-template <class T> T middle(list<T> xs)
+template <class T> T middle(snakehead::list<T> xs)
 {
-    SNK_DEF("middle", 36, T);  SNK_ROOTS((list<T>) s);
-
-    list<T> s = py::sorted(xs, false);  SNK_KEEP(s); SNK_GC();
+    static constexpr snakehead::Function fn_{"middle", "read_params.py", 36};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<T>);
+    snakehead::list<T> s = snakehead::sorted(xs, false);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     // L38: return s[len(s) // 2]
-    T item_1 = py::unfilled<T>();
-    SNK_REQUIRE(s.item(py::floordiv64(py::len(s).value(), 2), item_1), 38);
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(s.item(snakehead::floordiv64(snakehead::len(s).value(), 2), item_1), 38);
     return item_1;
 }
 
 // L36: def middle[T: Ordered](xs: Sequence[T]) -> T:
-template <class T> T snk_h_ov1_middle(tuple_of<T> xs)
+template <class T> T snk_h_ov1_middle(snakehead::tuple_of<T> xs)
 {
-    SNK_DEF("middle", 36, T);  SNK_ROOTS((list<T>) s);
-
-    list<T> s = py::sorted(xs, false);  SNK_KEEP(s); SNK_GC();
+    static constexpr snakehead::Function fn_{"middle", "read_params.py", 36};
+    SNK_FRAME(T);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::list<T>);
+    snakehead::list<T> s = snakehead::sorted(xs, false);
+    snakehead::shadow::root<0>(snk_roots_, s);
+    snakehead::shadow::safe_point();
     // L38: return s[len(s) // 2]
-    T item_1 = py::unfilled<T>();
-    SNK_REQUIRE(s.item(py::floordiv64(py::len(s).value(), 2), item_1), 38);
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(s.item(snakehead::floordiv64(snakehead::len(s).value(), 2), item_1), 38);
     return item_1;
 }
 
 // L41: def ends[T](xs: Sequence[T]) -> tuple[T, T]:
-template <class T> std::pair<T, T> ends(list<T> xs)
+template <class T> std::pair<T, T> ends(snakehead::list<T> xs)
 {
-    SNK_DEF_LEAF("ends", 41, std::pair<T, T>);
-
+    static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
+    SNK_FRAME(std::pair<T, T>);
     // L42: return xs[0], xs[-1]
-    T item_1 = py::unfilled<T>();
+    T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 42);
     return {item_1, xs[-1]};
 }
 
 // L41: def ends[T](xs: Sequence[T]) -> tuple[T, T]:
-template <class T> std::pair<T, T> snk_h_ov1_ends(tuple_of<T> xs)
+template <class T> std::pair<T, T> snk_h_ov1_ends(snakehead::tuple_of<T> xs)
 {
-    SNK_DEF_LEAF("ends", 41, std::pair<T, T>);
-
+    static constexpr snakehead::Function fn_{"ends", "read_params.py", 41};
+    SNK_FRAME(std::pair<T, T>);
     // L42: return xs[0], xs[-1]
-    T item_1 = py::unfilled<T>();
+    T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 42);
     return {item_1, xs[-1]};
 }
 
 // L45: def tail[S: Sequence[int]](xs: S) -> S:
-SNK_SMALL list<Int> tail(list<Int> xs);
+SNK_SMALL snakehead::list<snakehead::Int> tail(snakehead::list<snakehead::Int> xs);
 
 // L45: def tail[S: Sequence[int]](xs: S) -> S:
-tuple_of<Int> snk_h_ov1_tail(tuple_of<Int> xs);
+snakehead::tuple_of<snakehead::Int> snk_h_ov1_tail(snakehead::tuple_of<snakehead::Int> xs);
 
 // L50: def swapped[K, V](d: Mapping[K, V]) -> list[tuple[V, K]]:
-template <class K, class V> list<std::pair<V, K>> swapped(dict<K, V> d)
+template <class K, class V> snakehead::list<std::pair<V, K>> swapped(snakehead::dict<K, V> d)
 {
-    SNK_DEF("swapped", 50, list<std::pair<V, K>>);
-
-    list<std::pair<V, K>> comp;
-            SNK_ROOTS(d, comp, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
-    // L51: [(v, k) for k, v in d.items()]
+    static constexpr snakehead::Function fn_{"swapped", "read_params.py", 50};
+    SNK_FRAME(snakehead::list<std::pair<V, K>>);
+    SNK_ENTER();
+    snakehead::list<std::pair<V, K>> snk_h_comp_51_11;
+    SNK_ROOTS(depth_.context(), decltype(d), snakehead::list<std::pair<V, K>>,
+              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
+    snakehead::shadow::root<0>(snk_roots_, d);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_51_11);
     {
-        auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
-        for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
-            auto& [k, v] = held_2;  SNK_POLL(51);
-            comp.append(std::pair<V, K>{v, k});
+        auto&& snk_held_2 = d.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::safe_point();
+        for (auto snk_held_1 : snk_held_2) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_1);
+            snakehead::shadow::safe_point();
+            auto& [snk_h_v_k_51_11, snk_h_v_v_51_11] = snk_held_1;
+            SNK_SAFEPOINT(51);
+            snk_h_comp_51_11.append(std::pair<V, K>{snk_h_v_v_51_11, snk_h_v_k_51_11});
         }
     }
-    return comp;
+    return snk_h_comp_51_11;
 }
 
 // L54: def price(d: Mapping[str, int], name: str) -> int:
-SNK_SMALL Int price(dict<str, Int> d, str name);
+SNK_SMALL snakehead::Int price(snakehead::dict<snakehead::str, snakehead::Int> d,
+                               snakehead::str name);
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
-SNK_SMALL Int maybe(Optional<list<Int>> xs = Optional<list<Int>>{py::nothing});
+SNK_SMALL snakehead::Int maybe(std::variant<snakehead::list<snakehead::Int>,
+                               std::monostate> xs = std::variant<snakehead::list<snakehead::Int>,
+                               std::monostate>{std::in_place_index<1>});
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
-Int snk_h_ov1_maybe(tuple_of<Int> xs);
+snakehead::Int snk_h_ov1_maybe(snakehead::tuple_of<snakehead::Int> xs);
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
-Int snk_h_ov2_maybe(Iterator<Int>* xs = nullptr);
+snakehead::Int snk_h_ov2_maybe(snakehead::Iterator<snakehead::Int>* xs = nullptr);
 
 // L62: def words(xs: Iterable[str], sep: str = "-") -> str:
-SNK_SMALL str words(list<str> xs, str sep = "-");
+SNK_SMALL snakehead::str words(snakehead::list<snakehead::str> xs, snakehead::str sep = "-");
 
 // L62: def words(xs: Iterable[str], sep: str = "-") -> str:
-str snk_h_ov1_words(tuple_of<str> xs, str sep = "-");
+snakehead::str snk_h_ov1_words(snakehead::tuple_of<snakehead::str> xs, snakehead::str sep = "-");
 
 // L62: def words(xs: Iterable[str], sep: str = "-") -> str:
-str snk_h_ov2_words(Iterator<str>* xs, str sep = "-");
+snakehead::str snk_h_ov2_words(snakehead::Iterator<snakehead::str>* xs, snakehead::str sep = "-");
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int count(list<Int> xs, fn<bool(Int)> keep);
+snakehead::Int count(snakehead::list<snakehead::Int> xs, snakehead::fn<bool(snakehead::Int)> keep);
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int snk_h_ov1_count(tuple_of<Int> xs, fn<bool(Int)> keep);
+snakehead::Int snk_h_ov1_count(snakehead::tuple_of<snakehead::Int> xs,
+                               snakehead::fn<bool(snakehead::Int)> keep);
 
 // L71: def count(xs: Iterable[int], keep: Callable[[int], bool]) -> int:
-Int snk_h_ov2_count(Iterator<Int>* xs, fn<bool(Int)> keep);
+snakehead::Int snk_h_ov2_count(snakehead::Iterator<snakehead::Int>* xs,
+                               snakehead::fn<bool(snakehead::Int)> keep);
 
 // L138: lambda n:
 struct lambda_closure_0 {
-    bool operator()(Int n);
+    bool operator()(snakehead::Int n);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L138: lambda n:
 struct lambda_closure_1 {
-    bool operator()(Int n);
+    bool operator()(snakehead::Int n);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, d);
-    py::trace(tracer, b);
+    snakehead::trace(snk_h_tracer, d);
+    snakehead::trace(snk_h_tracer, b);
 }
 
 // read_params.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (read_params.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (read_params.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L98: d = {1: "one", 2: "two"} print(total([1, 2]), total((3, 4)), total(numbers()),
-//         total(range(5)), total(d), total(d.keys()), total([]),) print(spread([3, 1]), spread((4,
-//         2)), mean([1.0, 2.0]), mean((1.5,))) print(first("xyz", "none"), first([1], 0),
-//         first((2.5,), 0.0), first(d.values(), ""), first({"k": 1}, "z"),) print(pairs([1, 2],
-//         "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers())) print(middle([3, 1, 2]),
-//         middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5))) print(tail([1, 2]), tail((1,
-//         2, 3)), swapped({"a": 1}), price({"x": 3, "other": 9}, "x"), price({"other": 9}, "y"),)
-//         print(maybe(), maybe([1, 2]), maybe((5,)), maybe(range(4)), words("abc"), words(["x",
-//         "y"], sep="+"), words(xs=("p", "q")),) print(list(doubled([1, 2])), list(doubled((3,))),
-//         list(doubled(doubled(range(3)))), count(range(10), lambda n: n % 3 == 0),) b =
-//         Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6)) print(b.items, b.has_all((1,
-//         5)), b.has_all([7]), Loud().add_all((1, 2)).items)
+// L98: d = {1: "one", 2: "two"} print(total([1, 2]), total((3, 4)), total(numbers()), total(range(5)), total(d), total(d.keys()), total([]),) print(spread([3, 1]), spread((4, 2)), mean([1.0, 2.0]), mean((1.5,))) print(first("xyz", "none"), first([1], 0), first((2.5,), 0.0), first(d.values(), ""), first({"k": 1}, "z"),) print(pairs([1, 2], "ab"), pairs((1, 2), [True, False]), pairs(range(2), numbers())) print(middle([3, 1, 2]), middle(("b", "a", "c")), ends([1, 2, 3]), ends((1.5, 2.5))) print(tail([1, 2]), tail((1, 2, 3)), swapped({"a": 1}), price({"x": 3, "other": 9}, "x"), price({"other": 9}, "y"),) print(maybe(), maybe([1, 2]), maybe((5,)), maybe(range(4)), words("abc"), words(["x", "y"], sep="+"), words(xs=("p", "q")),) print(list(doubled([1, 2])), list(doubled((3,))), list(doubled(doubled(range(3)))), count(range(10), lambda n: n % 3 == 0),) b = Bag().add_all([1, 2]).add_all((3,)).add_all(range(4, 6)) print(b.items, b.has_all((1, 5)), b.has_all([7]), Loud().add_all((1, 2)).items)
 void snk_h_start();
 
 }  // namespace snk::read_params

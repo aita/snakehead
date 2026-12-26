@@ -4,10 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's
-//         length
-// and its elements, while another thread makes it longer, shorter and empty. Each gives the answer
-//         of
+// One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+// and its elements, while another thread makes it longer, shorter and empty. Each gives the answer of
 // some moment. And a dict whose key's __eq__ or __hash__ shares it; a bytearray in a field and in a
 // module variable changed in place by several threads.
 module;
@@ -23,121 +21,114 @@ export module threads_twice;
 import snakehead;
 import threading;
 
-namespace snk::threads_twice {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::bytearray, py::dict, py::list, py::str;
-
-}  // namespace snk::threads_twice
-
 export namespace snk::threads_twice {
 
 // L10: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<str> words{};
-    list<Int> nums{};
-    list<double> floats{};
-    bytearray raw{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::str> words{};
+    snakehead::list<snakehead::Int> nums{};
+    snakehead::list<double> floats{};
+    snakehead::bytearray raw{};
     bool stop{};
-    py::member<::snk::threading::Event> began{};
+    snakehead::member<::snk::threading::Event> began{};
 
     // L11: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: class Key:
-struct Key : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Key : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    SNK_SMALL Int hash_();
+    SNK_SMALL snakehead::Int hash_();
 
     bool eq_(Key* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(Key* o) { return snakehead::hash_key(o->hash_()); }
+inline bool key_equal(Key* a, Key* b) { return snakehead::py_eq(a, b); }
 
 // L33: class Value:
-struct Value : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> xs{};
+struct Value : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> xs{};
 
     // L34: def __init__(self, xs: list[int]) -> None:
-    SNK_SMALL void init_(list<Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Box* BOX{};
-inline bytearray RAW = bytearray::of_object(nullptr);
+inline snakehead::bytearray RAW = snakehead::bytearray::of_object(nullptr);
 inline ::snk::threading::Lock* LOCK{};
-inline list<dict<Key*, Value*>> SHARES = list<dict<Key*, Value*>>::of_object(nullptr);
-inline list<dict<Key*, Value*>> HELD = list<dict<Key*, Value*>>::of_object(nullptr);
+inline snakehead::list<snakehead::dict<Key*, Value*>> SHARES = snakehead::list<snakehead::dict<Key*, Value*>>::of_object(nullptr);
+inline snakehead::list<snakehead::dict<Key*, Value*>> HELD = snakehead::list<snakehead::dict<Key*, Value*>>::of_object(nullptr);
 
 // L45: def change(box: Box) -> None:
 void change(Box* box);
 
 // L62: def key_of(n: int) -> int:
-SNK_SMALL Int key_of(Int n);
+SNK_SMALL snakehead::Int key_of(snakehead::Int n);
 
 // L66: def joined(words: list[str], rounds: int) -> int:
-Int joined(list<str> words, Int rounds);
+snakehead::Int joined(snakehead::list<snakehead::str> words, snakehead::Int rounds);
 
 // L76: def extremes(nums: list[int], rounds: int) -> int:
-Int extremes(list<Int> nums, Int rounds);
+snakehead::Int extremes(snakehead::list<snakehead::Int> nums, snakehead::Int rounds);
 
 // L95: def collected(nums: list[int], floats: list[float], rounds: int) -> int:
-Int collected(list<Int> nums, list<double> floats, Int rounds);
+snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<double> floats,
+                         snakehead::Int rounds);
 
 // L115: def grow(box: Box, n: int) -> None:
-void grow(Box* box, Int n);
+void grow(Box* box, snakehead::Int n);
 
 // L120: def grow_global(n: int) -> None:
-void grow_global(Int n);
+void grow_global(snakehead::Int n);
 
 // L126: def take_out(xs: list[Key], n: int) -> None:
-void take_out(list<Key*> xs, Int n);
+void take_out(snakehead::list<Key*> xs, snakehead::Int n);
 
 // L145: lambda:
 struct lambda_closure_0 {
     void operator()();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L131: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, BOX);
-    py::trace(tracer, RAW);
-    py::trace(tracer, SHARES);
-    py::trace(tracer, HELD);
+    snakehead::trace(snk_h_tracer, BOX);
+    snakehead::trace(snk_h_tracer, RAW);
+    snakehead::trace(snk_h_tracer, SHARES);
+    snakehead::trace(snk_h_tracer, HELD);
 }
 
 // Those that only the main thread touches.
-inline void snk_h_trace_own(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace_own(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, LOCK);
+    snakehead::trace(snk_h_tracer, LOCK);
 }
 
 // threads_twice.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_twice.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_twice.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L131: def main() -> None:

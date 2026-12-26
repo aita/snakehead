@@ -1,79 +1,78 @@
 snakehead-sourcemap 1
 file dynamic_operator_order.cppm dynamic_operator_order.py
-25 5 class A:
-43 18 class Same(A):
-51 22 class Own(A):
-65 31 class Shy(A):
-79 40 class Other:
-94 57 tried(names + " +", lambda: a + b)
-103 58 tried(names + " -", lambda: a - b)
-g 130
-131 58 tried(names + " -", lambda: a - b)
-g 133
-134 58 tried(names + " -", lambda: a - b)
+17 5 class A:
+35 18 class Same(A):
+43 22 class Own(A):
+57 31 class Shy(A):
+71 40 class Other:
+86 57 tried(names + " +", lambda: a + b)
+95 58 tried(names + " -", lambda: a - b)
+g 120
+g 121
+g 122
+123 58 tried(names + " -", lambda: a - b)
+g 135
 g 136
 137 58 tried(names + " -", lambda: a - b)
-g 159
-160 58 tried(names + " -", lambda: a - b)
-g 162
-163 58 tried(names + " -", lambda: a - b)
-g 177
-178 58 tried(names + " -", lambda: a - b)
-g 180
-181 58 tried(names + " -", lambda: a - b)
-g 194
-195 58 tried(names + " -", lambda: a - b)
+g 145
+g 146
+147 58 tried(names + " -", lambda: a - b)
+g 154
+155 58 tried(names + " -", lambda: a - b)
 file dynamic_operator_order.impl.cpp dynamic_operator_order.py
-23 6 def __add__(self, other):
-28 7 print("A.add", end=" ")
-30 8 return NotImplemented
-f 24 33 6 __add__
-36 10 def __radd__(self, other):
-40 11 print("A.radd", end=" ")
-41 12 return "A.radd"
-f 37 42 10 __radd__
-45 14 def __sub__(self, other):
-49 15 return "A.sub"
-f 46 50 14 __sub__
-53 23 def __radd__(self, other):
-57 24 print("Own.radd", end=" ")
-58 25 return "Own.radd"
-f 54 59 23 __radd__
-62 27 def __rsub__(self, other):
-66 28 return "Own.rsub"
-f 63 67 27 __rsub__
-70 32 def __radd__(self, other):
-74 33 print("Shy.radd", end=" ")
-76 34 return NotImplemented
-f 71 79 32 __radd__
-82 36 def __rsub__(self, other):
-87 37 return NotImplemented
-f 83 90 36 __rsub__
-93 41 def __radd__(self, other):
-97 42 return "Other.radd"
-f 94 98 41 __radd__
-101 45 def tried(what, f):
-105 46 try:
-107 47 print(what, f())
-l 106 109
-110 49 print(what, "TypeError", e)
-l 110 111
-f 102 112 45 tried
-114 57 tried(names + " +", lambda: a + b)
-f 115 121 57 <lambda>
-123 58 tried(names + " -", lambda: a - b)
-f 124 130 58 <lambda>
-133 52 def main():
-139 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
-157 54 for a in vs:
-167 55 for b in vs:
-173 56 names = type(a).__name__ + " " + type(b).__name__
-179 57 tried(names + " +", lambda: a + b)
-g 184
-185 57 tried(names + " +", lambda: a + b)
-188 58 tried(names + " -", lambda: a - b)
-g 193
-194 58 tried(names + " -", lambda: a - b)
-f 134 200 52 main
-203 61 main()
-f 204 208 1 <module>
+17 6 def __add__(self, other):
+26 7 print("A.add", end=" ")
+29 8 return NotImplemented
+f 18 35 6 __add__
+38 10 def __radd__(self, other):
+43 11 print("A.radd", end=" ")
+44 12 return "A.radd"
+f 39 45 10 __radd__
+48 14 def __sub__(self, other):
+53 15 return "A.sub"
+f 49 54 14 __sub__
+82 23 def __radd__(self, other):
+87 24 print("Own.radd", end=" ")
+88 25 return "Own.radd"
+f 83 89 23 __radd__
+92 27 def __rsub__(self, other):
+97 28 return "Own.rsub"
+f 93 98 27 __rsub__
+114 32 def __radd__(self, other):
+122 33 print("Shy.radd", end=" ")
+125 34 return NotImplemented
+f 115 131 32 __radd__
+134 36 def __rsub__(self, other):
+143 37 return NotImplemented
+f 135 149 36 __rsub__
+165 41 def __radd__(self, other):
+170 42 return "Other.radd"
+f 166 171 41 __radd__
+186 45 def tried(what, f):
+195 46 try:
+199 47 print(what, f())
+l 196 209
+213 49 print(what, "TypeError", e)
+l 210 228
+229 46 try:
+f 187 230 45 tried
+232 57 tried(names + " +", lambda: a + b)
+f 233 244 57 <lambda>
+252 58 tried(names + " -", lambda: a - b)
+f 253 264 58 <lambda>
+273 52 def main():
+280 53 vs = [A(), Same(), Own(), Shy(), Other(), 3]
+316 54 for a in vs:
+335 55 for b in vs:
+348 56 names = type(a).__name__ + " " + type(b).__name__
+363 57 tried(names + " +", lambda: a + b)
+g 368
+369 57 tried(names + " +", lambda: a + b)
+374 58 tried(names + " -", lambda: a - b)
+g 379
+380 58 tried(names + " -", lambda: a - b)
+393 55 for b in vs:
+396 54 for a in vs:
+f 274 397 52 main
+400 61 main()
+f 401 408 1 <module>

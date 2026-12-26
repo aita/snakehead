@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 | Path | What |
 |---|---|
-| `compiler/ocaml/src/syntax/` | hand-written lexer (indentation, f-strings), the parser polypact makes from `compiler/polypact/python.polypact` (`pygram.ml`, not to be edited), syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
+| `compiler/ocaml/src/syntax/` | hand-written lexer (indentation, f-strings), Menhir grammar, syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
 | the other files of `compiler/ocaml/src/syntax/` | mostly rewrites of the tree right after the parse, one a file, explained at its top (`suspend.ml`, `ctxmgr.ml`, `iterclass.ml`, `nested.ml`, `mangle.ml`, `new_types.ml`, `old_generics.ml`, `overloads.ml`, `typing_forms.ml`, `exit_args.ml`, `implicit_import.ml`, `place.ml`); `cpython_warnings.ml`: what CPython reports as a SyntaxWarning, rejected; `int_mode.ml`: the size of `int`; `diag.ml`: errors with their places; `timing.ml`: the clock of `--timings` |
 | `compiler/ocaml/src/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/ocaml/src/syntax/read_params.ml` | parameters of `Iterable`, `Sequence` and `Mapping`: the function written once for each type they may be |
@@ -42,10 +42,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/ocaml/src/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/ocaml/src/semantic/infer.ml`, `implicit.ml` | type inference (types.md, "Inference") |
-| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `unreached.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml` | dynamic code: the rewrite of its modules, which names are `Any`s and how many, the functions that nothing can call, those with a copy for each constant they are passed, what typed code does with a list it is given, a typed module's Enums there |
+| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `given.ml`, `enum_twins.ml` | dynamic code: the rewrite of its modules, which names are `Any`s and how many, what typed code does with a list it is given, a typed module's Enums there |
 | `compiler/ocaml/src/semantic/callgraph.ml`, `runtime_calls.ml`, `settled.ml`, `facts.ml` | the call graph with its components and worklist; which methods the runtime calls on a value; answers about an expression remembered while the lowering runs; the facts a lowering reads ([build.md](build.md), "Timings") |
 | `compiler/ocaml/src/semantic/jobs_check.ml`, `pools.ml`, `thread_types.ml`, `thread_vars.ml` | what a job may reach; which kind of executor a program has; the classes and the module variables that no other thread reaches |
-| `compiler/ocaml/src/semantic/value_classes.ml` | which ordinary classes `build` holds by value, as the frozen dataclasses they could have been written as (docs/design/value-classes.md) |
 | `compiler/ocaml/src/semantic/ffi.ml`, `cdef.ml`, `cdata_check.ml`, `cdata_views.ml` | snakehead.ffi: the build files, C's declarations, the operations on cdata, structs of C's memory bound to a name |
 | `compiler/ocaml/src/semantic/guards.ml`, `def_defaults.ml`, `ordered_args.ml`, `numeric_args.ml` | the checks of reads of a module still initialising; the defaults computed where a def runs; the classes given for `Ordered` and the types for `Numeric` |
 | `compiler/ocaml/src/semantic/array_check.ml`, `bytes_check.ml`, `re_groups.ml`, `reflect_types.ml` | `array.array`; bytes and bytearray; the groups of a pattern; the types of `snakehead.reflect` |
@@ -73,7 +72,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/ocaml/src/vm/` | the register VM's back end ([design/microcontroller.md](design/microcontroller.md)): the HIR as an image (`vmgen.ml`), the VM's natives (`natives.def`, `natives.ml`), the glue of host calls (`host_glue.ml`), the REPL's chunks (`chunk.ml`, `repl_chunk.ml`) |
 | `compiler/ocaml/src/formal/`, `compiler/ocaml/formal/`, `formal/` | the checks extracted from the proofs, the program that runs them (`snakehead-formal`), and the proofs (formal/README.md) |
-| `compiler/ocaml/src/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form); `spelling.ml`: the short names a file writes (`py::print`, `str`, a local's own name) |
+| `compiler/ocaml/src/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
 | `compiler/ocaml/src/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build (`build.ml`, `toolchain.ml`, `jobs.ml`), running a wasm build (`wasm.ml`); `bundle.ml`, `pack.ml`: `--kind=bundle` and `--pack`; `summary.ml`: the interface summaries; `timings.ml`: `--timings`; `stubgen.ml`, `annotate.ml`: those commands; `astcheck.ml`: `check`'s comparison with CPython's `ast` |
 | `compiler/ocaml/src/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2, liblzma, libzstd): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
 | `compiler/ocaml/src/cli/repl.ml`, `compiler/ocaml/src/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
@@ -86,7 +85,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `runtime/debug/`, `runtime/pack/` | the debuggers' views of an `int`; the notices of an AppImage's own runtime |
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
-| `tools/module_names.py` | writes the names of the standard modules (`semantic/module_names.ml`), for `hasattr()` of a module, from CPython 3.14 on Linux; on Windows, those of the modules that differ there (`module_names_windows.ml`) |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `types.py` (the fixed-width types, `Ordered`, `narrow`), `pragma.py` (`noalloc`, `noraise`, `cpp`, `reenters`, `virtual`...), `runtime.py` (`third_party_notices`), `reflect.py`, `futures.py`; the package itself keeps 0.2's names |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/ocaml/src/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
@@ -165,7 +163,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
-| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type, and of each module's library of `ffi.dlopen` | one program: `Ffi.reset` |
+| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
 | `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
@@ -251,8 +249,6 @@ python bench/host_frames/speed.py [--update]        # instructions a frame of lo
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
-python tests/loading_test.py [--sanitize address] [--gc checked] [--compiled] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
-                                                    # refused, tests/cases as modules, whole images that lie, and damaged ones, which never end the VM
 python tests/io_test.py [--cc msvc] [--no-vm]        # tests/io: input(), a Ctrl+C while a read waits, few descriptors: as CPython
 python tests/expect_test.py [--cc msvc] [--modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
@@ -264,8 +260,6 @@ python tests/opts_test.py [--update]                # tests/opts: each rewrite o
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
-python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against
-                                                    # CPython: on the VM, and N of them compiled; what differs or is refused is listed, and the lists only shrink
 python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
@@ -277,7 +271,6 @@ python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every cor
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
                                                     # the JSON as from the source; the names in docs/design/hir-json.md
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
-python tests/readability_test.py                    # the golden C++ stays readable: three statements seen at a glance, no management between them, long lines
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
 python tests/infer_roundtrip_test.py                # the hints of typed programs taken out: what inference puts back
@@ -297,8 +290,6 @@ python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # compiler/python/syntax/lexer.py: its tokens and errors against lexer.ml's
-python tests/parser_port_test.py [--compiled] [--stdlib]  # compiler/python/syntax/parse.py: its trees and errors against parse.ml's
-python compiler/polypact/generate.py --check       # the parsers made by polypact are of their spec as it is
 python tests/syntax_passes_test.py [--compiled]     # compiler/python/: the passes over the syntax tree right after the parse, against the OCaml ones
 python tests/checker_parts_test.py [--compiled]     # compiler/python/: constant folding and the ranges' operations against the checker's
 python tests/checker_replay_test.py [--compiled]    # compiler/python/: parts of the checker of bodies, each with the others' answers from the compiler
@@ -306,7 +297,6 @@ python tests/analyses_test.py [--compiled]          # compiler/python/: the anal
 python tests/selfhost_test.py [--compiled]          # compiler/python/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
-python tests/border_test.py [--release] [--stress]  # a program compiled to C++ with the VM in it: values passed both ways
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
                                                     # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a
@@ -333,10 +323,9 @@ python tests/gc_mini_test.py                        # the mini collector's own t
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
-python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
+python tests/vm_jit_test.py --shvm SHVM             # the VM's JIT at the edges of its stencils, SHVM built by runtime/vm/build.py --jit (docs/design/jit.md); not in the CI
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
-python tools/module_names.py --check                # the modules' names are what CPython 3.14 on Linux (or Windows, for its own) gives
 ```
 
 ## Which tests to run when

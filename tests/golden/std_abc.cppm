@@ -14,37 +14,30 @@ export module std_abc;
 import snakehead;
 import abc;
 
-namespace snk::std_abc {
-
-namespace py = snakehead;
-using py::str;
-
-}  // namespace snk::std_abc
-
 export namespace snk::std_abc {
 
 // L8: class Shape(ABC):
 struct Shape : ::snk::abc::ABC {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L10: def area(self) -> float:
     virtual double area();
 
     // L13: def name(self) -> str:
     // The shape's name.
-    virtual str name();
+    virtual snakehead::str name();
 
     // L17: def describe(self) -> str:
-    SNK_SMALL str describe();
+    SNK_SMALL snakehead::str describe();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L21: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double side{};
 
     // L22: def __init__(self, side: float) -> None:
@@ -54,16 +47,16 @@ struct Square : Shape {
     SNK_SMALL double area() override;
 
     // L28: def name(self) -> str:
-    SNK_SMALL str name() override;
+    SNK_SMALL snakehead::str name() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L32: @dataclass
 // L33: class Circle(Shape):
 struct Circle : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double r{};
 
     // (the __init__ @dataclass generates)
@@ -73,31 +66,31 @@ struct Circle : Shape {
     SNK_SMALL double area() override;
 
     // L39: def name(self) -> str:
-    SNK_SMALL str name() override;
+    SNK_SMALL snakehead::str name() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L43: class Named(abc.ABC):
 struct Named : ::snk::abc::ABC {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L45: def label(self) -> str:
-    virtual str label();
+    virtual snakehead::str label();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L48: class Tag(Named):
 struct Tag : Named {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L49: def label(self) -> str:
-    SNK_SMALL str label() override;
+    SNK_SMALL snakehead::str label() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L53: def main() -> None:

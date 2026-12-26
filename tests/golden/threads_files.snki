@@ -17,4 +17,4 @@ def garbage(turns: int) -> int: may raise KeyboardInterrupt, RecursionError; may
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, Exception, IndexError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, io.UnsupportedOperation, UnicodeEncodeError, ZeroDivisionError, KeyError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
-cpp-interface 7901d8dffbc2da6773e3d0d53704a0a8
+cpp-interface 474ace2bfd654dbd4288b4c766b058ab

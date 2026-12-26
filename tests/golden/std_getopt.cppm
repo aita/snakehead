@@ -13,49 +13,37 @@ export module std_getopt;
 
 import snakehead;
 
-namespace snk::std_getopt {
-
-namespace py = snakehead;
-using py::list, py::str;
-
-}  // namespace snk::std_getopt
-
 export namespace snk::std_getopt {
 
-inline str SHORT{};
-inline list<str> LONG = list<str>::of_object(nullptr);
-inline list<str> LINES = list<str>::of_object(nullptr);
-inline str line{};
+inline snakehead::str SHORT{};
+inline snakehead::list<snakehead::str> LONG = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> LINES = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::str line{};
 inline bool snk_h_set_line{};
-inline list<std::pair<str, str>> opts = list<std::pair<str, str>>::of_object(nullptr);
-inline list<str> rest = list<str>::of_object(nullptr);
+inline snakehead::list<std::pair<snakehead::str, snakehead::str>> opts = snakehead::list<std::pair<snakehead::str, snakehead::str>>::of_object(nullptr);
+inline snakehead::list<snakehead::str> rest = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L11: def run(args: list[str], shortopts: str) -> None:
-void run(list<str> args, str shortopts);
+void run(snakehead::list<snakehead::str> args, snakehead::str shortopts);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, SHORT);
-    py::trace(tracer, LONG);
-    py::trace(tracer, LINES);
-    py::trace(tracer, line);
-    py::trace(tracer, opts);
-    py::trace(tracer, rest);
+    snakehead::trace(snk_h_tracer, SHORT);
+    snakehead::trace(snk_h_tracer, LONG);
+    snakehead::trace(snk_h_tracer, LINES);
+    snakehead::trace(snk_h_tracer, line);
+    snakehead::trace(snk_h_tracer, opts);
+    snakehead::trace(snk_h_tracer, rest);
 }
 
 // std_getopt.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_getopt.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_getopt.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: import getopt SHORT = "ab:c::" LONG = ["alpha", "beta=", "gamma=?", "gap"] LINES = ["", "-a",
-//         "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a", "--gamma x
-//         --gamma=x", "--al --be=3", "x -a y -b 1 z", "-- -a", "-a -- -b", "- -a", "--beta", "-b",
-//         "-z", "--zeta", "--ga", "--alpha=1", "--gamma", "--gap"] def run(args: list[str],
-//         shortopts: str) -> None:
+// L2: import getopt SHORT = "ab:c::" LONG = ["alpha", "beta=", "gamma=?", "gap"] LINES = ["", "-a", "-a -b x y", "-abx -a", "-c z", "-cz z", "--alpha --beta 1 --beta=2 rest -a", "--gamma x --gamma=x", "--al --be=3", "x -a y -b 1 z", "-- -a", "-a -- -b", "- -a", "--beta", "-b", "-z", "--zeta", "--ga", "--alpha=1", "--gamma", "--gap"] def run(args: list[str], shortopts: str) -> None:
 void snk_h_start();
 
 }  // namespace snk::std_getopt

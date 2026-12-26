@@ -18,11 +18,6 @@ With --native zlib, shvm has the standard module zlib, over the C library (runti
 programs that import it run. The flags are those the library is compiled and linked with; none given:
 the system's library as the linker finds it. (`snakehead vm --run` gives them.)
 
-On x86-64 Linux shvm has a JIT (docs/design/jit.md), whose stencils a clang compiles: --cxx, or where
-that is another compiler the clang++ on the PATH. Where there is none, shvm is built without, which is
-said once a directory. --jit: an error then; --no-jit: without (SNAKEHEAD_SHVM_JIT=1 and =0 in the
-environment do the same).
-
 The VM's options (--profile, --image, --quicken, --caches, --dispatch) are runtime/vm/profiles.py's;
 the default profile is desktop. A microcontroller's profile built here is a check of its code
 paths on this machine (--hot-sram does nothing here).
@@ -35,8 +30,6 @@ import hashlib
 import concurrent.futures
 import os
 import pathlib
-import platform
-import shutil
 import subprocess
 import sys
 
@@ -51,7 +44,7 @@ import system  # noqa: E402 (runtime/vm/system.py)
 
 def newest_header() -> float:
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
-    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "image_format.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc", HERE / "loading.inc", HERE / "verify.hpp"]
+    files += [RUNTIME / "native" / "vm_natives.hpp", HERE / "vm.hpp", HERE / "vm_host.hpp", HERE / "attached.hpp", HERE / "opcodes.def", HERE / "dynamic.inc"]
     files += list((RUNTIME / "src").rglob("*.inc")) + list((RUNTIME / "modules").iterdir())
     return max(f.stat().st_mtime for f in files)
 
@@ -68,41 +61,6 @@ def alone(out: pathlib.Path) -> object:
     return held
 
 
-def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib.Path) -> tuple[pathlib.Path | None, str]:
-    """The header of the JIT's stencils, made in DIR, or None and why shvm is built without the JIT. Where
-    only a clang is wanting (or one that can compile them), that is said, once for DIR."""
-    machine = a.target.split("-")[0] if a.target else platform.machine()
-    linux = "linux" in a.target and "android" not in a.target if a.target else sys.platform == "linux"
-    if machine not in ("x86_64", "amd64") or not linux or sys.maxsize < 2 ** 32:
-        return None, "the JIT is for x86-64 Linux"
-    if a.profile != "desktop" or vm_options["image"] != "ram" or vm_options["dispatch"] != "goto" or a.uses:
-        return None, "the JIT is for the desktop profile, with the image in RAM and computed goto"
-    said = out / "shvm.nojit"
-    why = "no clang to compile its stencils with"
-    for cxx in [a.jit_cxx] if a.jit_cxx else [a.cxx, "clang++"]:
-        try:
-            version = subprocess.run([cxx, "--version"], capture_output=True, text=True).stdout
-        except OSError:
-            continue
-        if "clang" not in version:
-            continue
-        jit = HERE / "jit"
-        sources = [jit / "stencils.cpp", jit / "abi.hpp", jit / "build_stencils.py"]
-        header = out / ("jit_stencils-" + hashlib.sha1(b"".join([version.encode(), *([b"incremental"] if a.gc == "incremental" else []), *(f.read_bytes() for f in sources)])).hexdigest()[:10] + ".h")
-        if not header.exists():
-            r = subprocess.run([sys.executable, str(jit / "build_stencils.py"), "-o", str(header) + ".new", "--cxx", cxx, "--gc", a.gc], capture_output=True, text=True)
-            if r.returncode != 0:
-                why = f"{cxx} cannot compile its stencils: " + ((r.stderr.strip().splitlines() or ["?"])[0] if a.jit is None else r.stderr)
-                continue
-            os.replace(str(header) + ".new", header)
-        said.unlink(missing_ok=True)
-        return header, ""
-    if a.jit is None and (not said.exists() or said.read_text() != why):
-        print(f"note: the register VM is built without its JIT, so it only interprets: {why} (docs/design/jit.md)", file=sys.stderr)
-        said.write_text(why)
-    return None, why
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
@@ -113,23 +71,13 @@ def main() -> int:
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
     ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
                     "no symbols, the C++ library linked in")
-    ap.add_argument("--gc", choices=["mini", "incremental"], help=f"the collector (default {profiles.DEFAULT_GC}): the mini one, which stops the program and scans its "
-                    "stack (the boards', and the default with a board's profile, --uses, --arena or --gc-measure), or the incremental one, which marks beside the program "
-                    "(docs/design/vm-in-programs.md, 4)")
-    ap.add_argument("--gc-stress", action="store_true", help="tests only, with --gc incremental: a whole collection at every safe point, "
-                    "or with SNAKEHEAD_VM_GC_STEPS set a step that checks each mark; freed cells poisoned")
-    ap.add_argument("--gc-steps", action="store_true", help="an experiment, with --gc mini and without the JIT: the mini collector marks and sweeps in short steps "
-                    "(docs/design/mini-steps.md)")
-    ap.add_argument("--arena", type=int,
-                    help="the mini collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
+    ap.add_argument("--arena", type=int, default=64 << 20,
+                    help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
-    ap.add_argument("--jit", action=argparse.BooleanOptionalAction, default={"1": True, "0": False}.get(os.environ.get("SNAKEHEAD_SHVM_JIT", "")),
-                    help="the JIT (docs/design/jit.md; x86-64 Linux, the desktop profile), which is built in where it can be unless "
-                    "--no-jit is given; --jit: an error where it cannot; SNAKEHEAD_VM_JIT=off turns it off in a run")
-    ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH)")
-    ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
-                    "the import and the check of what it loads")
+    ap.add_argument("--jit", action="store_true", default=os.environ.get("SNAKEHEAD_SHVM_JIT") == "1",
+                    help="build the baseline JIT in (docs/design/jit.md; x86-64 Linux, the desktop profile): its stencils are "
+                    "compiled by --cxx, which must be clang; SNAKEHEAD_VM_JIT=off turns it off in a run (SNAKEHEAD_SHVM_JIT=1 in the environment: as --jit)")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead vm writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
@@ -144,28 +92,13 @@ def main() -> int:
     ap.add_argument("--native-link", action="append", default=[], help="a flag or an object the libraries are linked with")
     profiles.add_arguments(ap, "desktop")
     a = ap.parse_args()
-    if a.gc == "incremental" and a.profile != "desktop":
-        ap.error("--gc incremental: a board has the mini collector")
-    if a.gc == "incremental" and (a.arena is not None or a.gc_measure):
-        ap.error("--arena and --gc-measure are the mini collector's")
-    if a.gc_steps:
-        if a.gc == "incremental" or a.jit:
-            ap.error("--gc-steps is the mini collector's, without the JIT")
-        a.gc, a.jit = "mini", False
-    if a.gc is None:
-        a.gc = "mini" if a.profile != "desktop" or a.uses or a.arena is not None or a.gc_measure else profiles.DEFAULT_GC
-    if a.arena is None:
-        a.arena = 64 << 20
     vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
     held = alone(out)  # noqa: F841 (closed when this ends)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
-             *(["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u"] if a.gc == "mini" else
-               ["-DSNAKEHEAD_GC_CONSERVATIVE"]),
-             *(["-DSNAKEHEAD_GC_STRESS", "-DSNAKEHEAD_GC_POISON=1"] if a.gc_stress else []), f"-I{RUNTIME / 'include'}"]
+             "-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u", f"-I{RUNTIME / 'include'}"]
     if not a.ship:
-        # (lines for a backtrace and a profiler; all of -g only to debug the VM: it is a fifth of vm.cpp's compile time)
-        flags.append("-g" if a.debug else "-g1")
+        flags.append("-g")
     flags += ["-O0", "-DSNAKEHEAD_DEBUG"] if a.debug else ["-O2"]
     windows = "windows" in a.target if a.target else os.name == "nt"
     gnu = a.target is not None and a.target.endswith("-gnu")   # (MinGW's libraries, not MSVC's)
@@ -178,8 +111,6 @@ def main() -> int:
         flags += [*([] if a.ship else ["-gcodeview"]), "-D_CRT_SECURE_NO_WARNINGS"]
     if a.sanitize:
         flags += [f"-fsanitize={a.sanitize}", "-fno-omit-frame-pointer"]
-    if a.gc_steps:
-        flags.append("-DSNAKEHEAD_GC_MINI_STEPS")
     if a.gc_measure:
         flags.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     if a.modules:
@@ -187,14 +118,8 @@ def main() -> int:
     else:
         flags.append("-DSNAKEHEAD_NO_MODULES")
     flags += profiles.defines(vm_options, board=False)
-    stencils, why_not = jit_stencils(a, vm_options, out) if a.jit is not False else (None, "")
-    if a.jit and stencils is None:
-        print(f"build.py: --jit: {why_not}", file=sys.stderr)
-        return 1
-    if stencils is not None:
+    if a.jit:
         flags.append("-DSNAKEHEAD_VM_JIT=1")
-    if a.loading:
-        flags.append("-DSNAKEHEAD_VM_LOADING=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
@@ -202,11 +127,16 @@ def main() -> int:
     key = "obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10]
     objdir = (ROOT / "build" / "vm" if a.host_glue or a.native and not a.ship else out) / key
     objdir.mkdir(parents=True, exist_ok=True)
-    if stencils is not None:
-        # their bytes: a header in the objects' directory (its time stamp a header's)
+    if a.jit:
+        # the stencils' bytes: a header in the objects' directory (its time stamp a header's)
+        jit = HERE / "jit"
         made = objdir / "jit_stencils.h"
-        if not made.exists() or made.read_bytes() != stencils.read_bytes():
-            shutil.copyfile(stencils, made)
+        sources_of_it = [jit / "stencils.cpp", jit / "abi.hpp", jit / "build_stencils.py"]
+        if not made.exists() or made.stat().st_mtime < max(f.stat().st_mtime for f in sources_of_it):
+            r = subprocess.run([sys.executable, str(jit / "build_stencils.py"), "-o", str(made), "--cxx", a.cxx],
+                               stdout=subprocess.DEVNULL)
+            if r.returncode != 0:
+                return 1
     hostdir = out / (key + "-host")
     # (a binding compiled against another library's header is another object)
     nativedir = out / (key + "-native-" + hashlib.sha1(" ".join(sorted(set(a.native)) + a.native_cflag + a.native_link).encode()).hexdigest()[:10])
@@ -265,7 +195,7 @@ def main() -> int:
         sources = [RUNTIME / "modules" / "snakehead_impl.cpp"]
     else:
         sources = sorted((RUNTIME / "src").glob("*.cpp"))
-    sources += [RUNTIME / "src" / "gc" / ("mini.cpp" if a.gc == "mini" else "gc.cpp")]
+    sources += [RUNTIME / "src" / "gc" / "mini.cpp"]
     if a.profile == "desktop":
         # the functions of the system that stdlib/ calls: their C unit, and the VM's natives for them
         c_unit, natives = system.write(objdir)
@@ -293,33 +223,27 @@ def main() -> int:
     own = [f"-I{HERE}", f"-fprebuilt-module-path={objdir}"] if a.modules else []
     with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as ex:
         # (vm.cpp first: the longest; with the JIT, built again when its stencils or jit.inc change)
-        jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "abi.hpp"] if stencils is not None else []
+        jit_files = [objdir / "jit_stencils.h", HERE / "jit" / "jit.inc", HERE / "jit" / "abi.hpp"] if a.jit else []
         uses = pathlib.Path(a.uses).resolve() if a.uses else None
         vm_dir = objdir / ("one-" + hashlib.sha1(uses.read_bytes()).hexdigest()[:10]) if uses else objdir
         vm_dir.mkdir(exist_ok=True)
         vm = ex.submit(compile_one, HERE / "vm.cpp",
-                       own + ([f"-I{objdir}"] if stencils is not None else []) + ([f'-DSNAKEHEAD_VM_USES="{uses}"'] if uses else []),
+                       own + ([f"-I{objdir}"] if a.jit else []) + ([f'-DSNAKEHEAD_VM_USES="{uses}"'] if uses else []),
                        max([f.stat().st_mtime for f in jit_files] + [objects[0].stat().st_mtime if objects else 0.0]), vm_dir)
-        # (beside vm.cpp, all that waits for no other object of these)
-        beside = []
-        if a.loading:   # (the check ends by an exception: verify.cpp)
-            beside.append(ex.submit(compile_one, HERE / "verify.cpp", [f"-I{HERE}", "-fexceptions"]))
-        glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
-        beside.append(ex.submit(compile_one, HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
-        if not a.host_main:
-            # (the slot of a bundle names the C libraries: an object of theirs)
-            named = [f'-DSNAKEHEAD_VM_LIBRARIES="{" ".join(sorted(set(a.native)))}"'] if a.native else []
-            beside.append(ex.submit(compile_one, HERE / "attached.cpp", own + named, newest_bmi, nativedir if a.native else objdir))
-        if a.profile == "desktop":
-            beside.append(ex.submit(compile_c, c_unit, [*target, "-x", "c", "-std=c11", "-O2", *([] if a.ship else ["-g"])], objdir))
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
-        results += [b.result() for b in [vm, *beside]]
+        results.append(vm.result())
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
         # vtable of a module's class, strongly, in every unit that constructs one, beside the
         # module's own, and the link fails with two definitions; clang 19 emits it in the
         # module's unit only. The hosts' own code, in their modules, keeps the flags.)
         importer = host_flags + (["-O0"] if a.modules and any(s.endswith((".cppm", ".ixx")) for s in a.host_source) else [])
         results += list(ex.map(lambda s: compile_one(s, importer, newest_bmi, hostdir), hosts))
+        glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
+        results.append(compile_one(HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
+        if not a.host_main:
+            # (the slot of a bundle names the C libraries: an object of theirs)
+            named = [f'-DSNAKEHEAD_VM_LIBRARIES="{" ".join(sorted(set(a.native)))}"'] if a.native else []
+            results.append(compile_one(HERE / "attached.cpp", own + named, newest_bmi, nativedir if a.native else objdir))
         bindings = [p for n in a.native for p in ((RUNTIME / "modules" / f"snakehead_{n}.cpp") if a.modules else (RUNTIME / "native" / f"{n}.cpp"),
                                                   RUNTIME / "native" / f"{n}_vm.cpp")]
         kept = [RUNTIME / "native" / profiles.KEPT[n] for n in a.native if n in profiles.KEPT]
@@ -334,6 +258,13 @@ def main() -> int:
         sys.stderr.write("\n".join(errors))
         return 1
     results = [(o, "") for o in objects] + results
+    if a.profile == "desktop":
+        unit = objdir / "system_unit.o"
+        if not unit.exists() or unit.stat().st_mtime < c_unit.stat().st_mtime:
+            r = subprocess.run([a.cxx, *target, "-x", "c", "-std=c11", "-O2", *([] if a.ship else ["-g"]), "-c", str(c_unit), "-o", str(unit)])
+            if r.returncode != 0:
+                return 1
+        results.append((unit, ""))
     exe = out / (("shvm-one" if a.uses else "shvm") + (".exe" if windows else ""))
     # linked beside and renamed: the one there may be running
     linked = exe.with_name(exe.name + ".new")

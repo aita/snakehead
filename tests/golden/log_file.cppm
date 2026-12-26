@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and
-//         what fails.
+// log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails.
 module;
 
 #include <string_view>
@@ -18,39 +17,32 @@ export module log_file;
 import snakehead;
 import _snakehead_log;
 
-namespace snk::log_file {
-
-namespace py = snakehead;
-using py::str;
-
-}  // namespace snk::log_file
-
 export namespace snk::log_file {
 
 // L10: def shown(path: str) -> None:
-void shown(str path);
+void shown(snakehead::str path);
 
 // L31: lambda r:
 struct lambda_closure_0 {
     ::snk::_snakehead_log::Record* operator()(::snk::_snakehead_log::Record* r);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L20: def kinds(d: str) -> None:
-void kinds(str d);
+void kinds(snakehead::str d);
 
 // L37: def sizes(d: str) -> None:
-void sizes(str d);
+void sizes(snakehead::str d);
 
 // L50: def moved(d: str) -> None:
-void moved(str d);
+void moved(snakehead::str d);
 
 // L62: def relative(d: str) -> None:
-void relative(str d);
+void relative(snakehead::str d);
 
 // L73: def fails(d: str) -> None:
-void fails(str d);
+void fails(snakehead::str d);
 
 // L93: def main() -> None:
 void main();
@@ -58,8 +50,7 @@ void main();
 // log_file.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_file.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (log_file.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L93: def main() -> None:

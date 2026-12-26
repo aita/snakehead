@@ -231,12 +231,19 @@ def expand(size: int, f: FunctionDef, definition: Stmt, impl: str, cacheinfo: st
         xs = xs[1:]
     real = m.e(Call(callee, xs, [Keyword(x.name, m.name(x.name), at) for x in a.kwonlyargs]))
     value_type = m.name("bool") if none else ret
+    # a nan is no key here: such a call is not kept, as CPython finds only the same float object
     uncached = [m.add(misses)] + ([m.do(real), m.give(None)] if none else [m.give(real)])
     counts = m.s(Global([hits, misses]))
     body = [counts]
     if size == 0:
         body.extend(uncached)
     else:
+        for x, t in zip(params, types):
+            match t.e:
+                case Name("float"):
+                    body.append(m.when("NotEq", m.name(x.name), m.name(x.name), uncached))
+                case _:
+                    pass
         body.extend(lookup(m, size, cache, hits, misses, given, value_type, none, real, ret))
     every = m.e(Constant("int", str(len(params) + 1).encode("ascii")))  # all by position
     ask = m.call(m.name("$cached_" + f.name), [every] + given)

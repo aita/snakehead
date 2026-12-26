@@ -14,51 +14,45 @@ export module opt_probe;
 
 import snakehead;
 
-namespace snk::opt_probe {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::dict, py::list, py::str;
-
-}  // namespace snk::opt_probe
-
 export namespace snk::opt_probe {
 
 // L6: @dataclass
 // L7: class Tally:
-struct Tally : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    dict<str, Int> counts{};
-    dict<std::pair<Int, bool>, double> sums{};
+struct Tally : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::dict<snakehead::str, snakehead::Int> counts{};
+    snakehead::dict<std::pair<snakehead::Int, bool>, double> sums{};
 
     // (the __init__ @dataclass generates)
-    void init_(dict<str, Int> counts, dict<std::pair<Int, bool>, double> sums);
+    void init_(snakehead::dict<snakehead::str, snakehead::Int> counts,
+               snakehead::dict<std::pair<snakehead::Int, bool>, double> sums);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // L11: def add(self, w: str, x: float) -> None:
-    void add(str w, double x);
+    void add(snakehead::str w, double x);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: def counted(ws: list[str]) -> None:
-void counted(list<str> ws);
+void counted(snakehead::list<snakehead::str> ws);
 
 // L44: def paired(ws: list[str]) -> None:
 // Tuple keys: another kind of dict in the VM.
-void paired(list<str> ws);
+void paired(snakehead::list<snakehead::str> ws);
 
 // L62: def turn(k: int) -> int:
 struct turn_closure_0 {
-    dict<Int, Int> d;
-    Int operator()(Int k);
+    snakehead::dict<snakehead::Int, snakehead::Int> d;
+    snakehead::Int operator()(snakehead::Int k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L59: def stepped() -> None:
@@ -66,7 +60,7 @@ void stepped();
 
 // L80: def named(k: int) -> dict[int, int]:
 // Assignment expressions of the key and of the operand.
-dict<Int, Int> named(Int k);
+snakehead::dict<snakehead::Int, snakehead::Int> named(snakehead::Int k);
 
 // L92: def main() -> None:
 void main();

@@ -50,8 +50,6 @@ def heapreplace(heap, item, /):
 def heappushpop(heap, item, /):
     """Fast version of a heappush followed by a heappop."""
     if heap and heap[0] < item:
-        if not heap:
-            raise IndexError("index out of range")  # (emptied by the comparison)
         item, heap[0] = heap[0], item
         _siftup(heap, 0)
     return item
@@ -69,40 +67,39 @@ def heapify(x, /):
         _siftup(x, i)
 
 
-# The sifts of CPython's _heapq: two items change places at each step, so that a comparison that
-# raises leaves every item in the heap, and one that changes the heap's length is an error.
-
-
 def _siftdown(heap, startpos, pos):
-    size = len(heap)
-    if pos >= size:
-        raise IndexError("index out of range")
+    newitem = heap[pos]
+    # Follow the path to the root, moving parents down until finding a place
+    # newitem fits.
     while pos > startpos:
         parentpos = (pos - 1) >> 1
-        before = heap[pos] < heap[parentpos]
-        if len(heap) != size:
-            raise RuntimeError("list changed size during iteration")
-        if not before:
-            break
-        heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-        pos = parentpos
+        parent = heap[parentpos]
+        if newitem < parent:
+            heap[pos] = parent
+            pos = parentpos
+            continue
+        break
+    heap[pos] = newitem
 
 
 def _siftup(heap, pos):
     endpos = len(heap)
     startpos = pos
-    if pos >= endpos:
-        raise IndexError("index out of range")
-    while pos < endpos >> 1:
-        # the smaller child (the larger, of a maxheap) goes up
-        childpos = 2 * pos + 1
-        if childpos + 1 < endpos:
-            if not heap[childpos] < heap[childpos + 1]:
-                childpos += 1
-            if len(heap) != endpos:
-                raise RuntimeError("list changed size during iteration")
-        heap[childpos], heap[pos] = heap[pos], heap[childpos]
+    newitem = heap[pos]
+    # Bubble up the smaller child until hitting a leaf.
+    childpos = 2*pos + 1    # leftmost child position
+    while childpos < endpos:
+        # Set childpos to index of smaller child.
+        rightpos = childpos + 1
+        if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+            childpos = rightpos
+        # Move the smaller child up.
+        heap[pos] = heap[childpos]
         pos = childpos
+        childpos = 2*pos + 1
+    # The leaf at pos is empty now.  Put newitem there, and bubble it up
+    # to its final resting place (by sifting its parents down).
+    heap[pos] = newitem
     _siftdown(heap, startpos, pos)
 
 
@@ -257,8 +254,6 @@ def heappush_max(heap, item, /):
 def heappushpop_max(heap, item, /):
     """Maxheap fast version of a heappush followed by a heappop."""
     if heap and item < heap[0]:
-        if not heap:
-            raise IndexError("index out of range")  # (emptied by the comparison)
         item, heap[0] = heap[0], item
         _siftup_max(heap, 0)
     return item
@@ -272,35 +267,40 @@ def heapify_max(x, /):
 
 
 def _siftdown_max(heap, startpos, pos):
-    size = len(heap)
-    if pos >= size:
-        raise IndexError("index out of range")
+    'Maxheap variant of _siftdown'
+    newitem = heap[pos]
+    # Follow the path to the root, moving parents down until finding a place
+    # newitem fits.
     while pos > startpos:
         parentpos = (pos - 1) >> 1
-        before = heap[parentpos] < heap[pos]
-        if len(heap) != size:
-            raise RuntimeError("list changed size during iteration")
-        if not before:
-            break
-        heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-        pos = parentpos
+        parent = heap[parentpos]
+        if parent < newitem:
+            heap[pos] = parent
+            pos = parentpos
+            continue
+        break
+    heap[pos] = newitem
 
 
 def _siftup_max(heap, pos):
+    'Maxheap variant of _siftup'
     endpos = len(heap)
     startpos = pos
-    if pos >= endpos:
-        raise IndexError("index out of range")
-    while pos < endpos >> 1:
-        # the smaller child (the larger, of a maxheap) goes up
-        childpos = 2 * pos + 1
-        if childpos + 1 < endpos:
-            if not heap[childpos + 1] < heap[childpos]:
-                childpos += 1
-            if len(heap) != endpos:
-                raise RuntimeError("list changed size during iteration")
-        heap[childpos], heap[pos] = heap[pos], heap[childpos]
+    newitem = heap[pos]
+    # Bubble up the larger child until hitting a leaf.
+    childpos = 2*pos + 1    # leftmost child position
+    while childpos < endpos:
+        # Set childpos to index of larger child.
+        rightpos = childpos + 1
+        if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+            childpos = rightpos
+        # Move the larger child up.
+        heap[pos] = heap[childpos]
         pos = childpos
+        childpos = 2*pos + 1
+    # The leaf at pos is empty now.  Put newitem there, and bubble it up
+    # to its final resting place (by sifting its parents down).
+    heap[pos] = newitem
     _siftdown_max(heap, startpos, pos)
 
 

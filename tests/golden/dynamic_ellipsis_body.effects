@@ -1,6 +1,0 @@
-A.hook: noraise; noalloc
-A.value: noraise; noalloc
-todo: noraise; noalloc
-nothing: noraise; noalloc
-$init: noraise; may allocate: line 11 makes the text it prints, which allocates
-$start: noraise; may allocate: line 11 calls $init, which makes the text it prints, which allocates (line 11)

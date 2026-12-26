@@ -20,14 +20,11 @@ import snakehead;
 
 namespace snk::typing_cast {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -39,7 +36,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,20 +49,20 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::typing_cast {
 
 // L9: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L10: def area(self) -> float:
     virtual double area();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L14: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double side{};
 
     // L15: def __init__(self, side: float) -> None:
@@ -74,19 +71,19 @@ struct Square : Shape {
     // L18: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: class Circle(Shape):
 struct Circle : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double r{};
 
     // L23: def __init__(self, r: float) -> None:
     SNK_SMALL void init_(double r);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L27: def pick(s: Square) -> Shape:
@@ -96,16 +93,16 @@ SNK_SMALL Shape* pick(Square* s);
 SNK_SMALL Shape* maybe(Square* s);
 
 // L35: def widen(n: int) -> int | str:
-SNK_SMALL std::variant<Int, str> widen(Int n);
+SNK_SMALL std::variant<snakehead::Int, snakehead::str> widen(snakehead::Int n);
 
 // L39: def describe(v: int | str | None) -> str:
-SNK_SMALL str describe(std::variant<Int, str, std::monostate> v);
+SNK_SMALL snakehead::str describe(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L43: def as_square(s: Shape) -> Square:
 SNK_SMALL Square* as_square(Shape* s);
 
 // L47: def as_int(v: Any) -> int:
-SNK_SMALL Int as_int(Any v);
+SNK_SMALL snakehead::Int as_int(snakehead::Any v);
 
 // L51: def main() -> None:
 void main();
@@ -113,8 +110,7 @@ void main();
 // typing_cast.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (typing_cast.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (typing_cast.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L92: main()

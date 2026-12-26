@@ -19,86 +19,79 @@ export module cycles;
 import snakehead;
 import walker;
 
-namespace snk::cycles {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::Object;
-
-}  // namespace snk::cycles
-
 export namespace snk::cycles {
 
-Int pong(Int n);
+snakehead::Int pong(snakehead::Int n);
 
 // L10: class Other(Exception):
-struct Other : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Other : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L14: class Deep(Node):
 struct Deep : ::snk::walker::Node {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L15: def visit(self, depth: int) -> int:
-    Int visit(Int depth) override;
+    snakehead::Int visit(snakehead::Int depth) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: class Shallow(Node):
 struct Shallow : ::snk::walker::Node {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L20: def visit(self, depth: int) -> int:
-    SNK_SMALL Int visit(Int depth) override;
+    SNK_SMALL snakehead::Int visit(snakehead::Int depth) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L42: class Counter:
-struct Counter : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int calls{};
+struct Counter : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int calls{};
 
     // L43: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L46: def down(self, n: int) -> int:
-    Int down(Int n);
+    snakehead::Int down(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L53: class Chain:
-struct Chain : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    py::member<Chain> next{};
+struct Chain : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::member<Chain> next{};
 
     // L54: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(snakehead::Int n);
 
     // L60: def length(self) -> int:
-    Int length();
+    snakehead::Int length();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: def ping(n: int) -> int:
-Int ping(Int n);
+snakehead::Int ping(snakehead::Int n);
 
 // L32: def pong(n: int) -> int:
-Int pong(Int n);
+snakehead::Int pong(snakehead::Int n);
 
 // L38: def caller(n: int) -> int:
-SNK_SMALL Int caller(Int n);
+SNK_SMALL snakehead::Int caller(snakehead::Int n);
 
 // L65: def main() -> None:
 void main();

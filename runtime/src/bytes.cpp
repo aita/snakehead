@@ -972,20 +972,6 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
     const bool little = byteorder == "little";
     if (!little && byteorder != "big")
         return raise_kind(FaultKind::ValueError, "byteorder must be either 'little' or 'big'"), Int(0);
-#if SNAKEHEAD_BIGINT
-    constexpr std::size_t word_bytes = 8;
-#else
-    constexpr std::size_t word_bytes = sizeof(detail::int_word) - 1;   // (one more may wrap)
-#endif
-    if (b.size <= word_bytes) {
-        std::uint64_t word = 0;
-        for (std::size_t i = 0; i < b.size; i++)
-            word = word << 8 | b.data[little ? b.size - 1 - i : i];
-        if (!is_signed || b.size == 0)
-            return Int::from_u64(word);
-        const int shift = 64 - 8 * static_cast<int>(b.size);
-        return Int(static_cast<std::int64_t>(word << shift) >> shift);
-    }
     std::string raw(b.view());
     if (little)
         std::reverse(raw.begin(), raw.end());

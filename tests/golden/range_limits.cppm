@@ -18,26 +18,21 @@ export module range_limits;
 
 import snakehead;
 
-namespace snk::range_limits {
-
-namespace py = snakehead;
-using py::Int, py::list;
-
-}  // namespace snk::range_limits
-
 export namespace snk::range_limits {
 
 constexpr std::int64_t LO = (-std::int64_t{9223372036854775807} - 1);
 constexpr std::int64_t HI = std::int64_t{9223372036854775807};
 
 // L13: def forward(start: int, stop: int, step: int) -> list[int]:
-list<Int> forward(Int start, Int stop, Int step);
+snakehead::list<snakehead::Int> forward(snakehead::Int start, snakehead::Int stop,
+                                        snakehead::Int step);
 
 // L30: def backward(start: int, stop: int) -> list[int]:
-list<Int> backward(Int start, Int stop);
+snakehead::list<snakehead::Int> backward(snakehead::Int start, snakehead::Int stop);
 
 // L34: def backward_by(start: int, stop: int, step: int) -> list[int]:
-list<Int> backward_by(Int start, Int stop, Int step);
+snakehead::list<snakehead::Int> backward_by(snakehead::Int start, snakehead::Int stop,
+                                            snakehead::Int step);
 
 // L51: def main() -> None:
 void main();

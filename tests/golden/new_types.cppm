@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// typing.NewType: types of their own over int, float, str and bytes, which are their base when the
-//         program runs.
+// typing.NewType: types of their own over int, float, str and bytes, which are their base when the program runs.
 module;
 
 #include <string_view>
@@ -16,47 +15,38 @@ export module new_types;
 
 import snakehead;
 
-namespace snk::new_types {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
-
-}  // namespace snk::new_types
-
 export namespace snk::new_types {
-
-inline constexpr const char* snk_file_ = "new_types.py";
 
 // L13: @dataclass(frozen=True)
 // L14: class User:
-struct User : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int id{};
-    str name{};
+struct User : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int id{};
+    snakehead::str name{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int id, str name);
+    void init_(snakehead::Int id, snakehead::str name);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: def next_id(u: UserId) -> UserId:
-Int next_id(Int u);
+snakehead::Int next_id(snakehead::Int u);
 
 // L23: def label(o: OrderId | None) -> str:
-SNK_SMALL str label(Optional<Int> o);
+SNK_SMALL snakehead::str label(std::variant<snakehead::Int, std::monostate> o);
 
 // L27: def first[T](xs: list[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> T first(snakehead::list<T> xs)
 {
-    SNK_DEF_LEAF("first", 27, T);
-
+    static constexpr snakehead::Function fn_{"first", "new_types.py", 27};
+    SNK_FRAME(T);
     // L28: return xs[0]
-    T item_1 = py::unfilled<T>();
+    T item_1 = snakehead::unfilled<T>();
     SNK_REQUIRE(xs.item(0, item_1), 28);
     return item_1;
 }
@@ -65,10 +55,10 @@ template <class T> T first(list<T> xs)
 double far_(double m);
 
 // L35: def find(us: dict[UserId, User], u: UserId) -> Name:
-str find(dict<Int, User*> us, Int u);
+snakehead::str find(snakehead::dict<snakehead::Int, User*> us, snakehead::Int u);
 
 // L39: def apply(f: Callable[[UserId], UserId], u: UserId) -> UserId:
-SNK_SMALL Int apply(fn<Int(Int)> f, Int u);
+SNK_SMALL snakehead::Int apply(snakehead::fn<snakehead::Int(snakehead::Int)> f, snakehead::Int u);
 
 // L43: def main() -> None:
 void main();
@@ -76,8 +66,7 @@ void main();
 // new_types.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (new_types.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (new_types.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L62: main()

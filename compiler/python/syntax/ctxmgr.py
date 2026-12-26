@@ -15,9 +15,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from base.not_ported import NotPorted
 from syntax.ast_map import map_block, map_blocks
 from syntax.ast_walk import blocks
-from syntax.parse import parse_annotation
 from syntax.pyast import (
     NO_LOC,
     Alias,
@@ -217,8 +217,8 @@ def is_none(x: Expr) -> bool:
 
 def unquote(x: Expr) -> Expr:
     match x.e:
-        case Constant("str", text):
-            return parse_annotation(text, x.loc)
+        case Constant("str"):
+            raise NotPorted("the parser, for an annotation in a string")
         case _:
             return x
 

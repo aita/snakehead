@@ -14,105 +14,98 @@ export module list_starred;
 
 import snakehead;
 
-namespace snk::list_starred {
-
-namespace py = snakehead;
-using py::Generator, py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::list_starred
-
 export namespace snk::list_starred {
 
 // L7: @dataclass
 // L8: class A:
-struct A : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
+struct A : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x);
+    void init_(snakehead::Int x);
 
     // (the __repr__ @dataclass generates)
-    virtual str repr_() const;
+    virtual snakehead::str repr_() const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L12: @dataclass
 // L13: class B:
-struct B : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str y{};
+struct B : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str y{};
 
     // (the __init__ @dataclass generates)
-    void init_(str y);
+    void init_(snakehead::str y);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L32: @dataclass
 // L33: class C(A):
 struct C : A {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int z{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int z{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, Int z = 0);
+    void init_(snakehead::Int x, snakehead::Int z = 0);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const override;
+    snakehead::str repr_() const override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: def count(n: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct count final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct count final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int n;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
+    snakehead::Int n;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
-    explicit count(Int n);
+    explicit count(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def grow(xs: list[int]) -> int:
-SNK_SMALL Int grow(list<Int> xs);
+SNK_SMALL snakehead::Int grow(snakehead::list<snakehead::Int> xs);
 
 // L28: def chain(n: int) -> list[int]:
-list<Int> chain(Int n);
+snakehead::list<snakehead::Int> chain(snakehead::Int n);
 
 // L37: def side(xs: list[int], n: int) -> list[int]:
-SNK_SMALL list<Int> side(list<Int> xs, Int n);
+SNK_SMALL snakehead::list<snakehead::Int> side(snakehead::list<snakehead::Int> xs,
+                                               snakehead::Int n);
 
 // L43: def parts() -> None:
 void parts();
 
 // L55: def many(xs: list[int]) -> int:
-Int many(list<Int> xs);
+snakehead::Int many(snakehead::list<snakehead::Int> xs);
 
 // L203: def main() -> None:
 void main();

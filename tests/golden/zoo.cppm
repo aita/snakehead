@@ -9,8 +9,7 @@
 // a relative import inside the package. Functions, classes (subclassed here: the base's
 // method becomes virtual in its own module), module constants, Enums, a user exception
 // raised in one module and caught in another, generators (one closed early, its finally
-// running), a generic function and @noalloc code cross module boundaries. The last line raises
-//         StockError in inventory.py,
+// running), a generic function and @noalloc code cross module boundaries. The last line raises StockError in inventory.py,
 // uncaught.
 module;
 
@@ -24,19 +23,12 @@ import geometry.shapes;
 import geometry.vec;
 import inventory;
 
-namespace snk::zoo {
-
-namespace py = snakehead;
-using py::BaseException, py::Generator, py::Int, py::list;
-
-}  // namespace snk::zoo
-
 export namespace snk::zoo {
 
 // L20: class Circle(Shape):
 struct Circle : ::snk::geometry::shapes::Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double radius{};
 
     // L21: def __init__(self, at: Vec, radius: float) -> None:
@@ -45,50 +37,49 @@ struct Circle : ::snk::geometry::shapes::Shape {
     // L25: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L71: def guarded(stocks: list[Stock]) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct guarded final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    list<::snk::inventory::Stock*> stocks;
-    Int c;
+    void close_dropped() override { snakehead::close_generator(this); }
+    snakehead::list<::snk::inventory::Stock*> stocks;
+    snakehead::Int c;
     ::snk::inventory::guarded* guarded_1 = nullptr;
     int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    snakehead::BaseException* hexc_1 = nullptr;
 
-    explicit guarded(list<::snk::inventory::Stock*> stocks);
+    explicit guarded(snakehead::list<::snk::inventory::Stock*> stocks);
 
     // L74: for: the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
+    bool body_1(snakehead::Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L29: @noalloc
 // L30: def capped(n: int) -> int:
-SNK_SMALL Int capped(Int n);
+SNK_SMALL snakehead::Int capped(snakehead::Int n);
 
 // L36: def take_all(stocks: list[Stock], n: int) -> int:
-Int take_all(list<::snk::inventory::Stock*> stocks, Int n);
+snakehead::Int take_all(snakehead::list<::snk::inventory::Stock*> stocks, snakehead::Int n);
 
 // L46: def main() -> None:
 void main();

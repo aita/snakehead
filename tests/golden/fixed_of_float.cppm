@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// A fixed-width conversion right around the int of a float: the low bits of the int math.floor(),
-//         ceil(), trunc(),
+// A fixed-width conversion right around the int of a float: the low bits of the int math.floor(), ceil(), trunc(),
 // int() and round() give, however large, with no big int made, so that @noalloc code may do it.
 module;
 
@@ -17,13 +16,6 @@ module;
 export module fixed_of_float;
 
 import snakehead;
-
-namespace snk::fixed_of_float {
-
-namespace py = snakehead;
-using py::Int, py::list, py::str;
-
-}  // namespace snk::fixed_of_float
 
 export namespace snk::fixed_of_float {
 
@@ -44,10 +36,10 @@ SNK_SMALL std::tuple<std::uint8_t, std::uint16_t, std::uint32_t, std::uint64_t> 
 std::tuple<std::int64_t, std::int64_t, std::int64_t, std::int64_t, std::int64_t> wide(double x);
 
 // L31: def failing(x: float, how: int) -> str:
-str failing(double x, Int how);
+snakehead::str failing(double x, snakehead::Int how);
 
 // L46: def values() -> list[float]:
-list<double> values();
+snakehead::list<double> values();
 
 // L56: def main() -> None:
 void main();
@@ -55,8 +47,7 @@ void main();
 // fixed_of_float.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (fixed_of_float.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (fixed_of_float.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L56: def main() -> None:

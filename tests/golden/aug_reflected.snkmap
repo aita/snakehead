@@ -1,78 +1,78 @@
 snakehead-sourcemap 1
 file aug_reflected.cppm aug_reflected.py
-29 7 class More:
-47 18 class Tail:
-62 30 class Many:
-72 35 class Plain:
-84 40 class Adds:
-95 45 class Holder:
-112 26 def __iter__(self) -> Iterator[int]:
-136 31 def __iter__(self) -> Iterator[int]:
+22 7 class More:
+40 18 class Tail:
+55 30 class Many:
+65 35 class Plain:
+77 40 class Adds:
+88 45 class Holder:
+105 26 def __iter__(self) -> Iterator[int]:
+128 31 def __iter__(self) -> Iterator[int]:
 file aug_reflected.impl.cpp aug_reflected.py
-25 8 def __init__(self, n: int) -> None:
-27 9 self.n = n
-31 11 def __radd__(self, o: int) -> int:
-33 12 return o + self.n
-37 14 def __rmul__(self, o: str) -> str:
-42 15 return o * self.n
-f 38 44 14 __rmul__
-47 36 def __init__(self, n: int) -> None:
-49 37 self.n = n
-53 41 def __radd__(self, o: Plain) -> Plain:
-57 42 return Plain(o.n + 100)
-f 54 58 41 __radd__
-61 46 def __init__(self) -> None:
-65 47 self.n = 1
-66 48 self.xs = [1, 2]
-67 49 self.p = Plain(1)
-f 62 68 46 __init__
-84 27 yield -1
-c 74 96 26 Tail___iter__
-136 32 yield 8
-c 126 148 31 Many___iter__
-175 20 def __init__(self, items: list[int]) -> None:
-177 21 self.items = items
-181 23 def __radd__(self, o: list[int]) -> list[int]:
-185 24 return o + self.items
-f 182 186 23 __radd__
-189 26 def __iter__(self) -> Iterator[int]:
-f 190 194 26 __iter__
-197 31 def __iter__(self) -> Iterator[int]:
-f 198 202 31 __iter__
-205 52 def noisy(name: str, h: Holder) -> Holder:
-209 53 print(name)
-210 54 return h
-f 206 211 52 noisy
-214 62 def main() -> None:
-236 63 s = "ab"
-237 64 s *= More(3)
-238 65 print(s)
-239 66 h = Holder()
-240 67 noisy("h", h).n += More(5)
-246 68 noisy("xs", h).xs[len(h.xs) - 1] += More(6)
-256 69 kept = h.xs
-257 70 h.xs += Tail([7])
-261 71 print(h.n, h.xs, kept)
-262 72 ys = [1]
-263 73 zs = ys
-264 74 ys += Tail([2, 3])
-266 75 print(ys, zs)
-267 76 p = Plain(1)
-268 77 p += Adds()
-269 78 h.p += Adds()
-273 79 print(p.n, h.p.n)
-274 80 grid = {"a": [1], "b": [2]}
-277 81 grid["a"] += Tail([9])
-283 82 print(grid)
-284 83 for i in range(2):
-287 84 ys += Tail([i])
-291 85 ys += [5]
-293 86 ys += list(Many())
-302 87 print(ys)
-f 215 303 62 main
-306 57 k = 1
-313 58 k += More(4)
-315 59 print(k)
-317 90 main()
-f 307 318 1 <module>
-322 57 k = 1
+20 8 def __init__(self, n: int) -> None:
+22 9 self.n = n
+26 11 def __radd__(self, o: int) -> int:
+28 12 return o + self.n
+32 14 def __rmul__(self, o: str) -> str:
+37 15 return o * self.n
+f 33 40 14 __rmul__
+75 36 def __init__(self, n: int) -> None:
+77 37 self.n = n
+93 41 def __radd__(self, o: Plain) -> Plain:
+98 42 return Plain(o.n + 100)
+f 94 99 41 __radd__
+110 46 def __init__(self) -> None:
+115 47 self.n = 1
+116 48 self.xs = [1, 2]
+118 49 self.p = Plain(1)
+f 111 119 46 __init__
+152 27 yield -1
+c 139 165 26 Tail___iter__
+222 32 yield 8
+c 209 235 31 Many___iter__
+276 20 def __init__(self, items: list[int]) -> None:
+278 21 self.items = items
+282 23 def __radd__(self, o: list[int]) -> list[int]:
+287 24 return o + self.items
+f 283 288 23 __radd__
+291 26 def __iter__(self) -> Iterator[int]:
+f 292 297 26 __iter__
+300 31 def __iter__(self) -> Iterator[int]:
+f 301 306 31 __iter__
+309 52 def noisy(name: str, h: Holder) -> Holder:
+314 53 print(name)
+316 54 return h
+f 310 317 52 noisy
+320 62 def main() -> None:
+355 63 s = "ab"
+357 64 s *= More(3)
+361 65 print(s)
+366 66 h = Holder()
+370 67 noisy("h", h).n += More(5)
+381 68 noisy("xs", h).xs[len(h.xs) - 1] += More(6)
+396 69 kept = h.xs
+398 70 h.xs += Tail([7])
+406 71 print(h.n, h.xs, kept)
+411 72 ys = [1]
+413 73 zs = ys
+415 74 ys += Tail([2, 3])
+419 75 print(ys, zs)
+425 76 p = Plain(1)
+428 77 p += Adds()
+431 78 h.p += Adds()
+439 79 print(p.n, h.p.n)
+444 80 grid = {"a": [1], "b": [2]}
+448 81 grid["a"] += Tail([9])
+458 82 print(grid)
+463 83 for i in range(2):
+469 84 ys += Tail([i])
+474 85 ys += [5]
+477 86 ys += list(Many())
+495 87 print(ys)
+f 321 500 62 main
+503 57 k = 1
+512 58 k += More(4)
+515 59 print(k)
+518 90 main()
+f 504 520 1 <module>
+523 57 k = 1

@@ -494,9 +494,6 @@ and cdata_hint (u : unit_in) (c : cls) : string =
   let ffis = match Hashtbl.find_opt Context.pctx.module_globals u.cname with
     | None -> []
     | Some g -> Hashtbl.fold (fun n x acc -> match x with Context.GModule (Context.MCffi (cm, false)) -> (n, cm) :: acc | _ -> acc) g [] in
-  match List.find_opt (fun (_, cm) -> !Types.is_library_of cm c) (List.sort compare ffis) with
-  | Some (n, _) -> Printf.sprintf "Annotated[Any, %s.dlopen]" n
-  | None ->
   match List.find_map (fun (n, cm) -> Option.map (fun t -> (n, t)) (!Types.cdata_c_type cm c)) (List.sort compare ffis) with
   | Some (n, t) -> Printf.sprintf "Annotated[%s.CData, \"%s\"]" n t
   | None -> raise (Unwritable (Printf.sprintf "it is a cdata of a C type that no ffi %s imports declares (import the generated module's ffi there, or write the hint)" u.display))
@@ -551,7 +548,6 @@ and hint_spelled (u : unit_in) (t : ty) : string =
   | TSet t -> "set[" ^ h t ^ "]"
   | TFrozenSet t -> "frozenset[" ^ h t ^ "]"
   | TUnion ts -> String.concat " | " (List.map h ts)
-  | TType t -> "type[" ^ h t ^ "]"
   | TFunc (ps, r) -> "Callable[[" ^ String.concat ", " (List.map h ps) ^ "], " ^ h r ^ "]"
   | TAny when Hashtbl.mem Types.mixed_mods u.cname -> "Any"
   | TAny -> raise (Unwritable "it would be Any, which inference never writes")
@@ -635,10 +631,7 @@ let parametric (f : A.funcdef) ~(opaque : string list) ~(elem : string list) =
    the other, both in one container. Only then do they share a type parameter. *)
 let linked (f : A.funcdef) a b =
   let found = ref false in
-  let rec names e = W.target_names e @ (match e.A.desc with
-      | A.Name n -> [ n ]
-      | A.Call ({ desc = A.Name ("min" | "max"); _ }, (_ :: _ :: _ as xs), []) -> List.concat_map names xs   (* (one of them) *)
-      | _ -> []) in
+  let names e = W.target_names e @ (match e.A.desc with A.Name n -> [ n ] | _ -> []) in
   let both xs = List.mem a xs && List.mem b xs in
   let rec ex (e : A.expr) =
     (match e.desc with
@@ -648,7 +641,6 @@ let linked (f : A.funcdef) a b =
      | A.Call ({ desc = A.Attribute ({ desc = A.Name r; _ }, ("append" | "add" | "insert")); _ }, args, _) ->
        if both (r :: List.concat_map names args) then found := true
      | A.NamedExpr (x, y) -> if both (names x @ names y) then found := true
-     | A.Call ({ desc = A.Name ("min" | "max"); _ }, (_ :: _ :: _), []) -> if both (names e) then found := true
      | _ -> ());
     List.iter ex (W.children e) in
   let rec st (s : A.stmt) =
@@ -956,15 +948,6 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     Hashtbl.reset modules_of;
     List.iter (fun (u : unit_in) -> Hashtbl.replace modules_of u.cname u) units;
     Hashtbl.reset stub_classes;
-    Hashtbl.reset Implicit.based_on;
-    let rec bases (s : A.stmt) = match s.s with
-      | A.ClassDef c ->
-        List.iter (fun b -> Option.iter (fun n ->
-            let n = List.hd (List.rev (String.split_on_char '.' n)) in
-            Hashtbl.replace Implicit.based_on n (1 + Option.value (Hashtbl.find_opt Implicit.based_on n) ~default:0)) (W.dotted_name b)) c.bases;
-        List.iter bases c.cbody
-      | _ -> List.iter (List.iter bases) (W.blocks s) in
-    List.iter (fun (u : unit_in) -> List.iter bases u.ast.body) units;
     List.iter (fun (sp : Project.stubspec) ->
         if Sys.file_exists sp.output then
           List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Hashtbl.replace stub_classes c.cname c | _ -> ())
@@ -1038,17 +1021,6 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
        of the module's top that nothing names: it is not compiled) *)
     let named fi = fi.icls <> None || String.contains fi.ikey '@' || List.mem fi.idef.fname fi.iu.reachable in
     List.iter (fun fi -> if Hashtbl.mem Types.mixed_mods fi.iu.cname && named fi then Anys.fail fi.iu.display fi.istmt.sloc "is never called") uncalled;
-    (* ... nor a method of a module whose types all are known, whose name dynamic code of another module calls on what it is
-       given (logging, a stream's write): the module is checked again as one that may have Anys *)
-    if Hashtbl.length Types.marked_mods > 0 && Hashtbl.length Types.dynamic_mods > 0 then begin
-      let names = Hashtbl.create 64 in
-      let rec expr (e : A.expr) = (match e.desc with A.Attribute (_, n) -> Hashtbl.replace names n () | _ -> ()); List.iter expr (W.children e) in
-      let rec stmt (s : A.stmt) = List.iter expr (W.stmt_exprs s); List.iter (List.iter stmt) (W.blocks s);
-        match s.s with A.FunctionDef f -> List.iter stmt f.body | A.ClassDef c -> List.iter stmt c.cbody | _ -> () in
-      List.iter (fun (u : unit_in) -> if Hashtbl.mem Types.dynamic_mods u.cname then List.iter stmt u.ast.body) units;
-      List.iter (fun fi -> if Hashtbl.mem Types.marked_mods fi.iu.cname && fi.icls <> None && Hashtbl.mem names fi.idef.fname then
-                    error fi.iu fi.istmt.sloc "is never called but by its name, by dynamic code") uncalled
-    end;
     Anys.finish_run ();
     List.iter (fun fi ->
         (* a module a host drives: its callers are not in the program (R1) *)
@@ -1094,7 +1066,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
           (* the locals settled in its instances *)
           let local_hints = List.filter (fun (m, (l : A.loc), _, _, k) ->
               m = fi.iu.cname && List.exists (fun (i : Implicit.inst) -> i.key = k) is
-              && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) !Implicit.hints in
+              && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) !Implicit.hints in
           let local_slots = List.sort_uniq compare (List.map (fun (_, (l : A.loc), t, _, _) -> (l.line, l.col, l, t)) local_hints)
                             |> List.map (fun (_, _, l, t) -> SLocal (l, t)) in
           let slots = slots @ local_slots in
@@ -1140,7 +1112,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let vars = List.filter_map (fun (m, (l : A.loc), t, tys) ->
         let u = List.find (fun (u : unit_in) -> u.cname = m) units in
         settled u @@ fun () ->
-        let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) fns with
+        let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
           | [] -> ""
           | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
         match join_all (List.map resolve tys) with
@@ -1161,17 +1133,8 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
 let retry_at (r : result) ~file (loc : A.loc) =
   match List.find_opt (fun ff ->
       let l = ff.fstmt.sloc in
-      ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line && A.constant_copy loc = A.constant_copy l) r.fns with
+      ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line) r.fns with
   | Some ff -> ff.forms <- List.tl ff.forms; true
-  | None -> false
-
-(* The same in a run of the checker that goes on (Anys): once for a function in a run, [moved] being those taken
-   already; true for one of them too *)
-let retry_later (r : result) moved ~file (loc : A.loc) =
-  let holds ff = ff.fu.display = file && loc.line >= ff.fstmt.sloc.line && loc.line <= ff.fstmt.sloc.end_line && A.constant_copy loc = A.constant_copy ff.fstmt.sloc in
-  List.exists holds !moved
-  || match List.find_opt (fun ff -> holds ff && List.length ff.forms > 1) r.fns with
-  | Some ff -> ff.forms <- List.tl ff.forms; moved := ff :: !moved; true
   | None -> false
 
 (* -- --show-inferred ---------------------------------------------------------------------- *)
@@ -1191,8 +1154,7 @@ let signature_text (ff : fn_fill) (fm : form) =
   let tps = List.map (fun (t : A.type_param) -> t.tname ^ (match t.tbound with Some b -> ": " ^ expr_text b | None -> "")) f.type_params
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
-  let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
-  Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  Printf.sprintf "def %s%s(%s)%s" ff.qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =

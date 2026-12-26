@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Places in a list from both ends, on their edges and far outside, read, written and of a tuple in
-//         a list; and an if
+// Places in a list from both ends, on their edges and far outside, read, written and of a tuple in a list; and an if
 // of several operands, some with a test of their own before them.
 module;
 
@@ -16,26 +15,21 @@ export module places_in_lists;
 
 import snakehead;
 
-namespace snk::places_in_lists {
-
-namespace py = snakehead;
-using py::Int, py::dict, py::list, py::str;
-
-}  // namespace snk::places_in_lists
-
 export namespace snk::places_in_lists {
 
 // L5: def at(xs: list[int], i: int) -> str:
-str at(list<Int> xs, Int i);
+snakehead::str at(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
 // L12: def put(xs: list[int], i: int) -> str:
-str put(list<Int> xs, Int i);
+snakehead::str put(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
 // L20: def part(xs: list[tuple[int, str]], i: int) -> str:
-str part(list<std::pair<Int, str>> xs, Int i);
+snakehead::str part(snakehead::list<std::pair<snakehead::Int, snakehead::str>> xs,
+                    snakehead::Int i);
 
 // L27: def near(xs: list[int], i: int, d: dict[int, int]) -> int:
-Int near_(list<Int> xs, Int i, dict<Int, Int> d);
+snakehead::Int near_(snakehead::list<snakehead::Int> xs, snakehead::Int i,
+                     snakehead::dict<snakehead::Int, snakehead::Int> d);
 
 // L40: def main() -> None:
 void main();

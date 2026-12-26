@@ -14,46 +14,39 @@ export module recursion_leaf;
 
 import snakehead;
 
-namespace snk::recursion_leaf {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::recursion_leaf
-
 export namespace snk::recursion_leaf {
 
 struct Point;
-Int inner(Int n);
-Point* pair(Int n);
+snakehead::Int inner(snakehead::Int n);
+Point* pair(snakehead::Int n);
 
 // L21: @dataclass
 // L22: class Point:
-struct Point : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
-    Int y{};
+struct Point : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
+    snakehead::Int y{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, Int y);
+    void init_(snakehead::Int x, snakehead::Int y);
 
     // L26: def total(self) -> int:
-    SNK_SMALL Int total();
+    SNK_SMALL snakehead::Int total();
 
     // L29: def put(self, xs: list[int], i: int) -> None:
-    SNK_SMALL void put(list<Int> xs, Int i);
+    SNK_SMALL void put(snakehead::list<snakehead::Int> xs, snakehead::Int i);
 
     // L33: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Point* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L37: @dataclass(frozen=True)
 // L38: class Row:
 struct Row {
-    static const py::Descriptor descriptor;
+    static const snakehead::Descriptor descriptor;
     double a;
     double b;
     double c;
@@ -63,13 +56,13 @@ struct Row {
     double g;
     double h;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: @dataclass(frozen=True)
 // L50: class Block:
 struct Block {
-    static const py::Descriptor descriptor;
+    static const snakehead::Descriptor descriptor;
     Row a;
     Row b;
     Row c;
@@ -79,14 +72,14 @@ struct Block {
     Row g;
     Row h;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L61: @dataclass(frozen=True)
 // L62: class Large:
 // 4 KiB held by value.
 struct Large {
-    static const py::Descriptor descriptor;
+    static const snakehead::Descriptor descriptor;
     Block a;
     Block b;
     Block c;
@@ -96,53 +89,53 @@ struct Large {
     Block g;
     Block h;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L172: @dataclass
 // L173: class Made:
-struct Made : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    list<Int> xs{};
+struct Made : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::list<snakehead::Int> xs{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int n, list<Int> xs);
+    void init_(snakehead::Int n, snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L186: class Text:
-struct Text : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Text : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L187: def __str__(self) -> str:
-    SNK_SMALL str str_();
+    SNK_SMALL snakehead::str str_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L191: class Shown(Text):
 struct Shown : Text {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L192: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L9: def leaf(n: int) -> int:
-SNK_SMALL Int leaf(Int n);
+SNK_SMALL snakehead::Int leaf(snakehead::Int n);
 
 // L13: def inner(n: int) -> int:
-SNK_SMALL Int inner(Int n);
+SNK_SMALL snakehead::Int inner(snakehead::Int n);
 
 // L17: def caller(n: int) -> int:
-SNK_SMALL Int caller(Int n);
+SNK_SMALL snakehead::Int caller(snakehead::Int n);
 
 // L74: def turned(x: Large) -> Large:
 // It calls nothing, but a frame that holds this many copies tests the stack itself.
@@ -150,47 +143,45 @@ SNK_SMALL Large turned(const Large& x);
 
 // L80: def fall(n: int, p: Point, x: Large) -> float:
 // Down to the limit, or to the end of the native stack, with such calls at each depth.
-double fall(Int n, Point* p, const Large& x);
+double fall(snakehead::Int n, Point* p, const Large& x);
 
 // L90: def wide(k: int) -> int:
-// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator,
-//         most of what
-// is free where a RecursionError is caught at the end of the native stack: it tests the stack
-//         itself too.
-Int wide(Int k);
+// It calls nothing, but a build without optimisation keeps some hundred bytes for each operator, most of what
+// is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too.
+snakehead::Int wide(snakehead::Int k);
 
 // L152: def ended(n: int) -> int:
-Int ended(Int n);
+snakehead::Int ended(snakehead::Int n);
 
 // L159: def bottom() -> str:
-str bottom();
+snakehead::str bottom();
 
 // L168: def fresh() -> list[int]:
-SNK_SMALL list<Int> fresh();
+SNK_SMALL snakehead::list<snakehead::Int> fresh();
 
 // L178: def pair(n: int) -> Point:
-SNK_SMALL Point* pair(Int n);
+SNK_SMALL Point* pair(snakehead::Int n);
 
 // L182: def made(n: int) -> Made:
-SNK_SMALL Made* made(Int n);
+SNK_SMALL Made* made(snakehead::Int n);
 
 // L212: lambda v:
 struct lambda_closure_0 {
-    Int operator()(Int v);
+    snakehead::Int operator()(snakehead::Int v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L196: def deepest(kind: int, p: Point, depth: int) -> int:
 // The depth the recursion reaches with a call of this kind at each.
-Int deepest(Int kind, Point* p, Int depth);
+snakehead::Int deepest(snakehead::Int kind, Point* p, snakehead::Int depth);
 
 // L222: def many_leaves(n: int) -> int:
-Int many_leaves(Int n);
+snakehead::Int many_leaves(snakehead::Int n);
 
 // L229: def at_the_limit(depth: int, p: Point) -> str:
 // Out of room by one: the error's own text, and an index error of a leaf before it.
-str at_the_limit(Int depth, Point* p);
+snakehead::str at_the_limit(snakehead::Int depth, Point* p);
 
 // L237: def main() -> None:
 void main();

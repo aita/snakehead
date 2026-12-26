@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file list_display_compare.cppm list_display_compare.py
-28 3 class A:
-36 7 class B(A):
+20 3 class A:
+28 7 class B(A):
 file list_display_compare.impl.cpp list_display_compare.py
-26 11 def f(xs: list[A], b: B) -> bool:
-30 12 return xs == [b]
-f 27 31 11 f
-34 15 def g(xs: list[A], b: B) -> bool:
-38 16 return xs != [b, b]
-f 35 39 15 g
-42 19 b = B()
-48 20 print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
-f 43 57 1 <module>
-61 19 b = B()
+40 11 def f(xs: list[A], b: B) -> bool:
+47 12 return xs == [b]
+f 41 48 11 f
+51 15 def g(xs: list[A], b: B) -> bool:
+58 16 return xs != [b, b]
+f 52 59 15 g
+62 19 b = B()
+69 20 print(f([b], b), f([A()], b), g([b], b), g([b, b], b))
+f 63 84 1 <module>
+87 19 b = B()

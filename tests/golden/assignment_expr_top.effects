@@ -1,3 +1,3 @@
 use: noraise; may allocate: line 17 makes an int that has no range (`total` is a module variable), which may be a big int, which allocates
-$init: may raise IndexError, KeyError; may allocate: line 4 allocates a list
-$start: may raise IndexError, KeyError; may allocate: line 4 calls $init, which allocates a list (line 4)
+$init: may raise IndexError, KeyError, ValueError; may allocate: line 4 allocates a list
+$start: may raise IndexError, KeyError, ValueError; may allocate: line 4 calls $init, which allocates a list (line 4)

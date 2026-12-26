@@ -16,55 +16,47 @@ export module int_range_edge;
 
 import snakehead;
 
-namespace snk::int_range_edge {
-
-namespace py = snakehead;
-using py::Generator, py::Int, py::list;
-
-}  // namespace snk::int_range_edge
-
 export namespace snk::int_range_edge {
 
 // L34: def gen(a: int, b: int) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : Generator<Int, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int a;
-    Int b;
-    Int i;
-    Int i_from_1;
-    Int i_to_1;
-    py::RangeLoop<true> i_range_1;
+    snakehead::Int a;
+    snakehead::Int b;
+    snakehead::Int i;
+    snakehead::Int i_from_1;
+    snakehead::Int i_to_1;
+    snakehead::RangeLoop<true> i_range_1;
 
-    gen(Int a, Int b);
+    gen(snakehead::Int a, snakehead::Int b);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Int& out);
+    bool snk_h_step(snakehead::Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Int& out) override;
+    bool next(snakehead::Int& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L8: def walk(a: int, b: int) -> int:
-Int walk(Int a, Int b);
+snakehead::Int walk(snakehead::Int a, snakehead::Int b);
 
 // L19: def down(a: int, b: int) -> list[int]:
-list<Int> down(Int a, Int b);
+snakehead::list<snakehead::Int> down(snakehead::Int a, snakehead::Int b);
 
 // L26: def nested(n: int, m: int) -> int:
-Int nested(Int n, Int m);
+snakehead::Int nested(snakehead::Int n, snakehead::Int m);
 
 // L39: def early(a: int, b: int) -> int:
-Int early(Int a, Int b);
+snakehead::Int early(snakehead::Int a, snakehead::Int b);
 
 // L46: def main() -> None:
 void main();
@@ -72,8 +64,7 @@ void main();
 // int_range_edge.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_range_edge.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (int_range_edge.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L56: main()

@@ -16,4 +16,4 @@ def tested() -> None: may raise RecursionError; may allocate
 def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 718000b1807a6bd6d4be5bd8b775cb32
+cpp-interface 6943411f798daa5c92decb4b477fd708

@@ -17,50 +17,43 @@ export module threads_errors;
 import snakehead;
 import threading;
 
-namespace snk::threads_errors {
-
-namespace py = snakehead;
-using py::Exception, py::Int, py::list, py::str;
-
-}  // namespace snk::threads_errors
-
 export namespace snk::threads_errors {
 
 // L7: class Oops(Exception):
-struct Oops : Exception {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Oops : snakehead::Exception {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L48: class Worker(Thread):
 struct Worker : ::snk::threading::Thread {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    Int result{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::Int result{};
 
     // L49: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L54: def run(self) -> None:
     void run() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L11: def divide(out: list[str], n: int) -> None:
-void divide(list<str> out_, Int n);
+void divide(snakehead::list<snakehead::str> out_, snakehead::Int n);
 
 // L24: def deep(n: int) -> int:
-Int deep(Int n);
+snakehead::Int deep(snakehead::Int n);
 
 // L28: def endless(n: int) -> int:
-Int endless(Int n);
+snakehead::Int endless(snakehead::Int n);
 
 // L32: def recurse(out: list[str], gate: Event) -> None:
-void recurse(list<str> out_, ::snk::threading::Event* gate);
+void recurse(snakehead::list<snakehead::str> out_, ::snk::threading::Event* gate);
 
 // L41: def leave(done: Event) -> None:
 void leave(::snk::threading::Event* done);
@@ -74,8 +67,7 @@ void main();
 // threads_errors.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_errors.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_errors.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L67: def main() -> None:

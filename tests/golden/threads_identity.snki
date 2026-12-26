@@ -8,4 +8,4 @@ def make(n: int) -> None: may raise RecursionError; may allocate; escapes n
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, Exception, RecursionError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, Exception, RecursionError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, Exception, RecursionError; may allocate
-cpp-interface 2dbb1fa8f381e48e429a369c93f2cfc0
+cpp-interface f479ec51fb682fa9b0d8cf6a1920f1ff

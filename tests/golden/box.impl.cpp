@@ -19,156 +19,213 @@ import snakehead;
 
 namespace snk::box {
 
-namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::ValueError, py::list, py::str;
-
-constexpr const char* snk_file_ = "box.py";
-
 // L8: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 8, void);
-
-    this->_level = py::stored<Optional<str>>(this, Optional<str>{py::some, "a"});
-    this->stores = 0;
-    this->anything = py::stored<Any>(this, Any());
+    static constexpr snakehead::Function fn_{"__init__", "box.py", 8};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
+                                                                             std::variant<snakehead::str,
+                                                                             std::monostate>{std::in_place_index<0>, "a"});
+    stores = 0;
+    anything = snakehead::stored<snakehead::Any>(this, snakehead::Any());
 }
 
 // L14: def level(self) -> str | None:
-Optional<str> Box::level()
+std::variant<snakehead::str, std::monostate> Box::level()
 {
-    return this->_level;
+    return _level;
 }
 
 // L18: def level(self, value: str | None) -> None:
-void Box::snk_h_set_level(Optional<str> value)
+void Box::snk_h_set_level(std::variant<snakehead::str, std::monostate> value)
 {
-    SNK_DEF("level", 18, void);
-
-    if (value == Optional<str>{py::some, "bad"}) {
+    static constexpr snakehead::Function fn_{"level", "box.py", 18};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    if (value == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "bad"}) {
         // L20: raise ValueError("no such level")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no such level"))), 20);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no such level"))),
+                  20);
     }
-    this->stores += 1;
-    this->_level = py::stored<Optional<str>>(this, value);
+    stores += 1;
+    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, value);
 }
 
 // L25: def fixed(self) -> int:
-SNK_SMALL Int Box::fixed()
+SNK_SMALL snakehead::Int Box::fixed()
 {
     return 5;
 }
 
-// L31: def level(self) -> str | None:
-SNK_SMALL Optional<str> Loud::level()
+void Box::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("level", 31, Optional<str>);  SNK_ROOTS(this);
+    snakehead::trace(t, this->_level);
+    snakehead::trace(t, this->stores);
+    snakehead::trace(t, this->anything);
+    snakehead::trace(t, this->dyn_attrs_);
+}
 
-    return Optional<str>{py::some, "loud " + str(box::union_text_(this->_level))};
+const snakehead::GcType Box::gc_type{sizeof(Box), &snakehead::trace_object<Box>, nullptr, false, 0,
+                                     &Box::descriptor};
+const snakehead::Descriptor Box::descriptor{"box.Box", nullptr, &Box::gc_type, "box",
+                                            snakehead::type_id("box", "Box"),
+                                            snakehead::Kind::Class, 0,
+                                            snakehead::object_offset_of<Box>};
+
+// L31: def level(self) -> str | None:
+SNK_SMALL std::variant<snakehead::str, std::monostate> Loud::level()
+{
+    static constexpr snakehead::Function fn_{"level", "box.py", 31};
+    SNK_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(this));
+    snakehead::shadow::root<0>(snk_roots_, this);
+    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                                                        "loud " + snakehead::str(::snk::box::union_text_(_level))};
 }
 
 // L35: def level(self, value: str | None) -> None:
-SNK_SMALL void Loud::snk_h_set_level(Optional<str> value)
+SNK_SMALL void Loud::snk_h_set_level(std::variant<snakehead::str, std::monostate> value)
 {
-    this->stores += 10;
-    this->_level = py::stored<Optional<str>>(this, value);
+    stores += 10;
+    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, value);
 }
 
-// L40: def store(o: Any, value: Any) -> None:
-SNK_SMALL void store(Any o, Any value)
-{
-    SNK_DEF("store", 40, void);
-
-    static constinit const py::dyn::Site site_level_1{"level"};
-    py::dyn::setattr(site_level_1, o, value);  SNK_CHECK_GC(41);
-}
-
-// L44: def by_name(o: Any, name: str, value: Any) -> None:
-SNK_SMALL void by_name(Any o, str name, Any value)
-{
-    SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
-
-    py::dyn::run(py::dyn::Op(49), "setattr", {o, py::box(name), value});
-            SNK_DROP(name, o, value); SNK_CHECK_GC(45);
-}
-
-// L48: def row(n: int) -> Any:
-Any row(Int n)
-{
-    SNK_DEF("row", 48, Any);
-
-    // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
-    list<Any> comp;
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) value_1, (Any) tmp_2);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(49);
-            Any value_1;  SNK_KEEP(value_1);
-            if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
-                value_1 = py::box(i_big_1 * i_big_1);  SNK_KEEP(value_1);
-            } else {
-                str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(49);
-                value_1 = py::box(tmp_1);  SNK_KEEP(value_1);
-            }
-            comp.append(value_1);  SNK_DROP(value_1); SNK_CHECK(49);
-        }
-                SNK_GC();
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(49);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                comp.append(static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL) != 0
-                        ? py::box(Int(i) * Int(i)) : py::box(py::to_str(Int(i))));  SNK_CHECK(49);
-            }
-        }
-    }
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-            SNK_KEEP(tmp_2); SNK_DROP(n, comp); SNK_CHECK_GC(49);
-    return tmp_2;
-}
-
-// L52: def other(n: int) -> Any:
-SNK_SMALL Any other(Int n)
-{
-    SNK_DEF("other", 52, Any);  SNK_ROOTS(n);
-
-    return n != 0 ? py::box(list<Any>{py::box(n)}) : Any();
-}
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Box::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->_level);
-    py::trace(t, this->stores);
-    py::trace(t, this->anything);
-    py::trace(t, this->dyn_attrs_);
-}
-
-const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
-        &Box::descriptor};
-const py::Descriptor Box::descriptor{"box.Box", nullptr, &Box::gc_type, "box",
-        py::type_id("box", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
-
-void Loud::trace_fields(py::Tracer& t) const
+void Loud::trace_fields(snakehead::Tracer& t) const
 {
     Box::trace_fields(t);
 }
 
-const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, Box::gc_type.finalize, false,
-        0, &Loud::descriptor};
-const py::Descriptor Loud::descriptor{"box.Loud", &Box::descriptor, &Loud::gc_type, "box",
-        py::type_id("box", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 1,
-        py::ancestors<Box>};
+const snakehead::GcType Loud::gc_type{sizeof(Loud), &snakehead::trace_object<Loud>,
+                                      Box::gc_type.finalize, false, 0, &Loud::descriptor};
+const snakehead::Descriptor Loud::descriptor{"box.Loud", &Box::descriptor, &Loud::gc_type, "box",
+                                             snakehead::type_id("box", "Loud"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Loud>, 1,
+                                             snakehead::ancestors<Box>};
+
+// L40: def store(o: Any, value: Any) -> None:
+SNK_SMALL void store(snakehead::Any o, snakehead::Any value)
+{
+    static constexpr snakehead::Function fn_{"store", "box.py", 40};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    static constinit const snakehead::dyn::Site site_level_1{"level"};
+    snakehead::dyn::setattr(site_level_1, o, value);
+    SNK_CHECK(41);
+    snakehead::shadow::safe_point();
+}
+
+// L44: def by_name(o: Any, name: str, value: Any) -> None:
+SNK_SMALL void by_name(snakehead::Any o, snakehead::str name, snakehead::Any value)
+{
+    static constexpr snakehead::Function fn_{"by_name", "box.py", 44};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(o), decltype(name), decltype(value));
+    snakehead::shadow::root<0>(snk_roots_, o);
+    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::root<2>(snk_roots_, value);
+    snakehead::dyn::run(snakehead::dyn::Op(49), "setattr", {o, snakehead::box(name), value});
+    snakehead::shadow::root<1>(snk_roots_, name);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(45);
+    snakehead::shadow::safe_point();
+}
+
+// L48: def row(n: int) -> Any:
+snakehead::Any row(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"row", "box.py", 48};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
+    snakehead::list<snakehead::Any> snk_h_comp_49_17;
+    // L49: [i * i if i % 2 else str(i) for i in range(n)])
+    snakehead::Int snk_h_v_i_49_17_from_1 = snakehead::Int(0);
+    snakehead::Int snk_h_v_i_49_17_to_1 = n;
+    std::int64_t snk_h_v_i_49_17_a_1 = 0;
+    std::int64_t snk_h_v_i_49_17_b_1 = 0;
+    bool snk_h_v_i_49_17_cut_1 = false;
+    snakehead::range_bounds(snk_h_v_i_49_17_from_1, snk_h_v_i_49_17_to_1, 1, snk_h_v_i_49_17_a_1,
+                            snk_h_v_i_49_17_b_1, nullptr, &snk_h_v_i_49_17_cut_1);
+    SNK_ROOTS(depth_.context(), decltype(n), snakehead::list<snakehead::Any>, snakehead::Int,
+              snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any,
+              snakehead::Any);
+    snakehead::shadow::root<0>(snk_roots_, n);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_49_17);
+    snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_49_17_from_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_49_17_to_1);
+    if (snk_h_v_i_49_17_cut_1) {
+        snakehead::RangeLoop<true> snk_h_v_i_49_17_range_1 = snakehead::RangeLoop<true>(snk_h_v_i_49_17_from_1,
+                                                                                        snk_h_v_i_49_17_to_1,
+                                                                                        1);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_49_17_range_1);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_v_i_49_17_from_1);
+        snakehead::shadow::root<3>(snk_roots_, snk_h_v_i_49_17_to_1);
+        snakehead::shadow::safe_point();
+        snakehead::Int snk_h_v_i_49_17_big_1;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
+        for (; snk_h_v_i_49_17_range_1.next(snk_h_v_i_49_17_big_1); ) {
+            snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
+            snakehead::shadow::root_moved<4>(snk_roots_, snk_h_v_i_49_17_range_1);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(49);
+            // L49: [i * i if i % 2 else str(i) for i in range(n)])
+            snakehead::Any value_1;
+            snakehead::shadow::root<6>(snk_roots_, value_1);
+            if (static_cast<std::int64_t>(snk_h_v_i_49_17_big_1.low_bits() & 1ULL) != 0) {
+                snakehead::shadow::root<6>(snk_roots_,
+                                           value_1 = snakehead::box(snk_h_v_i_49_17_big_1 * snk_h_v_i_49_17_big_1));
+            } else {
+                snakehead::str tmp_1 = snakehead::to_str(snk_h_v_i_49_17_big_1);
+                snakehead::shadow::root<5>(snk_roots_, snk_h_v_i_49_17_big_1);
+                SNK_CHECK(49);
+                snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::box(tmp_1));
+            }
+            snk_h_comp_49_17.append(value_1);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            SNK_CHECK(49);
+        }
+        snakehead::shadow::safe_point();
+    } else {
+        for (std::int64_t snk_h_v_i_49_17 = snk_h_v_i_49_17_a_1; snk_h_v_i_49_17 < snk_h_v_i_49_17_b_1; ) {
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(49);
+            const std::int64_t snk_h_v_i_49_17_end_1 = snakehead::range_block_end(snk_h_v_i_49_17,
+                                                                                  snk_h_v_i_49_17_b_1,
+                                                                                  1);
+            for (; snk_h_v_i_49_17 < snk_h_v_i_49_17_end_1; snk_h_v_i_49_17++) {
+                snakehead::shadow::safe_point();
+                snk_h_comp_49_17.append(static_cast<std::int64_t>(static_cast<std::uint64_t>(snk_h_v_i_49_17) & 1ULL) != 0 ? snakehead::box(snakehead::Int(snk_h_v_i_49_17) * snakehead::Int(snk_h_v_i_49_17)) : snakehead::box(snakehead::to_str(snakehead::Int(snk_h_v_i_49_17))));
+                SNK_CHECK(49);
+            }
+        }
+    }
+    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "tuple",
+                                               {snakehead::box(snk_h_comp_49_17)});
+    snakehead::shadow::root<7>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, snk_h_comp_49_17);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(49);
+    snakehead::shadow::safe_point();
+    return tmp_2;
+}
+
+// L52: def other(n: int) -> Any:
+SNK_SMALL snakehead::Any other(snakehead::Int n)
+{
+    static constexpr snakehead::Function fn_{"other", "box.py", 52};
+    SNK_FRAME(snakehead::Any);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(n));
+    snakehead::shadow::root<0>(snk_roots_, n);
+    return n != 0 ? snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(n)}) : snakehead::Any();
+}
 
 }  // namespace snk::box

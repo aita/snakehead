@@ -8,7 +8,7 @@ _chunk_end: may raise IndexError; may allocate: line 73 makes an int that has no
 TextWrapper.__init__: noraise; noalloc
 TextWrapper._split: may raise OverflowError, IndexError; may allocate: line 165 allocates a str
 TextWrapper._fix_sentence_endings: noraise; may allocate: line 186 allocates a str
-TextWrapper._handle_long_word: may raise IndexError, KeyError; may allocate: line 199 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
+TextWrapper._handle_long_word: may raise IndexError, KeyError, ValueError; may allocate: line 199 makes an int that has no range (`width` is a parameter of plain int), which may be a big int, which allocates
 TextWrapper._wrap_chunks: may raise ValueError, IndexError, KeyError; may allocate: line 218 allocates a list
 TextWrapper.wrap: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 279 calls TextWrapper._split, which allocates a str (line 165)
 TextWrapper.fill: may raise OverflowError, IndexError, ValueError, KeyError; may allocate: line 289 calls TextWrapper.wrap, which calls TextWrapper._split, which allocates a str (line 165)

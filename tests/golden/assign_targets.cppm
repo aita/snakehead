@@ -16,24 +16,17 @@ export module assign_targets;
 
 import snakehead;
 
-namespace snk::assign_targets {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::assign_targets
-
 export namespace snk::assign_targets {
 
 // L6: class Body:
-struct Body : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct Body : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double x{};
     double y{};
     double vx{};
     double vy{};
-    Int hits{};
+    snakehead::Int hits{};
 
     // L7: def __init__(self, x: float, y: float) -> None:
     SNK_SMALL void init_(double x, double y);
@@ -41,14 +34,15 @@ struct Body : Object {
     // L12: def push(self, d: tuple[float, float]) -> None:
     SNK_SMALL void push(std::pair<double, double> d);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: def pairs() -> list[tuple[int, tuple[str, float]]]:
-SNK_SMALL list<std::pair<Int, std::pair<str, double>>> pairs();
+SNK_SMALL snakehead::list<std::pair<snakehead::Int, std::pair<snakehead::str, double>>> pairs();
 
 // L21: def noted(calls: list[str], s: str, v: int) -> int:
-SNK_SMALL Int noted(list<str> calls, str s, Int v);
+SNK_SMALL snakehead::Int noted(snakehead::list<snakehead::str> calls, snakehead::str s,
+                               snakehead::Int v);
 
 // L26: def scoped() -> None:
 void scoped();

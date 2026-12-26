@@ -6,4 +6,4 @@ def churn(rounds: int) -> None: may raise ValueError, KeyboardInterrupt, Recursi
 def feed(n: int) -> None: may raise Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
 def $init() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, NameError, RuntimeError, RecursionError; may allocate
 def $start() -> None: may raise OverflowError, Exception, zlib.error, ValueError, MemoryError, KeyboardInterrupt, NameError, RuntimeError, RecursionError; may allocate
-cpp-interface 2c8aa211786389fb979e0a9c927873de
+cpp-interface 9ec30041c04cae0dae7784a9792ef618

@@ -1,5 +1,5 @@
-Box.__init__: noraise; may allocate: line 10 allocates the tuple of *args
-main: noraise; may allocate: line 21 calls Box.__init__, which allocates the tuple of *args (line 10)
-$init: noraise; may allocate: line 17 allocates a list
-$start: noraise; may allocate: line 16 calls $init, which allocates a list (line 17)
+Box.__init__: may raise ValueError; may allocate: line 10 allocates the tuple of *args
+main: may raise ValueError; may allocate: line 21 calls Box.__init__, which allocates the tuple of *args (line 10)
+$init: may raise ValueError; may allocate: line 17 allocates a list
+$start: may raise ValueError; may allocate: line 16 calls $init, which allocates a list (line 17)
 grow (line 39): noraise; may allocate: line 41 allocates a str

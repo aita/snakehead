@@ -656,119 +656,6 @@ template <unsigned M> SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int mod(Int a, Int b)
 }
 }  // namespace own
 
-// + - * of two machine integers whose result may leave 64 bits but not 128 (I2 proved that:
-// docs/design/integers.md section 3): in 64 bits with an overflow test, and in 128 only where that
-// fails.
-SNAKEHEAD_INLINE Int add64(std::int64_t a, std::int64_t b)
-{
-    std::int64_t r;
-    if (detail::word_add(a, b, r)) [[likely]]
-        return Int(r);
-    return Int::from_i128(i128(a) + i128(b));
-}
-SNAKEHEAD_INLINE Int sub64(std::int64_t a, std::int64_t b)
-{
-    std::int64_t r;
-    if (detail::word_sub(a, b, r)) [[likely]]
-        return Int(r);
-    return Int::from_i128(i128(a) - i128(b));
-}
-SNAKEHEAD_INLINE Int mul64(std::int64_t a, std::int64_t b)
-{
-    std::int64_t r;
-    if (detail::word_mul(a, b, r)) [[likely]]
-        return Int(r);
-    return Int::from_i128(i128(a) * i128(b));
-}
-
-// The value of an expression of several such operations while it is computed: a machine integer, or,
-// from the first result that leaves 64 bits on, any int (its word, a big int that this value alone
-// holds). A flag and not a tag says which: it is a constant on the way that stays in 64 bits, so
-// that no operation there asks what the one before it gave. The compiler writes one only inside an
-// expression that calls nothing (Lexpr.wide_step): a big one is in no slot of the shadow stack.
-class Wide {
-public:
-    SNAKEHEAD_INLINE constexpr Wide(std::int64_t v) : v_(v) {}
-    friend SNAKEHEAD_INLINE Wide operator+(Wide a, Wide b)
-    {
-        std::int64_t r;
-        if (!(a.big_ || b.big_)) [[likely]]
-            if (detail::word_add(a.v_, b.v_, r)) [[likely]]
-                return Wide(r);
-        return past(a, b, detail::OwnOp::Add);
-    }
-    friend SNAKEHEAD_INLINE Wide operator-(Wide a, Wide b)
-    {
-        std::int64_t r;
-        if (!(a.big_ || b.big_)) [[likely]]
-            if (detail::word_sub(a.v_, b.v_, r)) [[likely]]
-                return Wide(r);
-        return past(a, b, detail::OwnOp::Sub);
-    }
-    friend SNAKEHEAD_INLINE Wide operator*(Wide a, Wide b)
-    {
-        std::int64_t r;
-        if (!(a.big_ || b.big_)) [[likely]]
-            if (detail::word_mul(a.v_, b.v_, r)) [[likely]]
-                return Wide(r);
-        return past(a, b, detail::OwnOp::Mul);
-    }
-    // a // b and a % b, b above 0
-    friend SNAKEHEAD_INLINE Wide floordiv(Wide a, std::int64_t b)
-    {
-        if (a.big_) [[unlikely]]
-            return past_floordiv(a.v_, b);
-#if defined(__GNUC__) || defined(__clang__)
-        if (__builtin_constant_p(b) && (b & (b - 1)) == 0)   // 2**k: a shift rounds down
-            return Wide(a.v_ >> std::countr_zero(static_cast<std::uint64_t>(b)));
-#endif
-        return Wide(a.v_ / b - (a.v_ % b < 0));
-    }
-    friend SNAKEHEAD_INLINE Wide mod(Wide a, std::int64_t b) { return Wide(mod64(a, b)); }
-    friend SNAKEHEAD_INLINE std::int64_t mod64(Wide a, std::int64_t b)
-    {
-        if (!a.big_) [[likely]] {
-            const std::int64_t r = a.v_ % b;
-            return r < 0 ? r + b : r;
-        }
-        return past_mod(a.v_, b);
-    }
-    // a quotient that is proven to fit 64 bits
-    friend SNAKEHEAD_INLINE std::int64_t floordiv64(Wide a, std::int64_t b) { return floordiv(a, b).v_; }
-    explicit SNAKEHEAD_INLINE operator Int() const { return big_ ? Int::of_word(v_) : Int(v_); }
-    SNAKEHEAD_RAISES [[nodiscard]] friend SNAKEHEAD_INLINE bool to_float(Wide a, double& out)
-    {
-        if (!a.big_) [[likely]] {
-            out = static_cast<double>(a.v_);
-            return true;
-        }
-        return detail::by_way(out, [&](double& own) { return detail::big_to_float(a.v_, own); });
-    }
-    SNAKEHEAD_RAISES friend SNAKEHEAD_INLINE double to_float(Wide a)
-    {
-        double d = 0.0;
-        (void)to_float(a, d);
-        return d;
-    }
-
-private:
-    // (bigint.cpp) an operation whose result, or an operand, is past 64 bits: the operands' big ints are given back
-    SNAKEHEAD_COLD static Wide past(Wide a, Wide b, detail::OwnOp op) noexcept;
-    SNAKEHEAD_COLD static Wide past_floordiv(bigint::word a, std::int64_t b);
-    SNAKEHEAD_COLD static std::int64_t past_mod(bigint::word a, std::int64_t b);
-    static Wide of(bigint::word w) noexcept;
-
-    std::int64_t v_;     // the value, or the word of a big int
-    bool big_ = false;
-};
-// (named in full by the generated code, which finds no function by its arguments)
-Wide floordiv(Wide a, std::int64_t b);
-Wide mod(Wide a, std::int64_t b);
-std::int64_t mod64(Wide a, std::int64_t b);
-std::int64_t floordiv64(Wide a, std::int64_t b);
-SNAKEHEAD_RAISES [[nodiscard]] bool to_float(Wide a, double& out);
-SNAKEHEAD_RAISES double to_float(Wide a);
-
 // // % << >> on machine integers (C9b, docs/design/integers.md 2.7): operands and result I2
 // proved 64-bit, so nothing overflows (-2**63 // -1 is not 64-bit, and a << n that fits has
 // n < 64 unless a is 0). Python's floor division and modulo; the shifts' counts past 63 as
@@ -1459,7 +1346,7 @@ SNAKEHEAD_INLINE int cmp3_u64_float_(std::uint64_t v, double d)
 #if SNAKEHEAD_BIGINT
 namespace detail {
 // a big int against a u64 (or a narrower fixed width) or a float
-inline int cmp3_big_(Int a, std::uint64_t b) { return bigint::compare_u64(a.word(), b); }
+inline int cmp3_big_(Int a, std::uint64_t b) { return bigint::compare(a.word(), bigint::from_u64(b)); }
 inline int cmp3_big_(Int a, double d) { return bigint::compare_double(a.word(), d); }
 }  // namespace detail
 #endif

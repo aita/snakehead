@@ -1706,8 +1706,6 @@ snk_int_result snk_int_lshift(snk_word a, snk_word n)
         return failed(c.status);
     const span m = view_span(x.d, x.small, x.n);
     const uint64_t digits = c.value / shift;
-    if (digits >= uint64_t{1} << 38)
-        return failed(SNK_ERR_MEMORY);
     if (m.n + digits > 3) {   // big: shifted straight into its cell
         if (digits >= max_digits - m.n - 1)
             snk_rt_out_of_memory();

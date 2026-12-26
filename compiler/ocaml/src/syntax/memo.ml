@@ -135,19 +135,23 @@ let expand ?(on_self = false) (k : kind) (f : A.funcdef) ~(def : A.stmt) ~impl ~
   let run = if none then [ s (A.Expr real); declare result (name "bool") (e (A.Constant (A.Bool true))) ] else [ declare result ret real ] in
   let give = if none then s (A.Return None) else ret_ (name result) in
   let store = s (A.Assign ([ item ], name result)) in
+  (* a nan is no key here: such a call is not kept, as CPython finds only the same float object *)
+  let nans = List.filter_map (fun (x : A.arg) -> match (ann x).desc with
+      | A.Name "float" -> Some (e (A.Compare (name x.name, [ A.NotEq ], [ name x.name ]))) | _ -> None) params in
   let uncached = [ add misses ] @ (if none then [ s (A.Expr real); s (A.Return None) ] else [ ret_ real ]) in
   let body =
     [ s (A.Global [ hits; misses ]) ]
     @ (if k.maxsize = Some 0 then uncached
        else
-         [ set key (if params = [] then name how else e (A.Tuple (name how :: given)));
-           s (A.If (found,
-                    add hits
-                    :: (match k.maxsize with
-                        | None -> if none then [ s (A.Return None) ] else [ ret_ item ]
-                        | Some _ ->   (* used last: to the end of the dict *)
-                          [ declare result value_t (e (A.Call (e (A.Attribute (name cache, "pop")), [ name key ], []))); store; give ]),
-                    [])) ]
+         List.map (fun t -> s (A.If (t, uncached, []))) nans
+         @ [ set key (if params = [] then name how else e (A.Tuple (name how :: given)));
+             s (A.If (found,
+                      add hits
+                      :: (match k.maxsize with
+                          | None -> if none then [ s (A.Return None) ] else [ ret_ item ]
+                          | Some _ ->   (* used last: to the end of the dict *)
+                            [ declare result value_t (e (A.Call (e (A.Attribute (name cache, "pop")), [ name key ], []))); store; give ]),
+                      [])) ]
          @ (add misses :: run)
          @ (match k.maxsize with
              | None -> [ store ]

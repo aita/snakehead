@@ -27,4 +27,4 @@ def new_future() -> None: may raise ValueError, OverflowError, RecursionError, R
 def main() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError, IndexError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError, KeyboardInterrupt, AssertionError, TypeError, KeyError, IndexError; may allocate
-cpp-interface 5382722b3cd748846d61fdbae4960d8a
+cpp-interface 09b35b92a3cee142d6b0ea37d837dd05

@@ -2,43 +2,43 @@ snakehead-sourcemap 1
 file arcade.cppm arcade/__init__.py
 file arcade.impl.cpp arcade/__init__.py
 file arcade.board.cppm arcade/board.py
-26 5 class Board:
+19 5 class Board:
 file arcade.board.impl.cpp arcade/board.py
-26 6 def __init__(self) -> None:
-30 7 self.cells: list[int] = []
+21 6 def __init__(self) -> None:
+28 7 self.cells: list[int] = []
 31 8 for _ in range(SIZE * SIZE):
-32 9 self.cells.append(0)
-f 27 34 6 __init__
-37 11 def put(self, row: int, col: int, value: int) -> None:
-41 12 self.cells[row * SIZE + col] = value
-f 38 42 11 put
-45 14 def get(self, row: int, col: int) -> int:
-50 15 return self.cells[row * SIZE + col]
-f 46 53 14 get
-56 17 def score(self) -> int:
-60 18 return sum(self.cells)
-f 57 61 17 score
+33 9 self.cells.append(0)
+f 22 35 6 __init__
+38 11 def put(self, row: int, col: int, value: int) -> None:
+42 12 self.cells[row * SIZE + col] = value
+f 39 44 11 put
+47 14 def get(self, row: int, col: int) -> int:
+52 15 return self.cells[row * SIZE + col]
+f 48 56 14 get
+59 17 def score(self) -> int:
+64 18 return sum(self.cells)
+f 60 65 17 score
 file arcade.rules.cppm arcade/rules.py
 file arcade.rules.impl.cpp arcade/rules.py
-29 14 def walk(b: Board, moves: list[Move]) -> int:
-33 15 row = 0
-34 16 col = 0
-35 17 step = 1
-36 18 for m in moves:
-37 19 if m == Move.RIGHT:
-38 20 col += 1
-40 22 row += 1
-42 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
+24 14 def walk(b: Board, moves: list[Move]) -> int:
+29 15 row = 0
+30 16 col = 0
+31 17 step = 1
+32 18 for m in moves:
+35 19 if m == Move.RIGHT:
+36 20 col += 1
+38 22 row += 1
+40 23 b.put(row % arcade.SIZE, col % arcade.SIZE, step)
 44 24 step += 1
 47 25 return b.score()
-f 30 49 14 walk
+f 25 50 14 walk
 file arcade.snk_u_main.cppm arcade/__main__.py
 0 17 main()
 file arcade.snk_u_main.impl.cpp arcade/__main__.py
 0 17 main()
-28 9 def main() -> None:
-34 10 b = Board()
+23 9 def main() -> None:
+32 10 b = Board()
 37 11 print(rules.walk(b, [Move.RIGHT, Move.DOWN, Move.DOWN, rules.Move.RIGHT]))
-43 12 print(b.get(0, 1), b.get(2, 2), b.score())
-48 13 print(b.get(4, 0))
-f 29 50 9 main
+44 12 print(b.get(0, 1), b.get(2, 2), b.score())
+54 13 print(b.get(4, 0))
+f 24 60 9 main

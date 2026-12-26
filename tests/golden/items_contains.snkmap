@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file items_contains.cppm items_contains.py
-26 2 class K:
+19 2 class K:
 file items_contains.impl.cpp items_contains.py
-24 3 def __init__(self, x: int) -> None:
-26 4 self.x = x
-30 6 def __hash__(self) -> int:
-34 7 print("hash", self.x, end="; ")
-35 8 return self.x % 3
-f 31 36 6 __hash__
-39 10 def __eq__(self, other: object) -> bool:
-43 11 print("eq", self.x, end="; ")
-44 12 return isinstance(other, K) and self.x == other.x
-f 40 45 10 __eq__
-48 15 def main() -> None:
-56 16 d = {K(i): i for i in range(5)}
-64 17 print()
-67 18 print((K(4), 4) in d.items(), (K(4), 5) in d.items(), (K(9), 1) in d.items(), (K(1), 1) not in d.items())
-77 19 print(K(4) in d.keys(), 3 in d.values())
-82 20 e = {1: 2, 3: 4}
-84 21 print((1, 2) in e.items(), (3, 5) in e.items())
-87 22 f = {(1, "a"): [1]}
-91 23 print(((1, "a"), [1]) in f.items())
-f 49 95 15 main
-98 26 main()
-f 99 103 1 <module>
+19 3 def __init__(self, x: int) -> None:
+21 4 self.x = x
+25 6 def __hash__(self) -> int:
+30 7 print("hash", self.x, end="; ")
+32 8 return self.x % 3
+f 26 33 6 __hash__
+36 10 def __eq__(self, other: object) -> bool:
+41 11 print("eq", self.x, end="; ")
+43 12 return isinstance(other, K) and self.x == other.x
+f 37 44 10 __eq__
+59 15 def main() -> None:
+71 16 d = {K(i): i for i in range(5)}
+87 17 print()
+90 18 print((K(4), 4) in d.items(), (K(4), 5) in d.items(), (K(9), 1) in d.items(), (K(1), 1) not in d.items())
+109 19 print(K(4) in d.keys(), 3 in d.values())
+130 20 e = {1: 2, 3: 4}
+134 21 print((1, 2) in e.items(), (3, 5) in e.items())
+143 22 f = {(1, "a"): [1]}
+148 23 print(((1, "a"), [1]) in f.items())
+f 60 155 15 main
+158 26 main()
+f 159 166 1 <module>

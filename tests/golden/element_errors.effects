@@ -4,7 +4,7 @@ aug: may raise IndexError; may allocate: line 14 makes an int that has no range 
 daug: may raise KeyError; may allocate: line 18 makes an int that has no range (an element of plain int), which may be a big int, which allocates
 daug2: may raise KeyError; may allocate: line 22 allocates a list
 text: may raise IndexError; may allocate: line 26 allocates a str
-key: may raise KeyError; noalloc
+key: may raise KeyError, ValueError; noalloc
 tup: may raise IndexError; noalloc
 by: may raise IndexError, ValueError; noalloc
 one: may raise IndexError, KeyError, ValueError; may allocate: line 51 allocates a dict

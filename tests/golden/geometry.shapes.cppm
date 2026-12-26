@@ -15,38 +15,31 @@ import snakehead;
 import geometry;
 import geometry.vec;
 
-namespace snk::geometry::shapes {
-
-namespace py = snakehead;
-using py::Object, py::list, py::str;
-
-}  // namespace snk::geometry::shapes
-
 export namespace snk::geometry::shapes {
 
 // L5: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
     ::snk::geometry::vec::Vec at{};
 
     // L6: def __init__(self, name: str, at: Vec) -> None:
-    SNK_SMALL void init_(str name, const ::snk::geometry::vec::Vec& at);
+    SNK_SMALL void init_(snakehead::str name, const ::snk::geometry::vec::Vec& at);
 
     // L10: def area(self) -> float:
     virtual double area();
 
     // L13: def describe(self) -> str:
-    SNK_SMALL str describe();
+    SNK_SMALL snakehead::str describe();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L17: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double side{};
 
     // L18: def __init__(self, at: Vec, side: float) -> None:
@@ -55,14 +48,14 @@ struct Square : Shape {
     // L22: def area(self) -> float:
     SNK_SMALL double area() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: def total_area(shapes: list[Shape]) -> float:
-double total_area(list<Shape*> shapes);
+double total_area(snakehead::list<Shape*> shapes);
 
 // L33: def spread(shapes: list[Shape]) -> float:
 // The largest dot product of two positions.
-double spread(list<Shape*> shapes);
+double spread(snakehead::list<Shape*> shapes);
 
 }  // namespace snk::geometry::shapes

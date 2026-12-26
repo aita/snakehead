@@ -1,4 +1,0 @@
-Node.__init__: noraise; noalloc
-fill: noraise; may allocate: line 13 allocates a list
-$init: may raise IndexError, NameError, KeyError, ValueError, AssertionError; may allocate: line 19 allocates a dict
-$start: may raise IndexError, NameError, KeyError, ValueError, AssertionError; may allocate: line 19 calls $init, which allocates a dict (line 19)

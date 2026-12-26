@@ -1,7 +1,7 @@
 """snakehead.ffi's tests (tests/ffi_test.py): the cffi build files, and the
 library their set_source(libraries=["tiny"]) names."""
 
-cffi_modules("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py", "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py", "waits_build.py", "missing_build.py:ffibuilder", "drift_build.py", "dlopen_build.py")
+cffi_modules("crt_build.py", "tiny_build.py", "helper_build.py", "pointers_build.py", "constants_build.py", "structs_build.py", "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py", "waits_build.py", "missing_build.py:ffibuilder", "drift_build.py")
 # a library the test builds from tiny.c (a path: relative to this file); a WebAssembly build
 # links its static library
 ffi_library(

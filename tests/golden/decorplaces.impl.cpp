@@ -16,27 +16,32 @@ import placelib;
 
 namespace snk::decorplaces {
 
-namespace py = snakehead;
-using py::Int, py::fn;
-
-constexpr const char* snk_file_ = "decorplaces.py";
-
-Int wrapped_closure_0::operator()(Int x)
+snakehead::Int wrapped_closure_0::operator()(snakehead::Int x)
 {
-    SNK_DEF_RECURSIVE("wrapped", 7, Int);  SNK_ROOTS((Int) result_1);
-
+    static constexpr snakehead::Function fn_{"wrapped", "decorplaces.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER_POLL();
     // L8: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(8);
+    SNK_ROOTS(depth_.context(), snakehead::Int);
+    snakehead::Int result_1 = f(x);
+    snakehead::shadow::root<0>(snk_roots_, result_1);
+    SNK_CHECK(8);
+    snakehead::shadow::safe_point();
     return result_1;
 }
 
-// L6: def d(f: Callable[[int], int]) -> Callable[[int], int]:
-fn<Int(Int)> d(fn<Int(Int)> f)
+void wrapped_closure_0::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("d", 6, fn<Int(Int)>);
+    snakehead::trace(t, this->f);
+}
 
-    fn<Int(Int)> wrapped = wrapped_closure_0{f};
-
+// L6: def d(f: Callable[[int], int]) -> Callable[[int], int]:
+snakehead::fn<snakehead::Int(snakehead::Int)> d(snakehead::fn<snakehead::Int(snakehead::Int)> f)
+{
+    static constexpr snakehead::Function fn_{"d", "decorplaces.py", 6};
+    SNK_FRAME(snakehead::fn<snakehead::Int(snakehead::Int)>);
+    SNK_ENTER();
+    snakehead::fn<snakehead::Int(snakehead::Int)> wrapped = wrapped_closure_0{f};
     return wrapped;
 }
 
@@ -45,12 +50,14 @@ fn<Int(Int)> d(fn<Int(Int)> f)
 namespace snk::decorplaces {
 
 // L11: @d def f(x: int) -> int:
-SNK_SMALL Int _decorated_f(Int x)
+SNK_SMALL snakehead::Int _decorated_f(snakehead::Int x)
 {
-    SNK_DEF("f", 11, Int);
-
+    static constexpr snakehead::Function fn_{"f", "decorplaces.py", 11};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L13: return placelib.f(x)
-    Int f_1 = ::snk::placelib::f(x);  SNK_CHECK(13);
+    snakehead::Int f_1 = ::snk::placelib::f(x);
+    SNK_CHECK(13);
     return f_1;
 }
 
@@ -59,57 +66,55 @@ SNK_SMALL Int _decorated_f(Int x)
 namespace snk::decorplaces {
 
 // L11: d def f(x: int) -> int:
-SNK_SMALL Int f(Int x)
+SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
-    SNK_DEF("wrapped", 11, Int);
-
+    static constexpr snakehead::Function fn_{"wrapped", "decorplaces.py", 11};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     // L8: return f(x)
-    Int _decorated_f_1 = decorplaces::_decorated_f(x);  SNK_CHECK(8);
+    snakehead::Int _decorated_f_1 = ::snk::decorplaces::_decorated_f(x);
+    SNK_CHECK(8);
     return _decorated_f_1;
 }
 
 // decorplaces.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
+    static constexpr snakehead::Function fn_{"<module>", "decorplaces.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     // L16: print(f(1))
-    Int f_1 = decorplaces::f(1);  SNK_CHECK(16);
-    py::print(f_1);  SNK_CHECK(16);
+    snakehead::Int f_1 = ::snk::decorplaces::f(1);
+    SNK_CHECK(16);
+    snakehead::print(f_1);
+    SNK_CHECK(16);
     // L17: print(f(2))
-    Int f_2 = decorplaces::f(2);  SNK_CHECK(17);
-    py::print(f_2);  SNK_CHECK(17);
+    snakehead::Int f_2 = ::snk::decorplaces::f(2);
+    SNK_CHECK(17);
+    snakehead::print(f_2);
+    SNK_CHECK(17);
 }
 
-// The module's initialisation (decorplaces.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (decorplaces.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
-// L2: import placelib from collections.abc import Callable def d(f: Callable[[int], int]) ->
-//         Callable[[int], int]:
+// L2: import placelib from collections.abc import Callable def d(f: Callable[[int], int]) -> Callable[[int], int]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    decorplaces::snk_h_init();  SNK_CHECK(2);
-}
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void wrapped_closure_0::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->f);
+    ::snk::decorplaces::snk_h_init();
+    SNK_CHECK(2);
 }
 
 }  // namespace snk::decorplaces

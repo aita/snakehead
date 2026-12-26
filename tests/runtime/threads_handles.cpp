@@ -56,7 +56,7 @@ using Held = Handle<Node*>;
 // Two nodes, the second reached through the first, in a handle of the calling thread's.
 Held* hold(std::int64_t v)
 {
-    SNK_ROOT_SLOTS(ctx(), Node*);
+    SNK_ROOTS(ctx(), Node*);
     Node* a = shadow::root<0>(snk_roots_, make<Node>());
     a->value = v;
     Node* b = make<Node>();
@@ -188,7 +188,7 @@ void body()
     snakehead::gc::SharedSettings s = snakehead::gc::shared_settings();
     s.floor_bytes = 32 * 1024;
     snakehead::gc::set_shared_settings(s);
-    SNK_ROOT_SLOTS(ctx(), list<Thread*>);
+    SNK_ROOTS(ctx(), list<Thread*>);
     list<Thread*> ts = shadow::root<0>(snk_roots_, list<Thread*>());
     for (int i = 0; i < lanes; ++i) {
         ts.append(spawn(Work{i, 1500}));

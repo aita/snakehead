@@ -25,7 +25,6 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
   branch only.
 - `main` is the latest release: it only ever moves forward to a tagged commit.
 - With `0.3.0` out, `0.2` gets no more releases, unless a fault is grave.
-- `0.4` is where development goes on; `0.3` gets fixes only.
 
 ## When
 

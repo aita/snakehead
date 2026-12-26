@@ -19,14 +19,11 @@ import snakehead;
 
 namespace snk::int_text_pieces {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -38,7 +35,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -52,52 +49,54 @@ export namespace snk::int_text_pieces {
 
 // L44: @dataclass
 // L45: class D:
-struct D : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int x{};
-    py::member<D> y{};
+struct D : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x{};
+    snakehead::member<D> y{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int x, D* y = nullptr);
+    void init_(snakehead::Int x, D* y = nullptr);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (object.__format__: str(self), for an empty spec)
-    str format_(str);
+    snakehead::str format_(snakehead::str);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Int n{};
+inline snakehead::Int n{};
 
 // L9: def boom() -> int:
-Int boom();
+snakehead::Int boom();
 
 // L13: def g(o: int | None, u: int | str, m: int | float) -> None:
-void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m);
+void g(std::variant<snakehead::Int, std::monostate> o, std::variant<snakehead::Int,
+       snakehead::str> u, std::variant<double, snakehead::Int> m);
 
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
-SNK_SMALL str loc(Optional<Int> a, std::variant<Int, str> b, list<Int> xs);
+SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
+                             std::variant<snakehead::Int, snakehead::str> b,
+                             snakehead::list<snakehead::Int> xs);
 
 // L50: def h(d: D, e: D | None, w: D | str) -> None:
-void h(D* d, D* e, std::variant<D*, str> w);
+void h(D* d, D* e, std::variant<D*, snakehead::str> w);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, n);
+    snakehead::trace(snk_h_tracer, n);
 }
 
 // int_text_pieces.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (int_text_pieces.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (int_text_pieces.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L6: n = 10**5000 def boom() -> int:

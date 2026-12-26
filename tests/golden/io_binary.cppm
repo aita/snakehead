@@ -16,38 +16,31 @@ export module io_binary;
 import snakehead;
 import io;
 
-namespace snk::io_binary {
-
-namespace py = snakehead;
-using py::BaseException, py::Int, py::str;
-
-}  // namespace snk::io_binary
-
 export namespace snk::io_binary {
 
 // L7: def fails(what: str, e: BaseException) -> None:
-void fails(str what, BaseException* e);
+SNK_SMALL void fails(snakehead::str what, snakehead::BaseException* e);
 
 // L11: def writing(path: str) -> None:
-void writing(str path);
+void writing(snakehead::str path);
 
 // L47: def reading(path: str) -> None:
-void reading(str path);
+void reading(snakehead::str path);
 
 // L95: def updating(path: str) -> None:
-void updating(str path);
+void updating(snakehead::str path);
 
 // L110: def raw(path: str) -> None:
-void raw(str path);
+void raw(snakehead::str path);
 
 // L135: def opening(path: str) -> None:
-void opening(str path);
+void opening(snakehead::str path);
 
 // L165: def memory() -> None:
 void memory();
 
 // L187: def total(f: io.BufferedIOBase) -> int:
-Int total(::snk::io::BufferedIOBase* f);
+snakehead::Int total(::snk::io::BufferedIOBase* f);
 
 // L194: def main() -> None:
 void main();
@@ -55,12 +48,10 @@ void main();
 // io_binary.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (io_binary.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (io_binary.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Binary files: open(), the buffered classes and the raw one, and what they raise.""" import
-//         io import os def fails(what: str, e: BaseException) -> None:
+// L1: """Binary files: open(), the buffered classes and the raw one, and what they raise.""" import io import os def fails(what: str, e: BaseException) -> None:
 void snk_h_start();
 
 }  // namespace snk::io_binary

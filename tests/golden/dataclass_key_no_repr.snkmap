@@ -1,23 +1,24 @@
 snakehead-sourcemap 1
 file dataclass_key_no_repr.cppm dataclass_key_no_repr.py
-27 5 class K:
-48 17 class P:
+19 5 class K:
+40 17 class P:
 file dataclass_key_no_repr.impl.cpp dataclass_key_no_repr.py
-25 6 def __init__(self, x: int) -> None:
-27 7 self.x = x
-31 9 def __hash__(self) -> int:
-33 10 return self.x
-37 12 def __eq__(self, o: object) -> bool:
-39 13 return isinstance(o, K) and self.x == o.x
-g 50
-56 22 def main() -> None:
-60 23 d = {P(K(1), 1): 1}
-63 24 try:
-65 25 print(d[P(K(2), 1)])
-l 64 69
-70 27 print("KeyError")
-l 70 71
-73 28 print(d[P(K(1), 1)])
-f 57 77 22 main
-80 31 main()
-f 81 85 1 <module>
+19 6 def __init__(self, x: int) -> None:
+21 7 self.x = x
+25 9 def __hash__(self) -> int:
+27 10 return self.x
+31 12 def __eq__(self, o: object) -> bool:
+33 13 return isinstance(o, K) and self.x == o.x
+g 56
+75 22 def main() -> None:
+82 23 d = {P(K(1), 1): 1}
+86 24 try:
+90 25 print(d[P(K(2), 1)])
+l 87 99
+101 27 print("KeyError")
+l 100 103
+104 24 try:
+106 28 print(d[P(K(1), 1)])
+f 76 116 22 main
+119 31 main()
+f 120 127 1 <module>

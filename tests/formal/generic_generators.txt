@@ -7,7 +7,7 @@ each[int]: accepted with 1 opaque part, raise set verified given the compiler's 
 twice[int]: accepted with 4 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
 evens: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
 stops: accepted with 1 opaque part, raise set verified given the compiler's for opaque parts, frame placement verified
-main: accepted with 19 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
+main: accepted with 18 opaque parts, raise set verified given the compiler's for opaque parts, frame placement verified
 $init: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
 $start: accepted, raise set verified given the compiler's for opaque parts, frame placement verified
 Shape.__init__: accepted, raise set verified, frame placement verified, pure verified

@@ -4,4 +4,4 @@ imports fnmatch
 def main() -> None: may raise UnicodeEncodeError, KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, KeyboardInterrupt, IndexError, KeyError, ValueError; may allocate
-cpp-interface 4bd39076e07a329fab8bf1c070d18c66
+cpp-interface a7820e23fa2660816732354cc7bc9f0f

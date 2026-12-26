@@ -17,133 +17,126 @@ export module sequences;
 
 import snakehead;
 
-namespace snk::sequences {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::sequences
-
 export namespace snk::sequences {
 
 // L9: @dataclass
 // L10: class Unit:
-struct Unit : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
-    Int hp{};
+struct Unit : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
+    snakehead::Int hp{};
     double speed{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, Int hp, double speed);
+    void init_(snakehead::str name, snakehead::Int hp, double speed);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: def score(u: Unit) -> int:
-SNK_SMALL Int score(Unit* u);
+SNK_SMALL snakehead::Int score(Unit* u);
 
 // L21: def by_len(s: str) -> int:
-SNK_SMALL Int by_len(str s);
+SNK_SMALL snakehead::Int by_len(snakehead::str s);
 
 // L48: len
 struct lambda_closure_0 {
-    Int operator()(str snk_h_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L50: lambda w:
 struct lambda_closure_1 {
-    str operator()(str w);
+    snakehead::str operator()(snakehead::str w);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L52: lambda w:
 struct lambda_closure_2 {
-    std::pair<Int, str> operator()(str w);
+    std::pair<snakehead::Int, snakehead::str> operator()(snakehead::str w);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L54: lambda u:
 struct lambda_closure_3 {
-    Int operator()(Unit* u);
+    snakehead::Int operator()(Unit* u);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L55: lambda u:
 struct lambda_closure_4 {
     double operator()(Unit* u);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L56: lambda u:
 struct lambda_closure_5 {
     double operator()(Unit* u);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L57: lambda u:
 struct lambda_closure_6 {
-    Int operator()(Unit* u);
+    snakehead::Int operator()(Unit* u);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L57: lambda u:
 struct lambda_closure_7 {
-    Int operator()(Unit* u);
+    snakehead::Int operator()(Unit* u);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L60: lambda u:
 struct lambda_closure_8 {
-    Int operator()(Unit* u);
+    snakehead::Int operator()(Unit* u);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: len
 struct lambda_closure_9 {
-    Int operator()(str snk_h_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L62: len
 struct lambda_closure_10 {
-    Int operator()(str snk_h_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L63: lambda x:
 struct lambda_closure_11 {
-    Int operator()(Int x);
+    snakehead::Int operator()(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L63: lambda v:
 struct lambda_closure_12 {
     double operator()(double v);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L74: lambda z:
 struct lambda_closure_13 {
-    list<Int> zs;
-    Int operator()(Int z);
+    snakehead::list<snakehead::Int> zs;
+    snakehead::Int operator()(snakehead::Int z);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L25: def main() -> None:

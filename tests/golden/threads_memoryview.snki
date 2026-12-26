@@ -1,9 +1,0 @@
-snakehead-interface 1
-module threads_memoryview (threads_memoryview.py)
-imports snakehead_memoryview threading
-def fill(v: memoryview, k: int) -> None: may raise ValueError, ZeroDivisionError, TypeError, IndexError, KeyboardInterrupt, RecursionError; may allocate
-def total(v: memoryview, out: list[int], at: int) -> None: may raise ValueError, ZeroDivisionError, IndexError, Exception, RuntimeError, KeyboardInterrupt, TypeError, RecursionError; may allocate; escapes v
-def main() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, OverflowError; may allocate
-def $init() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, OverflowError; may allocate
-def $start() -> None: may raise ValueError, MemoryError, TypeError, IndexError, ZeroDivisionError, RecursionError, KeyboardInterrupt, RuntimeError, Exception, OverflowError; may allocate
-cpp-interface f36c828c35978a4ea83e321332dfa753

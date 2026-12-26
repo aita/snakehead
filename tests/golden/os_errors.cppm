@@ -18,14 +18,11 @@ import snakehead;
 
 namespace snk::os_errors {
 
-namespace py = snakehead;
-using py::Any, py::OSError, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -37,7 +34,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -50,30 +47,30 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::os_errors {
 
 // L6: class DeviceError(OSError):
-struct DeviceError : OSError {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct DeviceError : snakehead::OSError {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L10: class NamedError(OSError):
-struct NamedError : OSError {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str path{};
+struct NamedError : snakehead::OSError {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str path{};
 
     // L11: def __init__(self, path: str) -> None:
-    SNK_SMALL void init_(str path);
+    SNK_SMALL void init_(snakehead::str path);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L16: def name(x: object) -> str:
-SNK_SMALL str name(Any x);
+SNK_SMALL snakehead::str name(snakehead::Any x);
 
 // L24: def show(e: OSError) -> None:
-void show(OSError* e);
+void show(snakehead::OSError* e);
 
 // L29: def main() -> None:
 void main();
@@ -81,12 +78,10 @@ void main();
 // os_errors.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (os_errors.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (os_errors.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """OSError made from an errno: the subclass it is, its attributes and its text.""" import sys
-//         class DeviceError(OSError):
+// L1: """OSError made from an errno: the subclass it is, its attributes and its text.""" import sys class DeviceError(OSError):
 void snk_h_start();
 
 }  // namespace snk::os_errors

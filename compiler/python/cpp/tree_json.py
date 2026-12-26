@@ -364,7 +364,7 @@ def read_func(r: Reader) -> Func:
         r.expect("[")
         inits.append(MemberInit(r.string(), read_expr(r)))
         r.expect("]")
-    f = Func(comment, ret, name, params, qual, inits, read_stmts(r), r.optional_integer(), r.string(), r.strings())
+    f = Func(comment, ret, name, params, qual, inits, read_stmts(r), r.optional_integer(), r.string())
     r.expect("]")
     return f
 
@@ -428,7 +428,7 @@ def decl_node(r: Reader, tag: str) -> Decl:
 
 def read_file(r: Reader) -> File:
     r.expect("[")
-    f = File(r.strings(), r.boolean(), r.strings(), r.strings(), r.optional_string(), r.strings(), read_decls(r), [])
+    f = File(r.strings(), r.boolean(), r.strings(), r.strings(), r.optional_string(), r.strings(), read_decls(r))
     r.expect("]")
     return f
 

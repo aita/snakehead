@@ -13,11 +13,8 @@ import snakehead;
 
 namespace snk::delete_::errno_ {
 
-namespace py = snakehead;
-using py::Int;
-
 // L1: def code() -> int:
-SNK_SMALL Int code()
+SNK_SMALL snakehead::Int code()
 {
     return 5;
 }

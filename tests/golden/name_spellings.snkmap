@@ -1,81 +1,81 @@
 snakehead-sourcemap 1
 file name_spellings.cppm name_spellings.py
 0 115 main()
-104 83 class _Shape:
-132 90 def _corners(self) -> Iterator[int]:
-158 49 def inner() -> int:
+103 83 class _Shape:
+131 90 def _corners(self) -> Iterator[int]:
+160 49 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
 0 115 main()
-g 40
-g 46
-69 91 yield self.type
-79 92 yield self._area()
-c 59 91 90 _Shape__corners
-122 87 def _area(self) -> int:
-124 88 return self._side * self._side
-128 90 def _corners(self) -> Iterator[int]:
-f 129 133 90 _corners
-140 18 def pairs() -> None:
-144 19 __x = 1
-145 20 x__ = 2
-146 21 _X = 3
-147 22 X_ = 4
-148 23 __y_ = 5
-149 24 ___y = 6
-150 25 __z__ = 7
-151 26 z____ = 8
-152 27 type = 9
-153 28 type_ = 10
-154 29 _NULL = 11
-155 30 NULL = 12
-156 31 NULL_ = 13
-157 32 _ = 14
-158 33 __ = 15
-159 34 _w = 16
-160 35 w_ = 17
-161 36 __1 = 18
-162 37 case = 19
-163 38 case_ = 20
-164 39 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
-166 40 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
-167 41 print(__1, case, case_)
-f 141 168 18 pairs
-170 49 def inner() -> int:
-172 50 return __n * 10 + n__
-176 44 def nested() -> None:
-180 46 __n = 1
-181 47 n__ = 2
-183 49 def inner() -> int:
-185 52 print(inner())
-f 177 186 44 nested
-189 55 def params(__a: int, a__: int) -> int:
-191 56 return __a * 100 + a__
-199 59 def _Foo() -> int:
-201 60 return 1
-209 63 def Foo_() -> int:
-211 64 return 2
-215 67 def escapes() -> None:
-219 69 __x = 1
-220 70 snk_u_ZuZux = 2
-221 71 a__b = 3
-222 72 a_Zub = 4
-223 73 snk_u_a_Zub = 5
-224 74 Z__ = 6
-225 75 ZZ_Zu = 7
-226 76 snk_h_x = 8
-227 77 snk_ret_ = 9
-228 78 __init__ = 10
-229 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
-f 216 231 67 escapes
-234 100 def classes() -> None:
-242 101 s = _Shape(4, 3)
-244 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
-259 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
-f 235 274 100 classes
-277 106 def main() -> None:
-281 107 pairs()
-282 108 nested()
-283 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
-285 110 escapes()
-286 111 classes()
-f 278 287 106 main
+g 35
+g 41
+80 91 yield self.type
+91 92 yield self._area()
+c 67 104 90 _Shape__corners
+150 87 def _area(self) -> int:
+152 88 return self._side * self._side
+156 90 def _corners(self) -> Iterator[int]:
+f 157 162 90 _corners
+169 18 def pairs() -> None:
+174 19 __x = 1
+175 20 x__ = 2
+176 21 _X = 3
+177 22 X_ = 4
+178 23 __y_ = 5
+179 24 ___y = 6
+180 25 __z__ = 7
+181 26 z____ = 8
+182 27 type = 9
+183 28 type_ = 10
+184 29 _NULL = 11
+185 30 NULL = 12
+186 31 NULL_ = 13
+187 32 _ = 14
+188 33 __ = 15
+189 34 _w = 16
+190 35 w_ = 17
+191 36 __1 = 18
+192 37 case = 19
+193 38 case_ = 20
+194 39 print(__x, x__, _X, X_, __y_, ___y, __z__, z____)
+196 40 print(type, type_, _NULL, NULL, NULL_, _, __, _w, w_)
+197 41 print(__1, case, case_)
+f 170 198 18 pairs
+200 49 def inner() -> int:
+202 50 return __n * 10 + n__
+212 44 def nested() -> None:
+217 46 __n = 1
+218 47 n__ = 2
+219 49 def inner() -> int:
+222 52 print(inner())
+f 213 226 44 nested
+229 55 def params(__a: int, a__: int) -> int:
+231 56 return __a * 100 + a__
+239 59 def _Foo() -> int:
+241 60 return 1
+249 63 def Foo_() -> int:
+251 64 return 2
+255 67 def escapes() -> None:
+260 69 __x = 1
+261 70 snk_u_ZuZux = 2
+262 71 a__b = 3
+263 72 a_Zub = 4
+264 73 snk_u_a_Zub = 5
+265 74 Z__ = 6
+266 75 ZZ_Zu = 7
+267 76 snk_h_x = 8
+268 77 snk_ret_ = 9
+269 78 __init__ = 10
+270 79 print(__x, snk_u_ZuZux, a__b, a_Zub, snk_u_a_Zub, Z__, ZZ_Zu, snk_h_x, snk_ret_, __init__)
+f 256 272 67 escapes
+275 100 def classes() -> None:
+284 101 s = _Shape(4, 3)
+288 102 print(s, s._area(), [k for k in s._corners()], type(s).__name__)
+325 103 print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
+f 276 356 100 classes
+359 106 def main() -> None:
+364 107 pairs()
+366 108 nested()
+369 109 print(params(1, 2), _OFFSET, OFFSET_, _Foo(), Foo_())
+373 110 escapes()
+375 111 classes()
+f 360 377 106 main

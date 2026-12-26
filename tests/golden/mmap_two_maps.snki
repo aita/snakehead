@@ -1,7 +1,0 @@
-snakehead-interface 1
-module mmap_two_maps (mmap_two_maps.py)
-imports snakehead_memoryview io mmap os tempfile os.path
-def main() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, ZeroDivisionError, BufferError; may allocate
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, ZeroDivisionError, BufferError; may allocate
-def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NotImplementedError, ZeroDivisionError, BufferError; may allocate
-cpp-interface f7bb7864382fca2c2ffca3ef57174208

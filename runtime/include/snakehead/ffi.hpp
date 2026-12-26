@@ -11,7 +11,6 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -19,28 +18,18 @@
 #include <string>
 #include <string_view>
 #include <type_traits>
-#include <variant>
 #endif
 
 #include "any.hpp"
 #include "array.hpp"
 #include "bytes.hpp"
 #include "core.hpp"
-#include "exceptions.hpp"
 #include "list.hpp"
 #include "str.hpp"
 #include "threads.hpp"
 #ifdef SNAKEHEAD_GC_MINI
 #include "gc/mini.hpp"
 #endif
-
-SNAKEHEAD_EXPORT namespace snakehead {
-// cffi's ffi.error: what a library opened while the program runs raises (ffi.dlopen, below)
-struct FfiError : Exception {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-};
-}  // namespace snakehead
 
 SNAKEHEAD_EXPORT namespace snakehead::ffi {
 
@@ -974,27 +963,21 @@ struct Destructor {
     // or C that may call the program (extern "Python")
     enum class Runs : std::uint8_t { system, c, program };
     using Function = void (*)();
-    // calls `function`, as its own type, on the pointer; callee: the C function, of a library opened while
-    // the program runs (ffi.dlopen), whose wrapper serves every function of its type
-    void (*call)(Function, void*, const CData* callee) noexcept = nullptr;
+    void (*call)(Function, void*) noexcept = nullptr;   // calls `function`, as its own type, on the pointer
     Function function = nullptr;
     Runs runs = Runs::system;
     inline Destructor() = default;
     template <class F>
     inline explicit Destructor(F* f, Runs what = Runs::system)
-        : call([](Function g, void* p, [[maybe_unused]] const CData* callee) noexcept {
+        : call([](Function g, void* p) noexcept {
               CData d;
               d.data = static_cast<unsigned char*>(p);
-              if constexpr (std::is_invocable_v<F*, const CData*, const CData*>)
-                  static_cast<void>(reinterpret_cast<F*>(g)(callee, &d));
-              else
-                  static_cast<void>(reinterpret_cast<F*>(g)(&d));
+              static_cast<void>(reinterpret_cast<F*>(g)(&d));
           }),
           function(reinterpret_cast<Function>(f)), runs(what)
     {
     }
     CData* operator()(const CData* c, Int size = 0) const;
-    CData* operator()(const CData* c, const CData* callee, Int size = 0) const;
 };
 struct Guarded;   // (ffi.cpp) the pointer and its destructor, in C's memory: they outlive the cdata
 struct CGuard : Object {
@@ -1205,98 +1188,5 @@ SNAKEHEAD_RAISES bytes buffer_slice(const Buffer* b, Int start, Int stop);
 SNAKEHEAD_RAISES bytes buffer_item(const Buffer* b, Int i);
 SNAKEHEAD_RAISES void set_buffer_item(const Buffer* b, Int i, const bytes& v);
 SNAKEHEAD_RAISES void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v);
-
-// -- a library chosen while the program runs: ffi.dlopen of a module whose build file has no C source --
-//
-// The generated code has a LibraryType for the module: the cdef's functions, each with the C type of a
-// pointer to it. A Library holds the system's handle and, for each function, the cdata that lib.NAME
-// is, made (and the function looked up) when it is first read. That cdata's owner is the library, by
-// which a call finds that ffi.dlclose closed it.
-
-struct LibraryFunction {
-    const char* name;
-    const CType* type;
-};
-struct LibraryType {
-    const LibraryFunction* functions;
-    int count;
-};
-
-struct OpenLibrary;   // the system's handle and the locks (ffi.cpp)
-
-struct Library : Object {
-    static const GcType gc_type;
-    static const Descriptor descriptor;
-    const LibraryType* of = nullptr;
-    mutable std::atomic<bool> open{false};
-    OpenLibrary* opened = nullptr;                // in C's memory, with what follows
-    CData** functions = nullptr;                  // of->count of them, with the name after them
-    const char* name = "";
-    inline void trace_fields(Tracer& t) const
-    {
-        for (int k = 0; functions != nullptr && k < of->count; ++k)
-            t.edge(functions[k]);
-    }
-    static void finalize(Object* o) noexcept;   // (the library stays open: a pointer into it may be alive)
-    str repr_() const;
-    inline bool eq_(const Library* other) const { return this == other; }
-    inline Int hash_() const
-    {
-        const auto a = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(this));
-        return snakehead::detail::hash_seen(static_cast<std::int64_t>((a >> 4) | (a << 60)));
-    }
-};
-inline std::uint64_t hash_key(const Library* l) { return snakehead::hash_key(l->hash_()); }
-inline bool key_equal(const Library* a, const Library* b) { return a == b; }
-
-namespace detail {
-SNAKEHEAD_RAISES Library* open_library(const LibraryType& of, const str* path);
-SNAKEHEAD_RAISES CData* find_function(const Library* l, int k);
-// A call through a pointer that is null, or into a closed library: reported as fits reports its error
-bool refuse_call(const CData* f);
-}  // namespace detail
-
-// ffi.dlopen(path): OSError where the system does not load it, as on the web, on iOS and on a board, which load none; without a path (None), what the process holds
-template <const LibraryType& T>
-SNAKEHEAD_RAISES Library* dlopen(const str& path)
-{
-    return detail::open_library(T, &path);
-}
-template <const LibraryType& T>
-SNAKEHEAD_RAISES Library* dlopen()
-{
-    return detail::open_library(T, nullptr);
-}
-template <const LibraryType& T>
-SNAKEHEAD_RAISES Library* dlopen(const std::variant<str, std::monostate>& path)
-{
-    const str* p = std::get_if<str>(&path);
-    return p != nullptr ? dlopen<T>(*p) : dlopen<T>();
-}
-// ffi.dlclose(lib): nothing the second time
-SNAKEHEAD_RAISES void dlclose(const Library* l);
-
-// lib.NAME, the K-th function: ffi.error where the library has none of the name, or is closed
-template <int K>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE CData* library_function(const Library* l)
-{
-    CData* const f = snakehead::load(l->functions[K]);
-    if (f == nullptr) [[unlikely]]
-        return detail::find_function(l, K);
-    return f;
-}
-
-// lib.NAME of a constant, whose value the cdef gives
-template <std::int64_t V>
-SNAKEHEAD_INLINE Int library_constant(const Library*) { return Int::fit(V); }
-
-// What a function is called through: false with the exception reported when it cannot be called
-SNAKEHEAD_INLINE bool callable(const CData* f)
-{
-    const Object* const from = f->owner;
-    if (f->data != nullptr && (from == nullptr || (from->type == &Library::gc_type && static_cast<const Library*>(from)->open.load(std::memory_order_acquire)))) [[likely]]
-        return true;
-    return detail::refuse_call(f);
-}
 
 }  // namespace snakehead::ffi

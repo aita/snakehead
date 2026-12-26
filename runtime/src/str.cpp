@@ -733,6 +733,7 @@ str operator+(const str& a, const str& b)
     return str(str::Joined{}, a, b);
 }
 
+void detail::raise_nan_key() { raise_kind(FaultKind::ValueError, "cannot use a nan as a dict key or a set element"); }
 
 void detail::raise_repeat(const str& s, std::int64_t times)
 {

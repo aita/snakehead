@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file totals.cppm totals.py
-27 5 class Tally:
+20 5 class Tally:
 file totals.impl.cpp totals.py
-26 6 def __init__(self, name: str) -> None:
-28 7 self.name = name
-29 8 self.added = 0
-33 10 def add_all(self, xs: list[int]) -> int:
-37 11 for x in xs:
-38 12 add(x)
-39 13 self.added += x
-43 14 return total()
-f 34 45 10 add_all
+21 6 def __init__(self, name: str) -> None:
+23 7 self.name = name
+24 8 self.added = 0
+28 10 def add_all(self, xs: list[int]) -> int:
+36 11 for x in xs:
+40 12 add(x)
+43 13 self.added += x
+47 14 return total()
+f 29 51 10 add_all
 file report.cppm report.py
 0 13 main()
 file report.impl.cpp report.py
 0 13 main()
-27 6 def main() -> None:
-34 7 t = totals.Tally("report")
-36 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
-42 9 print(label(t.name), share(4))
-f 28 46 6 main
+22 6 def main() -> None:
+31 7 t = totals.Tally("report")
+35 8 print(t.add_all([1, 2, 3]), t.add_all([10]), t.added, total())
+53 9 print(label(t.name), share(4))
+f 23 66 6 main

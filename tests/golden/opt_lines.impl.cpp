@@ -21,154 +21,208 @@ import traceback;
 
 namespace snk::opt_lines {
 
-namespace py = snakehead;
-using py::Exception, py::Int, py::Optional, py::ValueError, py::list, py::str;
-
-constexpr const char* snk_file_ = "opt_lines.py";
-
 // L7: def bad(x: int) -> int:
-Int bad(Int x)
+snakehead::Int bad(snakehead::Int x)
 {
-    SNK_DEF("bad", 7, Int);
-
+    static constexpr snakehead::Function fn_{"bad", "opt_lines.py", 7};
+    SNK_FRAME(snakehead::Int);
+    SNK_ENTER();
     if (x > 1) {
         // L9: raise ValueError("bad")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad"))), 9);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad"))),
+                  9);
     }
     return x;
 }
 
 // L13: def one(k: int, xs: list[int]) -> None:
-void one(Int k, list<Int> xs)
+void one(snakehead::Int k, snakehead::list<snakehead::Int> xs)
 {
-    SNK_DEF("one", 13, void);
-    SNK_ROOTS(k, xs, (Int) sum_of_comp, (Int) x, (Int) min_of_comp, (Int) sum_of_comp_2, (Int) x_4,
-            (list<Int>) comp, (Int) x_5);
-
+    static constexpr snakehead::Function fn_{"one", "opt_lines.py", 13};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(k), decltype(xs), snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<snakehead::Int>,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, k);
+    snakehead::shadow::root<1>(snk_roots_, xs);
     if (k == 0) {
         // L15: print(sum([
         //          bad(x)
         //          for x in xs
         //      ]))
-        Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(15);
+        snakehead::Int snk_h_sum_of_comp_15_18 = 0;
+        snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
+        for (snakehead::Int snk_h_v_x_15_18 : xs) {
+            snakehead::shadow::root<3>(snk_roots_, snk_h_v_x_15_18);
+            SNK_SAFEPOINT(15);
             // L16: bad(x)
-            Int bad_1 = opt_lines::bad(x);  SNK_CHECK(16);
-            sum_of_comp += bad_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+            snakehead::Int bad_1 = ::snk::opt_lines::bad(snk_h_v_x_15_18);
+            SNK_CHECK(16);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18 += bad_1);
+            snakehead::shadow::safe_point_big(snk_h_sum_of_comp_15_18);
+            snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
         }
-        py::print(sum_of_comp);  SNK_CHECK_GC(15);
+        snakehead::print(snk_h_sum_of_comp_15_18);
+        snakehead::shadow::root<2>(snk_roots_, snk_h_sum_of_comp_15_18);
+        SNK_CHECK(15);
+        snakehead::shadow::safe_point();
     } else if (k == 1) {
         // L20: print(min([
         //          bad(x)
         //          for x in xs
         //      ]))
-        Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
-        bool seen_of_comp = false;
-        for (Int x_2 : xs) {  SNK_POLL(20);
-            Int item_of_comp = opt_lines::bad(x_2);  SNK_CHECK(21);
-            if (!seen_of_comp) {
-                min_of_comp = item_of_comp;  SNK_KEEP(min_of_comp);
-                seen_of_comp = true;
-            } else if (item_of_comp < min_of_comp) {
-                min_of_comp = item_of_comp;  SNK_KEEP(min_of_comp);
+        snakehead::Int snk_h_min_of_comp_20_18 = 0;
+        snakehead::shadow::root<4>(snk_roots_, snk_h_min_of_comp_20_18);
+        bool snk_h_seen_of_comp_20_18 = false;
+        for (snakehead::Int snk_h_v_x_20_18 : xs) {
+            SNK_SAFEPOINT(20);
+            snakehead::Int snk_h_item_of_comp_20_18 = ::snk::opt_lines::bad(snk_h_v_x_20_18);
+            SNK_CHECK(21);
+            if (!snk_h_seen_of_comp_20_18) {
+                snakehead::shadow::root<4>(snk_roots_,
+                                           snk_h_min_of_comp_20_18 = snk_h_item_of_comp_20_18);
+                snk_h_seen_of_comp_20_18 = true;
+            } else if (snk_h_item_of_comp_20_18 < snk_h_min_of_comp_20_18) {
+                snakehead::shadow::root<4>(snk_roots_,
+                                           snk_h_min_of_comp_20_18 = snk_h_item_of_comp_20_18);
             }
         }
-        if (!seen_of_comp) {
-            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(20);
+        if (!snk_h_seen_of_comp_20_18) {
+            snakehead::shadow::root<4>(snk_roots_,
+                                       snk_h_min_of_comp_20_18 = snakehead::list_min(snakehead::list<snakehead::Int>()));
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
         }
-        py::print(min_of_comp);  SNK_CHECK_GC(20);
+        snakehead::print(snk_h_min_of_comp_20_18);
+        snakehead::shadow::root<4>(snk_roots_, snk_h_min_of_comp_20_18);
+        SNK_CHECK(20);
+        snakehead::shadow::safe_point();
     } else if (k == 2) {
         // L25: print(len([
         //          bad(x)
         //          for x in xs
         //      ]))
-        std::int64_t len_of_comp = 0;
-        for (Int x_3 : xs) {  SNK_POLL(25);
-            Int item_of_comp_2 = opt_lines::bad(x_3);  SNK_CHECK(26);
-            len_of_comp += 1;
+        std::int64_t snk_h_len_of_comp_25_18 = 0;
+        for (snakehead::Int snk_h_v_x_25_18 : xs) {
+            SNK_SAFEPOINT(25);
+            snakehead::Int snk_h_item_of_comp_25_18 = ::snk::opt_lines::bad(snk_h_v_x_25_18);
+            SNK_CHECK(26);
+            snk_h_len_of_comp_25_18 += 1;
         }
-        py::print(len_of_comp);  SNK_CHECK_GC(25);
+        snakehead::print(snk_h_len_of_comp_25_18);
+        SNK_CHECK(25);
+        snakehead::shadow::safe_point();
     } else if (k == 3) {
         // L30: print(sum([
         //          0 +
         //          bad(x)
         //          for x in xs
         //      ], len(xs)))
-        Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-        for (Int x_4 : xs) {  SNK_KEEP(x_4); SNK_GC_POLL(30);
+        snakehead::Int snk_h_sum_of_comp_30_18 = 0;
+        snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_30_18);
+        for (snakehead::Int snk_h_v_x_30_18 : xs) {
+            snakehead::shadow::root<6>(snk_roots_, snk_h_v_x_30_18);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(30);
             // L31: 0 +
             //      bad(x)
-            Int bad_2 = opt_lines::bad(x_4);  SNK_CHECK(32);
-            sum_of_comp_2 = py::own::add<3>(sum_of_comp_2, 0 +
-                    bad_2);  SNK_KEEP(sum_of_comp_2);
+            snakehead::Int bad_2 = ::snk::opt_lines::bad(snk_h_v_x_30_18);
+            SNK_CHECK(32);
+            snakehead::shadow::root<5>(snk_roots_, snk_h_sum_of_comp_30_18 = snakehead::own::add<3>(snk_h_sum_of_comp_30_18, 0 +
+                    bad_2));
         }
-        py::print(sum_of_comp_2 + py::len(xs));  SNK_CHECK_GC(30);
+        snakehead::print(snk_h_sum_of_comp_30_18 + snakehead::len(xs));
+        SNK_CHECK(30);
+        snakehead::shadow::safe_point();
     } else if (k == 4) {
         // L36: print(sorted([
         //          bad(x)
         //          for x in xs
         //      ]))
-        list<Int> comp;  SNK_KEEP(comp);
-        for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_GC_POLL(36);
+        snakehead::list<snakehead::Int> snk_h_comp_36_21;
+        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_21);
+        for (snakehead::Int snk_h_v_x_36_21 : xs) {
+            snakehead::shadow::root<8>(snk_roots_, snk_h_v_x_36_21);
+            snakehead::shadow::safe_point();
+            SNK_SAFEPOINT(36);
             // L37: bad(x)
-            Int bad_3 = opt_lines::bad(x_5);  SNK_CHECK(37);
-            comp.append(bad_3);
+            snakehead::Int bad_3 = ::snk::opt_lines::bad(snk_h_v_x_36_21);
+            SNK_CHECK(37);
+            snk_h_comp_36_21.append(bad_3);
         }
-        comp.sort(false);  SNK_GC();
-        py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(36);
+        snk_h_comp_36_21.sort(false);
+        snakehead::shadow::safe_point();
+        snakehead::print(snk_h_comp_36_21);
+        snakehead::shadow::root<7>(snk_roots_, snk_h_comp_36_21);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(36);
+        snakehead::shadow::safe_point();
     }
 }
 
 // opt_lines.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::traceback::snk_h_init();  SNK_ROOTS((Int) k_2, (::snk::traceback::FrameSummary*) item_1);
-
-    for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {  SNK_GC_POLL(42);
-
-        const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 5, 1);
-        for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
-            opt_lines::k = k_i_1;
-
-            opt_lines::snk_h_set_k = true;
-            SNK_TRY {
-                // L44: one(k, [1, 2])
-                Int k_1 = opt_lines::k;
-                opt_lines::one(k_1, list<Int>{1, 2});  SNK_CHECK(44);
-            } SNK_EXCEPT(Exception, e) {
-                // L46: print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-                Int k_2 = opt_lines::k;  SNK_KEEP(k_2);
-                list<::snk::traceback::FrameSummary*> extract_tb_1 =
-                        ::snk::traceback::extract_tb(py::exception_traceback_read(e),
-                        Optional<Int>{py::nothing});  SNK_CHECK(46);
-                ::snk::traceback::FrameSummary* item_1 = nullptr;
-                SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);  SNK_KEEP(item_1);
-                py::print(k_2, opt_lines::union_text_(item_1->lineno));
-                        SNK_DROP(item_1); SNK_CHECK(46);
-            } SNK_END_TRY
+    static constexpr snakehead::Function fn_{"<module>", "opt_lines.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::traceback::snk_h_init();
+    SNK_ROOTS(depth_.context(), snakehead::Int, ::snk::traceback::FrameSummary*);
+    for (std::int64_t k_i_1 = 0; k_i_1 < 5; ) {
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(42);
+        const std::int64_t k_i_1_end_1 = snakehead::range_block_end(k_i_1, 5, 1);
+        for (; k_i_1 < k_i_1_end_1; k_i_1++) {
+            snakehead::shadow::safe_point();
+            ::snk::opt_lines::k = k_i_1;
+            ::snk::opt_lines::snk_h_set_k = true;
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    // L44: one(k, [1, 2])
+                    snakehead::Int k_1 = ::snk::opt_lines::k;
+                    ::snk::opt_lines::one(k_1, snakehead::list<snakehead::Int>{1, 2});
+                    SNK_CHECK(44);
+                },
+                snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
+                    SNK_FRAME(void);
+                    // L46: print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+                    snakehead::Int k_2 = ::snk::opt_lines::k;
+                    snakehead::shadow::root<0>(snk_roots_, k_2);
+                    snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 = ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
+                                                                                                                 std::variant<snakehead::Int,
+                                                                                                                 std::monostate>{std::in_place_index<1>});
+                    SNK_CHECK(46);
+                    ::snk::traceback::FrameSummary* item_1 = nullptr;
+                    SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);
+                    snakehead::shadow::root<1>(snk_roots_, item_1);
+                    snakehead::print(k_2, ::snk::opt_lines::union_text_(item_1->lineno));
+                    snakehead::shadow::root<0>(snk_roots_, k_2);
+                    snakehead::shadow::unroot<1>(snk_roots_);
+                    SNK_CHECK(46);
+                }));
+            SNK_PASS
         }
     }
 }
 
-// The module's initialisation (opt_lines.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (opt_lines.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -176,8 +230,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    opt_lines::snk_h_init();  SNK_CHECK(4);
+    ::snk::opt_lines::snk_h_init();
+    SNK_CHECK(4);
 }
 
 }  // namespace snk::opt_lines

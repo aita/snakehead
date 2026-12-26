@@ -1,7 +1,6 @@
-"""SPEC.md 4.3 rows 8 and 8a: tuples and lists with nans made apart. Each
+"""SPEC.md 4.3 rows 8 and 8a: a nan in a tuple or a list compares by value, with no error. Each
 nan here is its own float object (float("nan") makes a new one), so CPython, which takes the same
-object as equal to itself first, takes no two as equal. Three lines differ (KNOWN_STDOUT): nans of the
-same bits are one here, as in PyPy."""
+object as equal to itself first, gives the same answers (a nan equals nothing)."""
 import math
 from typing import NamedTuple
 

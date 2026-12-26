@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file value_optional_alias.cppm value_optional_alias.py
 0 34 run()
-56 9 class Reg:
-71 17 class Mem:
+52 9 class Reg:
+67 17 class Mem:
 file value_optional_alias.impl.cpp value_optional_alias.py
 0 34 run()
-g 30
-g 36
-g 49
-g 58
-64 22 def describe(r: OptReg = None) -> str:
-69 23 return "none" if r is None else f"r{r.num}"
-f 65 77 22 describe
-80 26 def run() -> None:
-85 27 m = Mem(None, 4)
-87 28 n = Mem(Reg(3), 8)
-89 29 print(m, n, m.base is None, n.base is not None)
-91 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
-f 81 100 26 run
+g 23
+g 29
+g 50
+g 59
+79 22 def describe(r: OptReg = None) -> str:
+85 23 return "none" if r is None else f"r{r.num}"
+f 80 100 22 describe
+103 26 def run() -> None:
+109 27 m = Mem(None, 4)
+113 28 n = Mem(Reg(3), 8)
+117 29 print(m, n, m.base is None, n.base is not None)
+123 30 print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
+f 104 146 26 run

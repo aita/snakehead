@@ -55,4 +55,4 @@ def text() -> str: may raise ValueError, KeyboardInterrupt, RecursionError; may 
 def numbered() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, UnicodeEncodeError, RuntimeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, RecursionError, IndexError, MemoryError, OverflowError, ValueError, UnicodeEncodeError, RuntimeError; may allocate
-cpp-interface 6af0507f24de5c7800d21afcfb326cda
+cpp-interface 9a827551990cb3c1d15ad18fba94aba5

@@ -8,4 +8,4 @@ def getenv(key: str, default: str | None) -> str | None: may allocate; escapes k
 def putenv(name: str, value: str) -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name, value
 def unsetenv(name: str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes name
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 17632d3eec0388aa6a7de09b5dd1ced4
+cpp-interface b5c01cbb8023171a84467a2626b446dd

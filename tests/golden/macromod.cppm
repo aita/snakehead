@@ -14,19 +14,12 @@ export module macromod;
 
 import snakehead;
 
-namespace snk::macromod {
-
-namespace py = snakehead;
-
-}  // namespace snk::macromod
-
 export namespace snk::macromod {
 
 // macromod.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (macromod.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (macromod.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L3: import EDOM print(EDOM.code(), EDOM.Err(4).n)

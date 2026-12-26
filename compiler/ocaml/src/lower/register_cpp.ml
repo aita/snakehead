@@ -120,5 +120,4 @@ let program_file ~(root : module_) (ms : module_ list) : C.file =
                    (String.concat ", " (List.map (fun t -> "sizeof(" ^ t ^ ")")
                                           [ program_t; module_t; class_t; function_t; "snakehead::dyn::ClassTable"; "snakehead::dyn::Method"; "snakehead::dyn::Field";
                                             "snakehead::dyn::Param"; "snakehead::Any" ]))
-                   (List.length ms)) ];
-    names = [] }
+                   (List.length ms)) ] }

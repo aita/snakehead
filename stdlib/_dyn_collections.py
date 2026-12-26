@@ -160,109 +160,6 @@ class defaultdict(DictBase):
         return self
 
 
-class _View:
-    """What keys(), values() and items() of a ChainMap or an OrderedDict give: a live view of it."""
-
-    def __init__(self, mapping):
-        self._mapping = mapping
-
-    def __len__(self):
-        return len(self._mapping)
-
-    def __repr__(self):
-        return f"{type(self).__name__}({self._mapping!r})"
-
-    def __contains__(self, item) -> bool:
-        raise NotImplementedError
-
-    def __iter__(self):
-        return iter(self._mapping)
-
-
-def _is_set(x):
-    name = type(x).__name__
-    return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
-
-
-class _SetView(_View):
-    """The operators of collections.abc.Set, which a view of values does not have."""
-
-    def __le__(self, other):
-        return set(self) <= set(other) if _is_set(other) else NotImplemented
-
-    def __lt__(self, other):
-        return set(self) < set(other) if _is_set(other) else NotImplemented
-
-    def __ge__(self, other):
-        return set(self) >= set(other) if _is_set(other) else NotImplemented
-
-    def __gt__(self, other):
-        return set(self) > set(other) if _is_set(other) else NotImplemented
-
-    def __eq__(self, other):
-        return set(self) == set(other) if _is_set(other) else NotImplemented
-
-    def __and__(self, other):
-        return {x for x in other if x in self}
-
-    def __rand__(self, other):
-        return {x for x in other if x in self}
-
-    def __or__(self, other):
-        return {x for xs in (self, other) for x in xs}
-
-    def __ror__(self, other):
-        return {x for xs in (self, other) for x in xs}
-
-    def __sub__(self, other):
-        theirs = set(other)
-        return {x for x in self if x not in theirs}
-
-    def __rsub__(self, other):
-        return {x for x in other if x not in self}
-
-    def __xor__(self, other):
-        return (self - other) | (set(other) - self)
-
-    def __rxor__(self, other):
-        return (self - other) | (set(other) - self)
-
-    def isdisjoint(self, other):
-        "Return True if two sets have a null intersection."
-        for x in other:
-            if x in self:
-                return False
-        return True
-
-
-class odict_keys(_SetView):
-    """What an OrderedDict's keys() gives; its _mapping is the held dict's keys()."""
-
-    def __contains__(self, item) -> bool:
-        return item in self._mapping
-
-    def __reversed__(self):
-        return reversed(self._mapping)
-
-    def __repr__(self):
-        return f"{type(self).__name__}({list(self._mapping)!r})"
-
-
-class odict_items(odict_keys):
-    pass
-
-
-class odict_values(_View):
-    def __contains__(self, item) -> bool:
-        return item in self._mapping
-
-    def __reversed__(self):
-        return reversed(self._mapping)
-
-    def __repr__(self):
-        return f"odict_values({list(self._mapping)!r})"
-
-
 class OrderedDict(DictBase):
     "Dictionary that remembers insertion order"
 
@@ -286,15 +183,6 @@ class OrderedDict(DictBase):
                 self[key] = value
         for key in kwds:
             self[key] = kwds[key]
-
-    def keys(self):
-        return odict_keys(self._d.keys())
-
-    def values(self):
-        return odict_values(self._d.values())
-
-    def items(self):
-        return odict_items(self._d.items())
 
     def __repr__(self):
         return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
@@ -609,46 +497,6 @@ class Counter(DictBase):
         return self._keep_positive()
 
 
-def _items_of(mapping):
-    for key in mapping:
-        yield (key, mapping[key])
-
-
-def _values_of(mapping):
-    for key in mapping:
-        yield mapping[key]
-
-
-class KeysView(_SetView):
-    def __contains__(self, key):
-        return key in self._mapping
-
-
-class ItemsView(_SetView):
-    def __contains__(self, item):
-        key, value = item
-        try:
-            v = self._mapping[key]
-        except KeyError:
-            return False
-        return v is value or v == value
-
-    def __iter__(self):
-        return _items_of(self._mapping)
-
-
-class ValuesView(_View):
-    def __contains__(self, value):
-        for key in self._mapping:
-            v = self._mapping[key]
-            if v is value or v == value:
-                return True
-        return False
-
-    def __iter__(self):
-        return _values_of(self._mapping)
-
-
 class ChainMap:
     """A ChainMap groups multiple dicts (or other mappings) together
     to create a single, updateable view.
@@ -663,13 +511,8 @@ class ChainMap:
 
     def __getitem__(self, key):
         for mapping in self.maps:
-            try:
-                return mapping[key]   # (not `key in mapping`: a defaultdict makes one)
-            except KeyError:
-                pass
-        return getattr(self, "__missing__")(key)
-
-    def __missing__(self, key) -> object:   # (a subclass may give any value)
+            if key in mapping:
+                return mapping[key]
         raise KeyError(key)
 
     def get(self, key, default=None):
@@ -698,16 +541,16 @@ class ChainMap:
         return any([len(m) > 0 for m in self.maps])
 
     def keys(self):
-        return KeysView(self)
+        return self._merged().keys()
 
     def values(self):
-        return ValuesView(self)
+        return [self[key] for key in self._merged()]
 
     def items(self):
-        return ItemsView(self)
+        return [(key, self[key]) for key in self._merged()]
 
     def __repr__(self):
-        return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
+        return "ChainMap(" + ", ".join([repr(m) for m in self.maps]) + ")"
 
     def __eq__(self, other):
         if isinstance(other, ChainMap):
@@ -724,24 +567,12 @@ class ChainMap:
             m = kwargs
         elif kwargs:
             m.update(kwargs)
-        return type(self)(m, *self.maps)
-
-    @classmethod
-    def fromkeys(cls, iterable, value=None, /):
-        "Create a new ChainMap with keys from iterable and values set to value."
-        return cls(dict.fromkeys(iterable, value))
-
-    def copy(self):
-        "New ChainMap or subclass with a new copy of maps[0] and refs to maps[1:]"
-        return type(self)(self.maps[0].copy(), *self.maps[1:])
-
-    def __copy__(self):
-        return self.copy()
+        return ChainMap(m, *self.maps)
 
     @property
     def parents(self):
         "New ChainMap from maps[1:]."
-        return type(self)(*self.maps[1:])
+        return ChainMap(*self.maps[1:])
 
     def __setitem__(self, key, value):
         self.maps[0][key] = value
@@ -751,58 +582,10 @@ class ChainMap:
             raise KeyError(f"Key not found in the first mapping: {key!r}")
         del self.maps[0][key]
 
-    def popitem(self):
-        "Remove and return an item pair from maps[0]. Raise KeyError is maps[0] is empty."
-        try:
-            return self.maps[0].popitem()
-        except KeyError:
-            raise KeyError("No keys found in the first mapping.")
-
     def pop(self, key, *args):
         "Remove *key* from maps[0] and return its value. Raise KeyError if *key* not in maps[0]."
-        try:
-            return self.maps[0].pop(key, *args)
-        except KeyError:
-            raise KeyError(f"Key not found in the first mapping: {key!r}")
-
-    def clear(self):
-        "Clear maps[0], leaving maps[1:] intact."
-        self.maps[0].clear()
-
-    def setdefault(self, key, default=None):
-        "D.setdefault(k[,d]) -> D.get(k,d), also set D[k]=d if k not in D"
-        try:
-            return self[key]
-        except KeyError:
-            self[key] = default
-        return default
-
-    def update(self, other=(), /, **kwds):
-        """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
-        if hasattr(other, "keys"):
-            for key in other.keys():
-                self[key] = other[key]
-        else:
-            for key, value in other:
-                self[key] = value
-        for key, value in kwds.items():
-            self[key] = value
-
-    def __ior__(self, other):
-        self.maps[0].update(other)
-        return self
-
-    def __or__(self, other):
-        if not isinstance(other, (dict, ChainMap)):
-            return NotImplemented
-        m = self.copy()
-        m.maps[0].update(other)
-        return m
-
-    def __ror__(self, other):
-        if not isinstance(other, (dict, ChainMap)):
-            return NotImplemented
-        m = dict(other)
-        for child in reversed(self.maps):
-            m.update(child)
-        return type(self)(m)
+        if key in self.maps[0]:
+            return self.maps[0].pop(key)
+        if args:
+            return args[0]
+        raise KeyError(f"Key not found in the first mapping: {key!r}")

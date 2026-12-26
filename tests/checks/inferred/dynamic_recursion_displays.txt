@@ -1,6 +1,0 @@
-dynamic_recursion_displays.py:4: def queens(n: int, row: int, cols: list[int]) -> int
-dynamic_recursion_displays.py:13: def walk(n: int, seen: set[int]) -> int
-dynamic_recursion_displays.py:17: def fill(n: int, d: dict[int, str]) -> dict[int, str]
-dynamic_recursion_displays.py:22: def last(n: int, best: int | None) -> int | None
-dynamic_recursion_displays.py:27: def mixed(n: int, out: list[Any]) -> list[Any]
-dynamic_recursion_displays.py: 21 names without hints: 3 are Any (parameters 2 of 13, results 1 of 6, locals 0 of 2), 2 hold Any items

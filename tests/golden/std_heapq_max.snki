@@ -2,4 +2,4 @@ snakehead-interface 1
 module std_heapq_max (std_heapq_max.py)
 imports heapq
 def main() -> None: may raise ValueError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 6db9e20415ae1fa22b3a0a39550c26b2
+cpp-interface bbe30895610cb3df82fd954158677678

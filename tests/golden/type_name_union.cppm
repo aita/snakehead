@@ -15,77 +15,74 @@ export module type_name_union;
 
 import snakehead;
 
-namespace snk::type_name_union {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::Optional, py::dict, py::list, py::str;
-
-}  // namespace snk::type_name_union
-
 export namespace snk::type_name_union {
 
 // L5: class A:
-struct A : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct A : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L9: class B(A):
 struct B : A {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L49: class Holder:
-struct Holder : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    std::variant<A*, Int, str> value{};
+struct Holder : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    std::variant<A*, snakehead::Int, snakehead::str> value{};
 
     // L50: def __init__(self, value: int | str | A) -> None:
-    SNK_SMALL void init_(std::variant<A*, Int, str> value);
+    SNK_SMALL void init_(std::variant<A*, snakehead::Int, snakehead::str> value);
 
     // L53: def kind(self) -> str:
-    str kind();
+    snakehead::str kind();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline str v{};
+inline snakehead::str v{};
 inline bool snk_h_set_v{};
-inline std::variant<Int, str> shared{};
+inline std::variant<snakehead::Int, snakehead::str> shared{};
 
 // L16: def f(x: T) -> str:
-str f(std::variant<A*, double, Int, list<Int>, str, std::monostate> x);
+snakehead::str f(std::variant<A*, double, snakehead::Int, snakehead::list<snakehead::Int>,
+                 snakehead::str, std::monostate> x);
 
 // L24: def g(x: int | str, y: A | None, z: dict[str, int] | tuple[int, int]) -> None:
-void g(std::variant<Int, str> x, A* y, std::variant<dict<str, Int>, std::pair<Int, Int>> z);
+void g(std::variant<snakehead::Int, snakehead::str> x, A* y,
+       std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::pair<snakehead::Int,
+       snakehead::Int>> z);
 
 // L41: def h(a: int | None, b: str | None) -> None:
-void h(Optional<Int> a, Optional<str> b);
+void h(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::str,
+       std::monostate> b);
 
 // L60: def names(xs: list[int | str]) -> list[str]:
-list<str> names(list<std::variant<Int, str>> xs);
+snakehead::list<snakehead::str> names(snakehead::list<std::variant<snakehead::Int,
+                                      snakehead::str>> xs);
 
 // L64: def first(xs: list[int | str]) -> str:
-str first(list<std::variant<Int, str>> xs);
+snakehead::str first(snakehead::list<std::variant<snakehead::Int, snakehead::str>> xs);
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, v);
-    py::trace(tracer, shared);
+    snakehead::trace(snk_h_tracer, v);
+    snakehead::trace(snk_h_tracer, shared);
 }
 
 // type_name_union.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (type_name_union.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (type_name_union.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L20: for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):

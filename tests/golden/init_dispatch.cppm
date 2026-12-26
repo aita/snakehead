@@ -18,43 +18,36 @@ export module init_dispatch;
 
 import snakehead;
 
-namespace snk::init_dispatch {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::init_dispatch
-
 export namespace snk::init_dispatch {
 
 struct Widget;
-str label_of(Widget* w);
-Int grow_list(list<Int> xs);
+snakehead::str label_of(Widget* w);
+snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 
 // L10: class Base:
-struct Base : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Base : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
 
     // L11: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L15: def describe(self) -> str:
-    virtual str describe();
+    virtual snakehead::str describe();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L19: class Derived(Base):
 struct Derived : Base {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L20: def describe(self) -> str:
-    SNK_SMALL str describe() override;
+    SNK_SMALL snakehead::str describe() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 struct Widget;
@@ -62,80 +55,80 @@ struct Widget;
 // L35: def grow(k: int) -> int:
 struct grow_closure_0 {
     Widget* self_;
-    Int operator()(Int k);
-    void trace_fields(py::Tracer& t) const;
+    snakehead::Int operator()(snakehead::Int k);
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L28: class Widget:
-struct Widget : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    str label{};
-    Int size{};
+struct Widget : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::str label{};
+    snakehead::Int size{};
 
     // L29: def __init__(self, n: int) -> None:
-    void init_(Int n);
+    void init_(snakehead::Int n);
 
     // L40: def kind(self) -> str:
-    virtual str kind();
+    virtual snakehead::str kind();
 
     // L43: def scale(self) -> int:
-    virtual Int scale();
+    virtual snakehead::Int scale();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L47: class BigWidget(Widget):
 struct BigWidget : Widget {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L48: def kind(self) -> str:
-    SNK_SMALL str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
     // L51: def scale(self) -> int:
-    SNK_SMALL Int scale() override;
+    SNK_SMALL snakehead::Int scale() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L55: class Named:
-struct Named : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str text{};
+struct Named : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str text{};
 
     // L56: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L60: def __str__(self) -> str:
-    virtual str str_();
+    virtual snakehead::str str_();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L64: class Special(Named):
 struct Special : Named {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L65: def __str__(self) -> str:
-    SNK_SMALL str str_() override;
+    SNK_SMALL snakehead::str str_() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L69: @dataclass
 // L70: class Shape:
-struct Shape : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str name{};
+struct Shape : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str name{};
     double area{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, double area = 0.0);
+    void init_(snakehead::str name, double area = 0.0);
 
     // L74: def __post_init__(self) -> None:
     SNK_SMALL void post_init_();
@@ -143,128 +136,128 @@ struct Shape : Object {
     // L77: def compute(self) -> float:
     virtual double compute();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L81: @dataclass
 // L82: class Square(Shape):
 struct Square : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     double side{};
 
     // (the __init__ @dataclass generates)
-    void init_(str name, double area = 0.0, double side = 1.0);
+    void init_(snakehead::str name, double area = 0.0, double side = 1.0);
 
     // L85: def compute(self) -> float:
     SNK_SMALL double compute() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L89: class Circle(Shape):
 struct Circle : Shape {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L90: def compute(self) -> float:
     SNK_SMALL double compute() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L94: class Root:
-struct Root : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str tag{};
+struct Root : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str tag{};
 
     // L95: def __init__(self) -> None:
     SNK_SMALL void init_();
 
     // L99: def kind(self) -> str:
-    virtual str kind();
+    virtual snakehead::str kind();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L103: class Middle(Root):
 struct Middle : Root {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str k{};
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str k{};
 
     // L104: def __init__(self, k: str) -> None:
-    SNK_SMALL void init_(str k);
+    SNK_SMALL void init_(snakehead::str k);
 
     // L108: def kind(self) -> str:
-    str kind() override;
+    snakehead::str kind() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L112: class Leaf(Middle):
 struct Leaf : Middle {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L113: def kind(self) -> str:
-    SNK_SMALL str kind() override;
+    SNK_SMALL snakehead::str kind() override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L122: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L123: def __init__(self, xs: list[int]) -> None:
-    SNK_SMALL void init_(list<Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L127: class Counted:
-struct Counted : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Counted : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L128: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L132: class FromOrder(Counted):
 struct FromOrder : Counted {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L133: def __init__(self, xs: list[int]) -> None:
-    SNK_SMALL void init_(list<Int> xs);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L137: class FromComprehension(Counted):
 struct FromComprehension : Counted {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L138: def __init__(self, xs: list[int]) -> None:
-    void init_(list<Int> xs);
+    void init_(snakehead::list<snakehead::Int> xs);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: def label_of(w: "Widget") -> str:
-SNK_SMALL str label_of(Widget* w);
+SNK_SMALL snakehead::str label_of(Widget* w);
 
 // L117: def grow_list(xs: list[int]) -> int:
-SNK_SMALL Int grow_list(list<Int> xs);
+SNK_SMALL snakehead::Int grow_list(snakehead::list<snakehead::Int> xs);
 
 // L142: def main() -> None:
 void main();

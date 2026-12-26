@@ -22,4 +22,4 @@ def _exception_only(exc: BaseException | None) -> list[str]: may raise ValueErro
 def _seen_in(exc: BaseException, seen: list[BaseException]) -> bool: noalloc
 def format_exception(exc: BaseException | None, limit: int | None, chain: bool) -> list[str]: may raise IndexError, ValueError; may allocate; escapes exc, limit
 def $init() -> None: noalloc
-cpp-interface 6e1d6903de4f2b0ba231a8e840f0fc7a
+cpp-interface f59c29e236847e0eddda0c02c46b0a20

@@ -1,85 +1,88 @@
 snakehead-sourcemap 1
 file claims.cppm claims.py
 0 126 main()
-32 14 class Vec:
-47 25 class Body:
-73 48 class Rock(Body):
+25 14 class Vec:
+40 25 class Body:
+66 48 class Rock(Body):
 file claims.impl.cpp claims.py
 0 126 main()
-30 18 def __add__(self, other: "Vec") -> "Vec":
-32 19 return Vec(self.x + other.x, self.y + other.y)
-36 21 def scaled(self, k: float) -> "Vec":
-38 22 return Vec(self.x * k, self.y * k)
-42 26 def __init__(self, pos: Vec, vel: Vec) -> None:
-44 27 self.pos = pos
-45 28 self.vel = vel
-46 29 self.steps = 0
-52 33 def step(self, dt: float) -> None:
-56 34 self.pos = self.pos + self.vel.scaled(dt)
-57 35 n = self.steps
-58 36 if 0 <= n < 1000000:
-59 37 self.steps = n + 1
-f 53 61 33 step
-64 40 def speed(self) -> float:
-66 41 return abs(self.vel.x) + abs(self.vel.y)
-70 43 def label(self) -> str:
-72 44 return "body"
-76 50 def label(self) -> str:
-78 51 return "rock"
-84 56 def clamp(v: float, lo: float, hi: float) -> float:
-86 57 if v < lo:
-87 58 return lo
-89 59 if v > hi:
-90 60 return hi
-92 61 return v
-97 65 def peak(xs: list[int], n: int) -> int:
-101 66 s = 0
-104 67 for i in range(n):
-115 68 s = max(s, xs[i])
-130 69 return s
-f 98 131 65 peak
-135 73 def fib(n: int) -> int:
-139 74 if n < 2:
-140 75 return n
-144 76 return fib(n - 1) + fib(n - 2)
-f 136 147 73 fib
-151 80 def count_in(d: dict[str, int], keys: list[str]) -> int:
-155 81 found = 0
-156 82 for k in keys:
-159 83 if k in d and d[k] > 0:
-163 84 found += 1
-167 85 return found
-f 152 168 80 count_in
-172 90 def count_safe(d: dict[str, int], keys: list[str]) -> int:
-176 91 found = 0
-177 92 for k in keys:
-178 93 try:
-180 94 found += d[k]
-l 179 183
-l 184 184
-186 97 return found
-f 173 187 90 count_safe
-191 101 def at(xs: list[int], i: int) -> int:
-196 102 try:
-198 103 return peak(xs, i)
-l 197 200
-201 105 return -1
-l 201 202
-203 102 try:
-f 192 204 101 at
-207 108 def main() -> None:
-215 109 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
-216 110 for _ in range(4):
-219 111 b.step(0.25)
-222 112 print(b.pos.x, b.pos.y, b.steps)
-223 113 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
-226 114 print(fib(20))
-229 115 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-233 116 print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
-237 117 print(at([1, 2], 3), at([1, 2], 2))
-240 118 r = Rock(Vec(1.0, 1.0), Vec(-2.0, 0.5))
-242 119 print(r.label(), r.speed(), b.label())
-246 120 xs = [1, 2, 3]
-248 121 print(peak(xs, 3))
-251 122 print(peak(xs, 4))
-f 208 253 108 main
+25 18 def __add__(self, other: "Vec") -> "Vec":
+27 19 return Vec(self.x + other.x, self.y + other.y)
+31 21 def scaled(self, k: float) -> "Vec":
+33 22 return Vec(self.x * k, self.y * k)
+46 26 def __init__(self, pos: Vec, vel: Vec) -> None:
+48 27 self.pos = pos
+49 28 self.vel = vel
+50 29 self.steps = 0
+56 33 def step(self, dt: float) -> None:
+61 34 self.pos = self.pos + self.vel.scaled(dt)
+62 35 n = self.steps
+63 36 if 0 <= n < 1000000:
+64 37 self.steps = n + 1
+f 57 66 33 step
+69 40 def speed(self) -> float:
+71 41 return abs(self.vel.x) + abs(self.vel.y)
+75 43 def label(self) -> str:
+77 44 return "body"
+95 50 def label(self) -> str:
+97 51 return "rock"
+116 56 def clamp(v: float, lo: float, hi: float) -> float:
+118 57 if v < lo:
+119 58 return lo
+121 59 if v > hi:
+122 60 return hi
+124 61 return v
+129 65 def peak(xs: list[int], n: int) -> int:
+134 66 s = 0
+137 67 for i in range(n):
+149 68 s = max(s, xs[i])
+155 67 for i in range(n):
+159 68 s = max(s, xs[i])
+165 69 return s
+f 130 166 65 peak
+170 73 def fib(n: int) -> int:
+175 74 if n < 2:
+176 75 return n
+181 76 return fib(n - 1) + fib(n - 2)
+f 171 188 73 fib
+192 80 def count_in(d: dict[str, int], keys: list[str]) -> int:
+198 81 found = 0
+199 82 for k in keys:
+203 83 if k in d and d[k] > 0:
+207 84 found += 1
+211 85 return found
+f 194 212 80 count_in
+216 90 def count_safe(d: dict[str, int], keys: list[str]) -> int:
+222 91 found = 0
+227 92 for k in keys:
+231 93 try:
+235 94 found += d[k]
+l 232 239
+l 240 241
+242 93 try:
+244 97 return found
+f 218 245 90 count_safe
+249 101 def at(xs: list[int], i: int) -> int:
+255 102 try:
+259 103 return peak(xs, i)
+l 256 262
+264 105 return -1
+l 263 265
+266 102 try:
+f 250 268 101 at
+271 108 def main() -> None:
+282 109 b = Body(Vec(0.0, 0.0), Vec(1.5, -0.5))
+285 110 for _ in range(4):
+289 111 b.step(0.25)
+293 112 print(b.pos.x, b.pos.y, b.steps)
+296 113 print(clamp(3.5, 0.0, 1.0), clamp(-2.0, 0.0, 1.0), clamp(0.25, 0.0, 1.0))
+300 114 print(fib(20))
+306 115 print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+314 116 print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
+322 117 print(at([1, 2], 3), at([1, 2], 2))
+331 118 r = Rock(Vec(1.0, 1.0), Vec(-2.0, 0.5))
+335 119 print(r.label(), r.speed(), b.label())
+343 120 xs = [1, 2, 3]
+346 121 print(peak(xs, 3))
+352 122 print(peak(xs, 4))
+f 272 358 108 main

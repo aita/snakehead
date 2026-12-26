@@ -12,4 +12,4 @@ def _long_has_args(opt: str, longopts: list[str]) -> tuple[int, str]: may raise 
 def _do_shorts(opts: list[tuple[str, str]], optstring: str, shortopts: str, args: list[str], at: int) -> int: may raise IndexError, getopt.GetoptError; may allocate; escapes optstring, at
 def _short_has_arg(opt: str, shortopts: str) -> int: may raise getopt.GetoptError; may allocate; escapes opt
 def $init() -> None: noalloc
-cpp-interface d909b34e5f68103de3d27b837f578293
+cpp-interface 0cb4712ebe2ce92efa912f0b97c139ca

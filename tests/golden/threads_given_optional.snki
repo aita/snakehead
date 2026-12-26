@@ -6,4 +6,4 @@ def other() -> None: may allocate
 def make() -> Thread: may raise TypeError, KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate
 def $init() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError, UnicodeEncodeError; may allocate
-cpp-interface 88737537eaad41c14d65c4c119c4a2f9
+cpp-interface cb810cb8ee7c3a58559810bf7476e23f

@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a
-//         class's methods.
+// slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods.
 module;
 
 #include <string>
@@ -22,14 +21,11 @@ import snakehead_slice;
 
 namespace snk::slice_objects {
 
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
+        using snakehead::str_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -41,7 +37,7 @@ template <class... Ts>
 std::string union_repr_(const std::variant<Ts...>& v)
 {
     return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
+        using snakehead::repr_text;
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -54,48 +50,49 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::slice_objects {
 
 // L5: class Row:
-struct Row : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> d{};
+struct Row : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> d{};
 
     // L6: def __init__(self, d: list[int]) -> None:
-    SNK_SMALL void init_(list<Int> d);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> d);
 
     // L9: def __getitem__(self, k: int | slice) -> int | list[int]:
-    std::variant<Int, list<Int>> snk_u_ZuZugetitem_Zu(
-            std::variant<Int, ::snk::snakehead_slice::slice*> k);
+    std::variant<snakehead::Int, snakehead::list<snakehead::Int>> snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
+                                                                                       ::snk::snakehead_slice::slice*> k);
 
     // L15: def __setitem__(self, k: int | slice, v: int) -> None:
-    void snk_u_ZuZusetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*> k, Int v);
+    void snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> k,
+                              snakehead::Int v);
 
     // L22: def __delitem__(self, k: slice) -> None:
     void snk_u_ZuZudelitem_Zu(::snk::snakehead_slice::slice* k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L26: class Text:
-struct Text : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    str s{};
+struct Text : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::str s{};
 
     // L27: def __init__(self, s: str) -> None:
-    SNK_SMALL void init_(str s);
+    SNK_SMALL void init_(snakehead::str s);
 
     // L34: def __getitem__(self, k: int | slice) -> "str | Text":
-    std::variant<Text*, str> snk_u_ZuZugetitem_Zu(
-            std::variant<Int, ::snk::snakehead_slice::slice*> k);
+    std::variant<Text*, snakehead::str> snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
+                                                             ::snk::snakehead_slice::slice*> k);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L40: def show(s: slice) -> None:
 void show(::snk::snakehead_slice::slice* s);
 
 // L45: def noisy(n: int) -> int:
-SNK_SMALL Int noisy(Int n);
+SNK_SMALL snakehead::Int noisy(snakehead::Int n);
 
 // L50: def every() -> None:
 void every();
@@ -106,12 +103,10 @@ void main();
 // slice_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (slice_objects.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (slice_objects.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given
-//         to a class's methods.""" from typing import overload class Row:
+// L1: """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods.""" from typing import overload class Row:
 void snk_h_start();
 
 }  // namespace snk::slice_objects

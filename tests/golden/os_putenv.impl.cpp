@@ -23,121 +23,180 @@ import subprocess;
 
 namespace snk::os_putenv {
 
-namespace py = snakehead;
-using py::Int, py::Optional, py::bytes, py::dict, py::list, py::str;
-
-constexpr const char* snk_file_ = "os_putenv.py";
-
 // L9: def child() -> str:
-str child()
+snakehead::str child()
 {
-    SNK_DEF("child", 9, str);
-
-    // L10: return subprocess.run([sys.argv[1], "-c", CHILD], capture_output=True,
-    //         text=True).stdout.strip()
-    str item_1{};
-    SNK_REQUIRE(py::sys::argv.item(1, item_1), 10);
-            SNK_ROOTS(item_1,
-                    (
-                    std::variant<::snk::subprocess::CompletedProcess<bytes>*,
-                    ::snk::subprocess::CompletedProcess<str>*>) run_1,
-                    (::snk::subprocess::CompletedProcess<str>*) tmp_1, (str) stdout_1);
-    std::variant<::snk::subprocess::CompletedProcess<bytes>*,
-            ::snk::subprocess::CompletedProcess<str>*> run_1 =
-            ::snk::subprocess::run(std::variant<::snk::snakehead_files::PathLike*, list<str>, str>{
-            std::in_place_index<1>, list<str>{item_1, "-c", os_putenv::CHILD}}, -1,
-            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
-            std::variant<::snk::io::IOBase*, Int, std::monostate>{std::in_place_index<2>},
-            Optional<Int>{py::nothing}, true, false,
-            std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
-            std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
-            Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
-            Optional<list<Int>>{py::nothing},
-            std::variant<bytes, str, std::monostate>{std::in_place_index<2>}, true,
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>}, false,
-            Optional<bool>{py::some, true}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
-            Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1,
-            -1, Optional<Int>{py::nothing});  SNK_KEEP(run_1); SNK_DROP(item_1); SNK_CHECK_GC(10);
-    ::snk::subprocess::CompletedProcess<str>* tmp_1 =
-            py::overload_member<1>(run_1, "run", "CompletedProcess",
-            "CompletedProcess|CompletedProcess");
-            SNK_KEEP(tmp_1); SNK_DROP(run_1); SNK_CHECK_GC(10);
-    str stdout_1 = tmp_1->stdout_();  SNK_KEEP(stdout_1); SNK_DROP(tmp_1); SNK_CHECK(10);
+    static constexpr snakehead::Function fn_{"child", "os_putenv.py", 9};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
+    // L10: return subprocess.run([sys.argv[1], "-c", CHILD], capture_output=True, text=True).stdout.strip()
+    snakehead::str item_1{};
+    SNK_REQUIRE(snakehead::sys::argv.item(1, item_1), 10);
+    SNK_ROOTS(depth_.context(), snakehead::str,
+              std::variant<::snk::subprocess::CompletedProcess<snakehead::bytes>*,
+              ::snk::subprocess::CompletedProcess<snakehead::str>*>,
+              ::snk::subprocess::CompletedProcess<snakehead::str>*, snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, item_1);
+    std::variant<::snk::subprocess::CompletedProcess<snakehead::bytes>*, ::snk::subprocess::CompletedProcess<snakehead::str>*> run_1 = ::snk::subprocess::run(std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                                                              snakehead::list<snakehead::str>,
+                                                                                                                                                              snakehead::str>{std::in_place_index<1>, snakehead::list<snakehead::str>{item_1, "-c", ::snk::os_putenv::CHILD}},
+                                                                                                                                                              -1,
+                                                                                                                                                              std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                                                              snakehead::str,
+                                                                                                                                                              std::monostate>{std::in_place_index<2>},
+                                                                                                                                                              std::variant<::snk::io::IOBase*,
+                                                                                                                                                              snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<2>},
+                                                                                                                                                              std::variant<::snk::io::IOBase*,
+                                                                                                                                                              snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<2>},
+                                                                                                                                                              std::variant<::snk::io::IOBase*,
+                                                                                                                                                              snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<2>},
+                                                                                                                                                              std::variant<snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              true,
+                                                                                                                                                              false,
+                                                                                                                                                              std::variant<::snk::snakehead_files::PathLike*,
+                                                                                                                                                              snakehead::str,
+                                                                                                                                                              std::monostate>{std::in_place_index<2>},
+                                                                                                                                                              std::variant<snakehead::dict<snakehead::str,
+                                                                                                                                                              snakehead::str>,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<bool,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              0,
+                                                                                                                                                              true,
+                                                                                                                                                              false,
+                                                                                                                                                              std::variant<snakehead::list<snakehead::Int>,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<snakehead::bytes,
+                                                                                                                                                              snakehead::str,
+                                                                                                                                                              std::monostate>{std::in_place_index<2>},
+                                                                                                                                                              true,
+                                                                                                                                                              std::variant<double,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              false,
+                                                                                                                                                              std::variant<bool,
+                                                                                                                                                              std::monostate>{std::in_place_index<0>, true},
+                                                                                                                                                              std::variant<snakehead::str,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<snakehead::str,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              std::variant<snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>},
+                                                                                                                                                              -1,
+                                                                                                                                                              -1,
+                                                                                                                                                              std::variant<snakehead::Int,
+                                                                                                                                                              std::monostate>{std::in_place_index<1>});
+    snakehead::shadow::root<1>(snk_roots_, run_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(10);
+    snakehead::shadow::safe_point();
+    ::snk::subprocess::CompletedProcess<snakehead::str>* tmp_1 = snakehead::overload_member<1>(run_1,
+                                                                                               "run",
+                                                                                               "CompletedProcess",
+                                                                                               "CompletedProcess|CompletedProcess");
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::root<1>(snk_roots_, run_1);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(10);
+    snakehead::shadow::safe_point();
+    snakehead::str stdout_1 = tmp_1->stdout_();
+    snakehead::shadow::root<3>(snk_roots_, stdout_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(10);
     return stdout_1.strip();
 }
 
 // L13: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 13, void);
-
-    ::snk::os::putenv("SNAKEHEAD_PUTENV", "one");  SNK_CHECK_GC(14);
-    py::print(os_putenv::union_text_(
-            ::snk::snakehead_osbase::environ_->get("SNAKEHEAD_PUTENV", Optional<str>{py::nothing})),
-            os_putenv::union_text_(::snk::os::getenv("SNAKEHEAD_PUTENV",
-            Optional<str>{py::nothing})));  SNK_CHECK_GC(15);
-    if (py::len(py::sys::argv) > 1) {
+    static constexpr snakehead::Function fn_{"main", "os_putenv.py", 13};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::os::putenv("SNAKEHEAD_PUTENV", "one");
+    SNK_CHECK(14);
+    snakehead::shadow::safe_point();
+    snakehead::print(::snk::os_putenv::union_text_(::snk::snakehead_osbase::environ_->get("SNAKEHEAD_PUTENV", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})),
+                     ::snk::os_putenv::union_text_(::snk::os::getenv("SNAKEHEAD_PUTENV", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})));
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    if (snakehead::len(snakehead::sys::argv) > 1) {
         // L17: print(child())
-        str child_1 = os_putenv::child();  SNK_CHECK(17);
-        py::print(child_1);  SNK_CHECK_GC(17);
+        snakehead::str child_1 = ::snk::os_putenv::child();
+        SNK_CHECK(17);
+        snakehead::print(child_1);
+        SNK_CHECK(17);
+        snakehead::shadow::safe_point();
     }
-    ::snk::os::unsetenv("SNAKEHEAD_PUTENV");  SNK_CHECK(18);
-    py::print(os_putenv::union_text_(
-            ::snk::snakehead_osbase::environ_->get("SNAKEHEAD_PUTENV",
-            Optional<str>{py::nothing})));  SNK_CHECK_GC(19);
-    if (py::len(py::sys::argv) > 1) {
+    ::snk::os::unsetenv("SNAKEHEAD_PUTENV");
+    SNK_CHECK(18);
+    snakehead::print(::snk::os_putenv::union_text_(::snk::snakehead_osbase::environ_->get("SNAKEHEAD_PUTENV",
+                                                                                          std::variant<snakehead::str,
+                                                                                          std::monostate>{std::in_place_index<1>})));
+    SNK_CHECK(19);
+    snakehead::shadow::safe_point();
+    if (snakehead::len(snakehead::sys::argv) > 1) {
         // L21: print(child())
-        str child_2 = os_putenv::child();  SNK_CHECK(21);
-        py::print(child_2);  SNK_CHECK_GC(21);
+        snakehead::str child_2 = ::snk::os_putenv::child();
+        SNK_CHECK(21);
+        snakehead::print(child_2);
+        SNK_CHECK(21);
+        snakehead::shadow::safe_point();
     }
 }
 
 // os_putenv.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
-    ::snk::subprocess::snk_h_init();  SNK_CHECK_GC(1);
-    ::snk::os::snk_h_init();  SNK_CHECK(2);
-    ::snk::subprocess::_snk_on_this_system();  SNK_CHECK(3);
-
-    os_putenv::CHILD = py::stored_global<str>(
-            "import os; print(os.environ.get('SNAKEHEAD_PUTENV'))");  SNK_GC();
-
-    os_putenv::main();  SNK_CHECK(24);
+    static constexpr snakehead::Function fn_{"<module>", "os_putenv.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    ::snk::subprocess::snk_h_init();
+    SNK_CHECK(1);
+    snakehead::shadow::safe_point();
+    ::snk::os::snk_h_init();
+    SNK_CHECK(2);
+    ::snk::subprocess::_snk_on_this_system();
+    SNK_CHECK(3);
+    ::snk::os_putenv::CHILD = snakehead::stored_global<snakehead::str>("import os; print(os.environ.get('SNAKEHEAD_PUTENV'))");
+    snakehead::shadow::safe_point();
+    ::snk::os_putenv::main();
+    SNK_CHECK(24);
 }
 
-// The module's initialisation (os_putenv.py's top): it runs once, at the first import of the module
-//         (again after one that raised).
+// The module's initialisation (os_putenv.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
-    static bool rooted = false;
-    if (!rooted) {
-        rooted = true;
-        py::add_root_tracer(&snk_h_trace, nullptr);
+    snk_h_done = true;
+    static bool snk_h_rooted = false;
+    if (!snk_h_rooted) {
+        snk_h_rooted = true;
+        snakehead::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
-// L1: """os.putenv() and os.unsetenv(): the process's own environment, which os.environ does not
-//         follow.""" import os import subprocess import sys CHILD = "import os;
-//         print(os.environ.get('SNAKEHEAD_PUTENV'))" def child() -> str:
+// L1: """os.putenv() and os.unsetenv(): the process's own environment, which os.environ does not follow.""" import os import subprocess import sys CHILD = "import os; print(os.environ.get('SNAKEHEAD_PUTENV'))" def child() -> str:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    os_putenv::snk_h_init();  SNK_CHECK(1);
+    ::snk::os_putenv::snk_h_init();
+    SNK_CHECK(1);
 }
 
 }  // namespace snk::os_putenv

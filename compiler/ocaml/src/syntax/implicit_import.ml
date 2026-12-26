@@ -69,10 +69,9 @@ let binds n (body : A.stmt list) =
 (* The files of sys, which io makes when they are first read, and io's function for each *)
 let sys_files = [ ("stdin", "_sys_stdin"); ("stdout", "_sys_stdout"); ("stderr", "_sys_stderr") ]
 
-(* The rest of sys, which stdlib/snakehead_sys.py defines (sys.path: stdlib/_snakehead_path.py, which a program that
-   does not read it is without) *)
+(* The rest of sys, which stdlib/snakehead_sys.py defines *)
 let sys_values = List.map (fun n -> (n, "_sys_" ^ n))
-    [ "platform"; "byteorder"; "maxunicode"; "float_info"; "getdefaultencoding"; "getfilesystemencoding"; "exit"; "path" ]
+    [ "platform"; "byteorder"; "maxunicode"; "float_info"; "getdefaultencoding"; "getfilesystemencoding"; "exit" ]
 
 (* sys.version_info, the CPython whose behaviour is Snakehead's: read as a constant *)
 let version = [ 3; 14 ]
@@ -278,7 +277,7 @@ let files ~allowed (m : A.module_) : A.module_ =
   (* (a standard stream that only a print() names is the print()'s own) *)
   let used = List.filter (fun n -> not (String.starts_with ~prefix:"_sys_" n) || reads n body) !used in
   let body = List.fold_left (fun body n -> add ~m:"io" n body) body used in
-  { A.body = List.fold_left (fun body n -> add ~m:(if n = "_sys_path" then "_snakehead_path" else "snakehead_sys") n body) body values }
+  { A.body = List.fold_left (fun body n -> add ~m:"snakehead_sys" n body) body values }
 
 (* -- modules of stdlib/ that some systems do not have yet ------------------------------------------- *)
 

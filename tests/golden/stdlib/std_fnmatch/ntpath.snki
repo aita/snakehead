@@ -1,0 +1,6 @@
+snakehead-interface 1
+module ntpath (../../stdlib/ntpath.py)
+imports errno_ snakehead_files snakehead_osbase
+def normcase(s: PathLike | str) -> str: may allocate; escapes s
+def $init() -> None: may raise Exception, UnicodeDecodeError, LookupError, ValueError; may allocate
+cpp-interface a3cbe67ac4146dce667a3616e995e26f

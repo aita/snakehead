@@ -15,44 +15,39 @@ export module threads_barrier;
 import snakehead;
 import threading;
 
-namespace snk::threads_barrier {
-
-namespace py = snakehead;
-using py::Int, py::Optional, py::list, py::str;
-
-}  // namespace snk::threads_barrier
-
 export namespace snk::threads_barrier {
 
 inline ::snk::threading::Lock* lock{};
-inline list<str> log = list<str>::of_object(nullptr);
-inline list<Int> rounds = list<Int>::of_object(nullptr);
-inline list<Int> arrived = list<Int>::of_object(nullptr);
+inline snakehead::list<snakehead::str> log = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> rounds = snakehead::list<snakehead::Int>::of_object(nullptr);
+inline snakehead::list<snakehead::Int> arrived = snakehead::list<snakehead::Int>::of_object(nullptr);
 
 // L13: def note(text: str) -> None:
-void note(str text);
+void note(snakehead::str text);
 
 // L18: def drain() -> list[str]:
-SNK_SMALL list<str> drain();
+SNK_SMALL snakehead::list<snakehead::str> drain();
 
 // L29: def action() -> None:
 SNK_SMALL void action();
 
 // L33: def run(barrier: Barrier, indexes: list[int]) -> None:
-void run(::snk::threading::Barrier* barrier, list<Int> indexes);
+void run(::snk::threading::Barrier* barrier, snakehead::list<snakehead::Int> indexes);
 
 // L42: def check_rounds() -> None:
 void check_rounds();
 
 // L59: def waits(barrier: Barrier, timeout: float | None) -> None:
-void waits(::snk::threading::Barrier* barrier, Optional<double> timeout);
+void waits(::snk::threading::Barrier* barrier, std::variant<double, std::monostate> timeout);
 
 // L67: def until_waiting(barrier: Barrier, n: int) -> None:
-void until_waiting(::snk::threading::Barrier* barrier, Int n);
+void until_waiting(::snk::threading::Barrier* barrier, snakehead::Int n);
 
 // L72: def start(barrier: Barrier, n: int, timeout: float | None = None) -> list[Thread]:
-list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, Int n,
-        Optional<double> timeout = Optional<double>{py::nothing});
+snakehead::list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier,
+                                                 snakehead::Int n, std::variant<double,
+                                                 std::monostate> timeout = std::variant<double,
+                                                 std::monostate>{std::in_place_index<1>});
 
 // L79: def check_abort() -> None:
 void check_abort();
@@ -76,19 +71,18 @@ void check_action_error();
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, lock);
-    py::trace(tracer, log);
-    py::trace(tracer, rounds);
-    py::trace(tracer, arrived);
+    snakehead::trace(snk_h_tracer, lock);
+    snakehead::trace(snk_h_tracer, log);
+    snakehead::trace(snk_h_tracer, rounds);
+    snakehead::trace(snk_h_tracer, arrived);
 }
 
 // threads_barrier.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_barrier.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_barrier.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L140: def main() -> None:

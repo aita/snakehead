@@ -17,4 +17,4 @@ def S_IFMT(mode: int) -> int: noalloc
 def S_ISDIR(mode: int) -> bool: noalloc
 def S_ISREG(mode: int) -> bool: noalloc
 def filemode(mode: int) -> str: may raise ValueError; may allocate
-cpp-interface 4c18cf55a69a74e1de076c96fb27bd34
+cpp-interface 6e8e2386d32224901b4bcdc35bfbc7f3

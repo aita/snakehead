@@ -31,98 +31,91 @@ export module range_proofs;
 
 import snakehead;
 
-namespace snk::range_proofs {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list;
-
-}  // namespace snk::range_proofs
-
 export namespace snk::range_proofs {
 
 // L109: class Bag:
-struct Bag : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    list<Int> items{};
+struct Bag : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::list<snakehead::Int> items{};
 
     // L110: def __init__(self, items: list[int]) -> None:
-    SNK_SMALL void init_(list<Int> items);
+    SNK_SMALL void init_(snakehead::list<snakehead::Int> items);
 
     // L113: def total(self) -> int:
-    Int total();
+    snakehead::Int total();
 
     // L120: def neighbours(self) -> int:
-    Int neighbours();
+    snakehead::Int neighbours();
 
     // L127: def aliased(self) -> int:
-    Int aliased();
+    snakehead::Int aliased();
 
     // L135: def backwards(self) -> int:
-    Int backwards();
+    snakehead::Int backwards();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L23: def pairs(xs: list[float]) -> float:
-double pairs(list<double> xs);
+double pairs(snakehead::list<double> xs);
 
 // L34: def steps(xs: list[int]) -> int:
-Int steps(list<Int> xs);
+snakehead::Int steps(snakehead::list<snakehead::Int> xs);
 
 // L42: def from_one(xs: list[int]) -> int:
-Int from_one(list<Int> xs);
+snakehead::Int from_one(snakehead::list<snakehead::Int> xs);
 
 // L49: def backwards(xs: list[int]) -> int:
-Int backwards(list<Int> xs);
+snakehead::Int backwards(snakehead::list<snakehead::Int> xs);
 
 // L56: def reversed_ranges(xs: list[int]) -> int:
-Int reversed_ranges(list<Int> xs);
+snakehead::Int reversed_ranges(snakehead::list<snakehead::Int> xs);
 
 // L68: def doubled_then_summed(xs: list[int]) -> int:
-Int doubled_then_summed(list<Int> xs);
+snakehead::Int doubled_then_summed(snakehead::list<snakehead::Int> xs);
 
 // L78: def prefix_pairs(xs: list[int]) -> int:
-Int prefix_pairs(list<Int> xs);
+snakehead::Int prefix_pairs(snakehead::list<snakehead::Int> xs);
 
 // L87: def smooth(xs: list[int]) -> None:
-void smooth(list<Int> xs);
+void smooth(snakehead::list<snakehead::Int> xs);
 
 // L94: def rounds(xs: list[int]) -> int:
-Int rounds(list<Int> xs);
+snakehead::Int rounds(snakehead::list<snakehead::Int> xs);
 
 // L143: def field_of_local(bag: Bag) -> int:
-Int field_of_local(Bag* bag);
+snakehead::Int field_of_local(Bag* bag);
 
 // L154: def offsets(xs: list[int]) -> int:
-Int offsets(list<Int> xs);
+snakehead::Int offsets(snakehead::list<snakehead::Int> xs);
 
 // L162: def may_reach_end(xs: list[int]) -> int:
-Int may_reach_end(list<Int> xs);
+snakehead::Int may_reach_end(snakehead::list<snakehead::Int> xs);
 
 // L170: def scaled(xs: list[int]) -> int:
-Int scaled(list<Int> xs);
+snakehead::Int scaled(snakehead::list<snakehead::Int> xs);
 
 // L178: def wide_counter(xs: list[int]) -> int:
-Int wide_counter(list<Int> xs);
+snakehead::Int wide_counter(snakehead::list<snakehead::Int> xs);
 
 // L191: def negative_start(xs: list[int]) -> int:
-Int negative_start(list<Int> xs);
+snakehead::Int negative_start(snakehead::list<snakehead::Int> xs);
 
 // L199: def other_list(xs: list[int], ys: list[int]) -> int:
-Int other_list(list<Int> xs, list<Int> ys);
+snakehead::Int other_list(snakehead::list<snakehead::Int> xs, snakehead::list<snakehead::Int> ys);
 
 // L206: def append_in_loop(xs: list[int]) -> int:
-Int append_in_loop(list<Int> xs);
+snakehead::Int append_in_loop(snakehead::list<snakehead::Int> xs);
 
 // L215: def alias_reassigned(xs: list[int], shrink: bool) -> int:
-Int alias_reassigned(list<Int> xs, bool shrink);
+snakehead::Int alias_reassigned(snakehead::list<snakehead::Int> xs, bool shrink);
 
 // L225: def wide_step(xs: list[int]) -> int:
-Int wide_step(list<Int> xs);
+snakehead::Int wide_step(snakehead::list<snakehead::Int> xs);
 
 // L232: def first(xs: list[int]) -> int:
-SNK_SMALL Int first(list<Int> xs);
+SNK_SMALL snakehead::Int first(snakehead::list<snakehead::Int> xs);
 
 // L236: def main() -> None:
 void main();

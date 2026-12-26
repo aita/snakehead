@@ -1,4 +1,0 @@
-snakehead-interface 1
-module heapq (../../stdlib/heapq.py)
-imports 
-cpp-interface cf55ac126651424c2d03f698275ffd4e

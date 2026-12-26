@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file names_hidden_by_members.cppm names_hidden_by_members.py
-96 17 class V:
-122 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
-128 25 class A:
+88 17 class V:
+114 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
+120 25 class A:
 file names_hidden_by_members.impl.cpp names_hidden_by_members.py
-g 36
-g 42
-g 48
-g 54
-60 26 def __init__(self) -> None:
-62 27 self.LIMIT = 7
-63 28 self.NAME = "field"
-64 29 self.RATE = 2.5
-65 30 self.repr_text = 1
-66 31 self.to_text = 2
-67 32 self.enum_name_ = 3
-68 33 self.enum_value_ = 4
-69 34 self.str_text = 5
-70 35 self.free = 6
-71 36 self.format = 7
-72 37 self.py_eq = 8
-73 38 self.fmod = 9
-74 39 self.floor = 10
-75 40 self.move = 11
-79 42 def go(self, c: Color, v: V) -> str:
-87 43 fs = [c, Color.RED]
-90 44 return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
-f 80 107 42 go
-110 46 def total(self) -> int:
-112 47 return (self.repr_text + self.to_text + self.enum_name_ + self.enum_value_ + self.str_text + self.free
-118 48 + self.format + self.py_eq + self.fmod + self.floor + self.move)
-122 50 def lam(self) -> list[int]:
-127 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
-f 123 131 50 lam
-f 135 139 51 <lambda>
-142 21 def free(n: int) -> int:
-144 22 return n + 1
-148 54 print(A().go(Color.RED, V(1)))
-164 55 print(A().total(), A().lam())
-f 149 167 1 <module>
-171 54 print(A().go(Color.RED, V(1)))
+g 29
+g 35
+g 41
+g 47
+67 26 def __init__(self) -> None:
+69 27 self.LIMIT = 7
+70 28 self.NAME = "field"
+71 29 self.RATE = 2.5
+72 30 self.repr_text = 1
+73 31 self.to_text = 2
+74 32 self.enum_name_ = 3
+75 33 self.enum_value_ = 4
+76 34 self.str_text = 5
+77 35 self.free = 6
+78 36 self.format = 7
+79 37 self.py_eq = 8
+80 38 self.fmod = 9
+81 39 self.floor = 10
+82 40 self.move = 11
+86 42 def go(self, c: Color, v: V) -> str:
+99 43 fs = [c, Color.RED]
+102 44 return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name} {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
+f 87 157 42 go
+160 46 def total(self) -> int:
+162 47 return (self.repr_text + self.to_text + self.enum_name_ + self.enum_value_ + self.str_text + self.free
+164 48 + self.format + self.py_eq + self.fmod + self.floor + self.move)
+168 50 def lam(self) -> list[int]:
+174 51 return sorted([3, 20, 1], key=lambda n: abs(n - LIMIT))
+f 169 182 50 lam
+f 211 216 51 <lambda>
+219 21 def free(n: int) -> int:
+221 22 return n + 1
+225 54 print(A().go(Color.RED, V(1)))
+252 55 print(A().total(), A().lam())
+f 226 265 1 <module>
+268 54 print(A().go(Color.RED, V(1)))

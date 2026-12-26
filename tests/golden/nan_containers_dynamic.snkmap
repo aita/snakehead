@@ -2,21 +2,21 @@ snakehead-sourcemap 1
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 38 36 class CacheInfo:
 61 47 class _lru_cache_wrapper:
-98 115 def decorating_function(user_function):
+95 115 def decorating_function(user_function):
+g 143
+144 115 def decorating_function(user_function):
 g 146
 147 115 def decorating_function(user_function):
-g 149
-150 115 def decorating_function(user_function):
+g 185
+186 115 def decorating_function(user_function):
 g 188
 189 115 def decorating_function(user_function):
-g 191
-192 115 def decorating_function(user_function):
+g 193
+194 115 def decorating_function(user_function):
 g 196
 197 115 def decorating_function(user_function):
 g 199
 200 115 def decorating_function(user_function):
-g 202
-203 115 def decorating_function(user_function):
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 35 37 def __init__(self, hits, misses, maxsize, currsize):
 37 38 self.hits = hits
@@ -36,59 +36,59 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 90 57 def __call__(self, *args, **kwds):
 109 59 key = args
 118 60 if kwds:
-121 61 key = key + _kwd_mark
-127 62 for item in kwds.items():
-133 63 key = key + item
-143 64 if self._typed:
-146 65 key = key + tuple([type(a) for a in args])
-161 66 if kwds:
-164 67 key = key + tuple([type(v) for v in kwds.values()])
-184 68 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
-201 69 key = key[0]
-205 70 results = self._results
-207 71 result = results.get(key, _missing)
-217 72 if result is not _missing:
-223 73 self._hits += 1
-227 74 if self._maxsize is not None:   # the last used is the last in the dict
-228 75 del results[key]
-229 76 results[key] = result
-232 77 return result
-234 78 self._misses += 1
-239 79 result = self.__wrapped__(*args, **kwds)
-245 80 if self._maxsize is None:
-246 81 results[key] = result
-252 82 elif self._maxsize > 0:
-256 83 if key not in results and len(results) >= self._maxsize:
-264 84 del results[next(iter(results))]
-272 85 results[key] = result
-275 86 return result
-280 88 def cache_info(self):
-285 90 return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
-296 92 def cache_clear(self):
-301 94 self._results.clear()
-302 95 self._hits = 0
-303 96 self._misses = 0
-307 98 def cache_parameters(self):
-312 99 return {"maxsize": self._maxsize, "typed": self._typed}
-322 115 def decorating_function(user_function):
-327 116 return _lru_cache_wrapper(user_function, maxsize, typed)
-338 102 def lru_cache(maxsize=128, typed=False):
-346 108 if isinstance(maxsize, int):
-348 109 maxsize = max(maxsize, 0)
-350 110 elif maxsize is not None:
-354 111 if not callable(maxsize):
-359 112 raise TypeError("Expected first argument to be an integer, a callable, or None")
-364 113 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
-370 115 def decorating_function(user_function):
-374 118 return decorating_function
-g 379
-386 121 def cache(user_function, /):
-391 123 return _lru_cache_wrapper(user_function, None, False)
-398 0 
-408 13 _missing = object()
-414 16 def reduce(function, iterable, initial=_missing, /):
-420 33 _kwd_mark = (object(),)
-429 0 
+120 61 key = key + _kwd_mark
+124 62 for item in kwds.items():
+130 63 key = key + item
+140 64 if self._typed:
+143 65 key = key + tuple([type(a) for a in args])
+158 66 if kwds:
+161 67 key = key + tuple([type(v) for v in kwds.values()])
+181 68 elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
+198 69 key = key[0]
+202 70 results = self._results
+203 71 result = results.get(key, _missing)
+211 72 if result is not _missing:
+215 73 self._hits += 1
+219 74 if self._maxsize is not None:   # the last used is the last in the dict
+220 75 del results[key]
+221 76 results[key] = result
+224 77 return result
+226 78 self._misses += 1
+231 79 result = self.__wrapped__(*args, **kwds)
+236 80 if self._maxsize is None:
+237 81 results[key] = result
+243 82 elif self._maxsize > 0:
+247 83 if key not in results and len(results) >= self._maxsize:
+255 84 del results[next(iter(results))]
+263 85 results[key] = result
+266 86 return result
+271 88 def cache_info(self):
+276 90 return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
+287 92 def cache_clear(self):
+292 94 self._results.clear()
+293 95 self._hits = 0
+294 96 self._misses = 0
+298 98 def cache_parameters(self):
+303 99 return {"maxsize": self._maxsize, "typed": self._typed}
+313 115 def decorating_function(user_function):
+318 116 return _lru_cache_wrapper(user_function, maxsize, typed)
+329 102 def lru_cache(maxsize=128, typed=False):
+337 108 if isinstance(maxsize, int):
+339 109 maxsize = max(maxsize, 0)
+341 110 elif maxsize is not None:
+345 111 if not callable(maxsize):
+350 112 raise TypeError("Expected first argument to be an integer, a callable, or None")
+355 113 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
+361 115 def decorating_function(user_function):
+365 118 return decorating_function
+g 370
+377 121 def cache(user_function, /):
+382 123 return _lru_cache_wrapper(user_function, None, False)
+389 0 
+398 13 _missing = object()
+401 16 def reduce(function, iterable, initial=_missing, /):
+405 33 _kwd_mark = (object(),)
+412 0 
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):
@@ -113,68 +113,68 @@ g 52
 123 41 try:
 125 42 print(d[n])
 l 124 128
-129 44 print("KeyError", e)
-l 129 130
-131 45 d[n] = 4
-132 46 del d[n]
-134 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-138 48 t = {(n, 1): "a"}
-140 49 t[n, 1] = "b"
-141 50 print(t, (n, 1) in t, (n, 2) in t)
-f 81 143 34 dicts
-146 53 def sets(n):
-154 54 s = {n, 1.0}
-159 55 s.add(n)
-161 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
-175 57 s.remove(n)
-176 58 s.discard(n)
-178 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
-187 60 try:
-188 61 s.remove(n)
-l 188 189
-190 63 print("KeyError", e)
-l 190 191
-f 147 192 53 sets
-195 66 def lists(n):
-216 67 xs = [1.0, n, 2.0, n]
-221 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
-229 69 xs.remove(n)
-231 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
-239 71 ts = [(n, 1), (2.0, 2)]
-244 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
-263 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
-275 74 v = (n, 1.0)
-277 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
-283 76 os = [None, n]
-284 77 us = ["a", n]
-286 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
-297 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-306 80 print(n == n, n != n, Box(n) == Box(n))
-f 196 313 66 lists
-316 83 def main() -> None:
-324 84 n = float("nan")
-325 85 dicts(n)
-326 86 sets(n)
-327 87 lists(n)
-329 88 half(n)
+130 44 print("KeyError", e)
+l 129 133
+134 45 d[n] = 4
+135 46 del d[n]
+137 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
+141 48 t = {(n, 1): "a"}
+143 49 t[n, 1] = "b"
+144 50 print(t, (n, 1) in t, (n, 2) in t)
+f 81 146 34 dicts
+149 53 def sets(n):
+157 54 s = {n, 1.0}
+162 55 s.add(n)
+164 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
+179 57 s.remove(n)
+180 58 s.discard(n)
+182 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
+191 60 try:
+192 61 s.remove(n)
+l 192 193
+195 63 print("KeyError", e)
+l 194 198
+f 150 199 53 sets
+202 66 def lists(n):
+223 67 xs = [1.0, n, 2.0, n]
+228 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
+236 69 xs.remove(n)
+238 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
+245 71 ts = [(n, 1), (2.0, 2)]
+250 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
+269 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
+281 74 v = (n, 1.0)
+283 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
+288 76 os = [None, n]
+289 77 us = ["a", n]
+291 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
+302 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
+311 80 print(n == n, n != n, Box(n) == Box(n))
+f 203 318 66 lists
+321 83 def main() -> None:
+328 84 n = float("nan")
+329 85 dicts(n)
+330 86 sets(n)
+331 87 lists(n)
+332 88 half(n)
 333 89 half(n)
-337 90 pair(n, 1)
-341 91 pair(n, 1)
-345 92 pair(n, 2)
-349 93 print(calls, half.cache_info(), pair.cache_info())
-360 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 317 373 83 main
-376 5 from functools import cache, lru_cache
-381 0 
-384 9 class Vec(NamedTuple):
-388 19 calls: list[str] = []
-391 22 @lru_cache(maxsize=2)
-g 400
-401 22 @lru_cache(maxsize=2)
-408 28 @cache
-g 414
-415 28 @cache
-f 377 421 1 <module>
-425 5 from functools import cache, lru_cache
-444 83 def main() -> None:
-449 98 main()
+334 90 pair(n, 1)
+335 91 pair(n, 1)
+336 92 pair(n, 2)
+338 93 print(calls, half.cache_info(), pair.cache_info())
+344 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 322 357 83 main
+360 5 from functools import cache, lru_cache
+365 0 
+368 9 class Vec(NamedTuple):
+372 19 calls: list[str] = []
+375 22 @lru_cache(maxsize=2)
+g 384
+385 22 @lru_cache(maxsize=2)
+390 28 @cache
+g 396
+397 28 @cache
+f 361 401 1 <module>
+405 5 from functools import cache, lru_cache
+424 83 def main() -> None:
+429 98 main()

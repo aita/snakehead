@@ -13,33 +13,26 @@ export module methlib;
 
 import snakehead;
 
-namespace snk::methlib {
-
-namespace py = snakehead;
-using py::Int, py::Object;
-
-}  // namespace snk::methlib
-
 export namespace snk::methlib {
 
 // L14: class C:
-struct C : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct C : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
 
     // L15: @log def m(self, x: int) -> int:
-    SNK_SMALL Int _decorated_methlib_1_C_m(Int x);
+    SNK_SMALL snakehead::Int _decorated_methlib_1_C_m(snakehead::Int x);
 
     // L15: log def m(self, x: int) -> int:
-    virtual Int m(Int x);
+    virtual snakehead::Int m(snakehead::Int x);
 
     // L19: @log def n(self, x: int) -> int:
-    SNK_SMALL Int _decorated_methlib_1_C_n(Int x);
+    SNK_SMALL snakehead::Int _decorated_methlib_1_C_n(snakehead::Int x);
 
     // L19: log def n(self, x: int) -> int:
-    SNK_SMALL Int n(Int x);
+    SNK_SMALL snakehead::Int n(snakehead::Int x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 }  // namespace snk::methlib

@@ -16,15 +16,7 @@ let type_statement = { no_loc with line = -1 }
    place in the file, for a message or the text there. *)
 let copy_columns = 100_000
 let copied k l = if l = no_loc then l else { l with col = l.col + (k * copy_columns); end_col = l.end_col + (k * copy_columns) }
-(* The numbers of a function's copies for the constants its calls pass (Semantic.Const_params): apart, for copies inside
-   one add theirs. Which of them [l] is in, 0 for none *)
-let first_constant_copy = 200 and constant_copies_apart = 50
-let constant_copy l = let k = l.col / copy_columns in if k < first_constant_copy then 0 else 1 + ((k - first_constant_copy) / constant_copies_apart)
 let written l = { l with col = l.col mod copy_columns; end_col = l.end_col mod copy_columns }
-(* ... in the copy for a constant that it is in *)
-let written_there l =
-  let own = match constant_copy l with 0 -> 0 | i -> (first_constant_copy + ((i - 1) * constant_copies_apart)) * copy_columns in
-  { l with col = own + (l.col mod copy_columns); end_col = own + (l.end_col mod copy_columns) }
 
 let span a b = { line = a.line; col = a.col; end_line = b.end_line; end_col = b.end_col }
 

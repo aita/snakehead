@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.types.Closable and Seekable: as a bound, a parameter's type, a list's element and a
-//         field; files, the
+// snakehead.types.Closable and Seekable: as a bound, a parameter's type, a list's element and a field; files, the
 // memory files and a class of the program; a default value in a Protocol's method.
 module;
 
@@ -21,62 +20,104 @@ import io;
 
 namespace snk::types_closable {
 
-namespace py = snakehead;
-using py::Int, py::Optional, py::bytes, py::list, py::str;
-
 // L10: def __init__(self, name: str) -> None:
-SNK_SMALL void Door::init_(str name)
+SNK_SMALL void Door::init_(snakehead::str name)
 {
-    this->name = py::stored<str>(this, name);
-    this->shut = false;
+    this->name = snakehead::stored<snakehead::str>(this, name);
+    shut = false;
 }
 
 // L14: def close(self) -> None:
 SNK_SMALL void Door::close()
 {
-    SNK_DEF("close", 14, void);
-
-    py::print("close", this->name);  SNK_CHECK(15);
-    this->shut = true;
+    static constexpr snakehead::Function fn_{"close", "types_closable.py", 14};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::print("close", name);
+    SNK_CHECK(15);
+    shut = true;
 }
+
+void Door::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->name);
+    snakehead::trace(t, this->shut);
+}
+
+const snakehead::GcType Door::gc_type{sizeof(Door), &snakehead::trace_object<Door>, nullptr, false,
+                                      0, &Door::descriptor};
+const snakehead::Descriptor Door::descriptor{"Door", nullptr, &Door::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Door"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Door>};
 
 // L20: def __init__(self) -> None:
 SNK_SMALL void Tape::init_()
 {
-    this->at = 0;
+    at = 0;
 }
 
 // L23: def seek(self, pos: int, whence: int = 0, /) -> int:
-SNK_SMALL Int Tape::seek(Int pos, Int whence)
+SNK_SMALL snakehead::Int Tape::seek(snakehead::Int pos, snakehead::Int whence)
 {
-    this->at = py::stored<Int>(this, whence == 0 ? pos : this->at + pos);
-    return this->at;
+    at = snakehead::stored<snakehead::Int>(this, whence == 0 ? pos : at + pos);
+    return at;
 }
 
 // L27: def tell(self) -> int:
-SNK_SMALL Int Tape::tell()
+SNK_SMALL snakehead::Int Tape::tell()
 {
-    return this->at;
+    return at;
 }
 
 // L30: def close(self) -> None:
 SNK_SMALL void Tape::close()
 {
-    SNK_DEF("close", 30, void);
-
-    py::print("tape", this->at);  SNK_CHECK(31);
+    static constexpr snakehead::Function fn_{"close", "types_closable.py", 30};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    snakehead::print("tape", at);
+    SNK_CHECK(31);
 }
+
+void Tape::trace_fields(snakehead::Tracer& t) const
+{
+    snakehead::trace(t, this->at);
+}
+
+const snakehead::GcType Tape::gc_type{sizeof(Tape), &snakehead::trace_object<Tape>, nullptr, false,
+                                      0, &Tape::descriptor};
+const snakehead::Descriptor Tape::descriptor{"Tape", nullptr, &Tape::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Tape"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Tape>};
 
 // L43: def greet(self, name: str = "you", times: int = 1) -> str:
-SNK_SMALL str Loud::greet(str name, Int times)
+SNK_SMALL snakehead::str Loud::greet(snakehead::str name, snakehead::Int times)
 {
-    SNK_DEF("greet", 43, str);  SNK_ROOTS(name, times, (str) value_1);
-
+    static constexpr snakehead::Function fn_{"greet", "types_closable.py", 43};
+    SNK_FRAME(snakehead::str);
+    SNK_ENTER();
     // L44: return ("HI " + name.upper() + " ") * times
-    str value_1 = py::format("HI ", name.upper(), " ") * times;
-            SNK_KEEP(value_1); SNK_DROP(name, times); SNK_CHECK_GC(44);
+    SNK_ROOTS(depth_.context(), decltype(name), decltype(times), snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, name);
+    snakehead::shadow::root<1>(snk_roots_, times);
+    snakehead::str value_1 = snakehead::format("HI ", name.upper(), " ") * times;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(44);
+    snakehead::shadow::safe_point();
     return value_1;
 }
+
+void Loud::trace_fields(snakehead::Tracer&) const {}
+
+const snakehead::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
+const snakehead::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
+                                             snakehead::type_id("__main__", "Loud"),
+                                             snakehead::Kind::Class, 0,
+                                             snakehead::object_offset_of<Loud>};
 
 // L48: def __init__(self, held: Closable) -> None:
 SNK_SMALL void Owner::init_(::snk::_snakehead_protocols::Closable* held)
@@ -84,99 +125,178 @@ SNK_SMALL void Owner::init_(::snk::_snakehead_protocols::Closable* held)
     this->held = held;
 }
 
-// L64: def close_all(xs: list[Closable]) -> None:
-void close_all(list<::snk::_snakehead_protocols::Closable*> xs)
+void Owner::trace_fields(snakehead::Tracer& t) const
 {
-    SNK_DEF("close_all", 64, void);  SNK_ROOTS(xs, (::snk::_snakehead_protocols::Closable*) x);
+    snakehead::trace(t, this->held);
+}
 
-    for (::snk::_snakehead_protocols::Closable* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(65);
-        x->close();  SNK_CHECK(66);
+const snakehead::GcType Owner::gc_type{sizeof(Owner), &snakehead::trace_object<Owner>, nullptr,
+                                       false, 0, &Owner::descriptor};
+const snakehead::Descriptor Owner::descriptor{"Owner", nullptr, &Owner::gc_type, "__main__",
+                                              snakehead::type_id("__main__", "Owner"),
+                                              snakehead::Kind::Class, 0,
+                                              snakehead::object_offset_of<Owner>};
+
+// L64: def close_all(xs: list[Closable]) -> None:
+void close_all(snakehead::list<::snk::_snakehead_protocols::Closable*> xs)
+{
+    static constexpr snakehead::Function fn_{"close_all", "types_closable.py", 64};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), decltype(xs), ::snk::_snakehead_protocols::Closable*);
+    snakehead::shadow::root<0>(snk_roots_, xs);
+    for (::snk::_snakehead_protocols::Closable* x : xs) {
+        snakehead::shadow::root<1>(snk_roots_, x);
+        snakehead::shadow::safe_point();
+        SNK_SAFEPOINT(65);
+        x->close();
+        SNK_CHECK(66);
     }
 }
 
 // L75: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<Owner>) owner_obj, (py::stack<Greeter_of<Loud*>>) greeter_of_obj,
-            (::snk::io::StringIO*) s, (::snk::io::BytesIO*) b, (str) read_1,
-            (::snk::io::StringIO*) rewound_1, (str) read_2, (::snk::io::BytesIO*) rewound_2,
-            (Tape*) t, (Tape*) rewound_3, (Door*) d, (Greeter*) g, (str) greet_1, (str) greet_2);
-
-    py::stack<Owner> owner_obj;  SNK_KEEP(owner_obj);
-    py::stack<Greeter_of<Loud*>> greeter_of_obj;  SNK_KEEP(greeter_of_obj);
-    ::snk::io::StringIO* s = py::init_rooted(py::make<::snk::io::StringIO>(),
-            Optional<str>{py::some, "some text"}, Optional<str>{py::some, "\n"});
-            SNK_KEEP(s); SNK_CHECK_GC(76);
-    ::snk::io::BytesIO* b = py::init_rooted(py::make<::snk::io::BytesIO>(),
-            py::bytes_literal<"bytes">());  SNK_KEEP(b); SNK_GC();
+    static constexpr snakehead::Function fn_{"main", "types_closable.py", 75};
+    SNK_FRAME(void);
+    SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::stack<Owner>, snakehead::stack<Greeter_of<Loud*>>,
+              ::snk::io::StringIO*, ::snk::io::BytesIO*, snakehead::str, ::snk::io::StringIO*,
+              snakehead::str, ::snk::io::BytesIO*, Tape*, Tape*, Door*, Greeter*, snakehead::str,
+              snakehead::str);
+    snakehead::stack<Owner> owner_obj;
+    snakehead::shadow::root<0>(snk_roots_, owner_obj);
+    snakehead::stack<Greeter_of<Loud*>> greeter_of_obj;
+    snakehead::shadow::root<1>(snk_roots_, greeter_of_obj);
+    ::snk::io::StringIO* s = snakehead::init_rooted(snakehead::make<::snk::io::StringIO>(),
+                                                    std::variant<snakehead::str,
+                                                    std::monostate>{std::in_place_index<0>, "some text"},
+                                                    std::variant<snakehead::str,
+                                                    std::monostate>{std::in_place_index<0>, "\n"});
+    snakehead::shadow::root<2>(snk_roots_, s);
+    SNK_CHECK(76);
+    snakehead::shadow::safe_point();
+    ::snk::io::BytesIO* b = snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
+                                                   snakehead::bytes_literal<"bytes">());
+    snakehead::shadow::root<3>(snk_roots_, b);
+    snakehead::shadow::safe_point();
     // L78: print(size(s), size(b), s.tell())
-    Int size_1 = types_closable::size<::snk::io::StringIO*>(s);  SNK_CHECK(78);
-    Int size_2 = types_closable::size<::snk::io::BytesIO*>(b);  SNK_CHECK(78);
-    Int tell_1 = s->tell();  SNK_CHECK(78);
-    py::print(size_1, size_2, tell_1);  SNK_CHECK_GC(78);
+    snakehead::Int size_1 = ::snk::types_closable::size<::snk::io::StringIO*>(s);
+    SNK_CHECK(78);
+    snakehead::Int size_2 = ::snk::types_closable::size<::snk::io::BytesIO*>(b);
+    SNK_CHECK(78);
+    snakehead::Int tell_1 = s->tell();
+    SNK_CHECK(78);
+    snakehead::print(size_1, size_2, tell_1);
+    SNK_CHECK(78);
+    snakehead::shadow::safe_point();
     // L79: print(s.read(4), rewound(s).read(6), rewound(b).read())
-    str read_1 = s->read(Optional<Int>{py::some, 4});  SNK_KEEP(read_1); SNK_CHECK(79);
-    ::snk::io::StringIO* rewound_1 = types_closable::rewound<::snk::io::StringIO*>(s);
-            SNK_KEEP(rewound_1); SNK_CHECK(79);
-    str read_2 = rewound_1->read(Optional<Int>{py::some, 6});
-            SNK_KEEP(read_2); SNK_DROP(rewound_1); SNK_CHECK(79);
-    ::snk::io::BytesIO* rewound_2 = types_closable::rewound<::snk::io::BytesIO*>(b);
-            SNK_KEEP(rewound_2); SNK_CHECK(79);
-    bytes read_3 = rewound_2->read(Optional<Int>{py::some, -1});
-            SNK_DROP(rewound_2); SNK_CHECK(79);
-    py::print(read_1, read_2, read_3);  SNK_DROP(read_1, read_2); SNK_CHECK_GC(79);
-    Tape* t = py::init(py::make<Tape>());  SNK_KEEP(t);
-    types_closable::finish<Tape*>(t);  SNK_CHECK(81);
+    snakehead::str read_1 = s->read(std::variant<snakehead::Int,
+                                    std::monostate>{std::in_place_index<0>, 4});
+    snakehead::shadow::root<4>(snk_roots_, read_1);
+    SNK_CHECK(79);
+    ::snk::io::StringIO* rewound_1 = ::snk::types_closable::rewound<::snk::io::StringIO*>(s);
+    snakehead::shadow::root<5>(snk_roots_, rewound_1);
+    SNK_CHECK(79);
+    snakehead::str read_2 = rewound_1->read(std::variant<snakehead::Int,
+                                            std::monostate>{std::in_place_index<0>, 6});
+    snakehead::shadow::root<6>(snk_roots_, read_2);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(79);
+    ::snk::io::BytesIO* rewound_2 = ::snk::types_closable::rewound<::snk::io::BytesIO*>(b);
+    snakehead::shadow::root<7>(snk_roots_, rewound_2);
+    SNK_CHECK(79);
+    snakehead::bytes read_3 = rewound_2->read(std::variant<snakehead::Int,
+                                              std::monostate>{std::in_place_index<0>, -1});
+    snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(79);
+    snakehead::print(read_1, read_2, read_3);
+    snakehead::shadow::root<4>(snk_roots_, read_1);
+    snakehead::shadow::root<6>(snk_roots_, read_2);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(79);
+    snakehead::shadow::safe_point();
+    Tape* t = snakehead::init(snakehead::make<Tape>());
+    snakehead::shadow::root<8>(snk_roots_, t);
+    ::snk::types_closable::finish<Tape*>(t);
+    SNK_CHECK(81);
     // L82: print(rewound(t).tell())
-    Tape* rewound_3 = types_closable::rewound<Tape*>(t);  SNK_KEEP(rewound_3); SNK_CHECK(82);
-    py::print(rewound_3->tell());  SNK_DROP(rewound_3); SNK_CHECK_GC(82);
-    Door* d = py::init(py::make<Door>(), "a");  SNK_KEEP(d);
-    types_closable::close_all(list<::snk::_snakehead_protocols::Closable*>{
-            py::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d),
-            py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::StringIO*>>(s),
-            py::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BytesIO*>>(b),
-            py::make<::snk::_snakehead_protocols::Closable_of<Tape*>>(t),
-            py::make<::snk::_snakehead_protocols::Closable_of<Door*>>(
-            py::init(py::make<Door>(), "b"))});  SNK_DROP(t); SNK_CHECK(84);
+    Tape* rewound_3 = ::snk::types_closable::rewound<Tape*>(t);
+    snakehead::shadow::root<9>(snk_roots_, rewound_3);
+    SNK_CHECK(82);
+    snakehead::print(rewound_3->tell());
+    snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(82);
+    snakehead::shadow::safe_point();
+    Door* d = snakehead::init(snakehead::make<Door>(), "a");
+    snakehead::shadow::root<10>(snk_roots_, d);
+    ::snk::types_closable::close_all(snakehead::list<::snk::_snakehead_protocols::Closable*>{snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::StringIO*>>(s),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<::snk::io::BytesIO*>>(b),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<Tape*>>(t),
+                                                                                             snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(snakehead::init(snakehead::make<Door>(), "b"))});
+    snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(84);
     // L85: print(d.shut, s.closed, b.closed)
     bool snk_u = d->shut;
-    bool closed_1 = s->closed();  SNK_DROP(s); SNK_CHECK(85);
-    bool closed_2 = b->closed();  SNK_DROP(b); SNK_CHECK(85);
-    py::print(snk_u, closed_1, closed_2);  SNK_GC();
-    py::init(owner_obj.make(),
-            py::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d))->held->close();
-            SNK_DROP(d); SNK_CHECK_GC(86);
-    Greeter* g = greeter_of_obj.make(py::make<Loud>());  SNK_KEEP(g); SNK_GC();
+    bool closed_1 = s->closed();
+    snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(85);
+    bool closed_2 = b->closed();
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(85);
+    snakehead::print(snk_u, closed_1, closed_2);
+    snakehead::shadow::safe_point();
+    snakehead::init(owner_obj.make(),
+                    snakehead::make<::snk::_snakehead_protocols::Closable_of<Door*>>(d))->held->close();
+    snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(86);
+    snakehead::shadow::safe_point();
+    Greeter* g = greeter_of_obj.make(snakehead::make<Loud>());
+    snakehead::shadow::root<11>(snk_roots_, g);
+    snakehead::shadow::safe_point();
     // L88: print(g.greet(), g.greet("me"), g.greet(times=2))
-    str greet_1 = g->greet("you", 1);  SNK_KEEP(greet_1); SNK_CHECK(88);
-    str greet_2 = g->greet("me", 1);  SNK_KEEP(greet_2); SNK_CHECK(88);
-    str greet_3 = g->greet("you", 2);  SNK_CHECK(88);
-    py::print(greet_1, greet_2, greet_3);  SNK_DROP(greet_1, greet_2); SNK_CHECK_GC(88);
+    snakehead::str greet_1 = g->greet("you", 1);
+    snakehead::shadow::root<12>(snk_roots_, greet_1);
+    SNK_CHECK(88);
+    snakehead::str greet_2 = g->greet("me", 1);
+    snakehead::shadow::root<13>(snk_roots_, greet_2);
+    SNK_CHECK(88);
+    snakehead::str greet_3 = g->greet("you", 2);
+    SNK_CHECK(88);
+    snakehead::print(greet_1, greet_2, greet_3);
+    snakehead::shadow::root<12>(snk_roots_, greet_1);
+    snakehead::shadow::root<13>(snk_roots_, greet_2);
+    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(88);
+    snakehead::shadow::safe_point();
 }
 
 // types_closable.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-
+    static constexpr snakehead::Function fn_{"<module>", "types_closable.py", 1};
+    SNK_FRAME(void);
+    SNK_ENTER();
     ::snk::io::snk_h_init();
-
-    types_closable::main();  SNK_CHECK_GC(91);
+    ::snk::types_closable::main();
+    SNK_CHECK(91);
+    snakehead::shadow::safe_point();
 }
 
-// The module's initialisation (types_closable.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (types_closable.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
-    static bool done = false;
-    if (done) {
+    static bool snk_h_done = false;
+    if (snk_h_done) {
         return;
     }
-    done = true;
+    snk_h_done = true;
     snk_h_top();
-    if (py::raised()) {
-        done = false;
+    if (snakehead::raised()) {
+        snk_h_done = false;
     }
 }
 
@@ -184,38 +304,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-
-    types_closable::snk_h_init();  SNK_CHECK(3);
+    ::snk::types_closable::snk_h_init();
+    SNK_CHECK(3);
 }
-
-// ---- The classes' tables: for the collector and for reflection ----
-
-void Door::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->name);
-    py::trace(t, this->shut);
-}
-
-SNK_CLASS_TABLES(Door, "Door", "__main__");
-
-void Tape::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->at);
-}
-
-SNK_CLASS_TABLES(Tape, "Tape", "__main__");
-
-void Loud::trace_fields(py::Tracer&) const {}
-
-const py::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
-const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
-
-void Owner::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->held);
-}
-
-SNK_CLASS_TABLES(Owner, "Owner", "__main__");
 
 }  // namespace snk::types_closable

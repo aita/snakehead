@@ -6,4 +6,4 @@ class Tally: heap
   field added: int
   def __init__(name: str) -> None: noalloc; escapes name
   def add_all(xs: list[int]) -> int: may raise Exception, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 3f8a50b1b4b6a988c8bc3fe50870de7e
+cpp-interface 970d658b919806435145a3b487ef1834

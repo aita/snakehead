@@ -14,12 +14,6 @@ export module std_math_fma;
 
 import snakehead;
 
-namespace snk::std_math_fma {
-
-namespace py = snakehead;
-
-}  // namespace snk::std_math_fma
-
 export namespace snk::std_math_fma {
 
 // L8: def main() -> None:
@@ -28,8 +22,7 @@ void main();
 // std_math_fma.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (std_math_fma.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L8: def main() -> None:

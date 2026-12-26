@@ -18,4 +18,4 @@ def work(turn: int) -> None: may raise KeyboardInterrupt, ValueError, RecursionE
 def main() -> None: may raise RuntimeError, KeyboardInterrupt, ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate
-cpp-interface 04a2655b57da67087678fbc527a1f820
+cpp-interface 8b68c9a72fcea1d01665d4f40eb1747a

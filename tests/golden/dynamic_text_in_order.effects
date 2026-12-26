@@ -1,5 +1,0 @@
-boom: may raise KeyError; noalloc
-g: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
-f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ValueError, KeyError; may allocate: line 16 calls g, which runs a dynamic operation, which may do anything (line 10)
-$start: may raise TypeError, AttributeError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, ValueError, KeyError; may allocate: line 5 calls $init, which calls g, which runs a dynamic operation, which may do anything (line 10)

@@ -17,37 +17,30 @@ import snakehead;
 import contextlib;
 import threading;
 
-namespace snk::threads_globals {
-
-namespace py = snakehead;
-using py::Generator, py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::threads_globals
-
 export namespace snk::threads_globals {
 
 // L7: class Box:
-struct Box : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    list<Int> twice{};
+struct Box : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::list<snakehead::Int> twice{};
 
     // L8: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline Box* a{};
 inline Box* b{};
-inline list<str> u = list<str>::of_object(nullptr);
-inline list<str> w = list<str>::of_object(nullptr);
-inline std::pair<Box*, str> pair{};
+inline snakehead::list<snakehead::str> u = snakehead::list<snakehead::str>::of_object(nullptr);
+inline snakehead::list<snakehead::str> w = snakehead::list<snakehead::str>::of_object(nullptr);
+inline std::pair<Box*, snakehead::str> pair{};
 inline Box* cur{};
 inline Box* held{};
-inline Int count{};
-inline list<str> bad = list<str>::of_object(nullptr);
+inline snakehead::Int count{};
+inline snakehead::list<snakehead::str> bad = snakehead::list<snakehead::str>::of_object(nullptr);
 
 }  // namespace snk::threads_globals
 
@@ -55,27 +48,26 @@ namespace snk::threads_globals {
 
 // L44: contextmanager def box(n: int) -> Iterator[Box]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _contextmanager_box final : Generator<Box*, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
+struct _contextmanager_box final : snakehead::Generator<Box*, snakehead::NoneType, snakehead::NoneType> {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Int n;
+    snakehead::Int n;
     Box* box_1 = nullptr;
 
-    explicit _contextmanager_box(Int n);
+    explicit _contextmanager_box(snakehead::Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Box*& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
+    // next() without the running link: for a loop over the generator call, which nothing else holds.
     SNK_ALWAYS_INLINE bool snk_h_next(Box*& out);
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Box*& out) override;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 }  // namespace snk::threads_globals
@@ -89,7 +81,7 @@ void swap();
 void loops();
 
 // L45: def box(n: int) -> Iterator[Box]:
-SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(Int n);
+SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Box*>* box(snakehead::Int n);
 
 // L49: def withs() -> None:
 void withs();
@@ -101,24 +93,23 @@ void read(::snk::threading::Event* stop);
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, a);
-    py::trace(tracer, b);
-    py::trace(tracer, u);
-    py::trace(tracer, w);
-    py::trace(tracer, pair);
-    py::trace(tracer, cur);
-    py::trace(tracer, held);
-    py::trace(tracer, count);
-    py::trace(tracer, bad);
+    snakehead::trace(snk_h_tracer, a);
+    snakehead::trace(snk_h_tracer, b);
+    snakehead::trace(snk_h_tracer, u);
+    snakehead::trace(snk_h_tracer, w);
+    snakehead::trace(snk_h_tracer, pair);
+    snakehead::trace(snk_h_tracer, cur);
+    snakehead::trace(snk_h_tracer, held);
+    snakehead::trace(snk_h_tracer, count);
+    snakehead::trace(snk_h_tracer, bad);
 }
 
 // threads_globals.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_globals.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (threads_globals.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L65: def main() -> None:

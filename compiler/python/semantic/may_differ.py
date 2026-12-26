@@ -179,19 +179,19 @@ class MayDiffer:
                 return False
 
     def tuples(self, line: int, col: int) -> None:
-        what = "comparing tuples of floats takes nans of the same bits as equal, where CPython takes the same nan object only"
+        what = "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal"
         self.warn(line, col, f"{what} (SPEC.md 4.3 row 8)", COMPARE_THEMSELVES)
 
     def floats(self, x: Expr) -> None:
-        what = "comparing floats takes nans of the same bits as equal, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
+        what = "comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
         self.warn(x.line, x.col, what, COMPARE_THEMSELVES)
 
     def containers(self, x: Expr) -> None:
-        what = "comparing containers of floats takes nans of the same bits as equal, where CPython takes the same nan object only"
+        what = "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal"
         self.warn(x.line, x.col, f"{what} (SPEC.md 4.3 rows 8, 8a)", COMPARE_THEMSELVES)
 
     def member(self, x: Expr) -> None:
-        what = "`in` on floats finds a nan by its bits, where CPython finds the same nan object only (SPEC.md 4.3 row 8a)"
+        what = "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
         self.warn(x.line, x.col, what, COMPARE_THEMSELVES)
 
     def fractional(self, power: Expr) -> bool:
@@ -283,7 +283,7 @@ class MayDiffer:
             hint = "do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
             self.warn(x.line, x.col, "hash() of a str is not CPython's value", hint, "str-hash")
         elif t == TFloat() and len(args) == 1 and self.folding.const_float(args[0]) is None:
-            what = "hash() of a nan is made of its bits, where CPython hashes the object (SPEC.md 4.3 row 7)"
+            what = "hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7)"
             self.warn(x.line, x.col, what, "test math.isnan(x) first")
 
     def runtime(self, x: Expr, b: Builtin, args: list[Expr]) -> None:

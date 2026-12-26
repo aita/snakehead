@@ -21,100 +21,93 @@ export module sort_listsort;
 
 import snakehead;
 
-namespace snk::sort_listsort {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::sort_listsort
-
 export namespace snk::sort_listsort {
 
 // L13: class Lcg:
 // A small linear congruential generator (glibc's constants), the same in both runs.
-struct Lcg : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int state_{};
+struct Lcg : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int state_{};
 
     // L16: def __init__(self, seed: int) -> None:
-    SNK_SMALL void init_(Int seed);
+    SNK_SMALL void init_(snakehead::Int seed);
 
     // L19: def next(self) -> int:
-    SNK_SMALL Int next();
+    SNK_SMALL snakehead::Int next();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: def signature(xs: list[float]) -> int:
 // A hash of the order of xs: a nan, and each finite value, a code of its own.
-Int signature(list<double> xs);
+snakehead::Int signature(snakehead::list<double> xs);
 
 // L33: def index_signature(idx: list[int]) -> int:
-Int index_signature(list<Int> idx);
+snakehead::Int index_signature(snakehead::list<snakehead::Int> idx);
 
 // L40: def make(kind: str, n: int, seed: int) -> list[float]:
-list<double> make(str kind, Int n, Int seed);
+snakehead::list<double> make(snakehead::str kind, snakehead::Int n, snakehead::Int seed);
 
 // L85: lambda s:
 struct lambda_closure_0 {
-    list<double> keys;
-    list<str> names;
-    double operator()(str s);
+    snakehead::list<double> keys;
+    snakehead::list<snakehead::str> names;
+    double operator()(snakehead::str s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L86: lambda s:
 struct lambda_closure_1 {
-    list<double> keys;
-    list<str> names;
-    double operator()(str s);
+    snakehead::list<double> keys;
+    snakehead::list<snakehead::str> names;
+    double operator()(snakehead::str s);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L88: lambda i:
 struct lambda_closure_2 {
-    list<double> keys;
-    double operator()(Int i);
+    snakehead::list<double> keys;
+    double operator()(snakehead::Int i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L92: len
 struct lambda_closure_3 {
-    Int operator()(str snk_h_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L92: len
 struct lambda_closure_4 {
-    Int operator()(str snk_h_key);
+    snakehead::Int operator()(snakehead::str snk_h_key);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L94: lambda p:
 struct lambda_closure_5 {
-    Int operator()(std::pair<Int, str> p);
+    snakehead::Int operator()(std::pair<snakehead::Int, snakehead::str> p);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L99: lambda x:
 struct lambda_closure_6 {
     double operator()(double x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L99: lambda x:
 struct lambda_closure_7 {
     double operator()(double x);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L63: def small_cases() -> None:
@@ -122,18 +115,18 @@ void small_cases();
 
 // L113: lambda i:
 struct lambda_closure_8 {
-    py::Cell<list<double>>* xs;
-    double operator()(Int i);
+    snakehead::Cell<snakehead::list<double>>* xs;
+    double operator()(snakehead::Int i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L116: lambda i:
 struct lambda_closure_9 {
-    py::Cell<list<double>>* xs;
-    double operator()(Int i);
+    snakehead::Cell<snakehead::list<double>>* xs;
+    double operator()(snakehead::Int i);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L103: def big_cases() -> None:

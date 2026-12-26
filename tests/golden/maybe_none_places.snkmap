@@ -1,56 +1,57 @@
 snakehead-sourcemap 1
 file maybe_none_places.cppm maybe_none_places.py
 0 72 main()
-68 8 class K:
-93 13 class N(NamedTuple):
-113 18 class D(TypedDict):
-133 35 class Base:
-144 40 class Sub(Base):
-157 23 def give[T](x: T | Any, d: T) -> T:
-161 24 return x if x is not None else d
-f 158 162 23 give
+53 8 class K:
+78 13 class N(NamedTuple):
+99 18 class D(TypedDict):
+120 35 class Base:
+131 40 class Sub(Base):
+144 23 def give[T](x: T | Any, d: T) -> T:
+149 24 return x if x is not None else d
+f 145 150 23 give
 file maybe_none_places.impl.cpp maybe_none_places.py
 0 72 main()
-g 36
-g 45
-g 58
-g 67
-101 36 def get(self) -> str | Any:
-105 37 return None
-f 102 106 36 get
-109 41 def get(self) -> str | Any:
-113 42 return "sub"
-f 110 114 41 get
-117 30 def setname(s: str) -> None:
-121 32 NAME = s
-f 118 122 30 setname
-125 45 def main() -> None:
-135 46 d = {K(1, None): "none", K(1, "a"): "a"}
-140 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
-148 48 n = N(1, None)
-150 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
-157 50 t: D = {"t": None, "n": 1}
-158 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
-162 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
-171 53 print(NAME)
-172 54 setname("x")
-174 55 print(NAME.upper(), len(NAME))
-179 56 b: Base = Sub()
-181 57 print(b.get().upper())
-184 58 try:
-186 59 print(Base().get().upper())
-l 185 189
-191 61 print(e)
-l 190 193
-194 62 if NAME is not None:
-196 63 print(NAME + "!")
-202 64 x: str | Any = "q"
-203 65 x = None
-204 66 if x is None:
-205 67 x = "w"
-207 68 print(x.upper())
-f 126 208 45 main
-211 27 NAME: str | Any = None
-f 212 216 1 <module>
-239 45 def main() -> None:
-244 72 main()
+g 31
+g 40
+g 66
+g 75
+143 36 def get(self) -> str | Any:
+148 37 return None
+f 144 149 36 get
+160 41 def get(self) -> str | Any:
+165 42 return "sub"
+f 161 166 41 get
+182 30 def setname(s: str) -> None:
+187 32 NAME = s
+f 183 189 30 setname
+192 45 def main() -> None:
+207 46 d = {K(1, None): "none", K(1, "a"): "a"}
+212 47 print(d[K(1, "a")], d[K(1, None)], K(1, None))
+228 48 n = N(1, None)
+233 49 print(n, n.t, n == N(1, None), N(1, "z").t.upper())
+251 50 t: D = {"t": None, "n": 1}
+254 51 print(t, t["t"] is None, t == {"t": None, "n": 1})
+260 52 print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
+285 53 print(NAME)
+288 54 setname("x")
+291 55 print(NAME.upper(), len(NAME))
+302 56 b: Base = Sub()
+306 57 print(b.get().upper())
+313 58 try:
+317 59 print(Base().get().upper())
+l 314 326
+330 61 print(e)
+l 327 339
+340 58 try:
+341 62 if NAME is not None:
+343 63 print(NAME + "!")
+362 64 x: str | Any = "q"
+365 65 x = None
+367 66 if x is None:
+368 67 x = "w"
+371 68 print(x.upper())
+f 193 376 45 main
+379 27 NAME: str | Any = None
+f 380 386 1 <module>
+408 45 def main() -> None:
+413 72 main()

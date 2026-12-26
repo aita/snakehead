@@ -5,18 +5,15 @@ just made, a constant), on values at the limits (small and big integers, the 48 
 int, zeros, NaN, infinities, indexes in and out of range), run by a shvm with the JIT, every
 function compiled at its first call, and by CPython, which must print the same.
 
-    python tests/vm_jit_test.py [--shvm SHVM] [--snakehead EXE]
+    python tests/vm_jit_test.py --shvm SHVM [--snakehead EXE]
 
-shvm is built first (runtime/vm/build.py) unless --shvm names one. (SNAKEHEAD_VM_JIT=1 makes tests/vm_test.py
-run the VM's whole suite so compiled.)
+SHVM: runtime/vm/build.py --jit. (tests/vm_test.py --shvm SHVM runs the VM's whole suite with it.)
 """
 from __future__ import annotations
 
 import argparse
 import concurrent.futures
 import os
-import random
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -123,9 +120,6 @@ def program(dynamic: bool) -> str:
 
 
 CONTROL = '''# exceptions, handlers, generators, recursion, callbacks and the collector around compiled code
-from collections.abc import Generator, Iterator
-
-
 class Node:
     def __init__(self, v: int, nxt: "Node | None") -> None:
         self.v = v
@@ -175,91 +169,6 @@ def squares(n: int):
         yield i * i
 
 
-def pairs(k: int) -> Iterator[int]:
-    yield k
-    if k % 3 == 0:
-        return
-    yield k + 1
-
-
-def chained(n: int) -> Generator[int, None, None]:
-    for i in range(n):
-        yield from pairs(i)
-
-
-def echo(n: int) -> Generator[int, int, str]:
-    t = 0
-    for i in range(n):
-        t += yield t + i
-    return "sum " + str(t)
-
-
-def guarded(n: int) -> Iterator[int]:
-    try:
-        for i in range(n):
-            if i == 7:
-                raise ValueError("seven")
-            yield i
-    finally:
-        print("let go", n)
-
-
-def generators(n: int) -> int:
-    t = 0
-    for i in range(n):
-        for x in pairs(i):
-            t += x
-        for x in guarded(4):
-            if x == i % 6:
-                break
-            t += x
-        try:
-            for x in guarded(i % 10 + 1):
-                t += x
-        except ValueError as e:
-            t += len(str(e))
-        g = echo(3)
-        t += next(g)
-        try:
-            while True:
-                t += g.send(i)
-        except StopIteration as e:
-            t += len(repr(e))
-        c = chained(i)
-        t += next(c, -1)
-        c.close()
-        t += next(c, -1)
-    return t + sum(chained(n))
-
-
-def big_ints(n: int) -> int:
-    a = 1
-    t = 0
-    for i in range(1, n):
-        a = a * i + (a >> 3) - (a & i)
-        if a > 1 << 200:
-            a = a // (1 << 150) ^ 5
-        if a % 7 == 3 or a <= t or -a >= t:
-            t += a % 1000
-        t += (a == t) + (a != i) + (a | 1) % 5
-        try:
-            t += a // (i % 11) + a % (i % 13)
-        except ZeroDivisionError as e:
-            t = t // 2 + len(str(e))
-    return t
-
-
-def texts(n: int) -> str:
-    out = ""
-    for i in range(n):
-        s = f"{i}:{i * 0.5:.2f}" + str([i, i + 1])
-        if "9" in s or s[1:3] < "5:":
-            out = (out + s * 2)[-60:]
-        if not s:
-            print("never")
-    return out
-
-
 def build(n: int) -> int:
     t = 0
     for i in range(n):
@@ -294,260 +203,23 @@ def main() -> None:
         if i % 7 == 0:
             big -= 1
     print(big)
-    print(generators(60))
-    print(big_ints(300))
-    print(texts(80))
 
 
 main()
 '''
 
 
-HELD = """# classes of typed code, a field of each kind that dynamic code reads in its own way
-from dataclasses import dataclass
-from typing import Any, NamedTuple
-
-
-class Typed:
-    def __init__(self, k: int) -> None:
-        self.x: object = k
-        self.i = k
-        self.f = k + 0.5
-        self.b = k % 2 == 0
-        self.s = "s" + str(k)
-        self.li = [k, k + 1]
-        self.o: int | None = None if k % 3 == 0 else k
-        self.d: dict[str, int] | int = {"a": k}
-        self.u: list[tuple[int, str]] | int = [(k, "t")]
-        self.g: tuple[list[int], int] | str = ([k], k)
-        self.z: object = [k]
-
-    def m(self, a: int) -> int:
-        return self.i + a
-
-    def text(self) -> str:
-        return f"{self.i} {self.f} {self.b} {self.s} {self.li} {self.o} {self.d} {self.u} {self.g}"
-
-
-@dataclass(frozen=True)
-class Frozen:
-    x: object
-    i: int
-
-    def m(self, a: int) -> int:
-        return self.i * a
-
-
-class Named(NamedTuple):
-    x: Any
-    i: int
-
-    def m(self, a: int) -> int:
-        return self.i - a
-"""
-LOOSE = """# snakehead: dynamic
-from dataclasses import dataclass
-import held
-
-
-class Plain:
-    x = "of the class"
-
-    def __init__(self, k):
-        self.i = k
-        self.z = [k, "z"]
-        if k % 2 == 0:
-            self.x = k
-
-    def m(self, a):
-        return self.i + a * 2
-
-
-class Other(Plain):
-    def __init__(self, k):
-        self.z = {k: k, "a": 1}
-        self.x = [k]
-        self.i = str(k)
-
-    def m(self, a, b=3):
-        return (self.i, a, b)
-
-
-class Prop:
-    def __init__(self, k):
-        self.k = k
-        self.z = (k, 2)
-
-    @property
-    def x(self):
-        if self.k % 5 == 4:
-            raise ValueError("no x")
-        return self.k * 10
-
-    @x.setter
-    def x(self, v):
-        self.k = 1 if isinstance(v, str) else 2
-
-    def m(self, a):
-        self.m2 = a
-        return self.m2
-
-
-@dataclass(frozen=True)
-class Ice:
-    x: object
-    i: object
-
-    def m(self, a):
-        return a
-
-
-def make(kind, k):
-    if kind == 0:
-        return held.Typed(k)
-    if kind == 1:
-        return held.Frozen(k, k)
-    if kind == 2:
-        return held.Named([k], k)
-    if kind == 3:
-        return Plain(k)
-    if kind == 4:
-        return Other(k)
-    if kind == 5:
-        return Prop(k)
-    if kind == 6:
-        return Ice(k, "i")
-    if kind == 7:
-        return [k, "b", 2.5, None]
-    if kind == 8:
-        return {"a": k, 0: "zero", 1: k}
-    if kind == 9:
-        return (k, [k])
-    return "text"
-
-
-def shown(o):
-    return o.text() if isinstance(o, held.Typed) else repr(o) if isinstance(o, (list, dict, tuple, str)) else type(o).__name__
-"""
-
-
-def around_the_threshold(seed: int) -> str:
-    """Dynamic code whose small functions each do one operation that has a cache or a fast path in compiled
-    code, on objects of many classes: a run of one class, then another, so that a function meets each both before
-    it is compiled and after, with its cache empty, filled by this class and by another."""
-    rng = random.Random(seed)
-    fields = ["x", "i", "f", "b", "s", "li", "o", "d", "u", "g", "z", "nosuch"]
-    values = ["7", "2.5", "'v'", "None", "[1, 2]", "True", "(1, 'q')", "{'a': 3}"]
-    out, bodies = [LOOSE], []
-
-    def one(args: str, body: str) -> None:
-        bodies.append((f"f{len(bodies)}", args))
-        out.append(f"def {bodies[-1][0]}({args}):\n" + "".join("    " + line + "\n" for line in body.split("\n")) + "\n")
-
-    for name in fields:
-        one("o, v, k", f"return o.{name}")
-        one("o, v, k", f"o.{name} = v\nreturn 0")
-    one("o, v, k", "y = o.d\ny['k'] = k\nreturn y")
-    one("o, v, k", "y = o.li\ny.append(k)\nreturn len(y)")
-    one("o, v, k", "o.x = v\ny = o.x\no.x = k\nreturn y")
-    one("o, v, k", "o.i = o.i + 1\nreturn o.i")
-    one("o, v, k", "return o.m(k)")
-    one("o, v, k", "return o.m(v)")
-    one("o, v, k", "return o.m(k, 4)")
-    for index in ("0", "1", "-1", "3", "k", "'a'", "True"):
-        one("o, v, k", f"return o[{index}]")
-        one("o, v, k", f"o[{index}] = v\nreturn len(o)")
-    one("o, v, k", "o.append(v)\nreturn len(o)")
-    one("o, v, k", "return o + o")
-    one("o, v, k", "return o == v or o != o")
-    one("o, v, k", "return 1 if o else 2")
-    out.append("def run(f, name, kind, times, v):\n    for k in range(times):\n        o = make(kind, k)\n        try:\n            r = f(o, v, k)\n"
-               "            print(name, kind, k, r if isinstance(r, (int, float, str)) else shown(r), shown(o))\n"
-               "        except Exception as e:\n            print(name, kind, k, type(e).__name__, e, shown(o))\n\n\n")
-    runs = [f"run({name}, {name!r}, {rng.randrange(11)}, {rng.choice([2, 5, 9, 14])}, {rng.choice(values)})\n" for name, _ in bodies for _ in range(7)]
-    rng.shuffle(runs)
-    return "\n".join(out) + "".join(runs)
-
-
-def below_and_above(snakehead: Path, shvm: Path, out: Path, seeds: int) -> int:
-    failures = 0
-    (out / "held.py").write_text(HELD)
-
-    def one(seed: int) -> str:
-        src, image = out / f"around_{seed}.py", out / f"around_{seed}.shbc"
-        src.write_text(around_the_threshold(seed))
-        c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
-        if c.returncode != 0:
-            return f"does not compile: {c.stderr[-600:]}"
-        got = {}
-        for how in ("off", "1", "7", "20", "45"):
-            r = subprocess.run([str(shvm), str(image)], capture_output=True, text=True, timeout=300, env={**os.environ, "SNAKEHEAD_VM_JIT": how})
-            # (what an uncaught error or a crash leaves; the interpreter's own answer is what counts here)
-            got[how] = (r.returncode, r.stdout)
-        if got["off"][0] != 0 or len(got["off"][1].splitlines()) < 1000:
-            return f"interpreted: exit {got['off'][0]}, {len(got['off'][1].splitlines())} lines"
-        for how, g in got.items():
-            if g != got["off"]:
-                a, b = got["off"][1].splitlines(), g[1].splitlines()
-                k = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-                return f"compiled after {how}: exit {g[0]}, line {k + 1}: {b[k] if k < len(b) else 'none'!r}, interpreted {a[k] if k < len(a) else 'none'!r}"
-        return ""
-
-    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
-        for seed, wrong in zip(range(seeds), ex.map(one, range(seeds))):
-            if wrong:
-                failures += 1
-                print(f"FAIL around the threshold, seed {seed}: {wrong}")
-    if failures == 0:
-        print(f"ok   around the threshold ({seeds} programs, each compiled after 1, 7, 20 and 45 calls, against interpreted)")
-    return failures
-
-
-def redefined(snakehead: Path, shvm: Path) -> int:
-    """A REPL that defines a function, its caller's callee and a class 60 times: the answers of an
-    interpreting one, and the code of what was defined before given back."""
-    text = ["def f(x):\n    return x + 1\n", "def g(n):\n    t = 0\n    for i in range(n):\n        t = t + f(i)\n    return t\n",
-            "class C:\n    def m(self, x):\n        return x * 2\n",
-            "def h(n):\n    c = C()\n    t = 0\n    for i in range(n):\n        t = t + c.m(i)\n    return t\n", "old = f\n"]
-    for k in range(60):
-        text += [f"def f(x):\n    return x + {k}\n", "g(300)", "old(5)"]
-        if k % 7 == 0:
-            text += [f"class C:\n    def m(self, x):\n        return x * {k}\n"]
-        text += ["h(200)"]
-    failures = 0
-    outs = {}
-    for how in ("off", "stats,1", "stats,30"):
-        r = subprocess.run([str(snakehead.resolve()), "repl"], input="\n".join(text) + "\n", capture_output=True, text=True, timeout=300,
-                           env={**os.environ, "SNAKEHEAD_SHVM": str(shvm.resolve()), "SNAKEHEAD_VM_JIT": how})
-        outs[how] = r.stdout
-        tops = [int(m) for m in re.findall(r"the cache used up to (\d+)", r.stderr)]
-        # (what the first ten definitions needed is enough for the others)
-        ok = r.returncode == 0 and outs[how] == outs["off"] and str(sum(i + 59 for i in range(300))) in r.stdout
-        ok = ok and (how == "off" or (len(tops) >= 60 and tops[-1] <= max(tops[:12]) + 512))
-        failures += not ok
-        print(f"{'ok  ' if ok else 'FAIL'} functions defined anew, {how}" + (f": {tops[-1]} bytes of the cache used" if tops else ""))
-    return failures
-
-
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
-    ap.add_argument("--shvm", type=Path, help="(default: built as vm_test.py's, which has the JIT where there is a clang)")
-    ap.add_argument("--seeds", type=int, default=12, help="how many programs of around_the_threshold")
+    ap.add_argument("--shvm", type=Path, required=True)
     a = ap.parse_args()
-    if a.shvm is None:
-        built = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py")], capture_output=True, text=True)
-        a.shvm = Path((built.stdout.strip().splitlines() or ["?"])[-1])
-        if built.returncode != 0 or (a.shvm.parent / "shvm.nojit").exists():
-            print(built.stdout + built.stderr + "FAIL: shvm does not build with the JIT")
-            return 1
     require_oracle("tests/vm_jit_test.py")
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
     for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL),
-                       # (close() of a generator is not in dynamic code yet)
-                       ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
+                       ("dynamic_control", "# snakehead: dynamic\n" + CONTROL)):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text)
         c = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
@@ -587,8 +259,6 @@ def main() -> int:
         print(f"FAIL refused: exit {vm.returncode} {vm.stderr[-300:]}")
     else:
         print("ok   refused (no executable memory: interpreted)")
-    failures += redefined(a.snakehead, a.shvm)
-    failures += below_and_above(a.snakehead, a.shvm, out, a.seeds)
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1
 

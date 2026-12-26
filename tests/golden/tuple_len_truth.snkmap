@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file tuple_len_truth.cppm tuple_len_truth.py
 file tuple_len_truth.impl.cpp tuple_len_truth.py
-25 4 def main() -> None:
-29 5 p = (1, "a", 2.5)
-30 6 q = ()
-31 7 print(len((1, 2)), bool(()), bool((1,)), len(p), bool(p), len(q), bool(q), len(()), bool((p, p)))
-f 26 32 4 main
-35 10 main()
-f 36 40 1 <module>
+20 4 def main() -> None:
+25 5 p = (1, "a", 2.5)
+28 6 q = ()
+29 7 print(len((1, 2)), bool(()), bool((1,)), len(p), bool(p), len(q), bool(q), len(()), bool((p, p)))
+f 21 30 4 main
+33 10 main()
+f 34 40 1 <module>

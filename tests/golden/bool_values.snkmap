@@ -1,65 +1,65 @@
 snakehead-sourcemap 1
 file bool_values.cppm bool_values.py
 0 82 main()
-53 6 class Named:
-68 33 class Tree:
+50 6 class Named:
+65 33 class Tree:
 file bool_values.impl.cpp bool_values.py
 0 82 main()
-29 7 def __init__(self, name: str | None) -> None:
-31 8 self.name = name
-35 10 def label(self) -> str:
-40 11 return self.name or "unnamed"
-f 36 44 10 label
-47 34 def __init__(self, leaf: Named | None) -> None:
-49 35 self.leaf = leaf
-53 37 def text(self) -> str:
-57 38 if self.leaf:
-59 39 return self.leaf.label()
-63 40 return "bare"
-f 54 64 37 text
-67 14 def said(s: str) -> str:
-71 15 print("said", repr(s))
-72 16 return s
-f 68 73 14 said
-76 19 def first(xs: list[int] | None) -> list[int]:
-80 20 return xs or [0]
-f 77 81 19 first
-84 23 def limit(n: int | None) -> int:
-86 24 n = n or 10
-87 25 return n
-91 43 def found(n: Named | None, s: str | None, k: int | None) -> str:
-95 44 if not n:
-96 45 return "nothing"
-100 46 if s and k:
-102 47 return n.label() + s.upper() + str(k + 1)
-108 48 if not s:
-110 49 return n.label() + " " + repr(s)
-114 50 while k is None or k:
-115 51 k = (k or 3) - 1
-119 52 return n.label() + s + str(k)
-f 92 122 43 found
-125 55 def main() -> None:
-139 56 print(said("") or said("b") or said("c"))
-160 57 print(said("a") or said("b"))
-172 58 print(said("a") and said("b"), said("") and said("b"))
-194 59 print(Named(None).label(), Named("").label(), Named("n").label())
-202 60 print(first(None), first([]), first([3]))
-209 61 print(limit(None), limit(0), limit(4))
-212 62 x = 0 or 7
-213 63 y = x and x + 1
-214 64 print(x, y)
-215 65 empty: list[int] | None = None
-216 66 ys: list[int] = empty or []
-217 67 ys.append(1)
-218 68 print(ys, empty)
-219 69 d: dict[str, int] | None = None
-220 70 print((d or {}).get("a", 5))
-221 71 n: Named | None = None
-223 72 print((n or Named("other")).label())
-227 73 name = n.name if n else "none"
-229 74 print(name)
-231 75 print(Tree(None).text(), Tree(Named("oak")).text())
-237 76 print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
-247 77 print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
-256 78 print(0.0 or 1.5, 2.5 and 3.5)
-f 126 257 55 main
+23 7 def __init__(self, name: str | None) -> None:
+25 8 self.name = name
+29 10 def label(self) -> str:
+35 11 return self.name or "unnamed"
+f 30 40 10 label
+55 34 def __init__(self, leaf: Named | None) -> None:
+57 35 self.leaf = leaf
+61 37 def text(self) -> str:
+68 38 if self.leaf:
+70 39 return self.leaf.label()
+77 40 return "bare"
+f 62 78 37 text
+93 14 def said(s: str) -> str:
+100 15 print("said", repr(s))
+104 16 return s
+f 94 105 14 said
+108 19 def first(xs: list[int] | None) -> list[int]:
+114 20 return xs or [0]
+f 110 116 19 first
+119 23 def limit(n: int | None) -> int:
+121 24 n = n or 10
+123 25 return n
+127 43 def found(n: Named | None, s: str | None, k: int | None) -> str:
+133 44 if not n:
+134 45 return "nothing"
+141 46 if s and k:
+145 47 return n.label() + s.upper() + str(k + 1)
+164 48 if not s:
+167 49 return n.label() + " " + repr(s)
+175 50 while k is None or k:
+179 51 k = (k or 3) - 1
+186 52 return n.label() + s + str(k)
+f 129 196 43 found
+199 55 def main() -> None:
+218 56 print(said("") or said("b") or said("c"))
+253 57 print(said("a") or said("b"))
+273 58 print(said("a") and said("b"), said("") and said("b"))
+312 59 print(Named(None).label(), Named("").label(), Named("n").label())
+331 60 print(first(None), first([]), first([3]))
+350 61 print(limit(None), limit(0), limit(4))
+355 62 x = 0 or 7
+356 63 y = x and x + 1
+357 64 print(x, y)
+359 65 empty: list[int] | None = None
+361 66 ys: list[int] = empty or []
+366 67 ys.append(1)
+367 68 print(ys, empty)
+373 69 d: dict[str, int] | None = None
+375 70 print((d or {}).get("a", 5))
+381 71 n: Named | None = None
+384 72 print((n or Named("other")).label())
+391 73 name = n.name if n else "none"
+395 74 print(name)
+400 75 print(Tree(None).text(), Tree(Named("oak")).text())
+417 76 print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
+444 77 print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
+471 78 print(0.0 or 1.5, 2.5 and 3.5)
+f 200 473 55 main

@@ -84,8 +84,6 @@ def main() -> int:
     ap.add_argument("--sanitize", action="store_true")
     ap.add_argument("--tsan", action="store_true")
     ap.add_argument("--store-entry", action="store_true")
-    ap.add_argument("--gc-freeze", action="store_true", help="with --gc-mini: with what gc.freeze() needs (docs/design/freeze.md)")
-    ap.add_argument("--gc-steps", action="store_true", help="with --gc-mini: its marks and sweeps by steps (docs/design/mini-steps.md)")
     ap.add_argument("--gc-mini", type=int, nargs="?", const=MINI_ARENA, metavar="BYTES",
                     help=f"build with the mini collector in an arena of BYTES (default {MINI_ARENA})")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, metavar="N", help="compile N sources at a time")
@@ -108,8 +106,7 @@ def main() -> int:
         flags += ["-fsanitize=address,undefined", "-fno-sanitize-recover=undefined", "-fno-omit-frame-pointer"]
         link += ["-fsanitize=address,undefined"]
     if args.gc_mini is not None:
-        flags += ["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u", *(["-DSNAKEHEAD_GC_MINI_STEPS"] if args.gc_steps else []),
-                  *(["-DSNAKEHEAD_GC_FREEZE"] if args.gc_freeze else [])]
+        flags += ["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={args.gc_mini}u"]
     if args.tsan:
         flags += ["-fsanitize=thread", "-fno-omit-frame-pointer"]
         link += ["-fsanitize=thread"]

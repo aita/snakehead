@@ -4,8 +4,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// sorted(), list.sort(), min() and max() of objects ordered by a method of their class (__lt__) or
-//         by
+// sorted(), list.sort(), min() and max() of objects ordered by a method of their class (__lt__) or by
 // @dataclass(order=True), without key=: CPython's comparisons in CPython's order.
 module;
 
@@ -15,86 +14,79 @@ export module sorting_objects;
 
 import snakehead;
 
-namespace snk::sorting_objects {
-
-namespace py = snakehead;
-using py::Int, py::Object, py::list, py::str;
-
-}  // namespace snk::sorting_objects
-
 export namespace snk::sorting_objects {
 
 // L10: class V:
-struct V : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
-    str tag{};
+struct V : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
+    snakehead::str tag{};
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
-    SNK_SMALL void init_(Int n, str tag = "");
+    SNK_SMALL void init_(snakehead::Int n, snakehead::str tag = "");
 
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     SNK_SMALL bool snk_u_ZuZult_Zu(V* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: class Loud:
-struct Loud : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Loud : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // L25: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L28: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL snakehead::str repr_();
 
     // L31: def __lt__(self, other: "Loud") -> bool:
     bool snk_u_ZuZult_Zu(Loud* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L36: class Picky:
-struct Picky : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int n{};
+struct Picky : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int n{};
 
     // L37: def __init__(self, n: int) -> None:
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(snakehead::Int n);
 
     // L40: def __gt__(self, other: "Picky") -> bool:
     bool snk_u_ZuZugt_Zu(Picky* other);
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L46: @dataclass(order=True)
 // L47: class Card:
-struct Card : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Int rank{};
-    str suit{};
+struct Card : snakehead::Object {
+    static const snakehead::GcType gc_type;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int rank{};
+    snakehead::str suit{};
 
     // (the __init__ @dataclass generates)
-    void init_(Int rank, str suit);
+    void init_(snakehead::Int rank, snakehead::str suit);
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (object.__str__: its __repr__)
-    str str_();
+    snakehead::str str_();
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Card* snk_h_other) const;
@@ -111,18 +103,18 @@ struct Card : Object {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const Card* snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L52: @dataclass(frozen=True, order=True)
 // L53: class Point:
 struct Point {
-    static const py::Descriptor descriptor;
-    Int x;
+    static const snakehead::Descriptor descriptor;
+    snakehead::Int x;
     double y;
 
     // (the __repr__ @dataclass generates)
-    str repr_() const;
+    snakehead::str repr_() const;
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Point& snk_h_other) const;
@@ -139,219 +131,213 @@ struct Point {
     // (the __ge__ @dataclass(order=True) generates)
     bool ge_(const Point& snk_h_other) const;
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline Int calls{};
-inline list<V*> xs = list<V*>::of_object(nullptr);
-inline Int n{};
+inline snakehead::Int calls{};
+inline snakehead::list<V*> xs = snakehead::list<V*>::of_object(nullptr);
+inline snakehead::Int n{};
 inline bool snk_h_set_n{};
-inline list<V*> ys = list<V*>::of_object(nullptr);
+inline snakehead::list<V*> ys = snakehead::list<V*>::of_object(nullptr);
 inline bool snk_h_set_ys{};
-inline list<Loud*> loud = list<Loud*>::of_object(nullptr);
-inline list<Picky*> ps = list<Picky*>::of_object(nullptr);
-inline list<Card*> cards = list<Card*>::of_object(nullptr);
+inline snakehead::list<Loud*> loud = snakehead::list<Loud*>::of_object(nullptr);
+inline snakehead::list<Picky*> ps = snakehead::list<Picky*>::of_object(nullptr);
+inline snakehead::list<Card*> cards = snakehead::list<Card*>::of_object(nullptr);
 
 // L58: def fresh(n: int) -> list[V]:
-list<V*> fresh(Int n);
+snakehead::list<V*> fresh(snakehead::Int n);
 
 // L63: orted(xs)
 struct lambda_closure_0 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L63: orted(xs, reverse=True)
 struct lambda_closure_1 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-// L64: s.sort() print(xs, min(xs), max(xs)) xs.sort(reverse=True) print(xs) print(min(V(2), V(1),
-//         V(3)), max(V(2, "x"), V(2, "y"))) for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
+// L64: s.sort() print(xs, min(xs), max(xs)) xs.sort(reverse=True) print(xs) print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y"))) for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
 struct lambda_closure_2 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L65: in(xs)
 struct lambda_closure_3 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L65: ax(xs)
 struct lambda_closure_4 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-// L66: s.sort(reverse=True) print(xs) print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y"))) for n
-//         in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
+// L66: s.sort(reverse=True) print(xs) print(min(V(2), V(1), V(3)), max(V(2, "x"), V(2, "y"))) for n in (0, 1, 2, 10, 63, 64, 65, 200, 1000):
 struct lambda_closure_5 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L68: in(V(2), V(1), V(3))
 struct lambda_closure_6 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L68: ax(V(2, "x"), V(2, "y"))
 struct lambda_closure_7 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
-// L71: orted(fresh(n)) print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)])) loud =
-//         [Loud(2), Loud(1), Loud(3)] print(sorted(loud), min(loud), max(loud)) print(V(1) > V(0),
-//         V(1) < V(0)) ps = [Picky(3), Picky(1), Picky(2)] print([p.n for p in sorted(ps)],
-//         max(ps).n, min(ps).n) try:
+// L71: orted(fresh(n)) print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)])) loud = [Loud(2), Loud(1), Loud(3)] print(sorted(loud), min(loud), max(loud)) print(V(1) > V(0), V(1) < V(0)) ps = [Picky(3), Picky(1), Picky(2)] print([p.n for p in sorted(ps)], max(ps).n, min(ps).n) try:
 struct lambda_closure_8 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L74: orted(loud)
 struct lambda_closure_9 {
     bool operator()(Loud* snk_h_left, Loud* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L74: in(loud)
 struct lambda_closure_10 {
     bool operator()(Loud* snk_h_left, Loud* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L74: ax(loud)
 struct lambda_closure_11 {
     bool operator()(Loud* snk_h_left, Loud* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L77: orted(ps)
 struct lambda_closure_12 {
     bool operator()(Picky* snk_h_left, Picky* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L77: ax(ps).n
 struct lambda_closure_13 {
     bool operator()(Picky* snk_h_left, Picky* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L77: in(ps).n
 struct lambda_closure_14 {
     bool operator()(Picky* snk_h_left, Picky* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L79: orted(ps + [Picky(13)])
 struct lambda_closure_15 {
     bool operator()(Picky* snk_h_left, Picky* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L83: ax([Picky(13), Picky(1)]).n
 struct lambda_closure_16 {
     bool operator()(Picky* snk_h_left, Picky* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L87: in(fresh(0))
 struct lambda_closure_17 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L90: ax(fresh(0), default=V(-1))
 struct lambda_closure_18 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L90: in(fresh(5), default=V(-1))
 struct lambda_closure_19 {
     bool operator()(V* snk_h_left, V* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L92: orted(cards)
 struct lambda_closure_20 {
     bool operator()(Card* snk_h_left, Card* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L92: ax(cards)
 struct lambda_closure_21 {
     bool operator()(Card* snk_h_left, Card* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L92: in(cards, default=Card(0, ""))
 struct lambda_closure_22 {
     bool operator()(Card* snk_h_left, Card* snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L94: orted([Point(1, 2.0), Point(1, 1.5), Point(0, 9.0)])
 struct lambda_closure_23 {
     bool operator()(const Point& snk_h_left, const Point& snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // L95: ax(Point(1, 2.0), Point(3, 0.0))
 struct lambda_closure_24 {
     bool operator()(const Point& snk_h_left, const Point& snk_h_right);
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(snakehead::Tracer&) const;
 };
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
 {
-    py::trace(tracer, calls);
-    py::trace(tracer, xs);
-    py::trace(tracer, n);
-    py::trace(tracer, ys);
-    py::trace(tracer, loud);
-    py::trace(tracer, ps);
-    py::trace(tracer, cards);
+    snakehead::trace(snk_h_tracer, calls);
+    snakehead::trace(snk_h_tracer, xs);
+    snakehead::trace(snk_h_tracer, n);
+    snakehead::trace(snk_h_tracer, ys);
+    snakehead::trace(snk_h_tracer, loud);
+    snakehead::trace(snk_h_tracer, ps);
+    snakehead::trace(snk_h_tracer, cards);
 }
 
 // sorting_objects.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (sorting_objects.py's top): it runs once, at the first import of the
-//         module (again after one that raised).
+// The module's initialisation (sorting_objects.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
 // L7: calls = 0 class V:
