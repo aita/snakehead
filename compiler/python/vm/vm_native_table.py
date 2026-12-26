@@ -178,6 +178,7 @@ KNOWN = {
     "format_str": True,
     "free_var": True,
     "gen.check_sent": True,
+    "gen.copy": True,
     "hash": True,
     "hash_result": True,
     "heap.collect": True,

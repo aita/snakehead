@@ -67,6 +67,7 @@ let info_of (bk : bkind) (ret : ty) : info =
       | "next_or" -> "snakehead::next_or"
       | "send" -> "snakehead::send"
       | "throw" -> "snakehead::throw_into"
+      | "copy" -> "snakehead::copy_generator"
       | _ -> "snakehead::close_by_hand" in
     (* runs the generator, which may fail *)
     fact ~fails:true ~allocates:(Some "resumes a generator, which may do anything") ~level:Heap (CFunc name)

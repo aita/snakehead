@@ -7810,6 +7810,11 @@ and call_global fs ?expected loc n args kws =
     (* Text(sys.stdout): the stream as stdlib/_snakehead_log.py knows it *)
     call_global fs ?expected loc n (Option.get (log_std fs args)) kws
   | Some (GFunc fn) when Log_calls.is_function fn -> log_call fs loc { A.desc = A.Name n; loc } fn.name None args kws
+  | Some (GFunc { fmod = "itertools"; name = "_copied"; _ }) when !cur_mod = "itertools" -> (
+    (* the runtime's: its body in stdlib/itertools.py only says what it takes and gives *)
+    match List.map (check_expr fs) args with
+    | [ { ty = TIter y; _ } as g; { ty = TIter _; _ } as like ] -> call_builtin (GenOp "copy") (TOptional (TIter y)) loc [ g; like ]
+    | _ -> error loc "internal error: _copied() takes two iterators")
   | Some (GClass c) when Dynamic.is_enum_class c ->
     if List.length args <> 1 || kws <> [] then error loc "%s(...) of an Enum takes a member's value" n;
     let member () = dyn "call" TAny loc [ to_any loc (check_expr fs (A.mk (A.Name n) loc)); to_any loc (as_bound (check_expr fs (List.hd args))) ] in

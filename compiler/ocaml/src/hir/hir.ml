@@ -473,7 +473,8 @@ and bkind =
   | WrapFixed of fixed  (** i32(x), wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
-          (next(g, default)), "send", "throw", "close" *)
+          (next(g, default)), "send", "throw", "close"; "copy": a copy of it, or None where
+          another function made it than the second argument (itertools.tee) *)
   | Round  (** round(x) of a float: an int *)
   | RoundDigits of ty  (** round(x, n) of an int or a float (the type) *)
   | DivMod of ty  (** divmod(a, b) of ints or floats (the type) *)

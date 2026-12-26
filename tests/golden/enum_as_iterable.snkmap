@@ -31,39 +31,39 @@ file itertools.cppm ../../stdlib/itertools.py
 435 365 if at < old or (stop != -1 and at > stop):
 436 366 at = stop
 439 367 yield found[0]
-490 468 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
-554 469 pools: list[list[T]] = []
-555 470 for _ in range(repeat):
-559 471 for p in given:
-564 472 pools.append(p)
-567 473 result: list[list[T]] = [[]]
-568 474 for pool in pools:
-573 475 grown: list[list[T]] = []
-574 476 for x in result:
-579 477 for y in pool:
-584 478 grown.append(x + [y])
-587 479 result = grown
-589 480 for prod in result:
-595 481 yield _as_tuple(*prod)
-659 539 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
-729 540 n = len(pool)
-730 541 if r > n:
-731 542 return
-734 543 indices = [i for i in range(r)]
-751 544 yield _as_tuple(*[pool[i] for i in indices])
-769 545 while True:
-770 546 found = -1
-771 547 for i in reversed(range(r)):
-778 548 if indices[i] != i + n - r:
-784 549 found = i
-785 550 break
-788 551 if found < 0:
-789 552 return
-792 553 indices[found] += 1
-795 554 for j in range(found + 1, r):
-803 555 indices[j] = indices[j - 1] + 1
-813 554 for j in range(found + 1, r):
-815 556 yield _as_tuple(*[pool[i] for i in indices])
+490 488 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+554 489 pools: list[list[T]] = []
+555 490 for _ in range(repeat):
+559 491 for p in given:
+564 492 pools.append(p)
+567 493 result: list[list[T]] = [[]]
+568 494 for pool in pools:
+573 495 grown: list[list[T]] = []
+574 496 for x in result:
+579 497 for y in pool:
+584 498 grown.append(x + [y])
+587 499 result = grown
+589 500 for prod in result:
+595 501 yield _as_tuple(*prod)
+659 559 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]:
+729 560 n = len(pool)
+730 561 if r > n:
+731 562 return
+734 563 indices = [i for i in range(r)]
+751 564 yield _as_tuple(*[pool[i] for i in indices])
+769 565 while True:
+770 566 found = -1
+771 567 for i in reversed(range(r)):
+778 568 if indices[i] != i + n - r:
+784 569 found = i
+785 570 break
+788 571 if found < 0:
+789 572 return
+792 573 indices[found] += 1
+795 574 for j in range(found + 1, r):
+803 575 indices[j] = indices[j - 1] + 1
+813 574 for j in range(found + 1, r):
+815 576 yield _as_tuple(*[pool[i] for i in indices])
 903 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
 905 43 return items
 929 310 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
@@ -94,17 +94,17 @@ file itertools.cppm ../../stdlib/itertools.py
 1013 377 for x in it:
 1015 378 return [x]
 1018 379 return []
-1039 445 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-1045 460 if _size(repeat) < 0:
-1050 461 raise ValueError("repeat argument cannot be negative")
-1053 462 pools: list[list[T]] = []
-1054 463 for it in iterables:
-1056 464 pools.append([x for x in it])
-1065 465 return _product(pools, repeat)
-1072 529 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
-1078 534 if _size(r) < 0:
-1083 535 raise ValueError("r must be non-negative")
-1086 536 return _combinations([x for x in iterable], r)
+1039 465 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+1045 480 if _size(repeat) < 0:
+1050 481 raise ValueError("repeat argument cannot be negative")
+1053 482 pools: list[list[T]] = []
+1054 483 for it in iterables:
+1056 484 pools.append([x for x in it])
+1065 485 return _product(pools, repeat)
+1072 549 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
+1078 554 if _size(r) < 0:
+1083 555 raise ValueError("r must be non-negative")
+1086 556 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 60 70 n = start
 61 71 while True:

@@ -3118,6 +3118,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
       match base_ty ty with TClass c -> ctor fc loc c args order d | _ -> unsupported loc "this exception in the VM")
     | CFunc n -> unsupported loc "the runtime function %s in the VM" n
     | CForm -> unsupported loc "the built-in %s in the VM" (bk_name b.bk))
+  | GenOp "copy" -> native_call "gen.copy"
   | GenOp o -> (
     let g = expr fc (arg 0) in
     let base = temps loc fc 2 in
