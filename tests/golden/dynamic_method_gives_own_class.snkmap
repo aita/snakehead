@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file dynamic_method_gives_own_class.cppm dynamic_method_gives_own_class.py
+28 4 class Value:
+46 18 class Text(Value):
+60 29 class Holder:
+g 107
+108 29 class Holder:
+g 111
+112 29 class Holder:
+g 114
+115 29 class Holder:
+g 117
+118 29 class Holder:
+g 134
+135 29 class Holder:
+g 137
+138 29 class Holder:
+g 140
+141 29 class Holder:
+g 158
+159 29 class Holder:
+g 161
+162 29 class Holder:
+file dynamic_method_gives_own_class.impl.cpp dynamic_method_gives_own_class.py
+24 30 def __init__(self):
+28 31 self.held = []
+f 25 29 30 __init__
+32 33 def fill(self):
+36 34 self.held = [Value(self), Text(self)]
+39 35 return self
+f 33 40 33 fill
+43 5 def __init__(self, owner):
+45 6 self.owner = owner
+49 8 def me(self):
+54 9 return Holder()
+f 50 56 8 me
+59 11 def many(self):
+63 12 return [self]
+f 60 64 11 many
+67 14 def kind(self):
+69 15 return "value"
+73 19 def me(self):
+78 20 return Holder()
+f 74 80 19 me
+83 22 def many(self):
+87 23 return [self, self]
+f 84 88 22 many
+91 25 def kind(self):
+93 26 return "text"
+97 38 def ask(v):
+106 39 return "no value" if isinstance(v, int) else (len(v.me().held), len(v.many()), v.kind())
+f 98 127 38 ask
+130 42 for v in [3] + Holder().fill().held:
+152 43 print(ask(v))
+156 42 for v in [3] + Holder().fill().held:
+f 131 157 1 <module>
