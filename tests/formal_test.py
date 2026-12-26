@@ -198,7 +198,7 @@ UNTYPED = {
     **{(f"tests/cases/{f}.py", "_argument"): "a comprehension's list, in subprocess"
        for f in ("os_putenv", "some_systems", "std_subprocess", "std_subprocess_failed", "std_subprocess_types", "threads_children")},
     **{(f"tests/cases/{f}.py", f"{c}._make"): "iterable, a parameter no call of the program gives"
-       for f, c in (("dynamic_namedtuple", "Q"), ("dynamic_namedtuple", "M"), ("dynamic_namedtuple_values", "P"))},
+       for f, c in (("dynamic_namedtuple", "Q"), ("dynamic_namedtuple", "M"), ("dynamic_namedtuple_values", "P"), ("dynamic_dataclass_eq", "N"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
     ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
