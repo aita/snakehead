@@ -5674,7 +5674,17 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         if (name == "close")
             return dyn_iter(self)->close(), Any();
         if (name == "throw") {
+            if (n == 0 || n > 3)
+                return type_error(n == 0 ? "throw expected at least 1 argument, got 0" : "throw expected at most 3 arguments, got " + std::to_string(n)), Any();
             const Any& e = args[0];
+            // (the signature of old, throw(type, value, traceback): the exception made is a call's of the class)
+            if (n == 3 && !args[2].is_none())
+                return refusal("throw() with a traceback is not supported in dynamic code yet"), Any();
+            if (n > 1 && !args[1].is_none()) {
+                if (e.kind() == Kind::Type || e.object() == nullptr || known(e) || !is_instance(e.object(), &BaseException::descriptor))
+                    return refusal("throw() of a class and a value is not supported in dynamic code yet: give it an exception"), Any();
+                return type_error("instance exception may not have a separate value"), Any();
+            }
             if (e.kind() == Kind::Type)   // (a class written in the call is made an exception by the compiler)
                 return refusal("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Any();
             if (e.object() == nullptr || known(e) || !is_instance(e.object(), &BaseException::descriptor))

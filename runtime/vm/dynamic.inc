@@ -5366,8 +5366,18 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         auto* const g = static_cast<GenObj*>(static_cast<Object*>(v.p));
         if (name == "close" && n == 1)
             return gen_close(g), Word();
-        if (name == "throw" && n == 2) {
+        if (name == "throw" && (n == 1 || n > 4))
+            return throw_text<TypeError>(n == 1 ? "throw expected at least 1 argument, got 0" : "throw expected at most 3 arguments, got " + std::to_string(n - 1)), Word();
+        if (name == "throw") {
             const Word e = args[1];
+            // (the signature of old, throw(type, value, traceback): the exception made is a call's of the class)
+            if (n == 4 && any_kind(args[3]) != A_NONE)
+                return throw_refused<TypeError>("throw() with a traceback is not supported in dynamic code yet"), Word();
+            if (n > 2 && any_kind(args[2]) != A_NONE) {
+                if (any_kind(e) != A_OBJ || is_typebox(e) || !is_instance(e.p, &BaseException::descriptor))
+                    return throw_refused<TypeError>("throw() of a class and a value is not supported in dynamic code yet: give it an exception"), Word();
+                return throw_text<TypeError>("instance exception may not have a separate value"), Word();
+            }
             if (is_typebox(e))   // (a class written in the call is made an exception by the compiler)
                 return throw_refused<TypeError>("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Word();
             if (any_kind(e) != A_OBJ || !is_instance(e.p, &BaseException::descriptor))
