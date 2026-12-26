@@ -570,10 +570,17 @@ let quiet_test fs (e : A.expr) = basic fs e <> None || basic fs { e with desc = 
    module variable, vglobal, until the top is checked) *)
 let top_rebound : (var -> bool) ref = ref (fun _ -> false)
 
+(* Whether the module's top is being checked (Check.module_init) *)
+let in_top = ref false
+
+(* Whether other code may assign [v] while the code being checked runs: a function that shares it, or, for a module
+   variable that a function reads, a function checked later, another module, or the top between a generator's steps *)
+let shares (v : var) = v.boxed || is_rebound v || !top_rebound v || (v.vglobal <> None && not !in_top)
+
 (* A variable only this function assigns: no narrowing of a shared one ends with its assignment *)
 let own_name fs n =
   match peek_local fs n with
-  | Some v -> not (Hashtbl.mem shared_vars v.vid || v.boxed || is_rebound v || !top_rebound v)
+  | Some v -> not (Hashtbl.mem shared_vars v.vid || shares v)
   | None -> is_local fs n
 
 let rec quiet_stmt fs (s : A.stmt) =
@@ -670,9 +677,10 @@ let any_get (x : expr) t = Builtin_facts.call_ (AnyGet t) t x.loc [ x ] [ 0 ]
 let rec local_expr fs (v : var) loc = held_read v (local_read fs v loc)
 
 and local_read fs (v : var) loc =
-  let shared = v.boxed || is_rebound v || !top_rebound v in
+  let shared = shares v in
   if shared then Hashtbl.replace shared_vars v.vid ();
-  let sure = shared && List.exists (fun (n, _) ->
+  (* (another thread may write a module variable at any moment; one that this function writes itself was always read so) *)
+  let sure = shared && (v.vglobal = None || not !Syntax.Threads.on || Hashtbl.mem fs.vars v.vname) && List.exists (fun (n, _) ->
       match Hashtbl.find_opt unchecked n with Some (k, n) -> k = v.vid && n = !loud | None -> false) fs.narrowed
                   && silent_unit fs loc in
   match (v.vty, List.assoc_opt v.vid fs.narrowed) with
@@ -737,9 +745,9 @@ let still_so fs (x : expr) =
   match x.e with
   | NotNone (y, _) | UnionGet (y, _) | NarrowedAs (y, _, _, _) -> (
     match y.e, narrow_key y with
-    | Local v, _ when not (v.boxed || is_rebound v || !top_rebound v) -> true
+    | Local v, _ when not (shares v) -> true
     | Local v, _ ->
-      List.exists (fun (id, _) -> Hashtbl.find_opt unchecked id = Some (v.vid, !loud)) fs.narrowed && silent_unit fs x.loc
+      (v.vglobal = None || not !Syntax.Threads.on) && List.exists (fun (id, _) -> Hashtbl.find_opt unchecked id = Some (v.vid, !loud)) fs.narrowed && silent_unit fs x.loc
     | _, Some key -> unit_allows fs x.loc && List.exists (fun (id, _) -> Hashtbl.find_opt lit_ids id = Some (key, !code_ran)) fs.narrowed
     | _, None -> true)
   | _ -> true
@@ -859,7 +867,7 @@ let rec narrowings_of fs (c : expr) =
     | Some t when List.exists (equal_ty t) ts -> [ t ]   (* narrowed to one member, tested again *)
     | _ -> ts in
   (* (what a local that functions share is known to be may have changed) *)
-  let sure (x : expr) = match x.e with Local v -> not (v.boxed || is_rebound v || !top_rebound v) | _ -> false in
+  let sure (x : expr) = match x.e with Local v -> not (shares v) | _ -> false in
   let split_in x id ts ms =
     let ps = possible id ts in
     let inn p = List.exists (equal_ty p) ms in
@@ -1102,7 +1110,7 @@ let assigned_narrowing fty given =
 (* The same of a variable [v], just assigned a value of type [given]. The entry is remembered:
    a match statement asks the variable for every type it may have (forget_assigned). *)
 let note_assigned fs (v : var) given =
-  let shared = v.boxed || is_rebound v || !top_rebound v in
+  let shared = shares v in
   let t = match (v.vty, given) with
     | _ when shared -> assigned_narrowing v.vty given
     (* what nothing else can change: an object of a subclass read as one (local_read), a union's

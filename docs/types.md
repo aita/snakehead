@@ -708,7 +708,7 @@ instead, converted at the call ("The host API and the project file").
   A program that 0.2 accepted may be refused for it, as mypy refuses it: after `v = 5` of a
   `v: int | str`, `y = v` makes `y` an int and `xs = [v]` a `list[int]`, so `y = "s"` and
   `xs.append("b")` are errors. Declare the wider type: `y: int | str = v`, `xs: list[int | str] = [v]`.
-- A module variable that a function rebinds, a class attribute the program assigns and a local a nested
+- A module variable read in a function (any function, whether or not one rebinds it), a class attribute the program assigns and a local a nested
   function assigns are read again with the same check. For an optional reference (`N | None`) the
   check is left out where only forms known to run no code of the program stand between the test and the
   read (`Narrow.silent`, `Narrow.silent_unit`: names, constants, plain fields, the operators and
