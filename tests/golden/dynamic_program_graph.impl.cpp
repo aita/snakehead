@@ -27,7 +27,7 @@ import operator_;
 namespace snk::dynamic_program_graph {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_program_graph.py";
 
@@ -41,8 +41,7 @@ void Graph::init_(Any edges)
     Any w = py::dyn::unbound();  SNK_CHECK(6);
             SNK_ROOTS(this, edges, a, b, w, (Any) tmp_1,
                     (::snk::_dyn_collections::defaultdict*) defaultdict_1, (Any) tmp_2,
-                    (Any) item7_12, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
-                    (std::tuple<Any, Any, Any>) held);
+                    (Any) item7_12, (Any) walked_1, (std::tuple<Any, Any, Any>) held);
     // L6: self.adj = collections.defaultdict(dict)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
@@ -53,10 +52,9 @@ void Graph::init_(Any edges)
     this->adj = py::stored<Any>(this, tmp_2);
     Any item7_12;  SNK_KEEP(item7_12);
     // L7: for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {edges}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
+    Any walked_1 = py::dyn::walked(edges);  SNK_KEEP(walked_1); SNK_CHECK_GC(7);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item7_12, 3));
@@ -70,7 +68,8 @@ void Graph::init_(Any edges)
         Any tmp_5 = py::dyn::getitem(this->adj, b);  SNK_CHECK(7);
         py::dyn::setitem(tmp_5, a, w);  SNK_CHECK(7);
     }
-            SNK_KEEP(item7_12); SNK_CHECK(7);
+            SNK_DROP(a, b, defaultdict_1, edges, item7_12, tmp_1, tmp_2, w); SNK_DROP(walked_1);
+            SNK_CHECK_GC(7);
 }
 
 // L8: def dijkstra(self, s):
@@ -80,6 +79,7 @@ Any Graph::dijkstra(Any s)
 
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_get_2{"get"};
     Any dist = py::dyn::unbound();  SNK_CHECK(9);
     Any prev = py::dyn::unbound();  SNK_CHECK(9);
@@ -90,9 +90,8 @@ Any Graph::dijkstra(Any s)
     Any w = py::dyn::unbound();  SNK_CHECK(9);
     Any nd = py::dyn::unbound();  SNK_CHECK(9);
             SNK_ROOTS(this, s, dist, prev, q, d, u, v, w, nd, (Any) tmp_1, (Any) tmp_2,
-                    (std::tuple<Any, Any, Any>) values_1, (Any) heappop_1,
-                    (std::pair<Any, Any>) values_2, (Any) tmp_5, (Any) item13_16, (Any) tmp_7,
-                    (Any) tmp_8, (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
+                    (std::tuple<Any, Any, Any>) values_1, (Any) heappop_1, (Any) item13_16,
+                    (Any) tmp_10, (Any) walked_1, (py::shadow::ErasedWide) held);
     // L9: dist, prev, q = {s: 0}, {}, [(0, s)]
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {s, py::box(Int(0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
@@ -100,10 +99,10 @@ Any Graph::dijkstra(Any s)
     std::tuple<Any, Any, Any> values_1 =
             std::tuple<Any, Any, Any>{tmp_1, tmp_2,
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(0)), s})})};
-            SNK_KEEP(values_1); SNK_GC();
+            SNK_KEEP(values_1); SNK_DROP(s, tmp_1, tmp_2); SNK_GC();
     dist = std::get<0>(values_1);  SNK_KEEP(dist); SNK_GC();
     prev = std::get<1>(values_1);  SNK_KEEP(prev); SNK_GC();
-    q = std::get<2>(values_1);  SNK_KEEP(q); SNK_GC();
+    q = std::get<2>(values_1);  SNK_KEEP(q); SNK_DROP(values_1); SNK_GC();
     // L10: while q:
     //          d, u = heapq.heappop(q)
     //          if d > dist.get(u, float("inf")): continue
@@ -118,7 +117,7 @@ Any Graph::dijkstra(Any s)
         // L11: d, u = heapq.heappop(q)
         Any heappop_1 = ::snk::_dyn_heapq::heappop(q);  SNK_KEEP(heappop_1); SNK_CHECK(11);
         std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(heappop_1, 2));
-                SNK_KEEP(values_2); SNK_CHECK(11);
+                SNK_DROP(heappop_1); SNK_CHECK(11);
         d = values_2.first;  SNK_KEEP(d);
         u = values_2.second;  SNK_KEEP(u);
         // L12: if d > dist.get(u, float("inf")): continue
@@ -128,7 +127,7 @@ Any Graph::dijkstra(Any s)
                 : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(dist)
                 ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(dist)->get(u, py::box(tmp_4))
                 : py::dyn::callmethod(site_get_1, dist, {u, py::box(tmp_4)});
-                SNK_KEEP(tmp_5, u); SNK_CHECK(12);
+                SNK_KEEP(u); SNK_CHECK(12);
         bool tmp_6 = py::dyn::gt(d, tmp_5);  SNK_CHECK(12);
         if (tmp_6) {
             continue;
@@ -138,16 +137,15 @@ Any Graph::dijkstra(Any s)
         //          nd = d + w
         //          if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q,
         //         (nd, v))
-        Any tmp_7 = py::dyn::getitem(this->adj, u);  SNK_KEEP(tmp_7); SNK_CHECK(13);
-        Any tmp_8 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(tmp_7)
-                ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(tmp_7)->items()
-                : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_7)
-                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_7)->items()
-                : py::dyn::callmethod(site_items_1, tmp_7, {});  SNK_KEEP(tmp_8); SNK_CHECK(13);
-        Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
-                SNK_DROP(heappop_1, tmp_5, tmp_7, tmp_8, values_2); SNK_CHECK(13);
-        Iterator<Any>* generator_1 = tmp_9;  SNK_KEEP(generator_1);
-        while (generator_1->next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
+        Any tmp_10 = py::dyn::getitem(this->adj, u);  SNK_KEEP(tmp_10); SNK_CHECK(13);
+        Any tmp_11 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(tmp_10)
+                ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(tmp_10)->items()
+                : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_10)
+                ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_10)->items()
+                : py::dyn::callmethod(site_items_2, tmp_10, {});  SNK_DROP(tmp_10); SNK_CHECK(13);
+        Any walked_1 = py::dyn::walked(tmp_11);  SNK_KEEP(walked_1); SNK_CHECK(13);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item13_16, 2));  SNK_KEEP(held);
             auto& [_dyn_v_13_12, _dyn_w_13_12] = held;  SNK_CHECK(13);
             v = _dyn_v_13_12;  SNK_KEEP(v);
@@ -155,24 +153,24 @@ Any Graph::dijkstra(Any s)
             nd = py::dyn::add(d, w);  SNK_KEEP(nd); SNK_CHECK(14);
             // L15: if nd < dist.get(v, float("inf")): dist[v] = nd; prev[v] = u; heapq.heappush(q,
             //         (nd, v))
-            double tmp_10 = py::parse_float("inf");  SNK_CHECK(15);
-            Any tmp_11 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(dist)
+            double tmp_12 = py::parse_float("inf");  SNK_CHECK(15);
+            Any tmp_13 = py::dyn::is_exactly_plainly<::snk::_dyn_collections::ChainMap>(dist)
                     ? py::dyn::as_a<::snk::_dyn_collections::ChainMap>(dist)->get(v,
-                    py::box(tmp_10))
+                    py::box(tmp_12))
                     : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(dist)
                     ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(dist)->get(v,
-                    py::box(tmp_10)) : py::dyn::callmethod(site_get_2, dist, {v, py::box(tmp_10)});
+                    py::box(tmp_12)) : py::dyn::callmethod(site_get_2, dist, {v, py::box(tmp_12)});
                     SNK_KEEP(v); SNK_CHECK(15);
-            bool tmp_12 = py::dyn::lt(nd, tmp_11);  SNK_CHECK(15);
-            if (tmp_12) {
+            bool tmp_14 = py::dyn::lt(nd, tmp_13);  SNK_CHECK(15);
+            if (tmp_14) {
                 py::dyn::setitem(dist, v, nd);  SNK_CHECK(15);
                 py::dyn::setitem(prev, v, u);  SNK_CHECK(15);
                 ::snk::_dyn_heapq::heappush(q, py::box(std::pair<Any, Any>{nd, v}));  SNK_CHECK(15);
             }
         }
-                SNK_DROP(generator_1, item13_16); SNK_CHECK(13);
+                SNK_DROP(item13_16, walked_1); SNK_CHECK(13);
     }
-            SNK_DROP(d, nd, q, s, tmp_1, tmp_2, u, v); SNK_DROP(values_1, w);
+            SNK_DROP(d, nd, q, u, v, w);
     return py::box(std::pair<Any, Any>{dist, prev});
 }
 

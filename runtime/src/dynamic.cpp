@@ -7274,6 +7274,9 @@ Iterator<Any>* iterate(const Any& it)
     return dyn_iter(it);
 }
 
+Any walk_other(const Any& v) { return run(Op::Iter, {}, {v}); }
+bool walk_iterator(const Any& it, Any& out) { return dyn_iter(it)->next(out); }
+
 void not_supported(const char* what) { return not_yet(what); }
 
 bool repr_dynamic(std::string& out, const Any& a)

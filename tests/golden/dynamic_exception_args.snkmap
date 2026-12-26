@@ -18,9 +18,9 @@ f 43 72 12 total
 l 100 105
 107 23 print(e.args, e.args[1], len(e.args))
 118 24 a = e.args
-123 25 print(a, repr(e), [x for x in e.args])
-141 26 x, y = e.args
-150 27 print(x, y)
-l 106 153
-f 76 156 1 <module>
-160 19 for v in (0, 1, "s"):
+122 25 print(a, repr(e), [x for x in e.args])
+137 26 x, y = e.args
+146 27 print(x, y)
+l 106 149
+f 76 152 1 <module>
+156 19 for v in (0, 1, "s"):

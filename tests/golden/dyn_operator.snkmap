@@ -16,14 +16,14 @@ l 56 60
 75 24 if value is _missing:
 80 25 raise TypeError("reduce() of empty iterable with no initial value")
 84 27 value = initial
-89 28 for element in it:
-94 29 value = function(value, element)
-97 30 return value
-101 0 
-110 13 _missing = object()
-113 16 def reduce(function, iterable, initial=_missing, /):
-117 33 _kwd_mark = (object(),)
-124 0 
+90 28 for element in it:
+95 29 value = function(value, element)
+98 30 return value
+102 0 
+111 13 _missing = object()
+114 16 def reduce(function, iterable, initial=_missing, /):
+118 33 _kwd_mark = (object(),)
+125 0 
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
@@ -61,109 +61,109 @@ g 296
 g 299
 300 341 class methodcaller:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
-32 299 def __init__(self, item, /, *items):
-38 300 self._snk_items = (item,) + items
-43 302 def __call__(self, obj, /):
-51 303 if len(self._snk_items) == 1:
-54 304 return obj[self._snk_items[0]]
-60 305 return tuple([obj[i] for i in self._snk_items])
-76 307 def __repr__(self):
-82 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
-96 326 def __init__(self, attr, /, *attrs):
-103 327 self._snk_attrs = (attr,) + attrs
-112 328 for name in self._snk_attrs:
-117 329 if not isinstance(name, str):
-119 330 raise TypeError("attribute name must be a string")
-127 332 def __call__(self, obj, /):
-135 333 if len(self._snk_attrs) == 1:
-138 334 return _resolve(obj, self._snk_attrs[0])
-144 335 return tuple([_resolve(obj, a) for a in self._snk_attrs])
-160 337 def __repr__(self):
-166 338 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
-180 349 def __init__(self, name, /, *args, **kwargs):
-187 350 self._snk_name = name
-188 351 if not isinstance(self._snk_name, str):
-190 352 raise TypeError("method name must be a string")
-192 353 self._snk_args = args
-193 354 self._snk_kwargs = kwargs
-197 356 def __call__(self, obj, /):
-203 357 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
-214 359 def __repr__(self):
-223 360 args = [repr(self._snk_name)]
-233 361 args.extend([repr(a) for a in self._snk_args])
-246 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
-266 363 return f"operator.methodcaller({', '.join(args)})"
-273 24 def eq(a, b, /):
-278 26 return a == b
-284 44 def is_(a, b, /):
-289 46 return a is b
-296 54 def add(a, b, /):
-301 56 return a + b
-307 59 def sub(a, b, /):
-312 61 return a - b
-318 64 def mul(a, b, /):
-323 66 return a * b
-329 69 def truediv(a, b, /):
-334 71 return a / b
-340 89 def or_(a, b, /):
-345 91 return a | b
-351 94 def xor(a, b, /):
-356 96 return a ^ b
-362 99 def pow(a, b, /):
-367 101 return a ** b
-373 114 def concat(a, b, /):
-379 116 if not hasattr(a, "__getitem__"):
-384 117 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
-391 118 return a + b
-397 121 def neg(a, /):
-402 123 return -a
-408 131 def invert(a, /):
-413 133 return ~a
-419 141 def index(a, /):
-425 143 if isinstance(a, int):
-427 144 return +a
-433 145 if not hasattr(a, "__index__"):
-438 146 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
-446 147 return a.__index__()
-452 160 def not_(a, /):
-457 162 return not a
-463 165 def truth(a, /):
-468 167 return True if a else False
-474 170 def abs(a, /):
-479 172 return _abs(a)
-485 175 def contains(a, b, /):
-490 177 return b in a
-496 180 def countOf(a, b, /):
-500 181 "Return the number of items in a which are, or which equal, b."
-504 182 count = 0
-509 183 for i in a:
-516 184 if i is b or i == b:
-523 185 count += 1
-527 186 return count
-531 189 def indexOf(a, b, /):
-535 190 "Return the first index of b in a."
-537 191 for i, j in enumerate(a):
-555 192 if j is b or j == b:
-562 193 return i
-567 194 raise ValueError("sequence.index(x): x not in sequence")
-573 197 def getitem(a, b, /):
-578 199 return a[b]
-584 202 def setitem(a, b, c, /):
-588 204 a[b] = c
-593 207 def delitem(a, b, /):
-597 209 del a[b]
-602 212 def iadd(a, b, /):
-606 214 a += b
-607 215 return a
-612 284 def iconcat(a, b, /):
-618 286 if not hasattr(a, "__getitem__"):
-623 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
-629 288 a += b
-630 289 return a
-638 311 def _resolve(obj, attr):
-643 312 for name in attr.split("."):
-656 313 obj = getattr(obj, name)
-659 314 return obj
+31 299 def __init__(self, item, /, *items):
+37 300 self._snk_items = (item,) + items
+42 302 def __call__(self, obj, /):
+50 303 if len(self._snk_items) == 1:
+53 304 return obj[self._snk_items[0]]
+59 305 return tuple([obj[i] for i in self._snk_items])
+74 307 def __repr__(self):
+80 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
+93 326 def __init__(self, attr, /, *attrs):
+100 327 self._snk_attrs = (attr,) + attrs
+109 328 for name in self._snk_attrs:
+113 329 if not isinstance(name, str):
+115 330 raise TypeError("attribute name must be a string")
+123 332 def __call__(self, obj, /):
+131 333 if len(self._snk_attrs) == 1:
+134 334 return _resolve(obj, self._snk_attrs[0])
+140 335 return tuple([_resolve(obj, a) for a in self._snk_attrs])
+155 337 def __repr__(self):
+161 338 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
+174 349 def __init__(self, name, /, *args, **kwargs):
+181 350 self._snk_name = name
+182 351 if not isinstance(self._snk_name, str):
+184 352 raise TypeError("method name must be a string")
+186 353 self._snk_args = args
+187 354 self._snk_kwargs = kwargs
+191 356 def __call__(self, obj, /):
+197 357 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+208 359 def __repr__(self):
+218 360 args = [repr(self._snk_name)]
+227 361 args.extend([repr(a) for a in self._snk_args])
+239 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+258 363 return f"operator.methodcaller({', '.join(args)})"
+265 24 def eq(a, b, /):
+270 26 return a == b
+276 44 def is_(a, b, /):
+281 46 return a is b
+288 54 def add(a, b, /):
+293 56 return a + b
+299 59 def sub(a, b, /):
+304 61 return a - b
+310 64 def mul(a, b, /):
+315 66 return a * b
+321 69 def truediv(a, b, /):
+326 71 return a / b
+332 89 def or_(a, b, /):
+337 91 return a | b
+343 94 def xor(a, b, /):
+348 96 return a ^ b
+354 99 def pow(a, b, /):
+359 101 return a ** b
+365 114 def concat(a, b, /):
+371 116 if not hasattr(a, "__getitem__"):
+376 117 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+383 118 return a + b
+389 121 def neg(a, /):
+394 123 return -a
+400 131 def invert(a, /):
+405 133 return ~a
+411 141 def index(a, /):
+417 143 if isinstance(a, int):
+419 144 return +a
+425 145 if not hasattr(a, "__index__"):
+430 146 raise TypeError(f"'{type(a).__name__}' object cannot be interpreted as an integer")
+438 147 return a.__index__()
+444 160 def not_(a, /):
+449 162 return not a
+455 165 def truth(a, /):
+460 167 return True if a else False
+466 170 def abs(a, /):
+471 172 return _abs(a)
+477 175 def contains(a, b, /):
+482 177 return b in a
+488 180 def countOf(a, b, /):
+492 181 "Return the number of items in a which are, or which equal, b."
+495 182 count = 0
+500 183 for i in a:
+506 184 if i is b or i == b:
+513 185 count += 1
+517 186 return count
+521 189 def indexOf(a, b, /):
+525 190 "Return the first index of b in a."
+527 191 for i, j in enumerate(a):
+544 192 if j is b or j == b:
+551 193 return i
+556 194 raise ValueError("sequence.index(x): x not in sequence")
+562 197 def getitem(a, b, /):
+567 199 return a[b]
+573 202 def setitem(a, b, c, /):
+577 204 a[b] = c
+582 207 def delitem(a, b, /):
+586 209 del a[b]
+591 212 def iadd(a, b, /):
+595 214 a += b
+596 215 return a
+601 284 def iconcat(a, b, /):
+607 286 if not hasattr(a, "__getitem__"):
+612 287 raise TypeError(f"'{type(a).__name__}' object can't be concatenated")
+618 288 a += b
+619 289 return a
+627 311 def _resolve(obj, attr):
+633 312 for name in attr.split("."):
+644 313 obj = getattr(obj, name)
+647 314 return obj
 file dyn_operator.cppm dyn_operator.py
 25 10 class V:
 79 47 for g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
@@ -230,19 +230,19 @@ g 252
 253 69 for h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
 f 242 258 69 <lambda>
 261 3 import functools
-299 0 
-312 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 319
-320 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 328
-329 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 337
-338 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 346
-347 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-g 355
-356 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
-364 32 for k, f in ops.items():
+300 0 
+313 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 320
+321 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 329
+330 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 338
+339 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 347
+348 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+g 356
+357 31 ops = {"+": operator.add, "-": operator.sub, "*": operator.mul, "/": operator.truediv, "**": operator.pow}
+365 32 for k, f in ops.items():
 382 33 print(k, f(7, 2), f(7.5, 2))
 391 34 v = V(-3)
 394 35 w = operator.iadd(v, V(1))

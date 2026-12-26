@@ -22,8 +22,7 @@ import copy;
 namespace snk::dynamic_dataclass_attributes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Iterator, py::Object, py::TypeError, py::dict,
-        py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_dataclass_attributes.py";
 
@@ -205,8 +204,8 @@ void generated(G* o)
     static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (py::stack<G>) g_obj, (Any) c, (Any) d, (Any) r, (Any) print_arg1,
                     (Any) print_arg2, (Any) print_arg3, (Any) print_arg4, (G*) tcall_value,
-                    (list<Any>) comp, (Any) x, (Any) fields_1, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) snk_u, (const py::Descriptor*) tcall_type);
+                    (list<Any>) comp, (Any) x, (Any) fields_2, (Any) walked_1, (Any) snk_u,
+                    (const py::Descriptor*) tcall_type);
     py::stack<G> g_obj;  SNK_KEEP(g_obj);
     Any c = py::dyn::unbound();  SNK_KEEP(c); SNK_CHECK(48);
     Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(48);
@@ -228,18 +227,17 @@ void generated(G* o)
     // L53: print([x.name for x in fields(o)], o == type(o)(), c == o)
     list<Any> comp;  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
-    Any fields_1 = ::snk::_dyn_dataclasses::fields(py::box(o));
-            SNK_KEEP(fields_1); SNK_CHECK_GC(53);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {fields_1}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
+    Any fields_2 = ::snk::_dyn_dataclasses::fields(py::box(o));
+            SNK_KEEP(fields_2); SNK_CHECK_GC(53);
+    Any walked_1 = py::dyn::walked(fields_2);  SNK_KEEP(walked_1); SNK_CHECK_GC(53);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
         Any tmp_2 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(x)
                 ? py::dyn::as_a<::snk::_dyn_dataclasses::Field>(x)->name
                 : py::dyn::getattr(site_name_1, x);  SNK_CHECK(53);
         comp.append(tmp_2);  SNK_CHECK(53);
     }
-            SNK_KEEP(x); SNK_CHECK(53);
+            SNK_KEEP(x); SNK_CHECK_GC(53);
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     const py::Descriptor* tcall_type = py::type_of(o);  SNK_KEEP(tcall_type);
     if (tcall_type == &G::descriptor) {
@@ -252,8 +250,8 @@ void generated(G* o)
                 "a class derived from G that this call does not know (calling a type[G] makes the program's classes known where it is checked)"))),
                 53);
     }
-            SNK_DROP(d, fields_1, generator_1, r, comp, print_arg1, print_arg2, print_arg3);
-            SNK_DROP(print_arg4, tcall_type, x, tmp_1);
+            SNK_DROP(d, fields_2, r, comp, print_arg1, print_arg2, print_arg3, print_arg4);
+            SNK_DROP(tcall_type, x, walked_1);
     bool snk_u_1 = o->eq_(tcall_value);  SNK_DROP(tcall_value);
     bool tmp_3 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
     py::print(snk_u, snk_u_1, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(53);

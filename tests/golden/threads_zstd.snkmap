@@ -1873,7 +1873,7 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 768 292 chunks = b"".join(each)
 772 293 if not chunks:
 775 294 raise ValueError(empty)
-778 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
+779 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
 805 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
 809 299 """Return a ZstdDict representing a trained Zstandard dictionary.
 816 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")

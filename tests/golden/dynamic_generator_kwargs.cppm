@@ -127,6 +127,7 @@ struct S_where final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_values_1{"values"};
+    static inline constinit const py::dyn::Site site_values_2{"values"};
     S* self = nullptr;
     dict<str, Any> _dyn_kw;
     Any kw;

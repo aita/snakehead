@@ -359,29 +359,29 @@ l 948 949
 1198 594 if name and name[0] != "?":
 1207 595 raise ProgrammingError(f"Binding {i} ('{name}') is a named parameter, but you "
 1220 597 self._snk_bind_one(statement, i, value)
-1227 599 def _snk_run(self, sql: str, sets: Any, many: bool) -> None:
-1231 600 self._snk_check()
-1232 601 self._snk_lock()
-1233 602 try:
-1234 603 self._snk_run_locked(sql, sets, many)
-l 1234 1235
-1236 605 self._snk_locked = False
-l 1236 1237
-1241 607 def _snk_run_locked(self, sql: str, sets: Any, many: bool) -> None:
-1264 608 connection = self.connection
-1281 609 self.description = None
-1283 610 self._snk_drop()
-1284 611 try:
-1286 612 statement = connection._snk_statement_of(sql)
-1290 613 self._snk_statement = statement
-1295 614 if many and statement.readonly:
-1303 615 raise ProgrammingError("executemany() can only execute DML statements.")
-1309 616 self.rowcount = 0 if statement.is_dml else -1
-1315 619 level = connection._snk_level
-1322 620 if level is not None and statement.is_dml and not connection.in_transaction:
-1333 621 _run_sql(connection._snk_handle, "BEGIN " + level)
-1345 622 row = False
-1370 623 for parameters in sets:
+1228 599 def _snk_run(self, sql: str, sets: Any, many: bool) -> None:
+1232 600 self._snk_check()
+1233 601 self._snk_lock()
+1234 602 try:
+1235 603 self._snk_run_locked(sql, sets, many)
+l 1235 1236
+1237 605 self._snk_locked = False
+l 1237 1238
+1242 607 def _snk_run_locked(self, sql: str, sets: Any, many: bool) -> None:
+1265 608 connection = self.connection
+1282 609 self.description = None
+1284 610 self._snk_drop()
+1285 611 try:
+1287 612 statement = connection._snk_statement_of(sql)
+1291 613 self._snk_statement = statement
+1296 614 if many and statement.readonly:
+1304 615 raise ProgrammingError("executemany() can only execute DML statements.")
+1310 616 self.rowcount = 0 if statement.is_dml else -1
+1316 619 level = connection._snk_level
+1323 620 if level is not None and statement.is_dml and not connection.in_transaction:
+1334 621 _run_sql(connection._snk_handle, "BEGIN " + level)
+1346 622 row = False
+1371 623 for parameters in sets:
 1377 624 self._snk_bind_all(statement, parameters)
 1381 625 status = _step(statement.handle)
 1395 626 if status < 0:
@@ -410,7 +410,7 @@ l 1236 1237
 1551 646 self.lastrowid = _figure(connection._snk_handle, _LAST_ROWID)
 1560 647 if not row:
 1562 648 self._snk_drop()
-l 1285 1564
+l 1286 1564
 1565 650 self._snk_drop()
 1566 651 self.rowcount = -1
 1568 652 raise

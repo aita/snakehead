@@ -20,7 +20,7 @@ import threading;
 namespace snk::threads_setattr_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_setattr_names.py";
 
@@ -177,13 +177,12 @@ void main()
     Any t = py::dyn::unbound();  SNK_CHECK(31);
     // L31: c = Cell()
     Cell* cell_1 = py::init(py::make<Cell>());  SNK_CHECK(31);
-            SNK_ROOTS(c, names, out_, ts, t, cell_1, (fn<void()>) _call4_1,
+            SNK_ROOTS(c, names, out_, ts, t, (fn<void()>) _call4_1,
                     (::snk::threading::Thread*) thread_1, (Any) tmp_1, (fn<void()>) _call4_2,
                     (::snk::threading::Thread*) thread_2, (Any) tmp_2, (fn<void()>) _call4_3,
                     (::snk::threading::Thread*) thread_3, (Any) tmp_3, (fn<void()>) _call4_4,
                     (::snk::threading::Thread*) thread_4, (Any) tmp_4, (Any) _dyn_t_40_4,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1, (Any) _dyn_t_42_4,
-                    (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_2);
+                    (Any) walked_1, (Any) _dyn_t_42_4, (Any) walked_2);
     c = py::box(cell_1);  SNK_KEEP(c); SNK_GC();
     names =
             py::box(list<Any>{py::box(str("").join(list<str>{"", "a"})),
@@ -201,9 +200,10 @@ void main()
             py::box(str("xyz"))}), py::box(Int(20000)));  SNK_KEEP(_call4_1); SNK_GC();
     ::snk::threading::Thread* thread_1 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_1,
-            Optional<str>{py::nothing}, "write");  SNK_KEEP(thread_1); SNK_CHECK_GC(35);
+            Optional<str>{py::nothing}, "write");
+            SNK_KEEP(thread_1); SNK_DROP(_call4_1); SNK_CHECK_GC(35);
     Any tmp_1 = py::box(
-            py::line_arg(thread_1));  SNK_KEEP(tmp_1); SNK_GC();
+            py::line_arg(thread_1));  SNK_KEEP(tmp_1); SNK_DROP(thread_1); SNK_GC();
     fn<void()> _call4_2 = ::snk::threading::_call4<Any, Any, Any, Any>(threads_setattr_names::write,
             c, names,
             py::box(list<Any>{py::box(list<Any>{py::box(Int(3))}), py::box(2.5),
@@ -214,49 +214,48 @@ void main()
             py::box(Int(20000)));  SNK_KEEP(_call4_2); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_2,
-            Optional<str>{py::nothing}, "write");  SNK_KEEP(thread_2); SNK_CHECK_GC(36);
+            Optional<str>{py::nothing}, "write");
+            SNK_KEEP(thread_2); SNK_DROP(_call4_2); SNK_CHECK_GC(36);
     Any tmp_2 = py::box(
-            py::line_arg(thread_2));  SNK_KEEP(tmp_2); SNK_GC();
+            py::line_arg(thread_2));  SNK_KEEP(tmp_2); SNK_DROP(thread_2); SNK_GC();
     fn<void()> _call4_3 = ::snk::threading::_call4<Any, Any, Any, Any>(threads_setattr_names::read,
             c, names, py::box(Int(20000)), out_);  SNK_KEEP(_call4_3); SNK_GC();
     ::snk::threading::Thread* thread_3 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_3,
-            Optional<str>{py::nothing}, "read");  SNK_KEEP(thread_3); SNK_CHECK_GC(37);
+            Optional<str>{py::nothing}, "read");
+            SNK_KEEP(thread_3); SNK_DROP(_call4_3); SNK_CHECK_GC(37);
     Any tmp_3 = py::box(
-            py::line_arg(thread_3));  SNK_KEEP(tmp_3); SNK_GC();
+            py::line_arg(thread_3));  SNK_KEEP(tmp_3); SNK_DROP(thread_3); SNK_GC();
     fn<void()> _call4_4 = ::snk::threading::_call4<Any, Any, Any, Any>(threads_setattr_names::read,
-            c, names, py::box(Int(20000)), out_);  SNK_KEEP(_call4_4); SNK_GC();
+            c, names, py::box(Int(20000)), out_);  SNK_KEEP(_call4_4); SNK_DROP(c, names); SNK_GC();
     ::snk::threading::Thread* thread_4 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call4_4,
-            Optional<str>{py::nothing}, "read");  SNK_KEEP(thread_4); SNK_CHECK_GC(38);
+            Optional<str>{py::nothing}, "read");
+            SNK_KEEP(thread_4); SNK_DROP(_call4_4); SNK_CHECK_GC(38);
     Any tmp_4 = py::box(
-            py::line_arg(thread_4));  SNK_KEEP(tmp_4); SNK_GC();
-    ts = py::box(list<Any>{tmp_1, tmp_2, tmp_3, tmp_4});  SNK_KEEP(ts); SNK_GC();
+            py::line_arg(thread_4));  SNK_KEEP(tmp_4); SNK_DROP(thread_4); SNK_GC();
+    ts = py::box(list<Any>{tmp_1, tmp_2, tmp_3, tmp_4});
+            SNK_KEEP(ts); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_GC();
     Any _dyn_t_40_4;  SNK_KEEP(_dyn_t_40_4);
     // L40: for t in ts:
     //          t.start()
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {ts}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_t_40_4)) {  SNK_KEEP(_dyn_t_40_4); SNK_GC_POLL(40);
+    Any walked_1 = py::dyn::walked(ts);  SNK_KEEP(walked_1); SNK_CHECK_GC(40);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_t_40_4)) {  SNK_KEEP(_dyn_t_40_4); SNK_GC_POLL(40);
         t = _dyn_t_40_4;  SNK_KEEP(t);
         py::dyn::callmethod(site_start_1, t, {});  SNK_CHECK(41);
     }
-            SNK_KEEP(_dyn_t_40_4); SNK_CHECK(40);
+            SNK_DROP(_dyn_t_40_4, walked_1); SNK_CHECK_GC(40);
     Any _dyn_t_42_4;  SNK_KEEP(_dyn_t_42_4);
     // L42: for t in ts:
     //          t.join()
-    Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {ts}));
-            SNK_KEEP(tmp_6);
-            SNK_DROP(_call4_1, _call4_2, _call4_3, _call4_4, _dyn_t_40_4, c, cell_1, generator_1);
-            SNK_DROP(names, thread_1, thread_2, thread_3, thread_4, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, ts); SNK_CHECK_GC(42);
-    Iterator<Any>* generator_2 = tmp_6;  SNK_KEEP(generator_2); SNK_DROP(tmp_6);
-    while (generator_2->next(_dyn_t_42_4)) {  SNK_KEEP(_dyn_t_42_4); SNK_GC_POLL(42);
+    Any walked_2 = py::dyn::walked(ts);  SNK_KEEP(walked_2); SNK_DROP(ts); SNK_CHECK_GC(42);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, _dyn_t_42_4)) {  SNK_KEEP(_dyn_t_42_4); SNK_GC_POLL(42);
         t = _dyn_t_42_4;  SNK_KEEP(t);
         py::dyn::callmethod(site_join_1, t, {});  SNK_CHECK(43);
     }
-            SNK_DROP(_dyn_t_42_4, generator_2, t); SNK_CHECK(42);
+            SNK_DROP(_dyn_t_42_4, t, walked_2); SNK_CHECK_GC(42);
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(44);
 }
 

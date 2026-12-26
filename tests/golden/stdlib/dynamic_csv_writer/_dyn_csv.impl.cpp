@@ -29,8 +29,7 @@ import csv._writer;
 namespace snk::_dyn_csv {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::ValueError, py::list,
-        py::str;
+using py::Any, py::Int, py::Optional, py::StopIteration, py::ValueError, py::list, py::str;
 
 // L16: def __init__(self, made):
 SNK_SMALL void _writer::init_(Any made)
@@ -63,14 +62,12 @@ void _writer::writerows(Any rows)
 
     static constinit const py::dyn::Site site_writerow_1{"writerow"};
     Any row = py::dyn::unbound();  SNK_CHECK(24);
-    Any _dyn_row_25_8;
-            SNK_ROOTS_IN(py::ctx(), this, rows, row, _dyn_row_25_8, (Iterator<Any>*) generator_1);
+    Any _dyn_row_25_8;  SNK_ROOTS_IN(py::ctx(), this, rows, row, _dyn_row_25_8, (Any) walked_1);
     // L25: for row in rows:
     //          self._snk_made.writerow(row)
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rows}));
-            SNK_CHECK(25);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_row_25_8)) {  SNK_KEEP(_dyn_row_25_8);
+    Any walked_1 = py::dyn::walked(rows);  SNK_KEEP(walked_1); SNK_CHECK(25);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_row_25_8)) {  SNK_KEEP(_dyn_row_25_8);
         row = _dyn_row_25_8;  SNK_KEEP(row);
         static_cast<void>(py::dyn::is_exactly_plainly<_writer>(this->_snk_made)
                 ? py::dyn::as_a<_writer>(this->_snk_made)->writerow(row)
@@ -185,9 +182,8 @@ Any DictReader::snk_u_ZuZunext_Zu()
     Any lf = py::dyn::unbound();  SNK_CHECK(69);
     Any lr = py::dyn::unbound();  SNK_CHECK(69);
     Any key = py::dyn::unbound();  SNK_CHECK(69);
-            SNK_ROOTS(this, row, names, d, lf, lr, key, (Any) tmp_2, (Any) tmp_4, (Int) tmp_5,
-                    (Int) tmp_6, (Any) tmp_8, (Any) _dyn_key_87_12, (Any) tmp_10,
-                    (Iterator<Any>*) tmp_11, (Iterator<Any>*) generator_1);
+            SNK_ROOTS(this, row, names, d, lf, lr, key, (Any) tmp_2, (Any) tmp_4, (Any) tmp_8,
+                    (Any) _dyn_key_87_12, (Any) tmp_12, (Any) walked_1);
     // L69: if self.line_num == 0:
     //          # Used only for its side effect.
     //          self.fieldnames
@@ -217,12 +213,13 @@ Any DictReader::snk_u_ZuZunext_Zu()
     // L81: d = dict(zip(names, row))
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "zip", {names, row});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(81);
-    d = py::dyn::run(py::dyn::Op(49), "dict", {tmp_4});  SNK_KEEP(d); SNK_CHECK_GC(81);
+    d = py::dyn::run(py::dyn::Op(49), "dict", {tmp_4});
+            SNK_KEEP(d); SNK_DROP(tmp_2, tmp_4); SNK_CHECK_GC(81);
     // L82: lf = len(names)
-    Int tmp_5 = py::dyn::len(names);  SNK_KEEP(tmp_5); SNK_CHECK(82);
+    Int tmp_5 = py::dyn::len(names);  SNK_CHECK(82);
     lf = py::box(tmp_5);  SNK_KEEP(lf); SNK_GC();
     // L83: lr = len(row)
-    Int tmp_6 = py::dyn::len(row);  SNK_KEEP(tmp_6); SNK_CHECK(83);
+    Int tmp_6 = py::dyn::len(row);  SNK_CHECK(83);
     lr = py::box(tmp_6);  SNK_KEEP(lr); SNK_GC();
     // L84: if lf < lr:
     //          d[self.restkey] = row[lf:]
@@ -243,16 +240,17 @@ Any DictReader::snk_u_ZuZunext_Zu()
             Any _dyn_key_87_12;  SNK_KEEP(_dyn_key_87_12);
             // L87: for key in names[lr:]:
             //          d[key] = self.restval
-            Any tmp_10 = py::dyn::getslice(names, lr, Any(), Any());
-                    SNK_KEEP(tmp_10); SNK_CHECK_GC(87);
-            Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_10}));
-                    SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(87);
-            Iterator<Any>* generator_1 = tmp_11;  SNK_KEEP(generator_1); SNK_DROP(tmp_11);
-            while (generator_1->next(_dyn_key_87_12)) {  SNK_KEEP(_dyn_key_87_12); SNK_GC_POLL(87);
+            Any tmp_12 = py::dyn::getslice(names, lr, Any(), Any());
+                    SNK_KEEP(tmp_12); SNK_CHECK_GC(87);
+            Any walked_1 = py::dyn::walked(tmp_12);
+                    SNK_KEEP(walked_1); SNK_DROP(tmp_12); SNK_CHECK_GC(87);
+            std::int64_t at_1 = 0;
+            while (py::dyn::walk(walked_1, at_1, _dyn_key_87_12)) {
+                        SNK_KEEP(_dyn_key_87_12); SNK_GC_POLL(87);
                 key = _dyn_key_87_12;  SNK_KEEP(key);
                 py::dyn::setitem(d, key, this->restval);  SNK_CHECK(88);
             }
-                    SNK_KEEP(_dyn_key_87_12); SNK_CHECK(87);
+                    SNK_KEEP(_dyn_key_87_12); SNK_DROP(walked_1); SNK_CHECK_GC(87);
         }
     }
     return d;
@@ -342,8 +340,8 @@ Any DictWriter::_dict_to_list(Any rowdict)
     static constinit const py::dyn::Site site_get_1{"get"};
     Any wrong_fields = py::dyn::unbound();  SNK_CHECK(112);
             SNK_ROOTS_IN(py::ctx(), this, rowdict, wrong_fields, (list<Any>) comp, (Any) x,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_4, (str) tmp_6,
-                    (list<Any>) comp_2, (Any) key, (Iterator<Any>*) generator_2);
+                    (Any) walked_1, (str) tmp_4, (str) tmp_6, (list<Any>) comp_2, (Any) key,
+                    (Any) walked_2);
     // L112: if self.extrasaction == "raise":
     //           wrong_fields = [repr(x) for x in rowdict if x not in self.fieldnames]
     //           if wrong_fields:
@@ -353,10 +351,9 @@ Any DictWriter::_dict_to_list(Any rowdict)
     if (tmp_1) {
         list<Any> comp;  SNK_KEEP(comp);
         Any x;  SNK_KEEP(x);
-        Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rowdict}));
-                SNK_KEEP(tmp_2); SNK_CHECK(113);
-        Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-        while (generator_1->next(x)) {  SNK_KEEP(x);
+        Any walked_1 = py::dyn::walked(rowdict);  SNK_KEEP(walked_1); SNK_CHECK(113);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, x)) {  SNK_KEEP(x);
             bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {x, this->fieldnames}));
                     SNK_CHECK(113);
             if (tmp_3) {
@@ -365,7 +362,7 @@ Any DictWriter::_dict_to_list(Any rowdict)
                 comp.append(py::box(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(113);
             }
         }
-                SNK_DROP(generator_1, x, tmp_2); SNK_CHECK(113);
+                SNK_DROP(x, walked_1); SNK_CHECK(113);
         wrong_fields = py::box(comp);  SNK_KEEP(wrong_fields); SNK_DROP(comp);
         // L114: if wrong_fields:
         //           raise ValueError("dict contains fields not in fieldnames: " + ",
@@ -384,15 +381,14 @@ Any DictWriter::_dict_to_list(Any rowdict)
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any key;  SNK_KEEP(key);
     // L116: [rowdict.get(key, self.restval) for key in self.fieldnames]
-    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->fieldnames}));
-            SNK_CHECK(116);
-    Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
-    while (generator_2->next(key)) {  SNK_KEEP(key);
+    Any walked_2 = py::dyn::walked(this->fieldnames);  SNK_KEEP(walked_2); SNK_CHECK(116);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, key)) {  SNK_KEEP(key);
         // L116: [rowdict.get(key, self.restval) for key in self.fieldnames]
         Any tmp_8 = py::dyn::callmethod(site_get_1, rowdict, {key, this->restval});  SNK_CHECK(116);
         comp_2.append(tmp_8);  SNK_CHECK(116);
     }
-            SNK_DROP(generator_2, key); SNK_CHECK(116);
+            SNK_DROP(key, walked_2); SNK_CHECK(116);
     return py::box(comp_2);
 }
 
@@ -421,14 +417,12 @@ void DictWriter::writerows(Any rowdicts)
 
     Any rowdict = py::dyn::unbound();  SNK_CHECK(122);
     Any _dyn_rowdict_122_8;
-            SNK_ROOTS_IN(py::ctx(), this, rowdicts, rowdict, _dyn_rowdict_122_8,
-                    (Iterator<Any>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), this, rowdicts, rowdict, _dyn_rowdict_122_8, (Any) walked_1);
     // L122: for rowdict in rowdicts:
     //           self.writerow(rowdict)
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {rowdicts}));
-            SNK_CHECK(122);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_rowdict_122_8)) {  SNK_KEEP(_dyn_rowdict_122_8);
+    Any walked_1 = py::dyn::walked(rowdicts);  SNK_KEEP(walked_1); SNK_CHECK(122);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_rowdict_122_8)) {  SNK_KEEP(_dyn_rowdict_122_8);
         rowdict = _dyn_rowdict_122_8;  SNK_KEEP(rowdict);
         writerow(rowdict);  SNK_CHECK(123);
     }

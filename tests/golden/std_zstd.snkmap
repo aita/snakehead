@@ -2343,7 +2343,7 @@ g 49
 769 292 chunks = b"".join(each)
 773 293 if not chunks:
 776 294 raise ValueError(empty)
-779 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
+780 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
 806 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
 810 299 """Return a ZstdDict representing a trained Zstandard dictionary.
 817 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")

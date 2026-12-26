@@ -17,8 +17,8 @@ import snakehead;
 namespace snk::dyn_list_asks_length {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::ValueError, py::bytearray, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::RuntimeError, py::StopIteration, py::TypeError,
+        py::ValueError, py::bytearray, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_list_asks_length.py";
 
@@ -98,10 +98,9 @@ Any f(Any x, Int k)
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_22, (Any) tmp_23,
-                    (Any) tmp_24, (Any) tmp_25, (list<str>) comp, (Any) i, (Iterator<Any>*) tmp_26,
-                    (Iterator<Any>*) generator_1, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
-                    (Any) tmp_36);
+                    (Any) tmp_24, (Any) tmp_25, (list<str>) comp, (Any) i, (Any) walked_1,
+                    (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32,
+                    (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36);
     if (k == 0) {
         // L35: return list(x)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
@@ -236,16 +235,15 @@ Any f(Any x, Int k)
         bool part_running = false;
         SNK_TRY {
             Any i;  SNK_KEEP(i);
-            Iterator<Any>* tmp_26 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
-                    SNK_KEEP(tmp_26); SNK_CHECK_GC(76);
-            Iterator<Any>* generator_1 = tmp_26;  SNK_KEEP(generator_1);
-            while (generator_1->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(76);
+            Any walked_1 = py::dyn::walked(x);  SNK_KEEP(walked_1); SNK_CHECK_GC(76);
+            std::int64_t at_1 = 0;
+            while (py::dyn::walk(walked_1, at_1, i)) {  SNK_KEEP(i); SNK_GC_POLL(76);
                 part_running = true;
                 str tmp_27 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                         SNK_CHECK(76);
                 comp.append(tmp_27);
             }
-                    SNK_DROP(generator_1, i, tmp_26); SNK_CHECK(76);
+                    SNK_DROP(i, walked_1); SNK_CHECK_GC(76);
         } SNK_EXCEPT(StopIteration, part_stop) {
             if (!part_running) {
                 py::raise(part_stop);  SNK_PASS(); SNK_GC();

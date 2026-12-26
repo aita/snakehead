@@ -19,7 +19,7 @@ import threading;
 namespace snk::threads_dynamic_places {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_places.py";
 
@@ -200,29 +200,26 @@ void main()
     Any makers = py::dyn::unbound();  SNK_CHECK(71);
     Any out_ = py::dyn::unbound();  SNK_CHECK(71);
     Any threads = py::dyn::unbound();  SNK_CHECK(71);
-            SNK_ROOTS(makers, out_, threads, (Int) tmp_1, (list<Int>) value_1, (list<Any>) comp,
-                    (Int) count73_75, (Any) counted73_75, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held,
-                    (fn<void()>) _call3_1, (::snk::threading::Thread*) thread_1, (Any) t,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_2, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_3);
+            SNK_ROOTS(makers, out_, threads, (list<Int>) value_1, (list<Any>) comp,
+                    (Int) count73_75, (Any) counted73_75, (Any) walked_1,
+                    (py::shadow::ErasedWide) held, (fn<void()>) _call3_1,
+                    (::snk::threading::Thread*) thread_1, (Any) t, (Any) walked_2, (Any) walked_3);
     makers =
             py::box(list<Any>{py::box(&snk_h_type_A::descriptor),
             py::box(&snk_h_type_B::descriptor), py::box(&snk_h_type_C::descriptor),
             py::box(&snk_h_type_A::descriptor), py::box(&snk_h_type_B::descriptor),
             py::box(&snk_h_type_C::descriptor)});  SNK_KEEP(makers); SNK_GC();
     // L72: out = [0] * len(makers)
-    Int tmp_1 = py::dyn::len(makers);  SNK_KEEP(tmp_1); SNK_CHECK(72);
+    Int tmp_1 = py::dyn::len(makers);  SNK_CHECK(72);
     list<Int> value_1 = list<Int>::filled(tmp_1, 0);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
-    out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_CHECK_GC(72);
+    out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_DROP(value_1); SNK_CHECK_GC(72);
     list<Any> comp;  SNK_KEEP(comp);
     Int count73_75 = 0;  SNK_KEEP(count73_75);
     Any counted73_75;  SNK_KEEP(counted73_75);
     // L73: [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {makers}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted73_75)) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
+    Any walked_1 = py::dyn::walked(makers);  SNK_KEEP(walked_1); SNK_DROP(makers); SNK_CHECK_GC(73);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, counted73_75)) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
         auto held = std::pair<Int, Any>{count73_75, counted73_75};  SNK_KEEP(held);
         auto& [i, m] = held;
         count73_75 += 1;  SNK_KEEP(count73_75);
@@ -235,29 +232,26 @@ void main()
                 SNK_KEEP(thread_1); SNK_DROP(_call3_1); SNK_CHECK(73);
         comp.append(py::box(thread_1));  SNK_DROP(thread_1); SNK_CHECK(73);
     }
-            SNK_KEEP(counted73_75); SNK_CHECK(73);
-    threads = py::box(comp);  SNK_KEEP(threads); SNK_GC();
+            SNK_DROP(counted73_75, walked_1); SNK_CHECK_GC(73);
+    threads = py::box(comp);  SNK_KEEP(threads); SNK_DROP(comp); SNK_GC();
     Any t;  SNK_KEEP(t);
     // L74: for t in threads:
     //          t.start()
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {threads}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(74);
-    Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2);
-    while (generator_2->next(t)) {  SNK_KEEP(t); SNK_GC_POLL(74);
+    Any walked_2 = py::dyn::walked(threads);  SNK_KEEP(walked_2); SNK_CHECK_GC(74);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, t)) {  SNK_KEEP(t); SNK_GC_POLL(74);
         py::dyn::callmethod(site_start_1, t, {});  SNK_CHECK(75);
     }
-            SNK_KEEP(t); SNK_CHECK(74);
+            SNK_KEEP(t); SNK_DROP(walked_2); SNK_CHECK_GC(74);
     // L76: for t in threads:
     //          t.join()
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {threads}));
-            SNK_KEEP(tmp_4);
-            SNK_DROP(generator_1, generator_2, makers, comp, counted73_75, threads, tmp_2, tmp_3);
-            SNK_DROP(value_1); SNK_CHECK_GC(76);
-    Iterator<Any>* generator_3 = tmp_4;  SNK_KEEP(generator_3); SNK_DROP(tmp_4);
-    while (generator_3->next(t)) {  SNK_KEEP(t); SNK_GC_POLL(76);
+    Any walked_3 = py::dyn::walked(threads);
+            SNK_KEEP(walked_3); SNK_DROP(threads); SNK_CHECK_GC(76);
+    std::int64_t at_3 = 0;
+    while (py::dyn::walk(walked_3, at_3, t)) {  SNK_KEEP(t); SNK_GC_POLL(76);
         py::dyn::callmethod(site_join_1, t, {});  SNK_CHECK(77);
     }
-            SNK_DROP(generator_3, t); SNK_CHECK(76);
+            SNK_DROP(t, walked_3); SNK_CHECK_GC(76);
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(78);
 }
 

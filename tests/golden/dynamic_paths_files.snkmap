@@ -5016,136 +5016,136 @@ l 231 240
 252 238 self.unmark(markerid)
 256 240 def object(self, dct, level):
 274 241 out = self.out
-292 242 if not dct:
-294 243 out.append('{}')
-295 244 return
-297 245 markerid = self.mark(dct)
-298 246 out.append('{')
-299 247 item_separator = self.encoder.item_separator
-305 248 newline_indent = None
-306 249 if self.indent is not None:
-308 250 newline_indent = '\n' + self.indent * (level + 1)
-314 251 item_separator = item_separator + newline_indent
-318 252 first = True
-323 253 if self.encoder.sort_keys:
-332 254 items = sorted(dct.items())
-336 256 items = dct.items()
-372 257 for key, value in items:
-380 258 if isinstance(key, str):
-381 262 elif isinstance(key, float):
-382 263 key = self.floatstr(key)
-397 264 elif key is True:
-400 265 key = 'true'
-413 266 elif key is False:
-416 267 key = 'false'
-417 268 elif key is None:
-418 269 key = 'null'
-419 270 elif isinstance(key, int):
-421 271 key = str(int(key))
-430 272 elif self.encoder.skipkeys:
-436 273 continue
-440 276 f'not {type(key).__name__}')
-443 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-446 276 f'not {type(key).__name__}')
-458 277 if first:
-460 278 first = False
-461 279 if newline_indent is not None:
-462 280 out.append(newline_indent)
-465 282 out.append(item_separator)
-468 283 out.append(self.string(key))
-471 284 out.append(self.encoder.key_separator)
-478 285 try:
-480 286 self.value(value, level + 1)
-l 479 482
-484 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-491 289 raise
-l 483 492
-497 290 if not first and newline_indent is not None:
-500 291 out.append('\n' + self.indent * level)
-506 292 out.append('}')
-507 293 self.unmark(markerid)
-511 295 def value(self, o, level):
-524 296 if isinstance(o, str):
-530 297 self.out.append(self.string(o))
-535 298 elif o is None:
-536 299 self.out.append('null')
-567 300 elif o is True:
-570 301 self.out.append('true')
-599 302 elif o is False:
-602 303 self.out.append('false')
-605 304 elif isinstance(o, int):
-607 308 self.out.append(str(int(o)))
-614 309 elif isinstance(o, float):
-616 311 self.out.append(self.floatstr(o))
-638 312 elif isinstance(o, (list, tuple)):
-646 313 self.array(o, level)
-663 314 elif isinstance(o, dict):
-671 315 self.object(o, level)
-673 317 markerid = self.mark(o)
-678 318 if self.encoder._snk_default is not None:
-684 319 newobj = self.encoder._snk_default(o)
-688 321 newobj = self.encoder.default(o)
-696 322 try:
-697 323 self.value(newobj, level)
-l 697 698
-701 325 exc.add_note(f'when serializing {type(o).__name__} object')
-708 326 raise
-l 699 709
-710 327 self.unmark(markerid)
-742 178 for chunk in self._snk_chunks(o):
-748 179 yield chunk
-790 168 """Encode the given object and yield each string
-793 178 for chunk in self._snk_chunks(o):
-842 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-847 57 """Constructor for JSONEncoder, with sensible defaults.
-852 99 self.skipkeys = skipkeys
-853 100 self.ensure_ascii = ensure_ascii
-854 101 self.check_circular = check_circular
-855 102 self.allow_nan = allow_nan
-856 103 self.sort_keys = sort_keys
-857 104 self.indent = indent
-858 105 self.item_separator = ', '
-859 106 self.key_separator = ': '
-860 107 if separators is not None:
-862 108 item_separator, key_separator = separators
-866 109 self.item_separator = item_separator
-867 110 self.key_separator = key_separator
-869 111 elif indent is not None:
-870 112 self.item_separator = ','
-875 114 self._snk_default = default
-895 116 def default(self, o: Any) -> Any:
-901 135 raise TypeError(f'Object of type {type(o).__name__} '
-908 138 def _snk_indent_text(self):
-912 139 if self.indent is None or isinstance(self.indent, str):
-913 140 return self.indent
-916 141 return ' ' * self.indent
-921 143 def _snk_plain(self, o):
-925 144 """o's text where json._encode can make it, else None."""
-930 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-937 146 if option is not True and option is not False:
-944 147 return None
-949 148 for option in (self.item_separator, self.key_separator):
-953 149 if not isinstance(option, str):
-954 150 return None
-961 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-970 152 self.item_separator, self.key_separator).encode(o)
-971 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-974 152 self.item_separator, self.key_separator).encode(o)
-975 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-979 154 def encode(self, o: Any) -> str:
-984 155 """Return a JSON string representation of a Python data structure.
-986 162 text = self._snk_plain(o)
-987 163 if text is None:
-989 164 text = ''.join(self._snk_chunks(o))
-996 165 return text
-1001 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1007 181 def _snk_chunks(self, o):
-1013 182 writer = _Writer(self)
-1019 183 writer.value(o, 0)
-1024 184 return writer.out
-1030 19 from json._encode import PlainEncoder, float_text
-1033 0 
-1038 19 from json._encode import PlainEncoder, float_text
+291 242 if not dct:
+293 243 out.append('{}')
+294 244 return
+296 245 markerid = self.mark(dct)
+297 246 out.append('{')
+298 247 item_separator = self.encoder.item_separator
+304 248 newline_indent = None
+305 249 if self.indent is not None:
+307 250 newline_indent = '\n' + self.indent * (level + 1)
+313 251 item_separator = item_separator + newline_indent
+317 252 first = True
+322 253 if self.encoder.sort_keys:
+331 254 items = sorted(dct.items())
+335 256 items = dct.items()
+371 257 for key, value in items:
+378 258 if isinstance(key, str):
+379 262 elif isinstance(key, float):
+380 263 key = self.floatstr(key)
+395 264 elif key is True:
+398 265 key = 'true'
+411 266 elif key is False:
+414 267 key = 'false'
+415 268 elif key is None:
+416 269 key = 'null'
+417 270 elif isinstance(key, int):
+419 271 key = str(int(key))
+428 272 elif self.encoder.skipkeys:
+434 273 continue
+438 276 f'not {type(key).__name__}')
+441 275 raise TypeError(f'keys must be str, int, float, bool or None, '
+444 276 f'not {type(key).__name__}')
+456 277 if first:
+458 278 first = False
+459 279 if newline_indent is not None:
+460 280 out.append(newline_indent)
+463 282 out.append(item_separator)
+466 283 out.append(self.string(key))
+469 284 out.append(self.encoder.key_separator)
+476 285 try:
+478 286 self.value(value, level + 1)
+l 477 480
+482 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+489 289 raise
+l 481 490
+495 290 if not first and newline_indent is not None:
+498 291 out.append('\n' + self.indent * level)
+504 292 out.append('}')
+505 293 self.unmark(markerid)
+509 295 def value(self, o, level):
+522 296 if isinstance(o, str):
+528 297 self.out.append(self.string(o))
+533 298 elif o is None:
+534 299 self.out.append('null')
+565 300 elif o is True:
+568 301 self.out.append('true')
+597 302 elif o is False:
+600 303 self.out.append('false')
+603 304 elif isinstance(o, int):
+605 308 self.out.append(str(int(o)))
+612 309 elif isinstance(o, float):
+614 311 self.out.append(self.floatstr(o))
+636 312 elif isinstance(o, (list, tuple)):
+644 313 self.array(o, level)
+661 314 elif isinstance(o, dict):
+669 315 self.object(o, level)
+671 317 markerid = self.mark(o)
+676 318 if self.encoder._snk_default is not None:
+682 319 newobj = self.encoder._snk_default(o)
+686 321 newobj = self.encoder.default(o)
+694 322 try:
+695 323 self.value(newobj, level)
+l 695 696
+699 325 exc.add_note(f'when serializing {type(o).__name__} object')
+706 326 raise
+l 697 707
+708 327 self.unmark(markerid)
+740 178 for chunk in self._snk_chunks(o):
+746 179 yield chunk
+788 168 """Encode the given object and yield each string
+791 178 for chunk in self._snk_chunks(o):
+840 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+845 57 """Constructor for JSONEncoder, with sensible defaults.
+850 99 self.skipkeys = skipkeys
+851 100 self.ensure_ascii = ensure_ascii
+852 101 self.check_circular = check_circular
+853 102 self.allow_nan = allow_nan
+854 103 self.sort_keys = sort_keys
+855 104 self.indent = indent
+856 105 self.item_separator = ', '
+857 106 self.key_separator = ': '
+858 107 if separators is not None:
+860 108 item_separator, key_separator = separators
+864 109 self.item_separator = item_separator
+865 110 self.key_separator = key_separator
+867 111 elif indent is not None:
+868 112 self.item_separator = ','
+873 114 self._snk_default = default
+893 116 def default(self, o: Any) -> Any:
+899 135 raise TypeError(f'Object of type {type(o).__name__} '
+906 138 def _snk_indent_text(self):
+910 139 if self.indent is None or isinstance(self.indent, str):
+911 140 return self.indent
+914 141 return ' ' * self.indent
+919 143 def _snk_plain(self, o):
+923 144 """o's text where json._encode can make it, else None."""
+928 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+935 146 if option is not True and option is not False:
+942 147 return None
+947 148 for option in (self.item_separator, self.key_separator):
+951 149 if not isinstance(option, str):
+952 150 return None
+959 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+968 152 self.item_separator, self.key_separator).encode(o)
+969 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+972 152 self.item_separator, self.key_separator).encode(o)
+973 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+977 154 def encode(self, o: Any) -> str:
+982 155 """Return a JSON string representation of a Python data structure.
+984 162 text = self._snk_plain(o)
+985 163 if text is None:
+987 164 text = ''.join(self._snk_chunks(o))
+994 165 return text
+999 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1005 181 def _snk_chunks(self, o):
+1011 182 writer = _Writer(self)
+1017 183 writer.value(o, 0)
+1022 184 return writer.out
+1028 19 from json._encode import PlainEncoder, float_text
+1031 0 
+1036 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -5156,44 +5156,44 @@ file json.impl.cpp ../../stdlib/json/__init__.py
 151 181 cls = JSONEncoder
 157 182 iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
 173 188 for chunk in iterable:
-178 189 fp.write(chunk)
-226 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
-235 238 if (not skipkeys and ensure_ascii and
-239 242 return _default_encoder.encode(obj)
-246 243 if cls is None:
-247 244 cls = JSONEncoder
-254 245 text: str = cls(
-268 250 return text
-291 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-303 273 return loads(fp.read(),
-g 314
-315 273 return loads(fp.read(),
-370 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-380 314 if s.startswith('\ufeff'):
-383 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
-391 318 if (cls is None and object_hook is None and
-394 321 return _default_decoder.decode(s)
-399 322 if cls is None:
-400 323 cls = JSONDecoder
-403 324 if object_hook is not None:
-404 325 kw['object_hook'] = object_hook
-407 326 if object_pairs_hook is not None:
-408 327 kw['object_pairs_hook'] = object_pairs_hook
-411 328 if parse_float is not None:
-412 329 kw['parse_float'] = parse_float
-415 330 if parse_int is not None:
-416 331 kw['parse_int'] = parse_int
-419 332 if parse_constant is not None:
-420 333 kw['parse_constant'] = parse_constant
-424 334 return cls(**kw).decode(s)
-435 112 from json.decoder import JSONDecodeError, JSONDecoder
-442 113 from json.encoder import JSONEncoder
-443 0 
-449 115 __version__ = '2.0.9'
-451 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
-455 123 _default_encoder = JSONEncoder()
-461 124 _default_decoder = JSONDecoder()
-469 112 from json.decoder import JSONDecodeError, JSONDecoder
+177 189 fp.write(chunk)
+225 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
+234 238 if (not skipkeys and ensure_ascii and
+238 242 return _default_encoder.encode(obj)
+245 243 if cls is None:
+246 244 cls = JSONEncoder
+253 245 text: str = cls(
+267 250 return text
+290 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+302 273 return loads(fp.read(),
+g 313
+314 273 return loads(fp.read(),
+369 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+379 314 if s.startswith('\ufeff'):
+382 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+390 318 if (cls is None and object_hook is None and
+393 321 return _default_decoder.decode(s)
+398 322 if cls is None:
+399 323 cls = JSONDecoder
+402 324 if object_hook is not None:
+403 325 kw['object_hook'] = object_hook
+406 326 if object_pairs_hook is not None:
+407 327 kw['object_pairs_hook'] = object_pairs_hook
+410 328 if parse_float is not None:
+411 329 kw['parse_float'] = parse_float
+414 330 if parse_int is not None:
+415 331 kw['parse_int'] = parse_int
+418 332 if parse_constant is not None:
+419 333 kw['parse_constant'] = parse_constant
+423 334 return cls(**kw).decode(s)
+434 112 from json.decoder import JSONDecodeError, JSONDecoder
+441 113 from json.encoder import JSONEncoder
+442 0 
+448 115 __version__ = '2.0.9'
+450 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
+454 123 _default_encoder = JSONEncoder()
+460 124 _default_decoder = JSONDecoder()
+468 112 from json.decoder import JSONDecodeError, JSONDecoder
 file re._casefix.cppm ../../stdlib/re/_casefix.py
 file re._casefix.impl.cpp ../../stdlib/re/_casefix.py
 28 14 EXTRA_CASES: Final[dict[int, tuple[int, ...]]] = {
@@ -8765,39 +8765,39 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
 43 25 """Construct and write a CSV record from an iterable of fields."""
-53 26 how = self._snk_dialect.quoting
-54 27 fields: list[str] = []
-61 28 if how == 0 or how == 1 or how == 3:
-76 30 for value in row:
-83 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-102 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
-112 33 quoted: list[bool] = []
-113 34 nulls: list[bool] = []
-129 35 for value in row:
-134 36 null = value is None
-136 37 text = "" if null else str(value)
-154 38 if how == 2:
-156 39 wrap = not isinstance(value, (int, float))
-164 40 elif how == 4:
-166 41 wrap = isinstance(value, str)
-172 42 elif how == 5:
-175 43 wrap = not null
-178 45 wrap = False
-183 46 fields.append(text)
-186 47 quoted.append(wrap)
-189 48 nulls.append(null)
-194 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
-206 51 def writerows(self, rows: list[list[str]]) -> None:
-211 52 """Write a list of rows of strs (a row of other values: writerow())."""
-216 53 write = self._snk_file.write
-217 54 dialect = self._snk_dialect
-218 55 for row in rows:
-221 56 write(join_strs(row, dialect))
-237 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-247 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-254 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-257 0 
-262 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+52 26 how = self._snk_dialect.quoting
+53 27 fields: list[str] = []
+60 28 if how == 0 or how == 1 or how == 3:
+75 30 for value in row:
+81 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+100 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
+110 33 quoted: list[bool] = []
+111 34 nulls: list[bool] = []
+127 35 for value in row:
+131 36 null = value is None
+133 37 text = "" if null else str(value)
+151 38 if how == 2:
+153 39 wrap = not isinstance(value, (int, float))
+161 40 elif how == 4:
+163 41 wrap = isinstance(value, str)
+169 42 elif how == 5:
+172 43 wrap = not null
+175 45 wrap = False
+180 46 fields.append(text)
+183 47 quoted.append(wrap)
+186 48 nulls.append(null)
+191 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
+203 51 def writerows(self, rows: list[list[str]]) -> None:
+208 52 """Write a list of rows of strs (a row of other values: writerow())."""
+213 53 write = self._snk_file.write
+214 54 dialect = self._snk_dialect
+215 55 for row in rows:
+218 56 write(join_strs(row, dialect))
+234 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+244 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+251 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+254 0 
+259 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 43 20 import re
@@ -11299,264 +11299,264 @@ file logging.impl.cpp ../../stdlib/logging/__init__.py
 115 196 def emit(self, record: Any) -> None:
 119 103 def __init__(self, fmt: str | None = None, datefmt: str | None = None, style: str = "%") -> None:
 126 104 if style != "%":
-135 105 raise ValueError("logging: only the % style is supported")
-138 106 self._fmt = "%(message)s" if fmt is None else fmt
-139 107 self.datefmt = datefmt
-141 109 rest = self._fmt.replace("%%", "")
-143 110 parts = rest.split("%(")
-150 111 for part in parts[1:]:
-158 112 field = part.split(")")[0]
-163 113 if field not in _fields:
-167 114 raise ValueError("logging: %(" + field + ") is not supported")
-179 116 def formatTime(self, record: Any, datefmt: str | None = None) -> str:
-190 117 if datefmt is not None and datefmt:
-192 118 return record.created.strftime(datefmt)
-202 119 return "%s,%03d" % (record.created.strftime("%Y-%m-%d %H:%M:%S"), record.msecs)
-216 121 def usesTime(self) -> bool:
-221 122 return "%(asctime)" in self._fmt
-228 124 def format(self, record: Any) -> str:
-240 125 """Format the specified record as text."""
-246 126 record.message = record.getMessage()
-256 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-265 128 "message": record.message}
-267 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
-269 128 "message": record.message}
-272 129 if self.usesTime():
-275 130 values["asctime"] = self.formatTime(record, self.datefmt)
-286 131 s = self._fmt % values
-291 132 if record.exc_text:
-297 133 if s[-1:] != "\n":
-301 134 s = s + "\n"
-304 135 s = s + record.exc_text
-310 136 return s
-315 145 def __init__(self, level: Any = NOTSET) -> None:
-320 146 self.level = _checkLevel(level)
-322 147 self.formatter: Any = None
-326 149 def setLevel(self, level: Any) -> None:
-331 150 self.level = _checkLevel(level)
-336 152 def setFormatter(self, fmt: Any) -> None:
-338 153 self.formatter = fmt
-342 155 def format(self, record: Any) -> str:
-347 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
-351 157 return fmt.format(record)
-362 159 def emit(self, record: Any) -> None:
-367 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
-372 162 def handle(self, record: Any) -> None:
-376 163 self.emit(record)
-380 165 def handleError(self, record: Any, error: Exception) -> None:
-388 167 print("--- Logging error ---", file=sys.stderr)
-390 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
-402 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
-413 175 def __init__(self, stream: Any = None) -> None:
-417 176 super().__init__()
-418 177 self.stream = stream
-422 179 def emit(self, record: Any) -> None:
-427 180 try:
-431 181 msg = self.format(record)
-433 182 if self.stream is None:
-434 183 print(msg, file=sys.stderr)
-437 185 self.stream.write(msg + "\n")
-l 430 441
-442 187 self.handleError(record, e)
-l 442 443
-447 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-451 207 self.name = name
-453 208 self.level = _checkLevel(level)
-455 209 self.parent: Any = None
-456 210 self.propagate = True
-457 211 self.handlers: list[Any] = []
-458 212 self.disabled = False
-462 214 def setLevel(self, level: Any) -> None:
-467 215 self.level = _checkLevel(level)
-472 217 def getEffectiveLevel(self) -> int:
-480 218 logger: Any = self
-481 219 while logger is not None:
-484 220 if logger.level:
-490 221 return logger.level
-496 222 logger = logger.parent
-499 223 return NOTSET
-503 225 def isEnabledFor(self, level: int) -> bool:
-509 226 if self.disabled or _disable[0] >= level:
-518 227 return False
-521 228 return level >= self.getEffectiveLevel()
-526 230 def addHandler(self, hdlr: Any) -> None:
-532 231 if hdlr not in self.handlers:
-536 232 self.handlers.append(hdlr)
-541 234 def removeHandler(self, hdlr: Any) -> None:
-549 235 if hdlr in self.handlers:
-553 236 self.handlers.remove(hdlr)
-558 238 def hasHandlers(self) -> bool:
-565 239 c: Any = self
-566 240 while c is not None:
-569 241 if c.handlers:
-573 242 return True
-577 243 if not c.propagate:
-581 244 break
-583 245 c = c.parent
-586 246 return False
-590 248 def getChild(self, suffix: str) -> Any:
-594 249 if self is not root:
-596 250 suffix = self.name + "." + suffix
-601 251 return getLogger(suffix)
-607 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
-611 254 exc_text = ""
-630 255 for key in kwargs:
-645 256 if key == "exc_info":
-651 257 if kwargs[key]:
-655 258 exc_text = traceback.format_exc().rstrip("\n")
-661 259 if exc_text == "NoneType: None":
-663 260 exc_text = ""
-672 261 elif key in ("extra", "stack_info", "stacklevel"):
-684 262 raise NotImplementedError("logging: " + key + "= is not supported")
-692 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
-704 265 record = LogRecord(self.name, level, msg, args, exc_text)
-709 266 self.handle(record)
-713 268 def handle(self, record: Any) -> None:
-727 269 if self.disabled:
-736 270 return
-738 271 c: Any = self
-739 272 found = 0
-740 273 while c is not None:
-746 274 for hdlr in c.handlers:
-753 275 found += 1
-756 276 if record.levelno >= hdlr.level:
-764 277 hdlr.handle(record)
-775 278 c = c.parent if c.propagate else None
-792 280 if found == 0 and record.levelno >= WARNING:
-802 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-829 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-835 285 if self.isEnabledFor(DEBUG):
-837 286 self._log(DEBUG, msg, args, kwargs)
-843 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-849 290 if self.isEnabledFor(INFO):
-851 291 self._log(INFO, msg, args, kwargs)
-857 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-863 295 if self.isEnabledFor(WARNING):
-865 296 self._log(WARNING, msg, args, kwargs)
-870 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-876 299 self.warning(msg, *args, **kwargs)
-886 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-892 303 if self.isEnabledFor(ERROR):
-894 304 self._log(ERROR, msg, args, kwargs)
-900 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-905 308 if "exc_info" not in kwargs:
-906 309 kwargs["exc_info"] = True
-909 310 self.error(msg, *args, **kwargs)
-919 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-925 314 if self.isEnabledFor(CRITICAL):
-927 315 self._log(CRITICAL, msg, args, kwargs)
-932 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-938 318 self.critical(msg, *args, **kwargs)
-947 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-951 321 if not isinstance(level, int):
-953 322 raise TypeError("level must be an integer")
-957 323 if self.isEnabledFor(level):
-959 324 self._log(level, msg, args, kwargs)
-965 46 def getLevelName(level: Any) -> Any:
-971 48 if level in _names:
-975 49 return _names[level]
-980 50 if level in _levels:
-984 51 return _levels[level]
-988 52 return "Level %s" % level
-994 55 def addLevelName(level: int, levelName: str) -> None:
-998 57 _names[level] = levelName
-999 58 _levels[levelName] = level
-1007 61 def _checkLevel(level: Any) -> int:
-1011 62 if isinstance(level, int):
-1013 63 return level
-1016 64 if isinstance(level, str):
-1019 65 if level not in _levels:
-1023 66 raise ValueError("Unknown level: %r" % level)
-1027 67 return _levels[level]
-1032 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
-1043 331 def getLogger(name: str | None = None) -> Logger:
-1058 332 """Return a logger with the specified name (the root logger without one)."""
-1066 333 if name is None or name == "" or name == root.name:
-1082 334 return root
-1085 335 if name in _loggers:
-1087 336 return _loggers[name]
-1094 337 logger = Logger(name)
-1098 338 _loggers[name] = logger
-1099 340 logger.parent = root
-1103 341 i = name.rfind(".")
-1110 342 while i > 0:
-1115 343 above = name[:i]
-1132 344 if above in _loggers:
-1135 345 logger.parent = _loggers[above]
-1143 346 break
-1146 347 i = name.rfind(".", 0, i)
-1150 348 prefix = name + "."
-1151 349 for other in _loggers:
-1156 350 child = _loggers[other]
-1163 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-1182 352 child.parent = logger
-1193 353 return logger
-1199 356 def disable(level: int = CRITICAL) -> None:
-1203 358 _disable[0] = level
-1207 361 def basicConfig(**kwargs: Any) -> None:
-1218 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1230 364 if "force" in kwargs and kwargs["force"]:
-1236 365 root.handlers.clear()
-1242 366 for key in kwargs:
-1247 367 if key in ("filename", "filemode", "encoding", "errors"):
-1264 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1273 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1289 370 raise ValueError("Unrecognised argument(s): " + key)
-1303 371 if root.handlers:
-1308 372 return
-1310 373 if "handlers" in kwargs and "stream" in kwargs:
-1313 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1320 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1342 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1364 377 for h in handlers:
-1371 378 if h.formatter is None:
-1374 379 h.setFormatter(fmt)
-1379 380 root.addHandler(h)
-1385 381 if "level" in kwargs:
-1387 382 root.setLevel(kwargs["level"])
-1403 385 def _ready() -> Any:
-1410 387 if not root.handlers:
-1415 388 basicConfig()
-1417 389 return root
-1425 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-1431 393 _ready().debug(msg, *args, **kwargs)
-1440 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-1446 397 _ready().info(msg, *args, **kwargs)
-1455 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-1461 401 _ready().warning(msg, *args, **kwargs)
-1470 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-1476 405 _ready().warning(msg, *args, **kwargs)
-1485 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-1491 409 _ready().error(msg, *args, **kwargs)
-1500 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-1506 413 _ready().exception(msg, *args, **kwargs)
-1515 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-1521 417 _ready().critical(msg, *args, **kwargs)
-1530 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-1536 421 _ready().log(level, msg, *args, **kwargs)
-1545 19 import datetime
-1551 21 import traceback
-1552 0 
-1561 29 CRITICAL: int = 50
-1562 30 FATAL: int = 50
-1563 31 ERROR: int = 40
-1564 32 WARNING: int = 30
-1565 33 WARN: int = 30
-1566 34 INFO: int = 20
-1567 35 DEBUG: int = 10
-1568 36 NOTSET: int = 0
-1570 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-1576 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-1586 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-1594 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-1600 139 _defaultFormatter = Formatter()
-1605 145 def __init__(self, level: Any = NOTSET) -> None:
-1608 200 _disable = [0]
-1610 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-1614 327 root = Logger("root", WARNING)
-1617 328 _loggers: dict[str, Any] = {}
-1619 356 def disable(level: int = CRITICAL) -> None:
-1624 19 import datetime
+134 105 raise ValueError("logging: only the % style is supported")
+137 106 self._fmt = "%(message)s" if fmt is None else fmt
+138 107 self.datefmt = datefmt
+140 109 rest = self._fmt.replace("%%", "")
+142 110 parts = rest.split("%(")
+149 111 for part in parts[1:]:
+156 112 field = part.split(")")[0]
+161 113 if field not in _fields:
+165 114 raise ValueError("logging: %(" + field + ") is not supported")
+177 116 def formatTime(self, record: Any, datefmt: str | None = None) -> str:
+188 117 if datefmt is not None and datefmt:
+190 118 return record.created.strftime(datefmt)
+200 119 return "%s,%03d" % (record.created.strftime("%Y-%m-%d %H:%M:%S"), record.msecs)
+214 121 def usesTime(self) -> bool:
+219 122 return "%(asctime)" in self._fmt
+226 124 def format(self, record: Any) -> str:
+238 125 """Format the specified record as text."""
+244 126 record.message = record.getMessage()
+254 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+263 128 "message": record.message}
+265 127 values = {"name": record.name, "levelname": record.levelname, "levelno": record.levelno,
+267 128 "message": record.message}
+270 129 if self.usesTime():
+273 130 values["asctime"] = self.formatTime(record, self.datefmt)
+284 131 s = self._fmt % values
+289 132 if record.exc_text:
+295 133 if s[-1:] != "\n":
+299 134 s = s + "\n"
+302 135 s = s + record.exc_text
+308 136 return s
+313 145 def __init__(self, level: Any = NOTSET) -> None:
+318 146 self.level = _checkLevel(level)
+320 147 self.formatter: Any = None
+324 149 def setLevel(self, level: Any) -> None:
+329 150 self.level = _checkLevel(level)
+334 152 def setFormatter(self, fmt: Any) -> None:
+336 153 self.formatter = fmt
+340 155 def format(self, record: Any) -> str:
+345 156 fmt = self.formatter if self.formatter is not None else _defaultFormatter
+349 157 return fmt.format(record)
+360 159 def emit(self, record: Any) -> None:
+365 160 raise NotImplementedError("emit must be implemented by Handler subclasses")
+370 162 def handle(self, record: Any) -> None:
+374 163 self.emit(record)
+378 165 def handleError(self, record: Any, error: Exception) -> None:
+386 167 print("--- Logging error ---", file=sys.stderr)
+388 168 print("%s: %s" % (type(error).__name__, error), file=sys.stderr)
+400 169 print("Message: %r\nArguments: %s" % (record.msg, record.args), file=sys.stderr)
+411 175 def __init__(self, stream: Any = None) -> None:
+415 176 super().__init__()
+416 177 self.stream = stream
+420 179 def emit(self, record: Any) -> None:
+425 180 try:
+429 181 msg = self.format(record)
+431 182 if self.stream is None:
+432 183 print(msg, file=sys.stderr)
+435 185 self.stream.write(msg + "\n")
+l 428 439
+440 187 self.handleError(record, e)
+l 440 441
+445 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+449 207 self.name = name
+451 208 self.level = _checkLevel(level)
+453 209 self.parent: Any = None
+454 210 self.propagate = True
+455 211 self.handlers: list[Any] = []
+456 212 self.disabled = False
+460 214 def setLevel(self, level: Any) -> None:
+465 215 self.level = _checkLevel(level)
+470 217 def getEffectiveLevel(self) -> int:
+478 218 logger: Any = self
+479 219 while logger is not None:
+482 220 if logger.level:
+488 221 return logger.level
+494 222 logger = logger.parent
+497 223 return NOTSET
+501 225 def isEnabledFor(self, level: int) -> bool:
+507 226 if self.disabled or _disable[0] >= level:
+516 227 return False
+519 228 return level >= self.getEffectiveLevel()
+524 230 def addHandler(self, hdlr: Any) -> None:
+530 231 if hdlr not in self.handlers:
+534 232 self.handlers.append(hdlr)
+539 234 def removeHandler(self, hdlr: Any) -> None:
+547 235 if hdlr in self.handlers:
+551 236 self.handlers.remove(hdlr)
+556 238 def hasHandlers(self) -> bool:
+563 239 c: Any = self
+564 240 while c is not None:
+567 241 if c.handlers:
+571 242 return True
+575 243 if not c.propagate:
+579 244 break
+581 245 c = c.parent
+584 246 return False
+588 248 def getChild(self, suffix: str) -> Any:
+592 249 if self is not root:
+594 250 suffix = self.name + "." + suffix
+599 251 return getLogger(suffix)
+605 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
+609 254 exc_text = ""
+628 255 for key in kwargs:
+642 256 if key == "exc_info":
+648 257 if kwargs[key]:
+652 258 exc_text = traceback.format_exc().rstrip("\n")
+658 259 if exc_text == "NoneType: None":
+660 260 exc_text = ""
+669 261 elif key in ("extra", "stack_info", "stacklevel"):
+681 262 raise NotImplementedError("logging: " + key + "= is not supported")
+689 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
+701 265 record = LogRecord(self.name, level, msg, args, exc_text)
+706 266 self.handle(record)
+710 268 def handle(self, record: Any) -> None:
+725 269 if self.disabled:
+734 270 return
+736 271 c: Any = self
+737 272 found = 0
+738 273 while c is not None:
+744 274 for hdlr in c.handlers:
+751 275 found += 1
+754 276 if record.levelno >= hdlr.level:
+762 277 hdlr.handle(record)
+773 278 c = c.parent if c.propagate else None
+790 280 if found == 0 and record.levelno >= WARNING:
+800 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+827 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+833 285 if self.isEnabledFor(DEBUG):
+835 286 self._log(DEBUG, msg, args, kwargs)
+841 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+847 290 if self.isEnabledFor(INFO):
+849 291 self._log(INFO, msg, args, kwargs)
+855 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+861 295 if self.isEnabledFor(WARNING):
+863 296 self._log(WARNING, msg, args, kwargs)
+868 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+874 299 self.warning(msg, *args, **kwargs)
+884 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+890 303 if self.isEnabledFor(ERROR):
+892 304 self._log(ERROR, msg, args, kwargs)
+898 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+903 308 if "exc_info" not in kwargs:
+904 309 kwargs["exc_info"] = True
+907 310 self.error(msg, *args, **kwargs)
+917 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+923 314 if self.isEnabledFor(CRITICAL):
+925 315 self._log(CRITICAL, msg, args, kwargs)
+930 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+936 318 self.critical(msg, *args, **kwargs)
+945 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+949 321 if not isinstance(level, int):
+951 322 raise TypeError("level must be an integer")
+955 323 if self.isEnabledFor(level):
+957 324 self._log(level, msg, args, kwargs)
+963 46 def getLevelName(level: Any) -> Any:
+969 48 if level in _names:
+973 49 return _names[level]
+978 50 if level in _levels:
+982 51 return _levels[level]
+986 52 return "Level %s" % level
+992 55 def addLevelName(level: int, levelName: str) -> None:
+996 57 _names[level] = levelName
+997 58 _levels[levelName] = level
+1005 61 def _checkLevel(level: Any) -> int:
+1009 62 if isinstance(level, int):
+1011 63 return level
+1014 64 if isinstance(level, str):
+1017 65 if level not in _levels:
+1021 66 raise ValueError("Unknown level: %r" % level)
+1025 67 return _levels[level]
+1030 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
+1041 331 def getLogger(name: str | None = None) -> Logger:
+1056 332 """Return a logger with the specified name (the root logger without one)."""
+1064 333 if name is None or name == "" or name == root.name:
+1080 334 return root
+1083 335 if name in _loggers:
+1085 336 return _loggers[name]
+1092 337 logger = Logger(name)
+1096 338 _loggers[name] = logger
+1097 340 logger.parent = root
+1101 341 i = name.rfind(".")
+1108 342 while i > 0:
+1113 343 above = name[:i]
+1130 344 if above in _loggers:
+1133 345 logger.parent = _loggers[above]
+1141 346 break
+1144 347 i = name.rfind(".", 0, i)
+1148 348 prefix = name + "."
+1149 349 for other in _loggers:
+1154 350 child = _loggers[other]
+1161 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
+1180 352 child.parent = logger
+1191 353 return logger
+1197 356 def disable(level: int = CRITICAL) -> None:
+1201 358 _disable[0] = level
+1205 361 def basicConfig(**kwargs: Any) -> None:
+1216 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1227 364 if "force" in kwargs and kwargs["force"]:
+1233 365 root.handlers.clear()
+1239 366 for key in kwargs:
+1244 367 if key in ("filename", "filemode", "encoding", "errors"):
+1261 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1270 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1286 370 raise ValueError("Unrecognised argument(s): " + key)
+1300 371 if root.handlers:
+1305 372 return
+1307 373 if "handlers" in kwargs and "stream" in kwargs:
+1310 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1317 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1339 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1361 377 for h in handlers:
+1367 378 if h.formatter is None:
+1370 379 h.setFormatter(fmt)
+1375 380 root.addHandler(h)
+1381 381 if "level" in kwargs:
+1383 382 root.setLevel(kwargs["level"])
+1399 385 def _ready() -> Any:
+1406 387 if not root.handlers:
+1411 388 basicConfig()
+1413 389 return root
+1421 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+1427 393 _ready().debug(msg, *args, **kwargs)
+1436 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+1442 397 _ready().info(msg, *args, **kwargs)
+1451 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+1457 401 _ready().warning(msg, *args, **kwargs)
+1466 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+1472 405 _ready().warning(msg, *args, **kwargs)
+1481 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+1487 409 _ready().error(msg, *args, **kwargs)
+1496 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+1502 413 _ready().exception(msg, *args, **kwargs)
+1511 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+1517 417 _ready().critical(msg, *args, **kwargs)
+1526 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+1532 421 _ready().log(level, msg, *args, **kwargs)
+1541 19 import datetime
+1547 21 import traceback
+1548 0 
+1557 29 CRITICAL: int = 50
+1558 30 FATAL: int = 50
+1559 31 ERROR: int = 40
+1560 32 WARNING: int = 30
+1561 33 WARN: int = 30
+1562 34 INFO: int = 20
+1563 35 DEBUG: int = 10
+1564 36 NOTSET: int = 0
+1566 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+1572 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+1582 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+1590 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+1596 139 _defaultFormatter = Formatter()
+1601 145 def __init__(self, level: Any = NOTSET) -> None:
+1604 200 _disable = [0]
+1606 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+1610 327 root = Logger("root", WARNING)
+1613 328 _loggers: dict[str, Any] = {}
+1615 356 def disable(level: int = CRITICAL) -> None:
+1620 19 import datetime
 file struct_.cppm ../../stdlib/struct.py
 file struct_.impl.cpp ../../stdlib/struct.py
 54 115 _AS_INT = 0  # its __index__()
@@ -11623,77 +11623,77 @@ f 154 181 16 <lambda>
 f 184 212 17 <lambda>
 214 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
 f 215 234 18 <lambda>
-l 248 274
-l 275 283
-f 237 287 18 <lambda>
-289 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-f 290 316 19 <lambda>
-f 319 336 19 <lambda>
-338 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-f 339 350 20 <lambda>
-f 353 379 20 <lambda>
-f 382 392 20 <lambda>
-f 395 408 20 <lambda>
-410 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-f 411 422 21 <lambda>
-f 425 442 21 <lambda>
-445 5 def g(p):
-453 6 out = []
-475 7 def t(n, f):
-477 11 t("mk", lambda: os.makedirs(p))
-g 482
-483 11 t("mk", lambda: os.makedirs(p))
-486 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 491
-492 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 499
-500 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-503 13 q = os.path.join(p, "a.txt")
-514 14 with open(q, "w") as f: f.write("k=1\n")
-l 527 531
-533 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 538
-539 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 546
-547 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-550 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-g 555
-556 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-559 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-g 564
-565 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-569 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 574
-575 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 582
-583 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-587 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 592
-593 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 600
-601 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-606 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 611
-612 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 619
-620 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 627
-628 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 635
-636 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-639 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 644
-645 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 652
-653 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-660 22 return out
-f 446 661 5 g
-664 2 """Files and directories by paths of no known type."""
-675 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-686 0 
-687 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-689 4 d = tempfile.mkdtemp()
-694 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
-726 24 os.rmdir(d)
-f 665 732 1 <module>
-736 2 """Files and directories by paths of no known type."""
+l 247 272
+l 273 281
+f 237 285 18 <lambda>
+287 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+f 288 314 19 <lambda>
+f 317 334 19 <lambda>
+336 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+f 337 348 20 <lambda>
+f 351 377 20 <lambda>
+f 380 390 20 <lambda>
+f 393 406 20 <lambda>
+408 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+f 409 420 21 <lambda>
+f 423 440 21 <lambda>
+443 5 def g(p):
+451 6 out = []
+473 7 def t(n, f):
+475 11 t("mk", lambda: os.makedirs(p))
+g 480
+481 11 t("mk", lambda: os.makedirs(p))
+484 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 489
+490 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 497
+498 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+501 13 q = os.path.join(p, "a.txt")
+512 14 with open(q, "w") as f: f.write("k=1\n")
+l 525 529
+531 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 536
+537 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 544
+545 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+548 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+g 553
+554 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+557 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+g 562
+563 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+567 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 572
+573 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 580
+581 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+585 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 590
+591 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 598
+599 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+604 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 609
+610 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 617
+618 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 625
+626 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 633
+634 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+637 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 642
+643 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 650
+651 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+658 22 return out
+f 444 659 5 g
+662 2 """Files and directories by paths of no known type."""
+673 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+684 0 
+685 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+687 4 d = tempfile.mkdtemp()
+692 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
+724 24 os.rmdir(d)
+f 663 730 1 <module>
+734 2 """Files and directories by paths of no known type."""

@@ -21,8 +21,7 @@ import _dyn_collections;
 namespace snk::_dyn_vars {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::KeyError, py::Object, py::TypeError, py::dict, py::str,
-        py::tuple_of;
+using py::Any, py::Int, py::KeyError, py::Object, py::TypeError, py::dict, py::str, py::tuple_of;
 
 // L11: def __init__(self, of):
 void ObjectDict::init_(Any of)
@@ -44,23 +43,21 @@ Any ObjectDict::_snk_held()
 
     static constinit const py::dyn::Site site_removeprefix_1{"removeprefix"};
     Any d = py::dyn::unbound();  SNK_CHECK(16);
-            SNK_ROOTS(this, d, (Any) comp, (Any) name, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) tmp_2);
+            SNK_ROOTS(this, d, (Any) comp, (Any) name, (Any) walked_1, (Any) tmp_2);
     d = py::dyn::run(py::dyn::Op(49), "vars", {this->_snk_of});  SNK_KEEP(d); SNK_CHECK_GC(16);
     // L17: return {name.removeprefix("_snk_cached_"): d[name] for name in d}   # (a
     //         cached_property's value by its own name)
     Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(17);
     Any name;  SNK_KEEP(name);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(name)) {  SNK_KEEP(name); SNK_GC_POLL(17);
+    Any walked_1 = py::dyn::walked(d);  SNK_KEEP(walked_1); SNK_CHECK_GC(17);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, name)) {  SNK_KEEP(name); SNK_GC_POLL(17);
         Any tmp_2 = py::dyn::callmethod(site_removeprefix_1, name, {py::box(str("_snk_cached_"))});
                 SNK_KEEP(tmp_2); SNK_CHECK(17);
         Any tmp_3 = py::dyn::getitem(d, name);  SNK_CHECK(17);
         py::dyn::setitem(comp, tmp_2, tmp_3);  SNK_DROP(tmp_2); SNK_CHECK(17);
     }
-            SNK_KEEP(name); SNK_CHECK(17);
+            SNK_DROP(d, name, walked_1); SNK_CHECK_GC(17);
     return comp;
 }
 
@@ -394,20 +391,19 @@ void ObjectDict::clear()
     SNK_LIB_DEF_RECURSIVE(void);
 
     Any key = py::dyn::unbound();  SNK_CHECK(96);
-    Any _dyn_key_96_8;
-            SNK_ROOTS(this, key, _dyn_key_96_8, (Any) _snk_held_1, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1);
+    Any _dyn_key_96_8;  SNK_ROOTS(this, key, _dyn_key_96_8, (Any) _snk_held_2, (Any) walked_1);
     // L96: for key in self._snk_held():
     //          del self[key]
-    Any _snk_held_1 = _snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK_GC(96);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_snk_held_1}));
-            SNK_KEEP(tmp_1); SNK_DROP(_snk_held_1); SNK_CHECK_GC(96);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(_dyn_key_96_8)) {  SNK_KEEP(_dyn_key_96_8); SNK_GC_POLL(96);
+    Any _snk_held_2 = _snk_held();  SNK_KEEP(_snk_held_2); SNK_CHECK_GC(96);
+    Any walked_1 = py::dyn::walked(_snk_held_2);
+            SNK_KEEP(walked_1); SNK_DROP(_snk_held_2); SNK_CHECK_GC(96);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_key_96_8)) {
+                SNK_KEEP(_dyn_key_96_8); SNK_GC_POLL(96);
         key = _dyn_key_96_8;  SNK_KEEP(key);
         snk_u_ZuZudelitem_Zu(key);  SNK_CHECK(97);
     }
-            SNK_KEEP(_dyn_key_96_8); SNK_CHECK(96);
+            SNK_DROP(_dyn_key_96_8, key, walked_1); SNK_CHECK_GC(96);
 }
 
 // L99: def update(self, other=None, /, **kwds):
@@ -419,12 +415,13 @@ void ObjectDict::update(Any other, dict<str, Any> _dyn_kwds)
     static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS(this, other, _dyn_kwds, (Any) kwds, (Any) d, (Any) key, (Any) value_1,
                     (::snk::_dyn_collections::DictBase*) tmp_1, (Any) _dyn_key_104_8,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
+                    (Any) walked_1);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
     Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(100);
     Any key = py::dyn::unbound();  SNK_KEEP(key); SNK_CHECK(100);
-    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(100);
+    d = py::dyn::run(py::dyn::Op(49), "dict_of", {});
+            SNK_KEEP(d); SNK_DROP(_dyn_kwds); SNK_CHECK_GC(100);
     if (!other.is_none()) {
         // L102: d.update(other._snk_held() if isinstance(other, DictBase) else other)
         Any value_1;  SNK_KEEP(value_1);
@@ -440,21 +437,21 @@ void ObjectDict::update(Any other, dict<str, Any> _dyn_kwds)
                 SNK_GC();
         py::dyn::callmethod(site_update_1, d, {value_1});  SNK_DROP(value_1); SNK_CHECK(102);
     }
-            SNK_GC();
-    py::dyn::callmethod(site_update_2, d, {kwds});  SNK_CHECK(103);
+            SNK_DROP(other); SNK_GC();
+    py::dyn::callmethod(site_update_2, d, {kwds});  SNK_DROP(kwds); SNK_CHECK(103);
     Any _dyn_key_104_8;  SNK_KEEP(_dyn_key_104_8);
     // L104: for key in d:
     //           self[key] = d[key]
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {d}));
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_kwds, kwds, other); SNK_CHECK_GC(104);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(_dyn_key_104_8)) {  SNK_KEEP(_dyn_key_104_8); SNK_GC_POLL(104);
+    Any walked_1 = py::dyn::walked(d);  SNK_KEEP(walked_1); SNK_CHECK_GC(104);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_key_104_8)) {
+                SNK_KEEP(_dyn_key_104_8); SNK_GC_POLL(104);
         key = _dyn_key_104_8;  SNK_KEEP(key);
         // L105: self[key] = d[key]
         Any tmp_3 = py::dyn::getitem(d, key);  SNK_CHECK(105);
         snk_u_ZuZusetitem_Zu(key, tmp_3);  SNK_CHECK(105);
     }
-            SNK_KEEP(_dyn_key_104_8); SNK_CHECK(104);
+            SNK_DROP(_dyn_key_104_8, d, key, walked_1); SNK_CHECK_GC(104);
 }
 
 // L108: def object_dict(of):

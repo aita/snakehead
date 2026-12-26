@@ -29,7 +29,7 @@ import snakehead;
 namespace snk::_dyn_functools {
 
 namespace py = snakehead;
-using py::Any, py::Iterator, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
 
 // L131: def __init__(self, func, /, *args, **keywords):
 void partial::init_(Any func, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords)
@@ -113,13 +113,13 @@ str partial::repr_()
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any args = py::dyn::unbound();  SNK_CHECK(150);
-            SNK_ROOTS(this, args, (str) tmp_1, (list<Any>) comp, (Any) x, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (str) tmp_3, (list<Any>) comp_2, (Any) item152_38,
-                    (Any) tmp_4, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
+            SNK_ROOTS(this, args, (str) tmp_1, (list<Any>) comp, (Any) x, (Any) walked_1,
+                    (str) tmp_3, (list<Any>) comp_2, (Any) item152_38, (Any) tmp_6, (Any) walked_2,
+                    (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (str) tmp_9);
     // L150: args = [repr(self.func)]
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->func}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(150);
@@ -127,40 +127,38 @@ str partial::repr_()
     // L151: args.extend([repr(x) for x in self.args])
     list<Any> comp;  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->args}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(151);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(151);
+    Any walked_1 = py::dyn::walked(this->args);  SNK_KEEP(walked_1); SNK_CHECK_GC(151);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, x)) {  SNK_KEEP(x); SNK_GC_POLL(151);
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
                 SNK_KEEP(tmp_3); SNK_CHECK(151);
         comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(151);
     }
-            SNK_KEEP(x); SNK_CHECK(151);
+            SNK_KEEP(x); SNK_CHECK_GC(151);
     py::dyn::callmethod(site_extend_1, args, {py::box(comp)});  SNK_CHECK_GC(151);
     // L152: args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any item152_38;  SNK_KEEP(item152_38);
-    Any tmp_4 = py::dyn::callmethod(site_items_1, this->keywords, {});
-            SNK_KEEP(tmp_4); SNK_CHECK(152);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(152);
-    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
-    while (generator_2->next(item152_38)) {  SNK_KEEP(item152_38); SNK_GC_POLL(152);
+    Any tmp_6 = py::dyn::callmethod(site_items_2, this->keywords, {});
+            SNK_KEEP(tmp_6); SNK_CHECK(152);
+    Any walked_2 = py::dyn::walked(tmp_6);  SNK_KEEP(walked_2); SNK_CHECK_GC(152);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, item152_38)) {  SNK_KEEP(item152_38); SNK_GC_POLL(152);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item152_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(152);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_6); SNK_CHECK(152);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
                 SNK_KEEP(tmp_7); SNK_CHECK(152);
-        comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(152);
+        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+                SNK_KEEP(tmp_8); SNK_CHECK(152);
+        comp_2.append(py::box(py::format(tmp_7, "=", tmp_8)));
+                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(152);
     }
-            SNK_KEEP(item152_38); SNK_CHECK(152);
+            SNK_KEEP(item152_38); SNK_CHECK_GC(152);
     py::dyn::callmethod(site_extend_2, args, {py::box(comp_2)});  SNK_CHECK_GC(152);
     // L153: return f"functools.partial({', '.join(args)})"
-    str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(153);
-    return py::format("functools.partial(", tmp_8, ")");
+    str tmp_9 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(153);
+    return py::format("functools.partial(", tmp_9, ")");
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

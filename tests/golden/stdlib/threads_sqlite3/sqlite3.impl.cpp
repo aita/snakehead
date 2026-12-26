@@ -1075,9 +1075,9 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
             SNK_ROOTS(this, statement, parameters, needed, i, name, supplied, value,
                     (py::shadow::ErasedWide) held, (str) _dyn_name_573_12, (str) tmp_3, (Any) tmp_4,
                     (Any) tmp_6, (str) tmp_7, (Int) tmp_8, (Int) tmp_12, (str) tmp_14, (str) tmp_15,
-                    (Any) _dyn_value_591_8, (Iterator<Any>*) tmp_16, (Iterator<Any>*) generator_1,
-                    (list<str>) tmp_17, (Any) part_index, (Int) value_1, (Int) part_index_result,
-                    (str) item_1, (Any) tmp_22, (str) tmp_24, (str) tmp_25);
+                    (Any) _dyn_value_591_8, (Any) walked_1, (list<str>) tmp_17, (Any) part_index,
+                    (Int) value_1, (Int) part_index_result, (str) item_1, (Any) tmp_22,
+                    (str) tmp_24, (str) tmp_25);
     needed = py::box(py::len(py::load(statement->names)));  SNK_KEEP(needed); SNK_GC();
     // L571: if isinstance(parameters, dict):
     //           i = 0
@@ -1193,10 +1193,10 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
     //                                      "supplied a sequence which requires nameless (qmark)
     //         placeholders.")
     //           self._snk_bind_one(statement, i, value)
-    Iterator<Any>* tmp_16 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {parameters}));
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(591);
-    Iterator<Any>* generator_1 = tmp_16;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_value_591_8)) {  SNK_KEEP(_dyn_value_591_8); SNK_GC_POLL(591);
+    Any walked_1 = py::dyn::walked(parameters);  SNK_KEEP(walked_1); SNK_CHECK_GC(591);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_value_591_8)) {
+                SNK_KEEP(_dyn_value_591_8); SNK_GC_POLL(591);
         value = _dyn_value_591_8;  SNK_KEEP(value);
         i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(592);
         // L593: name = statement.names[i - 1]
@@ -1245,7 +1245,8 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
         Int tmp_26 = py::dyn::to_int(i);  SNK_CHECK(597);
         _snk_bind_one(statement, tmp_26, value);  SNK_CHECK(597);
     }
-            SNK_KEEP(_dyn_value_591_8); SNK_CHECK(591);
+            SNK_DROP(_dyn_value_591_8, i, name, needed, parameters, statement, supplied, value);
+            SNK_DROP(walked_1); SNK_CHECK_GC(591);
 }
 
 // L599: def _snk_run(self, sql: str, sets: Any, many: bool) -> None:
@@ -1297,11 +1298,10 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
             SNK_ROOTS(this, sql, sets, connection, statement, level, row, parameters, status, reply,
                     columns, (Any) tmp_1, (Statement_*) tmp_2, (Any) tmp_3, (Any) tmp_5,
                     (Any) tmp_7, (Any) tmp_12, (Any) tmp_13, (Any) _dyn_parameters_623_12,
-                    (Iterator<Any>*) tmp_15, (Iterator<Any>*) generator_1, (Statement_*) tmp_16,
-                    (Any) tmp_17, (Int) tmp_18, (Any) tmp_30, (Int) tmp_31, (list<Any>) comp,
-                    (Int) i_from_1, (Any) tmp_33, (Int) tmp_34, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_37, (Any) tmp_40,
-                    (Any) tmp_41, (Int) old_1, (Int) tmp_51);
+                    (Any) walked_1, (Statement_*) tmp_16, (Any) tmp_17, (Int) tmp_18, (Any) tmp_30,
+                    (Int) tmp_31, (list<Any>) comp, (Int) i_from_1, (Any) tmp_33, (Int) tmp_34,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_37,
+                    (Any) tmp_40, (Any) tmp_41, (Int) old_1, (Int) tmp_51);
     connection = py::box(py::load(this->connection));  SNK_KEEP(connection); SNK_GC();
     py::store(this, this->description,
             py::stored<Optional<tuple_of<Any>>>(this, Optional<tuple_of<Any>>{py::nothing}));
@@ -1381,10 +1381,9 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
         //               if statement.is_dml:
         //                   self.rowcount += _figure(connection._snk_handle, _CHANGES)
         //               _reset(statement.handle)
-        Iterator<Any>* tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {sets}));
-                SNK_KEEP(tmp_15); SNK_CHECK_GC(623);
-        Iterator<Any>* generator_1 = tmp_15;  SNK_KEEP(generator_1);
-        while (generator_1->next(_dyn_parameters_623_12)) {
+        Any walked_1 = py::dyn::walked(sets);  SNK_KEEP(walked_1); SNK_CHECK_GC(623);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, _dyn_parameters_623_12)) {
                     SNK_KEEP(_dyn_parameters_623_12); SNK_GC_POLL(623);
             parameters = _dyn_parameters_623_12;  SNK_KEEP(parameters);
             // L624: self._snk_bind_all(statement, parameters)
@@ -1539,8 +1538,8 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
                 py::sqlite3::reset(tmp_49);  SNK_CHECK(644);
             }
         }
-                SNK_DROP(_dyn_parameters_623_12, generator_1, tmp_1, tmp_15, tmp_2, tmp_5, tmp_7);
-                SNK_CHECK(623);
+                SNK_DROP(_dyn_parameters_623_12, tmp_1, tmp_2, tmp_5, tmp_7, walked_1);
+                SNK_CHECK_GC(623);
         if (!many) {
             // L646: self.lastrowid = _figure(connection._snk_handle, _LAST_ROWID)
             Any tmp_50 = py::dyn::getattr(site_snk_handle_3, connection);  SNK_CHECK(646);

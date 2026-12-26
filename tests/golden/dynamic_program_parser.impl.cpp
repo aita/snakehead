@@ -423,11 +423,10 @@ Any lambda_closure_3::operator()(Any a, Any b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<str>) comp, (Any) item9_49, (Iterator<Any>*) tmp_1,
-            (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (str) tmp_2, (str) tmp_3,
-            (Any) compile_1, (Any) tmp_4, (Any) snk_u, (Any) tmp_5, (Any) snk_u_1, (Any) tmp_6,
-            (Any) snk_u_2, (Any) tmp_7, (Any) snk_u_3, (Any) tmp_8, (Any) tmp_9,
-            (py::shadow::ErasedWide) held_2, (str) s_item_1, (str) held28, (str) s_2,
+    SNK_ROOTS((list<str>) comp, (Any) item9_49, (Any) walked_1, (py::shadow::ErasedWide) held,
+            (str) tmp_2, (str) tmp_3, (Any) compile_1, (Any) tmp_4, (Any) snk_u, (Any) tmp_5,
+            (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2, (Any) tmp_7, (Any) snk_u_3, (Any) tmp_8,
+            (Any) tmp_9, (py::shadow::ErasedWide) held_2, (str) s_item_1, (str) held28, (str) s_2,
             (Parser*) parser_1, (Any) held28_2, (Any) tmp_10);
 
     ::snk::re::snk_h_init();  SNK_GC();
@@ -448,12 +447,10 @@ void snk_h_top()
     bool part_running = false;
     SNK_TRY {
         Any item9_49;  SNK_KEEP(item9_49);
-        Iterator<Any>* tmp_1 = py::dyn::iterate(
-                py::dyn::run(py::dyn::Op(43), "",
-                {dynamic_program_parser::snk_u_Zudyncls_LexerZd_SPEC}));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(item9_49)) {  SNK_KEEP(item9_49); SNK_GC_POLL(9);
+        Any walked_1 = py::dyn::walked(dynamic_program_parser::snk_u_Zudyncls_LexerZd_SPEC);
+                SNK_KEEP(walked_1); SNK_CHECK_GC(9);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, item9_49)) {  SNK_KEEP(item9_49); SNK_GC_POLL(9);
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item9_49, 2));  SNK_KEEP(held);
             auto& [n, p] = held;  SNK_CHECK(9);
@@ -463,7 +460,7 @@ void snk_h_top()
                     SNK_KEEP(tmp_3); SNK_CHECK(9);
             comp.append(py::format("(?P<", tmp_2, ">", tmp_3, ")"));
         }
-                SNK_KEEP(item9_49); SNK_CHECK(9);
+                SNK_KEEP(item9_49); SNK_CHECK_GC(9);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();

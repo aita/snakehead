@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_exception_args {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_exception_args.py";
 
@@ -82,10 +82,10 @@ void snk_h_top()
     static constinit const py::dyn::Site site_args_4{"args"};
     static constinit const py::dyn::Site site_args_5{"args"};
     static constinit const py::dyn::Site site_args_6{"args"};
+    static constinit const py::dyn::Site site_args_7{"args"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) v_item_1, (Int) f_1, (Any) held23,
-                    (Any) tmp_1, (Any) held23_2, (Any) tmp_2, (Int) held23_3, (Any) tmp_3,
-                    (Any) a_1, (Any) held25, (str) held25_2, (list<Any>) comp, (Any) x, (Any) tmp_4,
-                    (Iterator<Any>*) generator_1, (Any) held25_3, (Any) tmp_6);
+                    (Any) tmp_1, (Any) held23_2, (Int) held23_3, (Any) a_1, (str) held25,
+                    (list<Any>) comp, (Any) x, (Any) walked_1, (Any) held25_2, (Any) tmp_7);
 
     {
         auto&& held = list<Any>{py::box(Int(0)), py::box(Int(1)), py::box(str("s"))};
@@ -109,39 +109,35 @@ void snk_h_top()
                 Any tmp_1 = py::dyn::getattr(site_args_2, py::box(e));
                         SNK_KEEP(tmp_1); SNK_CHECK(23);
                 Any held23_2 = py::dyn::getitem(tmp_1, py::box(Int(1)));
-                        SNK_KEEP(held23_2); SNK_CHECK(23);
-                Any tmp_2 = py::dyn::getattr(site_args_3, py::box(e));
-                        SNK_KEEP(tmp_2); SNK_CHECK(23);
+                        SNK_KEEP(held23_2); SNK_DROP(tmp_1); SNK_CHECK(23);
+                Any tmp_2 = py::dyn::getattr(site_args_3, py::box(e));  SNK_CHECK(23);
                 Int held23_3 = py::dyn::len(tmp_2);  SNK_KEEP(held23_3); SNK_CHECK(23);
-                py::print_in_turn(held23, held23_2, held23_3);  SNK_CHECK(23);
+                py::print_in_turn(held23, held23_2, held23_3);
+                        SNK_DROP(held23, held23_2); SNK_CHECK(23);
                 // L24: a = e.args
-                Any tmp_3 = py::dyn::getattr(site_args_4, py::box(e));
-                        SNK_KEEP(tmp_3); SNK_CHECK(24);
+                Any tmp_3 = py::dyn::getattr(site_args_4, py::box(e));  SNK_CHECK(24);
                 dynamic_exception_args::a = py::stored_global<Any>(tmp_3);  SNK_CHECK(24);
                 dynamic_exception_args::snk_h_set_a = true;
                 // L25: print(a, repr(e), [x for x in e.args])
                 Any a_1 = dynamic_exception_args::a;  SNK_KEEP(a_1);
-                Any held25 = a_1;  SNK_KEEP(held25);
-                str held25_2 = py::exception_repr(e);  SNK_KEEP(held25_2); SNK_CHECK(25);
+                str held25 = py::exception_repr(e);  SNK_KEEP(held25); SNK_CHECK(25);
                 list<Any> comp;  SNK_KEEP(comp);
                 Any x;  SNK_KEEP(x);
-                Any tmp_4 = py::dyn::getattr(site_args_5, py::box(e));
-                        SNK_KEEP(tmp_4); SNK_CHECK(25);
-                Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-                        SNK_DROP(a_1, held23, held23_2, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK(25);
-                Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-                while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(25);
+                Any tmp_6 = py::dyn::getattr(site_args_6, py::box(e));  SNK_CHECK(25);
+                Any walked_1 = py::dyn::walked(tmp_6);  SNK_KEEP(walked_1); SNK_CHECK(25);
+                std::int64_t at_1 = 0;
+                while (py::dyn::walk(walked_1, at_1, x)) {  SNK_KEEP(x); SNK_GC_POLL(25);
                     comp.append(x);  SNK_CHECK(25);
                 }
-                        SNK_DROP(generator_1, x); SNK_CHECK(25);
-                Any held25_3 = py::box(comp);  SNK_KEEP(held25_3); SNK_DROP(comp);
-                py::print_in_turn(held25, held25_2, held25_3);
-                        SNK_DROP(held25, held25_2, held25_3); SNK_CHECK(25);
+                        SNK_DROP(x, walked_1); SNK_CHECK(25);
+                Any held25_2 = py::box(comp);  SNK_KEEP(held25_2); SNK_DROP(comp);
+                py::print_in_turn(a_1, held25, held25_2);
+                        SNK_DROP(a_1, held25, held25_2); SNK_CHECK(25);
                 // L26: x, y = e.args
-                Any tmp_6 = py::dyn::getattr(site_args_6, py::box(e));
-                        SNK_KEEP(tmp_6); SNK_CHECK(26);
-                std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_6, 2));
-                        SNK_DROP(tmp_6); SNK_CHECK(26);
+                Any tmp_7 = py::dyn::getattr(site_args_7, py::box(e));
+                        SNK_KEEP(tmp_7); SNK_CHECK(26);
+                std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_7, 2));
+                        SNK_DROP(tmp_7); SNK_CHECK(26);
                 dynamic_exception_args::x = py::stored_global<Any>(values_1.first);
                 dynamic_exception_args::y = py::stored_global<Any>(values_1.second);
                 dynamic_exception_args::snk_h_set_x = true;

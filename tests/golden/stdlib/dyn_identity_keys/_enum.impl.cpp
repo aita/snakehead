@@ -24,7 +24,7 @@ import snakehead;
 namespace snk::_enum {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 // L13: def __init__(self, member_name_, member_value_):
 SNK_SMALL void Enum::init_(Any member_name_, Any member_value_)
@@ -117,6 +117,7 @@ Any Enum::_add_(Any members, Any member)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_values_1{"values"};
+    static constinit const py::dyn::Site site_values_2{"values"};
     static constinit const py::dyn::Site site_value_1{"_value_"};
     static constinit const py::dyn::Site site_value_2{"_value_"};
     static constinit const py::dyn::Site site_name_1{"_name_"};
@@ -125,8 +126,8 @@ Any Enum::_add_(Any members, Any member)
     static constinit const py::dyn::Site site_name_2{"_name_"};
     Any m = py::dyn::unbound();  SNK_CHECK(43);
     Any _dyn_m_44_8;
-            SNK_ROOTS_IN(py::ctx(), members, member, m, _dyn_m_44_8, (Any) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_7, (Any) tmp_8);
+            SNK_ROOTS_IN(py::ctx(), members, member, m, _dyn_m_44_8, (Any) walked_1, (Any) tmp_4,
+                    (Any) tmp_8, (Any) tmp_9);
     // L44: for m in members.values():
     //          if m._value_ == member._value_:
     //              members[member._name_] = m
@@ -134,45 +135,44 @@ Any Enum::_add_(Any members, Any member)
     //          member._sort_order_ = (
     //              m._sort_order_ + 1
     //          )  # (its place among the members, aliases left out)
-    Any tmp_1 = py::dyn::callmethod(site_values_1, members, {});  SNK_KEEP(tmp_1); SNK_CHECK(44);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_DROP(tmp_1); SNK_CHECK(44);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_m_44_8)) {  SNK_KEEP(_dyn_m_44_8);
+    Any tmp_3 = py::dyn::callmethod(site_values_2, members, {});  SNK_CHECK(44);
+    Any walked_1 = py::dyn::walked(tmp_3);  SNK_KEEP(walked_1); SNK_CHECK(44);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_m_44_8)) {  SNK_KEEP(_dyn_m_44_8);
         m = _dyn_m_44_8;  SNK_KEEP(m);
         // L45: if m._value_ == member._value_:
         //          members[member._name_] = m
         //          return m
-        Any tmp_3 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_value_
-                : py::dyn::getattr(site_value_1, m);  SNK_KEEP(tmp_3); SNK_CHECK(45);
-        Any tmp_4 = py::dyn::is_a<Enum>(member) ? py::dyn::as_a<Enum>(member)->_value_
+        Any tmp_4 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_value_
+                : py::dyn::getattr(site_value_1, m);  SNK_KEEP(tmp_4); SNK_CHECK(45);
+        Any tmp_5 = py::dyn::is_a<Enum>(member) ? py::dyn::as_a<Enum>(member)->_value_
                 : py::dyn::getattr(site_value_2, member);  SNK_CHECK(45);
-        bool tmp_5 = py::dyn::eq(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(45);
-        if (tmp_5) {
+        bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(45);
+        if (tmp_6) {
             // L46: members[member._name_] = m
-            Any tmp_6 = py::dyn::is_a<Enum>(member) ? py::dyn::as_a<Enum>(member)->_name_
+            Any tmp_7 = py::dyn::is_a<Enum>(member) ? py::dyn::as_a<Enum>(member)->_name_
                     : py::dyn::getattr(site_name_1, member);  SNK_CHECK(46);
-            py::dyn::setitem(members, tmp_6, m);  SNK_CHECK(46);
+            py::dyn::setitem(members, tmp_7, m);  SNK_CHECK(46);
             return m;
         }
         // L48: member._sort_order_ = (
         //          m._sort_order_ + 1
         //      )  # (its place among the members, aliases left out)
-        Any tmp_7 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_sort_order_
-                : py::dyn::getattr(site_sort_order_1, m);  SNK_KEEP(tmp_7); SNK_CHECK(49);
-        Any tmp_8 = py::dyn::add(tmp_7, py::box(Int(1)));
-                SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK(49);
+        Any tmp_8 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_sort_order_
+                : py::dyn::getattr(site_sort_order_1, m);  SNK_KEEP(tmp_8); SNK_CHECK(49);
+        Any tmp_9 = py::dyn::add(tmp_8, py::box(Int(1)));
+                SNK_KEEP(tmp_9); SNK_DROP(tmp_8); SNK_CHECK(49);
         static_cast<void>(py::dyn::is_a<Enum>(member)
                 ? static_cast<void>(py::dyn::as_a<Enum>(member)->_sort_order_ =
                 py::stored<Any>(py::dyn::as_a<Enum>(member),
-                py::line_arg(tmp_8))) : py::dyn::setattr(site_sort_order_2, member,
-                py::line_arg(tmp_8)));  SNK_DROP(tmp_8); SNK_CHECK(49);
+                py::line_arg(tmp_9))) : py::dyn::setattr(site_sort_order_2, member,
+                py::line_arg(tmp_9)));  SNK_DROP(tmp_9); SNK_CHECK(49);
     }
-            SNK_DROP(_dyn_m_44_8, generator_1, m); SNK_CHECK(44);
+            SNK_DROP(_dyn_m_44_8, m, walked_1); SNK_CHECK(44);
     // L51: members[member._name_] = member
-    Any tmp_9 = py::dyn::is_a<Enum>(member) ? py::dyn::as_a<Enum>(member)->_name_
+    Any tmp_10 = py::dyn::is_a<Enum>(member) ? py::dyn::as_a<Enum>(member)->_name_
             : py::dyn::getattr(site_name_2, member);  SNK_CHECK(51);
-    py::dyn::setitem(members, tmp_9, member);  SNK_CHECK(51);
+    py::dyn::setitem(members, tmp_10, member);  SNK_CHECK(51);
     return member;
 }
 
@@ -182,25 +182,24 @@ Any Enum::_auto_(Any members)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_values_1{"values"};
+    static constinit const py::dyn::Site site_values_2{"values"};
     static constinit const py::dyn::Site site_value_1{"_value_"};
     static constinit const py::dyn::Site site_value_2{"_value_"};
     static constinit const py::dyn::Site site_append_1{"append"};
     Any values = py::dyn::unbound();  SNK_CHECK(56);
     Any m = py::dyn::unbound();  SNK_CHECK(56);
-            SNK_ROOTS_IN(py::ctx(), members, values, m, (Any) _dyn_m_58_8, (Any) tmp_1,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) part_asked,
-                    (Any) value_1, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), members, values, m, (Any) _dyn_m_58_8, (Any) tmp_3,
+                    (Any) walked_1, (Any) part_asked, (Any) value_1, (Any) tmp_6);
     values = py::box(list<Any>());  SNK_KEEP(values);
     Any _dyn_m_58_8;  SNK_KEEP(_dyn_m_58_8);
     // L58: for m in members.values():
     //          if not isinstance(m._value_, (int, float)):
     //              raise TypeError("unable to sort non-numeric values")
     //          values.append(m._value_)
-    Any tmp_1 = py::dyn::callmethod(site_values_1, members, {});  SNK_KEEP(tmp_1); SNK_CHECK(58);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK(58);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_m_58_8)) {  SNK_KEEP(_dyn_m_58_8);
+    Any tmp_3 = py::dyn::callmethod(site_values_2, members, {});  SNK_KEEP(tmp_3); SNK_CHECK(58);
+    Any walked_1 = py::dyn::walked(tmp_3);  SNK_KEEP(walked_1); SNK_CHECK(58);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_m_58_8)) {  SNK_KEEP(_dyn_m_58_8);
         m = _dyn_m_58_8;  SNK_KEEP(m);
         // L59: if not isinstance(m._value_, (int, float)):
         //          raise TypeError("unable to sort non-numeric values")
@@ -214,18 +213,18 @@ Any Enum::_auto_(Any members)
                     py::box(str("unable to sort non-numeric values"))), 60);
         }
         // L61: values.append(m._value_)
-        Any tmp_3 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_value_
+        Any tmp_4 = py::dyn::is_a<Enum>(m) ? py::dyn::as_a<Enum>(m)->_value_
                 : py::dyn::getattr(site_value_2, m);  SNK_CHECK(61);
-        py::dyn::callmethod(site_append_1, values, {tmp_3});  SNK_CHECK(61);
+        py::dyn::callmethod(site_append_1, values, {tmp_4});  SNK_CHECK(61);
     }
             SNK_KEEP(_dyn_m_58_8); SNK_CHECK(58);
     // L62: return max(values) + 1 if values else 1
-    bool tmp_4 = py::dyn::truth(values);  SNK_CHECK(62);
+    bool tmp_5 = py::dyn::truth(values);  SNK_CHECK(62);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_4) {
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "max", {values});  SNK_KEEP(tmp_5); SNK_CHECK(62);
-        Any tmp_6 = py::dyn::add(tmp_5, py::box(Int(1)));  SNK_CHECK(62);
-        value_1 = tmp_6;  SNK_KEEP(value_1);
+    if (tmp_5) {
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "max", {values});  SNK_KEEP(tmp_6); SNK_CHECK(62);
+        Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(1)));  SNK_CHECK(62);
+        value_1 = tmp_7;  SNK_KEEP(value_1);
     } else {
         value_1 = py::box(Int(1));  SNK_KEEP(value_1);
     }

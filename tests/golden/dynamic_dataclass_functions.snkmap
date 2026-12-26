@@ -88,191 +88,191 @@ g 442
 g 445
 446 168 class OrderedDict(DictBase):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-36 19 def __init__(self):
-41 20 self._snk_d = {}
-47 22 def _snk_held(self):
-52 23 return self._snk_d
-57 25 def __len__(self):
-62 26 return len(self._snk_d)
-71 28 def __iter__(self):
-76 29 return iter(self._snk_d)
-85 31 def __reversed__(self):
-90 32 return reversed(self._snk_d)
-99 34 def __contains__(self, key):
-104 35 return key in self._snk_d
-114 37 def __getitem__(self, key):
-119 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-143 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-148 41 raise KeyError(key)
-152 43 def __setitem__(self, key, value):
-157 44 self._snk_d[key] = value
-164 46 def __delitem__(self, key):
-169 47 del self._snk_d[key]
-177 49 def __eq__(self, other):
-182 50 if isinstance(other, DictBase):
-184 51 return self._snk_d == other._snk_held()
-196 52 if isinstance(other, dict):
-205 53 return self._snk_d == other
-212 54 return NotImplemented
-218 56 def keys(self):
-224 57 return self._snk_d.keys()
-233 59 def values(self):
-239 60 return self._snk_d.values()
-248 62 def items(self):
-254 63 return self._snk_d.items()
-263 65 def get(self, key, default=None):
-269 66 return self._snk_d.get(key, default)
-278 68 def setdefault(self, key, default=None):
-284 69 return self._snk_d.setdefault(key, default)
-293 71 def pop(self, key, *default):
-304 72 if default:
-307 73 return self._snk_d.pop(key, default[0])
-317 74 return self._snk_d.pop(key)
-325 76 def popitem(self):
-331 77 return self._snk_d.popitem()
-340 79 def clear(self):
-346 80 self._snk_d.clear()
-353 82 def update(self, other=None, /, **kwds):
-360 83 if other is not None:
-363 84 _fill(self._snk_d, other)
-371 85 for key in kwds:
-377 86 self._snk_d[key] = kwds[key]
-386 112 def __init__(self, default_factory=None, iterable=None, /, **kwds):
-394 113 if default_factory is not None and not callable(default_factory):
-403 114 raise TypeError("first argument must be callable or None")
-409 115 self._snk_d = {}
-412 116 self.default_factory = default_factory
-413 117 self._snk_in_repr = False
-414 118 if iterable is not None:
-416 119 _fill(self._snk_d, iterable)
-424 120 for key in kwds:
-431 121 self._snk_d[key] = kwds[key]
-440 123 def __getitem__(self, key):
-445 124 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-469 126 def __missing__(self, key):
-473 127 if self.default_factory is None:
-476 128 raise KeyError(key)
-479 129 value = self.default_factory()
-481 130 self._snk_d[key] = value
-484 131 return value
-488 133 def __repr__(self):
-498 134 if self._snk_in_repr:   # it holds itself
-501 135 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-506 136 self._snk_in_repr = True
-507 137 try:
-509 138 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
-l 508 519
-520 140 self._snk_in_repr = False
-l 520 521
-522 137 try:
-527 142 def copy(self):
-532 144 return _new(type(self), self.default_factory, self)
-541 146 def __copy__(self):
-546 147 return self.copy()
-551 149 def __or__(self, other):
-556 150 if not isinstance(other, dict):
-568 151 return NotImplemented
-572 152 new = self.copy()
-574 153 _fill(new._snk_d, other)
-576 154 return new
-580 156 def __ror__(self, other):
-586 157 if not isinstance(other, dict):
-599 158 return NotImplemented
-603 159 new = _new(type(self), self.default_factory, other)
-607 160 new._snk_d.update(self._snk_d)
-612 161 return new
-616 163 def __ior__(self, other):
-621 164 _fill(self._snk_d, other)
-626 165 return self
-631 171 def __init__(self, other=None, /, **kwds):
-639 172 self._snk_d = {}
-642 173 self._snk_in_repr = False
-644 174 self.update(other, **kwds)
-654 176 def update(self, other=None, /, **kwds):
-665 177 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
-667 178 if type(self) is OrderedDict:
-668 179 if other is not None:
-670 180 _fill(self._snk_d, other)
-678 181 for key in kwds:
-684 182 self._snk_d[key] = kwds[key]
-690 183 return
-698 184 if isinstance(other, dict):
-709 185 for key in other:
-715 186 self[key] = other[key]
-720 187 elif other is not None:
-724 188 for key, value in other:
-732 189 self[key] = value
-741 190 for key in kwds:
-747 191 self[key] = kwds[key]
-754 193 def __repr__(self):
-762 194 if self._snk_in_repr:   # it holds itself
-764 195 return "..."
-766 196 self._snk_in_repr = True
-767 197 try:
-770 198 return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
-l 768 790
-791 200 self._snk_in_repr = False
-l 791 792
-793 197 try:
-797 202 def __eq__(self, other):
-805 203 if isinstance(other, OrderedDict):
-808 204 return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
-833 205 if isinstance(other, DictBase):
-835 206 return self._snk_d == other._snk_held()
-847 207 if isinstance(other, dict):
-856 208 return self._snk_d == other
-863 209 return NotImplemented
-869 211 def popitem(self, last=True):
-875 212 """Remove and return a (key, value) pair from the dictionary.
-878 216 if not self._snk_d:
-885 217 raise KeyError("dictionary is empty")
-889 218 if last:
-892 219 return self._snk_d.popitem()
-899 220 key = next(iter(self._snk_d))
-906 221 return (key, self._snk_d.pop(key))
-917 223 def setdefault(self, key, default=None):
-923 228 if key in self._snk_d:
-931 229 return self[key]
-934 230 self[key] = default
-935 231 return default
-939 233 def move_to_end(self, key, last=True):
-947 234 """Move an existing element to the end (or beginning if last is false).
-950 238 value = self._snk_d.pop(key)
-962 239 if last:
-965 240 self._snk_d[key] = value
-970 242 rest = list(self._snk_d.items())
-977 243 self._snk_d.clear()
-982 244 self._snk_d[key] = value
-986 245 self._snk_d.update(rest)
-994 247 def copy(self):
-999 248 """od.copy() -> a shallow copy of od"""
-1000 249 new = _new(type(self))
-1003 250 new.update(self)
-1005 251 return new
-1009 253 def __copy__(self):
-1014 254 return self.copy()
-1019 256 def __or__(self, other):
-1024 257 if not isinstance(other, dict):
-1036 258 return NotImplemented
-1040 259 new = self.copy()
-1041 260 new.update(other)
-1042 261 return new
-1046 263 def __ror__(self, other):
-1052 264 if not isinstance(other, dict):
-1065 265 return NotImplemented
-1069 266 new = _new(type(self))
-1071 267 new.update(other)
-1073 268 new.update(self)
-1075 269 return new
-1079 271 def __ior__(self, other):
-1083 272 self.update(other)
-1085 273 return self
-1095 89 def _fill(d, other):
-1102 91 if isinstance(other, DictBase):
-1104 92 d.update(other._snk_held())
-1109 94 d.update(other)
-1115 97 def _new(cls, *args):
-1122 99 return cls(*args)
+35 19 def __init__(self):
+40 20 self._snk_d = {}
+46 22 def _snk_held(self):
+51 23 return self._snk_d
+56 25 def __len__(self):
+61 26 return len(self._snk_d)
+70 28 def __iter__(self):
+75 29 return iter(self._snk_d)
+84 31 def __reversed__(self):
+89 32 return reversed(self._snk_d)
+98 34 def __contains__(self, key):
+103 35 return key in self._snk_d
+113 37 def __getitem__(self, key):
+118 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+142 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
+147 41 raise KeyError(key)
+151 43 def __setitem__(self, key, value):
+156 44 self._snk_d[key] = value
+163 46 def __delitem__(self, key):
+168 47 del self._snk_d[key]
+176 49 def __eq__(self, other):
+181 50 if isinstance(other, DictBase):
+183 51 return self._snk_d == other._snk_held()
+195 52 if isinstance(other, dict):
+204 53 return self._snk_d == other
+211 54 return NotImplemented
+217 56 def keys(self):
+223 57 return self._snk_d.keys()
+232 59 def values(self):
+238 60 return self._snk_d.values()
+247 62 def items(self):
+253 63 return self._snk_d.items()
+262 65 def get(self, key, default=None):
+268 66 return self._snk_d.get(key, default)
+277 68 def setdefault(self, key, default=None):
+283 69 return self._snk_d.setdefault(key, default)
+292 71 def pop(self, key, *default):
+303 72 if default:
+306 73 return self._snk_d.pop(key, default[0])
+316 74 return self._snk_d.pop(key)
+324 76 def popitem(self):
+330 77 return self._snk_d.popitem()
+339 79 def clear(self):
+345 80 self._snk_d.clear()
+352 82 def update(self, other=None, /, **kwds):
+358 83 if other is not None:
+361 84 _fill(self._snk_d, other)
+369 85 for key in kwds:
+375 86 self._snk_d[key] = kwds[key]
+384 112 def __init__(self, default_factory=None, iterable=None, /, **kwds):
+391 113 if default_factory is not None and not callable(default_factory):
+400 114 raise TypeError("first argument must be callable or None")
+406 115 self._snk_d = {}
+410 116 self.default_factory = default_factory
+411 117 self._snk_in_repr = False
+412 118 if iterable is not None:
+414 119 _fill(self._snk_d, iterable)
+422 120 for key in kwds:
+428 121 self._snk_d[key] = kwds[key]
+437 123 def __getitem__(self, key):
+442 124 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
+466 126 def __missing__(self, key):
+470 127 if self.default_factory is None:
+473 128 raise KeyError(key)
+476 129 value = self.default_factory()
+478 130 self._snk_d[key] = value
+481 131 return value
+485 133 def __repr__(self):
+495 134 if self._snk_in_repr:   # it holds itself
+498 135 return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
+503 136 self._snk_in_repr = True
+504 137 try:
+506 138 return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
+l 505 516
+517 140 self._snk_in_repr = False
+l 517 518
+519 137 try:
+524 142 def copy(self):
+529 144 return _new(type(self), self.default_factory, self)
+538 146 def __copy__(self):
+543 147 return self.copy()
+548 149 def __or__(self, other):
+553 150 if not isinstance(other, dict):
+565 151 return NotImplemented
+569 152 new = self.copy()
+571 153 _fill(new._snk_d, other)
+573 154 return new
+577 156 def __ror__(self, other):
+583 157 if not isinstance(other, dict):
+596 158 return NotImplemented
+600 159 new = _new(type(self), self.default_factory, other)
+604 160 new._snk_d.update(self._snk_d)
+609 161 return new
+613 163 def __ior__(self, other):
+618 164 _fill(self._snk_d, other)
+623 165 return self
+628 171 def __init__(self, other=None, /, **kwds):
+636 172 self._snk_d = {}
+639 173 self._snk_in_repr = False
+641 174 self.update(other, **kwds)
+651 176 def update(self, other=None, /, **kwds):
+659 177 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
+661 178 if type(self) is OrderedDict:
+662 179 if other is not None:
+664 180 _fill(self._snk_d, other)
+672 181 for key in kwds:
+678 182 self._snk_d[key] = kwds[key]
+684 183 return
+692 184 if isinstance(other, dict):
+704 185 for key in other:
+710 186 self[key] = other[key]
+715 187 elif other is not None:
+719 188 for key, value in other:
+727 189 self[key] = value
+737 190 for key in kwds:
+743 191 self[key] = kwds[key]
+750 193 def __repr__(self):
+758 194 if self._snk_in_repr:   # it holds itself
+760 195 return "..."
+762 196 self._snk_in_repr = True
+763 197 try:
+766 198 return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
+l 764 786
+787 200 self._snk_in_repr = False
+l 787 788
+789 197 try:
+793 202 def __eq__(self, other):
+801 203 if isinstance(other, OrderedDict):
+804 204 return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
+829 205 if isinstance(other, DictBase):
+831 206 return self._snk_d == other._snk_held()
+843 207 if isinstance(other, dict):
+852 208 return self._snk_d == other
+859 209 return NotImplemented
+865 211 def popitem(self, last=True):
+871 212 """Remove and return a (key, value) pair from the dictionary.
+874 216 if not self._snk_d:
+881 217 raise KeyError("dictionary is empty")
+885 218 if last:
+888 219 return self._snk_d.popitem()
+895 220 key = next(iter(self._snk_d))
+902 221 return (key, self._snk_d.pop(key))
+913 223 def setdefault(self, key, default=None):
+919 228 if key in self._snk_d:
+927 229 return self[key]
+930 230 self[key] = default
+931 231 return default
+935 233 def move_to_end(self, key, last=True):
+943 234 """Move an existing element to the end (or beginning if last is false).
+946 238 value = self._snk_d.pop(key)
+958 239 if last:
+961 240 self._snk_d[key] = value
+966 242 rest = list(self._snk_d.items())
+973 243 self._snk_d.clear()
+978 244 self._snk_d[key] = value
+982 245 self._snk_d.update(rest)
+990 247 def copy(self):
+995 248 """od.copy() -> a shallow copy of od"""
+996 249 new = _new(type(self))
+999 250 new.update(self)
+1001 251 return new
+1005 253 def __copy__(self):
+1010 254 return self.copy()
+1015 256 def __or__(self, other):
+1020 257 if not isinstance(other, dict):
+1032 258 return NotImplemented
+1036 259 new = self.copy()
+1037 260 new.update(other)
+1038 261 return new
+1042 263 def __ror__(self, other):
+1048 264 if not isinstance(other, dict):
+1061 265 return NotImplemented
+1065 266 new = _new(type(self))
+1067 267 new.update(other)
+1069 268 new.update(self)
+1071 269 return new
+1075 271 def __ior__(self, other):
+1079 272 self.update(other)
+1081 273 return self
+1091 89 def _fill(d, other):
+1098 91 if isinstance(other, DictBase):
+1100 92 d.update(other._snk_held())
+1105 94 d.update(other)
+1111 97 def _new(cls, *args):
+1118 99 return cls(*args)
 file copy.cppm ../../stdlib/copy.py
 94 66 class Error(Exception):
 file copy.impl.cpp ../../stdlib/copy.py
@@ -312,129 +312,129 @@ g 177
 268 118 return _deepcopy(x, {} if memo is None else memo)
 286 121 def _deepcopy(x, memo):
 292 122 cls = type(x)
-307 124 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
-339 125 return x
-342 127 d = id(x)
-345 128 if d in memo:
-348 129 return memo[d]
-351 130 if isinstance(x, BaseException):
-354 131 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
-386 133 if cls is list:
-391 134 y = _deepcopy_list(x, memo)
-415 135 elif cls is dict:
-420 136 y = _deepcopy_dict(x, memo)
-442 137 elif cls is tuple:
-447 138 y = _deepcopy_tuple(x, memo)
-467 139 elif cls is set:
-473 140 y = set([_deepcopy(a, memo) for a in x])
-504 141 elif cls is frozenset:
-510 142 y = frozenset([_deepcopy(a, memo) for a in x])
-540 143 elif cls.__module__ == "builtins":   # a range, a function ...: itself
-545 144 y = __clone__(x)
-548 146 copier = getattr(x, "__deepcopy__", None)
-551 147 if copier is not None:
-552 148 y = copier(memo)
-554 150 rv = _reduced(x, "deep")
-556 151 if rv is None:
-557 152 y = _deepcopy_object(x, memo)
-560 153 elif isinstance(rv, str):
-561 154 y = x
-564 156 y = _reconstruct(x, memo, *rv)
-g 578
-579 156 y = _reconstruct(x, memo, *rv)
-618 159 if y is not x:
-621 160 memo[d] = y
-622 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
-624 162 return y
-628 165 def _deepcopy_list(x, memo):
-633 166 y = []
-640 167 memo[id(x)] = y
-642 168 append = y.append
-646 169 for a in x:
-652 170 append(_deepcopy(a, memo))
-656 171 return y
-660 174 def _deepcopy_tuple(x, memo):
-664 175 y = [_deepcopy(a, memo) for a in x]
-686 178 if id(x) in memo:
-691 179 return memo[id(x)]
-699 180 for k, j in zip(x, y):
-710 181 if k is not j:
-713 182 return tuple(y)
-718 183 return x
-722 186 def _deepcopy_dict(x, memo):
-727 187 y = {}
-735 188 memo[id(x)] = y
-740 189 for key, value in x.items():
-750 190 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-755 191 return y
-759 194 def _deepcopy_object(x, memo):
-764 195 y = __clone__(x)
-776 196 memo[id(x)] = y
-797 197 for name in __fields__(y):
-821 198 if hasattr(y, name):
-825 199 held = getattr(y, name)
-842 200 if type(held) is list and __alias__(y, name, y, name):
-854 203 key = ("field", id(held))
-858 204 first = memo.get(key)
-860 205 if first is None:
-861 206 __put__(y, name, [])
-863 207 memo[key] = (y, name)
-866 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
-881 210 __alias__(y, name, first[0], first[1])
-891 212 __put__(y, name, _deepcopy(held, memo))
-900 213 return y
-912 216 def _keep_alive(x, memo):
-918 226 try:
-920 227 memo[id(memo)].append(x)
-l 919 924
-926 230 memo[id(memo)]=[x]
-l 925 930
-934 233 def _reconstruct(x, memo, func, args,
-943 235 deep = memo is not None
-965 236 if deep and args:
-969 237 args = [_deepcopy(arg, memo) for arg in args]
-983 238 y = func(*args)
-989 239 if deep:
-992 240 memo[id(x)] = y
-996 242 if state is not None:
-999 243 if deep:
-1001 244 state = _deepcopy(state, memo)
-1016 245 if hasattr(y, '__setstate__'):
-1020 246 y.__setstate__(state)
-1026 248 if isinstance(state, tuple) and len(state) == 2:
-1036 249 state, slotstate = state
-1041 251 slotstate = None
-1043 252 if state is not None:
-1047 253 for key, value in state.items():
-1058 254 __put__(y, key, value)
-1063 255 if slotstate is not None:
-1067 256 for key, value in slotstate.items():
-1079 257 __put__(y, key, value)
-1089 259 if listiter is not None:
-1097 260 if deep:
-1103 261 for item in listiter:
-1109 262 item = _deepcopy(item, memo)
-1110 263 y.append(item)
-1117 265 for item in listiter:
-1123 266 y.append(item)
-1129 267 if dictiter is not None:
-1138 268 if deep:
-1145 269 for key, value in dictiter:
-1153 270 key = _deepcopy(key, memo)
-1154 271 value = _deepcopy(value, memo)
-1155 272 y[key] = value
-1162 274 for key, value in dictiter:
-1170 275 y[key] = value
-1177 276 return y
-1185 279 def replace(obj: Any, /, **changes: Any) -> Any:
-1189 280 """Return a new object replacing specified fields with new values.
-1191 285 func = getattr(obj, '__replace__', None)
-1193 286 if func is None:
-1195 287 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1202 288 return func(**changes)
-1211 0 
-1215 68 error = Error   # backward compatibility
-1220 0 
+305 124 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+337 125 return x
+340 127 d = id(x)
+343 128 if d in memo:
+346 129 return memo[d]
+349 130 if isinstance(x, BaseException):
+352 131 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+384 133 if cls is list:
+389 134 y = _deepcopy_list(x, memo)
+413 135 elif cls is dict:
+418 136 y = _deepcopy_dict(x, memo)
+440 137 elif cls is tuple:
+445 138 y = _deepcopy_tuple(x, memo)
+465 139 elif cls is set:
+471 140 y = set([_deepcopy(a, memo) for a in x])
+499 141 elif cls is frozenset:
+505 142 y = frozenset([_deepcopy(a, memo) for a in x])
+533 143 elif cls.__module__ == "builtins":   # a range, a function ...: itself
+538 144 y = __clone__(x)
+541 146 copier = getattr(x, "__deepcopy__", None)
+544 147 if copier is not None:
+545 148 y = copier(memo)
+547 150 rv = _reduced(x, "deep")
+549 151 if rv is None:
+550 152 y = _deepcopy_object(x, memo)
+553 153 elif isinstance(rv, str):
+554 154 y = x
+557 156 y = _reconstruct(x, memo, *rv)
+g 571
+572 156 y = _reconstruct(x, memo, *rv)
+611 159 if y is not x:
+614 160 memo[d] = y
+615 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
+617 162 return y
+621 165 def _deepcopy_list(x, memo):
+626 166 y = []
+632 167 memo[id(x)] = y
+634 168 append = y.append
+638 169 for a in x:
+643 170 append(_deepcopy(a, memo))
+647 171 return y
+651 174 def _deepcopy_tuple(x, memo):
+655 175 y = [_deepcopy(a, memo) for a in x]
+674 178 if id(x) in memo:
+679 179 return memo[id(x)]
+687 180 for k, j in zip(x, y):
+697 181 if k is not j:
+700 182 return tuple(y)
+706 183 return x
+710 186 def _deepcopy_dict(x, memo):
+716 187 y = {}
+723 188 memo[id(x)] = y
+728 189 for key, value in x.items():
+737 190 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+742 191 return y
+746 194 def _deepcopy_object(x, memo):
+751 195 y = __clone__(x)
+762 196 memo[id(x)] = y
+783 197 for name in __fields__(y):
+807 198 if hasattr(y, name):
+811 199 held = getattr(y, name)
+828 200 if type(held) is list and __alias__(y, name, y, name):
+840 203 key = ("field", id(held))
+844 204 first = memo.get(key)
+846 205 if first is None:
+847 206 __put__(y, name, [])
+849 207 memo[key] = (y, name)
+852 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+866 210 __alias__(y, name, first[0], first[1])
+876 212 __put__(y, name, _deepcopy(held, memo))
+886 213 return y
+898 216 def _keep_alive(x, memo):
+904 226 try:
+906 227 memo[id(memo)].append(x)
+l 905 910
+912 230 memo[id(memo)]=[x]
+l 911 916
+920 233 def _reconstruct(x, memo, func, args,
+931 235 deep = memo is not None
+948 236 if deep and args:
+952 237 args = [_deepcopy(arg, memo) for arg in args]
+965 238 y = func(*args)
+971 239 if deep:
+974 240 memo[id(x)] = y
+978 242 if state is not None:
+981 243 if deep:
+983 244 state = _deepcopy(state, memo)
+998 245 if hasattr(y, '__setstate__'):
+1002 246 y.__setstate__(state)
+1008 248 if isinstance(state, tuple) and len(state) == 2:
+1018 249 state, slotstate = state
+1023 251 slotstate = None
+1025 252 if state is not None:
+1029 253 for key, value in state.items():
+1039 254 __put__(y, key, value)
+1044 255 if slotstate is not None:
+1048 256 for key, value in slotstate.items():
+1059 257 __put__(y, key, value)
+1069 259 if listiter is not None:
+1077 260 if deep:
+1083 261 for item in listiter:
+1088 262 item = _deepcopy(item, memo)
+1089 263 y.append(item)
+1096 265 for item in listiter:
+1101 266 y.append(item)
+1107 267 if dictiter is not None:
+1116 268 if deep:
+1123 269 for key, value in dictiter:
+1131 270 key = _deepcopy(key, memo)
+1132 271 value = _deepcopy(value, memo)
+1133 272 y[key] = value
+1140 274 for key, value in dictiter:
+1148 275 y[key] = value
+1154 276 return y
+1162 279 def replace(obj: Any, /, **changes: Any) -> Any:
+1166 280 """Return a new object replacing specified fields with new values.
+1168 285 func = getattr(obj, '__replace__', None)
+1170 286 if func is None:
+1172 287 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1179 288 return func(**changes)
+1188 0 
+1192 68 error = Error   # backward compatibility
+1197 0 
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
@@ -1253,184 +1253,184 @@ l 235 244
 258 238 self.unmark(markerid)
 262 240 def object(self, dct, level):
 280 241 out = self.out
-298 242 if not dct:
-300 243 out.append('{}')
-301 244 return
-303 245 markerid = self.mark(dct)
-304 246 out.append('{')
-305 247 item_separator = self.encoder.item_separator
-311 248 newline_indent = None
-312 249 if self.indent is not None:
-314 250 newline_indent = '\n' + self.indent * (level + 1)
-320 251 item_separator = item_separator + newline_indent
-324 252 first = True
-329 253 if self.encoder.sort_keys:
-338 254 items = sorted(dct.items())
-342 256 items = dct.items()
-378 257 for key, value in items:
-386 258 if isinstance(key, str):
-387 262 elif isinstance(key, float):
-388 263 key = self.floatstr(key)
-403 264 elif key is True:
-406 265 key = 'true'
-419 266 elif key is False:
-422 267 key = 'false'
-423 268 elif key is None:
-424 269 key = 'null'
-425 270 elif isinstance(key, int):
-427 271 key = str(int(key))
-436 272 elif self.encoder.skipkeys:
-442 273 continue
-446 276 f'not {type(key).__name__}')
-449 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-452 276 f'not {type(key).__name__}')
-464 277 if first:
-466 278 first = False
-467 279 if newline_indent is not None:
-468 280 out.append(newline_indent)
-471 282 out.append(item_separator)
-474 283 out.append(self.string(key))
-477 284 out.append(self.encoder.key_separator)
-484 285 try:
-486 286 self.value(value, level + 1)
-l 485 488
-490 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-497 289 raise
-l 489 498
-504 290 if not first and newline_indent is not None:
-507 291 out.append('\n' + self.indent * level)
-513 292 out.append('}')
-515 293 self.unmark(markerid)
-519 295 def value(self, o, level):
-532 296 if isinstance(o, str):
-538 297 self.out.append(self.string(o))
-543 298 elif o is None:
-544 299 self.out.append('null')
-575 300 elif o is True:
-578 301 self.out.append('true')
-607 302 elif o is False:
-610 303 self.out.append('false')
-613 304 elif isinstance(o, int):
-615 308 self.out.append(str(int(o)))
-622 309 elif isinstance(o, float):
-624 311 self.out.append(self.floatstr(o))
-646 312 elif isinstance(o, (list, tuple)):
-654 313 self.array(o, level)
-671 314 elif isinstance(o, dict):
-679 315 self.object(o, level)
-681 317 markerid = self.mark(o)
-686 318 if self.encoder._snk_default is not None:
-692 319 newobj = self.encoder._snk_default(o)
-696 321 newobj = self.encoder.default(o)
-704 322 try:
-705 323 self.value(newobj, level)
-l 705 706
-709 325 exc.add_note(f'when serializing {type(o).__name__} object')
-716 326 raise
-l 707 717
-718 327 self.unmark(markerid)
-750 178 for chunk in self._snk_chunks(o):
-756 179 yield chunk
-798 168 """Encode the given object and yield each string
-801 178 for chunk in self._snk_chunks(o):
-850 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-855 57 """Constructor for JSONEncoder, with sensible defaults.
-860 99 self.skipkeys = skipkeys
-861 100 self.ensure_ascii = ensure_ascii
-862 101 self.check_circular = check_circular
-863 102 self.allow_nan = allow_nan
-864 103 self.sort_keys = sort_keys
-865 104 self.indent = indent
-866 105 self.item_separator = ', '
-867 106 self.key_separator = ': '
-868 107 if separators is not None:
-870 108 item_separator, key_separator = separators
-874 109 self.item_separator = item_separator
-875 110 self.key_separator = key_separator
-877 111 elif indent is not None:
-878 112 self.item_separator = ','
-883 114 self._snk_default = default
-903 116 def default(self, o: Any) -> Any:
-909 135 raise TypeError(f'Object of type {type(o).__name__} '
-916 138 def _snk_indent_text(self):
-920 139 if self.indent is None or isinstance(self.indent, str):
-921 140 return self.indent
-925 141 return ' ' * self.indent
-930 143 def _snk_plain(self, o):
-934 144 """o's text where json._encode can make it, else None."""
-939 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-946 146 if option is not True and option is not False:
-953 147 return None
-958 148 for option in (self.item_separator, self.key_separator):
-962 149 if not isinstance(option, str):
-963 150 return None
-970 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-979 152 self.item_separator, self.key_separator).encode(o)
-980 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-983 152 self.item_separator, self.key_separator).encode(o)
-984 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-988 154 def encode(self, o: Any) -> str:
-993 155 """Return a JSON string representation of a Python data structure.
-995 162 text = self._snk_plain(o)
-996 163 if text is None:
-998 164 text = ''.join(self._snk_chunks(o))
-1006 165 return text
-1011 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1019 181 def _snk_chunks(self, o):
-1025 182 writer = _Writer(self)
-1031 183 writer.value(o, 0)
-1036 184 return writer.out
-1042 19 from json._encode import PlainEncoder, float_text
-1045 0 
-1050 19 from json._encode import PlainEncoder, float_text
+297 242 if not dct:
+299 243 out.append('{}')
+300 244 return
+302 245 markerid = self.mark(dct)
+303 246 out.append('{')
+304 247 item_separator = self.encoder.item_separator
+310 248 newline_indent = None
+311 249 if self.indent is not None:
+313 250 newline_indent = '\n' + self.indent * (level + 1)
+319 251 item_separator = item_separator + newline_indent
+323 252 first = True
+328 253 if self.encoder.sort_keys:
+337 254 items = sorted(dct.items())
+341 256 items = dct.items()
+377 257 for key, value in items:
+384 258 if isinstance(key, str):
+385 262 elif isinstance(key, float):
+386 263 key = self.floatstr(key)
+401 264 elif key is True:
+404 265 key = 'true'
+417 266 elif key is False:
+420 267 key = 'false'
+421 268 elif key is None:
+422 269 key = 'null'
+423 270 elif isinstance(key, int):
+425 271 key = str(int(key))
+434 272 elif self.encoder.skipkeys:
+440 273 continue
+444 276 f'not {type(key).__name__}')
+447 275 raise TypeError(f'keys must be str, int, float, bool or None, '
+450 276 f'not {type(key).__name__}')
+462 277 if first:
+464 278 first = False
+465 279 if newline_indent is not None:
+466 280 out.append(newline_indent)
+469 282 out.append(item_separator)
+472 283 out.append(self.string(key))
+475 284 out.append(self.encoder.key_separator)
+482 285 try:
+484 286 self.value(value, level + 1)
+l 483 486
+488 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+495 289 raise
+l 487 496
+502 290 if not first and newline_indent is not None:
+505 291 out.append('\n' + self.indent * level)
+511 292 out.append('}')
+513 293 self.unmark(markerid)
+517 295 def value(self, o, level):
+530 296 if isinstance(o, str):
+536 297 self.out.append(self.string(o))
+541 298 elif o is None:
+542 299 self.out.append('null')
+573 300 elif o is True:
+576 301 self.out.append('true')
+605 302 elif o is False:
+608 303 self.out.append('false')
+611 304 elif isinstance(o, int):
+613 308 self.out.append(str(int(o)))
+620 309 elif isinstance(o, float):
+622 311 self.out.append(self.floatstr(o))
+644 312 elif isinstance(o, (list, tuple)):
+652 313 self.array(o, level)
+669 314 elif isinstance(o, dict):
+677 315 self.object(o, level)
+679 317 markerid = self.mark(o)
+684 318 if self.encoder._snk_default is not None:
+690 319 newobj = self.encoder._snk_default(o)
+694 321 newobj = self.encoder.default(o)
+702 322 try:
+703 323 self.value(newobj, level)
+l 703 704
+707 325 exc.add_note(f'when serializing {type(o).__name__} object')
+714 326 raise
+l 705 715
+716 327 self.unmark(markerid)
+748 178 for chunk in self._snk_chunks(o):
+754 179 yield chunk
+796 168 """Encode the given object and yield each string
+799 178 for chunk in self._snk_chunks(o):
+848 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+853 57 """Constructor for JSONEncoder, with sensible defaults.
+858 99 self.skipkeys = skipkeys
+859 100 self.ensure_ascii = ensure_ascii
+860 101 self.check_circular = check_circular
+861 102 self.allow_nan = allow_nan
+862 103 self.sort_keys = sort_keys
+863 104 self.indent = indent
+864 105 self.item_separator = ', '
+865 106 self.key_separator = ': '
+866 107 if separators is not None:
+868 108 item_separator, key_separator = separators
+872 109 self.item_separator = item_separator
+873 110 self.key_separator = key_separator
+875 111 elif indent is not None:
+876 112 self.item_separator = ','
+881 114 self._snk_default = default
+901 116 def default(self, o: Any) -> Any:
+907 135 raise TypeError(f'Object of type {type(o).__name__} '
+914 138 def _snk_indent_text(self):
+918 139 if self.indent is None or isinstance(self.indent, str):
+919 140 return self.indent
+923 141 return ' ' * self.indent
+928 143 def _snk_plain(self, o):
+932 144 """o's text where json._encode can make it, else None."""
+937 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+944 146 if option is not True and option is not False:
+951 147 return None
+956 148 for option in (self.item_separator, self.key_separator):
+960 149 if not isinstance(option, str):
+961 150 return None
+968 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+977 152 self.item_separator, self.key_separator).encode(o)
+978 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+981 152 self.item_separator, self.key_separator).encode(o)
+982 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+986 154 def encode(self, o: Any) -> str:
+991 155 """Return a JSON string representation of a Python data structure.
+993 162 text = self._snk_plain(o)
+994 163 if text is None:
+996 164 text = ''.join(self._snk_chunks(o))
+1004 165 return text
+1009 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1017 181 def _snk_chunks(self, o):
+1023 182 writer = _Writer(self)
+1029 183 writer.value(o, 0)
+1034 184 return writer.out
+1040 19 from json._encode import PlainEncoder, float_text
+1043 0 
+1048 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
 140 130 """Serialize ``obj`` as a JSON formatted stream to ``fp`` (a
-145 174 if (not skipkeys and ensure_ascii and
-148 178 iterable = _default_encoder.iterencode(obj)
-151 180 if cls is None:
-152 181 cls = JSONEncoder
-159 182 iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
-176 188 for chunk in iterable:
-182 189 fp.write(chunk)
-230 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
-239 238 if (not skipkeys and ensure_ascii and
-243 242 return _default_encoder.encode(obj)
-251 243 if cls is None:
-252 244 cls = JSONEncoder
-260 245 text: str = cls(
-276 250 return text
-299 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-312 273 return loads(fp.read(),
-g 323
-324 273 return loads(fp.read(),
-384 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
-394 314 if s.startswith('\ufeff'):
-397 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
-405 318 if (cls is None and object_hook is None and
-408 321 return _default_decoder.decode(s)
-413 322 if cls is None:
-414 323 cls = JSONDecoder
-417 324 if object_hook is not None:
-418 325 kw['object_hook'] = object_hook
-421 326 if object_pairs_hook is not None:
-422 327 kw['object_pairs_hook'] = object_pairs_hook
-425 328 if parse_float is not None:
-426 329 kw['parse_float'] = parse_float
-429 330 if parse_int is not None:
-430 331 kw['parse_int'] = parse_int
-433 332 if parse_constant is not None:
-434 333 kw['parse_constant'] = parse_constant
-438 334 return cls(**kw).decode(s)
-451 112 from json.decoder import JSONDecodeError, JSONDecoder
-458 113 from json.encoder import JSONEncoder
-459 0 
-465 115 __version__ = '2.0.9'
-467 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
-471 123 _default_encoder = JSONEncoder()
-477 124 _default_decoder = JSONDecoder()
-485 112 from json.decoder import JSONDecodeError, JSONDecoder
+144 174 if (not skipkeys and ensure_ascii and
+147 178 iterable = _default_encoder.iterencode(obj)
+150 180 if cls is None:
+151 181 cls = JSONEncoder
+158 182 iterable = cls(skipkeys=skipkeys, ensure_ascii=ensure_ascii,
+175 188 for chunk in iterable:
+181 189 fp.write(chunk)
+229 192 def dumps(obj: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
+238 238 if (not skipkeys and ensure_ascii and
+242 242 return _default_encoder.encode(obj)
+250 243 if cls is None:
+251 244 cls = JSONEncoder
+259 245 text: str = cls(
+275 250 return text
+298 253 def load(fp: Any, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+311 273 return loads(fp.read(),
+g 322
+323 273 return loads(fp.read(),
+383 279 def loads(s: str, *, cls: Any = None, object_hook: Any = None, parse_float: Any = None,
+393 314 if s.startswith('\ufeff'):
+396 315 raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+404 318 if (cls is None and object_hook is None and
+407 321 return _default_decoder.decode(s)
+412 322 if cls is None:
+413 323 cls = JSONDecoder
+416 324 if object_hook is not None:
+417 325 kw['object_hook'] = object_hook
+420 326 if object_pairs_hook is not None:
+421 327 kw['object_pairs_hook'] = object_pairs_hook
+424 328 if parse_float is not None:
+425 329 kw['parse_float'] = parse_float
+428 330 if parse_int is not None:
+429 331 kw['parse_int'] = parse_int
+432 332 if parse_constant is not None:
+433 333 kw['parse_constant'] = parse_constant
+437 334 return cls(**kw).decode(s)
+450 112 from json.decoder import JSONDecodeError, JSONDecoder
+457 113 from json.encoder import JSONEncoder
+458 0 
+464 115 __version__ = '2.0.9'
+466 121 __author__ = 'Bob Ippolito <bob@redivi.com>'
+470 123 _default_encoder = JSONEncoder()
+476 124 _default_decoder = JSONDecoder()
+484 112 from json.decoder import JSONDecodeError, JSONDecoder
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
 38 15 class Field:
 g 150
@@ -1461,76 +1461,76 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 136 49 raise TypeError("must be called with a dataclass type or instance")
 141 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
 188 53 def _asdict_inner(obj, dict_factory):
-196 54 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
-240 55 return obj
-242 56 names = _names(obj)
-243 57 if names is not None:
-246 58 if dict_factory is dict:
-252 59 return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
-271 60 return dict_factory([(name, _asdict_inner(getattr(obj, name), dict_factory)) for name in names])
-291 61 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
-300 62 return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
-325 63 if isinstance(obj, list):
-326 64 return [_asdict_inner(v, dict_factory) for v in obj]
-341 65 if isinstance(obj, tuple):
-346 66 return tuple([_asdict_inner(v, dict_factory) for v in obj])
-373 67 if isinstance(obj, dict):
-386 68 if hasattr(obj, "default_factory"):
-391 69 result = type(obj)(obj.default_factory)
-399 70 for k, v in obj.items():
-410 71 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
-418 72 return result
-423 73 if type(obj) is dict:
-429 74 return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
-452 76 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
-477 77 return copy.deepcopy(obj)
-494 80 def asdict(obj, *, dict_factory=dict):
-509 89 if _names(obj) is None:
-512 90 raise TypeError("asdict() should be called on dataclass instances")
-517 91 return _asdict_inner(obj, dict_factory)
-526 94 def _astuple_inner(obj, tuple_factory):
-534 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
-576 96 return obj
-578 97 names = _names(obj)
-579 98 if names is not None:
-582 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
-601 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
-610 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
-635 102 if isinstance(obj, list):
-636 103 return [_astuple_inner(v, tuple_factory) for v in obj]
-651 104 if isinstance(obj, tuple):
-656 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
-683 106 if isinstance(obj, dict):
-696 107 if hasattr(obj, "default_factory"):
-701 108 result = type(obj)(obj.default_factory)
-709 109 for k, v in obj.items():
-720 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
-728 111 return result
-733 112 if type(obj) is dict:
-739 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
-762 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
-787 116 return copy.deepcopy(obj)
-803 119 def astuple(obj, *, tuple_factory=tuple):
-818 127 if _names(obj) is None:
-821 128 raise TypeError("astuple() should be called on dataclass instances")
-826 129 return _astuple_inner(obj, tuple_factory)
-831 132 def replace(obj, /, **changes):
-847 133 """Return a new object replacing specified fields with new values.
-850 137 if _names(obj) is None:
-853 138 raise TypeError("replace() should be called on dataclass instances")
-868 139 for f in fields(obj):
-881 140 if not f.init:
-889 142 if f.name in changes:
-897 143 raise TypeError(f"field {f.name} is declared with "
-907 146 continue
-911 147 if f.name not in changes:
-917 148 changes[f.name] = getattr(obj, f.name)
-929 149 return type(obj)(**changes)
-941 12 import copy
-946 0 
-950 80 def asdict(obj, *, dict_factory=dict):
-956 119 def astuple(obj, *, tuple_factory=tuple):
-963 12 import copy
+199 54 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+238 55 return obj
+240 56 names = _names(obj)
+241 57 if names is not None:
+244 58 if dict_factory is dict:
+250 59 return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
+268 60 return dict_factory([(name, _asdict_inner(getattr(obj, name), dict_factory)) for name in names])
+287 61 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
+296 62 return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
+319 63 if isinstance(obj, list):
+320 64 return [_asdict_inner(v, dict_factory) for v in obj]
+335 65 if isinstance(obj, tuple):
+340 66 return tuple([_asdict_inner(v, dict_factory) for v in obj])
+366 67 if isinstance(obj, dict):
+379 68 if hasattr(obj, "default_factory"):
+384 69 result = type(obj)(obj.default_factory)
+392 70 for k, v in obj.items():
+402 71 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
+410 72 return result
+415 73 if type(obj) is dict:
+421 74 return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
+443 76 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
+467 77 return copy.deepcopy(obj)
+484 80 def asdict(obj, *, dict_factory=dict):
+499 89 if _names(obj) is None:
+502 90 raise TypeError("asdict() should be called on dataclass instances")
+507 91 return _asdict_inner(obj, dict_factory)
+516 94 def _astuple_inner(obj, tuple_factory):
+527 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+565 96 return obj
+567 97 names = _names(obj)
+568 98 if names is not None:
+571 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
+589 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
+598 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
+621 102 if isinstance(obj, list):
+622 103 return [_astuple_inner(v, tuple_factory) for v in obj]
+637 104 if isinstance(obj, tuple):
+642 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
+668 106 if isinstance(obj, dict):
+681 107 if hasattr(obj, "default_factory"):
+686 108 result = type(obj)(obj.default_factory)
+694 109 for k, v in obj.items():
+704 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
+712 111 return result
+717 112 if type(obj) is dict:
+723 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
+745 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
+769 116 return copy.deepcopy(obj)
+785 119 def astuple(obj, *, tuple_factory=tuple):
+800 127 if _names(obj) is None:
+803 128 raise TypeError("astuple() should be called on dataclass instances")
+808 129 return _astuple_inner(obj, tuple_factory)
+813 132 def replace(obj, /, **changes):
+829 133 """Return a new object replacing specified fields with new values.
+832 137 if _names(obj) is None:
+835 138 raise TypeError("replace() should be called on dataclass instances")
+850 139 for f in fields(obj):
+862 140 if not f.init:
+870 142 if f.name in changes:
+878 143 raise TypeError(f"field {f.name} is declared with "
+888 146 continue
+892 147 if f.name not in changes:
+898 148 changes[f.name] = getattr(obj, f.name)
+910 149 return type(obj)(**changes)
+922 12 import copy
+927 0 
+931 80 def asdict(obj, *, dict_factory=dict):
+937 119 def astuple(obj, *, tuple_factory=tuple):
+944 12 import copy
 file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 30 6 class A:
 46 11 class B:
@@ -1565,29 +1565,29 @@ g 187
 188 37 def r(o, **k): return replace(o, **k)
 f 175 195 37 r
 198 3 import dataclasses, collections, copy, json
-240 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
-241 0 
-247 24 P = collections.namedtuple("P", "u v")
-251 31 l = [1, {"k": A(2)}]
-262 32 b = B(A(1, "q"), l)
-269 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
-280 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
-328 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 359
-360 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 374
-375 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 390
-391 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-403 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-g 409
-410 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-479 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 490
-491 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 502
-503 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-523 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
-544 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
-f 199 578 1 <module>
-582 3 import dataclasses, collections, copy, json
+237 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
+238 0 
+244 24 P = collections.namedtuple("P", "u v")
+248 31 l = [1, {"k": A(2)}]
+259 32 b = B(A(1, "q"), l)
+266 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
+277 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
+325 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 356
+357 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 371
+372 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 387
+388 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+400 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+g 406
+407 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+473 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 484
+485 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 496
+497 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+517 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
+538 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
+f 199 572 1 <module>
+576 3 import dataclasses, collections, copy, json

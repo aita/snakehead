@@ -21,8 +21,8 @@ import _dyn_builtins;
 namespace snk::dynamic_yield_from {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator,
-        py::KeyError, py::StopIteration, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError,
+        py::StopIteration, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_yield_from.py";
 
@@ -984,9 +984,8 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_close_1{"close"};
-            SNK_ROOTS(g, _dyn_vs, (Any) vs, (Any) out_, (Any) tmp_1, (Any) v,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) value_1,
-                    (str) tmp_5);
+            SNK_ROOTS(g, _dyn_vs, (Any) vs, (Any) out_, (Any) tmp_1, (Any) v, (Any) walked_1,
+                    (Any) value_1, (str) tmp_5);
 
     Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
     Any out_ = py::dyn::unbound();  SNK_KEEP(out_); SNK_CHECK(30);
@@ -994,14 +993,13 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     SNK_TRY {
         // L32: out.append(next(g))
         Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::dyn::callmethod(site_append_1, out_, {tmp_1});  SNK_CHECK(32);
+        py::dyn::callmethod(site_append_1, out_, {tmp_1});  SNK_DROP(tmp_1); SNK_CHECK(32);
         Any v;  SNK_KEEP(v);
         // L33: for v in vs:
         //          out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-        Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
-        Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-        while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
+        Any walked_1 = py::dyn::walked(vs);  SNK_KEEP(walked_1); SNK_CHECK_GC(33);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
             // L34: out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
             Any value_1;  SNK_KEEP(value_1);
             if (py::any_is_object<BaseException>(v)) {
@@ -1015,7 +1013,7 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
             }
             py::dyn::callmethod(site_append_2, out_, {value_1});  SNK_DROP(value_1); SNK_CHECK(34);
         }
-                SNK_DROP(generator_1, v); SNK_CHECK(33);
+                SNK_DROP(v, walked_1); SNK_CHECK_GC(33);
     } SNK_EXCEPT(BaseException, e) {
         py::dyn::callmethod(site_append_3, out_, {py::box(py::type_attr_name(py::type_of(e)))});
                 SNK_CHECK_GC(36);

@@ -29,7 +29,7 @@ import copy;
 namespace snk::_dyn_dataclasses {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::TypeError, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 
 // L16: def __init__(self, name, options):
 void Field::init_(Any name, Any options)
@@ -179,9 +179,9 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
     static constinit const py::dyn::Site site_name_4{"name"};
     static constinit const py::dyn::Site site_name_5{"name"};
             SNK_ROOTS(obj, _dyn_changes, (Any) changes, (Any) f, (Any) _names_1, (Any) _dyn_f_139_4,
-                    (Any) fields_1, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (str) tmp_7, (Any) tmp_8, (Any) tmp_10,
-                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16);
+                    (Any) fields_2, (Any) walked_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6,
+                    (str) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16);
 
     Any changes = py::box(_dyn_changes);  SNK_KEEP(changes); SNK_GC();
     Any f = py::dyn::unbound();  SNK_KEEP(f); SNK_CHECK(133);
@@ -205,11 +205,10 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
     //               continue
     //           if f.name not in changes:
     //               changes[f.name] = getattr(obj, f.name)
-    Any fields_1 = _dyn_dataclasses::fields(obj);  SNK_KEEP(fields_1); SNK_CHECK(139);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {fields_1}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_f_139_4)) {  SNK_KEEP(_dyn_f_139_4); SNK_GC_POLL(139);
+    Any fields_2 = _dyn_dataclasses::fields(obj);  SNK_KEEP(fields_2); SNK_CHECK(139);
+    Any walked_1 = py::dyn::walked(fields_2);  SNK_KEEP(walked_1); SNK_CHECK_GC(139);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_f_139_4)) {  SNK_KEEP(_dyn_f_139_4); SNK_GC_POLL(139);
         f = _dyn_f_139_4;  SNK_KEEP(f);
         // L140: if not f.init:
         //           # Error if this field is specified in changes.
@@ -264,7 +263,7 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
         }
                 SNK_DROP(tmp_2, tmp_8);
     }
-            SNK_KEEP(_dyn_f_139_4); SNK_CHECK(139);
+            SNK_KEEP(_dyn_f_139_4); SNK_CHECK_GC(139);
     // L149: return type(obj)(**changes)
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "type", {obj});  SNK_KEEP(tmp_13); SNK_CHECK_GC(149);
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(149);
@@ -272,8 +271,8 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
             SNK_KEEP(tmp_15); SNK_CHECK_GC(149);
     Any tmp_16 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_13, tmp_14, tmp_15});
             SNK_KEEP(tmp_16);
-            SNK_DROP(_dyn_changes, _dyn_f_139_4, _names_1, changes, f, fields_1, generator_1, obj);
-            SNK_DROP(tmp_1, tmp_13, tmp_14, tmp_15); SNK_CHECK_GC(149);
+            SNK_DROP(_dyn_changes, _dyn_f_139_4, _names_1, changes, f, fields_2, obj, tmp_13);
+            SNK_DROP(tmp_14, tmp_15, walked_1); SNK_CHECK_GC(149);
     return tmp_16;
 }
 

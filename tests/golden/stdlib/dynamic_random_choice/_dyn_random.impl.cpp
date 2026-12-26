@@ -30,8 +30,8 @@ import random;
 namespace snk::_dyn_random {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::Iterator, py::Optional, py::TypeError, py::ValueError,
-        py::list, py::str;
+using py::Any, py::IndexError, py::Int, py::Optional, py::TypeError, py::ValueError, py::list,
+        py::str;
 
 // L16: def choice(seq):
 Any choice(Any seq)
@@ -292,10 +292,10 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
             SNK_ROOTS(population, weights, cum_weights, k, n, total, w, hi, (Int) tmp_1,
                     (list<Any>) comp, (Int) i_from_1, (Any) tmp_2, (Int) tmp_3, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_4, (Any) tmp_7,
-                    (Int) tmp_10, (str) value_1, (Any) _dyn_w_69_8, (Iterator<Any>*) tmp_11,
-                    (Iterator<Any>*) generator_1, (Any) value_2, (Int) tmp_13, (Any) tmp_15,
-                    (list<Any>) comp_2, (Int) i_from_1_2, (Any) tmp_18, (Int) i_to_1_2,
-                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (Any) tmp_20, (Any) tmp_22);
+                    (Int) tmp_10, (str) value_1, (Any) _dyn_w_69_8, (Any) walked_1, (Any) value_2,
+                    (Int) tmp_13, (Any) tmp_15, (list<Any>) comp_2, (Int) i_from_1_2, (Any) tmp_18,
+                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
+                    (Any) tmp_20, (Any) tmp_22);
     // L60: n = len(population)
     Int tmp_1 = py::dyn::len(population);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     n = py::box(tmp_1);  SNK_KEEP(n); SNK_GC();
@@ -361,10 +361,10 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
         // L69: for w in weights:
         //          total = w if total is None else total + w
         //          cum_weights.append(total)
-        Iterator<Any>* tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {weights}));
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(69);
-        Iterator<Any>* generator_1 = tmp_11;  SNK_KEEP(generator_1); SNK_DROP(tmp_11);
-        while (generator_1->next(_dyn_w_69_8)) {  SNK_KEEP(_dyn_w_69_8); SNK_GC_POLL(69);
+        Any walked_1 = py::dyn::walked(weights);  SNK_KEEP(walked_1); SNK_CHECK_GC(69);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, _dyn_w_69_8)) {
+                    SNK_KEEP(_dyn_w_69_8); SNK_GC_POLL(69);
             w = _dyn_w_69_8;  SNK_KEEP(w);
             // L70: total = w if total is None else total + w
             Any value_2;  SNK_KEEP(value_2);
@@ -377,7 +377,7 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
             total = value_2;  SNK_KEEP(total); SNK_DROP(value_2);
             py::dyn::callmethod(site_append_1, cum_weights, {total});  SNK_CHECK(71);
         }
-                SNK_DROP(_dyn_w_69_8, generator_1); SNK_CHECK(69);
+                SNK_DROP(_dyn_w_69_8, walked_1); SNK_CHECK_GC(69);
     } else {
         if (!weights.is_none()) {
             // L73: raise TypeError("Cannot specify both weights and cumulative weights")

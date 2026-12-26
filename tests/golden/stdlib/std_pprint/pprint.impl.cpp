@@ -53,8 +53,8 @@ import snakehead;
 namespace snk::pprint {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::StopIteration, py::TypeError,
-        py::ValueError, py::fn, py::list, py::none, py::str;
+using py::Any, py::Int, py::Optional, py::StopIteration, py::TypeError, py::ValueError, py::fn,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L48: def write(self, text):
@@ -724,13 +724,12 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
             SNK_ROOTS(this, object, stream, indent, allowance, context, level, write, chunks, lines,
                     max_width1, max_width, i, line, rep, parts, max_width2, current, j, part,
                     candidate, (Int) tmp_1, (str) tmp_2, (Any) chained284_8, (Int) count285_23,
-                    (Any) counted285_23, (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (str) tmp_5, (Int) tmp_6, (Int) tmp_8,
-                    (Int) count295_31, (Any) counted295_31, (Iterator<Any>*) tmp_10,
-                    (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held_2, (Int) tmp_11,
-                    (Int) tmp_13, (str) tmp_15, (str) tmp_18, (str) tmp_20, (Int) tmp_21,
-                    (Int) count312_22, (Any) counted312_22, (Iterator<Any>*) tmp_24,
-                    (Iterator<Any>*) generator_3, (py::shadow::ErasedWide) held_3, (Any) snk_u);
+                    (Any) counted285_23, (Any) walked_1, (py::shadow::ErasedWide) held, (str) tmp_5,
+                    (Int) tmp_6, (Int) tmp_8, (Int) count295_31, (Any) counted295_31,
+                    (Any) walked_2, (py::shadow::ErasedWide) held_2, (Int) tmp_11, (Int) tmp_13,
+                    (str) tmp_15, (str) tmp_18, (str) tmp_20, (Int) tmp_21, (Int) count312_22,
+                    (Any) counted312_22, (Any) walked_3, (py::shadow::ErasedWide) held_3,
+                    (Any) snk_u);
     write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(275);
     // L276: if not len(object):
     //           write(repr(object))
@@ -782,10 +781,10 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
     //                       current = candidate
     //               if current:
     //                   chunks.append(repr(current))
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lines}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(285);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted285_23)) {  SNK_KEEP(counted285_23); SNK_GC_POLL(285);
+    Any walked_1 = py::dyn::walked(lines);  SNK_KEEP(walked_1); SNK_CHECK_GC(285);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, counted285_23)) {
+                SNK_KEEP(counted285_23); SNK_GC_POLL(285);
         auto held = std::pair<Any, Any>{py::box(count285_23), counted285_23};  SNK_KEEP(held);
         auto& [_dyn_i_285_8, _dyn_line_285_8] = held;
         count285_23 += 1;  SNK_KEEP(count285_23);
@@ -841,10 +840,10 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
             //               current = part
             //           else:
             //               current = candidate
-            Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {parts}));
-                    SNK_KEEP(tmp_10); SNK_CHECK(295);
-            Iterator<Any>* generator_2 = tmp_10;  SNK_KEEP(generator_2);
-            while (generator_2->next(counted295_31)) {  SNK_KEEP(counted295_31); SNK_GC_POLL(295);
+            Any walked_2 = py::dyn::walked(parts);  SNK_KEEP(walked_2); SNK_CHECK(295);
+            std::int64_t at_2 = 0;
+            while (py::dyn::walk(walked_2, at_2, counted295_31)) {
+                        SNK_KEEP(counted295_31); SNK_GC_POLL(295);
                 auto held_2 = std::pair<Any, Any>{py::box(count295_31), counted295_31};
                         SNK_KEEP(held_2);
                 auto& [_dyn_j_295_16, _dyn_part_295_16] = held_2;
@@ -901,11 +900,11 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
                 py::dyn::callmethod(site_append_3, chunks, {py::box(tmp_20)});
                         SNK_DROP(tmp_20); SNK_CHECK(306);
             }
-                    SNK_DROP(generator_2, counted295_31, tmp_10);
+                    SNK_DROP(counted295_31, walked_2);
         }
                 SNK_DROP(tmp_5);
     }
-            SNK_KEEP(counted285_23); SNK_CHECK(285);
+            SNK_KEEP(counted285_23); SNK_CHECK_GC(285);
     // L307: if len(chunks) == 1:
     //           write(rep)
     //           return
@@ -922,19 +921,20 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
     if (tmp_23) {
         py::dyn::call(write, {py::box(str("("))});  SNK_CHECK_GC(311);
     }
+            SNK_DROP(allowance, candidate, context, current, j, line, lines, max_width);
+            SNK_DROP(max_width1, max_width2, object, part, parts, chained284_8, counted285_23);
+            SNK_DROP(stream, walked_1);
     Int count312_22 = 0;  SNK_KEEP(count312_22);
     Any counted312_22;  SNK_KEEP(counted312_22);
     // L312: for i, rep in enumerate(chunks):
     //           if i > 0:
     //               write('\n' + ' '*indent)
     //           write(rep)
-    Iterator<Any>* tmp_24 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {chunks}));
-            SNK_KEEP(tmp_24);
-            SNK_DROP(allowance, candidate, chunks, context, current, generator_1, j, line);
-            SNK_DROP(lines, max_width, max_width1, max_width2, object, part, parts, chained284_8);
-            SNK_DROP(counted285_23, stream, tmp_4); SNK_CHECK_GC(312);
-    Iterator<Any>* generator_3 = tmp_24;  SNK_KEEP(generator_3); SNK_DROP(tmp_24);
-    while (generator_3->next(counted312_22)) {  SNK_KEEP(counted312_22); SNK_GC_POLL(312);
+    Any walked_3 = py::dyn::walked(chunks);
+            SNK_KEEP(walked_3); SNK_DROP(chunks); SNK_CHECK_GC(312);
+    std::int64_t at_3 = 0;
+    while (py::dyn::walk(walked_3, at_3, counted312_22)) {
+                SNK_KEEP(counted312_22); SNK_GC_POLL(312);
         auto held_3 = std::pair<Any, Any>{py::box(count312_22), counted312_22};  SNK_KEEP(held_3);
         auto& [_dyn_i_312_8, _dyn_rep_312_8] = held_3;
         count312_22 += 1;  SNK_KEEP(count312_22);
@@ -952,7 +952,7 @@ void PrettyPrinter::_pprint_str(Any object, Any stream, Any indent, Any allowanc
         }
         py::dyn::call(write, {rep});  SNK_CHECK(315);
     }
-            SNK_DROP(generator_3, i, indent, rep, counted312_22); SNK_CHECK(312);
+            SNK_DROP(i, indent, rep, counted312_22, walked_3); SNK_CHECK_GC(312);
     // L316: if level == 1:
     //           write(')')
     bool tmp_28 = py::dyn::eq(level, py::box(Int(1)));  SNK_DROP(level); SNK_CHECK_GC(316);
@@ -978,15 +978,16 @@ void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any al
     Any rep = py::dyn::unbound();  SNK_CHECK(321);
             SNK_ROOTS(this, items, stream, indent, allowance, context, level, write, delimnl,
                     last_index, i, key, ent, last, rep, (Any) snk_u, (Any) tmp_1, (Int) tmp_2,
-                    (Int) count325_29, (Any) counted325_29, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) _dyn_i_325_8,
+                    (Int) count325_29, (Any) counted325_29, (Any) walked_1,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_i_325_8,
                     (py::shadow::ErasedWide) held_2, (Int) tmp_5, (Any) tmp_6, (Any) tmp_7);
     write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK_GC(321);
     indent = py::dyn::iadd(indent, this->_indent_per_level);  SNK_KEEP(indent); SNK_CHECK(322);
     // L323: delimnl = ',\n' + ' ' * indent
     Any snk_u = py::box(str(",\n"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::mul(py::box(str(" ")), indent);  SNK_KEEP(tmp_1); SNK_CHECK_GC(323);
-    delimnl = py::dyn::add(snk_u, tmp_1);  SNK_KEEP(delimnl); SNK_CHECK(323);
+    delimnl = py::dyn::add(snk_u, tmp_1);
+            SNK_KEEP(delimnl); SNK_DROP(snk_u, tmp_1); SNK_CHECK(323);
     // L324: last_index = len(items) - 1
     Int tmp_2 = py::dyn::len(items);  SNK_KEEP(tmp_2); SNK_CHECK(324);
     last_index = py::box(tmp_2 - 1);  SNK_KEEP(last_index); SNK_GC();
@@ -1002,10 +1003,10 @@ void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any al
     //                        context, level)
     //           if not last:
     //               write(delimnl)
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {items}));
-            SNK_KEEP(tmp_3); SNK_DROP(items, snk_u, tmp_1); SNK_CHECK_GC(325);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-    while (generator_1->next(counted325_29)) {  SNK_KEEP(counted325_29); SNK_GC_POLL(325);
+    Any walked_1 = py::dyn::walked(items);  SNK_KEEP(walked_1); SNK_DROP(items); SNK_CHECK_GC(325);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, counted325_29)) {
+                SNK_KEEP(counted325_29); SNK_GC_POLL(325);
         auto held = std::pair<Any, Any>{py::box(count325_29), counted325_29};  SNK_KEEP(held);
         auto& [unpacked325, unpacked325_2] = held;
         Any _dyn_i_325_8 = unpacked325;  SNK_KEEP(_dyn_i_325_8);
@@ -1039,7 +1040,9 @@ void PrettyPrinter::_format_dict_items(Any items, Any stream, Any indent, Any al
             py::dyn::call(write, {delimnl});  SNK_CHECK(334);
         }
     }
-            SNK_KEEP(counted325_29); SNK_CHECK(325);
+            SNK_DROP(allowance, context, delimnl, ent, i, indent, key, last);
+            SNK_DROP(last_index, level, rep, counted325_29, stream, walked_1, write);
+            SNK_CHECK_GC(325);
 }
 
 // L336: def _format_items(self, items, stream, indent, allowance, context, level):
@@ -1294,16 +1297,14 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
                     vreadable, vrecur, format, o, orepr, oreadable, orecur, rep, (str) tmp_3,
                     (Any) tmp_4, (str) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_15, (Any) _recursion_1, (Any) tmp_18, (Any) tmp_19, (Any) item420_16,
-                    (Iterator<Any>*) tmp_20, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) format_1,
+                    (Any) walked_1, (py::shadow::ErasedWide) held, (Any) format_1,
                     (std::tuple<Any, Any, Any>) values_1, (Any) format_2,
                     (std::tuple<Any, Any, Any>) values_2, (str) tmp_21, (str) tmp_22, (Any) boolop,
                     (Any) snk_u, (str) tmp_27, (Any) snk_u_1, (Any) tmp_28, (Any) tmp_29,
                     (Any) tmp_31, (Any) tmp_33, (Int) tmp_36, (Any) tmp_40, (Any) tmp_41,
-                    (Any) tmp_43, (Any) _recursion_2, (Any) _dyn_o_454_12, (Iterator<Any>*) tmp_45,
-                    (Iterator<Any>*) generator_2, (Any) format_3),
-                    ((std::tuple<Any, Any, Any>) values_3, (str) tmp_48, (Any) tmp_49, (str) tmp_50,
-                    (Any) tmp_52, (Any) tmp_54));
+                    (Any) tmp_43, (Any) _recursion_2, (Any) _dyn_o_454_12, (Any) walked_2,
+                    (Any) format_3, (std::tuple<Any, Any, Any>) values_3, (str) tmp_48),
+                    ((Any) tmp_49, (str) tmp_50, (Any) tmp_52, (Any) tmp_54));
     typ = py::dyn::run(py::dyn::Op(49), "type", {object});  SNK_KEEP(typ); SNK_CHECK_GC(395);
     // L396: if typ is int:
     //           if self._underscore_numbers:
@@ -1438,10 +1439,9 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
         //           readable = readable and kreadable and vreadable
         //           if krecur or vrecur:
         //               recursive = True
-        Iterator<Any>* tmp_20 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {items}));
-                SNK_KEEP(tmp_20); SNK_CHECK_GC(420);
-        Iterator<Any>* generator_1 = tmp_20;  SNK_KEEP(generator_1);
-        while (generator_1->next(item420_16)) {  SNK_KEEP(item420_16); SNK_GC_POLL(420);
+        Any walked_1 = py::dyn::walked(items);  SNK_KEEP(walked_1); SNK_CHECK_GC(420);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, item420_16)) {  SNK_KEEP(item420_16); SNK_GC_POLL(420);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item420_16, 2));  SNK_KEEP(held);
             auto& [_dyn_k_420_12, _dyn_v_420_12] = held;  SNK_CHECK(420);
             k = _dyn_k_420_12;  SNK_KEEP(k);
@@ -1499,9 +1499,9 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
                 recursive = py::box(true);  SNK_KEEP(recursive);
             }
         }
-                SNK_KEEP(item420_16); SNK_CHECK(420);
+                SNK_KEEP(item420_16); SNK_CHECK_GC(420);
         py::dyn::run(py::dyn::Op(46), "", {context, objid});
-                SNK_DROP(generator_1, item420_16, tmp_20); SNK_CHECK_GC(429);
+                SNK_DROP(item420_16, walked_1); SNK_CHECK_GC(429);
         // L430: return "{%s}" % ", ".join(components), readable, recursive
         Any snk_u = py::box(str("{%s}"));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_27 =
@@ -1643,10 +1643,10 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
         //               readable = False
         //           if orecur:
         //               recursive = True
-        Iterator<Any>* tmp_45 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {object}));
-                SNK_KEEP(tmp_45); SNK_CHECK_GC(454);
-        Iterator<Any>* generator_2 = tmp_45;  SNK_KEEP(generator_2);
-        while (generator_2->next(_dyn_o_454_12)) {  SNK_KEEP(_dyn_o_454_12); SNK_GC_POLL(454);
+        Any walked_2 = py::dyn::walked(object);  SNK_KEEP(walked_2); SNK_CHECK_GC(454);
+        std::int64_t at_2 = 0;
+        while (py::dyn::walk(walked_2, at_2, _dyn_o_454_12)) {
+                    SNK_KEEP(_dyn_o_454_12); SNK_GC_POLL(454);
             o = _dyn_o_454_12;  SNK_KEEP(o);
             // L455: orepr, oreadable, orecur = self.format(
             //           o, context, maxlevels, level)
@@ -1673,9 +1673,9 @@ Any PrettyPrinter::_safe_repr(Any object, Any context, Any maxlevels, Any level)
                 recursive = py::box(true);  SNK_KEEP(recursive);
             }
         }
-                SNK_KEEP(_dyn_o_454_12); SNK_CHECK(454);
+                SNK_KEEP(_dyn_o_454_12); SNK_CHECK_GC(454);
         py::dyn::run(py::dyn::Op(46), "", {context, objid});
-                SNK_DROP(_dyn_o_454_12, generator_2, tmp_33, tmp_45); SNK_CHECK_GC(462);
+                SNK_DROP(_dyn_o_454_12, tmp_33, walked_2); SNK_CHECK_GC(462);
         // L463: return format % ", ".join(components), readable, recursive
         str tmp_48 =
                 py::dyn::as_str(py::dyn::callmethod(site_join_2, py::box(str(", ")), {components}));

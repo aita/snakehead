@@ -16,7 +16,7 @@ import copy;
 namespace snk::field_ranges_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "field_ranges_by_name.py";
 
@@ -99,12 +99,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_turn_1{"turn"};
     ::snk::copy::snk_h_init();
             SNK_ROOTS((Box*) box_1, (Any) tmp_1, (Other*) other_1, (Any) tmp_2, (Box*) box_2,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_2, (Any) _dyn_o_32_0_1,
-                    (Box*) tmp_6, (Any) held34, (Box*) tmp_7, (Any) held34_2, (Box*) tmp_8,
-                    (Any) held34_3, (Any) held34_4, (Box*) tmp_9, (Any) held34_5, (Box*) tmp_10,
-                    (Any) held34_6, (Any) tmp_12, (Any) held39, (Any) tmp_13, (Any) held39_2,
-                    (Any) tmp_14, (Any) deepcopy_1, (Any) held39_3, (Any) held39_4);
+                    (Any) walked_1, (Any) tmp_4, (Any) walked_2, (Any) _dyn_o_32_0_1, (Box*) tmp_6,
+                    (Any) held34, (Box*) tmp_7, (Any) held34_2, (Box*) tmp_8, (Any) held34_3,
+                    (Any) held34_4, (Box*) tmp_9, (Any) held34_5, (Box*) tmp_10, (Any) held34_6,
+                    (Any) tmp_12, (Any) held39, (Any) tmp_13, (Any) held39_2, (Any) tmp_14,
+                    (Any) deepcopy_1, (Any) held39_3, (Any) held39_4);
     field_ranges_by_name::boxes = py::stored_global<Any>(Any());  SNK_GC();
     field_ranges_by_name::o = py::stored_global<Any>(Any());  SNK_GC();
     field_ranges_by_name::c = py::stored_global<Any>(Any());  SNK_GC();
@@ -119,11 +118,10 @@ void snk_h_top()
             py::box(list<Any>{tmp_1, tmp_2, py::box(box_2)}));  SNK_GC();
     // L29: for o in boxes:
     //          give(o, 2**70)
-    Iterator<Any>* tmp_3 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {field_ranges_by_name::boxes}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_o_29_0)) {  SNK_GC_POLL(29);
+    Any walked_1 = py::dyn::walked(field_ranges_by_name::boxes);
+            SNK_KEEP(walked_1); SNK_CHECK_GC(29);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_o_29_0)) {  SNK_GC_POLL(29);
         field_ranges_by_name::snk_h_set_Zudyn_o_29_0 = true;
         Any _dyn_o_29_0_1 = field_ranges_by_name::_dyn_o_29_0;
         field_ranges_by_name::o = py::stored_global<Any>(_dyn_o_29_0_1);
@@ -134,7 +132,7 @@ void snk_h_top()
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())));  SNK_CHECK(30);
     }
-            SNK_CHECK(29);
+            SNK_CHECK_GC(29);
     // L31: setattr(boxes[0], "named", 2**80)
     Any tmp_4 = py::dyn::getitem(field_ranges_by_name::boxes, py::box(Int(0)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
@@ -149,11 +147,10 @@ void snk_h_top()
     //              print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
     //          else:
     //              print(o.given)
-    Iterator<Any>* tmp_5 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {field_ranges_by_name::boxes}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(32);
-    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
-    while (generator_2->next(_dyn_o_32_0)) {  SNK_GC_POLL(32);
+    Any walked_2 = py::dyn::walked(field_ranges_by_name::boxes);
+            SNK_KEEP(walked_2); SNK_CHECK_GC(32);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, _dyn_o_32_0)) {  SNK_GC_POLL(32);
         field_ranges_by_name::snk_h_set_Zudyn_o_32_0 = true;
         Any _dyn_o_32_0_1 = field_ranges_by_name::_dyn_o_32_0;  SNK_KEEP(_dyn_o_32_0_1);
         field_ranges_by_name::o = py::stored_global<Any>(_dyn_o_32_0_1);
@@ -191,8 +188,8 @@ void snk_h_top()
         }
                 SNK_DROP(_dyn_o_32_0_1);
     }
-            SNK_DROP(box_1, box_2, generator_1, generator_2, other_1, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5); SNK_CHECK(32);
+            SNK_DROP(box_1, box_2, other_1, tmp_1, tmp_2, tmp_4, walked_1, walked_2);
+            SNK_CHECK_GC(32);
     // L37: c = copy.copy(boxes[0])
     Any tmp_12 = py::dyn::getitem(field_ranges_by_name::boxes, py::box(Int(0)));
             SNK_KEEP(tmp_12); SNK_CHECK_GC(37);

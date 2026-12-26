@@ -24,7 +24,7 @@ import _dyn_builtins;
 namespace snk::_dyn_operator {
 
 namespace py = snakehead;
-using py::Any, py::Iterator, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::TypeError, py::dict, py::list, py::str, py::tuple_of;
 
 // L349: def __init__(self, name, /, *args, **kwargs):
 void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwargs)
@@ -68,13 +68,13 @@ str methodcaller::repr_()
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
     Any args = py::dyn::unbound();  SNK_CHECK(360);
-            SNK_ROOTS(this, args, (str) tmp_1, (list<Any>) comp, (Any) a, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (str) tmp_3, (list<Any>) comp_2, (Any) item362_38,
-                    (Any) tmp_4, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_6, (str) tmp_7, (str) tmp_8);
+            SNK_ROOTS(this, args, (str) tmp_1, (list<Any>) comp, (Any) a, (Any) walked_1,
+                    (str) tmp_3, (list<Any>) comp_2, (Any) item362_38, (Any) tmp_6, (Any) walked_2,
+                    (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (str) tmp_9);
     // L360: args = [repr(self._snk_name)]
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_snk_name}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(360);
@@ -82,40 +82,38 @@ str methodcaller::repr_()
     // L361: args.extend([repr(a) for a in self._snk_args])
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->_snk_args}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(361);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(361);
+    Any walked_1 = py::dyn::walked(this->_snk_args);  SNK_KEEP(walked_1); SNK_CHECK_GC(361);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, a)) {  SNK_KEEP(a); SNK_GC_POLL(361);
         str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));
                 SNK_KEEP(tmp_3); SNK_CHECK(361);
         comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(361);
     }
-            SNK_KEEP(a); SNK_CHECK(361);
+            SNK_KEEP(a); SNK_CHECK_GC(361);
     py::dyn::callmethod(site_extend_1, args, {py::box(comp)});  SNK_CHECK_GC(361);
     // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any item362_38;  SNK_KEEP(item362_38);
-    Any tmp_4 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
-            SNK_KEEP(tmp_4); SNK_CHECK(362);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(362);
-    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
-    while (generator_2->next(item362_38)) {  SNK_KEEP(item362_38); SNK_GC_POLL(362);
+    Any tmp_6 = py::dyn::callmethod(site_items_2, this->_snk_kwargs, {});
+            SNK_KEEP(tmp_6); SNK_CHECK(362);
+    Any walked_2 = py::dyn::walked(tmp_6);  SNK_KEEP(walked_2); SNK_CHECK_GC(362);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, item362_38)) {  SNK_KEEP(item362_38); SNK_GC_POLL(362);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item362_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(362);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_6); SNK_CHECK(362);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
                 SNK_KEEP(tmp_7); SNK_CHECK(362);
-        comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(362);
+        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+                SNK_KEEP(tmp_8); SNK_CHECK(362);
+        comp_2.append(py::box(py::format(tmp_7, "=", tmp_8)));
+                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(362);
     }
-            SNK_KEEP(item362_38); SNK_CHECK(362);
+            SNK_KEEP(item362_38); SNK_CHECK_GC(362);
     py::dyn::callmethod(site_extend_2, args, {py::box(comp_2)});  SNK_CHECK_GC(362);
     // L363: return f"operator.methodcaller({', '.join(args)})"
-    str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(363);
-    return py::format("operator.methodcaller(", tmp_8, ")");
+    str tmp_9 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(363);
+    return py::format("operator.methodcaller(", tmp_9, ")");
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

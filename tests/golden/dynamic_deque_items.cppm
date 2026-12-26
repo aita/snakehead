@@ -8,6 +8,7 @@
 // deques of items of several types.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -58,6 +59,7 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_get_1{"get"};
+    static inline constinit const py::dyn::Site site_get_2{"get"};
     static inline constinit const py::dyn::Site site_add_1{"add"};
     Q* self = nullptr;
     Any g;
@@ -74,10 +76,10 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     Any tmp_4;
     Int _len_1;
     Any popleft_1;
-    Any tmp_5;
-    Iterator<Any>* tmp_6 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    bool tmp_7;
+    Any tmp_7;
+    Any walked_1;
+    std::int64_t at_1;
+    bool tmp_8;
 
     Q_bfs(Q* self, Any g, Int s);
 

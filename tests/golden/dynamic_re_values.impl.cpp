@@ -27,8 +27,8 @@ import re._constants;
 namespace snk::dynamic_re_values {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::Optional, py::bytearray, py::bytes, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Optional, py::bytearray, py::bytes, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_re_values.py";
 
@@ -415,22 +415,22 @@ Any lambda_closure_28::operator()()
     SNK_DEF_RECURSIVE("<lambda>", 22, Any);
 
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
+    static constinit const py::dyn::Site site_finditer_2{"finditer"};
     static constinit const py::dyn::Site site_span_1{"span"};
     // L22: [m.span() for m in p.finditer("a1 b")]
     list<Any> comp;
-    Any m;  SNK_ROOTS(comp, m, (Any) tmp_1, (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
+    Any m;  SNK_ROOTS(comp, m, (Any) tmp_3, (Any) walked_1);
     // L22: [m.span() for m in p.finditer("a1 b")]
-    Any tmp_1 = py::dyn::callmethod(site_finditer_1, dynamic_re_values::p, {py::box(str("a1 b"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(22);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(22);
+    Any tmp_3 = py::dyn::callmethod(site_finditer_2, dynamic_re_values::p, {py::box(str("a1 b"))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
+    Any walked_1 = py::dyn::walked(tmp_3);  SNK_KEEP(walked_1); SNK_DROP(tmp_3); SNK_CHECK_GC(22);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, m)) {  SNK_KEEP(m); SNK_GC_POLL(22);
         // L22: [m.span() for m in p.finditer("a1 b")]
-        Any tmp_3 = py::dyn::callmethod(site_span_1, m, {});  SNK_CHECK(22);
-        comp.append(tmp_3);  SNK_CHECK(22);
+        Any tmp_4 = py::dyn::callmethod(site_span_1, m, {});  SNK_CHECK(22);
+        comp.append(tmp_4);  SNK_CHECK(22);
     }
-            SNK_DROP(generator_1, m); SNK_CHECK(22);
+            SNK_DROP(m, walked_1); SNK_CHECK_GC(22);
     return py::box(comp);
 }
 

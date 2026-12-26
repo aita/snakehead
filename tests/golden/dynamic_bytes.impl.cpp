@@ -20,8 +20,8 @@ import copy;
 namespace snk::dynamic_bytes {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::Optional, py::ValueError,
-        py::bytearray, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::bytearray,
+        py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_bytes.py";
@@ -283,18 +283,17 @@ void run(Any b)
                     (Any) tmp_46, (Any) held131, (Any) held131_2, (Any) snk_u_2, (Any) tmp_47,
                     (Any) tmp_48, (Any) held135, (Any) held135_2, (Any) tmp_49, (Any) tmp_50,
                     (Any) chained136_4, (Any) unpacked143_4, (std::tuple<Any, Any, Any>) items143_4,
-                    (Any) _dyn_v_146_4, (Iterator<Any>*) tmp_52, (Iterator<Any>*) generator_1,
-                    (Int) tmp_53, (Any) held152, (Any) held152_2, (str) tmp_55, (str) tmp_56,
-                    (str) tmp_57, (str) held153, (Any) held153_2, (str) tmp_58, (str) held153_3,
-                    (str) held153_4, (Any) snk_u_3, (Any) tmp_59, (Any) tmp_60, (Any) held154,
-                    (Any) held154_2, (Any) snk_u_4, (Any) tmp_61, (Any) snk_u_5, (list<Any>) comp,
-                    (Any) i, (Iterator<Any>*) tmp_62, (Iterator<Any>*) generator_2, (Any) snk_u_6,
-                    (Any) held155, (Any) tmp_64, (Any) held155_2, (Any) tmp_65, (Any) held155_3,
-                    (Any) held155_4, (Any) boolop, (Any) tmp_68, (Any) held156, (Any) held156_2),
-                    ((Any) held156_3, (list<Any>) comp_2, (Any) tmp_69, (Any) tmp_70, (Any) tmp_71,
-                    (Any) tmp_72, (py::shadow::ErasedWide) held_2, (Any) m, (Any) held156_4,
-                    (Any) held157_3, (Any) tmp_75, (Any) held158_4, (Any) held158_5,
-                    (Any) held158_6));
+                    (Any) _dyn_v_146_4, (Any) walked_1, (Int) tmp_53, (Any) held152,
+                    (Any) held152_2, (str) tmp_55, (str) tmp_56, (str) tmp_57, (str) held153,
+                    (Any) held153_2, (str) tmp_58, (str) held153_3, (str) held153_4, (Any) snk_u_3,
+                    (Any) tmp_59, (Any) tmp_60, (Any) held154, (Any) held154_2, (Any) snk_u_4,
+                    (Any) tmp_61, (Any) snk_u_5, (list<Any>) comp, (Any) i, (Any) walked_2,
+                    (Any) snk_u_6, (Any) held155, (Any) tmp_64, (Any) held155_2, (Any) tmp_65,
+                    (Any) held155_3, (Any) held155_4, (Any) boolop, (Any) tmp_68, (Any) held156,
+                    (Any) held156_2, (Any) held156_3, (list<Any>) comp_2),
+                    ((Any) tmp_69, (Any) tmp_70, (Any) tmp_71, (Any) tmp_72,
+                    (py::shadow::ErasedWide) held_2, (Any) m, (Any) held156_4, (Any) held157_3,
+                    (Any) tmp_75, (Any) held158_4, (Any) held158_5, (Any) held158_6));
     // L102: tr(seti, bytearray(b), 0, 65)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_bytes::seti>,
@@ -651,10 +650,9 @@ void run(Any b)
     //           print(v, end=" ")
     //           if len(ba) < 6:
     //               ba.append(v + 1)
-    Iterator<Any>* tmp_52 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {ba}));
-            SNK_KEEP(tmp_52); SNK_CHECK_GC(146);
-    Iterator<Any>* generator_1 = tmp_52;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_v_146_4)) {  SNK_KEEP(_dyn_v_146_4); SNK_GC_POLL(146);
+    Any walked_1 = py::dyn::walked(ba);  SNK_KEEP(walked_1); SNK_CHECK_GC(146);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_v_146_4)) {  SNK_KEEP(_dyn_v_146_4); SNK_GC_POLL(146);
         v = _dyn_v_146_4;  SNK_KEEP(v);
         py::print_with(" ", " ", v);  SNK_CHECK(147);
         // L148: if len(ba) < 6:
@@ -666,7 +664,7 @@ void run(Any b)
             py::dyn::callmethod(site_append_2, ba, {tmp_54});  SNK_CHECK(149);
         }
     }
-            SNK_KEEP(_dyn_v_146_4); SNK_CHECK(146);
+            SNK_KEEP(_dyn_v_146_4); SNK_CHECK_GC(146);
     py::print(ba);  SNK_CHECK_GC(150);
     it = py::dyn::iterator_of(b);  SNK_KEEP(it); SNK_CHECK_GC(151);
     // L152: print(next(it), list(it))
@@ -710,15 +708,14 @@ void run(Any b)
     Any snk_u_5 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_5); SNK_GC();
     list<Any> comp;  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
-    Iterator<Any>* tmp_62 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {b}));
-            SNK_KEEP(tmp_62); SNK_CHECK_GC(155);
-    Iterator<Any>* generator_2 = tmp_62;  SNK_KEEP(generator_2);
-    while (generator_2->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(155);
+    Any walked_2 = py::dyn::walked(b);  SNK_KEEP(walked_2); SNK_CHECK_GC(155);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, i)) {  SNK_KEEP(i); SNK_GC_POLL(155);
         Any tmp_63 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{i})});
                 SNK_CHECK(155);
         comp.append(tmp_63);  SNK_CHECK(155);
     }
-            SNK_KEEP(i); SNK_CHECK(155);
+            SNK_KEEP(i); SNK_CHECK_GC(155);
     Any snk_u_6 = py::box(comp);  SNK_KEEP(snk_u_6); SNK_GC();
     Any held155 = py::dyn::callmethod(site_join_1, snk_u_5, {snk_u_6});
             SNK_KEEP(held155); SNK_CHECK(155);
@@ -810,21 +807,21 @@ void run(Any b)
     bool held158_2 = py::bytes_literal<"">() == bytes();  SNK_GC();
     Any tmp_75 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
             SNK_KEEP(tmp_75); SNK_DROP(_dyn_v_146_4, ba, c, d, either_1, either_2, either_3, f);
-            SNK_DROP(free_1, generator_1, generator_2, it, join_typed_1, make_1, make_2, opt_1);
-            SNK_DROP(opt_2, p, pair_1, parts_1, q, r, s, boolop);
-            SNK_DROP(chained136_4, comp, comp_2, held123, held123_2, held123_3, held123_4, held131);
-            SNK_DROP(held131_2, held135, held135_2, held152, held152_2, held153, held153_2);
-            SNK_DROP(held153_3, held153_4, held154, held154_2, held155, held155_2, held155_3);
-            SNK_DROP(held155_4, held156, held156_2, held156_3, held156_4, held157_3, items143_4);
-            SNK_DROP(unpacked143_4, i, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
-            SNK_DROP(snk_u_6, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_25, tmp_26);
-            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33);
-            SNK_DROP(tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40);
-            SNK_DROP(tmp_41, tmp_42, tmp_43, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49);
-            SNK_DROP(tmp_5, tmp_50, tmp_52, tmp_55, tmp_56, tmp_57, tmp_58, tmp_59);
-            SNK_DROP(tmp_6, tmp_60, tmp_61, tmp_62, tmp_64, tmp_65, tmp_68, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, v, x, y, z); SNK_CHECK_GC(158);
+            SNK_DROP(free_1, it, join_typed_1, make_1, make_2, opt_1, opt_2, p);
+            SNK_DROP(pair_1, parts_1, q, r, s, boolop, chained136_4, comp);
+            SNK_DROP(comp_2, held123, held123_2, held123_3, held123_4, held131, held131_2, held135);
+            SNK_DROP(held135_2, held152, held152_2, held153, held153_2, held153_3, held153_4);
+            SNK_DROP(held154, held154_2, held155, held155_2, held155_3, held155_4, held156);
+            SNK_DROP(held156_2, held156_3, held156_4, held157_3, items143_4, unpacked143_4, i);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, tmp_1);
+            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17);
+            SNK_DROP(tmp_18, tmp_19, tmp_2, tmp_20, tmp_25, tmp_26, tmp_27, tmp_28);
+            SNK_DROP(tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35);
+            SNK_DROP(tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41, tmp_42);
+            SNK_DROP(tmp_43, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49, tmp_5, tmp_50);
+            SNK_DROP(tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_6, tmp_60, tmp_61);
+            SNK_DROP(tmp_64, tmp_65, tmp_68, tmp_7, tmp_8, tmp_9, v, walked_1);
+            SNK_DROP(walked_2, x, y, z); SNK_CHECK_GC(158);
     bool held158_3 = py::dyn::eq(b, tmp_75);  SNK_DROP(tmp_75); SNK_CHECK(158);
     Any held158_4 = py::dyn::getslice(b, Any(), py::box(Int(0)), Any());
             SNK_KEEP(held158_4); SNK_CHECK_GC(158);

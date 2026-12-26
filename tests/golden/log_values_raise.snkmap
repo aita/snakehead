@@ -238,12 +238,12 @@ l 168 169
 l 170 173
 f 87 174 30 one
 177 47 def main() -> None:
-184 48 log.configure(sink=log.Text(sys.stdout, time=False))
-192 49 for k in range(4):
-198 50 for v in values(Leaves()):
-204 51 one(k, v)
-f 178 209 47 main
-212 8 from snakehead import log
-f 213 217 1 <module>
-235 47 def main() -> None:
-240 55 main()
+183 48 log.configure(sink=log.Text(sys.stdout, time=False))
+191 49 for k in range(4):
+197 50 for v in values(Leaves()):
+201 51 one(k, v)
+f 178 206 47 main
+209 8 from snakehead import log
+f 210 214 1 <module>
+232 47 def main() -> None:
+237 55 main()

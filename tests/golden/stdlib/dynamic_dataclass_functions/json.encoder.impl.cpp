@@ -172,8 +172,8 @@ void Writer_::array(Any lst, Any level)
     out_ = this->out_;
             SNK_ROOTS(this, lst, level, out_, markerid, separator, newline_indent, i, value,
                     (Any) snk_u_1, (Any) snk_u, (Any) tmp_2, (Int) count227_24, (Any) counted227_24,
-                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (Any) snk_u_2);
+                    (Any) walked_1, (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8,
+                    (Any) snk_u_2);
     // L217: if not lst:
     //           out.append('[]')
     //           return
@@ -212,10 +212,10 @@ void Writer_::array(Any lst, Any level)
     //           except BaseException as exc:
     //               exc.add_note(f'when serializing {type(lst).__name__} item {i}')
     //               raise
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {lst}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(227);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted227_24)) {  SNK_KEEP(counted227_24); SNK_GC_POLL(227);
+    Any walked_1 = py::dyn::walked(lst);  SNK_KEEP(walked_1); SNK_CHECK_GC(227);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, counted227_24)) {
+                SNK_KEEP(counted227_24); SNK_GC_POLL(227);
         auto held = std::pair<Any, Any>{py::box(count227_24), counted227_24};  SNK_KEEP(held);
         auto& [_dyn_i_227_8, _dyn_value_227_8] = held;
         count227_24 += 1;  SNK_KEEP(count227_24);
@@ -243,8 +243,8 @@ void Writer_::array(Any lst, Any level)
             py::raise(exc);  SNK_PASS();
         } SNK_END_TRY
     }
-            SNK_DROP(generator_1, i, lst, newline_indent, separator, counted227_24, tmp_4, value);
-            SNK_CHECK(227);
+            SNK_DROP(i, lst, newline_indent, separator, counted227_24, value, walked_1);
+            SNK_CHECK_GC(227);
     if (!this->indent.is_none()) {
         // L236: out.append('\n' + self.indent * level)
         Any snk_u_2 = py::box(str("\n"));  SNK_KEEP(snk_u_2); SNK_GC();
@@ -288,10 +288,9 @@ void Writer_::object(Any dct, Any level)
     out_ = this->out_;
             SNK_ROOTS(this, dct, level, out_, markerid, item_separator, newline_indent, first,
                     items, key, value, (Any) snk_u_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_4,
-                    (Any) tmp_6, (Any) item257_12, (Iterator<Any>*) tmp_7,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) tmp_12,
-                    (str) tmp_14, (Any) string_1, (Any) tmp_16, (str) tmp_18, (str) tmp_19,
-                    (Any) snk_u_2);
+                    (Any) tmp_6, (Any) item257_12, (Any) walked_1, (py::shadow::ErasedWide) held,
+                    (Any) tmp_12, (str) tmp_14, (Any) string_1, (Any) tmp_16, (str) tmp_18,
+                    (str) tmp_19, (Any) snk_u_2);
     // L242: if not dct:
     //           out.append('{}')
     //           return
@@ -375,10 +374,9 @@ void Writer_::object(Any dct, Any level)
     //           except BaseException as exc:
     //               exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
     //               raise
-    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {items}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(257);
-    Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
-    while (generator_1->next(item257_12)) {  SNK_KEEP(item257_12); SNK_GC_POLL(257);
+    Any walked_1 = py::dyn::walked(items);  SNK_KEEP(walked_1); SNK_CHECK_GC(257);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, item257_12)) {  SNK_KEEP(item257_12); SNK_GC_POLL(257);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item257_12, 2));  SNK_KEEP(held);
         auto& [_dyn_key_257_8, _dyn_value_257_8] = held;  SNK_CHECK(257);
         key = _dyn_key_257_8;  SNK_KEEP(key);
@@ -497,8 +495,8 @@ void Writer_::object(Any dct, Any level)
             py::raise(exc);  SNK_PASS();
         } SNK_END_GUARD  SNK_DROP(string_1, tmp_16); SNK_PASS();
     }
-            SNK_DROP(dct, generator_1, item_separator, items, key, item257_12, tmp_4, tmp_7);
-            SNK_DROP(value); SNK_CHECK(257);
+            SNK_DROP(dct, item_separator, items, key, item257_12, tmp_4, value, walked_1);
+            SNK_CHECK_GC(257);
     // L290: if not first and newline_indent is not None:
     //           out.append('\n' + self.indent * level)
     bool tmp_20 = py::dyn::truth(first);  SNK_DROP(first); SNK_CHECK(290);

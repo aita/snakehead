@@ -19,8 +19,8 @@ import snakehead;
 namespace snk::dynamic_raising_operations {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::ValueError, py::fn, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_raising_operations.py";
 
@@ -349,15 +349,14 @@ void b4(Any x)
 {
     SNK_DEF("b4", 47, void);
 
-    Any i;  SNK_ROOTS(x, i, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
+    Any i;  SNK_ROOTS(i, (Any) walked_1);
     // L48: for i in x: raise KeyError("wrong")
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(48);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(48);
+    Any walked_1 = py::dyn::walked(x);  SNK_KEEP(walked_1); SNK_CHECK_GC(48);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, i)) {  SNK_KEEP(i); SNK_GC_POLL(48);
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 48);
     }
-            SNK_DROP(generator_1, i); SNK_CHECK(48);
+            SNK_DROP(i, walked_1); SNK_CHECK_GC(48);
     // L49: raise KeyError("wrong2")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong2"))), 49);
 }

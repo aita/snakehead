@@ -43,9 +43,9 @@ import snakehead;
 namespace snk::_lzma {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::Iterator,
-        py::MemoryError, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::list, py::none, py::str;
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::MemoryError,
+        py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes, py::list,
+        py::none, py::str;
 using py::operator*;
 
 // L242: def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
@@ -558,10 +558,9 @@ bytes _packed(Any spec)
     Any value = py::dyn::unbound();  SNK_CHECK(181);
             SNK_ROOTS(spec, filter_id, names, given, values, known, i, name, value, (Any) tmp_3,
                     (Int) _unsigned_1, (Int) tmp_4, (Int) count191_19, (Any) counted191_19,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_7, (Int) _unsigned_2, (Int) tmp_11,
-                    (Any) snk_u, (list<Any>) comp, (Any) n, (Any) tmp_13, (Iterator<Any>*) tmp_14,
-                    (Iterator<Any>*) generator_2, (Any) snk_u_1, (bytes) tmp_17);
+                    (Any) walked_1, (py::shadow::ErasedWide) held, (Any) tmp_7, (Int) _unsigned_2,
+                    (Int) tmp_11, (Any) snk_u, (list<Any>) comp, (Any) n, (Any) tmp_15,
+                    (Any) walked_2, (Any) snk_u_1, (bytes) tmp_18);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
     bool or_1 = py::any_is_dict(spec);  SNK_GC();
@@ -612,10 +611,10 @@ bytes _packed(Any spec)
     //                   values[i] = value
     //               else:
     //                   given |= _WRONG
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {names}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(191);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted191_19)) {  SNK_KEEP(counted191_19); SNK_GC_POLL(191);
+    Any walked_1 = py::dyn::walked(names);  SNK_KEEP(walked_1); SNK_CHECK_GC(191);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, counted191_19)) {
+                SNK_KEEP(counted191_19); SNK_GC_POLL(191);
         auto held = std::pair<Any, Any>{py::box(count191_19), counted191_19};  SNK_KEEP(held);
         auto& [_dyn_i_191_4, _dyn_name_191_4] = held;
         count191_19 += 1;  SNK_KEEP(count191_19);
@@ -677,7 +676,7 @@ bytes _packed(Any spec)
                     SNK_DROP(tmp_7);
         }
     }
-            SNK_KEEP(counted191_19); SNK_CHECK(191);
+            SNK_KEEP(counted191_19); SNK_CHECK_GC(191);
     // L202: if known != len(spec):   # (a key that is no option of this filter's)
     //           given |= _WRONG
     Int tmp_11 = py::dyn::len(spec);  SNK_KEEP(tmp_11); SNK_CHECK(202);
@@ -690,23 +689,22 @@ bytes _packed(Any spec)
     Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u); SNK_GC();
     list<Any> comp;  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(204);
-    Iterator<Any>* tmp_14 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
-            SNK_KEEP(tmp_14); SNK_DROP(generator_1, counted191_19, tmp_13, tmp_3, tmp_5);
-            SNK_CHECK_GC(204);
-    Iterator<Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2); SNK_DROP(tmp_14);
-    while (generator_2->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(204);
-        Any tmp_15 = py::dyn::callmethod(site_to_bytes_1, n,
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
+            SNK_KEEP(tmp_15); SNK_DROP(counted191_19, tmp_3, walked_1); SNK_CHECK_GC(204);
+    Any walked_2 = py::dyn::walked(tmp_15);
+            SNK_KEEP(walked_2); SNK_DROP(tmp_15); SNK_CHECK_GC(204);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, n)) {  SNK_KEEP(n); SNK_GC_POLL(204);
+        Any tmp_16 = py::dyn::callmethod(site_to_bytes_1, n,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(204);
-        comp.append(tmp_15);  SNK_CHECK(204);
+        comp.append(tmp_16);  SNK_CHECK(204);
     }
-            SNK_DROP(generator_2, n); SNK_CHECK(204);
+            SNK_DROP(n, walked_2); SNK_CHECK_GC(204);
     Any snk_u_1 = py::box(comp);  SNK_KEEP(snk_u_1); SNK_DROP(comp); SNK_GC();
-    Any tmp_16 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
+    Any tmp_17 = py::dyn::callmethod(site_join_1, snk_u, {snk_u_1});
             SNK_DROP(snk_u, snk_u_1); SNK_CHECK(204);
-    bytes tmp_17 = py::dyn::to_bytes(tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK_GC(204);
-    return tmp_17;
+    bytes tmp_18 = py::dyn::to_bytes(tmp_17);  SNK_KEEP(tmp_18); SNK_CHECK_GC(204);
+    return tmp_18;
 }
 
 // L207: def _packed_chain(filters: list[Any]) -> bytes:

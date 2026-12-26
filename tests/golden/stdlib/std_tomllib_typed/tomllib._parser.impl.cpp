@@ -123,37 +123,36 @@ void Flags::unset_all(Any key)
     static constinit const py::dyn::Site site_pop_1{"pop"};
     Any cont = py::dyn::unbound();  SNK_CHECK(201);
     Any k = py::dyn::unbound();  SNK_CHECK(201);
-            SNK_ROOTS_IN(py::ctx(), this, key, cont, k, (Any) _dyn_k_202_8, (Any) tmp_1,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), this, key, cont, k, (Any) _dyn_k_202_8, (Any) tmp_3,
+                    (Any) walked_1, (Any) tmp_5, (Any) tmp_6);
     cont = py::box(this->_flags);  SNK_KEEP(cont);
     Any _dyn_k_202_8;  SNK_KEEP(_dyn_k_202_8);
     // L202: for k in key[:-1]:
     //           if k not in cont:
     //               return
     //           cont = cont[k]["nested"]
-    Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
-            SNK_KEEP(tmp_1); SNK_CHECK(202);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK(202);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_202_8)) {  SNK_KEEP(_dyn_k_202_8);
+    Any tmp_3 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
+            SNK_KEEP(tmp_3); SNK_CHECK(202);
+    Any walked_1 = py::dyn::walked(tmp_3);  SNK_KEEP(walked_1); SNK_CHECK(202);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_k_202_8)) {  SNK_KEEP(_dyn_k_202_8);
         k = _dyn_k_202_8;  SNK_KEEP(k);
         // L203: if k not in cont:
         //           return
-        bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
+        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
                 SNK_CHECK(203);
-        if (tmp_3) {
+        if (tmp_4) {
             return;
         }
         // L205: cont = cont[k]["nested"]
-        Any tmp_4 = py::dyn::getitem(cont, k);  SNK_KEEP(tmp_4); SNK_CHECK(205);
-        cont = py::dyn::getitem(tmp_4, py::box(str("nested")));
-                SNK_KEEP(cont); SNK_DROP(tmp_4); SNK_CHECK(205);
+        Any tmp_5 = py::dyn::getitem(cont, k);  SNK_KEEP(tmp_5); SNK_CHECK(205);
+        cont = py::dyn::getitem(tmp_5, py::box(str("nested")));
+                SNK_KEEP(cont); SNK_DROP(tmp_5); SNK_CHECK(205);
     }
-            SNK_KEEP(_dyn_k_202_8); SNK_DROP(generator_1, tmp_1, tmp_2); SNK_CHECK(202);
+            SNK_KEEP(_dyn_k_202_8); SNK_DROP(tmp_3, walked_1); SNK_CHECK(202);
     // L206: cont.pop(key[-1], None)
-    Any tmp_5 = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(tmp_5); SNK_CHECK(206);
-    py::dyn::callmethod(site_pop_1, cont, {tmp_5, Any()});  SNK_CHECK(206);
+    Any tmp_6 = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(tmp_6); SNK_CHECK(206);
+    py::dyn::callmethod(site_pop_1, cont, {tmp_6, Any()});  SNK_CHECK(206);
 }
 
 // L208: def set(self, key, flag, *, recursive):
@@ -168,10 +167,9 @@ void Flags::set(Any key, Any flag, Any recursive)
     Any k = py::dyn::unbound();  SNK_CHECK(209);
             SNK_ROOTS_IN(py::ctx(), this, key, flag, recursive, cont, key_parent, key_stem, k,
                     (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_1, (Any) _dyn_k_211_8,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) snk_u, (Any) tmp_5,
-                    (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2, (Any) tmp_7, (Any) tmp_9,
-                    (Any) snk_u_3, (Any) tmp_11, (Any) snk_u_4, (Any) tmp_12, (Any) snk_u_5,
-                    (Any) tmp_13, (Any) tmp_15);
+                    (Any) walked_1, (Any) snk_u, (Any) tmp_5, (Any) snk_u_1, (Any) tmp_6,
+                    (Any) snk_u_2, (Any) tmp_7, (Any) tmp_9, (Any) snk_u_3, (Any) tmp_11,
+                    (Any) snk_u_4, (Any) tmp_12, (Any) snk_u_5, (Any) tmp_13, (Any) tmp_15);
     cont = py::box(this->_flags);  SNK_KEEP(cont);
     // L210: key_parent, key_stem = key[:-1], key[-1]
     Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
@@ -185,10 +183,9 @@ void Flags::set(Any key, Any flag, Any recursive)
     //           if k not in cont:
     //               cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
     //           cont = cont[k]["nested"]
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {key_parent}));
-            SNK_KEEP(tmp_3); SNK_CHECK(211);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_211_8)) {  SNK_KEEP(_dyn_k_211_8);
+    Any walked_1 = py::dyn::walked(key_parent);  SNK_KEEP(walked_1); SNK_CHECK(211);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_k_211_8)) {  SNK_KEEP(_dyn_k_211_8);
         k = _dyn_k_211_8;  SNK_KEEP(k);
         // L212: if k not in cont:
         //           cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
@@ -232,7 +229,7 @@ void Flags::set(Any key, Any flag, Any recursive)
                 SNK_DROP(snk_u_3, snk_u_4, snk_u_5, tmp_11, tmp_12, tmp_13); SNK_CHECK(216);
         py::dyn::setitem(cont, key_stem, tmp_14);  SNK_CHECK(216);
     }
-            SNK_DROP(generator_1, tmp_1, tmp_2, tmp_3, values_1);
+            SNK_DROP(tmp_1, tmp_2, values_1, walked_1);
     // L217: cont[key_stem]["recursive_flags" if recursive else "flags"].add(flag)
     Any tmp_15 = py::dyn::getitem(cont, key_stem);  SNK_KEEP(tmp_15); SNK_CHECK(217);
     bool tmp_16 = py::dyn::truth(recursive);  SNK_CHECK(217);
@@ -251,8 +248,8 @@ Any Flags::is_(Any key, Any flag)
     Any inner_cont = py::dyn::unbound();  SNK_CHECK(220);
     Any key_stem = py::dyn::unbound();  SNK_CHECK(220);
             SNK_ROOTS_IN(py::ctx(), this, key, flag, cont, k, inner_cont, key_stem,
-                    (Any) _dyn_k_223_8, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_5, (Any) tmp_8, (Any) tmp_10);
+                    (Any) _dyn_k_223_8, (Any) tmp_4, (Any) walked_1, (Any) tmp_6, (Any) tmp_9,
+                    (Any) tmp_11);
     // L220: if not key:
     //           return False  # document root has no flags
     bool tmp_1 = py::dyn::truth(key);  SNK_CHECK(220);
@@ -268,28 +265,27 @@ Any Flags::is_(Any key, Any flag)
     //           if flag in inner_cont["recursive_flags"]:
     //               return True
     //           cont = inner_cont["nested"]
-    Any tmp_2 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
-            SNK_KEEP(tmp_2); SNK_CHECK(223);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK(223);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_223_8)) {  SNK_KEEP(_dyn_k_223_8);
+    Any tmp_4 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
+            SNK_KEEP(tmp_4); SNK_CHECK(223);
+    Any walked_1 = py::dyn::walked(tmp_4);  SNK_KEEP(walked_1); SNK_CHECK(223);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_k_223_8)) {  SNK_KEEP(_dyn_k_223_8);
         k = _dyn_k_223_8;  SNK_KEEP(k);
         // L224: if k not in cont:
         //           return False
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
+        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k, cont}));
                 SNK_CHECK(224);
-        if (tmp_4) {
+        if (tmp_5) {
             return py::box(false);
         }
         inner_cont = py::dyn::getitem(cont, k);  SNK_KEEP(inner_cont); SNK_CHECK(226);
         // L227: if flag in inner_cont["recursive_flags"]:
         //           return True
-        Any tmp_5 = py::dyn::getitem(inner_cont, py::box(str("recursive_flags")));
-                SNK_KEEP(tmp_5); SNK_CHECK(227);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(227);
-        if (tmp_6) {
+        Any tmp_6 = py::dyn::getitem(inner_cont, py::box(str("recursive_flags")));
+                SNK_KEEP(tmp_6); SNK_CHECK(227);
+        bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_6}));
+                SNK_DROP(tmp_6); SNK_CHECK(227);
+        if (tmp_7) {
             return py::box(true);
         }
         cont = py::dyn::getitem(inner_cont, py::box(str("nested")));
@@ -300,26 +296,26 @@ Any Flags::is_(Any key, Any flag)
     // L231: if key_stem in cont:
     //           cont = cont[key_stem]
     //           return flag in cont["flags"] or flag in cont["recursive_flags"]
-    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, cont}));
+    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {key_stem, cont}));
             SNK_CHECK(231);
-    if (tmp_7) {
+    if (tmp_8) {
         cont = py::dyn::getitem(cont, key_stem);  SNK_KEEP(cont); SNK_CHECK(232);
         // L233: return flag in cont["flags"] or flag in cont["recursive_flags"]
-        Any tmp_8 = py::dyn::getitem(cont, py::box(str("flags")));  SNK_KEEP(tmp_8); SNK_CHECK(233);
-        bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_8}));
+        Any tmp_9 = py::dyn::getitem(cont, py::box(str("flags")));  SNK_KEEP(tmp_9); SNK_CHECK(233);
+        bool tmp_10 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_9}));
                 SNK_CHECK(233);
-        bool or_1 = tmp_9;
+        bool or_1 = tmp_10;
         if (!or_1) {
-            Any tmp_10 = py::dyn::getitem(cont, py::box(str("recursive_flags")));
-                    SNK_KEEP(tmp_10); SNK_CHECK(233);
-            bool tmp_11 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_10}));
-                    SNK_DROP(tmp_10); SNK_CHECK(233);
-            or_1 = tmp_11;
+            Any tmp_11 = py::dyn::getitem(cont, py::box(str("recursive_flags")));
+                    SNK_KEEP(tmp_11); SNK_CHECK(233);
+            bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {flag, tmp_11}));
+                    SNK_DROP(tmp_11); SNK_CHECK(233);
+            or_1 = tmp_12;
         }
-                SNK_DROP(tmp_8);
+                SNK_DROP(tmp_9);
         return py::box(or_1);
     }
-            SNK_DROP(generator_1, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, walked_1);
     return py::box(false);
 }
 
@@ -338,7 +334,7 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
 
     Any k = py::dyn::unbound();  SNK_CHECK(248);
             SNK_ROOTS_IN(py::ctx(), this, key, access_lists, k, (Any) cont, (Any) _dyn_k_249_8,
-                    (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
+                    (Any) walked_1);
     Any cont = py::box(this->dict);  SNK_KEEP(cont);
     Any _dyn_k_249_8;  SNK_KEEP(_dyn_k_249_8);
     // L249: for k in key:
@@ -349,10 +345,9 @@ Any NestedDict::get_or_create_nest(Any key, Any access_lists)
     //               cont = cont[-1]
     //           if not isinstance(cont, dict):
     //               raise KeyError("There is no nest behind this key")
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {key}));
-            SNK_KEEP(tmp_1); SNK_CHECK(249);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_k_249_8)) {  SNK_KEEP(_dyn_k_249_8);
+    Any walked_1 = py::dyn::walked(key);  SNK_KEEP(walked_1); SNK_CHECK(249);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_k_249_8)) {  SNK_KEEP(_dyn_k_249_8);
         k = _dyn_k_249_8;  SNK_KEEP(k);
         // L250: if k not in cont:
         //           cont[k] = {}
@@ -1181,11 +1176,11 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                     (Any) key_value, (Any) tmp_2, (Any) tmp_3, (std::pair<Any, Any>) values_2,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_379_30, (Any) snk_u,
                     (Int) tmp_4, (Any) snk_u_1, (Any) tmp_5, (Any) tmp_6, (Iterator<Any>*) result_1,
-                    (Any) genexpr_379_30, (Any) _dyn_cont_key_380_4, (Iterator<Any>*) tmp_7,
-                    (Iterator<Any>*) generator_1, (Any) tmp_8, (Any) tmp_9, (str) msg, (str) tmp_12,
-                    (Int) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (str) tmp_18,
-                    (str) msg_1, (str) tmp_19, (Int) tmp_20, (str) tmp_23, (Int) tmp_24,
-                    (str) tmp_26, (Int) tmp_27, (Any) tmp_29, (Any) tmp_30);
+                    (Any) genexpr_379_30, (Any) _dyn_cont_key_380_4, (Any) walked_1, (Any) tmp_8,
+                    (Any) tmp_9, (str) msg, (str) tmp_12, (Int) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (str) tmp_18, (str) msg_1, (str) tmp_19, (Int) tmp_20,
+                    (str) tmp_23, (Int) tmp_24, (str) tmp_26, (Int) tmp_27, (Any) tmp_29,
+                    (Any) tmp_30);
     // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
     Any parse_key_value_pair_1 = _parser::parse_key_value_pair(src, pos, parse_float);
             SNK_KEEP(parse_key_value_pair_1); SNK_CHECK(375);
@@ -1229,11 +1224,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     //           # Containers in the relative path can't be opened with the table syntax or
     //           # dotted key/value syntax in following table sections.
     //           out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-    Iterator<Any>* tmp_7 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {relative_path_cont_keys}));
-            SNK_KEEP(tmp_7); SNK_CHECK(380);
-    Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_cont_key_380_4)) {  SNK_KEEP(_dyn_cont_key_380_4);
+    Any walked_1 = py::dyn::walked(relative_path_cont_keys);  SNK_KEEP(walked_1); SNK_CHECK(380);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_cont_key_380_4)) {  SNK_KEEP(_dyn_cont_key_380_4);
         cont_key = _dyn_cont_key_380_4;  SNK_KEEP(cont_key);
         // L382: if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
         //           raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
@@ -1346,9 +1339,9 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                 {tmp_29, tmp_30, _parser::snk_u_Zudyncls_FlagsZd_FROZZEN, py::box(true)});
                 SNK_DROP(tmp_29, tmp_30); SNK_CHECK(401);
     }
-            SNK_DROP(generator_1, genexpr_379_30, parse_key_value_pair_1, result_1, snk_u, snk_u_1);
-            SNK_DROP(tmp_1, tmp_15, tmp_16, tmp_2, tmp_3, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(values_1, values_2);
+            SNK_DROP(genexpr_379_30, parse_key_value_pair_1, result_1, snk_u, snk_u_1, tmp_1);
+            SNK_DROP(tmp_15, tmp_16, tmp_2, tmp_3, tmp_5, tmp_6, values_1, values_2);
+            SNK_DROP(walked_1);
     py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(402);
     return pos;
 }

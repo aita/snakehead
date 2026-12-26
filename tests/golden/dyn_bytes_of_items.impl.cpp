@@ -16,8 +16,8 @@ import snakehead;
 namespace snk::dyn_bytes_of_items {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::ValueError, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::RuntimeError, py::StopIteration, py::TypeError,
+        py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_bytes_of_items.py";
 
@@ -26,8 +26,8 @@ void f(Any row)
 {
     SNK_DEF("f", 3, void);
     SNK_ROOTS(row, (Any) tmp_1, (Any) a, (Any) tmp_2, (Any) b, (Any) tmp_3, (Any) c, (Any) held7,
-            (Any) held7_2, (Any) held7_3, (Any) held7_4, (list<Any>) comp, (Any) x,
-            (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1, (Any) held7_5);
+            (Any) held7_2, (Any) held7_3, (Any) held7_4, (list<Any>) comp, (Any) x, (Any) walked_1,
+            (Any) held7_5);
 
     // L4: a = bytes((row[0], 66))
     Any tmp_1 = py::dyn::getitem(row, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
@@ -51,15 +51,14 @@ void f(Any row)
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);
-        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {row}));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
-        Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1); SNK_DROP(tmp_4);
-        while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(7);
+        Any walked_1 = py::dyn::walked(row);  SNK_KEEP(walked_1); SNK_CHECK_GC(7);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, x)) {  SNK_KEEP(x); SNK_GC_POLL(7);
             part_running = true;
             Any tmp_5 = py::dyn::add(x, py::box(Int(1)));  SNK_CHECK(7);
             comp.append(tmp_5);  SNK_CHECK(7);
         }
-                SNK_DROP(generator_1, x); SNK_CHECK(7);
+                SNK_DROP(x, walked_1); SNK_CHECK_GC(7);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();

@@ -1726,6 +1726,26 @@ void setslice(Any o, Any from, Any to, Any step, Any v);
 // The iterator eval(Op::Iter) gave, for a for loop
 Iterator<Any>* iterate(const Any& it);
 
+// What a for loop walks whose iterator nothing else can see: a list or a tuple is itself, walked by an index the
+// loop has, and anything else is its iterator (None with an exception pending).
+Any walk_other(const Any& v);
+bool walk_iterator(const Any& it, Any& out);
+SNAKEHEAD_INLINE bool walked_by_index(const Any& v) { return v.type() == &ListObject<Any>::descriptor || v.type() == &tuple_type; }
+SNAKEHEAD_INLINE Any walked(const Any& v) { return walked_by_index(v) ? v : walk_other(v); }
+// The next value, or false at the end or with an exception pending. The length is read at each step, as CPython's
+// list iterator reads it.
+SNAKEHEAD_INLINE bool walk(const Any& over, std::int64_t& at, Any& out)
+{
+    if (!walked_by_index(over)) [[unlikely]]
+        return walk_iterator(over, out);
+    const std::optional<Any> v = list<Any>::of_object(static_cast<ListObject<Any>*>(over.object_unchecked())).at_now(at);
+    if (!v)
+        return false;
+    out = *v;
+    ++at;
+    return true;
+}
+
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another
 const Descriptor* builtin_type(std::string_view name);
 // type(a): a class's own type object, a built-in type's by its name

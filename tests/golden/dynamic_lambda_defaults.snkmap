@@ -52,47 +52,47 @@ f 310 331 19 <lambda>
 334 16 def callbacks(xs):
 338 17 out = {}
 347 18 for name, v in xs:
-356 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
-360 20 return out
-f 335 361 16 callbacks
-363 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 364 374 28 <lambda>
-f 377 394 28 <lambda>
-g 410
-411 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 397 418 28 <lambda>
-420 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 421 431 29 <lambda>
-f 434 451 29 <lambda>
-g 467
-468 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-f 454 475 29 <lambda>
-478 27 def shared(n):
-483 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-489 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
-493 30 return g, h
-f 479 494 27 shared
-496 52 add = lambda x, y=n: x + y
-f 497 503 52 <lambda>
-f 506 517 52 <lambda>
-g 528
-529 52 add = lambda x, y=n: x + y
-f 520 534 52 <lambda>
-537 13 print(loop(3))
-561 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
-582 24 print(k, c(0), c(1, v=5))
-595 33 g, h = shared(1)
-600 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
-612 35 try:
-613 36 g()
-l 613 614
-616 38 print(e)
-l 615 618
-621 49 a = A(3)
-624 50 print([f() for f in a.fs.values()], a.order)
-643 51 n = 7
-645 52 add = lambda x, y=n: x + y
-649 53 n = 8
-651 54 print(add(1), list(map(add, [1, 2])))
-f 538 662 1 <module>
-666 13 print(loop(3))
+355 19 out[name] = lambda x, v=v, name=name: f"{name}:{v}:{x}"
+359 20 return out
+f 335 360 16 callbacks
+362 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 363 373 28 <lambda>
+f 376 393 28 <lambda>
+g 409
+410 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 396 417 28 <lambda>
+419 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 420 430 29 <lambda>
+f 433 450 29 <lambda>
+g 466
+467 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+f 453 474 29 <lambda>
+477 27 def shared(n):
+482 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+488 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
+492 30 return g, h
+f 478 493 27 shared
+495 52 add = lambda x, y=n: x + y
+f 496 502 52 <lambda>
+f 505 516 52 <lambda>
+g 527
+528 52 add = lambda x, y=n: x + y
+f 519 533 52 <lambda>
+536 13 print(loop(3))
+560 23 for k, c in callbacks([("a", 1), ("b", [2])]).items():
+580 24 print(k, c(0), c(1, v=5))
+593 33 g, h = shared(1)
+598 34 print(g(1), g(2), h(1), g(1, []), h(2, k=0))
+610 35 try:
+611 36 g()
+l 611 612
+614 38 print(e)
+l 613 616
+619 49 a = A(3)
+622 50 print([f() for f in a.fs.values()], a.order)
+640 51 n = 7
+642 52 add = lambda x, y=n: x + y
+646 53 n = 8
+648 54 print(add(1), list(map(add, [1, 2])))
+f 537 659 1 <module>
+663 13 print(loop(3))

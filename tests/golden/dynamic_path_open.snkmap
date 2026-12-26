@@ -4062,39 +4062,39 @@ l 70 87
 l 88 92
 93 10 with p.open() as f:
 102 11 print([line for line in f])
-l 100 112
-113 10 with p.open() as f:
-l 113 125
-l 99 126
-l 127 131
-135 12 for line in p.open(encoding="utf-8"):
-142 13 print(repr(line))
-146 14 with p.open("ab") as f:
-154 15 f.write(b"zz")
-l 153 156
-157 14 with p.open("ab") as f:
-l 157 169
-l 152 170
-l 171 175
-176 16 for mode in ("r", "rb"):
-179 17 with p.open(mode) as f:
-188 18 print(f.read())
-l 186 190
-191 17 with p.open(mode) as f:
-l 191 203
-l 185 204
-l 205 209
-212 19 p.unlink()
-213 20 try:
-214 21 p.open()
-l 214 215
-217 23 print(e.errno, e.strerror)
-l 216 221
-f 32 222 7 go
-225 3 import pathlib
-235 4 import tempfile
-239 26 with tempfile.TemporaryDirectory() as d:
-250 27 go(pathlib.Path(d) / "x.txt")
-l 245 260
-f 226 261 1 <module>
-265 3 import pathlib
+l 100 111
+112 10 with p.open() as f:
+l 112 124
+l 99 125
+l 126 130
+134 12 for line in p.open(encoding="utf-8"):
+140 13 print(repr(line))
+144 14 with p.open("ab") as f:
+152 15 f.write(b"zz")
+l 151 154
+155 14 with p.open("ab") as f:
+l 155 167
+l 150 168
+l 169 173
+174 16 for mode in ("r", "rb"):
+177 17 with p.open(mode) as f:
+186 18 print(f.read())
+l 184 188
+189 17 with p.open(mode) as f:
+l 189 201
+l 183 202
+l 203 207
+210 19 p.unlink()
+211 20 try:
+212 21 p.open()
+l 212 213
+215 23 print(e.errno, e.strerror)
+l 214 219
+f 32 220 7 go
+223 3 import pathlib
+233 4 import tempfile
+237 26 with tempfile.TemporaryDirectory() as d:
+248 27 go(pathlib.Path(d) / "x.txt")
+l 243 258
+f 224 259 1 <module>
+263 3 import pathlib

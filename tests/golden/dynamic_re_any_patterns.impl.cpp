@@ -23,7 +23,7 @@ import re;
 namespace snk::dynamic_re_any_patterns {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_re_any_patterns.py";
 
@@ -93,11 +93,10 @@ void snk_h_top()
                     (Any) held14, (Any) rx_3, (Any) held14_2,
                     (::snk::_dyn_collections::deque*) deque_1,
                     (::snk::_dyn_collections::deque*) print_arg0, (Any) compile_1, (Any) tmp_4,
-                    (Any) print_arg2, (list<Any>) comp, (Any) m, (Any) finditer_1,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1, (Any) held21,
-                    (Any) findall_1, (::snk::_dyn_collections::Counter*) counter_1, (Any) held21_2,
-                    (Any) tmp_7, (Any) tmp_8, (Any) held23, (Any) item_1, (Any) tmp_9,
-                    (Any) held23_2, (Any) item_2, (Any) held23_3);
+                    (Any) print_arg2, (list<Any>) comp, (Any) m, (Any) finditer_2, (Any) walked_1,
+                    (Any) held21, (Any) findall_1, (::snk::_dyn_collections::Counter*) counter_1,
+                    (Any) held21_2, (Any) tmp_7, (Any) tmp_8, (Any) held23, (Any) item_1,
+                    (Any) tmp_9, (Any) held23_2, (Any) item_2, (Any) held23_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_re_any_patterns::cache = py::stored_global<Any>(Any());  SNK_GC();
@@ -166,16 +165,15 @@ void snk_h_top()
     //         collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
     list<Any> comp;  SNK_KEEP(comp);
     Any m;  SNK_KEEP(m);
-    Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("a|b")), py::box(str("cab")),
-            enum_value_(::snk::re::M));  SNK_KEEP(finditer_1); SNK_CHECK_GC(21);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {finditer_1}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-    while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(21);
+    Any finditer_2 = ::snk::_dyn_re::finditer(py::box(str("a|b")), py::box(str("cab")),
+            enum_value_(::snk::re::M));  SNK_KEEP(finditer_2); SNK_CHECK_GC(21);
+    Any walked_1 = py::dyn::walked(finditer_2);  SNK_KEEP(walked_1); SNK_CHECK_GC(21);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, m)) {  SNK_KEEP(m); SNK_GC_POLL(21);
         Any tmp_6 = py::dyn::callmethod(site_group_3, m, {});  SNK_CHECK(21);
         comp.append(tmp_6);  SNK_CHECK(21);
     }
-            SNK_KEEP(m); SNK_CHECK(21);
+            SNK_KEEP(m); SNK_CHECK_GC(21);
     Any held21 = py::box(comp);  SNK_KEEP(held21); SNK_GC();
     Any findall_1 = ::snk::_dyn_re::findall(py::box(str("[a-z]")), py::box(str("abca")), 0);
             SNK_KEEP(findall_1); SNK_CHECK_GC(21);
@@ -207,10 +205,10 @@ void snk_h_top()
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0)
             : py::dyn::to_int(a[2])); if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
             SNK_KEEP(tmp_8);
-            SNK_DROP(compile_1, counter_1, deque_1, f_1, findall_1, finditer_1, generator_1, rx_1);
-            SNK_DROP(rx_2, rx_3, search_1, comp, held10_2, held10, held13_2, held13);
-            SNK_DROP(held14_2, held14, held21_2, held21, print_arg0, print_arg2, m, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(22);
+            SNK_DROP(compile_1, counter_1, deque_1, f_1, findall_1, finditer_2, rx_1, rx_2);
+            SNK_DROP(rx_3, search_1, comp, held10_2, held10, held13_2, held13, held14_2);
+            SNK_DROP(held14, held21_2, held21, print_arg0, print_arg2, m, tmp_1, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, walked_1); SNK_CHECK_GC(22);
     dynamic_re_any_patterns::fs = py::stored_global<list<Any>>(
             list<Any>{tmp_7, tmp_8, py::box(&::snk::_dyn_collections::deque::descriptor)});
             SNK_DROP(tmp_7, tmp_8); SNK_GC();

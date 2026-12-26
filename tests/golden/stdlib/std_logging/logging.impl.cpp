@@ -36,8 +36,8 @@ import traceback;
 namespace snk::logging {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::NotImplementedError, py::Optional,
-        py::TypeError, py::ValueError, py::dict, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::NotImplementedError, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L74: def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:
@@ -128,8 +128,7 @@ void Formatter::init_(Optional<str> fmt, Optional<str> datefmt, str style)
     Any part = py::dyn::unbound();  SNK_CHECK(104);
     Any field = py::dyn::unbound();  SNK_CHECK(104);
             SNK_ROOTS_IN(py::ctx(), this, fmt, datefmt, style, rest, parts, part, field,
-                    (Any) _dyn_part_111_8, (Any) tmp_1, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (Any) tmp_3, (Any) tmp_5);
+                    (Any) _dyn_part_111_8, (Any) tmp_3, (Any) walked_1, (Any) tmp_4, (Any) tmp_6);
     if (style != "%") {
         // L105: raise ValueError("logging: only the % style is supported")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -147,30 +146,29 @@ void Formatter::init_(Optional<str> fmt, Optional<str> datefmt, str style)
     //           field = part.split(")")[0]
     //           if field not in _fields:
     //               raise ValueError("logging: %(" + field + ") is not supported")
-    Any tmp_1 = py::dyn::getslice(parts, py::box(Int(1)), Any(), Any());
-            SNK_KEEP(tmp_1); SNK_CHECK(111);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_CHECK(111);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_part_111_8)) {  SNK_KEEP(_dyn_part_111_8);
+    Any tmp_3 = py::dyn::getslice(parts, py::box(Int(1)), Any(), Any());
+            SNK_KEEP(tmp_3); SNK_CHECK(111);
+    Any walked_1 = py::dyn::walked(tmp_3);  SNK_KEEP(walked_1); SNK_CHECK(111);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_part_111_8)) {  SNK_KEEP(_dyn_part_111_8);
         part = _dyn_part_111_8;  SNK_KEEP(part);
         // L112: field = part.split(")")[0]
-        Any tmp_3 = py::dyn::callmethod(site_split_2, part, {py::box(str(")"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(112);
-        field = py::dyn::getitem(tmp_3, py::box(Int(0)));  SNK_KEEP(field); SNK_CHECK(112);
+        Any tmp_4 = py::dyn::callmethod(site_split_2, part, {py::box(str(")"))});
+                SNK_KEEP(tmp_4); SNK_CHECK(112);
+        field = py::dyn::getitem(tmp_4, py::box(Int(0)));  SNK_KEEP(field); SNK_CHECK(112);
         // L113: if field not in _fields:
         //           raise ValueError("logging: %(" + field + ") is not supported")
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {field, logging::_fields}));
+        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {field, logging::_fields}));
                 SNK_CHECK(113);
-        if (tmp_4) {
+        if (tmp_5) {
             // L114: raise ValueError("logging: %(" + field + ") is not supported")
-            Any tmp_5 = py::dyn::add(py::box(str("logging: %(")), field);
-                    SNK_KEEP(tmp_5); SNK_CHECK(114);
-            Any tmp_6 = py::dyn::add(tmp_5, py::box(str(") is not supported")));
-                    SNK_DROP(tmp_5); SNK_CHECK(114);
-            SNK_RAISE(py::exception_with<ValueError>(tmp_6), 114);
+            Any tmp_6 = py::dyn::add(py::box(str("logging: %(")), field);
+                    SNK_KEEP(tmp_6); SNK_CHECK(114);
+            Any tmp_7 = py::dyn::add(tmp_6, py::box(str(") is not supported")));
+                    SNK_DROP(tmp_6); SNK_CHECK(114);
+            SNK_RAISE(py::exception_with<ValueError>(tmp_7), 114);
         }
-                SNK_DROP(tmp_3);
+                SNK_DROP(tmp_4);
     }
             SNK_KEEP(_dyn_part_111_8); SNK_CHECK(111);
 }
@@ -611,8 +609,8 @@ void Logger::_log(Int level, Any msg, Any args, Any kwargs)
     Any key = py::dyn::unbound();  SNK_CHECK(254);
     Any record = py::dyn::unbound();  SNK_CHECK(254);
             SNK_ROOTS_IN(py::ctx(), this, level, msg, args, kwargs, exc_text, key, record,
-                    (Any) _dyn_key_255_8, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (str) format_exc_1, (Any) tmp_9, (Any) tmp_11, (str) tmp_13, (str) tmp_14);
+                    (Any) _dyn_key_255_8, (Any) walked_1, (str) format_exc_1, (Any) tmp_9,
+                    (Any) tmp_11, (str) tmp_13, (str) tmp_14);
     exc_text = py::box(str(""));  SNK_KEEP(exc_text);
     Any _dyn_key_255_8;  SNK_KEEP(_dyn_key_255_8);
     // L255: for key in kwargs:
@@ -626,10 +624,9 @@ void Logger::_log(Int level, Any msg, Any args, Any kwargs)
     //           else:
     //               raise TypeError("Logger._log() got an unexpected keyword argument '" + key +
     //         "'")
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kwargs}));
-            SNK_KEEP(tmp_1); SNK_CHECK(255);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_key_255_8)) {  SNK_KEEP(_dyn_key_255_8);
+    Any walked_1 = py::dyn::walked(kwargs);  SNK_KEEP(walked_1); SNK_CHECK(255);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_key_255_8)) {  SNK_KEEP(_dyn_key_255_8);
         key = _dyn_key_255_8;  SNK_KEEP(key);
         // L256: if key == "exc_info":
         //           if kwargs[key]:
@@ -698,7 +695,7 @@ void Logger::_log(Int level, Any msg, Any args, Any kwargs)
             }
         }
     }
-            SNK_DROP(_dyn_key_255_8, generator_1, key, kwargs, tmp_1); SNK_CHECK(255);
+            SNK_DROP(_dyn_key_255_8, key, kwargs, walked_1); SNK_CHECK(255);
     // L265: record = LogRecord(self.name, level, msg, args, exc_text)
     str tmp_13 = py::dyn::to_str(this->name);  SNK_KEEP(tmp_13); SNK_CHECK(265);
     str tmp_14 = py::dyn::to_str(exc_text);  SNK_KEEP(tmp_14); SNK_DROP(exc_text); SNK_CHECK(265);
@@ -714,6 +711,7 @@ void Logger::handle(Any record)
     SNK_LIB_DEF_RECURSIVE(void);
 
     static constinit const py::dyn::Site site_handlers_1{"handlers"};
+    static constinit const py::dyn::Site site_handlers_2{"handlers"};
     static constinit const py::dyn::Site site_levelno_1{"levelno"};
     static constinit const py::dyn::Site site_level_1{"level"};
     static constinit const py::dyn::Site site_handle_1{"handle"};
@@ -725,9 +723,9 @@ void Logger::handle(Any record)
     static constinit const py::dyn::Site site_exc_text_2{"exc_text"};
     Any found = py::dyn::unbound();  SNK_CHECK(269);
     Any hdlr = py::dyn::unbound();  SNK_CHECK(269);
-            SNK_ROOTS(this, record, found, hdlr, (Any) c, (Any) _dyn_hdlr_274_12, (Any) tmp_2,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_5,
-                    (Any) value_1, (Any) tmp_11, (Any) tmp_13, (Any) value_2, (Any) snk_u);
+            SNK_ROOTS(this, record, found, hdlr, (Any) c, (Any) _dyn_hdlr_274_12, (Any) tmp_4,
+                    (Any) walked_1, (Any) tmp_5, (Any) tmp_6, (Any) value_1, (Any) tmp_12,
+                    (Any) tmp_14, (Any) value_2, (Any) snk_u);
     // L269: if self.disabled:
     //           return
     bool tmp_1 = py::dyn::truth(this->disabled);  SNK_CHECK_GC(269);
@@ -742,24 +740,24 @@ void Logger::handle(Any record)
         //           found += 1
         //           if record.levelno >= hdlr.level:
         //               hdlr.handle(record)
-        Any tmp_2 = py::dyn::is_exactly<Logger>(c) ? py::box(py::dyn::as_a<Logger>(c)->handlers)
-                : py::dyn::getattr(site_handlers_1, c);  SNK_KEEP(tmp_2); SNK_CHECK(274);
-        Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-                SNK_KEEP(tmp_3); SNK_CHECK(274);
-        Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-        while (generator_1->next(_dyn_hdlr_274_12)) {  SNK_KEEP(_dyn_hdlr_274_12); SNK_GC_POLL(274);
+        Any tmp_4 = py::dyn::is_exactly<Logger>(c) ? py::box(py::dyn::as_a<Logger>(c)->handlers)
+                : py::dyn::getattr(site_handlers_2, c);  SNK_KEEP(tmp_4); SNK_CHECK(274);
+        Any walked_1 = py::dyn::walked(tmp_4);  SNK_KEEP(walked_1); SNK_CHECK(274);
+        std::int64_t at_1 = 0;
+        while (py::dyn::walk(walked_1, at_1, _dyn_hdlr_274_12)) {
+                    SNK_KEEP(_dyn_hdlr_274_12); SNK_GC_POLL(274);
             hdlr = _dyn_hdlr_274_12;  SNK_KEEP(hdlr);
             found = py::dyn::iadd(found, py::box(Int(1)));  SNK_KEEP(found); SNK_CHECK(275);
             // L276: if record.levelno >= hdlr.level:
             //           hdlr.handle(record)
-            Any tmp_4 = py::dyn::is_exactly<LogRecord>(record)
+            Any tmp_5 = py::dyn::is_exactly<LogRecord>(record)
                     ? py::dyn::as_a<LogRecord>(record)->levelno
-                    : py::dyn::getattr(site_levelno_1, record);  SNK_KEEP(tmp_4); SNK_CHECK(276);
-            Any tmp_5 = py::dyn::is_exactly<Logger>(hdlr) ? py::dyn::as_a<Logger>(hdlr)->level
+                    : py::dyn::getattr(site_levelno_1, record);  SNK_KEEP(tmp_5); SNK_CHECK(276);
+            Any tmp_6 = py::dyn::is_exactly<Logger>(hdlr) ? py::dyn::as_a<Logger>(hdlr)->level
                     : py::dyn::is_a<Handler>(hdlr) ? py::dyn::as_a<Handler>(hdlr)->level
-                    : py::dyn::getattr(site_level_1, hdlr);  SNK_KEEP(tmp_5); SNK_CHECK(276);
-            bool tmp_6 = py::dyn::ge(tmp_4, tmp_5);  SNK_CHECK(276);
-            if (tmp_6) {
+                    : py::dyn::getattr(site_level_1, hdlr);  SNK_KEEP(tmp_6); SNK_CHECK(276);
+            bool tmp_7 = py::dyn::ge(tmp_5, tmp_6);  SNK_CHECK(276);
+            if (tmp_7) {
                 static_cast<void>(py::dyn::is_exactly_plainly<Logger>(hdlr)
                         ? (py::dyn::as_a<Logger>(hdlr)->handle(record) , Any())
                         : py::dyn::is_a_plainly<Handler>(hdlr)
@@ -767,18 +765,18 @@ void Logger::handle(Any record)
                         : py::dyn::callmethod(site_handle_1, hdlr, {record}));
                         SNK_KEEP(record); SNK_CHECK(277);
             }
-                    SNK_DROP(tmp_4, tmp_5);
+                    SNK_DROP(tmp_5, tmp_6);
         }
-                SNK_DROP(_dyn_hdlr_274_12, generator_1, tmp_2, tmp_3); SNK_CHECK(274);
+                SNK_DROP(_dyn_hdlr_274_12, tmp_4, walked_1); SNK_CHECK(274);
         // L278: c = c.parent if c.propagate else None
-        Any tmp_7 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->propagate
+        Any tmp_8 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->propagate
                 : py::dyn::getattr(site_propagate_1, c);  SNK_CHECK(278);
-        bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(278);
+        bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(278);
         Any value_1;  SNK_KEEP(value_1);
-        if (tmp_8) {
-            Any tmp_9 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->parent
+        if (tmp_9) {
+            Any tmp_10 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->parent
                     : py::dyn::getattr(site_parent_1, c);  SNK_CHECK(278);
-            value_1 = tmp_9;  SNK_KEEP(value_1);
+            value_1 = tmp_10;  SNK_KEEP(value_1);
         } else {
             value_1 = Any();  SNK_KEEP(value_1);
         }
@@ -788,37 +786,37 @@ void Logger::handle(Any record)
     // L280: if found == 0 and record.levelno >= WARNING:
     //           print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""),
     //         file=sys.stderr)
-    bool tmp_10 = py::dyn::eq(found, py::box(Int(0)));  SNK_DROP(found); SNK_CHECK_GC(280);
-    if (tmp_10) {
-        Any tmp_11 = py::dyn::is_exactly<LogRecord>(record)
+    bool tmp_11 = py::dyn::eq(found, py::box(Int(0)));  SNK_DROP(found); SNK_CHECK_GC(280);
+    if (tmp_11) {
+        Any tmp_12 = py::dyn::is_exactly<LogRecord>(record)
                 ? py::dyn::as_a<LogRecord>(record)->levelno
-                : py::dyn::getattr(site_levelno_2, record);  SNK_KEEP(tmp_11); SNK_CHECK(280);
-        bool tmp_12 = py::dyn::ge(tmp_11, py::box(logging::WARNING));
-                SNK_DROP(tmp_11); SNK_CHECK_GC(280);
-        if (tmp_12) {
+                : py::dyn::getattr(site_levelno_2, record);  SNK_KEEP(tmp_12); SNK_CHECK(280);
+        bool tmp_13 = py::dyn::ge(tmp_12, py::box(logging::WARNING));
+                SNK_DROP(tmp_12); SNK_CHECK_GC(280);
+        if (tmp_13) {
             // L281: print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else
             //         ""), file=sys.stderr)
-            Any tmp_13 = py::dyn::is_exactly_plainly<LogRecord>(record)
+            Any tmp_14 = py::dyn::is_exactly_plainly<LogRecord>(record)
                     ? py::box(py::dyn::as_a<LogRecord>(record)->getMessage())
                     : py::dyn::callmethod(site_getMessage_1, record, {});
-                    SNK_KEEP(tmp_13); SNK_CHECK_GC(281);
-            Any tmp_14 = py::dyn::is_exactly<LogRecord>(record)
+                    SNK_KEEP(tmp_14); SNK_CHECK_GC(281);
+            Any tmp_15 = py::dyn::is_exactly<LogRecord>(record)
                     ? py::dyn::as_a<LogRecord>(record)->exc_text
                     : py::dyn::getattr(site_exc_text_1, record);  SNK_CHECK(281);
-            bool tmp_15 = py::dyn::truth(tmp_14);  SNK_CHECK(281);
+            bool tmp_16 = py::dyn::truth(tmp_15);  SNK_CHECK(281);
             Any value_2;  SNK_KEEP(value_2);
-            if (tmp_15) {
+            if (tmp_16) {
                 Any snk_u = py::box(str("\n"));  SNK_KEEP(snk_u); SNK_GC();
-                Any tmp_16 = py::dyn::is_exactly<LogRecord>(record)
+                Any tmp_17 = py::dyn::is_exactly<LogRecord>(record)
                         ? py::dyn::as_a<LogRecord>(record)->exc_text
                         : py::dyn::getattr(site_exc_text_2, record);  SNK_CHECK(281);
-                Any tmp_17 = py::dyn::add(snk_u, tmp_16);  SNK_DROP(snk_u); SNK_CHECK(281);
-                value_2 = tmp_17;  SNK_KEEP(value_2);
+                Any tmp_18 = py::dyn::add(snk_u, tmp_17);  SNK_DROP(snk_u); SNK_CHECK(281);
+                value_2 = tmp_18;  SNK_KEEP(value_2);
             } else {
                 value_2 = py::box(str(""));  SNK_KEEP(value_2); SNK_GC();
             }
-            Any tmp_18 = py::dyn::add(tmp_13, value_2);  SNK_DROP(tmp_13, value_2); SNK_CHECK(281);
-            py::print_stderr(tmp_18);  SNK_GC();
+            Any tmp_19 = py::dyn::add(tmp_14, value_2);  SNK_DROP(tmp_14, value_2); SNK_CHECK(281);
+            py::print_stderr(tmp_19);  SNK_GC();
         }
     }
 }
@@ -1240,8 +1238,7 @@ void basicConfig(dict<str, Any> kwargs)
                     (Any) tmp_7, (Any) tmp_17, (Any) value_1, (Any) value_2,
                     (StreamHandler*) streamhandler_1, (Any) tmp_19, (Optional<str>) tmp_20,
                     (Any) tmp_21, (Optional<str>) tmp_22, (str) tmp_23, (Formatter*) formatter_1,
-                    (Any) _dyn_h_377_4, (Iterator<Any>*) tmp_24, (Iterator<Any>*) generator_1,
-                    (Any) tmp_25, (Any) item_4);
+                    (Any) _dyn_h_377_4, (Any) walked_1, (Any) tmp_25, (Any) item_4);
     // L364: if "force" in kwargs and kwargs["force"]:
     //           root.handlers.clear()
     if (kwargs.contains("force")) {
@@ -1378,10 +1375,9 @@ void basicConfig(dict<str, Any> kwargs)
     //           if h.formatter is None:
     //               h.setFormatter(fmt)
     //           root.addHandler(h)
-    Iterator<Any>* tmp_24 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {handlers}));
-            SNK_KEEP(tmp_24); SNK_CHECK(377);
-    Iterator<Any>* generator_1 = tmp_24;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_h_377_4)) {  SNK_KEEP(_dyn_h_377_4);
+    Any walked_1 = py::dyn::walked(handlers);  SNK_KEEP(walked_1); SNK_CHECK(377);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_h_377_4)) {  SNK_KEEP(_dyn_h_377_4);
         h = _dyn_h_377_4;  SNK_KEEP(h);
         // L378: if h.formatter is None:
         //           h.setFormatter(fmt)

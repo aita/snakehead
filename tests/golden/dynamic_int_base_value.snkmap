@@ -27,15 +27,15 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 94 146 given.update(keywords)
 96 147 return self.func(*self.args, *args, **given)
 109 149 def __repr__(self):
-118 150 args = [repr(self.func)]
+119 150 args = [repr(self.func)]
 128 151 args.extend([repr(x) for x in self.args])
-141 152 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-161 153 return f"functools.partial({', '.join(args)})"
-167 0 
-176 13 _missing = object()
-179 16 def reduce(function, iterable, initial=_missing, /):
-183 33 _kwd_mark = (object(),)
-190 0 
+140 152 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+159 153 return f"functools.partial({', '.join(args)})"
+165 0 
+174 13 _missing = object()
+177 16 def reduce(function, iterable, initial=_missing, /):
+181 33 _kwd_mark = (object(),)
+188 0 
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 37 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py

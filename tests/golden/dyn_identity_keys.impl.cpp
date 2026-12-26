@@ -19,8 +19,8 @@ import _enum;
 namespace snk::dyn_identity_keys {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::TypeError,
-        py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_identity_keys.py";
 
@@ -137,9 +137,8 @@ Any use(Any xs)
     SNK_DEF_RECURSIVE("use", 59, Any);
 
     Any d = py::dyn::unbound();  SNK_CHECK(60);
-            SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (str) tmp_2,
-                    (str) tmp_3);
+            SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (Any) walked_1,
+                    (py::shadow::ErasedWide) held, (str) tmp_2, (str) tmp_3);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(60);
     Int count61_16 = 0;  SNK_KEEP(count61_16);
     Any counted61_16;  SNK_KEEP(counted61_16);
@@ -148,10 +147,9 @@ Any use(Any xs)
     //              d[x] = i
     //          except TypeError as e:
     //              print(type(x).__name__, "unhashable" in str(e))
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {xs}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted61_16)) {  SNK_KEEP(counted61_16); SNK_GC_POLL(61);
+    Any walked_1 = py::dyn::walked(xs);  SNK_KEEP(walked_1); SNK_CHECK_GC(61);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, counted61_16)) {  SNK_KEEP(counted61_16); SNK_GC_POLL(61);
         auto held = std::pair<Int, Any>{count61_16, counted61_16};  SNK_KEEP(held);
         auto& [i, x] = held;
         count61_16 += 1;  SNK_KEEP(count61_16);
@@ -165,7 +163,7 @@ Any use(Any xs)
             py::print(tmp_2, tmp_3.contains("unhashable"));  SNK_DROP(tmp_2, tmp_3); SNK_CHECK(65);
         } SNK_END_TRY
     }
-            SNK_KEEP(counted61_16); SNK_CHECK(61);
+            SNK_DROP(counted61_16, walked_1, xs); SNK_CHECK_GC(61);
     return d;
 }
 
@@ -182,14 +180,11 @@ Any churn()
     Any index = py::dyn::unbound();  SNK_CHECK(82);
     Any more = py::dyn::unbound();  SNK_CHECK(82);
     list<Any> comp;
-            SNK_ROOTS(kept, index, more, comp, (Any) comp_2, (Any) k_2, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (Any) comp_3, (Any) tmp_4, (Any) gone, (Any) k_3,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_2, (Any) k, (Any) tmp_8,
-                    (Iterator<Any>*) tmp_9, (Iterator<Any>*) generator_3, (Any) tmp_10,
-                    (list<Any>) comp_5, (Any) k_4, (Iterator<Any>*) tmp_12,
-                    (Iterator<Any>*) generator_4, (Any) tmp_13, (Any) tmp_16, (list<Any>) comp_6,
-                    (Any) k_5, (Iterator<Any>*) tmp_17, (Iterator<Any>*) generator_5, (Any) tmp_19,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_24);
+            SNK_ROOTS(kept, index, more, comp, (Any) comp_2, (Any) k_2, (Any) walked_1,
+                    (Any) comp_3, (Any) tmp_4, (Any) gone, (Any) k_3, (Any) walked_2, (Any) k,
+                    (Any) tmp_10, (Any) walked_3, (Any) tmp_11, (list<Any>) comp_5, (Any) k_4,
+                    (Any) walked_4, (Any) tmp_14, (Any) tmp_17, (list<Any>) comp_6, (Any) k_5,
+                    (Any) walked_5, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_25);
     for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(82);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -202,16 +197,15 @@ Any churn()
     Any comp_2 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_2); SNK_CHECK_GC(83);
     Any k_2;  SNK_KEEP(k_2);
     // L83: {k: k.n for k in kept}
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kept}));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(83);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
-    while (generator_1->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(83);
+    Any walked_1 = py::dyn::walked(kept);  SNK_KEEP(walked_1); SNK_CHECK_GC(83);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(83);
         // L83: {k: k.n for k in kept}
         Any tmp_3 = py::dyn::is_a<Node>(k_2) ? py::dyn::as_a<Node>(k_2)->n
                 : py::dyn::getattr(site_n_1, k_2);  SNK_CHECK(83);
         py::dyn::setitem(comp_2, k_2, tmp_3);  SNK_CHECK(83);
     }
-            SNK_KEEP(k_2); SNK_CHECK(83);
+            SNK_KEEP(k_2); SNK_CHECK_GC(83);
     index = comp_2;  SNK_KEEP(index);
     for (std::int64_t i = 0; i < 30; ) {  SNK_GC_POLL(84);
         const std::int64_t i_end_1 = py::range_block_end(i, 30, 1);
@@ -235,10 +229,9 @@ Any churn()
             bool part_running = false;
             SNK_TRY {
                 Any k_3;  SNK_KEEP(k_3);
-                Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {gone}));
-                        SNK_KEEP(tmp_5); SNK_CHECK(87);
-                Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
-                while (generator_2->next(k_3)) {  SNK_KEEP(k_3); SNK_GC_POLL(87);
+                Any walked_2 = py::dyn::walked(gone);  SNK_KEEP(walked_2); SNK_CHECK(87);
+                std::int64_t at_2 = 0;
+                while (py::dyn::walk(walked_2, at_2, k_3)) {  SNK_KEEP(k_3); SNK_GC_POLL(87);
                     part_running = true;
                     bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {k_3, index}));
                             SNK_CHECK(87);
@@ -247,7 +240,7 @@ Any churn()
                         break;
                     }
                 }
-                        SNK_DROP(generator_2, k_3, tmp_5); SNK_CHECK(87);
+                        SNK_DROP(k_3, walked_2); SNK_CHECK(87);
             } SNK_EXCEPT(StopIteration, part_stop) {
                 if (!part_running) {
                     py::raise(part_stop);  SNK_PASS();
@@ -268,21 +261,20 @@ Any churn()
             // L88: for k in kept[i::30]:
             //          del index[k]
             //          index[k] = k.n + 1000
-            Any tmp_8 = py::dyn::getslice(kept, py::box(Int(i)), Any(), py::box(Int(30)));
-                    SNK_KEEP(tmp_8); SNK_CHECK(88);
-            Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
-                    SNK_KEEP(tmp_9); SNK_CHECK(88);
-            Iterator<Any>* generator_3 = tmp_9;  SNK_KEEP(generator_3);
-            while (generator_3->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(88);
+            Any tmp_10 = py::dyn::getslice(kept, py::box(Int(i)), Any(), py::box(Int(30)));
+                    SNK_KEEP(tmp_10); SNK_CHECK(88);
+            Any walked_3 = py::dyn::walked(tmp_10);  SNK_KEEP(walked_3); SNK_CHECK(88);
+            std::int64_t at_3 = 0;
+            while (py::dyn::walk(walked_3, at_3, k)) {  SNK_KEEP(k); SNK_GC_POLL(88);
                 py::dyn::run(py::dyn::Op(46), "", {index, k});  SNK_CHECK(89);
                 // L90: index[k] = k.n + 1000
-                Any tmp_10 = py::dyn::is_a<Node>(k) ? py::dyn::as_a<Node>(k)->n
-                        : py::dyn::getattr(site_n_2, k);  SNK_KEEP(tmp_10); SNK_CHECK(90);
-                Any tmp_11 = py::dyn::add(tmp_10, py::box(Int(1000)));
-                        SNK_DROP(tmp_10); SNK_CHECK(90);
-                py::dyn::setitem(index, k, tmp_11);  SNK_CHECK(90);
+                Any tmp_11 = py::dyn::is_a<Node>(k) ? py::dyn::as_a<Node>(k)->n
+                        : py::dyn::getattr(site_n_2, k);  SNK_KEEP(tmp_11); SNK_CHECK(90);
+                Any tmp_12 = py::dyn::add(tmp_11, py::box(Int(1000)));
+                        SNK_DROP(tmp_11); SNK_CHECK(90);
+                py::dyn::setitem(index, k, tmp_12);  SNK_CHECK(90);
             }
-                    SNK_DROP(generator_3, gone, k, comp_3, tmp_8, tmp_9); SNK_CHECK(88);
+                    SNK_DROP(gone, k, comp_3, tmp_10, walked_3); SNK_CHECK(88);
         }
     }
     // L91: return sum(index[k] - k.n for k in kept), [k.n for k in index][:4], len(set(index) &
@@ -291,18 +283,17 @@ Any churn()
     bool part_running_2 = false;
     SNK_TRY {
         Any k_4;  SNK_KEEP(k_4);
-        Iterator<Any>* tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {kept}));
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(91);
-        Iterator<Any>* generator_4 = tmp_12;  SNK_KEEP(generator_4); SNK_DROP(tmp_12);
-        while (generator_4->next(k_4)) {  SNK_KEEP(k_4); SNK_GC_POLL(91);
+        Any walked_4 = py::dyn::walked(kept);  SNK_KEEP(walked_4); SNK_CHECK_GC(91);
+        std::int64_t at_4 = 0;
+        while (py::dyn::walk(walked_4, at_4, k_4)) {  SNK_KEEP(k_4); SNK_GC_POLL(91);
             part_running_2 = true;
-            Any tmp_13 = py::dyn::getitem(index, k_4);  SNK_KEEP(tmp_13); SNK_CHECK(91);
-            Any tmp_14 = py::dyn::is_a<Node>(k_4) ? py::dyn::as_a<Node>(k_4)->n
+            Any tmp_14 = py::dyn::getitem(index, k_4);  SNK_KEEP(tmp_14); SNK_CHECK(91);
+            Any tmp_15 = py::dyn::is_a<Node>(k_4) ? py::dyn::as_a<Node>(k_4)->n
                     : py::dyn::getattr(site_n_3, k_4);  SNK_CHECK(91);
-            Any tmp_15 = py::dyn::sub(tmp_13, tmp_14);  SNK_DROP(tmp_13); SNK_CHECK(91);
-            comp_5.append(tmp_15);  SNK_CHECK(91);
+            Any tmp_16 = py::dyn::sub(tmp_14, tmp_15);  SNK_DROP(tmp_14); SNK_CHECK(91);
+            comp_5.append(tmp_16);  SNK_CHECK(91);
         }
-                SNK_DROP(generator_4, k_4); SNK_CHECK(91);
+                SNK_DROP(k_4, walked_4); SNK_CHECK_GC(91);
     } SNK_EXCEPT(StopIteration, part_stop_2) {
         if (!part_running_2) {
             py::raise(part_stop_2);  SNK_PASS(); SNK_GC();
@@ -311,29 +302,27 @@ Any churn()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_2), 91);
     } SNK_END_TRY
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_5)});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(91);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp_5)});
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(91);
     list<Any> comp_6;  SNK_KEEP(comp_6);
     Any k_5;  SNK_KEEP(k_5);
-    Iterator<Any>* tmp_17 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {index}));
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(91);
-    Iterator<Any>* generator_5 = tmp_17;  SNK_KEEP(generator_5);
-    while (generator_5->next(k_5)) {  SNK_KEEP(k_5); SNK_GC_POLL(91);
-        Any tmp_18 = py::dyn::is_a<Node>(k_5) ? py::dyn::as_a<Node>(k_5)->n
+    Any walked_5 = py::dyn::walked(index);  SNK_KEEP(walked_5); SNK_CHECK_GC(91);
+    std::int64_t at_5 = 0;
+    while (py::dyn::walk(walked_5, at_5, k_5)) {  SNK_KEEP(k_5); SNK_GC_POLL(91);
+        Any tmp_19 = py::dyn::is_a<Node>(k_5) ? py::dyn::as_a<Node>(k_5)->n
                 : py::dyn::getattr(site_n_4, k_5);  SNK_CHECK(91);
-        comp_6.append(tmp_18);  SNK_CHECK(91);
+        comp_6.append(tmp_19);  SNK_CHECK(91);
     }
-            SNK_KEEP(k_5); SNK_CHECK(91);
-    Any tmp_19 = py::box(comp_6.slice(0, 4));  SNK_KEEP(tmp_19); SNK_GC();
-    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "set", {index});  SNK_KEEP(tmp_20); SNK_CHECK_GC(91);
-    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "set", {kept});
-            SNK_KEEP(tmp_21);
-            SNK_DROP(generator_1, generator_5, index, kept, more, comp, comp_2, comp_5);
-            SNK_DROP(comp_6, k_2, k_5, tmp_17, tmp_2); SNK_CHECK_GC(91);
-    Any tmp_22 = py::dyn::bit_and(tmp_20, tmp_21);  SNK_DROP(tmp_20, tmp_21); SNK_CHECK(91);
-    Int tmp_23 = py::dyn::len(tmp_22);  SNK_CHECK(91);
-    Any tmp_24 = py::box(tmp_23);  SNK_KEEP(tmp_24); SNK_GC();
-    return py::box(std::tuple<Any, Any, Any>{tmp_16, tmp_19, tmp_24});
+            SNK_KEEP(k_5); SNK_CHECK_GC(91);
+    Any tmp_20 = py::box(comp_6.slice(0, 4));  SNK_KEEP(tmp_20); SNK_GC();
+    Any tmp_21 = py::dyn::run(py::dyn::Op(49), "set", {index});  SNK_KEEP(tmp_21); SNK_CHECK_GC(91);
+    Any tmp_22 = py::dyn::run(py::dyn::Op(49), "set", {kept});
+            SNK_KEEP(tmp_22); SNK_DROP(index, kept, more, comp, comp_2, comp_5, comp_6, k_2);
+            SNK_DROP(k_5, walked_1, walked_5); SNK_CHECK_GC(91);
+    Any tmp_23 = py::dyn::bit_and(tmp_21, tmp_22);  SNK_DROP(tmp_21, tmp_22); SNK_CHECK(91);
+    Int tmp_24 = py::dyn::len(tmp_23);  SNK_CHECK(91);
+    Any tmp_25 = py::box(tmp_24);  SNK_KEEP(tmp_25); SNK_GC();
+    return py::box(std::tuple<Any, Any, Any>{tmp_17, tmp_20, tmp_25});
 }
 
 // dyn_identity_keys.py's top, which the initialisation runs.

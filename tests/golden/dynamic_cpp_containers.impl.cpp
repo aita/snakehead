@@ -18,8 +18,8 @@ import snakehead;
 namespace snk::dynamic_cpp_containers {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::KeyError, py::RuntimeError, py::StopIteration,
-        py::TypeError, py::UnboundLocalError, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::KeyError, py::RuntimeError, py::StopIteration, py::TypeError,
+        py::UnboundLocalError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_cpp_containers.py";
 
@@ -179,10 +179,12 @@ void tables()
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_items_1{"items"};
-    static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    static constinit const py::dyn::Site site_get_2{"get"};
+    static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_items_3{"items"};
+    static constinit const py::dyn::Site site_get_2{"get"};
+    static constinit const py::dyn::Site site_items_4{"items"};
+    static constinit const py::dyn::Site site_items_5{"items"};
     Any d = py::dyn::unbound();  SNK_CHECK(28);
     Any k = py::dyn::unbound();  SNK_CHECK(28);
     Any v = py::dyn::unbound();  SNK_CHECK(28);
@@ -192,12 +194,11 @@ void tables()
             SNK_ROOTS(d, k, v, keys, counts, w, (Any) held29, (Any) held29_2, (Any) held29_3,
                     (Any) held29_4, (Any) held29_5, (Int) held29_6, (Any) held32, (Any) held32_2,
                     (Any) held32_3, (Any) held32_4, (Any) tmp_1, (Any) held32_5, (Any) item33_8,
-                    (Any) tmp_2, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) held38, (Int) held38_2, (Any) held38_4,
-                    (Any) held38_5, (py::shadow::ErasedWide) held_2, (str) _dyn_w_40_4, (Any) tmp_4,
-                    (Any) held42, (Any) comp, (Any) item42_28, (Any) tmp_6, (Iterator<Any>*) tmp_7,
-                    (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held_3, (Any) held42_2,
-                    (Any) tmp_9, (Any) held42_3, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
+                    (Any) tmp_4, (Any) walked_1, (py::shadow::ErasedWide) held, (Any) held38,
+                    (Int) held38_2, (Any) held38_4, (Any) held38_5, (py::shadow::ErasedWide) held_2,
+                    (str) _dyn_w_40_4, (Any) tmp_5, (Any) held42, (Any) comp, (Any) item42_28,
+                    (Any) tmp_9, (Any) walked_2, (py::shadow::ErasedWide) held_3, (Any) held42_2,
+                    (Any) tmp_11, (Any) held42_3, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("a")),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), py::box(str("b")),
@@ -238,18 +239,17 @@ void tables()
     Any item33_8;  SNK_KEEP(item33_8);
     // L33: for k, v in d.items():
     //          print(k, v, end="; ")
-    Any tmp_2 = py::dyn::callmethod(site_items_1, d, {});  SNK_KEEP(tmp_2); SNK_CHECK(33);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
+    Any tmp_4 = py::dyn::callmethod(site_items_2, d, {});  SNK_KEEP(tmp_4); SNK_CHECK(33);
+    Any walked_1 = py::dyn::walked(tmp_4);  SNK_KEEP(walked_1); SNK_CHECK_GC(33);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item33_8, 2));  SNK_KEEP(held);
         auto& [_dyn_k_33_4, _dyn_v_33_4] = held;  SNK_CHECK(33);
         k = _dyn_k_33_4;  SNK_KEEP(k);
         v = _dyn_v_33_4;  SNK_KEEP(v);
         py::print_with(" ", "; ", k, v);  SNK_CHECK(34);
     }
-            SNK_KEEP(item33_8); SNK_CHECK(33);
+            SNK_KEEP(item33_8); SNK_CHECK_GC(33);
     py::print();  SNK_GC();
     keys = py::dyn::callmethod(site_keys_1, d, {});  SNK_KEEP(keys); SNK_CHECK(36);
     py::dyn::setitem(d, py::box(Int(5)), py::box(Int(5)));  SNK_CHECK_GC(37);
@@ -258,7 +258,7 @@ void tables()
     Int held38_2 = py::dyn::len(keys);  SNK_KEEP(held38_2); SNK_CHECK(38);
     bool held38_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(5)), keys}));
             SNK_CHECK_GC(38);
-    Any held38_4 = py::dyn::callmethod(site_items_2, d, {});  SNK_KEEP(held38_4); SNK_CHECK(38);
+    Any held38_4 = py::dyn::callmethod(site_items_3, d, {});  SNK_KEEP(held38_4); SNK_CHECK(38);
     Any held38_5 = py::dyn::run(py::dyn::Op(49), "sorted/reverse",
             {py::box(list<Any>{py::box(str("b")), py::box(str("a"))}), py::box(true)});
             SNK_KEEP(held38_5); SNK_CHECK_GC(38);
@@ -269,10 +269,10 @@ void tables()
         for (str _dyn_w_40_4 : held_2) {  SNK_KEEP(_dyn_w_40_4); SNK_GC_POLL(40);
             w = py::box(_dyn_w_40_4);  SNK_KEEP(w);
             // L41: counts[w] = counts.get(w, 0) + 1
-            Any tmp_4 = py::dyn::callmethod(site_get_2, counts, {w, py::box(Int(0))});
-                    SNK_KEEP(tmp_4); SNK_CHECK(41);
-            Any tmp_5 = py::dyn::add(tmp_4, py::box(Int(1)));  SNK_DROP(tmp_4); SNK_CHECK(41);
-            py::dyn::setitem(counts, w, tmp_5);  SNK_CHECK(41);
+            Any tmp_5 = py::dyn::callmethod(site_get_2, counts, {w, py::box(Int(0))});
+                    SNK_KEEP(tmp_5); SNK_CHECK(41);
+            Any tmp_6 = py::dyn::add(tmp_5, py::box(Int(1)));  SNK_DROP(tmp_5); SNK_CHECK(41);
+            py::dyn::setitem(counts, w, tmp_6);  SNK_CHECK(41);
         }
     }
     // L42: print(counts, {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])),
@@ -280,49 +280,48 @@ void tables()
     Any held42 = counts;  SNK_KEEP(held42);
     Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(42);
     Any item42_28;  SNK_KEEP(item42_28);
-    Any tmp_6 = py::dyn::callmethod(site_items_3, counts, {});  SNK_KEEP(tmp_6); SNK_CHECK(42);
-    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
-    Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
-    while (generator_2->next(item42_28)) {  SNK_KEEP(item42_28); SNK_GC_POLL(42);
+    Any tmp_9 = py::dyn::callmethod(site_items_5, counts, {});  SNK_KEEP(tmp_9); SNK_CHECK(42);
+    Any walked_2 = py::dyn::walked(tmp_9);  SNK_KEEP(walked_2); SNK_CHECK_GC(42);
+    std::int64_t at_2 = 0;
+    while (py::dyn::walk(walked_2, at_2, item42_28)) {  SNK_KEEP(item42_28); SNK_GC_POLL(42);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item42_28, 2));  SNK_KEEP(held_3);
         auto& [w_2, n] = held_3;  SNK_CHECK(42);
-        bool tmp_8 = py::dyn::gt(n, py::box(Int(1)));  SNK_CHECK(42);
-        if (tmp_8) {
+        bool tmp_10 = py::dyn::gt(n, py::box(Int(1)));  SNK_CHECK(42);
+        if (tmp_10) {
             py::dyn::setitem(comp, w_2, n);  SNK_CHECK(42);
         }
     }
-            SNK_KEEP(item42_28); SNK_CHECK(42);
+            SNK_KEEP(item42_28); SNK_CHECK_GC(42);
     Any held42_2 = comp;  SNK_KEEP(held42_2);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "zip",
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "zip",
             {py::box(str("xy")), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
-    Any held42_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_9});
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(42);
+    Any held42_3 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_11});
             SNK_KEEP(held42_3); SNK_CHECK_GC(42);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(3)), py::box(str("b")), py::box(Int(2)),
-            py::box(str("c")), py::box(Int(1))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(42);
-    bool held42_4 = py::dyn::eq(counts, tmp_10);  SNK_CHECK(42);
+            py::box(str("c")), py::box(Int(1))});  SNK_KEEP(tmp_12); SNK_CHECK_GC(42);
+    bool held42_4 = py::dyn::eq(counts, tmp_12);  SNK_CHECK(42);
     py::print_in_turn(held42, held42_2, held42_3, held42_4);  SNK_CHECK_GC(42);
     SNK_TRY {
         // L44: print({[1]: 2})
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of",
+        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
                 {py::box(list<Any>{py::box(Int(1))}), py::box(Int(2))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(44);
-        py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(44);
+                SNK_KEEP(tmp_13); SNK_CHECK_GC(44);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(44);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(46);
     } SNK_END_GUARD
-            SNK_DROP(counts, generator_1, generator_2, k, keys, comp, held29, held29_2);
-            SNK_DROP(held29_3, held29_4, held29_5, held32, held32_2, held32_3, held32_4, held32_5);
-            SNK_DROP(held38, held38_4, held38_5, held42, held42_2, held42_3, item33_8, item42_28);
-            SNK_DROP(tmp_1, tmp_10, tmp_2, tmp_3, tmp_6, tmp_7, tmp_9, v); SNK_DROP(w); SNK_PASS();
+            SNK_DROP(counts, k, keys, comp, held29, held29_2, held29_3, held29_4);
+            SNK_DROP(held29_5, held32, held32_2, held32_3, held32_4, held32_5, held38, held38_4);
+            SNK_DROP(held38_5, held42, held42_2, held42_3, item33_8, item42_28, tmp_1, tmp_11);
+            SNK_DROP(tmp_12, tmp_4, tmp_9, v, w, walked_1, walked_2); SNK_PASS();
     SNK_TRY {
         // L48: print(d[(5, 6)])
-        Any tmp_12 = py::dyn::getitem(d,
+        Any tmp_14 = py::dyn::getitem(d,
                 py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(48);
-        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(48);
+                SNK_KEEP(tmp_14); SNK_CHECK_GC(48);
+        py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(48);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError:", py::text_of_exception(e));  SNK_CHECK_GC(50);
     } SNK_END_TRY
@@ -459,14 +458,12 @@ void walks()
             SNK_ROOTS(r, i, ch, p, q, it, n, late, words, (Any) held73, (Int) held73_2,
                     (Any) held73_3, (Any) held73_4, (Any) held73_7, (Any) tmp_1, (Any) held73_8,
                     (Any) tmp_2, (Any) held73_9, (py::shadow::ErasedWide) held, (str) counted74_17,
-                    (py::shadow::ErasedWide) held_2, (Any) item76_8, (Any) tmp_3,
-                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held_3, (Any) tmp_5, (Any) held78, (Any) tmp_6,
-                    (Any) held78_2, (Any) held80, (Any) held80_2, (Any) held80_3, (Any) tmp_7,
+                    (py::shadow::ErasedWide) held_2, (Any) item76_8, (Any) tmp_5, (Any) walked_1,
+                    (py::shadow::ErasedWide) held_3, (Any) tmp_6, (Any) held78, (Any) tmp_7,
+                    (Any) held78_2, (Any) held80, (Any) held80_2, (Any) held80_3, (Any) tmp_8,
                     (Any) held80_4, (Any) held80_5, (Any) held80_6, (str) held89, (list<str>) comp,
-                    (Any) w, (Iterator<Any>*) tmp_10, (Iterator<Any>*) generator_2, (str) held89_2,
-                    (list<Any>) comp_2, (Any) w_2, (Iterator<Any>*) tmp_13,
-                    (Iterator<Any>*) generator_3, (Any) held89_3);
+                    (Any) w, (Any) walked_2, (str) held89_2, (list<Any>) comp_2, (Any) w_2,
+                    (Any) walked_3, (Any) held89_3);
     r = py::dyn::run(py::dyn::Op(49), "range",
             {py::box(Int(2)), py::box(Int(20)), py::box(Int(3))});  SNK_KEEP(r); SNK_CHECK_GC(72);
     // L73: print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)),
@@ -508,29 +505,28 @@ void walks()
     Any item76_8;  SNK_KEEP(item76_8);
     // L76: for p, q in zip([1, 2, 3], "xy"):
     //          print(p, q, end=" ")
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "zip",
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "zip",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
-            py::box(str("xy"))});  SNK_KEEP(tmp_3); SNK_CHECK_GC(76);
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_3}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(76);
-    Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
+            py::box(str("xy"))});  SNK_KEEP(tmp_5); SNK_CHECK_GC(76);
+    Any walked_1 = py::dyn::walked(tmp_5);  SNK_KEEP(walked_1); SNK_CHECK_GC(76);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_3);
         auto& [_dyn_p_76_4, _dyn_q_76_4] = held_3;  SNK_CHECK(76);
         p = _dyn_p_76_4;  SNK_KEEP(p);
         q = _dyn_q_76_4;  SNK_KEEP(q);
         py::print_with(" ", " ", p, q);  SNK_CHECK(77);
     }
-            SNK_KEEP(item76_8); SNK_CHECK(76);
+            SNK_KEEP(item76_8); SNK_CHECK_GC(76);
     // L78: print(list(reversed([1, 2, 3])), list(reversed("ab")))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "reversed",
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "reversed",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))})});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(78);
-    Any held78 = py::dyn::run(py::dyn::Op(49), "list", {tmp_5});
-            SNK_KEEP(held78); SNK_CHECK_GC(78);
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "reversed", {py::box(str("ab"))});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(78);
-    Any held78_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});
+    Any held78 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});
+            SNK_KEEP(held78); SNK_CHECK_GC(78);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "reversed", {py::box(str("ab"))});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(78);
+    Any held78_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
             SNK_KEEP(held78_2); SNK_CHECK_GC(78);
     py::print_in_turn(held78, held78_2);  SNK_CHECK_GC(78);
     it = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(10)), py::box(Int(20))}));
@@ -541,31 +537,34 @@ void walks()
     Any held80_2 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(held80_2); SNK_CHECK_GC(80);
     Any held80_3 = py::dyn::run(py::dyn::Op(42), "", {it, py::box(str("done"))});
             SNK_KEEP(held80_3); SNK_CHECK_GC(80);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "enumerate",
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "enumerate",
             {py::box(list<Any>{py::box(str("a")), py::box(str("b"))})});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(80);
-    Any held80_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(80);
+    Any held80_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_8});
             SNK_KEEP(held80_4); SNK_CHECK_GC(80);
     Any held80_5 = py::dyn::run(py::dyn::Op(49), "max",
             {py::box(list<Any>{py::box(Int(3)), py::box(Int(8)), py::box(Int(1))})});
             SNK_KEEP(held80_5); SNK_CHECK_GC(80);
     Any held80_6 = py::dyn::run(py::dyn::Op(49), "min", {py::box(str("bca"))});
-            SNK_KEEP(held80_6); SNK_CHECK_GC(80);
-    py::print_in_turn(held80, held80_2, held80_3, held80_4, held80_5, held80_6);  SNK_CHECK_GC(80);
+            SNK_KEEP(held80_6); SNK_DROP(ch, i, it, p, q, r, held73, held73_3);
+            SNK_DROP(held73_4, held73_7, held73_8, held73_9, held78, held78_2, item76_8, tmp_1);
+            SNK_DROP(tmp_2, tmp_5, tmp_6, tmp_7, tmp_8, walked_1); SNK_CHECK_GC(80);
+    py::print_in_turn(held80, held80_2, held80_3, held80_4, held80_5, held80_6);
+            SNK_DROP(held80, held80_2, held80_3, held80_4, held80_5, held80_6); SNK_CHECK_GC(80);
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     // L82: if n:
     //          late = 1
-    bool tmp_8 = py::dyn::truth(n);  SNK_CHECK(82);
-    if (tmp_8) {
+    bool tmp_9 = py::dyn::truth(n);  SNK_DROP(n); SNK_CHECK(82);
+    if (tmp_9) {
         late = py::box(Int(1));  SNK_KEEP(late); SNK_GC();
     }
     SNK_TRY {
         // L85: print(late)
-        Any tmp_9 = py::dyn::bound(late, "late");  SNK_CHECK(85);
-        py::print(tmp_9);  SNK_CHECK_GC(85);
+        Any tmp_10 = py::dyn::bound(late, "late");  SNK_CHECK(85);
+        py::print(tmp_10);  SNK_CHECK_GC(85);
     } SNK_EXCEPT(UnboundLocalError, e) {
         py::print("UnboundLocalError:", py::text_of_exception(e));  SNK_CHECK_GC(87);
-    } SNK_END_TRY
+    } SNK_END_GUARD  SNK_DROP(late); SNK_PASS();
     words = py::dyn::box_copy(str("to be or not").split());  SNK_KEEP(words); SNK_CHECK_GC(88);
     // L89: print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w)
     //         == 2])
@@ -575,16 +574,15 @@ void walks()
     bool part_running = false;
     SNK_TRY {
         Any w;  SNK_KEEP(w);
-        Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
-                SNK_KEEP(tmp_10); SNK_CHECK_GC(89);
-        Iterator<Any>* generator_2 = tmp_10;  SNK_KEEP(generator_2); SNK_DROP(tmp_10);
-        while (generator_2->next(w)) {  SNK_KEEP(w); SNK_GC_POLL(89);
+        Any walked_2 = py::dyn::walked(words);  SNK_KEEP(walked_2); SNK_CHECK_GC(89);
+        std::int64_t at_2 = 0;
+        while (py::dyn::walk(walked_2, at_2, w)) {  SNK_KEEP(w); SNK_GC_POLL(89);
             part_running = true;
-            Any tmp_11 = py::dyn::callmethod(site_upper_1, w, {});  SNK_CHECK(89);
-            str tmp_12 = py::dyn::to_str(tmp_11);  SNK_CHECK(89);
-            comp.append(tmp_12);
+            Any tmp_12 = py::dyn::callmethod(site_upper_1, w, {});  SNK_CHECK(89);
+            str tmp_13 = py::dyn::to_str(tmp_12);  SNK_CHECK(89);
+            comp.append(tmp_13);
         }
-                SNK_DROP(generator_2, w); SNK_CHECK(89);
+                SNK_DROP(w, walked_2); SNK_CHECK_GC(89);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
@@ -593,23 +591,18 @@ void walks()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 89);
     } SNK_END_TRY
-    str held89_2 = str(",").join(comp);  SNK_KEEP(held89_2); SNK_GC();
+    str held89_2 = str(",").join(comp);  SNK_KEEP(held89_2); SNK_DROP(comp); SNK_GC();
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any w_2;  SNK_KEEP(w_2);
-    Iterator<Any>* tmp_13 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {words}));
-            SNK_KEEP(tmp_13); SNK_DROP(ch, generator_1, i, it, late, n, p, q);
-            SNK_DROP(r, comp, held73, held73_3, held73_4, held73_7, held73_8, held73_9);
-            SNK_DROP(held78, held78_2, held80, held80_2, held80_3, held80_4, held80_5, held80_6);
-            SNK_DROP(item76_8, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_DROP(words);
-            SNK_CHECK_GC(89);
-    Iterator<Any>* generator_3 = tmp_13;  SNK_KEEP(generator_3); SNK_DROP(tmp_13);
-    while (generator_3->next(w_2)) {  SNK_KEEP(w_2); SNK_GC_POLL(89);
-        Int tmp_14 = py::dyn::len(w_2);  SNK_CHECK(89);
-        if (tmp_14 == 2) {
+    Any walked_3 = py::dyn::walked(words);  SNK_KEEP(walked_3); SNK_DROP(words); SNK_CHECK_GC(89);
+    std::int64_t at_3 = 0;
+    while (py::dyn::walk(walked_3, at_3, w_2)) {  SNK_KEEP(w_2); SNK_GC_POLL(89);
+        Int tmp_15 = py::dyn::len(w_2);  SNK_CHECK(89);
+        if (tmp_15 == 2) {
             comp_2.append(w_2);  SNK_CHECK(89);
         }
     }
-            SNK_DROP(generator_3, w_2); SNK_CHECK(89);
+            SNK_DROP(w_2, walked_3); SNK_CHECK_GC(89);
     Any held89_3 = py::box(comp_2);  SNK_KEEP(held89_3); SNK_DROP(comp_2); SNK_GC();
     py::print_in_turn(held89, held89_2, held89_3);
             SNK_DROP(held89, held89_2, held89_3); SNK_CHECK_GC(89);

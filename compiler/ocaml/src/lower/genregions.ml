@@ -287,6 +287,17 @@ let lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
     let comment = C.s (C.Comment (stmt_comment fx.src s.sloc)) in
     if held then begin
       let sx' = { sx with loop = Some lp; crossed = false } in
+      match g.e with
+      | Call (Builtin { bk = IterOp "borrow"; _ }, [ { e = Call (Builtin { bk = Dyn "iter"; _ }, [ over ], _); _ } ], _) ->
+        (* over a value of dynamic code, whose iterator nothing but the loop has: a list or a tuple is
+           walked by its index, with no iterator made (snakehead::dyn::walked) *)
+        let pre, co = lexpr fx sx over in
+        let wv = fresh fx "walked" and at = fresh fx "at" in
+        let decl = C.s (C.Decl ("snakehead::Any", wv, C.Eq (C.Call (C.Id "snakehead::dyn::walked", [ co ])))) in
+        let decl_at = C.s (C.Decl ("std::int64_t", at, C.Eq (C.Id "0"))) in
+        let w = C.s (C.While (C.Call (C.Id "snakehead::dyn::walk", [ C.Id wv; C.Id at; C.Id v.cname_ ]), loop_flags lp (polled fx sx' s (lblock fx sx' b)))) in
+        comment :: mark (pre @ [ decl; check_stmt fx sx; decl_at; w; check_stmt fx sx ])
+      | _ ->
       let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx sx' s (lblock fx sx' b)))) in
       comment :: mark (pre @ [ decl; w; check_stmt fx sx ])
     end else begin

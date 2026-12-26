@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_operator_order {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::TypeError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_operator_order.py";
 
@@ -144,9 +144,8 @@ void main()
     Any tmp_2 = py::dyn::unbound();  SNK_CHECK(53);
     b->value = py::stored<Any>(b, tmp_2);  SNK_CHECK(53);
     Any names = py::dyn::unbound();  SNK_CHECK(53);
-            SNK_ROOTS(a, b, vs, tmp_1, tmp_2, names, (Any) _dyn_a_54_4, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) _dyn_b_55_8, (Iterator<Any>*) tmp_4,
-                    (Iterator<Any>*) generator_2, (str) tmp_5, (str) tmp_6, (Any) tmp_7,
+            SNK_ROOTS(a, b, vs, tmp_1, tmp_2, names, (Any) _dyn_a_54_4, (Any) walked_1,
+                    (Any) _dyn_b_55_8, (Any) walked_2, (str) tmp_5, (str) tmp_6, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9);
     vs =
             py::box(list<Any>{py::box(py::make<A>()), py::box(py::make<Same>()),
@@ -158,20 +157,19 @@ void main()
     //              names = type(a).__name__ + " " + type(b).__name__
     //              tried(names + " +", lambda: a + b)
     //              tried(names + " -", lambda: a - b)
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(54);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_a_54_4)) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
+    Any walked_1 = py::dyn::walked(vs);  SNK_KEEP(walked_1); SNK_CHECK_GC(54);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_a_54_4)) {  SNK_KEEP(_dyn_a_54_4); SNK_GC_POLL(54);
         a->value = py::stored<Any>(a, _dyn_a_54_4);
         Any _dyn_b_55_8;  SNK_KEEP(_dyn_b_55_8);
         // L55: for b in vs:
         //          names = type(a).__name__ + " " + type(b).__name__
         //          tried(names + " +", lambda: a + b)
         //          tried(names + " -", lambda: a - b)
-        Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-                SNK_KEEP(tmp_4); SNK_CHECK(55);
-        Iterator<Any>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
-        while (generator_2->next(_dyn_b_55_8)) {  SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
+        Any walked_2 = py::dyn::walked(vs);  SNK_KEEP(walked_2); SNK_CHECK(55);
+        std::int64_t at_2 = 0;
+        while (py::dyn::walk(walked_2, at_2, _dyn_b_55_8)) {
+                    SNK_KEEP(_dyn_b_55_8); SNK_GC_POLL(55);
             b->value = py::stored<Any>(b, _dyn_b_55_8);
             // L56: names = type(a).__name__ + " " + type(b).__name__
             str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a->value}));
@@ -198,9 +196,9 @@ void main()
                     SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK(58);
             dynamic_operator_order::tried(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(58);
         }
-                SNK_DROP(_dyn_b_55_8, generator_2, tmp_4); SNK_CHECK(55);
+                SNK_DROP(_dyn_b_55_8, walked_2); SNK_CHECK(55);
     }
-            SNK_KEEP(_dyn_a_54_4); SNK_CHECK(54);
+            SNK_DROP(_dyn_a_54_4, a, b, names, tmp_1, tmp_2, vs, walked_1); SNK_CHECK_GC(54);
 }
 
 // dynamic_operator_order.py's top, which the initialisation runs.

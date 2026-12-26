@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_class_as_function {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_as_function.py";
 
@@ -203,8 +203,7 @@ void snk_h_top()
                     (Any) tmp_5, (Any) snk_u_2, (V*) v_5, (Any) snk_u_3, (Any) tmp_6, (Any) held24,
                     (Any) tmp_7, (Any) tmp_8, (Any) held24_2, (Any) snk_u_4, (Any) tmp_9,
                     (Any) tmp_10, (Any) held24_3, (Any) held25, (Any) held25_2, (list<Any>) comp,
-                    (Any) v, (Any) tmp_11, (Iterator<Any>*) tmp_12, (Iterator<Any>*) generator_1,
-                    (Any) held25_3);
+                    (Any) v, (Any) tmp_13, (Any) walked_1, (Any) held25_3);
     // L23: print(sum(gen(5), V(1)).x, sum(map(V, [1, 2, 3]), V(0)).y)
 
     Any snk_u = py::dyn::from_generator(py::make<dynamic_class_as_function::gen>(py::box(Int(5))));
@@ -270,21 +269,21 @@ void snk_h_top()
             py::box(&V::descriptor)});  SNK_KEEP(held25_2); SNK_CHECK_GC(25);
     list<Any> comp;  SNK_KEEP(comp);
     Any v;  SNK_KEEP(v);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "map",
-            {py::box(&V::descriptor), py::box(str("ab"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(25);
-    Iterator<Any>* tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_11}));
-            SNK_KEEP(tmp_12);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map",
+            {py::box(&V::descriptor), py::box(str("ab"))});
+            SNK_KEEP(tmp_13);
             SNK_DROP(held23_2, held23, held24_2, held24_3, held24, snk_u, snk_u_1, snk_u_2);
-            SNK_DROP(snk_u_3, snk_u_4, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4);
-            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, v_1, v_2, v_3); SNK_DROP(v_4, v_5);
+            SNK_DROP(snk_u_3, snk_u_4, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, v_1, v_2, v_3, v_4); SNK_DROP(v_5);
             SNK_CHECK_GC(25);
-    Iterator<Any>* generator_1 = tmp_12;  SNK_KEEP(generator_1); SNK_DROP(tmp_12);
-    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(25);
-        Any tmp_13 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->y
+    Any walked_1 = py::dyn::walked(tmp_13);  SNK_KEEP(walked_1); SNK_DROP(tmp_13); SNK_CHECK_GC(25);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, v)) {  SNK_KEEP(v); SNK_GC_POLL(25);
+        Any tmp_14 = py::dyn::is_exactly<V>(v) ? py::dyn::as_a<V>(v)->y
                 : py::dyn::getattr(site_y_3, v);  SNK_CHECK(25);
-        comp.append(tmp_13);  SNK_CHECK(25);
+        comp.append(tmp_14);  SNK_CHECK(25);
     }
-            SNK_DROP(generator_1, v); SNK_CHECK(25);
+            SNK_DROP(v, walked_1); SNK_CHECK_GC(25);
     Any held25_3 = py::box(comp);  SNK_KEEP(held25_3); SNK_DROP(comp); SNK_GC();
     py::print_in_turn(held25, held25_2, held25_3);
             SNK_DROP(held25_2, held25_3, held25); SNK_CHECK_GC(25);

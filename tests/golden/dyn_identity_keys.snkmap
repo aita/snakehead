@@ -37,8 +37,8 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 105 38 def __deepcopy__(self, memo):
 110 39 return self
 115 42 def _add_(members, member):
-126 43 """A new member: the earlier one of its value, where it only gives that another name."""
-137 44 for m in members.values():
+127 43 """A new member: the earlier one of its value, where it only gives that another name."""
+138 44 for m in members.values():
 146 45 if m._value_ == member._value_:
 153 46 members[member._name_] = m
 156 47 return m
@@ -48,13 +48,13 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 173 51 members[member._name_] = member
 176 52 return member
 180 55 def _auto_(members):
-188 56 """auto(): one more than the largest value so far."""
+189 56 """auto(): one more than the largest value so far."""
 193 57 values = []
 199 58 for m in members.values():
-207 59 if not isinstance(m._value_, (int, float)):
-213 60 raise TypeError("unable to sort non-numeric values")
-217 61 values.append(m._value_)
-223 62 return max(values) + 1 if values else 1
+206 59 if not isinstance(m._value_, (int, float)):
+212 60 raise TypeError("unable to sort non-numeric values")
+216 61 values.append(m._value_)
+222 62 return max(values) + 1 if values else 1
 file dyn_identity_keys.cppm dyn_identity_keys.py
 29 10 class Node:
 42 15 class Leaf(Node):
@@ -99,50 +99,50 @@ f 85 97 37 __repr__
 f 108 120 42 __repr__
 135 59 def use(xs):
 139 60 d = {}
-144 61 for i, x in enumerate(xs):
-158 62 try:
-159 63 d[x] = i
-l 159 160
-162 65 print(type(x).__name__, "unhashable" in str(e))
-l 161 166
-169 66 return d
-f 136 170 59 use
-173 81 def churn():
-181 82 kept = [Node(i) for i in range(300)]
-202 83 index = {k: k.n for k in kept}
-216 84 for i in range(30):
-219 85 more = {Node(j): j for j in range(200)}
-232 86 gone = set(more)
-234 87 assert all(k not in index for k in gone) and len(gone) == 200
-l 237 251
-l 252 258
-271 88 for k in kept[i::30]:
-277 89 del index[k]
-279 90 index[k] = k.n + 1000
-290 91 return sum(index[k] - k.n for k in kept), [k.n for k in index][:4], len(set(index) & set(kept))
-l 293 306
-l 307 313
-f 174 337 81 churn
-340 0 
-369 37 class Pair(NamedTuple):
-373 42 Loose = namedtuple("Loose", "a b")
-379 55 class Color(Enum):
-383 56 RED = 1
-391 69 a, b, c = Node(1), Node(1), Leaf(1)
-406 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-g 440
-441 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-442 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
-444 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-450 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
-451 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
-454 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
-476 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
-494 74 del d[c]
-497 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
-514 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
-527 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
-555 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
-588 94 print(churn())
-f 341 590 1 <module>
-594 0 
+143 61 for i, x in enumerate(xs):
+156 62 try:
+157 63 d[x] = i
+l 157 158
+160 65 print(type(x).__name__, "unhashable" in str(e))
+l 159 164
+167 66 return d
+f 136 168 59 use
+171 81 def churn():
+179 82 kept = [Node(i) for i in range(300)]
+197 83 index = {k: k.n for k in kept}
+210 84 for i in range(30):
+213 85 more = {Node(j): j for j in range(200)}
+226 86 gone = set(more)
+228 87 assert all(k not in index for k in gone) and len(gone) == 200
+l 231 244
+l 245 251
+264 88 for k in kept[i::30]:
+269 89 del index[k]
+271 90 index[k] = k.n + 1000
+282 91 return sum(index[k] - k.n for k in kept), [k.n for k in index][:4], len(set(index) & set(kept))
+l 285 297
+l 298 304
+f 172 326 81 churn
+329 0 
+358 37 class Pair(NamedTuple):
+362 42 Loose = namedtuple("Loose", "a b")
+368 55 class Color(Enum):
+372 56 RED = 1
+380 69 a, b, c = Node(1), Node(1), Leaf(1)
+395 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+g 429
+430 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+431 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
+433 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+439 71 Frozen(a), Frozen(a), Data(1), Color.RED, Color.RED, Node, Leaf, ValueError("x"), 1, "1", None, use, a.__init__])
+440 70 d = use([a, b, c, a, Same(1000003), Same(1000003), Only(1), Hashed(5), Hashed(5), Pair(1, a), Pair(1, a), Loose(1, a), (1, a),
+443 72 print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED], d[Same(1000003)])
+465 73 print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
+483 74 del d[c]
+486 75 print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
+503 76 s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
+516 77 print(len(s), a in s, Node(1) in s, (2, 2) in s, len(s | {b, Leaf(1)}), len(s - {a}), len(s & set(d)))
+544 78 print(hash(a) == hash(a), hash(Pair(1, 2)) == hash((1, 2)), {a: 1} == {b: 1}, {a: 1} == {a: 1})
+577 94 print(churn())
+f 330 579 1 <module>
+583 0 

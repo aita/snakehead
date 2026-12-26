@@ -28,7 +28,7 @@ import snakehead;
 namespace snk::_dyn_functools {
 
 namespace py = snakehead;
-using py::Any, py::Iterator, py::TypeError, py::str;
+using py::Any, py::TypeError, py::str;
 
 // L16: def reduce(function, iterable, initial=_missing, /):
 Any reduce(Any function, Any iterable, Any initial)
@@ -39,7 +39,7 @@ Any reduce(Any function, Any iterable, Any initial)
     Any value = py::dyn::unbound();  SNK_CHECK(17);
     Any element = py::dyn::unbound();  SNK_CHECK(17);
             SNK_ROOTS(function, iterable, initial, it, value, element, (Any) tmp_1, (Any) tmp_3,
-                    (Any) _dyn_element_28_4, (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_1);
+                    (Any) _dyn_element_28_4, (Any) walked_1);
     // L16: _missing
 
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
@@ -83,17 +83,18 @@ Any reduce(Any function, Any iterable, Any initial)
     } else {
         value = initial;  SNK_KEEP(value);
     }
+            SNK_DROP(initial, iterable, tmp_1);
     Any _dyn_element_28_4;  SNK_KEEP(_dyn_element_28_4);
     // L28: for element in it:
     //          value = function(value, element)
-    Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));
-            SNK_KEEP(tmp_6); SNK_DROP(initial, it, iterable, tmp_1); SNK_CHECK_GC(28);
-    Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1); SNK_DROP(tmp_6);
-    while (generator_1->next(_dyn_element_28_4)) {  SNK_KEEP(_dyn_element_28_4); SNK_GC_POLL(28);
+    Any walked_1 = py::dyn::walked(it);  SNK_KEEP(walked_1); SNK_DROP(it); SNK_CHECK_GC(28);
+    std::int64_t at_1 = 0;
+    while (py::dyn::walk(walked_1, at_1, _dyn_element_28_4)) {
+                SNK_KEEP(_dyn_element_28_4); SNK_GC_POLL(28);
         element = _dyn_element_28_4;  SNK_KEEP(element);
         value = py::dyn::call(function, {value, element});  SNK_KEEP(value); SNK_CHECK(29);
     }
-            SNK_KEEP(_dyn_element_28_4); SNK_CHECK(28);
+            SNK_DROP(_dyn_element_28_4, element, function, walked_1); SNK_CHECK_GC(28);
     return value;
 }
 

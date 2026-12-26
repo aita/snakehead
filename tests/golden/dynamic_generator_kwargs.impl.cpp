@@ -17,8 +17,8 @@ import _dyn_builtins;
 namespace snk::dynamic_generator_kwargs {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict,
-        py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::dict, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_generator_kwargs.py";
 
@@ -373,8 +373,8 @@ bool S_where::snk_h_step(Any& out)
 
     const int resume = state;
     state = py::running_state;
-            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_2, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) value_1, (Any) tmp_7);
+            SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_4, (Any) walked_1, (Any) tmp_5,
+                    (Any) value_1, (Any) tmp_8);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -403,56 +403,55 @@ bool S_where::snk_h_step(Any& out)
             snk_h_comp_15_15 = true;
             snk_h_part_running_15_15 = false;
             SNK_TRY {
-                Any tmp_2 = py::dyn::callmethod(site_values_1, kw, {});  SNK_KEEP(tmp_2);
+                Any tmp_4 = py::dyn::callmethod(site_values_2, kw, {});  SNK_KEEP(tmp_4);
                 if (py::raised()) {
                     py::tb_here(&fn_, 15);
                     return;
                 }
-                Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-                        SNK_KEEP(tmp_3);
+                Any walked_1 = py::dyn::walked(tmp_4);  SNK_KEEP(walked_1);
                 if (py::raised()) {
                     py::tb_here(&fn_, 15);
                     return;
                 }
-                Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-                while (generator_1->next(snk_h_v_v_15_15)) {  SNK_GC();
+                std::int64_t at_1 = 0;
+                while (py::dyn::walk(walked_1, at_1, snk_h_v_v_15_15)) {  SNK_GC();
                     if (!SNK_POLLED())
                         return;
                     snk_h_part_running_15_15 = true;
                     {
-                        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
-                                SNK_KEEP(tmp_4);
+                        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "callable", {snk_h_v_v_15_15});
+                                SNK_KEEP(tmp_5);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        bool tmp_5 = py::dyn::truth(tmp_4);
+                        bool tmp_6 = py::dyn::truth(tmp_5);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
                         Any value_1;  SNK_KEEP(value_1);
-                        if (!tmp_5) {
-                            bool tmp_6 = py::dyn::eq(it, snk_h_v_v_15_15);
+                        if (!tmp_6) {
+                            bool tmp_7 = py::dyn::eq(it, snk_h_v_v_15_15);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = py::box(tmp_6);  SNK_KEEP(value_1);
+                            value_1 = py::box(tmp_7);  SNK_KEEP(value_1);
                         } else {
-                            Any tmp_7 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_7);
+                            Any tmp_8 = py::dyn::call(snk_h_v_v_15_15, {it});  SNK_KEEP(tmp_8);
                             if (py::raised()) {
                                 py::tb_here(&fn_, 15);
                                 return;
                             }
-                            value_1 = tmp_7;  SNK_KEEP(value_1);
+                            value_1 = tmp_8;  SNK_KEEP(value_1);
                         }
-                        bool tmp_8 = py::dyn::truth(value_1);
+                        bool tmp_9 = py::dyn::truth(value_1);
                         if (py::raised()) {
                             py::tb_here(&fn_, 15);
                             return;
                         }
-                        if (!tmp_8) {
+                        if (!tmp_9) {
                             snk_h_comp_15_15 = false;
                             break;
                         }
