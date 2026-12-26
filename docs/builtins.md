@@ -1,6 +1,7 @@
 # The language: built-in types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for operators, built-in types and built-in functions. It also says how they are built in C++;
+you can pass over those parts.
 
 ## Operators, assert and comprehensions
 

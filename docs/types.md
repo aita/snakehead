@@ -1,6 +1,7 @@
 # The language: types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for types and functions: what is supported, and the rules. It also says how much of it is
+built in C++; you can pass over those parts. To start with Snakehead, read the [tutorial](tutorial.md).
 
 ## Effects and the claims `@noalloc` and `@noraise`
 

@@ -106,6 +106,13 @@ err_gen.py:1:9: error: a generator expression is supported only as the argument 
 
 Write a list comprehension, or a generator function with `yield`.
 
+## A __del__ method
+
+<!-- from: examples/err_del.err -->
+```
+err_del.py:2:5: error: __del__ is not supported: compiled objects are freed without running user code; release resources in __exit__ (a with statement)
+```
+
 ## eval, exec, globals
 
 <!-- from: examples/err_eval.err -->

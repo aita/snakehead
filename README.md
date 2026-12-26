@@ -69,11 +69,12 @@ dune exec snakehead -- run path/to/program.py
 
 ## Documentation
 
-- [Getting started](docs/getting-started.md)
-- [Commands and options](docs/usage.md)
-- [Differences from CPython](docs/differences.md)
-- [Standard library](docs/stdlib.md)
-- [C libraries and C++ hosts](docs/hosts.md)
+- [Getting started](docs/getting-started.md) and the [tutorial](docs/tutorial.md)
+- [Programs without type hints](docs/no-hints.md)
+- [Commands](docs/usage.md), [options](docs/options.md) and [packaging](docs/packaging.md)
+- [Is my library supported?](docs/libraries.md)
+- [Common errors](docs/errors.md) and [differences from CPython](docs/differences.md)
+- [C libraries](docs/ffi.md) and [C++ hosts](docs/hosts.md)
 - [All pages](docs/index.md), and the [specification](SPEC.md)
 
 ## License

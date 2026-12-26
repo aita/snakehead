@@ -43,7 +43,7 @@ EXAMPLES = DOCS / "examples"
 MAIN = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 
 # programs that the register VM does not run, and why
-NOT_ON_VM: dict[str, str] = {"ffi": "it calls C functions"}
+NOT_ON_VM: dict[str, str] = {"ffi": "it calls C functions", "pool": "the VM has one thread"}
 # programs that run on these systems only (sys.platform)
 ONLY_ON: dict[str, str] = {"ffi": "linux"}   # (its project file names libm.so.6)
 

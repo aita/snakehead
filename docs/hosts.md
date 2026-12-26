@@ -1,6 +1,7 @@
 # Hosts and C libraries
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+For a program in C++ that runs Python code inside it. To call a C library from Python, see
+[Calling C](ffi.md) instead.
 
 ## Writing a host
 

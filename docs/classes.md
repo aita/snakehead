@@ -1,6 +1,7 @@
 # The language: classes
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for classes: what is supported, and the rules. It also says how it is built in C++; you can
+pass over those parts.
 
 ## Classes
 
