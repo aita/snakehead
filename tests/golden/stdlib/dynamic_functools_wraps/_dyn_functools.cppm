@@ -6,7 +6,7 @@
 // does not read like the Python.
 //
 // functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper and wraps
+// update_wrapper, wraps and singledispatch
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,7 +16,9 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it.
+// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
+//         singledispatch is
+// a class, and takes the implementation of the class nearest to the argument's by issubclass().
 module;
 
 #include <tuple>
@@ -39,10 +41,10 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 
-// L183: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L229: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
-// L199: lambda wrapper:
+// L245: lambda wrapper:
 struct lambda_closure_0 {
     Any wrapped;
     Any operator()(Any wrapper);
@@ -50,7 +52,7 @@ struct lambda_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L197: def wraps(wrapped, assigned=None, updated=None):
+// L243: def wraps(wrapped, assigned=None, updated=None):
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned = Any(), Any updated = Any());
 

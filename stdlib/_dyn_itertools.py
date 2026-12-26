@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
-"""itertools for dynamic code: accumulate, chain, groupby, starmap and zip_longest over values of any
-types (compiler/ocaml/src/syntax/twins.ml); the others are the typed module's, which take Anys as they are.
+"""itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby, starmap,
+takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the others are
+the typed module's, which take Anys as they are.
 
 The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
 Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -51,6 +52,49 @@ class chain:
 def _chained(iterables):
     for it in iterables:
         for element in it:
+            yield element
+
+
+def count(start=0, step=1):
+    """Return a count object whose .__next__() method returns consecutive values."""
+    n = start
+    while True:
+        yield n
+        n += step
+
+
+def compress(data, selectors):
+    """Return data elements corresponding to true selector elements."""
+    for element, selected in zip(data, selectors):
+        if selected:
+            yield element
+
+
+def takewhile(predicate, iterable, /):
+    """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
+    for element in iterable:
+        if not predicate(element):
+            break
+        yield element
+
+
+def dropwhile(predicate, iterable, /):
+    """Drop items from the iterable while predicate(item) is true, afterwards return every element until the iterable
+    is exhausted."""
+    it = iter(iterable)
+    for element in it:
+        if not predicate(element):
+            yield element
+            break
+    for element in it:
+        yield element
+
+
+def filterfalse(function, iterable, /):
+    """Return those items of iterable for which function(item) is false. If function is None, return the items that
+    are false."""
+    for element in iterable:
+        if not (element if function is None else function(element)):
             yield element
 
 

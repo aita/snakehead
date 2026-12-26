@@ -108,14 +108,18 @@ Any copy(Any x);
 
 namespace snk::copy {
 
-// L99: def _reduced(x, how):
+// L99: def _defined(x, name):
+// x's method of that name, None where it is but the one that every object has
+Any _defined(Any x, Any name);
+
+// L107: def _reduced(x, how):
 Any _reduced(Any x, Any how);
 
 }  // namespace snk::copy
 
 export namespace snk::copy {
 
-// L113: def deepcopy(x: Any, memo: Any = None) -> Any:
+// L121: def deepcopy(x: Any, memo: Any = None) -> Any:
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
@@ -125,22 +129,22 @@ SNK_SMALL Any deepcopy(Any x, Any memo = Any());
 
 namespace snk::copy {
 
-// L121: def _deepcopy(x, memo):
+// L129: def _deepcopy(x, memo):
 Any _deepcopy(Any x, Any memo);
 
-// L165: def _deepcopy_list(x, memo):
+// L173: def _deepcopy_list(x, memo):
 Any _deepcopy_list(Any x, Any memo);
 
-// L174: def _deepcopy_tuple(x, memo):
+// L182: def _deepcopy_tuple(x, memo):
 Any _deepcopy_tuple(Any x, Any memo);
 
-// L186: def _deepcopy_dict(x, memo):
+// L194: def _deepcopy_dict(x, memo):
 Any _deepcopy_dict(Any x, Any memo);
 
-// L194: def _deepcopy_object(x, memo):
+// L202: def _deepcopy_object(x, memo):
 Any _deepcopy_object(Any x, Any memo);
 
-// L216: def _keep_alive(x, memo):
+// L224: def _keep_alive(x, memo):
 // Keeps a reference to the object x in the memo.
 //
 // Because we remember objects by their id, we have
@@ -151,7 +155,7 @@ Any _deepcopy_object(Any x, Any memo);
 // the memo itself...
 void _keep_alive(Any x, Any memo);
 
-// L233: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L241: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any listiter = Any(),
         Any dictiter = Any());
 
@@ -159,7 +163,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_ = Any(), Any li
 
 export namespace snk::copy {
 
-// L279: def replace(obj: Any, /, **changes: Any) -> Any:
+// L287: def replace(obj: Any, /, **changes: Any) -> Any:
 Any replace(Any obj, dict<str, Any> changes);
 
 // The module variables that hold references: roots of the collector.

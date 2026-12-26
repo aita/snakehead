@@ -219,7 +219,8 @@ inline const py::dyn::ClassTable snk_dyn_ObjectDict_{&ObjectDict::descriptor,
         snk_dyn_ObjectDict_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<ObjectDict>(), a[0]))); },
-        "ObjectDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<ObjectDict>};
+        "ObjectDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<ObjectDict>, false, nullptr,
+        "_of _d "};
 inline const bool snk_dyn_ObjectDict_registered_ = py::dyn::register_class(&snk_dyn_ObjectDict_);
 
 }  // namespace snk::_dyn_vars

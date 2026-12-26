@@ -589,7 +589,7 @@ inline const py::dyn::ClassTable snk_dyn_E5_{&E5::descriptor, snk_dyn_E5_fields_
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<E5>(), a0_))); }, "E5.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<E5>, false, &py::dyn::class_stands<E5>};
+        0, nullptr, 0, &py::dyn::clone_object<E5>, false, &py::dyn::class_stands<E5>, "log _d "};
 inline const bool snk_dyn_E5_registered_ = py::dyn::register_class(&snk_dyn_E5_);
 
 // the names of class L6 for dynamic code (snakehead::dyn::ClassTable)

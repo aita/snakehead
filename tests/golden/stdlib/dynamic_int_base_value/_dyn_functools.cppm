@@ -6,7 +6,7 @@
 // does not read like the Python.
 //
 // functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper and wraps
+// update_wrapper, wraps and singledispatch
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,7 +16,9 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it.
+// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
+//         singledispatch is
+// a class, and takes the implementation of the class nearest to the argument's by issubclass().
 module;
 
 #include <tuple>
@@ -36,7 +38,7 @@ using py::Any, py::Object, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_functools {
 
-// L127: class partial:
+// L128: class partial:
 // Create a new function with partial application of the given arguments
 // and keywords.
 struct partial : Object {
@@ -47,13 +49,13 @@ struct partial : Object {
     Any keywords{};
     Any dyn_attrs_{};
 
-    // L132: def __init__(self, func, /, *args, **keywords):
+    // L133: def __init__(self, func, /, *args, **keywords):
     void init_(Any func, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords);
 
-    // L145: def __call__(self, /, *args, **keywords):
+    // L146: def __call__(self, /, *args, **keywords):
     Any snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_keywords);
 
-    // L150: def __repr__(self):
+    // L151: def __repr__(self):
     str repr_();
 
     void trace_fields(py::Tracer& t) const;

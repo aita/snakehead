@@ -6,7 +6,7 @@
 // does not read like the Python.
 //
 // functools for dynamic code: cache, lru_cache, partial, reduce, cmp_to_key,
-// update_wrapper and wraps
+// update_wrapper, wraps and singledispatch
 // (compiler/ocaml/src/syntax/twins.ml).
 //
 // Adapted from CPython 3.14's Lib/functools.py (written by Nick Coghlan, Raymond Hettinger and
@@ -16,7 +16,9 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: lru_cache is a class that holds the results in a dict, the oldest use first; partial has
 //         no
-// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it.
+// Placeholder; update_wrapper keeps the wrapped function, and the names are read from it;
+//         singledispatch is
+// a class, and takes the implementation of the class nearest to the argument's by issubclass().
 module;
 
 #include <tuple>
@@ -35,7 +37,7 @@ using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
 
 export namespace snk::_dyn_functools {
 
-// L37: class CacheInfo:
+// L38: class CacheInfo:
 struct CacheInfo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -45,10 +47,10 @@ struct CacheInfo : Object {
     Any currsize{};
     Any dyn_attrs_{};
 
-    // L38: def __init__(self, hits, misses, maxsize, currsize):
+    // L39: def __init__(self, hits, misses, maxsize, currsize):
     SNK_SMALL void init_(Any hits, Any misses, Any maxsize, Any currsize);
 
-    // L44: def __repr__(self):
+    // L45: def __repr__(self):
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -58,7 +60,7 @@ struct CacheInfo : Object {
 
 namespace snk::_dyn_functools {
 
-// L48: class _lru_cache_wrapper:
+// L49: class _lru_cache_wrapper:
 struct _lru_cache_wrapper : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -92,7 +94,7 @@ inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
 
-// L116: def decorating_function(user_function):
+// L117: def decorating_function(user_function):
 struct decorating_function_closure_0 {
     py::Cell<Any>* maxsize;
     Any typed;
@@ -101,14 +103,14 @@ struct decorating_function_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L103: def lru_cache(maxsize=128, typed=False):
+// L104: def lru_cache(maxsize=128, typed=False):
 // Least-recently-used cache decorator.
 //
 // If *maxsize* is set to None, the LRU features are disabled and the cache
 // can grow without bound.
 Any lru_cache(Any maxsize_arg = py::box(Int(128)), Any typed = py::box(false));
 
-// L122: def cache(user_function, /):
+// L123: def cache(user_function, /):
 // Simple lightweight unbounded cache.  Sometimes called "memoize".
 SNK_SMALL Any cache(Any user_function);
 

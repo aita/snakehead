@@ -2,27 +2,27 @@ snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-46 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
+48 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-35 183 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-40 184 """Update a wrapper function to look like the wrapped function
-45 188 if type(wrapper).__name__ == "function":
-49 189 return _function_wraps(wrapper, wrapped)
-52 190 for attr in ("__name__", "__qualname__"):
-58 191 if hasattr(wrapped, attr):
-63 192 setattr(wrapper, attr, getattr(wrapped, attr))
-72 193 wrapper.__wrapped__ = wrapped
-73 194 return wrapper
-76 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
-88 197 def wraps(wrapped, assigned=None, updated=None):
-93 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
-g 97
-98 199 return lambda wrapper: update_wrapper(wrapper, wrapped)
-103 0 
-112 14 _missing = object()
-115 17 def reduce(function, iterable, initial=_missing, /):
-119 34 _kwd_mark = (object(),)
-126 0 
+37 229 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+42 230 """Update a wrapper function to look like the wrapped function
+47 234 if type(wrapper).__name__ == "function":
+51 235 return _function_wraps(wrapper, wrapped)
+54 236 for attr in ("__name__", "__qualname__"):
+60 237 if hasattr(wrapped, attr):
+65 238 setattr(wrapper, attr, getattr(wrapped, attr))
+74 239 wrapper.__wrapped__ = wrapped
+75 240 return wrapper
+78 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+90 243 def wraps(wrapped, assigned=None, updated=None):
+95 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+g 99
+100 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+105 0 
+114 15 _missing = object()
+117 18 def reduce(function, iterable, initial=_missing, /):
+121 35 _kwd_mark = (object(),)
+128 0 
 file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 29 25 class M:
 56 58 class N(M):
