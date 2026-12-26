@@ -31,14 +31,17 @@ void pairs()
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_index_1{"index"};
     Any t = py::dyn::unbound();
-            SNK_ROOTS(t, (std::tuple<Any, Any, Any>) held, (Any) held10, (Int) held10_2,
+    Any u = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any w = py::dyn::unbound();
+            SNK_ROOTS(t, u, v, w, (std::tuple<Any, Any, Any>) held, (Any) held10, (Int) held10_2,
                     (Any) held10_3, (Any) held10_4, (Any) held10_5, (Any) held10_6, (Any) held10_7,
                     (Any) held10_8, (std::tuple<>) held10_9, (Any) held11_2, (Any) held11_3,
                     (std::pair<Int, Int>) chained12_4, (py::shadow::ErasedWide) held_2,
                     (std::pair<Int, Int>) values_1, (Any) held13, (std::pair<Int, Int>) held13_2,
                     (std::pair<double, double>) held13_3, (py::shadow::ErasedWide) held_3,
-                    (py::shadow::ErasedWide) held_4, (Int) tmp_2, (Any) u, (Any) v, (Any) tmp_3,
-                    (std::pair<Any, Any>) values_2, (std::tuple<Any, Any, Any>) values_3);
+                    (py::shadow::ErasedWide) held_4, (Int) tmp_2, (list<Int>) unpacked18_8,
+                    (std::tuple<Any, Any, Any>) values_2);
     t = py::box(std::tuple<Any, Any, Any>{py::box(Int(1)), py::box(str("a")), py::box(2.5)});
             SNK_KEEP(t); SNK_GC();
     std::tuple<Any, Any, Any> held =
@@ -103,28 +106,41 @@ void pairs()
     double tmp_1 = py::round_float_digits(2.675, 2);  SNK_CHECK_GC(16);
     Int tmp_2 = py::round_float(7.5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
     py::print(q, r, first, second, tmp_1, tmp_2, -3);  SNK_CHECK_GC(16);
-    Any u;  SNK_KEEP(u);
-    Any v;  SNK_KEEP(v);
     SNK_TRY {
+        list<Int> unpacked18_8{1, 2, 3};  SNK_KEEP(unpacked18_8);
+        if (py::len(unpacked18_8) < 2) {
+            // L18: u, v = [1, 2, 3]
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(py::format("not enough values to unpack (expected 2, got ",
+                    py::len(unpacked18_8), ")"))), 18);
+        }
+        if (py::len(unpacked18_8) > 2) {
+            // L18: u, v = [1, 2, 3]
+            SNK_RAISE(py::exception_with<ValueError>(
+                    py::box(py::format("too many values to unpack (expected 2, got ",
+                    py::len(unpacked18_8), ")"))), 18);
+        }
         // L18: u, v = [1, 2, 3]
-        Any tmp_3 = py::dyn::box_copy(list<Int>{1, 2, 3});  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-        std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(tmp_3, 2));
-                SNK_KEEP(values_2); SNK_DROP(tmp_3); SNK_CHECK_GC(18);
-        u = values_2.first;  SNK_KEEP(u);
-        v = values_2.second;  SNK_KEEP(v); SNK_DROP(values_2);
+        Int item_1{};
+        SNK_REQUIRE(unpacked18_8.item(0, item_1), 18);
+        u = py::box(item_1);  SNK_KEEP(u); SNK_GC();
+        // L18: u, v = [1, 2, 3]
+        Int item_2{};
+        SNK_REQUIRE(unpacked18_8.item(1, item_2), 18);  SNK_DROP(unpacked18_8);
+        v = py::box(item_2);  SNK_KEEP(v); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(20);
     } SNK_END_TRY
     SNK_TRY {
         // L22: u, v, w = (1,)
-        std::tuple<Any, Any, Any> values_3 =
+        std::tuple<Any, Any, Any> values_2 =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)};
                 }(py::dyn::unpacked(py::box(std::tuple<Int>{1}), 3));
-                SNK_KEEP(values_3); SNK_CHECK_GC(22);
-        u = std::get<0>(values_3);  SNK_KEEP(u); SNK_GC();
-        v = std::get<1>(values_3);  SNK_KEEP(v); SNK_GC();
-        Any w = std::get<2>(values_3);  SNK_DROP(values_3); SNK_GC();
+                SNK_KEEP(values_2); SNK_CHECK_GC(22);
+        u = std::get<0>(values_2);  SNK_KEEP(u); SNK_GC();
+        v = std::get<1>(values_2);  SNK_KEEP(v); SNK_GC();
+        w = std::get<2>(values_2);  SNK_KEEP(w); SNK_DROP(values_2); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK_GC(24);
     } SNK_END_TRY

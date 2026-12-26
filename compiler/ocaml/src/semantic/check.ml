@@ -15975,7 +15975,13 @@ and assign_unpack_names fs loc (names : A.expr list) (value : A.expr) =
     | _ -> false in
   let typed_fit = match x.ty with
     | TTuple ts -> List.length ts = List.length names && (not (dynamic_now ()) || List.for_all2 fits names ts)
-    | TClass c -> is_namedtuple c | _ -> false in
+    | TClass c -> is_namedtuple c
+    (* (a list or a tuple of one type keeps it: its items are read one by one, below) *)
+    | TList t | TTupleOf t when t <> TAny && mixed_now () ->
+      List.for_all (fun (n : A.expr) -> fits n t || match n.desc with
+        | A.Name n -> (match lookup_local fs n with Some v -> v.vty = TAny && not (copied t) | None -> true)
+        | _ -> false) names
+    | _ -> false in
   let x = if dynamic_now () && not typed_fit && (x.ty = TAny || dyn_boxable [ x ]) then
       let n = List.length names in
       dyn (Printf.sprintf "unpack:%d" n) (TTuple (List.init n (fun _ -> TAny))) loc [ x ]

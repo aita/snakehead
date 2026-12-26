@@ -57,23 +57,17 @@ SNK_SMALL void T::init_()
 void use(Any l, Int n)
 {
     SNK_DEF("use", 22, void);
+    SNK_ROOTS(l, n, (py::shadow::ErasedWide) held, (Any) held26, (Any) held26_2, (Any) held26_3,
+            (Any) held26_4, (Any) held26_5, (Any) held26_6, (Any) tmp_2, (str) tmp_3, (str) snk_u,
+            (str) tmp_4, (str) snk_u_1, (str) tmp_5, (Int) sum_of_comp, (Any) x,
+            (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_1, (Int) held29, (Any) tmp_8,
+            (Any) tmp_9, (Any) held30, (Any) tmp_10, (Any) held31, (Any) held35, (Any) tmp_11,
+            (Any) held38, (Any) tmp_12, (Any) held39, (Any) tmp_13, (Any) tmp_14, (Any) held42,
+            (Any) comp, (Any) x_2, (Iterator<Any>*) tmp_15, (Iterator<Any>*) generator_2,
+            (str) tmp_16, (Int) tmp_17, (Int) tmp_19);
 
-    Any a = py::dyn::unbound();
-    Any b = py::dyn::unbound();
-            SNK_ROOTS(l, n, a, b, (std::pair<Any, Any>) values_1, (Any) held26, (Any) held26_2,
-                    (Any) held26_3, (Any) held26_4, (Any) held26_5, (Any) held26_6, (Any) tmp_2,
-                    (str) tmp_3, (str) snk_u, (str) tmp_4, (str) snk_u_1, (str) tmp_5,
-                    (Int) sum_of_comp, (Any) x, (Iterator<Any>*) tmp_6,
-                    (Iterator<Any>*) generator_1, (Int) held29, (Any) tmp_8, (Any) tmp_9,
-                    (Any) held30, (Any) tmp_10, (Any) held31, (Any) held35, (Any) tmp_11,
-                    (Any) held38, (Any) tmp_12, (Any) held39, (Any) tmp_13, (Any) tmp_14,
-                    (Any) held42, (Any) comp, (Any) x_2, (Iterator<Any>*) tmp_15,
-                    (Iterator<Any>*) generator_2, (str) tmp_16, (Int) tmp_17, (Int) tmp_19);
-    // L23: a, b = l
-    std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(l, 2));
-            SNK_KEEP(values_1); SNK_CHECK_GC(23);
-    a = values_1.first;  SNK_KEEP(a);
-    b = values_1.second;  SNK_KEEP(b);
+    auto held = py::dyn::as_pair(py::dyn::unpacked(l, 2));  SNK_KEEP(held); SNK_GC();
+    auto& [a, b] = held;  SNK_CHECK(23);
     py::print(a, b);  SNK_CHECK_GC(24);
     // L25: if l:
     //          print("some", l[n], l[-1], l[0:1], l[::-1], l[n:], l[:n])
@@ -179,10 +173,10 @@ void use(Any l, Int n)
     bool tmp_18 = py::dyn::truth(l);  SNK_CHECK(46);
     py::print(l, tmp_17, tmp_18);  SNK_CHECK_GC(46);
     py::dyn::run(py::dyn::Op(47), "", {l, py::box(Int(0)), Any(), Any()});
-            SNK_DROP(a, b, generator_1, generator_2, n, comp, held30, held31);
-            SNK_DROP(held35, held38, held39, held42, x, x_2, snk_u, snk_u_1);
-            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_8, tmp_9, values_1); SNK_CHECK_GC(47);
+            SNK_DROP(generator_1, generator_2, n, comp, held30, held31, held35, held38);
+            SNK_DROP(held39, held42, x, x_2, snk_u, snk_u_1, tmp_10, tmp_11);
+            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(47);
     // L48: print(l, len(l), bool(l), not l)
     Int tmp_19 = py::dyn::len(l);  SNK_KEEP(tmp_19); SNK_CHECK(48);
     bool tmp_20 = py::dyn::truth(l);  SNK_CHECK(48);
