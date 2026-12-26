@@ -2817,6 +2817,7 @@ void snk_h_init()
 void IllegalMonthError::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->month);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType IllegalMonthError::gc_type{sizeof(IllegalMonthError),
@@ -2833,6 +2834,7 @@ static const bool IllegalMonthError_str_registered_ =
 void IllegalWeekdayError::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->weekday);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType IllegalWeekdayError::gc_type{sizeof(IllegalWeekdayError),

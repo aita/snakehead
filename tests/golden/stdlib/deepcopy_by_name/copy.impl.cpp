@@ -1220,7 +1220,10 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Error::trace_fields(py::Tracer&) const {}
+void Error::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};

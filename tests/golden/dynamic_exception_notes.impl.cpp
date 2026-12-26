@@ -140,7 +140,10 @@ void main()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Own::trace_fields(py::Tracer&) const {}
+void Own::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};

@@ -218,6 +218,7 @@ struct IllegalMonthError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int month{};
+    Any dyn_attrs_{};
 
     // L43: def __init__(self, month: int) -> None:
     SNK_SMALL void init_(Int month);
@@ -233,6 +234,7 @@ struct IllegalWeekdayError : ValueError {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int weekday{};
+    Any dyn_attrs_{};
 
     // L51: def __init__(self, weekday: int) -> None:
     SNK_SMALL void init_(Int weekday);
@@ -1030,7 +1032,8 @@ inline const py::dyn::Method snk_dyn_IllegalMonthError_methods_[] = {
 inline const py::dyn::Param snk_dyn_IllegalMonthError_init_[] = {{"month", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_IllegalMonthError_{&IllegalMonthError::descriptor,
         snk_dyn_IllegalMonthError_fields_, 1, snk_dyn_IllegalMonthError_methods_, 1, nullptr, 0,
-        nullptr, snk_dyn_IllegalMonthError_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<IllegalMonthError*>(o)->dyn_attrs_; },
+        snk_dyn_IllegalMonthError_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<IllegalMonthError>(), a0_))); },
@@ -1053,7 +1056,8 @@ inline const py::dyn::Method snk_dyn_IllegalWeekdayError_methods_[] = {
 inline const py::dyn::Param snk_dyn_IllegalWeekdayError_init_[] = {{"weekday", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_IllegalWeekdayError_{&IllegalWeekdayError::descriptor,
         snk_dyn_IllegalWeekdayError_fields_, 1, snk_dyn_IllegalWeekdayError_methods_, 1, nullptr, 0,
-        nullptr, snk_dyn_IllegalWeekdayError_init_, 1,
+        [](Object* o) -> Any* { return &static_cast<IllegalWeekdayError*>(o)->dyn_attrs_; },
+        snk_dyn_IllegalWeekdayError_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<IllegalWeekdayError>(), a0_)));

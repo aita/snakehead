@@ -1689,101 +1689,101 @@ l 188 191
 223 154 thrown = e
 file calendar.cppm ../../stdlib/calendar.py
 217 42 class IllegalMonthError(ValueError):
-232 50 class IllegalWeekdayError(ValueError):
-252 111 class _Names:
-280 201 class Calendar:
-327 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-345 439 headers = (header for k in months)
-361 341 class TextCalendar(Calendar):
-390 461 class HTMLCalendar(Calendar):
-458 216 def iterweekdays(self) -> Iterator[int]:
-492 259 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
-570 224 def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
-613 237 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
-675 251 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
-724 277 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
-778 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-821 439 headers = (header for k in months)
-g 1027
-1028 439 headers = (header for k in months)
-g 1050
-1051 439 headers = (header for k in months)
-g 1074
-1075 439 headers = (header for k in months)
-g 1077
-1078 439 headers = (header for k in months)
-g 1080
-1081 439 headers = (header for k in months)
-g 1083
-1084 439 headers = (header for k in months)
-g 1122
-1123 439 headers = (header for k in months)
+233 50 class IllegalWeekdayError(ValueError):
+254 111 class _Names:
+282 201 class Calendar:
+329 435 names = (self.formatmonthname(theyear, k, colwidth, False)
+347 439 headers = (header for k in months)
+363 341 class TextCalendar(Calendar):
+392 461 class HTMLCalendar(Calendar):
+460 216 def iterweekdays(self) -> Iterator[int]:
+494 259 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
+572 224 def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
+615 237 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
+677 251 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
+726 277 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
+780 435 names = (self.formatmonthname(theyear, k, colwidth, False)
+823 439 headers = (header for k in months)
+g 1029
+1030 439 headers = (header for k in months)
+g 1053
+1054 439 headers = (header for k in months)
+g 1078
+1079 439 headers = (header for k in months)
+g 1081
+1082 439 headers = (header for k in months)
+g 1084
+1085 439 headers = (header for k in months)
+g 1087
+1088 439 headers = (header for k in months)
 g 1126
 1127 439 headers = (header for k in months)
-g 1129
-1130 439 headers = (header for k in months)
+g 1130
+1131 439 headers = (header for k in months)
 g 1133
 1134 439 headers = (header for k in months)
-g 1136
-1137 439 headers = (header for k in months)
-g 1141
-1142 439 headers = (header for k in months)
-g 1144
-1145 439 headers = (header for k in months)
-g 1149
-1150 439 headers = (header for k in months)
-g 1154
-1155 439 headers = (header for k in months)
-g 1159
-1160 439 headers = (header for k in months)
-g 1164
-1165 439 headers = (header for k in months)
-g 1169
-1170 439 headers = (header for k in months)
-g 1174
-1175 439 headers = (header for k in months)
-g 1179
-1180 439 headers = (header for k in months)
-g 1185
-1186 439 headers = (header for k in months)
-g 1191
-1192 439 headers = (header for k in months)
-g 1231
-1232 439 headers = (header for k in months)
+g 1137
+1138 439 headers = (header for k in months)
+g 1140
+1141 439 headers = (header for k in months)
+g 1145
+1146 439 headers = (header for k in months)
+g 1148
+1149 439 headers = (header for k in months)
+g 1153
+1154 439 headers = (header for k in months)
+g 1158
+1159 439 headers = (header for k in months)
+g 1163
+1164 439 headers = (header for k in months)
+g 1168
+1169 439 headers = (header for k in months)
+g 1173
+1174 439 headers = (header for k in months)
+g 1178
+1179 439 headers = (header for k in months)
+g 1183
+1184 439 headers = (header for k in months)
+g 1189
+1190 439 headers = (header for k in months)
+g 1195
+1196 439 headers = (header for k in months)
 g 1235
 1236 439 headers = (header for k in months)
-g 1240
-1241 439 headers = (header for k in months)
+g 1239
+1240 439 headers = (header for k in months)
 g 1244
 1245 439 headers = (header for k in months)
-g 1249
-1250 439 headers = (header for k in months)
+g 1248
+1249 439 headers = (header for k in months)
 g 1253
 1254 439 headers = (header for k in months)
-g 1260
-1261 439 headers = (header for k in months)
-g 1267
-1268 439 headers = (header for k in months)
-g 1274
-1275 439 headers = (header for k in months)
-g 1283
-1284 439 headers = (header for k in months)
-g 1318
-1319 439 headers = (header for k in months)
-g 1323
-1324 439 headers = (header for k in months)
-g 1326
-1327 439 headers = (header for k in months)
+g 1257
+1258 439 headers = (header for k in months)
+g 1264
+1265 439 headers = (header for k in months)
+g 1271
+1272 439 headers = (header for k in months)
+g 1278
+1279 439 headers = (header for k in months)
+g 1287
+1288 439 headers = (header for k in months)
+g 1322
+1323 439 headers = (header for k in months)
+g 1327
+1328 439 headers = (header for k in months)
 g 1330
 1331 439 headers = (header for k in months)
-g 1333
-1334 439 headers = (header for k in months)
-g 1339
-1340 439 headers = (header for k in months)
-g 1345
-1346 439 headers = (header for k in months)
-g 1351
-1352 439 headers = (header for k in months)
+g 1334
+1335 439 headers = (header for k in months)
+g 1337
+1338 439 headers = (header for k in months)
+g 1343
+1344 439 headers = (header for k in months)
+g 1349
+1350 439 headers = (header for k in months)
+g 1355
+1356 439 headers = (header for k in months)
 file calendar.impl.cpp ../../stdlib/calendar.py
 49 43 def __init__(self, month: int) -> None:
 53 44 super().__init__(month)

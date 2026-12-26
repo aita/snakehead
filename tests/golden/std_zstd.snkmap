@@ -2174,30 +2174,30 @@ l 5553 5554
 5832 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _zstd.cppm ../../stdlib/_zstd.py
 305 47 class ZstdError(Exception):
-314 160 class FrameInfo:
-351 212 class ZstdDict:
-423 440 class ZstdCompressor:
-504 535 class ZstdDecompressor:
-g 717
-718 535 class ZstdDecompressor:
-g 722
-723 535 class ZstdDecompressor:
-g 762
-763 535 class ZstdDecompressor:
-g 768
-769 535 class ZstdDecompressor:
-g 771
-772 535 class ZstdDecompressor:
-g 817
-818 535 class ZstdDecompressor:
-g 822
-823 535 class ZstdDecompressor:
-g 828
-829 535 class ZstdDecompressor:
-g 833
-834 535 class ZstdDecompressor:
-g 883
-884 535 class ZstdDecompressor:
+315 160 class FrameInfo:
+352 212 class ZstdDict:
+424 440 class ZstdCompressor:
+505 535 class ZstdDecompressor:
+g 719
+720 535 class ZstdDecompressor:
+g 724
+725 535 class ZstdDecompressor:
+g 764
+765 535 class ZstdDecompressor:
+g 770
+771 535 class ZstdDecompressor:
+g 773
+774 535 class ZstdDecompressor:
+g 819
+820 535 class ZstdDecompressor:
+g 824
+825 535 class ZstdDecompressor:
+g 830
+831 535 class ZstdDecompressor:
+g 835
+836 535 class ZstdDecompressor:
+g 885
+886 535 class ZstdDecompressor:
 file _zstd.impl.cpp ../../stdlib/_zstd.py
 g 49
 55 163 def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:

@@ -186,7 +186,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
-  or of a value of another type); `vars()` is a new dict, not the live `__dict__`, iterated at
+  or of a value of another type); `vars()` of an object below `Fraction` or a class of `pathlib` has their own fields too, which CPython keeps in slots;
+  `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`

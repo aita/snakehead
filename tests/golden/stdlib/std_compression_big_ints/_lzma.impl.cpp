@@ -885,7 +885,10 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void LZMAError::trace_fields(py::Tracer&) const {}
+void LZMAError::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType LZMAError::gc_type{sizeof(LZMAError), &py::trace_object<LZMAError>, nullptr, false,
         0, &LZMAError::descriptor};

@@ -5057,31 +5057,31 @@ file tomllib._re.impl.cpp ../../stdlib/tomllib/_re.py
 408 8 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 file tomllib._parser.cppm ../../stdlib/tomllib/_parser.py
 54 64 class TOMLDecodeError(ValueError):
-71 179 class Flags:
-100 237 class NestedDict:
-119 271 class Output:
-157 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-285 723 def safe_parse_float(float_str):
-g 380
-381 723 def safe_parse_float(float_str):
-g 383
-384 723 def safe_parse_float(float_str):
-g 386
-387 723 def safe_parse_float(float_str):
-g 389
-390 723 def safe_parse_float(float_str):
-g 392
-393 723 def safe_parse_float(float_str):
-g 395
-396 723 def safe_parse_float(float_str):
-g 427
-428 723 def safe_parse_float(float_str):
-g 430
-431 723 def safe_parse_float(float_str):
-g 435
-436 723 def safe_parse_float(float_str):
-g 453
-454 723 def safe_parse_float(float_str):
+72 179 class Flags:
+101 237 class NestedDict:
+120 271 class Output:
+158 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+286 723 def safe_parse_float(float_str):
+g 382
+383 723 def safe_parse_float(float_str):
+g 385
+386 723 def safe_parse_float(float_str):
+g 388
+389 723 def safe_parse_float(float_str):
+g 391
+392 723 def safe_parse_float(float_str):
+g 394
+395 723 def safe_parse_float(float_str):
+g 397
+398 723 def safe_parse_float(float_str):
+g 429
+430 723 def safe_parse_float(float_str):
+g 432
+433 723 def safe_parse_float(float_str):
+g 437
+438 723 def safe_parse_float(float_str):
+g 455
+456 723 def safe_parse_float(float_str):
 file tomllib._parser.impl.cpp ../../stdlib/tomllib/_parser.py
 30 75 def __init__(self, msg: str, doc: str, pos: int) -> None:
 34 76 lineno = doc.count("\n", 0, pos) + 1
