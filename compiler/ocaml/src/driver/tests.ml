@@ -19,6 +19,7 @@ type case =
               required : string list; takes : string list;  (** its parameters without a default, and all *)
               owner : string  (** the class that defines the method, where that is a base of its class; "" *) }
   | Refused of string list * string  (** its path, and why *)
+  | Yields of string list  (** a generator, which pytest does not take: an error of the file *)
   | Bound of string  (** a name that something else than a def binds: a test if it can be called *)
 type file = {
   path : string;
@@ -84,6 +85,7 @@ let case ~is_mark ?(owner = "") ~classes (f : A.funcdef) =
     | d :: rest -> (own d && List.exists is_mark rest) || above rest
     | [] -> false in
   if f.is_async then Refused (path, "it is a coroutine function")
+  else if List.exists yields f.body && not (List.exists own f.decorators) then Yields path
   else if List.exists yields f.body then Refused (path, "it is a generator function: a call would run nothing of it")
   else if above f.decorators then Refused (path, "a decorator is above one of its marks, which would not be found: write the marks above")
   else if List.exists own f.decorators && takes <> [] then Refused (path, Printf.sprintf "it takes arguments (%s) below a decorator, which may give them" (String.concat ", " takes))
@@ -293,8 +295,8 @@ let found_beside program = files_in (Filename.dirname program)
 (* There is nothing to run: pytest's exit status, and why *)
 exception No_tests of int * string
 
-(* The files of [given], files and directories, each with the tests of it that are named, FILE::CLASS::TEST ([]: all); without
-   any, [found_beside]'s *)
+(* The files of [given], files and directories, or without any [found_beside]'s; and what runs, in the order given: a file, and a
+   test or a class of it, FILE::CLASS::TEST, or "" for all. What another one of them has in it is left out, as pytest does *)
 let find ~program given =
   let split a =   (* (a test's name has any text in its brackets) *)
     let rec go i = if i + 1 >= String.length a then (a, None) else if a.[i] = ':' && a.[i + 1] = ':' then (String.sub a 0 i, Some (String.sub a (i + 2) (String.length a - i - 2))) else go (i + 1) in
@@ -305,16 +307,13 @@ let find ~program given =
         let f, node = split a in
         if not (Sys.file_exists f) then raise (No_tests (4, "no test file " ^ f))
         else if Sys.is_directory f then List.map (fun f -> (f, None)) (files_in f) else [ (f, node) ]) given in
-  let add out (f, node) =
-    let r = Unix.realpath f in
-    if List.exists (fun (_, s, _) -> s = r) out then
-      List.map (fun ((g, s, nodes) as it) -> if s <> r then it else match node, nodes with
-          | Some n, Some l -> (g, s, Some (l @ [ n ]))
-          | _ -> (g, s, None)) out
-    else out @ [ (f, r, Option.map (fun n -> [ n ]) node) ] in
-  let found = List.map (fun (f, _, nodes) -> (f, Option.value nodes ~default:[])) (List.fold_left add [] found) in
   if found = [] then raise (No_tests (5, Printf.sprintf "no test files (test_*.py, *_test.py) %s" (if given = [] then "beside " ^ program ^ " or below" else "in " ^ String.concat ", " given)));
-  found
+  let found = List.mapi (fun i (f, node) -> (i, f, Unix.realpath f, Option.value node ~default:"")) found in
+  let has a b = a = "" || a = b || String.starts_with ~prefix:(a ^ "::") b || (not (String.contains a '[') && String.starts_with ~prefix:(a ^ "[") b) in
+  let kept = List.filter (fun (i, _, r, b) -> not (List.exists (fun (j, _, s, a) -> i <> j && r = s && has a b && (a <> b || j < i)) found)) found in
+  let path r = let _, f, _, _ = List.find (fun (_, _, s, _) -> s = r) kept in f in
+  let runs = List.map (fun (_, _, r, node) -> (path r, node)) kept in
+  (List.fold_left (fun l (f, _) -> if List.mem f l then l else l @ [ f ]) [] runs, runs)
 
 (* The modules beside a test file that it imports, directly or not, which are compiled as it is *)
 let helpers ~is_program (f : file) =
@@ -420,13 +419,13 @@ type options = {
   expression : string option;  (** -k *)
   stop_at_first : bool;  (** -x *)
 }
-let plan (o : options) files =
+let plan (o : options) ~runs files =
   let line l = String.concat "\t" l ^ "\n" in
   (if o.go_on then line [ "go on" ] else "") ^ (if o.stop_at_first then line [ "-x" ] else "")
   ^ (match o.expression with Some e -> line [ "-k"; e ] | None -> "")
-  ^ String.concat "" (List.map (fun (f, only, where) ->
+  ^ String.concat "" (List.map (fun (f, where) ->
       let path = String.concat "::" in
-      line [ "file"; f.path ] ^ String.concat "" (List.map (fun n -> line [ "only"; n ]) only)
+      line [ "file"; f.path ]
       ^ match where with
       | _ when f.syntax <> None -> line [ "module"; f.name ] ^ line [ "syntax"; Option.get f.syntax ]
       | Error why -> line [ "module"; f.name ] ^ line [ "whole"; why ]
@@ -437,7 +436,9 @@ let plan (o : options) files =
         ^ String.concat "" (List.map (function
             | Test t -> line [ "test"; path t.path; String.concat "," t.required; String.concat "," t.takes; t.owner ]
             | Bound n -> line [ "bound"; n ]
+            | Yields p -> line [ "yields"; path p ]
             | Refused (p, why) -> line [ "refused"; path p; why ]) f.tests)) files)
+  ^ String.concat "" (List.filter_map (fun (p, node) -> if List.exists (fun (f, _) -> f.path = p) files then Some (line [ "run"; p; node ]) else None) runs)
 
 (* The files that pytest would read for [tests] and that choose or set up what it runs: each conftest.py in their directories
    and those above, up to the program's, and pytest's settings there *)
@@ -456,7 +457,8 @@ type t = {
   conftests : string list;  (** files that pytest reads and this command does not *)
   source : string;  (** the runner's path, where no file is *)
   project : Semantic.Project.t;
-  files : (file * string list * file list) list;  (** each test file, the tests of it that are asked for, and the modules beside it that it imports *)
+  files : (file * file list) list;  (** each test file, and the modules beside it that it imports *)
+  runs : (string * string) list;  (** what runs, in its order: a file's path, and a test or a class of it, or "" *)
   regexps : bool;  (** a test file imports pytest: the runner has `re` *)
 }
 
@@ -475,17 +477,18 @@ let prepare ~(project : Semantic.Project.t) ~given program =
   let dirs = List.filter (fun d -> not (List.mem d std)) (Front.search_dirs ~project source) in
   let place m = Option.map fst (Front.find_in dirs m) in
   let same a b = Unix.realpath a = Unix.realpath b in
-  let files = List.map (fun (f, only) -> (read f, only)) (find ~program given) in
+  let files, runs = find ~program given in
+  let files = List.map read files in
   (* what is built is for all the tests that are found, so that it stays as it is where some of them are named. One that
      does not parse is told of when it is run *)
   let others = if given = [] then [] else
       List.filter_map (fun path ->
-          if List.exists (fun (f, _) -> same path f.path) files then None
+          if List.exists (fun f -> same path f.path) files then None
           else try Some (read path) with Syntax.Diag.Error _ -> None) (found_beside program) in
   Syntax.Diag.file := "";
-  let tests = List.map (fun f -> f.path) (List.map fst files @ others) in
+  let tests = List.map (fun f -> f.path) (files @ others) in
   let is_program m = match place m with Some p -> not (List.exists (same p) tests) | None -> false in
-  let files = List.map (fun (f, only) ->
+  let files = List.map (fun f ->
       let hs = helpers ~is_program f in
       let beside m = Filename.concat (Filename.dirname f.path) (m ^ ".py") in
       List.iter (fun m -> match place m with
@@ -496,9 +499,9 @@ let prepare ~(project : Semantic.Project.t) ~given program =
       let package = Sys.file_exists (beside "__init__") in
       match hs with
       | h :: _ when package && f.whole = None ->
-        ({ f with whole = Some (Printf.sprintf "it imports %s, a file beside it, which pytest does not find: the directory has an __init__.py" h.name) }, only, [])
-      | _ -> (f, only, hs)) files in
-  let all = List.concat_map (fun (f, _, hs) -> f :: hs) files
+        ({ f with whole = Some (Printf.sprintf "it imports %s, a file beside it, which pytest does not find: the directory has an __init__.py" h.name) }, [])
+      | _ -> (f, hs)) files in
+  let all = List.concat_map (fun (f, hs) -> f :: hs) files
             @ List.concat_map (fun f -> f :: (try helpers ~is_program f with Syntax.Diag.Error _ -> [])) others in
   (* (a module that the tests alone import is in the program too) *)
   let modules = List.sort_uniq compare (List.filter (fun m -> m <> first && is_program m) (List.concat_map (fun f -> f.imports) all)) in
@@ -544,4 +547,4 @@ let prepare ~(project : Semantic.Project.t) ~given program =
   Semantic.Context.test_names := Some (guard :: List.sort_uniq compare (List.concat_map (fun f -> f.mentions) all));
   let cwd = Unix.realpath (Sys.getcwd ()) ^ Filename.dir_sep in
   let shown p = if String.starts_with ~prefix:cwd p then String.sub p (String.length cwd) (String.length p - String.length cwd) else p in
-  { conftests = List.map shown (conftests ~program (List.map (fun (f, _, _) -> f.path) files)); source; project = { project with register = Semantic.Project.Reg_all }; files; regexps }
+  { conftests = List.map shown (conftests ~program (List.map (fun (f, _) -> f.path) files)); source; project = { project with register = Semantic.Project.Reg_all }; files; runs; regexps }

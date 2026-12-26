@@ -40,7 +40,7 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   if t.conftests <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.conftests);
   let pytest = compile_pytest ~project:t.project ~dir in
   let seen = ref [] in
-  let planned = List.map (fun ((f : Tests.file), only, helpers) ->
+  let planned = List.map (fun ((f : Tests.file), helpers) ->
       let where = match f.whole with
         | Some why -> Error why
         | None when (not each) && List.mem_assoc f.name !seen ->
@@ -48,10 +48,10 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
         | None when f.syntax <> None -> Error ""
         | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
       seen := (f.name, f.path) :: !seen;
-      (f, only, where)) t.files in
+      (f, where)) t.files in
   let plan = Filename.concat dir "plan.txt" and running = Filename.concat dir "running.txt" in
   let go files =
-    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options files));
+    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs files));
     Out_channel.with_open_bin running ignore;
     let exe, args = command in
     let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running; pytest ]) in
@@ -68,5 +68,5 @@ let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   (* (pytest's; of many processes the worst) *)
   let status = Option.value (List.find_opt (fun s -> List.mem s results) [ 4; 2; 1; 0 ]) ~default:5 in
   Printf.printf "%d test file%s, %s\n%!" n (if n = 1 then "" else "s")
-    (match status with 0 -> "all passed" | 5 -> "no tests" | 4 -> "a test that was asked for is not there" | _ -> "with failures or refusals");
+    (match status with 0 -> "all passed" | 5 -> "no tests" | 4 -> "no test ran, for the error above" | _ -> "with failures or refusals");
   exit status

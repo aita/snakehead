@@ -32,7 +32,15 @@ REFUSED = {"vm": {**BOTH}, "native": {**BOTH}}
 RUNS = [*[["tests", "-k", e] for e in ["slow", "not slow and quick", "TestWords or test_quick", "words_test and (slow or QUICK)", "nothing_at_all", "sub", "TestOne and not 2", "[p"]],
         ["tests/sub"], ["tests/test_classes.py::TestOne::test_first", "tests/sub/words_test.py"], ["tests/test_parametrize.py::test_two[p-0]"],
         ["tests/test_parametrize.py::test_two"], ["tests/test_classes.py::TestOuter"], ["tests/sub/words_test.py", "-x"], ["tests/test_raises.py::test_not_there"],
-        *[[f"bad/{name}_test.py"] for name in ["count", "default", "ids", "raises", "skip", "twice", "unknown"]]]
+        *[[f"bad/{name}_test.py"] for name in ["count", "default", "ids", "raises", "skip", "twice", "unknown", "yields", "yields_in_class"]],
+        ["bad/yields_in_class_test.py", "--continue-on-collection-errors"], ["bad/yields_test.py", "tests/sub/words_test.py", "--continue-on-collection-errors"],
+        # an expression that is none: no test runs, as with a test that is not there
+        *[["tests/sub", "-k", e] for e in ["and", "not", "a b", "(words", "words)", "a=1", "a,b", "a & b", "not not words", "()"]],
+        # the order of what is asked for, and what another one has in it
+        ["tests/test_classes.py::TestOne::test_second", "tests/sub/words_test.py", "tests/test_classes.py::TestOne::test_first"],
+        ["tests/test_late.py::TestEnd::test_two", "tests/test_late.py::test_between", "tests/test_late.py::TestEnd::test_one"],
+        ["tests/test_late.py::TestEnd::test_two", "tests/test_late.py::test_between", "tests/test_late.py::TestEnd"],
+        ["tests/test_parametrize.py::test_two[p-0]", "tests/test_late.py", "tests/test_parametrize.py::test_two"], ["tests/sub/words_test.py", "tests/sub"]]
 
 Outcomes = list[tuple[str, str]]
 failures: list[str] = []
@@ -126,6 +134,11 @@ def main() -> int:
                 (here / "refused_test.py").write_text(f"import pytest\n\n\n{line}\n\ndef test_x():\n    pass\n", encoding="utf-8")
                 status, got, why, output = by_snakehead(exe, here, options, "refused_test.py")
                 check(status == 1 and got == [("refused_test.py", "refused")] and f"pytest.{name} is not supported by Snakehead's pytest yet" in why["refused_test.py"], f"{mode}: pytest.{name}: {output}")
+            # a failure may come of what a refused test before it did not set
+            (here / "refused_test.py").write_text("import app\n\n\nclass TestState:\n    count = 0\n\n    def test_sets(self):\n        assert hasattr(app, '__nope__')\n        TestState.count = 9\n\n"
+                                                  "    def test_reads(self):\n        assert TestState.count == 9\n", encoding="utf-8")
+            status, got, why, output = by_snakehead(exe, here, options, "refused_test.py")
+            check(status == 1 and [o for _, o in got] == ["refused", "FAILED"] and why[got[1][0]] == "after a refused test, TestState::test_sets", f"{mode}: after a refused test: {output}")
             (here / "refused_test.py").unlink()
             print(f"{mode}: {'as pytest, or refused' if len(failures) == before else 'FAILED'}")
     print("ok" if not failures else f"{len(failures)} failures")
