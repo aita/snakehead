@@ -35,7 +35,7 @@ namespace snk::tally {
 // L11: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 11, void);  SNK_ROOTS((str) label_1, (Int) print_arg2, (str) print_text1);
+    SNK_DEF("main", 11, void);  SNK_ROOTS((str) label_1, (Int) print_arg2);
 
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
@@ -69,9 +69,7 @@ void main()
     } SNK_EXCEPT(OverflowError, e) {
         // L22: print("OverflowError:", e, total())
         Int print_arg2 = py::host_call(counter::total);  SNK_KEEP(print_arg2); SNK_CHECK_GC(22);
-        py::print_with(" ", " ", "OverflowError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(22);
-        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(22);
+        py::print("OverflowError:", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(22);
     } SNK_END_TRY
     // L23: print(share(0))   # the host reports a ZeroDivisionError, raised at this line
     std::int64_t share_2 = py::host_call(counter::share, 0);  SNK_CHECK_GC(23);

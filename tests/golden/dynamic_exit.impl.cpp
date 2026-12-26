@@ -396,8 +396,7 @@ void keep(Keep* k)
     Int held146 = py::dyn::len(k->seen);  SNK_KEEP(held146); SNK_CHECK_GC(146);
     Any held146_2 = py::dyn::getitem(k->seen, py::box(Int(3)));
             SNK_KEEP(held146_2); SNK_CHECK_GC(146);
-    py::print_with(" ", " ", held146);  SNK_CHECK_GC(146);
-    py::print_with(" ", "\n", held146_2);  SNK_DROP(held146_2); SNK_CHECK_GC(146);
+    py::print_in_turn(held146, held146_2);  SNK_DROP(held146_2); SNK_CHECK_GC(146);
     SNK_TRY {
         SNK_WITH(k, 148, Keep*) {
         } SNK_END_WITH  SNK_PASS();
@@ -519,9 +518,7 @@ void snk_h_top()
     Any held85_2 = dynamic_exit::callit(py::box(py::init(py::make<V>(), py::box(str("s")))));
             SNK_KEEP(held85_2); SNK_CHECK_GC(85);
 
-    py::print_with(" ", " ", held85);  SNK_DROP(held85); SNK_CHECK_GC(85);
-
-    py::print_with(" ", "\n", held85_2);  SNK_DROP(held85_2); SNK_CHECK_GC(85);
+    py::print_in_turn(held85, held85_2);  SNK_DROP(held85_2, held85); SNK_CHECK_GC(85);
 
     {
         auto&& held_2 = mixed_obj.make();  SNK_KEEP(held_2); SNK_GC();

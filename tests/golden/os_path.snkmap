@@ -1944,28 +1944,28 @@ file os_path.impl.cpp os_path.py
 238 27 print(posixpath.commonpath(sorted(names)), posixpath.commonpath(iter(["/a", "/a/b"])), posixpath.commonprefix(sorted(names)), posixpath.isjunction("a"),
 239 28 ntpath.isjunction("a"))
 242 29 print(os.path.ALLOW_MISSING, os.path.isjunction("none"))
-249 30 none: list[str] = []
-250 31 for paths in (["/a", "b"], none):
-253 32 try:
-254 33 posixpath.commonpath(paths)
-l 254 255
-257 35 print(e)
-l 256 259
-262 36 try:
-263 37 posixpath.relpath("")
-l 263 267
-269 39 print(e)
-l 268 271
-272 40 os.environ["V"] = "val"
-273 41 for text in ("$V", "${V}", "a$V/b", "$V1", "${none}", "$", "${V", "%V%", "'$V'$V", "$$V", "%none%x", "%%V%"):
-293 42 print(posixpath.expandvars(text), ntpath.expandvars(text))
-304 43 print(os.path.join("a", "b") == "a" + os.sep + "b", os.path.isabs(os.path.abspath("x")), os.path.realpath(".") == os.path.realpath(os.getcwd()))
-328 44 print(os.path.isdir("."), os.path.isfile("."), os.path.exists("none"), os.path.ismount("/"), os.path.splitext("x.py"))
-f 36 344 12 main
-347 3 import ntpath
-352 4 import os
-353 5 import posixpath
-355 7 PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/", "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.",
-393 47 main()
-f 348 394 1 <module>
-398 3 import ntpath
+248 30 none: list[str] = []
+249 31 for paths in (["/a", "b"], none):
+252 32 try:
+253 33 posixpath.commonpath(paths)
+l 253 254
+256 35 print(e)
+l 255 258
+261 36 try:
+262 37 posixpath.relpath("")
+l 262 266
+268 39 print(e)
+l 267 270
+271 40 os.environ["V"] = "val"
+272 41 for text in ("$V", "${V}", "a$V/b", "$V1", "${none}", "$", "${V", "%V%", "'$V'$V", "$$V", "%none%x", "%%V%"):
+292 42 print(posixpath.expandvars(text), ntpath.expandvars(text))
+303 43 print(os.path.join("a", "b") == "a" + os.sep + "b", os.path.isabs(os.path.abspath("x")), os.path.realpath(".") == os.path.realpath(os.getcwd()))
+327 44 print(os.path.isdir("."), os.path.isfile("."), os.path.exists("none"), os.path.ismount("/"), os.path.splitext("x.py"))
+f 36 343 12 main
+346 3 import ntpath
+351 4 import os
+352 5 import posixpath
+354 7 PATHS = ["", "a", "/", "//", "///x", "a/b", "a/b/", "/a/b.c/d.tar.gz", ".hidden", "..", "a/../b", "a/./b//c", "/..", "../../x", ".a.b", "a.",
+392 47 main()
+f 347 393 1 <module>
+397 3 import ntpath

@@ -2217,15 +2217,15 @@ void others()
                     (py::RangeLoop<true>) index157_42_range_1, (Int) index157_42_big_1,
                     (list<double>) got, (pads::Axes*) container161_17, (Int) index161_17_from_1,
                     (Int) index161_17_to_1, (py::RangeLoop<true>) index161_17_range_1,
-                    (Int) index161_17_big_1, (str) print_text1, (pads::Seats*) seats,
-                    (pads::Pad*) pad_1, (list<Optional<Int>>) comp_6,
-                    (pads::Seats*) container171_52, (Int) index171_52_from_1,
-                    (Int) index171_52_to_1, (py::RangeLoop<true>) index171_52_range_1,
-                    (Int) index171_52_big_1, (pads::Seats*) taken171_60,
-                    (pads::Seats*) container171_60, (Int) index171_60_from_1,
-                    (Int) index171_60_to_1, (py::RangeLoop<true>) index171_60_range_1,
-                    (Int) index171_60_big_1, (pads::Pad*) first),
-                    ((Int) snk_u, (pads::Pad*) sought174_24, (pads::Seats*) taken174_24,
+                    (Int) index161_17_big_1, (pads::Seats*) seats, (pads::Pad*) pad_1,
+                    (list<Optional<Int>>) comp_6, (pads::Seats*) container171_52,
+                    (Int) index171_52_from_1, (Int) index171_52_to_1,
+                    (py::RangeLoop<true>) index171_52_range_1, (Int) index171_52_big_1,
+                    (pads::Seats*) taken171_60, (pads::Seats*) container171_60,
+                    (Int) index171_60_from_1, (Int) index171_60_to_1,
+                    (py::RangeLoop<true>) index171_60_range_1, (Int) index171_60_big_1,
+                    (pads::Pad*) first, (Int) snk_u),
+                    ((pads::Pad*) sought174_24, (pads::Seats*) taken174_24,
                     (pads::Seats*) container174_24, (Int) index174_24_from_1,
                     (Int) index174_24_to_1, (py::RangeLoop<true>) index174_24_range_1,
                     (Int) index174_24_big_1, (Int) tmp_1, (pads::Plain*) plain, (Int) len_1,
@@ -2595,10 +2595,7 @@ void others()
         }
                 SNK_DROP(container161_17);
     } SNK_EXCEPT(ValueError, e) {
-        // L164: print("ValueError:", e, got)
-        py::print_with(" ", " ", "ValueError:");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(164);
-        py::print(print_text1, got);  SNK_DROP(print_text1); SNK_CHECK_GC(164);
+        py::print("ValueError:", py::text_of_exception(e), got);  SNK_CHECK_GC(164);
     } SNK_END_TRY
     SNK_TRY {
         // L166: print(axes[2])

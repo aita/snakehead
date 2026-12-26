@@ -230,7 +230,6 @@ void calls()
     dict<V*, Int> value_2 = e | tmp_12;  SNK_KEEP(value_2); SNK_DROP(tmp_12); SNK_CHECK_GC(46);
     py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(46);
     // L47: print({**e, c: 1}, {k: 0 for k in [a, a, b]})
-    // L47: print({**e, c: 1}, {k: 0 for k in [a, a, b]})
     dict<V*, Int> snk_u = dict<V*, Int>();  SNK_KEEP(snk_u); SNK_GC();
     dict<V*, Int> tmp_13 = e.copy();  SNK_KEEP(tmp_13); SNK_DROP(e); SNK_CHECK_GC(47);
     dict<V*, Int> tmp_14 = py::dict_merged(snk_u, tmp_13);
@@ -238,7 +237,6 @@ void calls()
     dict<V*, Int> tmp_15 = dict<V*, Int>{{c, 1}};  SNK_DROP(c); SNK_CHECK(47);
     dict<V*, Int> held47 = py::dict_merged(tmp_14, tmp_15);
             SNK_KEEP(held47); SNK_DROP(tmp_14); SNK_CHECK_GC(47);
-    // L47: print({**e, c: 1}, {k: 0 for k in [a, a, b]})
     dict<V*, Int> comp;  SNK_KEEP(comp);
     {
         auto&& held = list<V*>{a, a, b};  SNK_KEEP(held);
@@ -247,8 +245,7 @@ void calls()
         }
     }
     dict<V*, Int> held47_2 = comp;  SNK_KEEP(held47_2); SNK_DROP(comp);
-    py::print_with(" ", " ", held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
-    py::print_with(" ", "\n", held47_2);  SNK_DROP(held47_2); SNK_CHECK_GC(47);
+    py::print_in_turn(held47, held47_2);  SNK_DROP(held47, held47_2); SNK_CHECK_GC(47);
 }
 
 // L50: def grows() -> None:
@@ -279,7 +276,7 @@ void raises()
             {py::init(py::make<V>(), 13, 2), 2}};  SNK_CHECK(59);
             SNK_ROOTS(d, (V*) bad, (V*) late, (Int) item_1, (Optional<Int>) tmp_1, (Int) item_2,
                     (Int) item_3, (Optional<Int>) tmp_7, (dict<V*, Int>) comp,
-                    (py::shadow::ErasedWide) held, (V*) k);
+                    (py::shadow::ErasedWide) held, (V*) k, (str) print_arg1);
     py::print(d);  SNK_CHECK_GC(60);
     V* bad = py::init(py::make<V>(), -1, 0);  SNK_KEEP(bad);
     V* late = py::init(py::make<V>(), 3, 2);  SNK_KEEP(late);
@@ -375,13 +372,12 @@ void raises()
                 py::print("done", i);
             } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
                 // L107: print(i, type(e).__name__, e, len(d))
-                str print_arg1 = py::type_attr_name(py::type_of(e));
+                str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
                 // L107: print(i, type(e).__name__, e, len(d))
                 Int tmp_13 = py::len(d);  SNK_CHECK(107);
                 std::int64_t print_arg3 = tmp_13.value();
-                py::print_with(" ", " ", i, print_arg1);  SNK_CHECK(107);
-                str print_text2 = py::exception_str(e);  SNK_CHECK(107);
-                py::print(print_text2, print_arg3);  SNK_CHECK(107);
+                py::print(i, print_arg1, py::text_of_exception(e), print_arg3);
+                        SNK_DROP(print_arg1); SNK_CHECK(107);
             } SNK_END_TRY
         }
     }

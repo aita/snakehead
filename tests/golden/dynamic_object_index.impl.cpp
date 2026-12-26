@@ -164,7 +164,6 @@ void main()
     py::print(item_1);  SNK_CHECK_GC(28);
     // L29: print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
     Any held29 = py::dyn::getitem(xs->value, a);  SNK_KEEP(held29); SNK_CHECK(29);
-    // L29: print(xs[a], "abc"[a], (4, 5)[a], xs[a:])
     Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(a)) {
         Int tmp_6 = py::dyn::to_int(a);  SNK_CHECK(29);
@@ -183,9 +182,7 @@ void main()
             SNK_KEEP(held29_3); SNK_CHECK_GC(29);
     Any held29_4 = py::dyn::getslice(xs->value, a, Any(), Any());
             SNK_KEEP(held29_4); SNK_CHECK_GC(29);
-    py::print_with(" ", " ", held29, held29_2);  SNK_CHECK_GC(29);
-    py::print_with(" ", " ", held29_3);  SNK_CHECK_GC(29);
-    py::print_with(" ", "\n", held29_4);  SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
     py::dyn::setitem(xs->value, a, py::box(Int(9)));  SNK_CHECK_GC(30);
     At* key31_7 = py::init(py::make<At>(), 0);  SNK_KEEP(key31_7);
     Any aug_item31_4 = py::dyn::getitem(xs->value, py::box(key31_7));
@@ -199,7 +196,6 @@ void main()
             SNK_KEEP(held32_2); SNK_CHECK_GC(32);
     Any held32_3 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(true)));
             SNK_KEEP(held32_3); SNK_CHECK_GC(32);
-    // L32: print(xs, xs[pick(2)], xs[pick(True)], "abc"[pick(-1)])
     Any part_index = dynamic_object_index::pick(py::box(Int(-1)));  SNK_KEEP(part_index); SNK_GC();
     Int value_3;  SNK_KEEP(value_3);
     if (py::any_is_int(part_index)) {
@@ -216,9 +212,7 @@ void main()
     str item_3{};
     SNK_REQUIRE(str("abc").item(part_index_result, item_3), 32);  SNK_KEEP(item_3); SNK_GC();
     str held32_4 = item_3;  SNK_KEEP(held32_4);
-    py::print_with(" ", " ", held32);  SNK_CHECK_GC(32);
-    py::print_with(" ", " ", held32_2);  SNK_CHECK_GC(32);
-    py::print_with(" ", "\n", held32_3, held32_4);  SNK_CHECK_GC(32);
+    py::print_in_turn(held32, held32_2, held32_3, held32_4);  SNK_CHECK_GC(32);
     // L33: attempt(lambda: xs[At(7)])
     Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_0{xs}),
             []() -> const py::dyn::FuncInfo* {

@@ -49,6 +49,6 @@ f 121 130 34 outer
 133 42 print(sign(2), sign(-1), sign(0))
 148 43 print(find([1, 2, 3], 2), find([1, 2, 3], 9))
 152 44 print(tried("12"), tried("x"))
-157 45 print(Box(5).get(1), Box(5).get(0), outer(3))
-f 134 164 1 <module>
-168 42 print(sign(2), sign(-1), sign(0))
+156 45 print(Box(5).get(1), Box(5).get(0), outer(3))
+f 134 162 1 <module>
+166 42 print(sign(2), sign(-1), sign(0))

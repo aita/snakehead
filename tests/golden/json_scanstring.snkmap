@@ -934,19 +934,19 @@ l 700 710
 960 152 self.item_separator, self.key_separator).encode(o)
 961 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._indent_text(),
 965 154 def encode(self, o: Any) -> str:
-971 155 """Return a JSON string representation of a Python data structure.
-973 162 text = self._plain(o)
-974 163 if text is None:
-976 164 text = ''.join(self._chunks(o))
-983 165 return text
-988 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-994 181 def _chunks(self, o):
-1000 182 writer = _Writer(self)
-1006 183 writer.value(o, 0)
-1011 184 return writer.out
-1017 19 from json._encode import PlainEncoder, float_text
-1020 0 
-1025 19 from json._encode import PlainEncoder, float_text
+970 155 """Return a JSON string representation of a Python data structure.
+972 162 text = self._plain(o)
+973 163 if text is None:
+975 164 text = ''.join(self._chunks(o))
+982 165 return text
+987 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+993 181 def _chunks(self, o):
+999 182 writer = _Writer(self)
+1005 183 writer.value(o, 0)
+1010 184 return writer.out
+1016 19 from json._encode import PlainEncoder, float_text
+1019 0 
+1024 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -1014,14 +1014,14 @@ f 29 41 8 at
 70 20 at("", n)
 73 21 for n in range(-3, 9):
 77 22 try:
-80 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
-l 78 88
-90 25 print(n, type(e).__name__, e)
-l 89 93
-f 45 96 16 main
-99 4 from json import JSONDecoder, JSONDecodeError
-104 5 from json.decoder import scanstring
-f 100 105 1 <module>
-109 4 from json import JSONDecoder, JSONDecodeError
-123 16 def main():
-128 29 main()
+79 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
+l 78 86
+88 25 print(n, type(e).__name__, e)
+l 87 91
+f 45 94 16 main
+97 4 from json import JSONDecoder, JSONDecodeError
+102 5 from json.decoder import scanstring
+f 98 103 1 <module>
+107 4 from json import JSONDecoder, JSONDecodeError
+121 16 def main():
+126 29 main()

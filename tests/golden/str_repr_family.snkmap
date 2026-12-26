@@ -118,26 +118,26 @@ f 344 355 145 either
 457 170 print(money_text(e))
 460 171 print(euros_text(e, "8.1f"))
 463 172 print(e, [e])
-468 174 p = Point(1, 2)
-469 175 q = Pixel(3, 4)
-471 176 print(point_text(p))
-474 177 print(point_text(q))
-477 178 print(p, q, [p, q])
-484 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
-489 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
-502 183 maybe(None)
-503 184 maybe(Root())
-504 185 maybe(Middle())
-505 186 maybe(Leaf())
-506 187 maybe_named(None)
-507 188 maybe_named(Named())
-508 189 maybe_named(Labelled())
-509 190 either(3)
-510 191 either(Root())
-512 192 either(Leaf())
-f 359 514 151 main
-517 124 def __repr__(self) -> str:
-521 125 return "<color " + self.name.lower() + ">"
-f 518 522 124 Color_repr_
-525 131 def __str__(self) -> str:
-527 132 return "dark shade"
+466 174 p = Point(1, 2)
+467 175 q = Pixel(3, 4)
+469 176 print(point_text(p))
+472 177 print(point_text(q))
+475 178 print(p, q, [p, q])
+479 180 print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
+484 181 print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
+498 183 maybe(None)
+499 184 maybe(Root())
+500 185 maybe(Middle())
+501 186 maybe(Leaf())
+502 187 maybe_named(None)
+503 188 maybe_named(Named())
+504 189 maybe_named(Labelled())
+505 190 either(3)
+506 191 either(Root())
+508 192 either(Leaf())
+f 359 510 151 main
+513 124 def __repr__(self) -> str:
+517 125 return "<color " + self.name.lower() + ">"
+f 514 518 124 Color_repr_
+521 131 def __str__(self) -> str:
+523 132 return "dark shade"

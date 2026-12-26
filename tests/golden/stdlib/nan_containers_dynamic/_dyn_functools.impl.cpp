@@ -255,8 +255,7 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
                 bool tmp_24 = py::dyn::ge(snk_u_1, this->_maxsize);  SNK_CHECK(83);
                 if (tmp_24) {
                     // L84: del results[next(iter(results))]
-                    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "iter", {results});
-                            SNK_KEEP(tmp_25); SNK_CHECK(84);
+                    Any tmp_25 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_25); SNK_CHECK(84);
                     Any tmp_26 = py::dyn::run(py::dyn::Op(42), "", {tmp_25});
                             SNK_KEEP(tmp_26); SNK_CHECK(84);
                     py::dyn::run(py::dyn::Op(46), "", {results, tmp_26});

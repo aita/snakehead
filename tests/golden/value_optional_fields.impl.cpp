@@ -134,8 +134,7 @@ void main()
     Slot* s = py::init_rooted(py::make<Slot>(), Optional<Reg>{py::nothing});  SNK_KEEP(s); SNK_GC();
     // L45: print(s, s.reg is None)
     bool print_arg1 = s->reg == none;
-    str print_text0 = s->str_();  SNK_CHECK(45);
-    py::print(print_text0, print_arg1);  SNK_CHECK_GC(45);
+    py::print(py::text_of(s), print_arg1);  SNK_CHECK_GC(45);
     s->reg = py::stored<Optional<Reg>>(s, Optional<Reg>{py::some, Reg{7}});
     // L47: print(s)
     str _str_1 = s->str_();  SNK_DROP(s); SNK_CHECK(47);

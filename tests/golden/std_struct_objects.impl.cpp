@@ -596,9 +596,8 @@ void made_again()
                     : py::dyn::getattr(site_size_1, s);  SNK_KEEP(held110_2); SNK_CHECK(110);
             Any held110_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
                     SNK_KEEP(held110_3); SNK_CHECK(110);
-            py::print_with(" ", " ", held110);  SNK_DROP(held110); SNK_CHECK(110);
-            py::print_with(" ", " ", held110_2);  SNK_DROP(held110_2); SNK_CHECK(110);
-            py::print_with(" ", "\n", held110_3);  SNK_DROP(held110_3); SNK_CHECK(110);
+            py::print_in_turn(held110, held110_2, held110_3);
+                    SNK_DROP(held110, held110_2, held110_3); SNK_CHECK(110);
         }
     }
 }

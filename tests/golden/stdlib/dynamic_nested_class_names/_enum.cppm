@@ -497,10 +497,10 @@ inline const py::dyn::Method snk_dyn_Enum_methods_[] = {
          return py::box(static_cast<Enum*>(o)->repr_()); }},
     {"__str__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Enum*>(o)->str_()); }},
+         return py::box(static_cast<Enum*>(o)->Enum::str_()); }},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Enum*>(o)->hash_()); }},
+         return py::box(static_cast<Enum*>(o)->Enum::hash_()); }},
     {"__copy__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Enum*>(o)->snk_u_ZuZucopy_Zu(); }},
@@ -509,10 +509,10 @@ inline const py::dyn::Method snk_dyn_Enum_methods_[] = {
          return static_cast<Enum*>(o)->snk_u_ZuZudeepcopy_Zu(a[0]); }},
     {"_add_", snk_dyn_Enum_params6_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->_add_(a[0], a[1]); }},
+         return static_cast<Enum*>(o)->_add_(a[0], a[1]); }, true},
     {"_auto_", snk_dyn_Enum_params7_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->_auto_(a[0]); }},
+         return static_cast<Enum*>(o)->_auto_(a[0]); }, true},
 };
 inline const py::dyn::Field snk_dyn_Enum_attrs_[] = {
     {"name", [](Object* o) -> Any { return py::box(static_cast<Enum*>(o)->name()); },

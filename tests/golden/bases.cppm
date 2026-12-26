@@ -221,24 +221,25 @@ inline const py::dyn::Method snk_dyn_Base_methods_[] = {
     {"ident", snk_dyn_Base_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Item>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<Base*>(o)->ident(a0_)); }},
+        return py::box(static_cast<Base*>(o)->Base::ident(a0_)); }},
     {"count", snk_dyn_Base_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(1) : py::dyn::to_int(a[1]));
-        if (py::raised()) return Any(); return py::box(static_cast<Base*>(o)->count(a0_, a1_)); }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<Base*>(o)->Base::count(a0_, a1_)); }},
     {"name", snk_dyn_Base_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Item>(a[0], true); if (py::raised()) return Any();
-        return py::box(static_cast<Base*>(o)->name(a0_)); }},
+        return py::box(static_cast<Base*>(o)->Base::name(a0_)); }},
     {"note", snk_dyn_Base_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Base*>(o)->note(a0_); return Any(); }},
+        static_cast<Base*>(o)->Base::note(a0_); return Any(); }},
     {"maybe", snk_dyn_Base_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
-        return py::dyn::boxed(static_cast<Base*>(o)->maybe(a0_)); }},
+        return py::dyn::boxed(static_cast<Base*>(o)->Base::maybe(a0_)); }},
 };
 inline const py::dyn::Field snk_dyn_Base_attrs_[] = {
     {"size", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->size()); },
@@ -257,7 +258,7 @@ inline const py::dyn::Param snk_dyn_T_params2_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"off", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<T*>(o)->off()); }},
+         return py::dyn::boxed(static_cast<T*>(o)->T::off()); }},
     {"f", snk_dyn_T_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
@@ -265,10 +266,10 @@ inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"pair", snk_dyn_T_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<T*>(o)->pair(a0_)); }},
+        return py::box(static_cast<T*>(o)->T::pair(a0_)); }},
     {"names", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::box_list(static_cast<T*>(o)->names(), "list[str]"); }},
+         return py::dyn::box_list(static_cast<T*>(o)->T::names(), "list[str]"); }},
 };
 inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 4,
         nullptr, 0, nullptr, nullptr, 0,
@@ -286,27 +287,27 @@ inline const py::dyn::Method snk_dyn_U_methods_[] = {
     {"off", snk_dyn_U_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(3) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any(); return py::box(static_cast<U*>(o)->snk_h_own_3_off_U(a0_));
-        }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<U*>(o)->U::snk_h_own_3_off_U(a0_)); }},
     {"__eq__", snk_dyn_U_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          if (!py::any_is_object<U>(a[0])) return Any::of_type(&py::dyn::not_implemented);
         const auto a0_ = py::dyn::to_object<U>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<U*>(o)->eq_(a0_)); }},
+        return py::box(static_cast<U*>(o)->U::eq_(a0_)); }},
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<U*>(o)->hash_()); }},
+         return py::box(static_cast<U*>(o)->U::hash_()); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<U*>(o)->repr_()); }},
+         return py::box(static_cast<U*>(o)->U::repr_()); }},
     {"__lt__", snk_dyn_U_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<U>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<U*>(o)->snk_u_ZuZult_Zu(a0_)); }},
+        return py::box(static_cast<U*>(o)->U::snk_u_ZuZult_Zu(a0_)); }},
     {"__add__", snk_dyn_U_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<U*>(o)->operator+(a0_)); }},
+        return py::box(static_cast<U*>(o)->U::operator+(a0_)); }},
 };
 inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 6,
         nullptr, 0, nullptr, nullptr, 0,

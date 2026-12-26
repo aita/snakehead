@@ -78,8 +78,7 @@ SNK_SMALL str Named::repr_()
 // L37: def enums(d: dict[Color, int], e: dict[Level, int]) -> None:
 void enums(dict<Color, Int> d, dict<Level, Int> e)
 {
-    SNK_DEF("enums", 37, void);
-    SNK_ROOTS(d, e, (str) print_arg1, (str) print_text0, (str) print_arg1_2, (str) print_text0_2);
+    SNK_DEF("enums", 37, void);  SNK_ROOTS(d, e, (str) print_arg1, (str) print_arg1_2);
 
     SNK_TRY {
         // L39: print(d[Color.BLUE])
@@ -90,18 +89,16 @@ void enums(dict<Color, Int> d, dict<Level, Int> e)
         // L41: print(k, repr(k), len(k.args))
         str print_arg1 = py::exception_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(41);
         std::int64_t print_arg2 = py::len(py::exception_args(k)).value();  SNK_GC();
-        str print_text0 = py::exception_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(41);
-        py::print(print_text0, print_arg1, print_arg2);
-                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(41);
+        py::print(py::text_of_exception(k), print_arg1, print_arg2);
+                SNK_DROP(print_arg1); SNK_CHECK_GC(41);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     SNK_TRY {
         e.erase(Level::HIGH);  SNK_CHECK_GC(43);
     } SNK_EXCEPT(KeyError, k) {
         // L45: print(k, repr(k))
         str print_arg1_2 = py::exception_repr(k);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(45);
-        str print_text0_2 = py::exception_str(k);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(45);
-        py::print(print_text0_2, print_arg1_2);
-                SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(45);
+        py::print(py::text_of_exception(k), print_arg1_2);
+                SNK_DROP(print_arg1_2); SNK_CHECK_GC(45);
     } SNK_END_TRY
 }
 
@@ -142,9 +139,8 @@ Int deeper(Int n)
 void objects()
 {
     SNK_DEF("objects", 57, void);
-    SNK_ROOTS((Int) spots_1, (Int) deeper_1, (str) print_arg1, (str) print_text0,
-            (dict<Named*, Int>) d, (Int) tmp_1, (Int) deeper_2, (str) tmp_2, (set<Spot*>) s,
-            (str) tmp_3);
+    SNK_ROOTS((Int) spots_1, (Int) deeper_1, (str) print_arg1, (dict<Named*, Int>) d, (Int) tmp_1,
+            (Int) deeper_2, (str) tmp_2, (set<Spot*>) s, (str) tmp_3);
 
     SNK_TRY {
         // L59: print(spots({Spot(1, "a"): 1}))
@@ -158,8 +154,7 @@ void objects()
         py::print(deeper_1);  SNK_CHECK_GC(61);
         // L62: print(k, repr(k))
         str print_arg1 = py::exception_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(62);
-        str print_text0 = py::exception_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(62);
-        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(62);
+        py::print(py::text_of_exception(k), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(62);
     } SNK_END_TRY
     dict<Named*, Int> d = dict<Named*, Int>{{py::init(py::make<Named>(), "a"), 1}};
             SNK_KEEP(d); SNK_CHECK(63);

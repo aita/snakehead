@@ -21,5 +21,5 @@ f 33 50 10 __repr__
 66 25 print(f"{ds} {di!r}")
 70 26 ds = {"a": K(2), "c": K(4)}
 73 27 print(str(ds), [ds])
-f 54 77 1 <module>
-81 21 ds: dict[str, K] = {"a": K(1)}
+f 54 76 1 <module>
+80 21 ds: dict[str, K] = {"a": K(1)}

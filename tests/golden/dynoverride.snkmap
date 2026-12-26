@@ -14,32 +14,32 @@ g 222
 223 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 g 226
 227 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 231
-232 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 235
-236 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 239
-240 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 259
-260 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 262
-263 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 266
-267 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 270
-271 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 287
-288 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 292
-293 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 297
-298 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 300
-301 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 303
-304 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-g 307
-308 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 232
+233 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 236
+237 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 240
+241 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 260
+261 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 263
+264 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 267
+268 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 271
+272 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 288
+289 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 293
+294 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 298
+299 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 301
+302 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 304
+305 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+g 308
+309 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 file bases.impl.cpp bases.py
 g 30
 36 10 def __init__(self, n: int) -> None:
@@ -106,55 +106,55 @@ f 236 249 94 show
 f 252 258 100 <lambda>
 261 98 def same(a: U, b: U) -> None:
 267 99 try:
-270 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-l 268 292
-293 102 print("Bad", e)
-l 293 294
-f 262 295 98 same
+269 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+l 268 286
+287 102 print("Bad", e)
+l 287 288
+f 262 289 98 same
 file dynoverride.cppm dynoverride.py
 32 9 class A(bases.Base):
-76 31 class B(A):
-94 39 class C(bases.Base):
-114 70 class V(bases.U):
-158 95 class X(bases.T):
-g 223
-224 95 class X(bases.T):
-g 226
-227 95 class X(bases.T):
-g 232
-233 95 class X(bases.T):
-g 235
-236 95 class X(bases.T):
-g 238
-239 95 class X(bases.T):
-g 260
-261 95 class X(bases.T):
-g 266
-267 95 class X(bases.T):
-g 281
-282 95 class X(bases.T):
-g 284
-285 95 class X(bases.T):
-g 305
-306 95 class X(bases.T):
-g 308
-309 95 class X(bases.T):
+77 31 class B(A):
+95 39 class C(bases.Base):
+116 70 class V(bases.U):
+161 95 class X(bases.T):
+g 227
+228 95 class X(bases.T):
+g 230
+231 95 class X(bases.T):
+g 236
+237 95 class X(bases.T):
+g 239
+240 95 class X(bases.T):
+g 242
+243 95 class X(bases.T):
+g 265
+266 95 class X(bases.T):
+g 271
+272 95 class X(bases.T):
+g 286
+287 95 class X(bases.T):
+g 289
+290 95 class X(bases.T):
+g 310
+311 95 class X(bases.T):
 g 313
 314 95 class X(bases.T):
-g 316
-317 95 class X(bases.T):
-g 319
-320 95 class X(bases.T):
-g 322
-323 95 class X(bases.T):
-g 325
-326 95 class X(bases.T):
-g 340
-341 95 class X(bases.T):
-g 343
-344 95 class X(bases.T):
+g 318
+319 95 class X(bases.T):
+g 321
+322 95 class X(bases.T):
+g 324
+325 95 class X(bases.T):
+g 327
+328 95 class X(bases.T):
+g 330
+331 95 class X(bases.T):
 g 346
 347 95 class X(bases.T):
+g 349
+350 95 class X(bases.T):
+g 352
+353 95 class X(bases.T):
 file dynoverride.impl.cpp dynoverride.py
 30 10 def ident(self, x):
 52 11 return bases.Item(x.n + 1)
@@ -166,90 +166,98 @@ f 78 85 13 count
 107 17 return "A" + str(x)
 f 103 110 16 name
 113 19 def note(self, text):
-126 20 print("A", text)
-129 21 return text
-f 122 130 19 note
-133 23 def maybe(self, x):
-158 24 return int(x * 2) if x > 1 else None
-f 154 168 23 maybe
-171 27 def size(self):
-187 28 return 9
-f 184 188 27 size
-191 32 def count(self, n, step=1, more=0):
-196 33 return super().count(n, step, more) + 100
-f 192 201 32 count
-204 35 def name(self, x):
-220 36 raise ValueError("no name")
-f 216 221 35 name
-224 40 def ident(self, x):
-241 41 return self
-f 238 242 40 ident
-245 43 def name(self, x):
-f 258 262 43 name
-265 71 def __init__(self, n):
-267 72 self.n = n
-271 74 def off(self, k=3, extra=None):
-284 75 return self.n
-288 77 def __eq__(self, o):
-312 78 if self.n == 13:
-315 79 raise bases.Bad("eq")
-318 80 return isinstance(o, V) and self.n == o.n
-f 305 329 77 __eq__
-332 82 def __hash__(self):
-337 83 return self.n
-f 333 339 82 __hash__
-342 85 def __repr__(self):
-348 86 return "V%d" % self.n
-f 343 351 85 __repr__
-354 88 def __lt__(self, o):
-374 89 return self.n > o.n
-f 369 381 88 __lt__
-384 91 def __add__(self, n):
-404 92 return self.n * n
-f 400 406 91 __add__
-409 96 def pair(self, n):
-431 97 return n, "x"
-f 428 432 96 pair
-435 99 def names(self):
-454 100 return ["x", "y"]
-f 451 455 99 names
-458 102 def off(self):
-479 103 return None
-f 476 480 102 off
-483 6 import bases
-526 0 
-533 47 bases.run(A())
-534 48 a = A()
-545 49 print(
-571 59 b = B()
-573 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
-588 61 for o in [a, b]:
-597 62 print(o.count(3), o.count(3, more=1))
-608 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-617 64 f = b.count
-620 65 print(f(2, more=1))
-624 66 print(bases.Base().count(2))
-628 67 print(C().ident(bases.Item(1)) is None, C().name(3))
-637 106 u = bases.U()
-640 107 print(u.off(), u.off(8), u.off(k=9))
-653 108 bases.show(u)
-656 109 bases.show(V(4))
-657 110 bases.same(V(1), V(2))
-659 111 bases.same(V(13), V(2))
-662 112 bases.same(u, bases.U())
-669 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-698 114 try:
-699 115 [u][0].off(1, 2)
-l 699 701
-703 117 print(e)
-l 702 705
-706 118 try:
-708 119 [V(1)][0].off(1, 2, 3)
-l 707 713
-715 121 print(e)
-l 714 717
-718 122 x = X()
-720 123 print(x.pair(1), x.names(), x.off())
-730 124 bases.show(x)
-f 484 733 1 <module>
-737 6 import bases
+125 20 print("A", text)
+126 21 return text
+f 122 127 19 note
+130 23 def maybe(self, x):
+155 24 return int(x * 2) if x > 1 else None
+f 151 165 23 maybe
+168 27 def size(self):
+184 28 return 9
+f 181 185 27 size
+188 32 def count(self, n, step=1, more=0):
+193 33 return super().count(n, step, more) + 100
+f 189 198 32 count
+201 35 def name(self, x):
+217 36 raise ValueError("no name")
+f 213 218 35 name
+221 40 def ident(self, x):
+238 41 return self
+f 235 239 40 ident
+242 43 def name(self, x):
+f 255 259 43 name
+262 71 def __init__(self, n):
+264 72 self.n = n
+268 74 def off(self, k=3, extra=None):
+281 75 return self.n
+285 77 def __eq__(self, o):
+309 78 if self.n == 13:
+312 79 raise bases.Bad("eq")
+315 80 return isinstance(o, V) and self.n == o.n
+f 302 326 77 __eq__
+329 82 def __hash__(self):
+334 83 return self.n
+f 330 336 82 __hash__
+339 85 def __repr__(self):
+345 86 return "V%d" % self.n
+f 340 348 85 __repr__
+351 88 def __lt__(self, o):
+371 89 return self.n > o.n
+f 366 378 88 __lt__
+381 91 def __add__(self, n):
+401 92 return self.n * n
+f 397 403 91 __add__
+406 96 def pair(self, n):
+428 97 return n, "x"
+f 425 429 96 pair
+432 99 def names(self):
+451 100 return ["x", "y"]
+f 448 452 99 names
+455 102 def off(self):
+476 103 return None
+f 473 477 102 off
+480 6 import bases
+523 0 
+530 47 bases.run(A())
+531 48 a = A()
+542 50 a.count(2),
+544 51 a.count(2, 3, 4),
+547 52 a.count(2, more=9),
+550 53 a.ident(bases.Item(3)),
+553 54 a.name(1),
+555 55 a.note("x"),
+557 56 a.maybe(0.5),
+559 57 a.size,
+560 49 print(
+562 59 b = B()
+564 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
+576 61 for o in [a, b]:
+585 62 print(o.count(3), o.count(3, more=1))
+594 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
+602 64 f = b.count
+605 65 print(f(2, more=1))
+609 66 print(bases.Base().count(2))
+612 67 print(C().ident(bases.Item(1)) is None, C().name(3))
+620 106 u = bases.U()
+623 107 print(u.off(), u.off(8), u.off(k=9))
+635 108 bases.show(u)
+638 109 bases.show(V(4))
+639 110 bases.same(V(1), V(2))
+641 111 bases.same(V(13), V(2))
+644 112 bases.same(u, bases.U())
+649 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
+670 114 try:
+671 115 [u][0].off(1, 2)
+l 671 673
+675 117 print(e)
+l 674 677
+678 118 try:
+680 119 [V(1)][0].off(1, 2, 3)
+l 679 685
+687 121 print(e)
+l 686 689
+690 122 x = X()
+692 123 print(x.pair(1), x.names(), x.off())
+701 124 bases.show(x)
+f 481 704 1 <module>
+708 6 import bases

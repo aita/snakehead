@@ -24,6 +24,7 @@ module;
 module graphlib;
 
 import snakehead;
+import _dyn_builtins;
 
 namespace snk::graphlib {
 
@@ -596,7 +597,7 @@ Any TopologicalSorter::_find_cycle()
     n2i = this->_node2info;
             SNK_ROOTS_IN(py::ctx(), this, n2i, stack, itstack, seen, node2stacki, node,
                     (Any) _dyn_node_223_8, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Any) tmp_9, (Int) tmp_12, (Any) tmp_16);
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Int) tmp_12, (Any) tmp_16);
     stack = py::box(list<Any>());  SNK_KEEP(stack);
     itstack = py::box(list<Any>());  SNK_KEEP(itstack);
     seen = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(seen); SNK_CHECK(220);
@@ -682,9 +683,8 @@ Any TopologicalSorter::_find_cycle()
                 Any tmp_9 = py::dyn::is_exactly<NodeInfo_>(tmp_8)
                         ? py::dyn::as_a<NodeInfo_>(tmp_8)->successors
                         : py::dyn::getattr(site_successors_1, tmp_8);
-                        SNK_KEEP(tmp_9); SNK_CHECK(236);
-                Any tmp_10 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_9});
-                        SNK_DROP(tmp_8, tmp_9); SNK_CHECK(236);
+                        SNK_DROP(tmp_8); SNK_CHECK(236);
+                Any tmp_10 = py::dyn::iterator_of(tmp_9);  SNK_CHECK(236);
                 Any tmp_11 = py::dyn::getattr(site_next_1, tmp_10);  SNK_CHECK(236);
                 py::dyn::callmethod(site_append_1, itstack, {tmp_11});  SNK_CHECK(236);
                 // L237: node2stacki[node] = len(stack)

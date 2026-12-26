@@ -134,51 +134,51 @@ f 371 380 81 callit
 391 145 raise ValueError("n" * i)
 l 389 393
 396 146 print(len(k.seen), k.seen[3])
-401 147 try:
-402 148 with k:
-l 402 403
-l 402 404
-406 151 print(e)
-l 405 408
-f 384 409 142 keep
-412 0 
-434 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-453 67 go(W(r))
-456 68 go(V(r))
-461 69 print(noexc(W(3)))
-465 70 print(noexc(V(T())) is None)
-469 71 print(fin(W(1)))
-473 72 print(list(gen(W("x"))))
-l 478 482
-l 483 484
-486 73 try:
-488 74 print(list(gen(W(T()))))
-l 493 497
-l 498 499
-l 487 501
-503 76 print(repr(e), repr(e.__context__))
-l 502 507
-508 77 w = W(5)
-511 78 print(w.__exit__(None, None, None))
-516 85 print(callit(W(7)), callit(V("s")))
-526 116 with Mixed() as three:
-533 117 print(three)
-535 118 raise OSError(2, "no")
-l 529 536
-538 116 with Mixed() as three:
-539 119 with Bools():
-543 120 raise KeyError(1)
-l 541 544
-546 119 with Bools():
-547 121 try:
-548 122 with Bools(), Nones():
-555 123 raise IndexError("i")
-l 553 556
-558 122 with Bools(), Nones():
-l 550 559
-l 548 562
-564 125 print(e)
-l 563 566
-569 154 keep(Keep())
-f 413 571 1 <module>
-575 0 
+400 147 try:
+401 148 with k:
+l 401 402
+l 401 403
+405 151 print(e)
+l 404 407
+f 384 408 142 keep
+411 0 
+433 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+452 67 go(W(r))
+455 68 go(V(r))
+460 69 print(noexc(W(3)))
+464 70 print(noexc(V(T())) is None)
+468 71 print(fin(W(1)))
+472 72 print(list(gen(W("x"))))
+l 477 481
+l 482 483
+485 73 try:
+487 74 print(list(gen(W(T()))))
+l 492 496
+l 497 498
+l 486 500
+502 76 print(repr(e), repr(e.__context__))
+l 501 506
+507 77 w = W(5)
+510 78 print(w.__exit__(None, None, None))
+515 85 print(callit(W(7)), callit(V("s")))
+523 116 with Mixed() as three:
+530 117 print(three)
+532 118 raise OSError(2, "no")
+l 526 533
+535 116 with Mixed() as three:
+536 119 with Bools():
+540 120 raise KeyError(1)
+l 538 541
+543 119 with Bools():
+544 121 try:
+545 122 with Bools(), Nones():
+552 123 raise IndexError("i")
+l 550 553
+555 122 with Bools(), Nones():
+l 547 556
+l 545 559
+561 125 print(e)
+l 560 563
+566 154 keep(Keep())
+f 412 568 1 <module>
+572 0 

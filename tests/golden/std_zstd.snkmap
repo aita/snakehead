@@ -71,66 +71,66 @@ g 417
 418 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
 g 423
 424 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 427
-428 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 435
-436 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 438
-439 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 442
-443 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 446
-447 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 451
-452 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 455
-456 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 464
-465 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 469
-470 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 473
-474 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 479
-480 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 493
-494 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 497
-498 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 501
-502 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 505
-506 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 513
-514 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 518
-519 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 528
-529 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 535
-536 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 542
-543 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 547
-548 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 552
-553 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 557
-558 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 562
-563 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 567
-568 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 571
-572 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 576
-577 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 598
-599 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 602
-603 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
-g 609
-610 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 428
+429 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 436
+437 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 439
+440 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 443
+444 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 447
+448 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 452
+453 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 456
+457 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 465
+466 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 470
+471 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 474
+475 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 480
+481 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 494
+495 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 498
+499 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 502
+503 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 506
+507 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 514
+515 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 519
+520 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 529
+530 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 536
+537 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 543
+544 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 548
+549 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 553
+554 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 558
+559 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 563
+564 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 568
+569 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 572
+573 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 577
+578 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 599
+600 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 603
+604 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
+g 610
+611 378 return [population[j] for j in self._weighted(len(population), w, c, k)]
 file random.impl.cpp ../../stdlib/random.py
 81 594 def _start(self, x: int | None) -> None:
 84 597 def seed(self, a: int | None = None) -> None:
@@ -644,204 +644,202 @@ g 1725
 1726 2164 def __next__(self) -> str:
 g 1728
 1729 2164 def __next__(self) -> str:
-g 1733
-1734 2164 def __next__(self) -> str:
-g 1736
-1737 2164 def __next__(self) -> str:
-g 1742
-1743 2164 def __next__(self) -> str:
-g 1770
-1771 2164 def __next__(self) -> str:
-g 1776
-1777 2164 def __next__(self) -> str:
-g 1780
-1781 2164 def __next__(self) -> str:
-g 1786
-1787 2164 def __next__(self) -> str:
-g 1793
-1794 2164 def __next__(self) -> str:
-g 1796
-1797 2164 def __next__(self) -> str:
-g 1799
-1800 2164 def __next__(self) -> str:
-g 1802
-1803 2164 def __next__(self) -> str:
-g 1805
-1806 2164 def __next__(self) -> str:
-g 1808
-1809 2164 def __next__(self) -> str:
-g 1814
-1815 2164 def __next__(self) -> str:
-g 1820
-1821 2164 def __next__(self) -> str:
-g 1827
-1828 2164 def __next__(self) -> str:
-g 1832
-1833 2164 def __next__(self) -> str:
-g 1846
-1847 2164 def __next__(self) -> str:
-g 1863
-1864 2164 def __next__(self) -> str:
-g 1869
-1870 2164 def __next__(self) -> str:
-g 1873
-1874 2164 def __next__(self) -> str:
-g 1877
-1878 2164 def __next__(self) -> str:
-g 1932
-1933 2164 def __next__(self) -> str:
-g 1935
-1936 2164 def __next__(self) -> str:
-g 1938
-1939 2164 def __next__(self) -> str:
-g 1941
-1942 2164 def __next__(self) -> str:
-g 1944
-1945 2164 def __next__(self) -> str:
-g 1947
-1948 2164 def __next__(self) -> str:
-g 1950
-1951 2164 def __next__(self) -> str:
-g 1953
-1954 2164 def __next__(self) -> str:
-g 1956
-1957 2164 def __next__(self) -> str:
-g 1959
-1960 2164 def __next__(self) -> str:
-g 1962
-1963 2164 def __next__(self) -> str:
-g 1967
-1968 2164 def __next__(self) -> str:
-g 1970
-1971 2164 def __next__(self) -> str:
-g 1976
-1977 2164 def __next__(self) -> str:
-g 1980
-1981 2164 def __next__(self) -> str:
-g 1984
-1985 2164 def __next__(self) -> str:
-g 1988
-1989 2164 def __next__(self) -> str:
-g 1992
-1993 2164 def __next__(self) -> str:
-g 1998
-1999 2164 def __next__(self) -> str:
-g 2001
-2002 2164 def __next__(self) -> str:
-g 2004
-2005 2164 def __next__(self) -> str:
-g 2008
-2009 2164 def __next__(self) -> str:
-g 2012
-2013 2164 def __next__(self) -> str:
-g 2015
-2016 2164 def __next__(self) -> str:
-g 2019
-2020 2164 def __next__(self) -> str:
-g 2023
-2024 2164 def __next__(self) -> str:
-g 2026
-2027 2164 def __next__(self) -> str:
-g 2030
-2031 2164 def __next__(self) -> str:
-g 2074
-2075 2164 def __next__(self) -> str:
-g 2079
-2080 2164 def __next__(self) -> str:
-g 2083
-2084 2164 def __next__(self) -> str:
-g 2086
-2087 2164 def __next__(self) -> str:
-g 2089
-2090 2164 def __next__(self) -> str:
-g 2092
-2093 2164 def __next__(self) -> str:
-g 2095
-2096 2164 def __next__(self) -> str:
-g 2098
-2099 2164 def __next__(self) -> str:
-g 2101
-2102 2164 def __next__(self) -> str:
-g 2104
-2105 2164 def __next__(self) -> str:
-g 2107
-2108 2164 def __next__(self) -> str:
-g 2111
-2112 2164 def __next__(self) -> str:
-g 2114
-2115 2164 def __next__(self) -> str:
-g 2118
-2119 2164 def __next__(self) -> str:
-g 2161
-2162 2164 def __next__(self) -> str:
-g 2167
-2168 2164 def __next__(self) -> str:
-g 2170
-2171 2164 def __next__(self) -> str:
-g 2173
-2174 2164 def __next__(self) -> str:
-g 2176
-2177 2164 def __next__(self) -> str:
-g 2179
-2180 2164 def __next__(self) -> str:
-g 2182
-2183 2164 def __next__(self) -> str:
-g 2186
-2187 2164 def __next__(self) -> str:
-g 2189
-2190 2164 def __next__(self) -> str:
-g 2193
-2194 2164 def __next__(self) -> str:
-g 2197
-2198 2164 def __next__(self) -> str:
-g 2203
-2204 2164 def __next__(self) -> str:
-g 2207
-2208 2164 def __next__(self) -> str:
-g 2213
-2214 2164 def __next__(self) -> str:
-g 2217
-2218 2164 def __next__(self) -> str:
-g 2222
-2223 2164 def __next__(self) -> str:
-g 2228
-2229 2164 def __next__(self) -> str:
-g 2232
-2233 2164 def __next__(self) -> str:
-g 2238
-2239 2164 def __next__(self) -> str:
-g 2241
-2242 2164 def __next__(self) -> str:
-g 2269
-2270 2164 def __next__(self) -> str:
-g 2275
-2276 2164 def __next__(self) -> str:
-g 2278
-2279 2164 def __next__(self) -> str:
-g 2281
-2282 2164 def __next__(self) -> str:
-g 2284
-2285 2164 def __next__(self) -> str:
-g 2287
-2288 2164 def __next__(self) -> str:
-g 2291
-2292 2164 def __next__(self) -> str:
-g 2297
-2298 2164 def __next__(self) -> str:
-g 2300
-2301 2164 def __next__(self) -> str:
-g 2332
-2333 2164 def __next__(self) -> str:
-g 2338
-2339 2164 def __next__(self) -> str:
-g 2342
-2343 2164 def __next__(self) -> str:
-g 2347
-2348 2164 def __next__(self) -> str:
-g 2354
-2355 2164 def __next__(self) -> str:
-g 2357
-2358 2164 def __next__(self) -> str:
+g 1734
+1735 2164 def __next__(self) -> str:
+g 1737
+1738 2164 def __next__(self) -> str:
+g 1743
+1744 2164 def __next__(self) -> str:
+g 1771
+1772 2164 def __next__(self) -> str:
+g 1777
+1778 2164 def __next__(self) -> str:
+g 1781
+1782 2164 def __next__(self) -> str:
+g 1787
+1788 2164 def __next__(self) -> str:
+g 1794
+1795 2164 def __next__(self) -> str:
+g 1798
+1799 2164 def __next__(self) -> str:
+g 1801
+1802 2164 def __next__(self) -> str:
+g 1804
+1805 2164 def __next__(self) -> str:
+g 1807
+1808 2164 def __next__(self) -> str:
+g 1810
+1811 2164 def __next__(self) -> str:
+g 1816
+1817 2164 def __next__(self) -> str:
+g 1822
+1823 2164 def __next__(self) -> str:
+g 1829
+1830 2164 def __next__(self) -> str:
+g 1834
+1835 2164 def __next__(self) -> str:
+g 1848
+1849 2164 def __next__(self) -> str:
+g 1865
+1866 2164 def __next__(self) -> str:
+g 1871
+1872 2164 def __next__(self) -> str:
+g 1875
+1876 2164 def __next__(self) -> str:
+g 1879
+1880 2164 def __next__(self) -> str:
+g 1934
+1935 2164 def __next__(self) -> str:
+g 1937
+1938 2164 def __next__(self) -> str:
+g 1940
+1941 2164 def __next__(self) -> str:
+g 1943
+1944 2164 def __next__(self) -> str:
+g 1946
+1947 2164 def __next__(self) -> str:
+g 1949
+1950 2164 def __next__(self) -> str:
+g 1952
+1953 2164 def __next__(self) -> str:
+g 1955
+1956 2164 def __next__(self) -> str:
+g 1958
+1959 2164 def __next__(self) -> str:
+g 1961
+1962 2164 def __next__(self) -> str:
+g 1964
+1965 2164 def __next__(self) -> str:
+g 1969
+1970 2164 def __next__(self) -> str:
+g 1972
+1973 2164 def __next__(self) -> str:
+g 1978
+1979 2164 def __next__(self) -> str:
+g 1982
+1983 2164 def __next__(self) -> str:
+g 1986
+1987 2164 def __next__(self) -> str:
+g 1990
+1991 2164 def __next__(self) -> str:
+g 1994
+1995 2164 def __next__(self) -> str:
+g 2000
+2001 2164 def __next__(self) -> str:
+g 2003
+2004 2164 def __next__(self) -> str:
+g 2006
+2007 2164 def __next__(self) -> str:
+g 2010
+2011 2164 def __next__(self) -> str:
+g 2014
+2015 2164 def __next__(self) -> str:
+g 2017
+2018 2164 def __next__(self) -> str:
+g 2021
+2022 2164 def __next__(self) -> str:
+g 2025
+2026 2164 def __next__(self) -> str:
+g 2028
+2029 2164 def __next__(self) -> str:
+g 2032
+2033 2164 def __next__(self) -> str:
+g 2076
+2077 2164 def __next__(self) -> str:
+g 2081
+2082 2164 def __next__(self) -> str:
+g 2085
+2086 2164 def __next__(self) -> str:
+g 2088
+2089 2164 def __next__(self) -> str:
+g 2091
+2092 2164 def __next__(self) -> str:
+g 2094
+2095 2164 def __next__(self) -> str:
+g 2097
+2098 2164 def __next__(self) -> str:
+g 2100
+2101 2164 def __next__(self) -> str:
+g 2103
+2104 2164 def __next__(self) -> str:
+g 2106
+2107 2164 def __next__(self) -> str:
+g 2109
+2110 2164 def __next__(self) -> str:
+g 2113
+2114 2164 def __next__(self) -> str:
+g 2116
+2117 2164 def __next__(self) -> str:
+g 2120
+2121 2164 def __next__(self) -> str:
+g 2163
+2164 2164 def __next__(self) -> str:
+g 2169
+2170 2164 def __next__(self) -> str:
+g 2172
+2173 2164 def __next__(self) -> str:
+g 2175
+2176 2164 def __next__(self) -> str:
+g 2178
+2179 2164 def __next__(self) -> str:
+g 2181
+2182 2164 def __next__(self) -> str:
+g 2184
+2185 2164 def __next__(self) -> str:
+g 2188
+2189 2164 def __next__(self) -> str:
+g 2191
+2192 2164 def __next__(self) -> str:
+g 2195
+2196 2164 def __next__(self) -> str:
+g 2199
+2200 2164 def __next__(self) -> str:
+g 2205
+2206 2164 def __next__(self) -> str:
+g 2209
+2210 2164 def __next__(self) -> str:
+g 2215
+2216 2164 def __next__(self) -> str:
+g 2219
+2220 2164 def __next__(self) -> str:
+g 2224
+2225 2164 def __next__(self) -> str:
+g 2230
+2231 2164 def __next__(self) -> str:
+g 2234
+2235 2164 def __next__(self) -> str:
+g 2240
+2241 2164 def __next__(self) -> str:
+g 2243
+2244 2164 def __next__(self) -> str:
+g 2271
+2272 2164 def __next__(self) -> str:
+g 2277
+2278 2164 def __next__(self) -> str:
+g 2280
+2281 2164 def __next__(self) -> str:
+g 2283
+2284 2164 def __next__(self) -> str:
+g 2286
+2287 2164 def __next__(self) -> str:
+g 2289
+2290 2164 def __next__(self) -> str:
+g 2293
+2294 2164 def __next__(self) -> str:
+g 2299
+2300 2164 def __next__(self) -> str:
+g 2302
+2303 2164 def __next__(self) -> str:
+g 2334
+2335 2164 def __next__(self) -> str:
+g 2340
+2341 2164 def __next__(self) -> str:
+g 2344
+2345 2164 def __next__(self) -> str:
+g 2349
+2350 2164 def __next__(self) -> str:
+g 2356
+2357 2164 def __next__(self) -> str:
 g 2360
 2361 2164 def __next__(self) -> str:
 g 2363
@@ -850,26 +848,26 @@ g 2366
 2367 2164 def __next__(self) -> str:
 g 2369
 2370 2164 def __next__(self) -> str:
-g 2375
-2376 2164 def __next__(self) -> str:
-g 2380
-2381 2164 def __next__(self) -> str:
-g 2387
-2388 2164 def __next__(self) -> str:
-g 2392
-2393 2164 def __next__(self) -> str:
-g 2503
-2504 2164 def __next__(self) -> str:
-g 2520
-2521 2164 def __next__(self) -> str:
+g 2372
+2373 2164 def __next__(self) -> str:
+g 2378
+2379 2164 def __next__(self) -> str:
+g 2383
+2384 2164 def __next__(self) -> str:
+g 2390
+2391 2164 def __next__(self) -> str:
+g 2395
+2396 2164 def __next__(self) -> str:
+g 2506
+2507 2164 def __next__(self) -> str:
 g 2523
 2524 2164 def __next__(self) -> str:
 g 2526
 2527 2164 def __next__(self) -> str:
 g 2529
 2530 2164 def __next__(self) -> str:
-g 2538
-2539 2164 def __next__(self) -> str:
+g 2532
+2533 2164 def __next__(self) -> str:
 g 2541
 2542 2164 def __next__(self) -> str:
 g 2544
@@ -884,54 +882,56 @@ g 2556
 2557 2164 def __next__(self) -> str:
 g 2559
 2560 2164 def __next__(self) -> str:
-g 2564
-2565 2164 def __next__(self) -> str:
+g 2562
+2563 2164 def __next__(self) -> str:
 g 2567
 2568 2164 def __next__(self) -> str:
 g 2570
 2571 2164 def __next__(self) -> str:
-g 2576
-2577 2164 def __next__(self) -> str:
-g 2581
-2582 2164 def __next__(self) -> str:
-g 2585
-2586 2164 def __next__(self) -> str:
-g 2590
-2591 2164 def __next__(self) -> str:
-g 2594
-2595 2164 def __next__(self) -> str:
+g 2573
+2574 2164 def __next__(self) -> str:
+g 2579
+2580 2164 def __next__(self) -> str:
+g 2584
+2585 2164 def __next__(self) -> str:
+g 2588
+2589 2164 def __next__(self) -> str:
+g 2593
+2594 2164 def __next__(self) -> str:
 g 2597
 2598 2164 def __next__(self) -> str:
 g 2600
 2601 2164 def __next__(self) -> str:
 g 2603
 2604 2164 def __next__(self) -> str:
-g 2607
-2608 2164 def __next__(self) -> str:
+g 2606
+2607 2164 def __next__(self) -> str:
 g 2610
 2611 2164 def __next__(self) -> str:
-g 2614
-2615 2164 def __next__(self) -> str:
+g 2613
+2614 2164 def __next__(self) -> str:
 g 2617
 2618 2164 def __next__(self) -> str:
-g 2623
-2624 2164 def __next__(self) -> str:
-g 2628
-2629 2164 def __next__(self) -> str:
-g 2634
-2635 2164 def __next__(self) -> str:
-g 2688
-2689 2164 def __next__(self) -> str:
-g 2692
-2693 2164 def __next__(self) -> str:
+g 2620
+2621 2164 def __next__(self) -> str:
+g 2626
+2627 2164 def __next__(self) -> str:
+g 2631
+2632 2164 def __next__(self) -> str:
+g 2637
+2638 2164 def __next__(self) -> str:
+g 2691
+2692 2164 def __next__(self) -> str:
 g 2695
 2696 2164 def __next__(self) -> str:
 g 2698
 2699 2164 def __next__(self) -> str:
 g 2701
 2702 2164 def __next__(self) -> str:
-g 2705
-2706 2164 def __next__(self) -> str:
+g 2704
+2705 2164 def __next__(self) -> str:
+g 2708
+2709 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1600 101 def __init__(self) -> None:
 1602 102 self._closed = False
@@ -2833,27 +2833,27 @@ l 944 947
 952 12 import io
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
-80 56 class ZstdFile(CompressedFile):
-g 172
-173 56 class ZstdFile(CompressedFile):
-g 177
-178 56 class ZstdFile(CompressedFile):
-g 180
-181 56 class ZstdFile(CompressedFile):
-g 183
-184 56 class ZstdFile(CompressedFile):
-g 186
-187 56 class ZstdFile(CompressedFile):
-g 217
-218 56 class ZstdFile(CompressedFile):
+81 56 class ZstdFile(CompressedFile):
+g 174
+175 56 class ZstdFile(CompressedFile):
+g 179
+180 56 class ZstdFile(CompressedFile):
+g 182
+183 56 class ZstdFile(CompressedFile):
+g 185
+186 56 class ZstdFile(CompressedFile):
+g 188
+189 56 class ZstdFile(CompressedFile):
 g 220
 221 56 class ZstdFile(CompressedFile):
-g 224
-225 56 class ZstdFile(CompressedFile):
+g 223
+224 56 class ZstdFile(CompressedFile):
 g 227
 228 56 class ZstdFile(CompressedFile):
-g 233
-234 56 class ZstdFile(CompressedFile):
+g 230
+231 56 class ZstdFile(CompressedFile):
+g 236
+237 56 class ZstdFile(CompressedFile):
 file compression.zstd.impl.cpp ../../stdlib/compression/zstd.py
 41 35 def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 45 36 self._zstd_dict: Any = zstd_dict
@@ -2942,156 +2942,156 @@ f 33 50 10 tried
 72 20 packed = zstd.compress(b"0123456789" * 90, options=given)
 75 21 info = zstd.get_frame_info(packed)
 81 22 print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) == len(packed))
-l 72 91
-93 24 print(numbers, type(e).__name__, e)
-l 92 96
-f 54 97 17 options
-100 27 def dictionaries(rng: random.Random) -> None:
-117 28 words = [b"alpha", b"beta", b"gamma", b"delta", b"epsilon", b"zeta", b"eta", b"theta"]
-121 29 samples = [b" ".join([rng.choice(words) for _ in range(30)]) + str(i).encode() for i in range(400)]
-143 30 trained = zstd.train_dict(samples, 2000)
-147 31 print(0 < len(trained) <= 2000, trained.dict_id != 0, len(trained.dict_content) == len(trained), repr(trained).startswith("<ZstdDict dict_id="))
-154 32 data = samples[7]
-158 33 plain = len(zstd.compress(data))
-163 34 for turn in range(3):
-167 35 if turn == 0:
-168 36 packed = zstd.compress(data, zstd_dict=trained)
-171 37 back = zstd.decompress(packed, trained)
-173 38 elif turn == 1:
-174 39 packed = zstd.compress(data, 5, zstd_dict=trained.as_digested_dict)
-177 40 back = zstd.decompress(packed, trained.as_undigested_dict)
-180 42 packed = zstd.compress(data, zstd_dict=trained.as_undigested_dict)
-183 43 back = zstd.decompress(packed, trained.as_digested_dict)
-188 44 print(turn, len(packed) < plain, back == data, zstd.get_frame_info(packed).dictionary_id == trained.dict_id)
-195 45 print(tried(packed))
-199 46 raw = ZstdDict(data, is_raw=True)
-202 47 print(repr(raw), len(raw), raw.dict_id, raw.dict_content == data)
-205 48 packed = zstd.compress(data, zstd_dict=raw.as_prefix)
-209 49 print(len(packed) < plain, zstd.decompress(packed, raw.as_prefix) == data)
-214 50 final = zstd.finalize_dict(raw, samples, 1000, 3)
-218 51 print(final.dict_id != 0, zstd.decompress(zstd.compress(data, zstd_dict=final), final) == data)
-227 52 c = ZstdCompressor(zstd_dict=trained)
-231 53 for i in range(3):
-235 54 packed = c.compress(samples[i], ZstdCompressor.FLUSH_FRAME)
-240 55 print(zstd.decompress(packed, trained) == samples[i])
-248 56 for turn in range(6):
-251 57 try:
-252 58 if turn == 0:
-253 59 ZstdDict(b"1234567")
-255 60 elif turn == 1:
-256 61 ZstdDict(b"12345678")
-258 62 elif turn == 2:
-259 63 zstd.train_dict([], 100)
-260 64 elif turn == 3:
-261 65 zstd.train_dict(samples, 0)
-262 66 elif turn == 4:
-263 67 zstd.train_dict([b"a", b"b"], 100)
-267 69 zstd.finalize_dict(raw, [b"", b""], 100, 1)
-271 70 print("no error")
-l 252 272
-274 72 print(turn, type(e).__name__, e)
-l 273 277
-f 101 280 27 dictionaries
-283 75 def main() -> None:
-323 76 rng = random.Random(13)
-325 77 text = b"some text, some more text\n" * 400
-328 78 noise = bytes([rng.randrange(256) for _ in range(6000)])
-339 79 print(zstd.COMPRESSION_LEVEL_DEFAULT, zstd.zstd_version == f"{zstd.zstd_version_info[0]}.{zstd.zstd_version_info[1]}.{zstd.zstd_version_info[2]}")
-352 80 for data in (b"", b"a", text, noise, b"\0" * 100000):
-356 81 for level in (-5, 0, 1, 12):
-359 82 packed = zstd.compress(data, level)
-365 83 print(len(data), level, packed[:4], zstd.decompress(packed) == data, zstd.get_frame_info(packed), zstd.get_frame_size(packed) == len(packed))
-386 84 c = ZstdCompressor()
-390 85 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
-420 86 first = c.last_mode
-422 87 packed += c.flush(ZstdCompressor.FLUSH_BLOCK)
-424 88 d = ZstdDecompressor()
-426 89 got = d.decompress(packed)
-427 90 print(first, c.last_mode, got == data, d.eof, d.needs_input)
-429 91 packed += c.flush()
-431 92 d = ZstdDecompressor()
-433 93 got = b""
-434 94 for at in range(0, len(packed), 401):
-441 95 got += d.decompress(packed[at:at + 401])
-447 96 print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode, zstd.get_frame_info(packed))
-459 97 packed = zstd.compress(text)
-461 98 d = ZstdDecompressor()
-463 99 steps: list[str] = []
-464 100 got = d.decompress(packed + b"after", 1000)
-466 101 while not d.eof:
-467 102 steps.append(f"{len(got)} {d.needs_input}")
-469 103 got += d.decompress(b"", 3000)
-472 104 print(steps, got == text, d.unused_data, d.needs_input)
-474 105 d = ZstdDecompressor()
-478 106 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
-490 107 print(zstd.decompress(packed + packed) == text * 2)
-496 108 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]), tried(packed + b"no stream"), sep="\n")
-505 109 for at in (0, 3):
-510 110 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-523 112 print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
-530 114 for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
-540 115 options(given)
-543 116 options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
-547 117 for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
-555 118 print(p.name, p.value, p.bounds())
-564 119 print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
-576 120 dictionaries(rng)
-578 122 small: dict[int, int] = {DecompressionParameter.window_log_max: 10}
-581 123 big = zstd.compress(noise + noise, options={CompressionParameter.window_log: 14, CompressionParameter.content_size_flag: 0})
-586 124 wrong: Any = 3
-587 125 for turn in range(14):
-590 126 c = ZstdCompressor()
-592 127 d = ZstdDecompressor()
-594 128 try:
-595 129 if turn == 0:
-596 130 zstd.compress(b"", 100)
-598 131 elif turn == 1:
-599 132 zstd.compress(b"", 2**40)
-602 133 elif turn == 2:
-604 134 print(len(c.flush()) > 0, len(c.flush()) > 0)
-609 135 elif turn == 3:
-610 136 c.set_pledged_input_size(2**62)
-613 137 c.flush()
-614 138 elif turn == 4:
-615 139 d.decompress(packed)
-616 140 d.decompress(b"")
-617 141 elif turn == 5:
-618 142 try:
-619 143 d.decompress(b"no stream at all")
-l 619 620
-622 145 print(e, d.needs_input, d.eof)
-l 621 626
-628 146 print(d.decompress(packed) == text)
-631 147 elif turn == 6:
-632 148 c.set_pledged_input_size(5)
-634 149 print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
-642 150 elif turn == 7:
-643 151 c.set_pledged_input_size(5)
-644 152 c.compress(b"hell", ZstdCompressor.FLUSH_FRAME)
-646 153 elif turn == 8:
-647 154 c.compress(b"x")
-648 155 c.set_pledged_input_size(None)
-649 156 elif turn == 9:
-650 157 c.set_pledged_input_size(-1)
-651 158 elif turn == 10:
-652 159 zstd.compress(b"", 1, {100: 1})
-655 160 elif turn == 11:
-656 161 zstd.compress(b"", zstd_dict=wrong)
-658 162 elif turn == 12:
-659 163 zstd.decompress(big, options=small)
-662 165 zstd.get_frame_size(packed[:-1])
-664 166 print("no error")
-l 595 665
-668 168 print(turn, type(e).__name__, e)
-l 667 671
-675 169 try:
-676 170 zstd.get_frame_info(b"no")
-l 676 677
-679 172 print(e)
-l 678 681
-f 284 682 75 main
-685 3 import random
-691 6 from compression import zstd
-693 175 main()
-f 686 694 1 <module>
-698 3 import random
+l 72 90
+92 24 print(numbers, type(e).__name__, e)
+l 91 95
+f 54 96 17 options
+99 27 def dictionaries(rng: random.Random) -> None:
+116 28 words = [b"alpha", b"beta", b"gamma", b"delta", b"epsilon", b"zeta", b"eta", b"theta"]
+120 29 samples = [b" ".join([rng.choice(words) for _ in range(30)]) + str(i).encode() for i in range(400)]
+142 30 trained = zstd.train_dict(samples, 2000)
+146 31 print(0 < len(trained) <= 2000, trained.dict_id != 0, len(trained.dict_content) == len(trained), repr(trained).startswith("<ZstdDict dict_id="))
+153 32 data = samples[7]
+157 33 plain = len(zstd.compress(data))
+162 34 for turn in range(3):
+166 35 if turn == 0:
+167 36 packed = zstd.compress(data, zstd_dict=trained)
+170 37 back = zstd.decompress(packed, trained)
+172 38 elif turn == 1:
+173 39 packed = zstd.compress(data, 5, zstd_dict=trained.as_digested_dict)
+176 40 back = zstd.decompress(packed, trained.as_undigested_dict)
+179 42 packed = zstd.compress(data, zstd_dict=trained.as_undigested_dict)
+182 43 back = zstd.decompress(packed, trained.as_digested_dict)
+187 44 print(turn, len(packed) < plain, back == data, zstd.get_frame_info(packed).dictionary_id == trained.dict_id)
+194 45 print(tried(packed))
+198 46 raw = ZstdDict(data, is_raw=True)
+201 47 print(repr(raw), len(raw), raw.dict_id, raw.dict_content == data)
+204 48 packed = zstd.compress(data, zstd_dict=raw.as_prefix)
+208 49 print(len(packed) < plain, zstd.decompress(packed, raw.as_prefix) == data)
+213 50 final = zstd.finalize_dict(raw, samples, 1000, 3)
+217 51 print(final.dict_id != 0, zstd.decompress(zstd.compress(data, zstd_dict=final), final) == data)
+226 52 c = ZstdCompressor(zstd_dict=trained)
+230 53 for i in range(3):
+234 54 packed = c.compress(samples[i], ZstdCompressor.FLUSH_FRAME)
+239 55 print(zstd.decompress(packed, trained) == samples[i])
+247 56 for turn in range(6):
+250 57 try:
+251 58 if turn == 0:
+252 59 ZstdDict(b"1234567")
+254 60 elif turn == 1:
+255 61 ZstdDict(b"12345678")
+257 62 elif turn == 2:
+258 63 zstd.train_dict([], 100)
+259 64 elif turn == 3:
+260 65 zstd.train_dict(samples, 0)
+261 66 elif turn == 4:
+262 67 zstd.train_dict([b"a", b"b"], 100)
+266 69 zstd.finalize_dict(raw, [b"", b""], 100, 1)
+270 70 print("no error")
+l 251 271
+273 72 print(turn, type(e).__name__, e)
+l 272 276
+f 100 279 27 dictionaries
+282 75 def main() -> None:
+322 76 rng = random.Random(13)
+324 77 text = b"some text, some more text\n" * 400
+327 78 noise = bytes([rng.randrange(256) for _ in range(6000)])
+338 79 print(zstd.COMPRESSION_LEVEL_DEFAULT, zstd.zstd_version == f"{zstd.zstd_version_info[0]}.{zstd.zstd_version_info[1]}.{zstd.zstd_version_info[2]}")
+351 80 for data in (b"", b"a", text, noise, b"\0" * 100000):
+355 81 for level in (-5, 0, 1, 12):
+358 82 packed = zstd.compress(data, level)
+364 83 print(len(data), level, packed[:4], zstd.decompress(packed) == data, zstd.get_frame_info(packed), zstd.get_frame_size(packed) == len(packed))
+383 84 c = ZstdCompressor()
+387 85 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)])
+417 86 first = c.last_mode
+419 87 packed += c.flush(ZstdCompressor.FLUSH_BLOCK)
+421 88 d = ZstdDecompressor()
+423 89 got = d.decompress(packed)
+424 90 print(first, c.last_mode, got == data, d.eof, d.needs_input)
+426 91 packed += c.flush()
+428 92 d = ZstdDecompressor()
+430 93 got = b""
+431 94 for at in range(0, len(packed), 401):
+438 95 got += d.decompress(packed[at:at + 401])
+444 96 print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode, zstd.get_frame_info(packed))
+456 97 packed = zstd.compress(text)
+458 98 d = ZstdDecompressor()
+460 99 steps: list[str] = []
+461 100 got = d.decompress(packed + b"after", 1000)
+463 101 while not d.eof:
+464 102 steps.append(f"{len(got)} {d.needs_input}")
+466 103 got += d.decompress(b"", 3000)
+469 104 print(steps, got == text, d.unused_data, d.needs_input)
+471 105 d = ZstdDecompressor()
+475 106 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
+487 107 print(zstd.decompress(packed + packed) == text * 2)
+493 108 print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]), tried(packed + b"no stream"), sep="\n")
+502 109 for at in (0, 3):
+507 110 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
+520 112 print(zstd.decompress(bytes.fromhex("28b52ffd200529000068656c6c6f")))
+527 114 for given in ({100: 5, 201: 1}, {100: 100}, {101: 10, 107: 9}, {102: 5}, {200: 0}, {202: 0}, {999: 1}, {100: 2**40}, {2**40: 1}, {160: 1, 164: 4}):
+537 115 options(given)
+540 116 options({CompressionParameter.compression_level: 10, CompressionParameter.strategy: Strategy.btopt})
+544 117 for p in (CompressionParameter.hash_log, CompressionParameter.strategy, CompressionParameter.checksum_flag, CompressionParameter.min_match):
+552 118 print(p.name, p.value, p.bounds())
+561 119 print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
+573 120 dictionaries(rng)
+575 122 small: dict[int, int] = {DecompressionParameter.window_log_max: 10}
+578 123 big = zstd.compress(noise + noise, options={CompressionParameter.window_log: 14, CompressionParameter.content_size_flag: 0})
+583 124 wrong: Any = 3
+584 125 for turn in range(14):
+587 126 c = ZstdCompressor()
+589 127 d = ZstdDecompressor()
+591 128 try:
+592 129 if turn == 0:
+593 130 zstd.compress(b"", 100)
+595 131 elif turn == 1:
+596 132 zstd.compress(b"", 2**40)
+599 133 elif turn == 2:
+601 134 print(len(c.flush()) > 0, len(c.flush()) > 0)
+606 135 elif turn == 3:
+607 136 c.set_pledged_input_size(2**62)
+610 137 c.flush()
+611 138 elif turn == 4:
+612 139 d.decompress(packed)
+613 140 d.decompress(b"")
+614 141 elif turn == 5:
+615 142 try:
+616 143 d.decompress(b"no stream at all")
+l 616 617
+619 145 print(e, d.needs_input, d.eof)
+l 618 623
+625 146 print(d.decompress(packed) == text)
+628 147 elif turn == 6:
+629 148 c.set_pledged_input_size(5)
+631 149 print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
+639 150 elif turn == 7:
+640 151 c.set_pledged_input_size(5)
+641 152 c.compress(b"hell", ZstdCompressor.FLUSH_FRAME)
+643 153 elif turn == 8:
+644 154 c.compress(b"x")
+645 155 c.set_pledged_input_size(None)
+646 156 elif turn == 9:
+647 157 c.set_pledged_input_size(-1)
+648 158 elif turn == 10:
+649 159 zstd.compress(b"", 1, {100: 1})
+652 160 elif turn == 11:
+653 161 zstd.compress(b"", zstd_dict=wrong)
+655 162 elif turn == 12:
+656 163 zstd.decompress(big, options=small)
+659 165 zstd.get_frame_size(packed[:-1])
+661 166 print("no error")
+l 592 662
+665 168 print(turn, type(e).__name__, e)
+l 664 668
+672 169 try:
+673 170 zstd.get_frame_info(b"no")
+l 673 674
+676 172 print(e)
+l 675 678
+f 283 679 75 main
+682 3 import random
+688 6 from compression import zstd
+690 175 main()
+f 683 691 1 <module>
+695 3 import random

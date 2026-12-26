@@ -114,6 +114,14 @@ def environment(engine: str) -> dict[str, str]:
     return {**os.environ, "SNAKEHEAD_VM_JIT": "off"} if engine == "VM" else dict(os.environ)
 
 
+def peak_memory(command: list[str], engine: str) -> float | None:
+    """The most memory a run of a command holds, in MB, as GNU time counts it; None without GNU time."""
+    if not Path("/usr/bin/time").exists():
+        return None
+    r = subprocess.run(["/usr/bin/time", "-f", "%M", *command], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, env=environment(engine))
+    return int(r.stderr.split()[-1]) / 1000
+
+
 def version(tree: Path) -> str:
     """A checkout's commit."""
     changed = _git(tree, "status", "--porcelain", "--untracked-files=no")

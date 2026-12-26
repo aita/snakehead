@@ -261,8 +261,7 @@ void t(Int k)
             ::snk::re::Match<str>* held47_2 =
                     p->fullmatch("a", b, std::int64_t{4611686018427387903});
                     SNK_KEEP(held47_2); SNK_CHECK(47);
-            py::print_with(" ", " ", held47);  SNK_DROP(held47); SNK_CHECK_GC(47);
-            py::print_with(" ", "\n", held47_2);  SNK_DROP(held47_2); SNK_CHECK_GC(47);
+            py::print_in_turn(held47, held47_2);  SNK_DROP(held47, held47_2); SNK_CHECK_GC(47);
         } else {
             // L49: print(list(p.finditer("aa", b)))
             list<::snk::re::Match<str>*> comp_9;  SNK_KEEP(comp_9);

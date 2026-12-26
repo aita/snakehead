@@ -860,8 +860,7 @@ void snk_h_top()
             ? py::dyn::as_a<Buf>(dynamic_any_at_one_place::c)->xs
             : py::dyn::getattr(site_xs_1, dynamic_any_at_one_place::c);
             SNK_KEEP(held102_2); SNK_CHECK(102);
-    py::print_with(" ", " ", held102);  SNK_DROP(held102); SNK_CHECK_GC(102);
-    py::print_with(" ", "\n", held102_2);  SNK_DROP(held102_2); SNK_CHECK_GC(102);
+    py::print_in_turn(held102, held102_2);  SNK_DROP(held102_2, held102); SNK_CHECK_GC(102);
 }
 
 // The module's initialisation (dynamic_any_at_one_place.py's top): it runs once, at the first

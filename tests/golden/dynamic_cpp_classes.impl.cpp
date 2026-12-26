@@ -411,37 +411,27 @@ void money()
             SNK_KEEP(a); SNK_CHECK_GC(109);
     Money* b = py::init(py::make<Money>(), py::box(Int(275)), "EUR");  SNK_KEEP(b); SNK_GC();
     // L111: print(a + b, a + 5, 5 + a, b - a, -a)
-    // L111: print(a + b, a + 5, 5 + a, b - a, -a)
     Any tmp_1 = py::box(b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(111);
     Any held111 = py::dyn::add(a, tmp_1);  SNK_KEEP(held111); SNK_CHECK(111);
     Any held111_2 = py::dyn::add(a, py::box(Int(5)));  SNK_KEEP(held111_2); SNK_CHECK_GC(111);
     Any held111_3 = py::dyn::add(py::box(Int(5)), a);  SNK_KEEP(held111_3); SNK_CHECK_GC(111);
-    // L111: print(a + b, a + 5, 5 + a, b - a, -a)
     Any tmp_2 = py::box(b);  SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
     Any held111_4 = py::dyn::sub(tmp_2, a);  SNK_KEEP(held111_4); SNK_CHECK(111);
     Any held111_5 = py::dyn::neg(a);  SNK_KEEP(held111_5); SNK_CHECK(111);
-    py::print_with(" ", " ", held111);  SNK_CHECK_GC(111);
-    py::print_with(" ", " ", held111_2);  SNK_CHECK_GC(111);
-    py::print_with(" ", " ", held111_3);  SNK_CHECK_GC(111);
-    py::print_with(" ", " ", held111_4);  SNK_CHECK_GC(111);
-    py::print_with(" ", "\n", held111_5);  SNK_CHECK_GC(111);
-    // L112: print(repr(a + b), [a, b], str(a), f"{a}")
+    py::print_in_turn(held111, held111_2, held111_3, held111_4, held111_5);  SNK_CHECK_GC(111);
     // L112: print(repr(a + b), [a, b], str(a), f"{a}")
     Any tmp_3 = py::box(b);  SNK_KEEP(tmp_3); SNK_CHECK_GC(112);
     Any tmp_4 = py::dyn::add(a, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(112);
     str held112 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_4}));
             SNK_KEEP(held112); SNK_CHECK_GC(112);
-    // L112: print(repr(a + b), [a, b], str(a), f"{a}")
     Any tmp_5 = py::box(b);  SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
     Any held112_2 = py::box(list<Any>{a, tmp_5});  SNK_KEEP(held112_2); SNK_GC();
     str held112_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {a}));
             SNK_KEEP(held112_3); SNK_CHECK_GC(112);
-    // L112: print(repr(a + b), [a, b], str(a), f"{a}")
     str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {a}));
             SNK_KEEP(tmp_6); SNK_CHECK_GC(112);
     str held112_4 = py::format(tmp_6);  SNK_KEEP(held112_4); SNK_GC();
-    py::print_with(" ", " ", held112);  SNK_CHECK_GC(112);
-    py::print_with(" ", "\n", held112_2, held112_3, held112_4);  SNK_CHECK_GC(112);
+    py::print_in_turn(held112, held112_2, held112_3, held112_4);  SNK_CHECK_GC(112);
     // L113: print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
     Any tmp_7 = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(113);
@@ -460,22 +450,17 @@ void money()
     bool tmp_19 = py::dyn::eq(a, py::box(Int(1)));  SNK_CHECK_GC(113);
     py::print(tmp_8, tmp_10, tmp_12, tmp_14, tmp_16, tmp_18, tmp_19);  SNK_GC();
     // L114: print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
-    // L114: print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
     Any tmp_20 = py::box(b);  SNK_KEEP(tmp_20); SNK_CHECK_GC(114);
     Any tmp_21 = py::box(py::init(py::make<Money>(), py::box(Int(1)), "EUR"));
             SNK_KEEP(tmp_21); SNK_CHECK_GC(114);
     Any held114 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(list<Any>{tmp_20, a, tmp_21})});
             SNK_KEEP(held114); SNK_CHECK_GC(114);
-    // L114: print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
     Any tmp_22 = py::box(b);  SNK_KEEP(tmp_22); SNK_CHECK_GC(114);
     Any held114_2 = py::dyn::greater(a, tmp_22);  SNK_KEEP(held114_2); SNK_CHECK(114);
-    // L114: print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
     Any tmp_23 = py::box(b);  SNK_KEEP(tmp_23); SNK_CHECK_GC(114);
     Any held114_3 = py::dyn::run(py::dyn::Op(49), "min", {py::box(list<Any>{tmp_23, a})});
             SNK_KEEP(held114_3); SNK_CHECK_GC(114);
-    py::print_with(" ", " ", held114);  SNK_CHECK_GC(114);
-    py::print_with(" ", " ", held114_2);  SNK_CHECK_GC(114);
-    py::print_with(" ", "\n", held114_3);  SNK_CHECK_GC(114);
+    py::print_in_turn(held114, held114_2, held114_3);  SNK_CHECK_GC(114);
     // L115: seen = {a: "a", b: "b"}
     Any snk_u = py::box(str("a"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_24 = py::box(b);  SNK_KEEP(tmp_24); SNK_CHECK_GC(115);
@@ -505,10 +490,7 @@ void money()
             {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(held117_3); SNK_CHECK_GC(117);
     Any held117_4 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
             SNK_KEEP(held117_4); SNK_CHECK_GC(117);
-    py::print_with(" ", " ", held117);  SNK_CHECK_GC(117);
-    py::print_with(" ", " ", held117_2);  SNK_CHECK_GC(117);
-    py::print_with(" ", " ", held117_3);  SNK_CHECK_GC(117);
-    py::print_with(" ", "\n", held117_4);  SNK_CHECK_GC(117);
+    py::print_in_turn(held117, held117_2, held117_3, held117_4);  SNK_CHECK_GC(117);
     SNK_TRY {
         py::dyn::callmethod(site_scaled_3, a, {});  SNK_CHECK(119);
     } SNK_EXCEPT(TypeError, e) {
@@ -574,11 +556,8 @@ void bags()
             SNK_KEEP(held144_6); SNK_CHECK_GC(144);
     bool held144_7 = py::dyn::truth(py::box(g));  SNK_CHECK_GC(144);
     bool held144_8 = py::dyn::truth(py::box(h));  SNK_DROP(h); SNK_CHECK_GC(144);
-    py::print_with(" ", " ", held144, held144_2, held144_3);  SNK_CHECK_GC(144);
-    py::print_with(" ", " ", held144_4);  SNK_DROP(held144_4); SNK_CHECK_GC(144);
-    py::print_with(" ", " ", held144_5);  SNK_DROP(held144_5); SNK_CHECK_GC(144);
-    py::print_with(" ", "\n", held144_6, held144_7, held144_8);
-            SNK_DROP(held144_6); SNK_CHECK_GC(144);
+    py::print_in_turn(held144, held144_2, held144_3, held144_4, held144_5, held144_6, held144_7,
+            held144_8);  SNK_DROP(held144_4, held144_5, held144_6); SNK_CHECK_GC(144);
     g->snk_u_ZuZusetitem_Zu(py::box(Int(1)), py::box(str("w")));  SNK_CHECK_GC(145);
     g->snk_u_ZuZudelitem_Zu(py::box(Int(0)));  SNK_CHECK_GC(146);
     // L147: print(g.items, len(g))
@@ -625,10 +604,10 @@ void shapes()
     Square* square_1 = py::init(py::make<Square>(), 3);  SNK_CHECK(157);
             SNK_ROOTS(sq, m, shape_1, square_1, (py::shadow::ErasedWide) held, (Shape*) s,
                     (Any) held158, (Any) held158_2, (Any) held158_3, (Any) held158_4,
-                    (Square*) square_2, (Any) held161, (Any) held161_2, (Any) held163,
-                    (Any) held163_2, (Any) tmp_1, (Any) tmp_2, (Any) held166, (Any) held166_2,
-                    (Any) held166_3, (Any) held166_4, (Any) held166_5, (Any) held166_6,
-                    (Any) held168, (Any) held168_2, (Any) held168_3, (Shape*) shape_2, (Any) tmp_3);
+                    (Square*) square_2, (Any) held161, (Any) held163, (Any) held163_2, (Any) tmp_1,
+                    (Any) tmp_2, (Any) held166, (Any) held166_2, (Any) held166_3, (Any) held166_4,
+                    (Any) held166_5, (Any) held166_6, (Any) held168, (Any) held168_2,
+                    (Any) held168_3, (Shape*) shape_2, (Any) tmp_3);
     {
         auto&& held = list<Shape*>{shape_1, square_1};  SNK_KEEP(held);
         for (Shape* s : held) {  SNK_KEEP(s); SNK_GC_POLL(157);
@@ -639,10 +618,8 @@ void shapes()
                     SNK_KEEP(held158_3); SNK_CHECK(158);
             Any held158_4 = py::dyn::getattr(site_name_1, py::box(s));
                     SNK_KEEP(held158_4); SNK_CHECK(158);
-            py::print_with(" ", " ", held158);  SNK_DROP(held158); SNK_CHECK(158);
-            py::print_with(" ", " ", held158_2);  SNK_DROP(held158_2); SNK_CHECK(158);
-            py::print_with(" ", " ", held158_3);  SNK_DROP(held158_3); SNK_CHECK(158);
-            py::print_with(" ", "\n", held158_4);  SNK_DROP(held158_4); SNK_CHECK(158);
+            py::print_in_turn(held158, held158_2, held158_3, held158_4);
+                    SNK_DROP(held158, held158_2, held158_3, held158_4); SNK_CHECK(158);
         }
     }
     // L159: sq = Square(2)
@@ -651,9 +628,7 @@ void shapes()
     m = py::dyn::getattr(site_area_1, sq);  SNK_KEEP(m); SNK_CHECK(160);
     // L161: print(m(), m)
     Any held161 = py::dyn::call(m, {});  SNK_KEEP(held161); SNK_CHECK(161);
-    Any held161_2 = m;  SNK_KEEP(held161_2);
-    py::print_with(" ", " ", held161);  SNK_CHECK_GC(161);
-    py::print_with(" ", "\n", held161_2);  SNK_CHECK_GC(161);
+    py::print_in_turn(held161, m);  SNK_CHECK_GC(161);
     static_cast<void>(py::dyn::is_a<Shape>(sq)
             ? static_cast<void>(py::dyn::as_a<Shape>(sq)->size =
             py::stored<Any>(py::dyn::as_a<Shape>(sq), py::box(Int(5))))
@@ -662,8 +637,7 @@ void shapes()
     Any held163 = py::dyn::call(m, {});  SNK_KEEP(held163); SNK_CHECK(163);
     Any held163_2 = py::dyn::is_a_plainly<Shape>(sq) ? py::dyn::as_a<Shape>(sq)->describe()
             : py::dyn::callmethod(site_describe_1, sq, {});  SNK_KEEP(held163_2); SNK_CHECK(163);
-    py::print_with(" ", " ", held163);  SNK_CHECK_GC(163);
-    py::print_with(" ", "\n", held163_2);  SNK_CHECK_GC(163);
+    py::print_in_turn(held163, held163_2);  SNK_CHECK_GC(163);
     py::dyn::setattr(site_color_1, sq, py::box(str("red")));  SNK_CHECK_GC(164);
     // L165: sq.size = sq.size + 1
     Any tmp_1 = py::dyn::is_a<Shape>(sq) ? py::dyn::as_a<Shape>(sq)->size
@@ -687,12 +661,8 @@ void shapes()
             SNK_KEEP(held166_5); SNK_CHECK_GC(166);
     Any held166_6 = py::dyn::run(py::dyn::Op(49), "hasattr", {sq, py::box(str("nope"))});
             SNK_KEEP(held166_6); SNK_CHECK_GC(166);
-    py::print_with(" ", " ", held166);  SNK_CHECK_GC(166);
-    py::print_with(" ", " ", held166_2);  SNK_CHECK_GC(166);
-    py::print_with(" ", " ", held166_3);  SNK_CHECK_GC(166);
-    py::print_with(" ", " ", held166_4);  SNK_CHECK_GC(166);
-    py::print_with(" ", " ", held166_5);  SNK_CHECK_GC(166);
-    py::print_with(" ", "\n", held166_6);  SNK_CHECK_GC(166);
+    py::print_in_turn(held166, held166_2, held166_3, held166_4, held166_5, held166_6);
+            SNK_CHECK_GC(166);
     py::dyn::run(py::dyn::Op(49), "setattr", {sq, py::box(str("weight")), py::box(Int(9))});
             SNK_CHECK_GC(167);
     // L168: print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
@@ -701,11 +671,10 @@ void shapes()
             SNK_KEEP(held168_2); SNK_CHECK_GC(168);
     Any held168_3 = py::dyn::run(py::dyn::Op(49), "getattr", {sq, py::box(str("sides"))});
             SNK_KEEP(held168_3);
-            SNK_DROP(m, held161, held161_2, held163, held163_2, held166_6, held166, held166_2);
-            SNK_DROP(held166_3, held166_4, held166_5, square_2, tmp_1, tmp_2); SNK_CHECK_GC(168);
-    py::print_with(" ", " ", held168);  SNK_DROP(held168); SNK_CHECK_GC(168);
-    py::print_with(" ", " ", held168_2);  SNK_DROP(held168_2); SNK_CHECK_GC(168);
-    py::print_with(" ", "\n", held168_3);  SNK_DROP(held168_3); SNK_CHECK_GC(168);
+            SNK_DROP(m, held161, held163, held163_2, held166_6, held166, held166_2, held166_3);
+            SNK_DROP(held166_4, held166_5, square_2, tmp_1, tmp_2); SNK_CHECK_GC(168);
+    py::print_in_turn(held168, held168_2, held168_3);
+            SNK_DROP(held168, held168_2, held168_3); SNK_CHECK_GC(168);
     SNK_TRY {
         // L170: print(Shape(1).color)
         Shape* shape_2 = py::init(py::make<Shape>(), 1);  SNK_KEEP(shape_2); SNK_CHECK(170);

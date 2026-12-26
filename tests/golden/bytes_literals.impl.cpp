@@ -126,9 +126,9 @@ void main()
     SNK_ROOTS((py::stack<Packet>) packet_obj, (py::stack<Packet>) packet_obj_1, (Int) snk_u,
             (Int) item_1, (bytes) joined_1, (list<bytes>) comp, (list<bytes>) kept,
             (list<bytes>) comp_2, (list<bytes>) garbage, (Int) item_2, (Int) item_3, (Int) snk_u_1,
-            (dict<bytes, Int>) comp_3, (Packet*) p, (str) print_text0, (bytearray) changed,
-            (py::Executor*) executor, (py::Executor*) pool, (list<py::Future<str>*>) comp_4,
-            (list<py::Future<str>*>) jobs, (list<str>) comp_5, (py::Future<str>*) j);
+            (dict<bytes, Int>) comp_3, (Packet*) p, (bytearray) changed, (py::Executor*) executor,
+            (py::Executor*) pool, (list<py::Future<str>*>) comp_4, (list<py::Future<str>*>) jobs,
+            (list<str>) comp_5, (py::Future<str>*) j);
 
     py::stack<Packet> packet_obj;  SNK_KEEP(packet_obj);
     py::stack<Packet> packet_obj_1;  SNK_KEEP(packet_obj_1);
@@ -187,8 +187,7 @@ void main()
             py::bytes_literal<"\377\000\"\?\\">()));  SNK_GC();
     bool print_arg2 = py::hash_bytes(p->body) ==
             py::hash_bytes(py::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
-    str print_text0 = p->str_();  SNK_KEEP(print_text0);
-    py::print(print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(47);
+    py::print(py::text_of(p), print_arg1, print_arg2);  SNK_CHECK_GC(47);
     bytearray changed = bytearray::of_view(py::bytes_literal<"abc">());
             SNK_KEEP(changed); SNK_GC();
     changed += py::bytes_literal<"def">();  SNK_KEEP(changed);

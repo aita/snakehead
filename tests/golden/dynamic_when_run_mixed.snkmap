@@ -34,6 +34,6 @@ f 97 102 36 d
 122 43 print(m)
 125 44 m = None
 127 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-150 46 print(code(a), code(b), code(c), code(d))
-f 106 162 1 <module>
-166 40 mix = [1, "a"]
+144 46 print(code(a), code(b), code(c), code(d))
+f 106 154 1 <module>
+158 40 mix = [1, "a"]

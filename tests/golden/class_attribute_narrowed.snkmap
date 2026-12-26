@@ -80,5 +80,5 @@ f 244 257 47 add
 524 89 t.unit = "F"
 526 90 u = Temp()
 528 91 print(t, u, t.unit == u.unit)
-f 267 555 1 <module>
-559 6 next: "Node | None" = None
+f 267 553 1 <module>
+557 6 next: "Node | None" = None

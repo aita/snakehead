@@ -112,11 +112,8 @@ void main()
             SNK_KEEP(held27_4); SNK_CHECK_GC(27);
     Any held27_5 = py::dyn::callmethod(site_g_2, d, {py::box(Int(2))});
             SNK_KEEP(held27_5); SNK_CHECK_GC(27);
-    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(27);
-    py::print_with(" ", " ", held27_2);  SNK_DROP(held27_2); SNK_CHECK_GC(27);
-    py::print_with(" ", " ", held27_3);  SNK_DROP(held27_3); SNK_CHECK_GC(27);
-    py::print_with(" ", " ", held27_4);  SNK_DROP(held27_4); SNK_CHECK_GC(27);
-    py::print_with(" ", "\n", held27_5);  SNK_DROP(held27_5); SNK_CHECK_GC(27);
+    py::print_in_turn(held27, held27_2, held27_3, held27_4, held27_5);
+            SNK_DROP(held27, held27_2, held27_3, held27_4, held27_5); SNK_CHECK_GC(27);
     SNK_TRY {
         py::dyn::callmethod(site_f_3, e1, {});  SNK_CHECK(29);
     } SNK_EXCEPT(TypeError, e) {

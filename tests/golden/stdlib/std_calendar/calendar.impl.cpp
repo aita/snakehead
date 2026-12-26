@@ -35,6 +35,7 @@ module;
 module calendar;
 
 import snakehead;
+import _dyn_builtins;
 import datetime;
 
 namespace snk::calendar {
@@ -125,7 +126,7 @@ SNK_SMALL Any Names_::snk_u_ZuZuiter_Zu()
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L124: return iter(self._names)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "iter", {this->_names});  SNK_CHECK(124);
+    Any tmp_1 = py::dyn::iterator_of(this->_names);  SNK_CHECK(124);
     return tmp_1;
 }
 
@@ -1603,8 +1604,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         //                for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)> _genexpr_435_20 = _genexpr_435_20_closure_0{};
                 SNK_KEEP(_genexpr_435_20);
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "iter", {months});
-                SNK_KEEP(tmp_14); SNK_CHECK(435);
+        Any tmp_14 = py::dyn::iterator_of(months);  SNK_KEEP(tmp_14); SNK_CHECK(435);
         fn<Any()> tmp_15 = lambda_closure_1{colwidth};  SNK_KEEP(tmp_15);
         Any genexpr_435_20 = py::dyn::from_iterator(
                 _genexpr_435_20(tmp_14, tmp_15, py::box(this), py::box(theyear)));
@@ -1621,8 +1621,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
         // L439: headers = (header for k in months)
         fn<Iterator<Any>*(Any, fn<Any()>)> _genexpr_439_22 = _genexpr_439_22_closure_2{};
                 SNK_KEEP(_genexpr_439_22);
-        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "iter", {months});
-                SNK_KEEP(tmp_17); SNK_CHECK(439);
+        Any tmp_17 = py::dyn::iterator_of(months);  SNK_KEEP(tmp_17); SNK_CHECK(439);
         Any genexpr_439_22 = py::dyn::from_iterator(
                 _genexpr_439_22(tmp_17, lambda_closure_3{header}));  SNK_KEEP(genexpr_439_22);
         headers = genexpr_439_22;  SNK_KEEP(headers);

@@ -1,0 +1,60 @@
+snakehead-sourcemap 1
+file dynamic_decorated_names.cppm dynamic_decorated_names.py
+33 10 def inner(*a, **k):
+43 9 def deco(f):
+file dynamic_decorated_names.impl.cpp dynamic_decorated_names.py
+25 10 def inner(*a, **k):
+44 11 for _ in range(times):
+68 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+92 11 for _ in range(times):
+94 12 log.append(f"{prefix}{f.__name__}{a}{sorted(k.items())}")
+114 13 return f(*a, **k)
+f 26 121 10 inner
+123 9 def deco(f):
+127 10 def inner(*a, **k):
+131 15 return inner
+g 137
+138 15 return inner
+f 124 142 9 deco
+145 8 def logged(prefix="", *, times=1):
+149 9 def deco(f):
+152 17 return deco
+g 156
+157 17 return deco
+f 146 159 8 logged
+162 23 def register(f):
+170 24 registry[f.__name__] = f
+173 25 print(f.__qualname__)
+175 26 return f
+f 163 176 23 register
+183 29 @logged("> ")
+187 30 def add(a, b=2, *c, d=1):
+189 31 return a + b + sum(c) + d
+f 184 195 29 add
+198 34 @logged(times=2)
+203 36 return -a
+f 199 205 34 neg
+208 39 @register
+212 41 return 1
+f 209 213 39 one
+220 0 
+232 5 log = []
+235 20 registry = {}
+239 29 @logged("> ")
+g 249
+250 29 @logged("> ")
+259 34 @logged(times=2)
+g 267
+268 34 @logged(times=2)
+273 39 @register
+g 278
+279 39 @register
+285 44 print(add(1), add(1, 5, 6, d=7), neg(4), one(), one.__name__, list(registry))
+308 45 print(log)
+309 46 try:
+310 47 neg()
+l 310 311
+313 49 print(e)
+l 312 315
+f 221 316 1 <module>
+320 0 

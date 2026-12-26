@@ -26,7 +26,7 @@ f 50 68 18 run
 71 0 
 83 25 b = Board()
 86 26 print(run(b, "clear", "none"), b.cells, run(b, "name", 5), b.name, run(b, "move", 1))
-105 27 setattr(b, "na" + "me", None)
-109 28 print(b.name)
-f 72 113 1 <module>
-117 0 
+101 27 setattr(b, "na" + "me", None)
+105 28 print(b.name)
+f 72 109 1 <module>
+113 0 

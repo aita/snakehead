@@ -818,14 +818,14 @@ f 172 192 37 of_a_view_in_use
 233 52 print("closed", m.closed)
 l 231 235
 237 54 print(e, m.closed, len(views))
-243 55 views.pop()
-l 236 244
-248 56 part_of_released(mmap.mmap(-1, 64))
-253 57 cast_of_released(mmap.mmap(-1, 64))
-258 58 of_a_view_in_use(mmap.mmap(-1, 64))
-f 196 262 44 main
-265 1 """mmap.close() where the program let go of the views, without a release()."""
-270 2 import mmap
-272 61 main()
-f 266 273 1 <module>
-277 1 """mmap.close() where the program let go of the views, without a release()."""
+242 55 views.pop()
+l 236 243
+247 56 part_of_released(mmap.mmap(-1, 64))
+252 57 cast_of_released(mmap.mmap(-1, 64))
+257 58 of_a_view_in_use(mmap.mmap(-1, 64))
+f 196 261 44 main
+264 1 """mmap.close() where the program let go of the views, without a release()."""
+269 2 import mmap
+271 61 main()
+f 265 272 1 <module>
+276 1 """mmap.close() where the program let go of the views, without a release()."""

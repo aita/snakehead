@@ -217,14 +217,14 @@ f 749 756 217 cut
 781 223 print(k, by(k, xs, p, cut), xs)
 l 780 784
 786 225 print(k, e, xs)
-l 785 790
-794 226 for k in range(4):
-797 227 for n in (1, 5, -3):
-800 228 try:
-802 229 print(strs(k, "ab漢def", n))
-l 801 805
-806 231 print(k, n, e)
-l 806 807
-f 760 812 212 main
-815 234 main()
-f 816 820 1 <module>
+l 785 789
+793 226 for k in range(4):
+796 227 for n in (1, 5, -3):
+799 228 try:
+801 229 print(strs(k, "ab漢def", n))
+l 800 804
+805 231 print(k, n, e)
+l 805 806
+f 760 811 212 main
+814 234 main()
+f 815 819 1 <module>

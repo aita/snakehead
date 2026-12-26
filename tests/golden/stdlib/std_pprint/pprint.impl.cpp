@@ -1069,7 +1069,7 @@ void PrettyPrinter::_format_items(Any items, Any stream, Any indent, Any allowan
             SNK_KEEP(chained343_8); SNK_CHECK(343);
     width = chained343_8;  SNK_KEEP(width);
     max_width = chained343_8;  SNK_KEEP(max_width);
-    it = py::dyn::run(py::dyn::Op(49), "iter", {items});  SNK_KEEP(it); SNK_CHECK(344);
+    it = py::dyn::iterator_of(items);  SNK_KEEP(it); SNK_CHECK(344);
     SNK_TRY {
         // L346: next_ent = next(it)
         Any tmp_6 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_CHECK(346);

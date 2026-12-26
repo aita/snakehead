@@ -466,21 +466,12 @@ void snk_h_top()
             SNK_KEEP(held72_6); SNK_CHECK_GC(72);
     Any held72_7 = py::dyn::getitem(dyn_identity_keys::d,
             dyn_identity_keys::snk_u_Zudyncls_ColorZd_RED);  SNK_KEEP(held72_7); SNK_CHECK(72);
-    // L72: print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED],
-    //         d[Same(1000003)])
     Any tmp_24 = py::box(py::init(py::make<Same>(), py::box(Int(1000003))));
             SNK_KEEP(tmp_24); SNK_CHECK_GC(72);
     Any held72_8 = py::dyn::getitem(dyn_identity_keys::d, tmp_24);
             SNK_KEEP(held72_8); SNK_CHECK(72);
-    py::print_with(" ", " ", held72);  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72_2);  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72_3);  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72_4);  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72_5);  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72_6);  SNK_CHECK_GC(72);
-    py::print_with(" ", " ", held72_7);  SNK_CHECK_GC(72);
-    py::print_with(" ", "\n", held72_8);  SNK_CHECK_GC(72);
-    // L73: print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
+    py::print_in_turn(held72, held72_2, held72_3, held72_4, held72_5, held72_6, held72_7, held72_8);
+            SNK_CHECK_GC(72);
     // L73: print(Node(1) in d, d.get(Leaf(1), "no"), d.pop(b), b in d, a in d, len(d))
     Any tmp_25 = py::box(py::init(py::make<Node>(), py::box(Int(1))));
             SNK_KEEP(tmp_25); SNK_CHECK_GC(73);
@@ -499,32 +490,26 @@ void snk_h_top()
             py::dyn::run(py::dyn::Op(19), "", {dyn_identity_keys::a, dyn_identity_keys::d}));
             SNK_CHECK_GC(73);
     Int held73_6 = py::dyn::len(dyn_identity_keys::d);  SNK_KEEP(held73_6); SNK_CHECK(73);
-    py::print_with(" ", " ", held73);  SNK_GC();
-    py::print_with(" ", " ", held73_2);  SNK_CHECK_GC(73);
-    py::print_with(" ", "\n", held73_3, held73_4, held73_5, held73_6);  SNK_CHECK_GC(73);
+    py::print_in_turn(held73, held73_2, held73_3, held73_4, held73_5, held73_6);  SNK_CHECK_GC(73);
     py::dyn::run(py::dyn::Op(46), "", {dyn_identity_keys::d, dyn_identity_keys::c});
             SNK_CHECK_GC(74);
     // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
     bool held75 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
             {dyn_identity_keys::c, dyn_identity_keys::d}));  SNK_CHECK_GC(75);
-    // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
     Any tmp_26 = py::dyn::run(py::dyn::Op(49), "list", {dyn_identity_keys::d});
             SNK_KEEP(tmp_26); SNK_CHECK_GC(75);
     Any tmp_27 = py::dyn::getitem(tmp_26, py::box(Int(0)));  SNK_KEEP(tmp_27); SNK_CHECK_GC(75);
     bool held75_2 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(21), "", {tmp_27, dyn_identity_keys::a}));  SNK_CHECK_GC(75);
-    // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "dict*1", {dyn_identity_keys::d});
             SNK_KEEP(tmp_28); SNK_CHECK_GC(75);
     Any held75_3 = py::dyn::getitem(tmp_28, dyn_identity_keys::a);
             SNK_KEEP(held75_3); SNK_CHECK(75);
-    // L75: print(c in d, list(d)[0] is a, {**d}[a], dict(d) == d)
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict", {dyn_identity_keys::d});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(75);
     bool held75_4 = py::dyn::eq(tmp_29, dyn_identity_keys::d);  SNK_CHECK(75);
-    py::print_with(" ", " ", held75, held75_2);  SNK_GC();
-    py::print_with(" ", "\n", held75_3, held75_4);  SNK_CHECK_GC(75);
+    py::print_in_turn(held75, held75_2, held75_3, held75_4);  SNK_CHECK_GC(75);
     // L76: s = {a, b, a, c, Same(1000003), Same(1000003), Pair(2, 2), (2, 2)}
     Any tmp_30 = py::box(py::init(py::make<Same>(), py::box(Int(1000003))));
             SNK_KEEP(tmp_30); SNK_CHECK_GC(76);
@@ -721,6 +706,7 @@ SNK_CLASS_TABLES(Frozen, "Frozen", "__main__");
 void Data::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Data, "Data", "__main__");
