@@ -1405,8 +1405,8 @@ void t10()
                 std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"},
                 tuple_of<Any>{py::box(Int(-32768)), py::box(py::bytes_literal<"\370\355j">()),
                 py::box(Int(0)), py::box(Int(0)), py::box(Int(1)),
-                py::box(Int((-std::int64_t{9223372036854775807} - 1))), py::box(1e-7)});
-                SNK_KEEP(pack_1); SNK_CHECK_GC(271);
+                py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
+                py::box(1e-7)});  SNK_KEEP(pack_1); SNK_CHECK_GC(271);
         b = py::box(pack_1);  SNK_KEEP(b); SNK_GC();
         py::print(b);  SNK_CHECK_GC(272);
         // L273: print(struct.unpack('<h p3B q d', b))
@@ -1454,7 +1454,8 @@ void t10()
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"},
                 tmp_4, py::box(Int(40)), tuple_of<Any>{py::box(Int(-32768)),
                 py::box(py::bytes_literal<"\370\355j">()), py::box(Int(0)), py::box(Int(0)),
-                py::box(Int(1)), py::box(Int((-std::int64_t{9223372036854775807} - 1))),
+                py::box(Int(1)),
+                py::box(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
                 py::box(1e-7)});  SNK_DROP(tmp_4); SNK_CHECK_GC(280);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L282: print(type(e).__name__, e)

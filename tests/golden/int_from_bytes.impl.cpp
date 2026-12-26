@@ -68,7 +68,7 @@ void main()
     for (std::int64_t elt = 1; elt < 9; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_6 = bytes::of_ints(comp);  SNK_KEEP(tmp_6); SNK_CHECK_GC(17);
+    bytes tmp_6 = bytes::of_ints(comp);  SNK_KEEP(tmp_6); SNK_DROP(comp); SNK_CHECK_GC(17);
     bytes tmp_7 = py::bytes_literal<"\377">() * 8;  SNK_KEEP(tmp_7); SNK_GC();
     bytes tmp_8 = py::bytes_literal<"\200">() + py::bytes_literal<"\000">() * 7;
             SNK_KEEP(tmp_8); SNK_GC();
@@ -76,7 +76,7 @@ void main()
     for (std::int64_t elt_2 = 200; elt_2 < 220; elt_2++) {  SNK_GC();
         comp_2.append(py::small(elt_2));
     }
-    bytes tmp_9 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(17);
+    bytes tmp_9 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_9); SNK_DROP(comp_2); SNK_CHECK_GC(17);
     {
         auto&& held = list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9};
                 SNK_KEEP(held);
@@ -103,23 +103,26 @@ void main()
     Int tmp_14 = py::int_from_bytes(bytearray::of_view(py::bytes_literal<"\001\002">()), "big",
             false);  SNK_KEEP(tmp_14); SNK_CHECK_GC(24);
     bytes tmp_15 = bytes::of_ints(list<Int>{1, 2, 3});  SNK_KEEP(tmp_15); SNK_CHECK_GC(24);
-    Int tmp_16 = py::int_from_bytes(tmp_15, "little", false);  SNK_KEEP(tmp_16); SNK_CHECK_GC(24);
+    Int tmp_16 = py::int_from_bytes(tmp_15, "little", false);
+            SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(24);
     bytes tmp_17 = bytes::of_ints(list<Int>{4, 5});  SNK_KEEP(tmp_17); SNK_CHECK_GC(24);
-    Int tmp_18 = py::int_from_bytes(tmp_17, "big", false);  SNK_KEEP(tmp_18); SNK_CHECK_GC(24);
+    Int tmp_18 = py::int_from_bytes(tmp_17, "big", false);
+            SNK_KEEP(tmp_18); SNK_DROP(tmp_17); SNK_CHECK_GC(24);
     py::print(tmp_14, tmp_16, tmp_18);  SNK_CHECK_GC(24);
     // L25: print(int.from_bytes(byteorder=order("little", "order"), bytes=told(b"\x01\x00",
     //         "bytes")))
     str order_1 = int_from_bytes::order("little", "order");  SNK_KEEP(order_1); SNK_CHECK(25);
     bytes told_1 = int_from_bytes::told(py::bytes_literal<"\001\000">(), "bytes");
             SNK_KEEP(told_1); SNK_CHECK_GC(25);
-    Int tmp_19 = py::int_from_bytes(told_1, order_1, false);  SNK_KEEP(tmp_19); SNK_CHECK_GC(25);
+    Int tmp_19 = py::int_from_bytes(told_1, order_1, false);
+            SNK_KEEP(tmp_19); SNK_DROP(order_1, told_1); SNK_CHECK_GC(25);
     py::print(tmp_19);  SNK_CHECK_GC(25);
     {
         auto&& held_2 = list<Int>{0, 1, -1, 127, -128,
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
-                }()), (-std::int64_t{9223372036854775807} - 1),
+                }()), py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<7> k{
                 &py::bigint::Big::gc_type, 7, 7, {7u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
@@ -127,7 +130,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<7> k{
                 &py::bigint::Big::gc_type, 7, -7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
-                return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2); SNK_GC();
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
         for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(26);
             // L27: print(int.from_bytes(n.to_bytes(26, "big", signed=True), "big", signed=True) ==
             //         n)
@@ -139,12 +142,13 @@ void main()
     SNK_TRY {
         // L29: print(int.from_bytes([1, 256], "big"))
         bytes tmp_22 = bytes::of_ints(list<Int>{1, 256});  SNK_KEEP(tmp_22); SNK_CHECK_GC(29);
-        Int tmp_23 = py::int_from_bytes(tmp_22, "big", false);  SNK_KEEP(tmp_23); SNK_CHECK_GC(29);
+        Int tmp_23 = py::int_from_bytes(tmp_22, "big", false);
+                SNK_KEEP(tmp_23); SNK_DROP(tmp_22); SNK_CHECK_GC(29);
         py::print(tmp_23);  SNK_CHECK_GC(29);
     } SNK_EXCEPT(ValueError, e) {
         // L31: print(e)
         str tmp_24 = py::exception_str(e);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
-        py::print(tmp_24);  SNK_CHECK_GC(31);
+        py::print(tmp_24);  SNK_DROP(tmp_24); SNK_CHECK_GC(31);
     } SNK_END_TRY
     bytes header = py::bytes_literal<"\000\000\001\002rest">();  SNK_KEEP(header); SNK_GC();
     // L33: size = int.from_bytes(header[:4], "big")
@@ -156,6 +160,7 @@ void main()
                 SNK_KEEP(tmp_25); SNK_CHECK_GC(33);
         part_bytes_word = static_cast<std::int64_t>(tmp_25.low_bits() & 4294967295ULL);
     }
+            SNK_DROP(header);
     Int size = py::small(part_bytes_word);  SNK_KEEP(size);
     // L34: print(size, size + 1, list(range(size))[-1])
     list<Int> comp_3;  SNK_KEEP(comp_3);
@@ -184,7 +189,7 @@ void main()
         }
     }
     Int item_1{};
-    SNK_REQUIRE(comp_3.item(-1, item_1), 34);
+    SNK_REQUIRE(comp_3.item(-1, item_1), 34);  SNK_DROP(comp_3);
     py::print(size, size + 1, item_1);  SNK_CHECK_GC(34);
 }
 

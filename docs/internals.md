@@ -21,6 +21,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/ocaml/src/semantic/untyped.ml` | the warnings of the tag `untyped`: the names of dynamic code that inference leaves open, by their causes (`Anys.causes`), read after the checks and only when asked for |
 | `compiler/ocaml/src/semantic/unchecked.ml`, `tested.ml` | the warnings of the tag `unchecked-any`: the operations on an `Any` in the checked program, and where a tree has tested a name's type |
+| `compiler/ocaml/src/semantic/field_ranges.ml` | the int fields whose every value is a small int (62 bits), over the whole program (`docs/design/program-ranges.md`) |
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/ocaml/src/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/ocaml/src/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
@@ -89,7 +90,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `tools/unicode_tables.py` | writes the Unicode tables of str's case and class methods from CPython 3.14 |
 | `tools/number_tables.py` | writes the powers of ten the float conversions use |
 | `tools/module_names.py` | writes the names of the standard modules (`semantic/module_names.ml`), for `hasattr()` of a module, from CPython 3.14 on Linux; on Windows, those of the modules that differ there (`module_names_windows.ml`) |
-| `tools/private_names.py` | writes which private methods and fields of `stdlib/`'s classes CPython 3.14's classes have not (`semantic/private_names.ml`): one of their names in a program's class is an error (`Decl.private_clash`) |
+| `tools/private_names.py` | writes which private methods and fields of `stdlib/`'s classes CPython 3.14's classes have not (`semantic/private_names.ml`, and its port): a program's member of such a name is one of its own (`syntax/own_member.ml`); refuses one in a dynamic module that is not spelled `_snk_x` |
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `types.py` (the fixed-width types, `Ordered`, `narrow`), `pragma.py` (`noalloc`, `noraise`, `cpp`, `reenters`, `virtual`...), `runtime.py` (`third_party_notices`), `reflect.py`, `futures.py`; the package itself keeps 0.2's names |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/ocaml/src/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
@@ -232,6 +233,7 @@ python tests/corpus_test.py --assert-ranges         # the same with every range 
                                                     # (snakehead build --assert-ranges): the range rules' soundness test; --assert-wrapping:
                                                     # so with ints that wrap (--no-bigint), and no output is compared
 python tests/corpus_test.py --no-opt                # the same without the rewrites of the HIR (docs/design/hir-opt.md)
+python tests/corpus_test.py --hash-seed N           # both sides with another seed of the hashes of strs than 0
 python tests/corpus_test.py --shard K/N             # one of N parts of the list, for several machines or several processes at once
                                                     # (expect_test and infer_roundtrip_test take it too: tests/shard.py)
 python tests/corpus_test.py --poison-freed          # the same with every freed cell filled with a pattern (eager
@@ -267,6 +269,7 @@ python tests/escapes_test.py [--update]             # tests/escapes: where each 
 python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object handed on in every way there is: what is said to live in a frame
                                                     # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
+python tests/types_lost.py [--suites]                # the programs without hints that lose every type for one error, and the error; checks_test holds the list
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
@@ -293,12 +296,14 @@ python tests/model_test.py [NAME ...] [--seed S] [--count N] [--steps K] [--rele
                                                     # tests/model: random operations on strs, ints, floats, bytes, containers and object graphs,
                                                     # by CPython and by a build of the same program; a difference is reduced to the steps it needs
 python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on ints against CPython, with every proven range checked
+python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format
 python tests/stubgen_test.py [--cc clang=PATH]      # what [[clang::annotate("snakehead::...")]] says reaches the stub, with every clang found; the shapes of operators and spans
 python tests/argv_test.py [--cc clang]                # sys.argv of a built program is CPython's, whatever characters the arguments hold
 python tests/build_kinds_test.py [--kind bundle] [--kind wasm] [--vm-cases] [--pack]  # snakehead build --kind: the same programs in each form against CPython; what a form refuses; then some of the VM's cases, pack_test
 python tests/pack_test.py                           # snakehead build --pack: an .AppImage of each kind, moved and run; what is in it; an .app's files (no Mac runs it); the errors
+python tests/hash_seed_test.py [--cc gcc] [--no-vm]  # the secret of the hashes: SNAKEHEAD_HASH_SEED against PYTHONHASHSEED, a bad value, children, threads, --hash-seed
 python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKEHEAD_LOG, NO_COLOR and a terminal: a built program and the VM against CPython
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM

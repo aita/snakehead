@@ -44,7 +44,8 @@ void main()
                 py::int_constant<std::int64_t{4611686018427387904}>(),
                 -std::int64_t{4611686018427387904},
                 py::int_constant<std::int64_t{-4611686018427387905}>(),
-                std::int64_t{9223372036854775807}, (-std::int64_t{9223372036854775807} - 1),
+                py::int_constant<std::int64_t{9223372036854775807}>(),
+                py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
@@ -64,7 +65,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<5> k{
                 &py::bigint::Big::gc_type, 5, -5, {0u, 668304384u, 172751547u, 175927511u, 7523u}};
-                return py::bigint::constant_int(k); }())};  SNK_KEEP(held); SNK_GC();
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held);
         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(14);
             // L15: print(x, bits(x), x.bit_length())
             Int bits_1 = int_bits::bits(x);  SNK_KEEP(bits_1); SNK_CHECK(15);

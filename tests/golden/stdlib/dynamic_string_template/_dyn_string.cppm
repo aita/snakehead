@@ -59,7 +59,7 @@ struct Template : Object {
 
     void init_(Any template_);
 
-    SNK_SMALL Generator<Any, Any, Any>* _pieces();
+    SNK_SMALL Generator<Any, Any, Any>* _snk_pieces();
 
     void _invalid(Any i);
 
@@ -78,9 +78,9 @@ inline Any _nothing{};
 inline Any snk_u_Zudyndef_TemplateZd_substituteZd_mapping{};
 inline Any snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping{};
 
-// L31: def _pieces(self):
+// L31: def _snk_pieces(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Template_Zupieces final : Generator<Any, Any, Any> {
+struct Template_Zusnk_pieces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -145,7 +145,7 @@ struct Template_Zupieces final : Generator<Any, Any, Any> {
     Any tmp_42;
     Any tmp_43;
 
-    explicit Template_Zupieces(Template* self);
+    explicit Template_Zusnk_pieces(Template* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -207,9 +207,9 @@ inline const py::dyn::Method snk_dyn_Template_methods_[] = {
     {"__init__", snk_dyn_Template_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Template*>(o)->init_(a[0]); return Any(); }},
-    {"_pieces", nullptr, 0,
+    {"_snk_pieces", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Template*>(o)->_pieces()); }},
+         return py::dyn::from_generator(static_cast<Template*>(o)->_snk_pieces()); }},
     {"_invalid", snk_dyn_Template_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Template*>(o)->_invalid(a[0]); return Any(); }},

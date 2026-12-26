@@ -53,13 +53,13 @@ class _Text:
     "io.StringIO, as far as pformat() writes into one"
 
     def __init__(self):
-        self._parts = []
+        self._snk_parts = []
 
     def write(self, text):
-        self._parts.append(text)
+        self._snk_parts.append(text)
 
     def getvalue(self):
-        return "".join(self._parts)
+        return "".join(self._snk_parts)
 
 
 def pprint(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None = None, *,

@@ -139,6 +139,12 @@ PROGRAMS = [
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
     ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
+    ("own_private_names", "tests/corpus/own_private_names.py", "tests/corpus/own_private_names.py", []),
+    ("own_private_names_dynamic", "tests/corpus/own_private_names_dynamic.py", "tests/corpus/own_private_names_dynamic.py", []),
+    ("own_private_names_threads", "tests/corpus/own_private_names_threads.py", "tests/corpus/own_private_names_threads.py", []),
+    ("own_private_places", "tests/corpus/own_private_places.py", "tests/corpus/own_private_places.py", []),
+    ("own_private_places_dynamic", "tests/corpus/own_private_places_dynamic.py", "tests/corpus/own_private_places_dynamic.py", []),
+    ("stored_names_std", "tests/corpus/stored_names_std.py", "tests/corpus/stored_names_std.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
@@ -456,6 +462,8 @@ PROGRAMS += [
     ("threadpool", "tests/modules/threadpool/threadpool.py", "tests/modules/threadpool/threadpool.py", []),
     ("innerclasses", "tests/modules/innerclasses/innerclasses.py", "tests/modules/innerclasses/innerclasses.py", []),
     ("selfmodules", "tests/modules/selfmodules/selfmodules.py", "tests/modules/selfmodules/selfmodules.py", []),
+    ("ownnames", "tests/modules/ownnames/ownnames.py", "tests/modules/ownnames/ownnames.py", []),
+    ("typeis", "tests/modules/typeis/typeis.py", "tests/modules/typeis/typeis.py", []),
 ]
 
 # import cycles (PR 4b: one C++ unit per cycle, its modules initialised in CPython's order):
@@ -601,9 +609,8 @@ def program_env(py_file: str) -> dict[str, str]:
 
 
 # CPython finds the support package (`from snakehead import noalloc`) in python/
-# PYTHONHASHSEED=0: CPython's str hash with the key Snakehead's hash() uses (a fixed one; CPython's
-# default is random per process)
-PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
+# (the seed of the hashes of strs, 0 or --hash-seed's, in main(): both sides draw a random one otherwise)
+PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
 
 
 def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
@@ -1197,12 +1204,16 @@ def main() -> int:
                          "only that every proven range holds and no program crashes")
     ap.add_argument("--require-lld", action="store_true",
                     help="fail a build that links without lld (no link-time optimisation with clang)")
+    ap.add_argument("--hash-seed", default="0", metavar="N",
+                    help="the seed of the hashes of strs and bytes, CPython's and the program's (PYTHONHASHSEED, SNAKEHEAD_HASH_SEED; "
+                         "default 0, which a WebAssembly build has whatever is said)")
     shard.add_option(ap)
     ap.add_argument("--only", metavar="TEXT", help="only the programs whose name holds TEXT")
     ap.add_argument("--programs", type=Path, metavar="FILE", help="only the programs FILE names, one a line (tests/affected.py)")
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
     ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    PY_ENV["PYTHONHASHSEED"] = os.environ["SNAKEHEAD_HASH_SEED"] = args.hash_seed
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.programs:
         names = set(shard.named(args.programs))

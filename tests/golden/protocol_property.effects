@@ -1,0 +1,33 @@
+Animal.__init__: noraise; noalloc
+Named.name: noraise; noalloc
+Named.pet: noraise; noalloc
+Named.greet: noraise; noalloc
+Sized.size: noraise; noalloc
+NamedSized.name: noraise; noalloc
+NamedSized.pet: noraise; noalloc
+NamedSized.greet: noraise; noalloc
+NamedSized.size: noraise; noalloc
+Field.__init__: noraise; noalloc
+Field.greet: may raise MemoryError, OverflowError; may allocate: line 42 allocates a str
+Property.__init__: noraise; noalloc
+Property.name: noraise; may allocate: line 51 makes an int that has no range (`self.reads` is a field of plain int), which may be a big int, which allocates
+Property.pet: noraise; may allocate: line 56 allocates a Dog object (it escapes: returned at line 56)
+Property.size: may raise ValueError; noalloc
+Property.greet: may raise MemoryError, OverflowError; may allocate: line 65 allocates a str
+Below.name: noraise; may allocate: line 71 calls Property.name, which makes an int that has no range (`self.reads` is a field of plain int), which may be a big int, which allocates (line 51)
+Data.greet: may raise MemoryError, OverflowError; may allocate: line 81 allocates a str
+Owner.animal: noraise; noalloc
+Kennel.__init__: noraise; may allocate: line 91 allocates a Dog object (it escapes: stored in a field at line 91)
+House.animal: noraise; may allocate: line 97 allocates a Dog object (it escapes: returned at line 97)
+Calls.callback: noraise; noalloc
+Cat.__init__: noraise; may allocate: line 108 allocates a Dog object (it escapes: stored in a field at line 108)
+Cat.greet: may raise MemoryError, OverflowError; may allocate: line 111 allocates a str
+Callback.__init__: noraise; noalloc
+show: may raise MemoryError, OverflowError; may allocate: line 120 calls Property.pet, which allocates a Dog object (it escapes: returned at line 56) (line 56)
+total: may raise ValueError; may allocate: line 125 allocates a list
+sound: noraise; may allocate: line 129 calls House.animal, which allocates a Dog object (it escapes: returned at line 97) (line 97)
+largest: may raise ValueError; noalloc
+stored: noraise; may allocate: line 137 calls Property.name, which makes an int that has no range (`self.reads` is a field of plain int), which may be a big int, which allocates (line 51)
+main: may raise MemoryError, OverflowError, ValueError, IndexError; may allocate: line 141 allocates a Field object (it escapes: passed to Named_of(), which keeps it at line 141)
+$init: may raise MemoryError, OverflowError, ValueError, IndexError; may allocate: line 161 calls main, which allocates a Field object (it escapes: passed to Named_of(), which keeps it at line 141) (line 141)
+$start: may raise MemoryError, OverflowError, ValueError, IndexError; may allocate: line 161 calls $init, which calls main, which allocates a Field object (it escapes: passed to Named_of(), which keeps it at line 141) (line 141)

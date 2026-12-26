@@ -112,7 +112,7 @@ SNK_SMALL str P::snk_u_format_()
 // L34: def f() -> int:
 Int f_closure_0::operator()()
 {
-    return self_->n + snk_u_self_;
+    return py::small(self_->n) + snk_u_self_;
 }
 
 // L54: def run() -> None:

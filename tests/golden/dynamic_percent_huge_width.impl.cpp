@@ -29,8 +29,8 @@ void snk_h_top()
     {
         auto&& held = list<Int>{5, -5, 0, std::int64_t{2305843009213693952},
                 py::int_constant<std::int64_t{4611686018427387904}>(),
-                std::int64_t{9223372036854775807}, -std::int64_t{4611686018427387904}};
-                SNK_KEEP(held);
+                py::int_constant<std::int64_t{9223372036854775807}>(),
+                -std::int64_t{4611686018427387904}};  SNK_KEEP(held);
 
         for (Int w_item_1 : held) {  SNK_KEEP(w_item_1); SNK_GC();
             dynamic_percent_huge_width::w = w_item_1;  SNK_POLL(11);

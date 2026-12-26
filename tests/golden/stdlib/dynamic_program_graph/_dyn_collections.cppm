@@ -55,7 +55,7 @@ export namespace snk::_dyn_collections {
 struct DictBase : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _d{};
+    Any _snk_d{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
     static constexpr bool snk_eq_declines_ = true;  
@@ -66,8 +66,8 @@ struct DictBase : Object {
     // L19: def __init__(self):
     SNK_SMALL void init_();
 
-    // L22: def _held(self):
-    SNK_SMALL Any _held();
+    // L22: def _snk_held(self):
+    SNK_SMALL Any _snk_held();
 
     // L25: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -138,7 +138,7 @@ struct defaultdict : DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any default_factory{};
-    Any _in_repr{};
+    Any _snk_in_repr{};
 
     // L112: def __init__(self, default_factory=None, iterable=None, /, **kwds):
     void init_(Any default_factory, Any iterable, dict<str, Any> _dyn_kwds);
@@ -176,7 +176,7 @@ struct defaultdict : DictBase {
 struct OrderedDict : DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _in_repr{};
+    Any _snk_in_repr{};
 
     // L171: def __init__(self, other=None, /, **kwds):
     SNK_SMALL void init_(Any other, dict<str, Any> _dyn_kwds);
@@ -311,8 +311,8 @@ struct ChainMap : Object {
     // L530: def get(self, key, default=None):
     SNK_SMALL Any get(Any key, Any default_ = Any());
 
-    // L533: def _merged(self):
-    Any _merged();
+    // L533: def _snk_merged(self):
+    Any _snk_merged();
 
     // L540: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
@@ -433,8 +433,8 @@ export namespace snk::_dyn_collections {
 
 // the names of class DictBase for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_DictBase_fields_[] = {
-    {"_d", [](Object* o) -> Any { return static_cast<DictBase*>(o)->_d; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<DictBase*>(o), &DictBase::_d,
+    {"_snk_d", [](Object* o) -> Any { return static_cast<DictBase*>(o)->_snk_d; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<DictBase*>(o), &DictBase::_snk_d,
         &DictBase::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<DictBase*>(o),
         &DictBase::fields_set_, 0); }},
@@ -457,9 +457,9 @@ inline const py::dyn::Method snk_dyn_DictBase_methods_[] = {
     {"__init__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<DictBase*>(o)->init_();
         return Any(); }},
-    {"_held", nullptr, 0,
+    {"_snk_held", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<DictBase*>(o)->_held(); }},
+         return static_cast<DictBase*>(o)->_snk_held(); }},
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<DictBase*>(o)->snk_u_ZuZulen_Zu()); }},
@@ -533,8 +533,8 @@ inline const bool snk_dyn_DictBase_registered_ = py::dyn::register_class(&snk_dy
 inline const py::dyn::Field snk_dyn_defaultdict_fields_[] = {
     py::dyn::any_field("default_factory",
         [](Object* o) -> Any* { return &static_cast<defaultdict*>(o)->default_factory; }),
-    py::dyn::any_field("_in_repr",
-        [](Object* o) -> Any* { return &static_cast<defaultdict*>(o)->_in_repr; }),
+    py::dyn::any_field("_snk_in_repr",
+        [](Object* o) -> Any* { return &static_cast<defaultdict*>(o)->_snk_in_repr; }),
 };
 inline const py::dyn::Param snk_dyn_defaultdict_params0_[] =
         {{"default_factory", 1, true}, {"iterable", 1, true}, {"_dyn_kwds", 4, false}};
@@ -591,8 +591,8 @@ inline const bool snk_dyn_defaultdict_registered_ = py::dyn::register_class(&snk
 
 // the names of class OrderedDict for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_OrderedDict_fields_[] = {
-    py::dyn::any_field("_in_repr",
-        [](Object* o) -> Any* { return &static_cast<OrderedDict*>(o)->_in_repr; }),
+    py::dyn::any_field("_snk_in_repr",
+        [](Object* o) -> Any* { return &static_cast<OrderedDict*>(o)->_snk_in_repr; }),
 };
 inline const py::dyn::Param snk_dyn_OrderedDict_params0_[] =
         {{"other", 1, true}, {"_dyn_kwds", 4, false}};
@@ -820,9 +820,9 @@ inline const py::dyn::Method snk_dyn_ChainMap_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any(); return static_cast<ChainMap*>(o)->get(a[0], a1_); }},
-    {"_merged", nullptr, 0,
+    {"_snk_merged", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<ChainMap*>(o)->_merged(); }},
+         return static_cast<ChainMap*>(o)->_snk_merged(); }},
     {"__len__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<ChainMap*>(o)->snk_u_ZuZulen_Zu()); }},

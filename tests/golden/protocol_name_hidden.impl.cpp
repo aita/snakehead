@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module protocol_name_hidden;
@@ -69,8 +70,8 @@ SNK_SMALL Int loc(Int Shape)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Other>) other_obj, (py::stack<Sq>) sq_obj, (Int) tot_1, (Int) snk_u,
-            (Int) loc_1, (str) name_1);
+    SNK_ROOTS((py::stack<Other>) other_obj, (py::stack<Sq>) sq_obj, (Int) tot_1, (Int) loc_1,
+            (str) name_1);
 
     py::stack<Other> other_obj;  SNK_KEEP(other_obj);
     py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
@@ -80,7 +81,7 @@ void snk_h_top()
             list<snk_h_type_Shape*>{py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 2)),
             py::make<Shape_of<Sq*>>(py::init(py::make<Sq>(), 3))});
             SNK_KEEP(tot_1); SNK_CHECK_GC(38);
-    Int snk_u = py::init(other_obj.make())->Shape;  SNK_KEEP(snk_u); SNK_GC();
+    std::int64_t snk_u = py::init(other_obj.make())->Shape;  SNK_GC();
     Int loc_1 = protocol_name_hidden::loc(5);  SNK_KEEP(loc_1); SNK_CHECK(38);
     str name_1 = protocol_name_hidden::name<Sq*>(py::init(sq_obj.make(), 1));
             SNK_KEEP(name_1); SNK_CHECK_GC(38);

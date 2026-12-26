@@ -75,7 +75,7 @@ struct JSONEncoder : Object {
     Any indent{};
     Any item_separator{};
     Any key_separator{};
-    Any _default{};
+    Any _snk_default{};
     Any dyn_attrs_{};
 
     void init_(bool skipkeys = false, bool ensure_ascii = true, bool check_circular = true,
@@ -84,15 +84,15 @@ struct JSONEncoder : Object {
 
     Any default_(Any o);
 
-    SNK_SMALL Any _indent_text();
+    SNK_SMALL Any _snk_indent_text();
 
-    Any _plain(Any o);
+    Any _snk_plain(Any o);
 
     str encode(Any o);
 
     SNK_SMALL Iterator<str>* iterencode(Any o, bool _one_shot = false);
 
-    SNK_SMALL Any _chunks(Any o);
+    SNK_SMALL Any _snk_chunks(Any o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -159,7 +159,7 @@ struct JSONEncoder_iterencode final : Generator<str, py::NoneType, py::NoneType>
     Any chunk;
     Any _dyn_chunk_178_8;
     Any tmp_1;
-    Any _chunks_1;
+    Any _snk_chunks_1;
     Iterator<Any>* tmp_2 = nullptr;
     str tmp_3;
     Iterator<Any>* generator_1 = nullptr;
@@ -218,8 +218,8 @@ inline const py::dyn::Field snk_dyn_JSONEncoder_fields_[] = {
         [](Object* o) -> Any* { return &static_cast<JSONEncoder*>(o)->item_separator; }),
     py::dyn::any_field("key_separator",
         [](Object* o) -> Any* { return &static_cast<JSONEncoder*>(o)->key_separator; }),
-    py::dyn::any_field("_default",
-        [](Object* o) -> Any* { return &static_cast<JSONEncoder*>(o)->_default; }),
+    py::dyn::any_field("_snk_default",
+        [](Object* o) -> Any* { return &static_cast<JSONEncoder*>(o)->_snk_default; }),
 };
 inline const py::dyn::Param snk_dyn_JSONEncoder_params0_[] =
         {{"skipkeys", 2, true}, {"ensure_ascii", 2, true}, {"check_circular", 2, true},
@@ -251,12 +251,12 @@ inline const py::dyn::Method snk_dyn_JSONEncoder_methods_[] = {
     {"default", snk_dyn_JSONEncoder_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<JSONEncoder*>(o)->default_(a[0]); }},
-    {"_indent_text", nullptr, 0,
+    {"_snk_indent_text", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<JSONEncoder*>(o)->_indent_text(); }},
-    {"_plain", snk_dyn_JSONEncoder_params3_, 1,
+         return static_cast<JSONEncoder*>(o)->_snk_indent_text(); }},
+    {"_snk_plain", snk_dyn_JSONEncoder_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<JSONEncoder*>(o)->_plain(a[0]); }},
+         return static_cast<JSONEncoder*>(o)->_snk_plain(a[0]); }},
     {"encode", snk_dyn_JSONEncoder_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<JSONEncoder*>(o)->encode(a[0])); }},
@@ -265,9 +265,9 @@ inline const py::dyn::Method snk_dyn_JSONEncoder_methods_[] = {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
         return py::dyn::from_iterator(static_cast<JSONEncoder*>(o)->iterencode(a[0], a1_)); }},
-    {"_chunks", snk_dyn_JSONEncoder_params6_, 1,
+    {"_snk_chunks", snk_dyn_JSONEncoder_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<JSONEncoder*>(o)->_chunks(a[0]); }},
+         return static_cast<JSONEncoder*>(o)->_snk_chunks(a[0]); }},
 };
 inline const py::dyn::Param snk_dyn_JSONEncoder_init_[] =
         {{"skipkeys", 2, true}, {"ensure_ascii", 2, true}, {"check_circular", 2, true},

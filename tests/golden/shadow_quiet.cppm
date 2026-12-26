@@ -12,6 +12,7 @@
 // __init__ that allocates. tests/corpus_test.py --stress collects at every safe point.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -59,7 +60,7 @@ struct Bag : Object {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L24: def __init__(self) -> None:
     SNK_SMALL void init_();
