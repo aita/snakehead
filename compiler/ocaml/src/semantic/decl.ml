@@ -2694,7 +2694,7 @@ let protocol_params menv (f : A.funcdef) =
         match x.annotation with
         | Some ({ desc = A.Name pn; _ } as ann) when i < n - nd && not (List.exists (asks x.name) f.body) -> (
           match Hashtbl.find_opt menv.globals pn with
-          | Some (GClass p) when is_protocol p && Types.traits_of menv.globals ann = Types.no_traits ->
+          | Some (GClass p) when is_protocol p && not (Hashtbl.mem Types.dynamic_mods !cur_mod) && Types.traits_of menv.globals ann = Types.no_traits ->
             let tname = pn ^ "_" ^ x.name in
             Hashtbl.replace protocol_tvars tname p;
             extra := !extra @ [ { A.tname; tbound = Some ann; tloc = x.aloc } ];

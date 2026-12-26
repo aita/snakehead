@@ -551,9 +551,19 @@ let is_never menv (e : A.expr) = match e.desc with
   | A.Name (("Never" | "NoReturn") as n) -> Hashtbl.find_opt menv.globals n = Some (GTyping n)
   | _ -> false
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 let rec ann_ty menv (e : A.expr) : ty =
   let of_typing n = Hashtbl.find_opt menv.globals n = Some (GTyping n) in
+  (* a Protocol says nothing in dynamic code, as in CPython (Syntax.Dyn_protocols) *)
+  let protocol n = match Hashtbl.find_opt menv.globals n with
+    | Some (GClass c) -> Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname) || (is_protocol c && not (Stdmods.is_std_module c.cmod))
+    | _ -> false in
   match e.desc with
+  | (A.Name n | A.Subscript ({ desc = A.Name n; _ }, _)) when Hashtbl.mem dynamic_mods !cur_mod && protocol n -> TAny
   | A.Name n when List.mem_assoc n typing_names && of_typing n -> ann_ty menv { e with desc = A.Name (List.assoc n typing_names) }
   | A.Subscript (({ desc = A.Name n; _ } as g), args) when List.mem_assoc n typing_names && of_typing n ->
     ann_ty menv { e with desc = A.Subscript ({ g with desc = A.Name (List.assoc n typing_names) }, args) }
@@ -1031,11 +1041,6 @@ let rec mentions_any = function
   | TFunc (ps, r) -> List.exists mentions_any (r :: ps)
   | TClass c -> List.exists mentions_any c.targs
   | _ -> false
-
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
    object of a (non-generic, script) class, which keeps its own type (its descriptor). (In the

@@ -229,6 +229,7 @@ PROGRAMS += [
     ("importraise", "tests/modules/importraise/importraise.py", "tests/modules/importraise/importraise.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
+    ("dynamic_protocol_modules", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", "tests/modules/dynamic_protocol_modules/dynamic_protocol_modules.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
     ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),

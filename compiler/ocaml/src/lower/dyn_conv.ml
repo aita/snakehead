@@ -23,9 +23,9 @@ let rec has_typed_list (t : ty) =
   | _ -> false
 
 (* Whether dynamic code may hold objects of [c] and reach them by name: a class of any module of a
-   program that has dynamic code *)
+   program that has dynamic code. Not a Protocol, which is no class of an object here (Protocol_cpp) *)
 let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.cbuiltin && c.chost = None && (not c.value || value_boxes c) && c.tparams = []
-                        && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
+                        && c.origin = None && not (is_protocol c) && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
