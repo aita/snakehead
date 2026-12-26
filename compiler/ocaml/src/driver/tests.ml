@@ -266,7 +266,10 @@ let rewrite (tree : A.module_) : A.module_ =
       | _ -> false in
     let rec split = function s :: rest when first s -> let a, b = split rest in (s :: a, b) | rest -> ([], rest) in
     let head, rest = split body in
-    { body = head @ (Syntax.Parse.module_ (Printf.sprintf "import pytest as %s\n" own_pytest)).body @ rest }
+    (* (at the line of what follows it: an import is looked for by its line) *)
+    let own = (Syntax.Parse.module_ (Printf.sprintf "import pytest as %s\n" own_pytest)).body in
+    let own = match rest with r :: _ -> List.map (fun (s : A.stmt) -> { s with A.sloc = r.sloc }) own | [] -> own in
+    { body = head @ own @ rest }
   end
 
 let is_test_file f = Filename.check_suffix f ".py" && (String.starts_with ~prefix:"test_" f || Filename.check_suffix f "_test.py")
