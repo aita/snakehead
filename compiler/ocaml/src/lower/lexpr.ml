@@ -942,7 +942,9 @@ let box_value (x : expr) ((c : C.expr), k) =
       | BoundMethod (_, m) -> Some (Semantic.Given.meth_lents m)
       | _ -> None in
     let name, params = match x.e with
-      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "") ^ Semantic.Names.shown (func_shown f), Some f.fsig.params)
+      (* (a decorated function by its own name: Syntax.Decorate) *)
+      | FuncRef f -> ((if f.fmod = built_ins_module then "<built-in>" else "")
+                      ^ Semantic.Names.shown (Option.value (Syntax.Ctxmgr.source_name f.name f.floc_.line) ~default:(func_shown f)), Some f.fsig.params)
       | Closure f ->
         let own = if f.name = "lambda" then "<lambda>" else f.name in
         ((match List.assq_opt f !closure_names with Some n -> n | None -> own), Some f.fsig.params)
