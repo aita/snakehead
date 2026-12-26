@@ -107,4 +107,4 @@ class deque: heap
   def __ge__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
 def Counter_elements(self: Counter) -> Generator[Any, Any, Any]: generator; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface e11a91eba7f2be811f83b25338a54cb4
+cpp-interface 39a5f99381455e70347461d7f795750f

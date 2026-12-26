@@ -2611,6 +2611,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     if (op == DOp::Add && ta && tb) {
         const std::int64_t n = tuple_size(a.p), m = tuple_size(b.p);
         Object* o = new_tuple(static_cast<std::uint32_t>(n + m), TREF_ANY);
+        if (n == 0 || m == 0)   // (the other one itself, as CPython's)
+            return m == 0 ? a : b;
         for (std::int64_t i = 0; i < n; i++)
             shade_word(fields_of(o)[i] = fields_of(a.p)[i]);
         for (std::int64_t i = 0; i < m; i++)
@@ -2633,6 +2635,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
             return raised() ? Word() : (throw_text<TypeError>(std::string("can't multiply sequence by non-int of type '") + any_tp_name(by) + "'"), Word());
         }
         const Word times = dyn_binary(DOp::Mul, wp(list_of_tuple(t.p)), n, inplace);
+        if (tuple_size(t.p) == 0 || (any_kind(n) == A_BOOL ? index_of(n) == 1 : any_Int(n) == Int(1)))
+            return t;   // (as CPython's: no other tuple of the same items)
         if (raised())
             return Word();
         return tuple_of_list(times.p);
@@ -3213,8 +3217,10 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
     v = as_tuple_w(v);
     if (raised())
         return Word();
-    if (is_tuple_w(v))
-        return tuple_of_list(list_at<Word>(list_of_tuple(v.p)).slice(a, b, step).object());
+    if (is_tuple_w(v)) {
+        const list<Word> part = list_at<Word>(list_of_tuple(v.p)).slice(a, b, step);
+        return step == 1 && part.size().value() == tuple_size(v.p) ? v : tuple_of_list(part.object());   // (all of it: itself, as CPython's)
+    }
     if (is_range(v)) {
         const auto* r = static_cast<const DynIter*>(v.p);
         std::int64_t at[3];
@@ -6800,6 +6806,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         const Word* const from = slot(x[2], x[3]);
         if (to == nullptr || from == nullptr || to->p == nullptr || from->p == nullptr || plain_type(to->p) != plain_type(from->p))
             return box_bool(false);
+        if (!only({}))
+            return Word();
+        if (n > 1)
+            return throw_text<TypeError>("frozenset expected at most 1 argument, got " + std::to_string(n)), Word();
         *to = *from;
         return box_bool(true);
     }
