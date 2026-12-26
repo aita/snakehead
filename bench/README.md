@@ -82,7 +82,8 @@ All need the network at their first run: what they fetch is kept in `SNAKEHEAD_B
 `snakehead-bench` in the user's cache directory, and is checked by its hash at each run (`bench/fetch.py`).
 No test of the CI runs them. PyPy is `PYPY`, or `pypy3` on PATH; CPython is the interpreter that runs the
 script; an engine the machine lacks is left out. `--tree DIR` measures another checkout of Snakehead, its
-compiler and its runtime; `--before DIR` a second one in the same turns, which tells a change from the machine's noise.
+compiler and its runtime; `--before DIR` a second one in the same turns, which tells a change from the machine's noise
+(`before`, and `before, VM with JIT`).
 
 | what is fetched | pinned at | licence |
 |---|---|---|

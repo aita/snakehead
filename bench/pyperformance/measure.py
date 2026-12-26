@@ -79,7 +79,7 @@ def main():
 if __name__ == "__main__":
     main()
 """
-ENGINES = ["Snakehead", "before", "no-bigint", "VM with JIT", "VM", "PyPy", "CPython"]
+ENGINES = ["Snakehead", "before", "no-bigint", "VM with JIT", "before, VM with JIT", "VM", "PyPy", "CPython"]
 LINE = re.compile(r"^(\d+\.\d{9}) (.*)$", re.M)
 TIMEOUT = 300
 
@@ -143,8 +143,8 @@ def main() -> int:
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
     ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
-    engines = [e for e in a.engines if (e != "before" or a.before) and (e != "PyPy" or fetch.pypy())]
-    trees = {e: a.before if e == "before" else a.tree for e in engines if e in fetch.WAYS}
+    engines = [e for e in a.engines if (not e.startswith("before") or a.before) and (e != "PyPy" or fetch.pypy())]
+    trees = {e: a.before if e.startswith("before") else a.tree for e in engines if e in fetch.WAYS}
     builds = {e: fetch.Snakehead(t, e) for e, t in trees.items()}
     cells = [(n, e) for n in a.only for e in engines]
     failed: dict[tuple[str, str], Failed] = {}
@@ -155,7 +155,7 @@ def main() -> int:
     def prepare(cell: tuple[str, str]) -> None:
         name, engine = cell
         if engine in builds:
-            out = OUT / engine.lower().replace(" ", "-") / name
+            out = OUT / engine.lower().replace(",", "").replace(" ", "-") / name
             try:
                 run(builds[engine].build(sources[name], out, "--dynamic"), "does not build")
                 commands[cell] = builds[engine].command(sources[name], out)
@@ -187,7 +187,8 @@ def main() -> int:
         if e in trees:
             print(f"{e}: {fetch.version(trees[e])}. ", end="")
     print(f"{fetch.machine()}. pyperformance {COMMIT[:12]}. Milliseconds a call, the fastest.\n")
-    ratios = [("Snakehead", other) for other in ("PyPy", "before") if {"Snakehead", other} <= set(engines)]
+    pairs = [("Snakehead", "PyPy"), ("Snakehead", "before"), ("VM with JIT", "before, VM with JIT")]
+    ratios = [(x, y) for x, y in pairs if {x, y} <= set(engines)]
     head = ["program", *engines, *(f"{x} / {y}" for x, y in ratios)]
     print("| " + " | ".join(head) + " |\n|---" + "|---:" * (len(head) - 1) + "|")
     for n in a.only:

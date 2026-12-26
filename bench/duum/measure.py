@@ -48,7 +48,7 @@ FRAMES = 1200   # of script.py
 # the SHA-256 of what replay.py prints under CPython 3.14
 COSTS = ["the compiler alone, seconds, the fastest of three", "engine.py's C++, KB", "engine.py's machine code, KB", "the whole program's, KB"]
 REFERENCE = {"play": "cc179eafae6ae1cbf47e3ce31062e3fcad195ee68f5bc23b3ab4474bec1734c8", "views": "139ffd15d64af972382c33309101dd8e29204c427d227f24a030ed08d77c83a4"}
-ENGINES = ["Snakehead", "before", "no-bigint", "VM with JIT", "VM", "CPython", "PyPy"]
+ENGINES = ["Snakehead", "before", "no-bigint", "VM with JIT", "before, VM with JIT", "VM", "CPython", "PyPy"]
 
 
 class Failed(Exception):
@@ -114,7 +114,7 @@ def main() -> int:
     replay, wad = program()
     commands: dict[str, list[str]] = {}
     failed: dict[str, str] = {}
-    trees = {e: a.before if e == "before" else a.tree for e in a.engines if e in fetch.WAYS and (e != "before" or a.before)}
+    trees = {e: a.before if e.startswith("before") else a.tree for e in a.engines if e in fetch.WAYS and (not e.startswith("before") or a.before)}
     builds = {e: fetch.Snakehead(t, e, ("zlib",)) for e, t in trees.items()}
     for e in a.engines:
         if e == "CPython":
@@ -123,7 +123,7 @@ def main() -> int:
             if fetch.pypy() is not None:
                 commands[e] = [fetch.pypy() or "", "-B", str(replay)]
         elif e in builds:
-            out = OUT / e.lower().replace(" ", "-")
+            out = OUT / e.lower().replace(",", "").replace(" ", "-")
             try:
                 run(builds[e].build(replay, out, "--dynamic"))
                 commands[e] = builds[e].command(replay, out)

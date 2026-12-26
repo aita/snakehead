@@ -72,7 +72,7 @@ def pypy() -> str | None:
 WAYS = {
     "Snakehead": [], "typed": [], "before": [],
     "no-bigint": ["--no-bigint"],
-    "VM with JIT": ["--kind=bytecode"], "VM": ["--kind=bytecode"],
+    "VM with JIT": ["--kind=bytecode"], "VM": ["--kind=bytecode"], "before, VM with JIT": ["--kind=bytecode"],
 }
 
 
@@ -87,7 +87,7 @@ class Snakehead:
         self.exe = self.tree / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
         self._made(["dune", "build", "./compiler/ocaml/src/cli/main.exe"])
         self.vm = ""
-        if way.startswith("VM"):
+        if "--kind=bytecode" in WAYS[way]:
             libraries = [x for name in native for x in ("--native", name)]
             self.vm = self._made([sys.executable, str(self.tree / "runtime" / "vm" / "build.py"), *libraries]).splitlines()[-1]
 

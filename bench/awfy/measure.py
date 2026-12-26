@@ -50,9 +50,9 @@ PROGRAMS = {
     "Richards": 50, "DeltaBlue": 6000, "Json": 60, "CD": 100, "Havlak": 15, "Bounce": 3000, "List": 300, "Permute": 300,
     "Queens": 600, "Sieve": 2000, "Storage": 200, "Towers": 150, "Mandelbrot": 500, "NBody": 250000,
 }
-JITS = ("PyPy", "node", "java", "VM with JIT")
-ENGINES = ["Snakehead", "before", "typed", "no-bigint", "VM with JIT", "VM", "PyPy", "CPython", "node", "java", "C++", "ruby"]
-RATIOS = [("Snakehead", "PyPy"), ("Snakehead", "node"), ("Snakehead", "typed"), ("typed", "C++"), ("Snakehead", "before")]
+JITS = ("PyPy", "node", "java", "VM with JIT", "before, VM with JIT")
+ENGINES = ["Snakehead", "before", "typed", "no-bigint", "VM with JIT", "before, VM with JIT", "VM", "PyPy", "CPython", "node", "java", "C++", "ruby"]
+RATIOS = [("Snakehead", "PyPy"), ("Snakehead", "node"), ("Snakehead", "typed"), ("typed", "C++"), ("Snakehead", "before"), ("VM with JIT", "before, VM with JIT")]
 RUNTIME = re.compile(r"^\w+: iterations=1 runtime: (\d+)us$", re.M)
 LOAD = '    module = __import__(name.lower())\n    return getattr(module, name)\n'
 TIMEOUT = 300
@@ -122,7 +122,7 @@ class Suite:
         if engine in self.snakehead:
             if engine == "typed" and name not in typed.programs():
                 raise Failed("", "")
-            out, source = OUT / engine.lower().replace(" ", "-") / name, self.dynamic_copy(name, engine)
+            out, source = OUT / engine.lower().replace(",", "").replace(" ", "-") / name, self.dynamic_copy(name, engine)
             run(self.snakehead[engine].build(source, out), "does not build", ROOT)
             return [*self.snakehead[engine].command(source, out), name]
         if engine in ("PyPy", "CPython"):
@@ -167,7 +167,7 @@ def main() -> int:
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
     ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
-    trees = {e: a.before if e == "before" else a.tree for e in a.engines if e in fetch.WAYS and (e != "before" or a.before)}
+    trees = {e: a.before if e.startswith("before") else a.tree for e in a.engines if e in fetch.WAYS and (not e.startswith("before") or a.before)}
     snakehead = {e: fetch.Snakehead(t, e) for e, t in trees.items()}
     suite = Suite(snakehead)
     engines = [e for e in a.engines if suite.have(e)]
