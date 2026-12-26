@@ -314,7 +314,10 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         ty
       | None, _ when !Implicit.active -> Implicit.param_placeholder   (* an implicit template (Implicit) *)
       | None, _ -> error x.aloc "parameter %s needs a type annotation" x.name in
-    if ty = TNone && not none_params && not (Hashtbl.mem Syntax.Overloads.none_params (!Syntax.Diag.file, x.aloc)) then error x.aloc "a parameter of type None is not supported";
+    if ty = TNone && not none_params && not (Hashtbl.mem Syntax.Overloads.none_params (!Syntax.Diag.file, x.aloc)) then begin
+      if x.annotation <> None && Hashtbl.length Anys.trees > 0 then Anys.suspect := Some (Param_at (!Syntax.Diag.file, x.aloc));
+      error x.aloc "a parameter of type None is not supported"
+    end;
     ty in
   let make_param (x : A.arg) ty kind (d : A.expr option) =
     (* `[]` in a host's stub, a std::span's `{}`: no list is made (Host_spans) *)

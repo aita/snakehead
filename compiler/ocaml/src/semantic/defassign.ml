@@ -5,7 +5,8 @@
    A match statement's flag (Context.Hidden.matched: whether a case that is no `elif` has
    matched) is followed through the paths: `if not matched:` runs where no case matched, so a
    match whose every case returns (or assigns a name) is seen to, as the match statement
-   itself would be. A state is the sets of locals assigned on the paths reaching a point, one
+   itself would be. The flag of a loop with an else (Context.Hidden.broke) likewise: after the loop what every
+   break's path has assigned is, where the flag says that a break ended it. A state is the sets of locals assigned on the paths reaching a point, one
    per value of the flags known there. *)
 
 open Hir
@@ -29,7 +30,8 @@ let join (a : state) (b : state) = normalise (a @ b)
 let assigned (st : state) =
   match st with [] -> S.empty | (s, _) :: rest -> List.fold_left (fun acc (s, _) -> S.inter acc s) s rest
 
-let is_flag (v : var) = Context.Hidden.is_matched v.vname
+let is_broke (v : var) = Context.Hidden.is_broke v.vname
+let is_flag (v : var) = Context.Hidden.is_matched v.vname || is_broke v
 
 let add v (st : state) = List.map (fun (s, k) -> (S.add v.vid s, k)) st
 
@@ -232,7 +234,9 @@ and stmt (st : state) (s : stmt) : state =
       (* `if not matched:`: the paths where no case matched run it, the others skip it *)
       let runs = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some true) st in
       let skips = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some false) st in
-      join (block runs b) (block skips o)
+      let after = join (block runs b) (block skips o) in
+      (* (the else of a loop is the one place that asks its flag) *)
+      if is_broke v then normalise (List.map (fun (s, k) -> (s, List.remove_assoc v.vid k)) after) else after
     | If ({ e = Local v; _ }, b, o) when is_flag v ->
       (* `if matched_alt:`, the last test of a | pattern's flag: its value is not kept after it *)
       let runs = List.filter (fun (_, k) -> List.assoc_opt v.vid k <> Some false) st in
@@ -242,18 +246,18 @@ and stmt (st : state) (s : stmt) : state =
     | If (c, b, o) -> let t, f = cond set c in join (block (after t) b) (block (after f) o)
     (* a loop's head (a while's test, each pass) and what follows it: also after a pass, whose
        except clauses may have unbound their `as` names; what follows it also after a break *)
-    | While ({ e = Bool true; _ }, b) when not (breaks b) -> loop (loop_head st b) b; []   (* while True without break *)
+    | While ({ e = Bool true; _ }, b) when not (breaks b) -> ignore (loop (loop_head st b) b); []   (* while True without break *)
     | While ({ e = Bool true; _ }, b) ->   (* left by a break only *)
       loop_after (with_breaks (fun () -> ignore (block (loop_head st b) b))) b
     | While (c, b) ->
       let head = loop_head st b in
       let t, f = cond (assigned head) c in
-      loop (with_ t head) b;
+      let left = loop (with_ t head) b in
       (* left where the test fails, or by a break of the body, which runs where it held *)
-      loop_after (with_ (if breaks b then S.inter t f else f) st) b
-    | ForRange (v, a, b, _, body) -> let st = es [ a; b ] in loop (add v (loop_head st body)) body; loop_after st body
-    | ForList (v, l, body) -> let st = e l in loop (add v (loop_head st body)) body; loop_after st body
-    | ForIter (v, g, body) -> let st = e g in loop (add v (loop_head st body)) body; loop_after st body
+      loop_after (join (with_ f st) left) b
+    | ForRange (v, a, b, _, body) -> let st = es [ a; b ] in let left = loop (add v (loop_head st body)) body in loop_after (join st left) body
+    | ForList (v, l, body) -> let st = e l in let left = loop (add v (loop_head st body)) body in loop_after (join st left) body
+    | ForIter (v, g, body) -> let st = e g in let left = loop (add v (loop_head st body)) body in loop_after (join st left) body
     | Return x -> Option.iter (fun x -> ignore (e x)) x; []
     | Break -> at_breaks := join !at_breaks st; []
     | Continue -> []
@@ -298,8 +302,9 @@ and loop_head (st : state) (body : stmt list) = forget (unbinds ~leaving:false b
 
 and loop_after (st : state) (body : stmt list) = forget (unbinds ~breaking:true ~leaving:false body) st
 
-(* a loop that may end without a break: what its body assigns may not be assigned after it *)
-and loop st body = ignore (with_breaks (fun () -> ignore (block st body)))
+(* a loop that may end without a break: what its body assigns may not be assigned after it, but where a flag says
+   that a break ended it (the states at its breaks, which this gives) *)
+and loop st body = with_breaks (fun () -> ignore (block st body))
 
 (* Whether a path runs on past the end of [body]. *)
 let completes (body : stmt list) =
