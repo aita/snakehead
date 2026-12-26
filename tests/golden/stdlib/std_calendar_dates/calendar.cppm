@@ -459,24 +459,20 @@ struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> 
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
+    static constexpr bool holds_exc = false;
     Calendar* self = nullptr;
     Any i;
-    Any _dyn_i_221_8;
+    Int snk_h_part_range0_221_23;
+    Int snk_h_part_range1_221_42;
+    Int _dyn_i_221_8;
     Any tmp_1;
+    Int _dyn_i_221_8_from_1;
+    Int _dyn_i_221_8_to_1;
+    py::RangeLoop<true> _dyn_i_221_8_range_1;
     Any tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
-    Any tmp_4;
-    Int tmp_5;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    Int tmp_3;
 
     explicit Calendar_iterweekdays(Calendar* self);
-
-    // L221: for: the body, to its next yield (false when it ends)
-    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Int& out);
@@ -487,9 +483,6 @@ struct Calendar_iterweekdays final : Generator<Int, py::NoneType, py::NoneType> 
 
     // The next value into `out`, or false when the generator is finished.
     bool next(Int& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
 
     void trace_fields(py::Tracer& t) const;
 };

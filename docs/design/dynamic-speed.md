@@ -245,6 +245,11 @@ Any n = py::dyn::is_a<Task>(t) ? py::dyn::as_a<Task>(t)->link : py::dyn::getattr
 Measured (instructions, time): a method called on 100 objects of a `[None] * 100`: 242M to 162M, 16.4 to 10.9 ms; pyperformance's richards 1196M to 827M,
 76 to 54 ms; the engine of section 9 57.8M to 57.3M a frame. Machine code: 0.3% more for the engine, 1.5% for richards.
 
+### `for x in range(...)`
+
+A loop over `range(a, b)` counts ints whatever the types of the bounds: each bound is held as it is evaluated, then asked for its int in turn, as
+CPython's `range()` does (`Check.check_for_known`), so that no range object and no iterator is made. A step that is no constant still makes them.
+
 ### Methods whose name the program stores
 
 `self.run()` of an object whose class is known calls the class's method, and so does the test above. In CPython the call finds first a property of
@@ -328,8 +333,8 @@ it is the same code either way.
   without all such copies (`SNAKEHEAD_DYNAMIC_WHY=1` prints them).
 - **The compiler's time**: the copies of a module may have a sixth of its nodes, or 600 of a small one's, a third of that for loops in another loop. The
   relation prover (relations.md) leaves the copies out: it took more time there than everything else, for a test of an instruction or two. A file of
-  160 functions of one loop each compiles in 1.1 to 1.2 times the time without copies, for the VM in up to 1.5 times; the worst seen, a small file of 60
-  functions of three loops in one another, in 1.4 and 1.8 times (0.1 s more).
+  160 functions of one loop each compiles in 1.1 to 1.2 times the time without copies, for the VM in up to 1.5 times; the worst seen, small files of
+  loops in one another where no copy is dropped, in 1.2 to 1.5 times (`cpp`, up to 0.45 s more) and 1.4 to 2.4 times (the VM, up to 0.5 s more).
 - **A bytearray's length** is asked at each access, as the loop may call what changes it.
 - **What is told of the program** is told once: the copy's places are the loop's (`Ast.loop_copies`), its names are hidden ones, a warning in it is
   not printed, and `check` and `annotate` make no copies (but `check --certificates`, whose proofs are those of what is built).

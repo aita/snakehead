@@ -87,14 +87,10 @@ void main()
     ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
             py::make<::snk::calendar::Calendar_iterweekdays>(
             py::init(py::make<::snk::calendar::Calendar>(), 3));  SNK_KEEP(Calendar_iterweekdays_1);
-    SNK_TRY {
-        while (Calendar_iterweekdays_1->snk_h_next(d)) {  SNK_KEEP(d); SNK_GC_POLL(20);
-            comp_2.append(d);
-        }
-                SNK_KEEP(d); SNK_CHECK(20);
-    } SNK_FINALLY {
-        py::close_generator(Calendar_iterweekdays_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(Calendar_iterweekdays_1); SNK_PASS();
+    while (Calendar_iterweekdays_1->snk_h_next(d)) {  SNK_KEEP(d); SNK_GC_POLL(20);
+        comp_2.append(d);
+    }
+            SNK_KEEP(d); SNK_DROP(Calendar_iterweekdays_1); SNK_CHECK(20);
     py::print(snk_u_4, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(20);
     SNK_TRY {
         ::snk::calendar::monthrange(2024, 13);  SNK_CHECK(22);

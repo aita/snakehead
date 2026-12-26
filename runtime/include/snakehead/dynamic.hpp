@@ -1243,8 +1243,8 @@ struct DynIterator : Iterator<Any> {
     // g.send(v) of a generator that takes Anys; false for another iterator
     SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
     // g.throw(e) and g.close() of a generator
-    virtual Any throw_in(BaseException*) { return Any(); }
-    virtual void close() {}
+    SNAKEHEAD_INLINE virtual Any throw_in(BaseException*) { return Any(); }
+    SNAKEHEAD_INLINE virtual void close() {}
 };
 
 template <class T>

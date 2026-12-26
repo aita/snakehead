@@ -731,7 +731,7 @@ str exception_repr(const BaseException* e);
 struct ExceptionText {
     using LateText = void;
     const BaseException* of;
-    str text() const { return exception_str(of); }
+    SNAKEHEAD_INLINE str text() const { return exception_str(of); }
 };
 inline ExceptionText text_of_exception(const BaseException* e) { return {e}; }
 // traceback.format_exception(e) joined: the report CPython writes for e uncaught (SPEC.md 4.8; report.cpp)
@@ -759,7 +759,7 @@ SNAKEHEAD_RAISES str exception_own_repr(BaseException* e);
 struct ExceptionOwnText {
     using LateText = void;
     BaseException* of;
-    str text() const { return exception_own_str(of); }
+    SNAKEHEAD_INLINE str text() const { return exception_own_str(of); }
 };
 inline ExceptionOwnText own_text_of_exception(BaseException* e) { return {e}; }
 SNAKEHEAD_RAISES inline str exception_own_str_or_none(BaseException* e) { return e != nullptr ? exception_own_str(e) : str("None"); }
