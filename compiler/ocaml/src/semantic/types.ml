@@ -1945,6 +1945,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   else
   match (target, e.e) with
   | TMaybe _, _ when (match e.ty with TMaybe _ -> true | _ -> false) -> e
+  (* (a variable that is None and nothing else: a read of it stays, which may find it without a value yet) *)
+  | TOptional _, Local _ when e.ty = TNone -> mk (Widen e) target e.loc
   | TMaybe _, Widen ({ ty = TMaybe _; _ } as x) -> x
   | TMaybe t, _ -> mk (Widen (expect_ty loc ~target:(or_none t) e)) target e.loc
   | TAny, _ -> to_any loc e
