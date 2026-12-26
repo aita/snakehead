@@ -41,7 +41,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
   made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
   through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
-  it is a dropped generator, as below. In dynamic code that is also so of one made by a class's `__iter__`, by `zip()`, `map()` and the
+  it is a dropped generator, as below. In dynamic code that is also so of one that a
+  function without hints returns, of one made by a class's `__iter__`, by `zip()`, `map()` and the
   like, and by a generator expression.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it

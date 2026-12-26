@@ -42,6 +42,7 @@ GAPS = {
     "cases/exception_chaining": "__cause__ of an Any is an AttributeError or a TypeError yet",
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
+    "cases/generator_made_for_loop": "a generator that a function without hints returns is closed later (docs/differences.md)",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
@@ -136,6 +137,9 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
+    "cases/generator_kept_elsewhere": "next() of a generator expression",
+    "cases/generic_none_is_none": GENERIC,
+    "cases/protocol_values_equal": "an Any where a Protocol is expected",
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}
