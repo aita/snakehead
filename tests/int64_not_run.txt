@@ -9,6 +9,7 @@ bytes_words: ints past 64 bits
 dict_pop_none: ints past 64 bits
 display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits
+dynamic_class_names: decimal needs ints of any size
 dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
 dynamic_issubclass: decimal needs ints of any size

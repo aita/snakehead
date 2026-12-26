@@ -1986,8 +1986,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
       Hashtbl.replace seen (u.pyname, n) ();
       List.iter (visit u) (Syntax.Memo.parts n);
       List.iter (visit u) (Syntax.Overloads.parts n);
-      (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class) *)
-      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes" ];
+      (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class); random.choice(range(n)) *)
+      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes"; "_snk_" ^ n ^ "_of_range" ];
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)

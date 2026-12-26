@@ -88,19 +88,7 @@ void type_error(std::string_view message)
         raise_kind(FaultKind::TypeError, message.data(), message.size());
 }
 
-// (a class that CPython writes in C has its module in the name that an error gives)
-std::string quoted(const Any& a)
-{
-    const std::string_view name = type_name(a);
-    std::string text = "'";
-    if (a.object() != nullptr && a.kind() != Kind::Type && a.type()->module != nullptr) {
-        const std::string_view module = a.type()->module;
-        if (module == "datetime" || (module == "decimal" && name == "Decimal")
-            || (module == "collections" && (name == "deque" || name == "defaultdict" || name == "OrderedDict")))
-            text.append(module).append(".");
-    }
-    return text.append(name).append("'");
-}
+std::string quoted(const Any& a) { return "'" + tp_name(a) + "'"; }
 
 // int ** int: an int for a non-negative exponent (wrapped as every product is), a float for a
 // negative one, as in CPython
@@ -238,6 +226,19 @@ const char* type_name(const Any& a)
     }
 }
 
+// a's class as CPython's errors name it: one that CPython writes in C with its module (datetime.date)
+std::string tp_name(const Any& a)
+{
+    const std::string_view name = type_name(a);
+    if (a.object() != nullptr && a.kind() != Kind::Type && a.type()->module != nullptr) {
+        const std::string_view module = a.type()->module;
+        if (module == "datetime" || (module == "decimal" && name == "Decimal")
+            || (module == "collections" && (name == "deque" || name == "defaultdict" || name == "OrderedDict")))
+            return std::string(module).append(".").append(name);
+    }
+    return std::string(name);
+}
+
 bool known(const Any& a)
 {
     const Kind k = a.kind();
@@ -275,7 +276,7 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
         return true;
     }
     if (op == Op::Mul && (sa || sb) && known(sa ? b : a))
-        return type_error(std::string("can't multiply sequence by non-int of type '") + type_name(sa ? b : a) + "'"), true;
+        return type_error(std::string("can't multiply sequence by non-int of type '") + tp_name(sa ? b : a) + "'"), true;
     if (sa && op == Op::Add && known(b))   // (of an object: its __radd__ first)
         return concat_error(a, b), true;
     if (sa && op == Op::Mod) {
@@ -629,7 +630,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
             else if (v.kind() == Kind::Float)
                 x = snakehead::to_int(v.float_value());   // (its errors for a nan and an infinity)
             else
-                return type_error(std::string("%") + conv + " format: a real number is required, not " + type_name(v)), str();
+                return type_error(std::string("%") + conv + " format: a real number is required, not " + tp_name(v)), str();
             if (raised())
                 return str();
             out += percent_int(x, 'd', flags, left, width, prec);
@@ -641,7 +642,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
         case 'X':
         case 'o':
             if (!is_intlike(v))
-                return type_error(std::string("%") + conv + " format: an integer is required, not " + type_name(v)), str();
+                return type_error(std::string("%") + conv + " format: an integer is required, not " + tp_name(v)), str();
             out += percent_int(int_val(v), conv, flags, left, width, prec);
             if (raised())
                 return str();
@@ -653,7 +654,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
         case 'g':
         case 'G': {
             if (!is_intlike(v) && v.kind() != Kind::Float)
-                return type_error(std::string("must be real number, not ") + type_name(v)), str();
+                return type_error(std::string("must be real number, not ") + tp_name(v)), str();
             std::string spec;
             if (left)
                 spec += '<';
@@ -691,7 +692,7 @@ str percent(std::string_view fmt, std::size_t n, const std::function<Any(std::si
                     return type_error("%c requires an int or a unicode character, not a string of length " + std::to_string(len)), str();
                 out += pad(std::string(str_of(v).view()));
             } else
-                return type_error(std::string("%c requires an int or a unicode character, not ") + type_name(v)), str();
+                return type_error(std::string("%c requires an int or a unicode character, not ") + tp_name(v)), str();
             break;
         default: {
             char buf[96];
@@ -907,7 +908,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
     };
     auto text_arg = [&](const Any& a, const char* what) {
         if (a.kind() != Kind::Str)
-            return type_error(shown + "() argument" + what + " must be str, not " + (a.is_none() ? "None" : type_name(a))), str();
+            return type_error(shown + "() argument" + what + " must be str, not " + (a.is_none() ? "None" : tp_name(a))), str();
         return str_of(a);
     };
     auto number = [&](const Any& a) {
@@ -930,7 +931,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
     const bool starts = name == "startswith";
     if (name == "find" || name == "rfind" || name == "index" || name == "rindex" || name == "count" || starts || name == "endswith") {
         if ((starts || name == "endswith") && args[0].kind() != Kind::Str)
-            return type_error(shown + " first arg must be str or a tuple of str, not " + type_name(args[0])), true;
+            return type_error(shown + " first arg must be str or a tuple of str, not " + tp_name(args[0])), true;
         const str part = text_arg(args[0], " 1");
         if (raised())
             return true;
@@ -963,7 +964,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         str fill(" ");
         if (npos > 1) {
             if (args[1].kind() != Kind::Str)
-                return type_error(std::string("The fill character must be a unicode character, not ") + type_name(args[1])), true;
+                return type_error(std::string("The fill character must be a unicode character, not ") + tp_name(args[1])), true;
             fill = str_of(args[1]);
             if (fill.size() != 1)
                 return type_error("The fill character must be exactly one character long"), true;
@@ -987,7 +988,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
     }
     if (name == "partition" || name == "rpartition") {
         if (args[0].kind() != Kind::Str)
-            return type_error(std::string("must be str, not ") + type_name(args[0])), true;
+            return type_error(std::string("must be str, not ") + tp_name(args[0])), true;
         const str part = str_of(args[0]);
         if (part.size() == 0)
             return raise_kind(FaultKind::ValueError, "empty separator"), true;
@@ -1005,7 +1006,7 @@ bool str_call(const str& s, std::string_view name, const Any* args, std::size_t 
         const Any* sep = argument(0, "sep");
         const Any* most = argument(1, "maxsplit");
         if (sep != nullptr && !sep->is_none() && sep->kind() != Kind::Str)
-            return type_error(std::string("must be str or None, not ") + type_name(*sep)), true;
+            return type_error(std::string("must be str or None, not ") + tp_name(*sep)), true;
         const Int n = most == nullptr ? Int(-1) : number(*most);
         if (raised())
             return true;
@@ -1131,7 +1132,7 @@ bool contains(const Any& a, const Any& x, bool& out)
 {
     if (a.kind() == Kind::Str) {
         if (x.kind() != Kind::Str)
-            return type_error(std::string("'in <string>' requires string as left operand, not ") + type_name(x)), true;
+            return type_error(std::string("'in <string>' requires string as left operand, not ") + tp_name(x)), true;
         out = str_of(a).contains(str_of(x));
         return true;
     }
@@ -1148,11 +1149,11 @@ void binary_error(Op op, const Any& a, const Any& b, bool inplace)
 {
     const std::string symbol = inplace ? std::string(op == Op::Pow ? "**" : op_symbol(op)) + "=" : std::string(op_symbol(op));
     if (op == Op::Add && a.kind() == Kind::Str)
-        return type_error(std::string("can only concatenate str (not \"") + type_name(b) + "\") to str");
+        return type_error(std::string("can only concatenate str (not \"") + tp_name(b) + "\") to str");
     if (op == Op::Add && is_bytes_like(a))
-        return type_error(std::string("can't concat ") + type_name(b) + " to " + type_name(a));
+        return type_error(std::string("can't concat ") + tp_name(b) + " to " + tp_name(a));
     if (op == Op::Mul && (is_bytes_like(a) || is_bytes_like(b)))
-        return type_error(std::string("can't multiply sequence by non-int of type '") + type_name(is_bytes_like(a) ? b : a) + "'");
+        return type_error(std::string("can't multiply sequence by non-int of type '") + tp_name(is_bytes_like(a) ? b : a) + "'");
     return type_error("unsupported operand type(s) for " + symbol + ": " + quoted(a) + " and " + quoted(b));
 }
 
@@ -1290,7 +1291,7 @@ void not_iterable(const Any& a, const char* text)
 {
     if (text == nullptr)
         return type_error(quoted(a) + " object is not iterable");
-    return type_error(std::string_view(text).ends_with(' ') ? text + std::string(type_name(a)) : std::string(text));
+    return type_error(std::string_view(text).ends_with(' ') ? text + std::string(tp_name(a)) : std::string(text));
 }
 void not_container(const Any& a) { return type_error("argument of type " + quoted(a) + " is not a container or iterable"); }
 
@@ -2374,7 +2375,7 @@ Any indexed(const Any& x)
     if (raised())
         return Any();
     if (!is_intlike(r))
-        return type_error(std::string("__index__ returned non-int (type ") + type_name(r) + ")"), Any();
+        return type_error(std::string("__index__ returned non-int (type ") + tp_name(r) + ")"), Any();
     return r;
 }
 
@@ -3871,7 +3872,7 @@ Any make_iter(const Any& v, bool stepped = true)
         if (raised())
             return Any();
         if (!is_iter(r) && !has_method(r, "__next__"_site))
-            return type_error(std::string("iter() returned non-iterator of type '") + type_name(r) + "'"), Any();
+            return type_error(std::string("iter() returned non-iterator of type '") + tp_name(r) + "'"), Any();
         return stepped && !is_iter(r) ? next_iter(r) : r;
     }
     if (has_method(v, "__getitem__"_site)) {
@@ -4255,7 +4256,7 @@ std::int64_t index_in(const Any& at, std::int64_t n, const char* what)
     if (raised())
         return 0;
     if (!is_intlike(key))
-        return type_error(std::string(what) + " indices must be integers or slices, not " + type_name(at)), 0;   // (a StrEnum's member by its class)
+        return type_error(std::string(what) + " indices must be integers or slices, not " + tp_name(at)), 0;   // (a StrEnum's member by its class)
     std::int64_t i = index_sized(key, true);
     if (raised())
         return 0;
@@ -4389,7 +4390,7 @@ std::int64_t length(const Any& a)
         return r.int_value().value();
     if (dunder(a, "__len__"_site, nullptr, 0, r))
         return raised() ? 0 : len_of(r);
-    return type_error(std::string("object of type '") + type_name(a) + "' has no len()"), 0;
+    return type_error(std::string("object of type '") + tp_name(a) + "' has no len()"), 0;
 }
 
 Any arithmetic(Op o, const Any& a, const Any& b, bool in);
@@ -4412,11 +4413,11 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
         return raised() ? Any() : unpack(it, n, after);
     }
     if (has_table(v) && namedtuple_table(v) == nullptr)
-        return type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object"), Any();
+        return type_error(std::string("cannot unpack non-iterable ") + tp_name(v) + " object"), Any();
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         return not_yet(std::string("unpacking a '") + type_name(v) + "'"), Any();
     if (v.kind() != Kind::Str && known(v) && !is_bytes_like(v))
-        return type_error(std::string("cannot unpack non-iterable ") + type_name(v) + " object"), Any();
+        return type_error(std::string("cannot unpack non-iterable ") + tp_name(v) + " object"), Any();
     if (after >= 0) {   // every value is taken
         const list<Any> items = values_of(v);
         if (raised())
@@ -4624,8 +4625,8 @@ Any spread_display(std::string_view name, const Any* x, std::size_t n)
                 continue;
             }
             if (!is_dict(m))
-                return type_error(call ? std::string("argument after ** must be a mapping, not ") + type_name(m)
-                                : std::string("'") + type_name(m) + "' object is not a mapping"), Any();
+                return type_error(call ? std::string("argument after ** must be a mapping, not ") + tp_name(m)
+                                : std::string("'") + tp_name(m) + "' object is not a mapping"), Any();
             if (is_adict(m) && !call) {   // (by the hashes it keeps)
                 adict_of(d).update(adict_of(m));
                 if (raised())
@@ -4774,7 +4775,7 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
             if (raised())
                 return Any();
             if (v.kind() != Kind::Str)
-                return type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + type_name(v) + " found"), Any();
+                return type_error("sequence item " + std::to_string(parts.size().value()) + ": expected str instance, " + tp_name(v) + " found"), Any();
             parts.append(str_of(v));
         }
         return of_str(text.join(parts));
@@ -4783,7 +4784,7 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
     if ((name == "startswith" || name == "endswith") && is_tuple(args[0])) {   // any of them
         for (const Any& part : list_of(args[0])) {
             if (part.kind() != Kind::Str)
-                return type_error("tuple for " + std::string(name) + " must only contain str, not " + type_name(part)), Any();
+                return type_error("tuple for " + std::string(name) + " must only contain str, not " + tp_name(part)), Any();
             args[0] = part;
             (void)str_call(text, name, args, s.npos, s.kw.data(), s.nkw, r);
             if (raised())
@@ -5405,7 +5406,7 @@ bool is_exception_value(const Any& v) { return v.object() != nullptr && !known(v
 void add_note_of(const Any& e, const Any& note)
 {
     if (note.kind() != Kind::Str)
-        return type_error("add_note() argument must be str, not " + std::string(type_name(note)));
+        return type_error("add_note() argument must be str, not " + std::string(tp_name(note)));
     exception_add_note(static_cast<BaseException*>(e.object()), str_of(note));
 }
 
@@ -5537,7 +5538,7 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
             if (e.kind() == Kind::Type)   // (a class written in the call is made an exception by the compiler)
                 return type_error("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Any();
             if (e.object() == nullptr || known(e) || !is_instance(e.object(), &BaseException::descriptor))
-                return type_error("exceptions must be classes or instances deriving from BaseException, not " + std::string(type_name(e))), Any();
+                return type_error("exceptions must be classes or instances deriving from BaseException, not " + std::string(tp_name(e))), Any();
             return dyn_iter(self)->throw_in(static_cast<BaseException*>(e.object()));
         }
         if (Any r; n == 1 && dyn_iter(self)->send(args[0], r))
@@ -5611,7 +5612,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
     if (o == Op::Add && (la || ta))
     {
         const std::string kind = la ? "list" : "tuple";
-        return type_error("can only concatenate " + kind + " (not \"" + type_name(b) + "\") to " + kind), Any();
+        return type_error("can only concatenate " + kind + " (not \"" + tp_name(b) + "\") to " + kind), Any();
     }
     const bool sa = a.kind() == Kind::Str || is_bytes_like(a), sb = b.kind() == Kind::Str || is_bytes_like(b);
     if (o == Op::Add && sa)
@@ -5623,7 +5624,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
         if (raised())
             return Any();
         if (!is_intlike(k))
-            return type_error(std::string("can't multiply sequence by non-int of type '") + type_name(k) + "'"), Any();
+            return type_error(std::string("can't multiply sequence by non-int of type '") + tp_name(k) + "'"), Any();
         if (l.kind() == Kind::Str || is_bytes_like(l))
             return arithmetic(o, l, k, in);
         const list<Any> items = list_of(l).stable();
@@ -5771,7 +5772,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("float_result")) {   // what a __float__ returns: (self, the value)
         if (x[1].kind() != Kind::Float)
-            return type_error(std::string(type_name(x[0])) + ".__float__ returned non-float (type " + type_name(x[1]) + ")"), Any();
+            return type_error(std::string(tp_name(x[0])) + ".__float__ returned non-float (type " + tp_name(x[1]) + ")"), Any();
         return x[1];
     }
     if (is("unbound"))   // a local before its first assignment: a value no script makes
@@ -5796,7 +5797,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (!arity(2, is("getattr") ? 3 : 2))
             return Any();
         if (x[1].kind() != Kind::Str)
-            return type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'"), Any();
+            return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         Any out;
         const std::string_view attr = str_of(x[1]).view();
         if (object_getattr(x[0], attr, out)) {
@@ -5832,7 +5833,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (!only({}) || !arity(3, 3))
             return Any();
         if (x[1].kind() != Kind::Str)
-            return type_error(std::string("attribute name must be string, not '") + type_name(x[1]) + "'"), Any();
+            return type_error(std::string("attribute name must be string, not '") + tp_name(x[1]) + "'"), Any();
         if (object_setattr(x[0], str_of(x[1]).view(), x[2], name == "__put__"))
             return Any();
         if (!has_table(x[0]))
@@ -5858,8 +5859,6 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("fspath"))
         return fspath(x[0]);
-    if (is("sequence_list"))
-        return sequence_list(x[0]);
     if (is("typeis"))   // type(x) is T: by the type's name
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)
@@ -5924,7 +5923,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return x[0];
         if (is_bytearray(x[0]))
             return box(bytes(byte_view(x[0])));
-        return type_error(std::string("a bytes-like object is required, not '") + type_name(x[0]) + "'"), Any();
+        return type_error(std::string("a bytes-like object is required, not '") + tp_name(x[0]) + "'"), Any();
     }
     if (is("__clone__")) {
         if (is_bytearray(x[0]))
@@ -5932,7 +5931,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[0].type() == &PlainObject::descriptor)
             return Any::of_object(&PlainObject::descriptor, make<PlainObject>());
         if (is_iter(x[0]))
-            return type_error(std::string("cannot pickle '") + type_name(x[0]) + "' object"), Any();
+            return type_error(std::string("cannot pickle '") + tp_name(x[0]) + "' object"), Any();
         if (!has_table(x[0]))   // a value, a type, a function
             return x[0];
         const ClassTable* t = table_of(x[0].type());
@@ -6053,7 +6052,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (acc.kind() == Kind::Str)
             return type_error("sum() can't sum strings [use ''.join(seq) instead]"), Any();
         if (is_bytes_like(acc))
-            return type_error(std::string("sum() can't sum ") + type_name(acc) + " [use b''.join(seq) instead]"), Any();
+            return type_error(std::string("sum() can't sum ") + tp_name(acc) + " [use b''.join(seq) instead]"), Any();
         FloatSum floats;   // while acc is a float: its value
         if (acc.kind() == Kind::Float)
             floats.high = acc.float_value();
@@ -6349,6 +6348,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         if (Any r; dunder(x[0], "__divmod__"_site, x + 1, 1, r) || dunder(x[1], "__rdivmod__"_site, x, 1, r))
             return r;
+        if (!divmod_takes(x[0], x[1]))
+            return Any();
         const Any whole = eval(Op::FloorDiv, "", {x[0], x[1]});
         return raised() ? Any() : tuple_any(list<Any>{whole, eval(Op::Mod, "", {x[0], x[1]})});
     }
@@ -6364,13 +6365,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return r;
         if (Any r; dunder(x[0], "__round__"_site, &nd, given ? 1 : 0, r))
             return r;
-        return type_error(std::string("type ") + type_name(x[0]) + " doesn't define __round__ method"), Any();
+        return type_error(std::string("type ") + tp_name(x[0]) + " doesn't define __round__ method"), Any();
     }
     if (is("format")) {
         if (!only({}) || !arity(1, 2))
             return Any();
         if (npos == 2 && x[1].kind() != Kind::Str)
-            return type_error(std::string("format() argument 2 must be str, not ") + type_name(x[1])), Any();
+            return type_error(std::string("format() argument 2 must be str, not ") + tp_name(x[1])), Any();
         return eval(Op::Format, npos == 2 ? std::string(str_of(x[1]).view()) : std::string(), {x[0]});
     }
     if (is("floor") || is("ceil") || is("trunc")) {   // math's
@@ -6379,10 +6380,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             || dunder(x[0], name == "floor" ? "__floor__"_site : name == "ceil" ? "__ceil__"_site : "__trunc__"_site, nullptr, 0, r))
             return r;
         if (is("trunc"))
-            return type_error(std::string("type ") + type_name(x[0]) + " doesn't define __trunc__ method"), Any();
+            return type_error(std::string("type ") + tp_name(x[0]) + " doesn't define __trunc__ method"), Any();
         // (float() reads a str too)
         if (!has_table(x[0]) || (find_member(x[0], "__float__").method == nullptr && find_member(x[0], "__index__").method == nullptr))
-            return type_error(std::string("must be real number, not ") + type_name(x[0])), Any();
+            return type_error(std::string("must be real number, not ") + tp_name(x[0])), Any();
         const Any f = eval(Op::Float, "", {x[0]});
         return raised() ? Any() : builtin(s, &f, 1);
     }
@@ -6398,7 +6399,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any::of_int(static_cast<std::int64_t>(static_cast<unsigned char>(b[0])));
         }
         if (x[0].kind() != Kind::Str)
-            return type_error(std::string("ord() expected string of length 1, but ") + type_name(x[0]) + " found"), Any();
+            return type_error(std::string("ord() expected string of length 1, but ") + tp_name(x[0]) + " found"), Any();
         return Any::of_int(ord(str_of(x[0])).value());
     }
     if (is("chr")) {
@@ -6413,7 +6414,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         if (!is_intlike(a)) {
             const std::string what(str_of(x[1]).view());
-            return type_error(what + (what == "string" ? " indices must be integers, not " + quoted(a) : std::string(" indices must be integers or slices, not ") + type_name(a))), Any();
+            return type_error(what + (what == "string" ? " indices must be integers, not " + quoted(a) : std::string(" indices must be integers or slices, not ") + tp_name(a))), Any();
         }
         return Any::of_int(int_val(a));
     }
@@ -6518,7 +6519,7 @@ bool is_namedtuple_method(std::string_view name)
     return name == "_replace" || name == "_asdict" || name == "index" || name == "count";
 }
 
-void no_generator(const Any& a) { return type_error(std::string("expected a generator, got ") + type_name(a)); }
+void no_generator(const Any& a) { return type_error(std::string("expected a generator, got ") + tp_name(a)); }
 
 Any iterator_of(const Any& v) { return make_iter(v, false); }
 
@@ -6843,6 +6844,14 @@ bool operand_declined(const Descriptor* t, std::string_view name)
     return true;
 }
 
+bool divmod_takes(const Any& a, const Any& b)
+{
+    const auto number = [](const Any& x) { Any r; return is_num(x) || enum_prim(x, false, r); };
+    if (!number(a) || !number(b))
+        return type_error("unsupported operand type(s) for divmod(): " + quoted(a) + " and " + quoted(b)), false;
+    return true;
+}
+
 bool subclass_of(const Descriptor* d, const Descriptor* t)
 {
     if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
@@ -6968,7 +6977,7 @@ Any struct_number(const Any& x, std::int64_t kind)
         return Any::of_bool(truth_value(x));
     if (Any r; kind == 1 && dunder(x, "__float__"_site, nullptr, 0, r)) {
         if (!raised() && r.kind() != Kind::Float)
-            return type_error(std::string(type_name(x)) + ".__float__ returned non-float (type " + type_name(r) + ")"), Any();
+            return type_error(std::string(tp_name(x)) + ".__float__ returned non-float (type " + tp_name(r) + ")"), Any();
         return r;
     }
     return indexed(x);
@@ -7294,7 +7303,7 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
             if (raised())
                 break;
             if (k.a.kind() != Kind::Str) {
-                raise_built(FaultKind::TypeError, [&] { return std::string("log: a dict's keys must be strs, not ") + type_name(k.a); });
+                raise_built(FaultKind::TypeError, [&] { return std::string("log: a dict's keys must be strs, not ") + tp_name(k.a); });
                 break;
             }
             pair(data, k.a, v);
@@ -7372,25 +7381,25 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return r;
         if (dunder(x[0], "__int__"_site, nullptr, 0, r)) {
             if (!raised() && !is_intlike(r))
-                return type_error(std::string("__int__ returned non-int (type ") + type_name(r) + ")"), Any();
+                return type_error(std::string("__int__ returned non-int (type ") + tp_name(r) + ")"), Any();
             return r;
         }
         if (has_method(x[0], "__index__"_site))
             return indexed(x[0]);
-        return type_error(std::string("int() argument must be a string, a bytes-like object or a real number, not '") + type_name(x[0]) + "'"), Any();
+        return type_error(std::string("int() argument must be a string, a bytes-like object or a real number, not '") + tp_name(x[0]) + "'"), Any();
     case Op::Float:
         if (unary(op, x[0], r))
             return r;
         if (dunder(x[0], "__float__"_site, nullptr, 0, r)) {
             if (!raised() && r.kind() != Kind::Float)
-                return type_error(std::string(type_name(x[0])) + ".__float__ returned non-float (type " + type_name(r) + ")"), Any();
+                return type_error(std::string(tp_name(x[0])) + ".__float__ returned non-float (type " + tp_name(r) + ")"), Any();
             return r;
         }
         if (has_method(x[0], "__index__"_site)) {
             const Any whole = indexed(x[0]);
             return raised() ? Any() : Any::of_float(float_of(whole));
         }
-        return type_error(std::string("float() argument must be a string or a real number, not '") + type_name(x[0]) + "'"), Any();
+        return type_error(std::string("float() argument must be a string or a real number, not '") + tp_name(x[0]) + "'"), Any();
     case Op::Format:
         if (format(x[0], name, r))
             return r;
@@ -7398,7 +7407,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return r;
         if (name.empty())
             return of_str(str(std::string_view(text(x[0], true))));
-        return type_error(std::string("unsupported format string passed to ") + type_name(x[0]) + ".__format__"), Any();
+        return type_error(std::string("unsupported format string passed to ") + tp_name(x[0]) + ".__format__"), Any();
     case Op::GetItem:
         if (Any members; enum_members(x[0], members))
             return eval(Op::GetItem, "", {members, x[1]});
@@ -7437,7 +7446,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (raised())
                 return Any();
             if (!is_intlike(at))
-                return type_error(std::string("range indices must be integers or slices, not ") + type_name(x[1])), Any();
+                return type_error(std::string("range indices must be integers or slices, not ") + tp_name(x[1])), Any();
             Int value;
             if (!range_item(int_val(at), rg->start, rg->step, range_len(rg), value))
                 return raise_kind(FaultKind::IndexError, "range object index out of range"), Any();
@@ -7453,7 +7462,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (raised())
                 return Any();
             if (!is_intlike(key))
-                return type_error(std::string("list indices must be integers or slices, not ") + type_name(key)), Any();
+                return type_error(std::string("list indices must be integers or slices, not ") + tp_name(key)), Any();
             const std::int64_t at = index_sized(key, true), i = at < 0 ? at + size : at;
             if (raised())
                 return Any();
@@ -7558,7 +7567,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             if (raised())
                 return Any();
             if (!is_intlike(key))
-                return type_error(std::string("list indices must be integers or slices, not ") + type_name(key)), Any();
+                return type_error(std::string("list indices must be integers or slices, not ") + tp_name(key)), Any();
             const std::int64_t size = seq_size(x[0]);
             const std::int64_t at = index_sized(key, true), i = at < 0 ? at + size : at;
             if (raised())
@@ -7828,13 +7837,14 @@ Any int_of_base(const Any& x, const Any& base)
     return raised() ? Any() : Any::of_int(r);
 }
 
-Any sequence_list(const Any& a)
+Any ratio_text(const Any& a)
 {
-    if (is_list(a))
+    Any r;
+    if (!has_table(a) || std::string_view(type_name(a)) == "Fraction" || !dunder(a, "as_integer_ratio"_site, nullptr, 0, r))
         return a;
-    if (is_str(a) || is_tuple(a) || is_sequence(a) || is_bytes_like(a))
-        return list_any(values_of(a));
-    return not_subscriptable(a), Any();
+    if (raised() || !is_tuple(r) || list_of(r).size() != 2)
+        return a;
+    return of_str(str(text(list_of(r)[0], false) + "/" + text(list_of(r)[1], false)));
 }
 
 Any fspath(const Any& a)

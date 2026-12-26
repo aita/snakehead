@@ -195,11 +195,8 @@ Any rd(Any t)
             SNK_KEEP(r); SNK_CHECK(12);
     Any tmp_5 = py::box(comp);  SNK_KEEP(tmp_5); SNK_GC();
     Any tmp_6 = py::dyn::callmethod(site_splitlines_1, t, {});  SNK_KEEP(tmp_6); SNK_CHECK(12);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*1", {tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(12);
-    list<str> tmp_8 = py::dyn::given<py::dyn::Given::Keep>(tmp_7,
-            [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(12);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK_GC(12);
+    list<str> tmp_8 = py::dyn::to_list_str(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(12);
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_8),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},

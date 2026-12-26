@@ -151,6 +151,8 @@ let rec to_text (t : ty) (v : string) =
 let to_some_text (t : ty) (v : string) =
   match t with
   | TUnion ts when to_text t v = None ->
+    (* (Fraction() of an object with as_integer_ratio(): of the text of that ratio) *)
+    let v = if List.exists (function TClass k -> k.cname = "_SupportsIntegerRatio" | _ -> false) ts then Printf.sprintf "snakehead::dyn::ratio_text(%s)" v else v in
     let ts = List.filter (function TInt | TFloat | TBool | TStr -> true | TClass k -> not (is_protocol k) && to_text (TClass k) v <> None | _ -> false) ts in
     if List.length ts > 1 && Semantic.Types.dyn_reads_as (TUnion ts) then Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name (TUnion ts)))) else None
   | _ -> None

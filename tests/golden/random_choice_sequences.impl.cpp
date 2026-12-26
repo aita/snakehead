@@ -18,7 +18,7 @@ import random;
 namespace snk::random_choice_sequences {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::list, py::str;
+using py::IndexError, py::Int, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "random_choice_sequences.py";
 
@@ -37,7 +37,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((::snk::random::Random*) random_1, (str) choice_1, (Int) choice_2,
             (list<str>) choices_1, (str) choice_3, (str) choice_4, (list<Int>) choices_2, (str) f_1,
-            (str) choice_5, (list<Int>) comp, (Int) choice_6, (list<Int>) comp_2);
+            (str) choice_5, (Int) _snk_choice_of_range_1, (Int) _snk_choice_of_range_2,
+            (Int) _snk_choice_of_range_3, (list<Int>) _snk_choices_of_range_1,
+            (list<Int>) _choices_of_range_2, (str) tmp_1);
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(2);
 
@@ -70,25 +72,36 @@ void snk_h_top()
     str f_1 = random_choice_sequences::f();  SNK_KEEP(f_1); SNK_CHECK(14);
     str choice_5 = ::snk::random::choice<str>(f_1.chars());
             SNK_KEEP(choice_5); SNK_DROP(f_1); SNK_CHECK_GC(14);
-
-    list<Int> comp;  SNK_KEEP(comp);
-
-    for (std::int64_t elt = 0; elt < 5; elt++) {  SNK_GC();
-
-        comp.append(py::small(elt));
-    }
-    Int choice_6 = ::snk::random::choice<Int>(comp);
-            SNK_KEEP(choice_6); SNK_DROP(comp); SNK_CHECK(14);
-
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-
-    for (std::int64_t elt_2 = 3; elt_2 < 9; elt_2++) {  SNK_GC();
-
-        comp_2.append(py::small(elt_2));
-    }
-    list<Int> choices_3 = random_choice_sequences::r->choices<Int>(comp_2, nullptr, nullptr, 2);
-            SNK_DROP(comp_2); SNK_CHECK(14);
-    py::print(choice_5, choice_6, choices_3);  SNK_DROP(choice_5); SNK_CHECK_GC(14);
+    Int _snk_choice_of_range_1 = ::snk::random::_snk_choice_of_range(0, 5, 1);
+            SNK_KEEP(_snk_choice_of_range_1); SNK_CHECK(14);
+    list<Int> _choices_of_range_1 = random_choice_sequences::r->_choices_of_range(3, 9, 1, nullptr,
+            nullptr, 2);  SNK_CHECK(14);
+    py::print(choice_5, _snk_choice_of_range_1, _choices_of_range_1);
+            SNK_DROP(choice_5); SNK_CHECK_GC(14);
+    // L15: print(random.choice(range(10**10)), random.choice(range(100, 5, -7)),
+    //         random.choices(range(10**12), k=2), r.choices(range(0, 50, 5), [1] * 10, k=3))
+    Int _snk_choice_of_range_2 = ::snk::random::_snk_choice_of_range(0, std::int64_t{10000000000},
+            1);  SNK_KEEP(_snk_choice_of_range_2); SNK_CHECK(15);
+    Int _snk_choice_of_range_3 = ::snk::random::_snk_choice_of_range(100, 5, -7);
+            SNK_KEEP(_snk_choice_of_range_3); SNK_CHECK(15);
+    list<Int> _snk_choices_of_range_1 =
+            ::snk::random::_snk_choices_of_range(0, std::int64_t{1000000000000}, 1, nullptr,
+            nullptr, 2);  SNK_KEEP(_snk_choices_of_range_1); SNK_CHECK(15);
+    list<Int> _choices_of_range_2 = random_choice_sequences::r->_choices_of_range(0, 50, 5,
+            py::iter_list(py::list_as_floats(list<Int>{1} * 10)), nullptr, 3);
+            SNK_KEEP(_choices_of_range_2); SNK_CHECK_GC(15);
+    py::print(_snk_choice_of_range_2, _snk_choice_of_range_3, _snk_choices_of_range_1,
+            _choices_of_range_2);
+            SNK_DROP(_choices_of_range_2, _snk_choices_of_range_1); SNK_CHECK_GC(15);
+    SNK_TRY {
+        // L17: print(random.choice(range(0)))
+        Int _snk_choice_of_range_4 = ::snk::random::_snk_choice_of_range(0, 0, 1);  SNK_CHECK(17);
+        py::print(_snk_choice_of_range_4);  SNK_CHECK_GC(17);
+    } SNK_EXCEPT(IndexError, e) {
+        // L19: print(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+    } SNK_END_TRY
 }
 
 // The module's initialisation (random_choice_sequences.py's top): it runs once, at the first import

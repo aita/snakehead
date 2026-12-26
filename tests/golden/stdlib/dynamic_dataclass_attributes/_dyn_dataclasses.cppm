@@ -70,7 +70,7 @@ export namespace snk::_dyn_dataclasses {
 // L41: def fields(class_or_instance):
 Any fields(Any class_or_instance);
 
-// L128: def replace(obj, /, **changes):
+// L132: def replace(obj, /, **changes):
 Any replace(Any obj, dict<str, Any> _dyn_changes);
 
 // The module variables that hold references: roots of the collector.

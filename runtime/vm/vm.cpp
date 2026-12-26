@@ -4637,6 +4637,7 @@ bool same_method(const Object* a, const Object* b);
 bool takes_any_eq(Word w);
 int ranges_or_views_equal(Word a, Word b);
 
+std::string any_tp_name(Word w) { return snakehead::dyn::tp_name(to_any(w)); }
 const char* any_type_name(Word w)
 {
     switch (any_kind(w)) {

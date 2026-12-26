@@ -2227,6 +2227,7 @@ let dynamic_instances classes =
                 | t -> map_ty any t in
               let kind (p : param) = match any p.pty with
                 | TList TAny when Dynamic.chooses cls.cmod m.mname -> Some (TAny, `Sequence)
+                | TIter TAny when cls.cmod = "random" && m.mname = "sample" -> Some (TAny, `Sequence)
                 | TIter t when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items t)
                 | TOptional (TIter t) when List.mem_assoc t Dynamic.items_names -> Some (TAny, `Items_or_none t)
                 | t when dyn_reads_as t -> Some (t, `Same)
@@ -2252,6 +2253,23 @@ let dynamic_instances classes =
                 let by_name, positional = List.partition (fun ((p : param), _) -> p.pkind = KwOnly) params in
                 let call = e (A.Call (e (A.Attribute (e (A.Name "self"), m.mname)), List.map given positional,
                                       List.map (fun ((p : param), k) -> { A.arg = Some p.pname; value = given (p, k); kloc = loc }) by_name)) in
+                (* random.Random's choice(xs) of dynamic code: xs[self._index_below(len(xs))], as choices() and sample() *)
+                let call = match List.partition (fun (_, (_, k)) -> k = `Sequence) params with
+                  | [ ((p : param), _) ], rest ->
+                    let xs = e (A.Name p.pname) in
+                    let special n args = e (A.Call (e (A.Name n), args, [])) in
+                    let own n args = e (A.Call (e (A.Attribute (e (A.Name "self"), n)), special "<len>" [ xs ] :: args, [])) in
+                    let floats ((p : param), (_, how)) = match how with
+                      | `Items_or_none t ->
+                        let x = e (A.Name p.pname) in
+                        e (A.IfExp (e (A.Compare (x, [ A.Is ], [ e (A.Constant A.None_) ])), e (A.Constant A.None_), special (List.assoc t Dynamic.items_names) [ x ]))
+                      | _ -> e (A.Name p.pname) in
+                    if m.mname = "choice" then special "<at>" [ xs; own "_index_below" [] ]
+                    else
+                      let places = own (if m.mname = "sample" then "_sample_indices" else "_weighted") (List.map floats rest) in
+                      let i = e (A.Name "at") in
+                      e (A.ListComp (special "<at>" [ xs; i ], [ { A.target = i; iter = places; ifs = [] } ]))
+                  | _ -> call in
                 let name = Printf.sprintf "%s%d_%s_%s" own_prefix (String.length m.mname) m.mname cls.cname in
                 Hashtbl.replace Syntax.Diag.shown_names name m.mname;
                 [ m;

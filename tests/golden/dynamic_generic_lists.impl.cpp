@@ -15,6 +15,7 @@ module;
 module dynamic_generic_lists;
 
 import snakehead;
+import _dyn_random;
 import random;
 
 namespace snk::dynamic_generic_lists {
@@ -89,9 +90,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_choice_1{"choice"};
-            SNK_ROOTS((D*) d_1, (std::tuple<bool, bool, Int>) held8, (Any) held8_2, (Any) tmp_1,
-                    (list<Any>) tmp_2, (Any) choice_1, (D*) d_2);
+            SNK_ROOTS((D*) d_1, (std::tuple<bool, bool, Int>) held8, (Any) held8_2, (Any) choice_1,
+                    (D*) d_2);
     ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
+    ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
     // L8: d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)
     D* d_1 = py::init_rooted(py::make<D>(),
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}));
@@ -100,21 +102,19 @@ void snk_h_top()
     std::tuple<bool, bool, Int> held8 = dynamic_generic_lists::d->pick();
             SNK_KEEP(held8); SNK_CHECK(8);
     Any held8_2 = dynamic_generic_lists::d->mix();  SNK_KEEP(held8_2); SNK_CHECK(8);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sequence_list", {dynamic_generic_lists::d->xs});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    list<Any> tmp_2 = py::dyn::to_list(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any choice_1 = ::snk::random::choice<Any>(tmp_2);  SNK_KEEP(choice_1); SNK_CHECK(8);
+    Any choice_1 = ::snk::_dyn_random::choice(dynamic_generic_lists::d->xs);
+            SNK_KEEP(choice_1); SNK_CHECK(8);
     bool held8_3 = py::dyn::as_bool(
             py::dyn::run(py::dyn::Op(19), "", {choice_1, dynamic_generic_lists::d->xs}));
-            SNK_DROP(choice_1, d_1, tmp_1, tmp_2); SNK_CHECK_GC(8);
+            SNK_DROP(choice_1, d_1); SNK_CHECK_GC(8);
     py::print_in_turn(held8, held8_2, held8_3);  SNK_DROP(held8, held8_2); SNK_CHECK_GC(8);
     // L9: k = D(["x"]); print(k.r.choice(k.xs))
     D* d_2 = py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(str("x"))}));
             SNK_KEEP(d_2); SNK_CHECK_GC(9);
     dynamic_generic_lists::k = py::stored_global<D*>(d_2);  SNK_DROP(d_2); SNK_CHECK(9);
-    Any tmp_3 = py::dyn::callmethod(site_choice_1, dynamic_generic_lists::k->r,
+    Any tmp_1 = py::dyn::callmethod(site_choice_1, dynamic_generic_lists::k->r,
             {dynamic_generic_lists::k->xs});  SNK_CHECK(9);
-    py::print(tmp_3);  SNK_CHECK_GC(9);
+    py::print(tmp_1);  SNK_CHECK_GC(9);
 }
 
 // The module's initialisation (dynamic_generic_lists.py's top): it runs once, at the first import

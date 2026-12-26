@@ -87,7 +87,7 @@ Any _asdict_inner(Any obj, Any dict_factory);
 
 export namespace snk::_dyn_dataclasses {
 
-// L78: def asdict(obj, *, dict_factory=dict):
+// L80: def asdict(obj, *, dict_factory=dict):
 // Return the fields of a dataclass instance as a new dictionary mapping
 // field names to field values.
 //
@@ -101,14 +101,14 @@ Any asdict(Any obj, Any dict_factory = Any::of_type(&py::dyn::omitted));
 
 namespace snk::_dyn_dataclasses {
 
-// L92: def _astuple_inner(obj, tuple_factory):
+// L94: def _astuple_inner(obj, tuple_factory):
 Any _astuple_inner(Any obj, Any tuple_factory);
 
 }  // namespace snk::_dyn_dataclasses
 
 export namespace snk::_dyn_dataclasses {
 
-// L115: def astuple(obj, *, tuple_factory=tuple):
+// L119: def astuple(obj, *, tuple_factory=tuple):
 // Return the fields of a dataclass instance as a new tuple of field values.
 //
 // If given, 'tuple_factory' will be used instead of built-in tuple.
@@ -117,7 +117,7 @@ export namespace snk::_dyn_dataclasses {
 // tuples, lists, and dicts. Other objects are copied with 'copy.deepcopy()'.
 Any astuple(Any obj, Any tuple_factory = Any::of_type(&py::dyn::omitted));
 
-// L128: def replace(obj, /, **changes):
+// L132: def replace(obj, /, **changes):
 Any replace(Any obj, dict<str, Any> _dyn_changes);
 
 // The module variables that hold references: roots of the collector.

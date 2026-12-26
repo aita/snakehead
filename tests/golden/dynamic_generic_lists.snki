@@ -1,6 +1,6 @@
 snakehead-interface 1
 module dynamic_generic_lists (dynamic_generic_lists.py)
-imports random
+imports random _dyn_random
 class D: heap
   field xs: Any
   field r: Any

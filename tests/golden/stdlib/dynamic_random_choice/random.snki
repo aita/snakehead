@@ -6,6 +6,7 @@ def _seed(n: int) -> None: may allocate
 def random() -> float: noalloc
 def _word() -> int: may allocate
 def _entropy() -> int: may allocate
+def _range_length(start: int, stop: int, step: int) -> int: may raise ValueError, ZeroDivisionError; may allocate
 class Random: heap
   field _state: list[u32]
   field _index: int
@@ -34,6 +35,8 @@ class Random: heap
   def $own_6_sample_Random(population: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes population
   def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
   def $own_7_choices_Random(population: Any, weights: Any, cum_weights: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes population, weights, cum_weights
+  def _choice_of_range(start: int, stop: int, step: int) -> int: may raise ValueError, ZeroDivisionError, IndexError, OverflowError; may allocate
+  def _choices_of_range(start: int, stop: int, step: int, weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[int]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError; may allocate
   def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
   def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
   def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
@@ -52,6 +55,6 @@ class _Shared(Random): heap
   def _next() -> u32: may allocate
   def random() -> float: noalloc
 def seed(a: int | None) -> None: may allocate
-def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError; may allocate
+def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface aac44fdda8e6d2af246465e037742cab
+cpp-interface 94cea3edf379d1b33f428c0c848d68f1

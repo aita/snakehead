@@ -41,6 +41,7 @@ enum class Op : std::uint8_t {
 const char* op_symbol(Op op);
 // type(a).__name__
 const char* type_name(const Any& a);
+std::string tp_name(const Any& a);   // (with its module where CPython has it: datetime.date)
 // None, bool, int, float or str: a value these operations know
 bool known(const Any& a);
 
@@ -354,9 +355,8 @@ Any tuple_sized(const Any& a, std::int64_t n, const char* type);
 Any int_of_base(const Any& x, const Any& base);
 // what __fspath__ gives of an object that has one, else the value
 Any fspath(const Any& a);
-// A list itself; of another value that has an item at each index (a str, a tuple, a range), a list of its items: what
-// random.choice() chooses from
-Any sequence_list(const Any& a);
+// "n/d" of an object, no Fraction, whose as_integer_ratio() gives (n, d); any other value itself
+Any ratio_text(const Any& a);
 template <class T, class... Us>
 concept OneOf = (std::is_same_v<T, Us> || ...);
 template <class T>
@@ -1768,6 +1768,8 @@ bool number_method(const Any& x, std::string_view name, NumberResult& out);
 bool number_whole(const Any& x, std::string_view name, Any& out);
 // isinstance(a, t)
 bool instance_of(const Any& a, const Descriptor* t);
+// Whether divmod(a, b) of values with no __divmod__ of their own is of two numbers; else CPython's TypeError
+bool divmod_takes(const Any& a, const Any& b);
 // issubclass(d, t), d a class whose objects are no tuples (a NamedTuple is the caller's question)
 bool subclass_of(const Descriptor* d, const Descriptor* t);
 // Whether a sequence pattern matches a, which is no list and no tuple: a range, a deque of dynamic code

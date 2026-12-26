@@ -99,8 +99,7 @@ void DictReader::init_(Any f, Any fieldnames, Any restkey, Any restval,
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, f, fieldnames, restkey, restval, dialect, delimiter, quotechar,
-            escapechar, lineterminator, quoting, (Any) tmp_2, (list<str>) tmp_3,
-            (::snk::csv::Reader*) reader_1);
+            escapechar, lineterminator, quoting, (list<str>) tmp_3, (::snk::csv::Reader*) reader_1);
 
     // L42: if fieldnames is not None and not isinstance(fieldnames, (list, tuple)):
     //          fieldnames = list(fieldnames)
@@ -124,10 +123,8 @@ void DictReader::init_(Any f, Any fieldnames, Any restkey, Any restval,
     //         escapechar=escapechar, doublequote=doublequote,
     //                               skipinitialspace=skipinitialspace,
     //         lineterminator=lineterminator, quoting=quoting, strict=strict)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*1", {f});  SNK_KEEP(tmp_2); SNK_CHECK(47);
-    list<str> tmp_3 = py::dyn::given<py::dyn::Given::Keep>(tmp_2,
-            [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(47);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {f});  SNK_CHECK(47);
+    list<str> tmp_3 = py::dyn::to_list_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(47);
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(tmp_3), dialect, delimiter,
             quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict);
             SNK_KEEP(reader_1);

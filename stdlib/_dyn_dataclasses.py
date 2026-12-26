@@ -70,8 +70,10 @@ def _asdict_inner(obj, dict_factory):
             for k, v in obj.items():
                 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
             return result
-        items = {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
-        return items if type(obj) is dict else type(obj)(items)
+        if type(obj) is dict:
+            return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
+        # (of its pairs, as CPython: a Counter counts them)
+        return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
     return copy.deepcopy(obj)
 
 
@@ -107,8 +109,10 @@ def _astuple_inner(obj, tuple_factory):
             for k, v in obj.items():
                 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
             return result
-        items = {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
-        return items if type(obj) is dict else type(obj)(items)
+        if type(obj) is dict:
+            return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
+        # (of its pairs, as CPython: a Counter counts them)
+        return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
     return copy.deepcopy(obj)
 
 

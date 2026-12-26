@@ -17,6 +17,9 @@ def _is_id(c):
     return c == "_" or c.isascii() and c.isalnum()
 
 
+_nothing = {}
+
+
 class Template:
     """A string class for supporting $-substitutions."""
 
@@ -69,7 +72,7 @@ class Template:
             lineno = len(lines)
         raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
 
-    def substitute(self, mapping=None, /, **kws):
+    def substitute(self, mapping=_nothing, /, **kws):
         out = []
         for text, name, valid in self._pieces():
             if not valid:
@@ -78,13 +81,11 @@ class Template:
                 out.append(text)
             elif name in kws:
                 out.append(str(kws[name]))
-            elif mapping is None:
-                raise KeyError(name)
             else:
                 out.append(str(mapping[name]))
         return "".join(out)
 
-    def safe_substitute(self, mapping=None, /, **kws):
+    def safe_substitute(self, mapping=_nothing, /, **kws):
         out = []
         for text, name, valid in self._pieces():
             if not valid:
@@ -95,7 +96,7 @@ class Template:
                 out.append(str(kws[name]))
             else:
                 try:
-                    out.append(text if mapping is None else str(mapping[name]))
+                    out.append(str(mapping[name]))
                 except KeyError:
                     out.append(text)
         return "".join(out)

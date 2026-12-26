@@ -608,23 +608,22 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
-  (* what random.choice() is given (of_sequence): a list, or a list of the items of a str, a tuple or a range *)
+  (* what random.choice() is given in typed code (Dynamic.of_sequence): a list, or a list of the items of a str or a tuple *)
   | A.Call ({ desc = A.Name "<sequence>"; _ }, [ a ], []) ->
-    (match a.desc with
-     | A.Call ({ desc = A.Name "range"; _ }, _, []) when builtin_name fs "range" -> check_expr fs (a_call "list" [ a ] loc)
-     | _ ->
-       let x = check_expr fs a in
-       match x.ty with
-       | TAny when dynamic_now () || Stdmods.in_std_module () -> dyn_to loc ~target:(TList TAny) (dyn "builtin:sequence_list" TAny loc [ x ])
-       | TStr | TTuple _ | TTupleOf _ | TBytes -> check_expr fs (a_call "list" [ a ] loc)
-       | _ -> x)
+    let x = check_expr fs a in
+    (match x.ty with
+     | TStr | TTuple _ | TTupleOf _ | TBytes -> check_expr fs (a_call "list" [ a ] loc)
+     | _ -> x)
+  (* len(x) and x[i] of an Any in a method that the compiler makes for dynamic code (Decl.dynamic_instances) *)
+  | A.Call ({ desc = A.Name "<len>"; _ }, [ a ], []) -> dyn "len" TInt loc [ check_expr fs a ]
+  | A.Call ({ desc = A.Name "<at>"; _ }, [ a; i ], []) -> dyn "getitem" TAny loc [ check_expr fs a; to_any loc (check_expr fs i) ]
   | A.Call ({ desc = A.Name "_dataclass_fields"; _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_dataclasses.py) *)
     dyn "builtin:dataclass_fields" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && (late_name () || (dynamic_now () && Stdmods.in_std_module ())) && builtin_name fs "vars") ->
     dyn (if n = "vars" then "builtin:vars" else "builtin:bound?") TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when List.exists (fun (_, i) -> i = n) Dynamic.items_names ->
     let t = fst (List.find (fun (_, i) -> i = n) Dynamic.items_names) in
-    dyn_to loc ~target:(TList t) (dyn "builtin:list*1" TAny loc [ check_expr fs a ])
+    dyn_to loc ~target:(TList t) (dyn "builtin:list" TAny loc [ check_expr fs a ])
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n <> "" && n.[0] = '<' && List.mem_assoc n Typed_loops.tests ->
     let t = List.assoc n Typed_loops.tests and x = check_expr fs a in
     let is t = call_builtin (AnyIs t) TBool loc [ x ] in
@@ -2120,6 +2119,7 @@ and check_name fs loc n =
         if gc_function "disable" f then collections_held loc;
         plain_params loc n f.fsig.params;
         let f = Option.value (memo_part fs f Syntax.Memo.value) ~default:f in
+        result_by_values loc f;
         mk (FuncRef f) (TFunc (List.map (fun p -> p.pty) f.fsig.params, f.fsig.ret)) loc   (* a function value *)
       | Some (GClass c) when c.tparams = [] && subclass c Exceptions.base_exc ->
         (* an exception class as a value, a type[BaseException] (suppress(KeyError)): its type
@@ -3987,9 +3987,11 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
   (* an argument of a standard module's function: a list literal for an Iterable[int] or
      Iterable[float] parameter has each item converted as an argument is ([1, 2.5], [True, 2]),
      where checked as a list[float] its ints would be warned about, its bools errors *)
-  let std_arg ty (a : A.expr) =
+  let rec std_arg ty (a : A.expr) =
     let a = match ty with TIter _ when floats -> enum_as_list fs a | _ -> a in
     match (floats, ty, a.desc) with
+    (* (random.choices' weights, which may be None) *)
+    | true, TOptional (TIter TFloat as t), _ when (match (check_expr fs a).ty with TList _ | TTuple _ | TTupleOf _ -> true | _ -> false) -> std_arg t a
     | _ when iters <> `No && Dunders.iterable_param ty <> None -> iterable_arg fs ~whole:(iters = `Whole) ?recv (Option.get (Dunders.iterable_param ty)) a
     | true, TIter ((TFloat | TInt) as t), A.List ((_ :: _) as elts)
       when not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
@@ -3999,7 +4001,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       (* dynamic code's Any: its values, taken here, each of the type *)
       let x = check_expr fs ~expected:(guide ty) a in
       if x.ty <> TAny && not (dyn_boxable [ x ] && (match x.ty with TList u | TIter u -> not (equal_ty u t) | _ -> true)) then conv ty x
-      else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list*1" TAny a.loc [ to_any a.loc x ])))
+      else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list" TAny a.loc [ to_any a.loc x ])))
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (hinted_var p.pvar) @@ fun () ->
@@ -4226,6 +4228,8 @@ and iterable_arg fs ~whole ?(open_ = false) ?recv t (a : A.expr) =
   | TDict _ -> fst (iter_source fs (dict_keys_view x))
   | TTuple (u :: us) when List.for_all (equal_ty u) us && fixed_tuple_read x ->
     fst (iter_source fs (mk (ListLit (List.mapi (fun i _ -> tuple_item a.loc x i) (u :: us))) (TList u) a.loc))
+  (* (ints for an Iterable[float], random.choices' weights: a copy of them as floats) *)
+  | TList (TInt | TBool) when t = TFloat -> std_float fs (TIter TFloat) x
   | _ -> iter_for fs recv x
 
 (* The iterator of [x] given to a method of [recv]: where both are of one class with an
@@ -7398,6 +7402,7 @@ and call_global fs ?expected loc n args kws =
         (String.sub fn.name 0 (String.length fn.name - 3));
     traceback_call loc fn args kws;
     if gc_function "disable" fn then collections_held loc;
+    result_by_values loc fn;
     let xs, order = bind_args ~floats:(Stdmods.is_std_module fn.fmod) fs loc fn.fsig.params args kws in
     match Stdmods.extern_of fn with
     | Some info -> call_rt_ info fn.fsig.ret loc xs order   (* the runtime's function itself *)
@@ -8053,6 +8058,8 @@ and object_method_call fs loc (f : A.expr) (b : expr) (c : cls) attr args kws =
       (match Hashtbl.find_opt g ("_snk_method_" ^ attr) with Some (GFunc fn) -> Some fn | _ -> None)
     | _ -> Option.bind k.base overloaded in
   match find_method c attr with
+  | Some m when Dynamic.chooses m.mcls.cmod attr && range_parts fs args <> None ->
+    object_method_call fs loc f b c ("_" ^ attr ^ "_of_range") (Option.get (range_parts fs args)) kws
   | Some m when attr = "open" && overloaded c <> None && Stdmods.is_std_module m.mcls.cmod -> overload_call ~self:b ~name:attr fs loc (Option.get (overloaded c)) args kws
   | Some _ when attr = "add_done_callback" && is_pool_future c && !cur_mod <> c.cmod && not (Stdmods.in_std_module ()) ->
     (* (_done1: a callback may return anything, which is dropped) *)
@@ -9128,7 +9135,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           else if open_ p then error a.loc "expected %s, got %s" (ty_name (subst p)) (ty_name t)) in
   let item_ty = function TTupleOf t -> t | t -> t in
   (* a value of dynamic code for an Iterable parameter of a standard module: a list of its items *)
-  let any_items loc x = fst (iter_source fs (dyn_to loc ~target:(TList TAny) (dyn "builtin:list*1" TAny loc [ x ]))) in
+  let any_items loc x = fst (iter_source fs (dyn_to loc ~target:(TList TAny) (dyn "builtin:list" TAny loc [ x ]))) in
   (* a lambda whose parameter types are still open, or a generic function given as a value, is
      checked after the other arguments, which may fix them (takewhile(lambda x: x < 5, xs)); the
      arguments keep their order otherwise *)

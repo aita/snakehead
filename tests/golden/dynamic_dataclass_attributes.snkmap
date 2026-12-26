@@ -188,22 +188,22 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 119 48 if found is None:
 121 49 raise TypeError("must be called with a dataclass type or instance")
 125 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-161 128 def replace(obj, /, **changes):
-178 129 """Return a new object replacing specified fields with new values.
-181 133 if _names(obj) is None:
-184 134 raise TypeError("replace() should be called on dataclass instances")
-198 135 for f in fields(obj):
-211 136 if not f.init:
-219 138 if f.name in changes:
-227 139 raise TypeError(f"field {f.name} is declared with "
-237 142 continue
-241 143 if f.name not in changes:
-247 144 changes[f.name] = getattr(obj, f.name)
-259 145 return type(obj)(**changes)
+161 132 def replace(obj, /, **changes):
+178 133 """Return a new object replacing specified fields with new values.
+181 137 if _names(obj) is None:
+184 138 raise TypeError("replace() should be called on dataclass instances")
+198 139 for f in fields(obj):
+211 140 if not f.init:
+219 142 if f.name in changes:
+227 143 raise TypeError(f"field {f.name} is declared with "
+237 146 continue
+241 147 if f.name not in changes:
+247 148 changes[f.name] = getattr(obj, f.name)
+259 149 return type(obj)(**changes)
 268 12 import copy
 273 0 
-277 78 def asdict(obj, *, dict_factory=dict):
-283 115 def astuple(obj, *, tuple_factory=tuple):
+277 80 def asdict(obj, *, dict_factory=dict):
+283 119 def astuple(obj, *, tuple_factory=tuple):
 290 12 import copy
 file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 31 10 class L:

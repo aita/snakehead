@@ -274,6 +274,7 @@ def median_high(data):
 def _counts(data):
     counts = {}
     for x in data:
+        hash(x)  # (Counter's error for a value that has none)
         counts[x] = counts.get(x, 0) + 1
     return counts
 

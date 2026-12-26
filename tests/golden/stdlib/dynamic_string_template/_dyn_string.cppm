@@ -48,7 +48,7 @@ Any _is_id(Any c);
 
 export namespace snk::_dyn_string {
 
-// L20: class Template:
+// L23: class Template:
 // A string class for supporting $-substitutions.
 struct Template : Object {
     static const py::GcType gc_type;
@@ -74,7 +74,11 @@ struct Template : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L28: def _pieces(self):
+inline Any _nothing{};
+inline Any snk_u_Zudyndef_TemplateZd_substituteZd_mapping{};
+inline Any snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping{};
+
+// L31: def _pieces(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Template_Zupieces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -170,6 +174,21 @@ Any _is_id(Any c);
 
 export namespace snk::_dyn_string {
 
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, _nothing);
+    py::trace(tracer, snk_u_Zudyndef_TemplateZd_substituteZd_mapping);
+    py::trace(tracer, snk_u_Zudyndef_TemplateZd_safe_substituteZd_mapping);
+}
+
+// ../../stdlib/_dyn_string.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_string.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
+
 // the names of class Template for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Template_fields_[] = {
     {"template", [](Object* o) -> Any { return static_cast<Template*>(o)->template_; },
@@ -196,12 +215,14 @@ inline const py::dyn::Method snk_dyn_Template_methods_[] = {
          static_cast<Template*>(o)->_invalid(a[0]); return Any(); }},
     {"substitute", snk_dyn_Template_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return static_cast<Template*>(o)->substitute(a0_, a1_); }},
     {"safe_substitute", snk_dyn_Template_params4_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
         return static_cast<Template*>(o)->safe_substitute(a0_, a1_); }},
     {"is_valid", nullptr, 0,
