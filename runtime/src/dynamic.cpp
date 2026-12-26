@@ -2511,9 +2511,18 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
-    if (is_func(v) && !func_obj(v)->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
-        out = func_obj(v)->wrapped;
-        return name == "__wrapped__" || object_getattr(Any(out), name, out);
+    if (is_func(v)) {   // (one that functools.wraps() gave another's names, but for those it is given itself)
+        const FuncObj* const f = func_obj(v);
+        if (!f->attrs.is_none())
+            if (const std::optional<Any> x = dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(f->attrs).object())).found(str(name));
+                x && !(name == "__doc__" && !f->wrapped.is_none())) {
+                out = *x;
+                return true;
+            }
+        if (!f->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__" || name == "__doc__")) {
+            out = f->wrapped;
+            return name == "__wrapped__" || object_getattr(Any(out), name, out);
+        }
     }
     if (is_func(v) && (name == "__name__" || name == "__qualname__")) {
         const std::string_view shown = shown_name(func_obj(v)->info);
@@ -2629,6 +2638,13 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
                     return true;
                 }
         return type_error("setting '" + std::string(name) + "' of the class '" + type_attr_qualname(v.type_value()).text() + "' this way is not supported in dynamic code yet"), true;
+    }
+    if (is_func(v)) {
+        FuncObj* const f = func_obj(v);
+        if (load(f->attrs).is_none())
+            install_extras(f, &f->attrs);
+        dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(load(f->attrs).object())).set(str(name), x);
+        return true;
     }
     if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr) {
         const Any items = name == "args" ? list_any(values_of(x)) : Any();
@@ -5610,6 +5626,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         return add_note_of(self, args[0]), Any();
     if (is_bound(self) && !name.starts_with("__"))
         return no_method_attribute(name), Any();
+    if (Any f; is_func(self) && object_getattr(self, name, f))
+        return raised() ? Any() : call_spec(f, s, args, held);
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
         return not_yet(std::string("a method of a '") + type_name(self) + "'"), Any();
     return attribute_error(self, name), Any();

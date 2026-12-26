@@ -121,6 +121,20 @@ def sum_(iterable, /, start=0):
     return sum(iterable, start)
 
 
+def kept_(f, /):
+    """A function whose name is given attributes, as one object (Syntax.Function_attrs)"""
+    return f
+
+
+def documented_(doc, /):
+    """... that has its __doc__"""
+    def give(f):
+        f.__doc__ = doc
+        return f
+
+    return give
+
+
 def delegate_(it):
     """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
     if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)

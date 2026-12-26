@@ -3409,6 +3409,7 @@ Word of_class(Word o, Word x)
     for (std::uint32_t i = 0; i < f->ncap; i++)
         b->caps()[i] = f->caps()[i];
     b->wraps = f->wraps;
+    b->attrs = f->attrs;
     b->loose = f->fn->nparams == 0 || (!f->fn->params.empty() && f->fn->params[0].kind > 1)
                || f->fn->ptypes.size() == 0 || f->fn->ptypes[0] == 0 || !f->fn->image->types[f->fn->ptypes[0] - 1].any_value();
     return wp(b);
@@ -3523,8 +3524,14 @@ bool type_getattr(Word v, std::string_view name, Word* out)
 Word dyn_getattr(Word v, std::string_view name);
 bool function_attr(Word v, std::string_view name, Word* out)
 {
+    if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->attrs != nullptr
+        && !(name == "__doc__" && static_cast<FnObj*>(v.p)->wraps != nullptr))
+        if (const Word* const x = dict<str, Word>::of_object(static_cast<VDictS*>(static_cast<FnObj*>(v.p)->attrs)).find(str(name))) {
+            *out = *x;
+            return true;
+        }
     if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->wraps != nullptr
-        && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
+        && (name == "__name__" || name == "__qualname__" || name == "__wrapped__" || name == "__doc__")) {
         const Word of = wp(static_cast<FnObj*>(v.p)->wraps);
         *out = name == "__wrapped__" ? of : dyn_getattr(of, name);
         return true;
@@ -3849,6 +3856,17 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_module(v))
         return module_setattr(v, name, x);
 #endif
+    if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->self_ == nullptr) {   // f.n = x
+        auto* const f = static_cast<FnObj*>(v.p);
+        if (f->attrs == nullptr) {
+            dict<str, Word> d;
+            d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
+            f->attrs = d.object();
+            shade_word(wp(f->attrs));
+        }
+        dict<str, Word>::of_object(static_cast<VDictS*>(f->attrs)).set(str(name), x);
+        return;
+    }
     if (is_typebox(v)) {   // C.n = x: C's own variable
         const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
         for (auto& [n, c] : linker.classes)
@@ -4873,6 +4891,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
 #if SNAKEHEAD_VM_LOADING
     has_attributes = has_attributes || is_module(v);   // (a module's function)
 #endif
+    if (Word x; any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->attrs != nullptr)
+        has_attributes = function_attr(v, name, &x);
     if (has_attributes) {
         list<Word> call;
         call.append(dyn_getattr(v, name));
