@@ -63,6 +63,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     other faults keep the general rule (an operand that can fault is ordered against operands
     with effects, not against other faults), so of two other faults in one expression either
     may be the one reported.
+  - A frozen dataclass or a NamedTuple of values with an `__eq__` of its own is a value struct only where that `__eq__` is sure of an
+    object and itself: `isinstance()` of the class and `==` of fields that are no floats (`compiler/ocaml/src/semantic/own_eq.ml`). With
+    another it is an object of the heap, as CPython's containers take one object for the same without asking `==`
+    (`tests/cases/value_dataclass_own_eq.py`).
   - Value structs (frozen dataclasses of value fields, value NamedTuples; a dynamic module's
     are heap objects; a typed module's goes into an `Any` of a program with dynamic code in an object of its
     own, `snakehead::ValueBox`, and is copied out of it) are aggregates built
