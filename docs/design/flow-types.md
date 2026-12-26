@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: built in part** (checked 2026-12-26). Built: the solver without contexts and without narrowing, and its
 types tried on the names that the present inference leaves `Any` (section 4). Not built: narrowing inside the solving, objects kept apart by the place that makes
 them, special methods and library functions that call back followed rather than left open, closed sets of classes
-in the checker and in the C++ (section 7).
+in the checker and in the C++ (section 8).
 
 The types of a program without hints are found today by the checker's errors, in the order of the program
 ([dynamic-speed.md](dynamic-speed.md), section 2). What that loses is told there in section 9. This pass finds
@@ -84,7 +84,7 @@ decide.
 
 Not followed yet, so open by these rules: the arguments of an operator's special method (its result is followed),
 comparisons of objects, `with`, the object an `except` clause names, `match`, `*args` and `**kwargs`, a call with
-`*` or `**`, a method of a built-in type taken as a value. Section 7 has the order in which they get rules of
+`*` or `**`, a method of a built-in type taken as a value. Section 8 has the order in which they get rules of
 their own.
 
 ## 4. How it meets the inference
@@ -159,8 +159,8 @@ are `Any` (`snakehead check --show-inferred`) and the seconds of `check`.
 
 Those rules leave little for this pass on these programs. What stays `Any` in DeltaBlue and Havlak is almost
 all names for which the sets give **no one type**: a container class of the program's own (`Vector`,
-`Dictionary`) is used with several types of items, and without contexts its items are the join of all (section 7,
-the first point). Storage's two are a list of lists of lists, which no hint says.
+`Dictionary`) is used with several types of items, and without contexts its items are the join of all (section
+7). Storage's two are a list of lists of lists, which no hint says.
 
 Before those rules (0.4 as it was on 2026-12-25) the pass took NBody from 36 `Any`s to 12 and its instructions to
 0.145 of what they were, Permute to 0.880, Queens to 0.911, Towers to 0.961; Richards and DeltaBlue stayed within
@@ -172,7 +172,7 @@ names typed, built to C++ and run, 143 print what CPython prints, 4 differ from 
 alike, and one prints the count of a race, another at each run.
 
 Where the solver has a type and the name stays an `Any`, the checker refuses it: it has no type for "one of these
-classes" (section 7), and it refuses `x.f` of an `x` that may be None without a test.
+classes" (section 8), and it refuses `x.f` of an `x` that may be None without a test.
 
 ## 5. The flows modelled
 
@@ -197,13 +197,76 @@ one type; `del` of an attribute.
 - **No program slower or refused**: the tests of dynamic code and of inference as they are; the count of names
   that are `Any` (`check --show-inferred`) with the pass and without it.
 
-## 7. What comes next
+## 7. Objects kept apart by the place that makes them
+
+A class of the program used as a container (`Vector`, `Dictionary`, a set over a vector) holds, in one solving,
+the join of everything any of its objects is given, and so does every name that takes an item out. So the solver
+runs twice. The first run is as above. From it are chosen (`Flow.choose`): the classes a field of which holds
+values of several types, itself or in the list, dict, set or tuple it holds; the classes whose methods make
+objects of those; and the functions outside a class that make such an object and give it back (`vector_with`).
+In the second run an object of a chosen class has a **context**: the place of the call that made it, and the
+place that made the object whose method the call is in (two levels, as measured: a third gave the same sets).
+
+- A **method** is looked at once for each context of its object (`Flow.inst`), a chosen function once for each
+  place that calls it; the lists, dicts, sets and tuples that such a copy makes are the copy's own, so
+  `self._storage = [None] * n` is one list for each vector.
+- **Context 0** of a class, and the place itself of a copy's list, stand for whichever of them: what is read there
+  is what any of them holds, and what is stored there any of them may hold. The methods that the runtime calls
+  of itself, an object that came back from where it was not followed, and whatever is over the caps (1,024
+  contexts, 48 of one class; 16 members of a set, which are then taken as whichever) are of context 0.
+  What whichever holds as anything, each holds as anything, and the other way.
+- The sets are then **merged by the names of the program** (`Flow.project`): a function's over its copies, a field's
+  over the contexts of its class. A field of the container itself stays wide, as it is; the names around it are
+  not.
+- A second run that takes more than twelve times the first is given up, and the first run's sets stand.
+  `SNAKEHEAD_FLOW_CONTEXTS=off` makes one run.
+
+Measured, the sets of every name (one type / one type or None / several / anything), one run and two:
+
+| | one run | two runs | classes kept apart, copies of functions | seconds, both runs |
+|---|---|---|---|---:|
+| Havlak | 284 / 4 / 3 / 206 | 372 / 69 / 12 / 11 | 15, 143 | 0.012 |
+| CD | 281 / 34 / 1 / 154 | 355 / 55 / 37 / 21 | 13, 151 | 0.018 |
+| DeltaBlue | 358 / 50 / 82 / 19 | 366 / 79 / 57 / 7 | 13, 262 | 0.016 |
+| Json | 231 / 3 / 14 / 20 | 242 / 3 / 14 / 7 | 5, 39 | 0.005 |
+| Richards | | 226 / 53 / 10 / 7 | 3, 35 | 0.005 |
+
+And what the object of an attribute or of a method call can be, which is what a test of the class where it is
+used needs (`Flow.receiver`, by the module and the object's place; one type / one or None / two to four / more /
+anything):
+
+| | one run | two runs |
+|---|---|---|
+| Havlak | 200 / 0 / 0 / 0 / 149 | 286 / 48 / 8 / 0 / 4 |
+| CD | 149 / 149 / 0 / 0 / 116 | 216 / 162 / 33 / 0 / 3 |
+| DeltaBlue | 247 / 56 / 77 / 22 / 8 | 248 / 77 / 82 / 0 / 3 |
+| Json | 236 / 0 / 0 / 7 / 10 | 241 / 0 / 0 / 7 / 3 |
+| Richards | 113 / 22 / 21 / 0 / 3 | 119 / 22 / 15 / 0 / 3 |
+
+The largest programs of the tests (1,300 to 1,600 lines) take 0.001 to 0.009 s for both runs. The test against
+CPython holds with two runs (section 6), and `tests/flow/shape_apart.py` says which sets must be narrow.
+
+**The hints are still those of the first run.** With the second run's sets as hints
+(`SNAKEHEAD_FLOW_CONTEXTS=hints`: also for a name that is an `Any` only for what it is given, such as
+`n = nodes.at(i)`, and with the hint tested as a written one is, `Types.tested_anns`) the checker takes few:
+Havlak 135 `Any`s to 129, Json 16 to 10, DeltaBlue none of them (and then none of the first run's either: 151), and
+Havlak's instructions are the same to 0.1%. Four of its rules stand in the way, each right as it is today: an `Any`
+given to a name whose type no hint of the source gives is an error; a function with typed parameters given to an
+`Any` (`vector.for_each(each)`) is one; a `list[Any]` is no `list[T]`; and a field of a class is not known before a
+call fills its `__init__`'s parameters. A name's hint is the wrong carrier for these programs: the values come out
+of a container as `Any`s, and what is known is the class **where the value is used**. That is what the tests of
+the class where the compiler knows the few do today by the name alone ([dynamic-speed.md](dynamic-speed.md),
+section 4), and what section 8's second point is about.
+
+## 8. What comes next
 
 1. The rest of the solver: narrowing inside the solving (`x.name` lets through the classes that answer the name,
-   `isinstance`, `is None`); objects kept apart by the place that makes them, which DeltaBlue, CD and Havlak need;
-   lists, dicts, sets and tuples that meet in one place as one group; generators; exceptions to the clauses that
-   catch them; special methods; the library functions that call back.
-2. Closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a field that
-   every member has with one type read through the base, at most four versions of what follows a test. A set over
-   the cap is an `Any`, as today. Classes used as containers are not split into generic ones: measured, that was
-   slower.
+   `isinstance`, `is None`), which would take the None out of most of the "one type or None" above; lists,
+   dicts, sets and tuples that meet in one place as one group; generators; exceptions to the clauses that catch
+   them; special methods; the library functions that call back.
+2. The object of an attribute or a call, by the solver: where an `Any` is used and `Flow.receiver` has one class,
+   or up to four, the place tests for those and goes on with the typed object, and the name-wide table is not
+   asked. Then closed sets of classes in the checker and in the C++: the base pointer and tests of the class, a
+   field that every member has with one type read through the base, at most four versions of what follows a
+   test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
+   measured, that was slower.

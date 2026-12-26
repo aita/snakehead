@@ -12243,14 +12243,14 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
   (* `x: T` alone: the variable's type; what assigns it comes later (a read before that is Defassign's error) *)
   | A.Name n, None ->
     let var = declare_var fs loc n ty in
-    if written then note_var var;
+    if written then (note_var var; note_tested_var ann var);
     []
   | _, None -> error loc "a declaration needs a value"
   | A.Name n, Some v ->
     (* (a declaration narrows nothing, as in mypy: `x: int | None = 5` is an int | None) *)
     let x = into written (fun () -> expect_ty v.loc ~target:ty (check_expr fs ~expected:ty v)) in
     let var = declare_var fs loc n ty in
-    if written then note_var var;
+    if written then (note_var var; note_tested_var ann var);
     one (Assign (var, x))
   | A.Attribute (b, f), Some v when is_self fs b && fs.in_init ->
     let c = Option.get fs.self_cls in
@@ -12270,7 +12270,7 @@ and check_ann_assign fs loc (target : A.expr) (ann : A.expr) (value : A.expr opt
     if const_owner c f <> None then error loc "%s is a constant of the class %s: assigning it is not supported" f (Option.get (const_owner c f)).cname;
     let fld = { fname = f; fty = ty; fdefault = None; floc = target.loc; fopts = plain_fopts () } in
     let g = generic_of c in
-    if written then note_field g.cmod fld;
+    if written then (note_field g.cmod fld; if tested_ann ann then Hashtbl.replace tested_fields (g.cmod, fld.floc, fld.fname) ());
     g.fields <- g.fields @ [ fld ];
     Implicit.note_field c fld;
     one (SetField (mk Self (TClass c) b.loc, c, fld, x)))

@@ -19,6 +19,9 @@ does not run alone counts as neither.
 
 Order: for the programs of tests/flow, the functions, classes and methods are shuffled (a class stays after its
 bases), and the sets must be the same, name for name.
+
+Width: a program of tests/flow may say what some of its sets are (`# holds: FUNCTION NAME = TYPES`), where the
+solver is to tell apart what a plain solving would mix: the objects of a container class by the place that makes them.
 """
 from __future__ import annotations
 
@@ -184,6 +187,19 @@ def order(snakehead: Path, path: Path, tmp: str) -> list[str]:
     return bad
 
 
+def holds(snakehead: Path, path: Path, tmp: str) -> list[str]:
+    """The sets that a program of tests/flow says it has (`# holds: FUNCTION NAME = TYPES`, or CLASS FIELD), and has not."""
+    wanted = [line[9:].split(" = ") for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("# holds: ")]
+    if not wanted:
+        return []
+    sets = solved(snakehead, path, tmp)
+    if isinstance(sets, str):
+        return [sets]
+    by_name = {" ".join(k.split(" ")[-2:]): v for k, v in sets.items() if k[0] in "vf"}
+    return [f"{name}: {','.join(sorted(by_name.get(name, set()))) or 'nothing'}, not {types}"
+            for name, types in wanted if by_name.get(name) != set(types.split(","))]
+
+
 def awfy(tmp: str) -> list[tuple[Path, list[str]]]:
     """The programs of are-we-fast-yet with the arguments of one small run, as copies whose run.py imports the program."""
     sys.path.insert(0, str(ROOT / "bench"))
@@ -223,6 +239,7 @@ def main() -> int:
         with ThreadPoolExecutor(a.jobs) as pool:
             results = list(pool.map(lambda p: check(a.snakehead, p, tmp), paths))
             orders = list(pool.map(lambda p: order(a.snakehead, p, tmp), [p for p in paths if p in shapes]))
+            held = list(pool.map(lambda p: holds(a.snakehead, p, tmp), [p for p in paths if p in shapes]))
         counts: dict[str, int] = {}
         names = 0
         for path, (state, compared, bad) in zip(paths, results, strict=True):
@@ -239,6 +256,12 @@ def main() -> int:
             if bad:
                 failed += 1
                 print(f"FAIL {path.relative_to(ROOT)}, the order of its definitions:")
+                for line in bad[:12]:
+                    print(f"    {line}")
+        for path, bad in zip([p for p in paths if p in shapes], held, strict=True):
+            if bad:
+                failed += 1
+                print(f"FAIL {path.relative_to(ROOT)}, the sets it says it has:")
                 for line in bad[:12]:
                     print(f"    {line}")
         if a.awfy:

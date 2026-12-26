@@ -1155,7 +1155,10 @@ let known_when_run ?(hinted = false) loc what =
 (* The hints inference wrote into the modules' trees, by module and place (Infer.apply). Lifetime: one
    program (Front.load_program). *)
 let inferred_anns : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
-let written_ann (a : Syntax.Ast.expr) = not (Hashtbl.mem inferred_anns (!cur_mod, a.loc))
+(* ... and those among them that the flow of types gives a name whose values come as Anys (Flow, followers):
+   an Any becomes the type there with a test, as where the source has the hint. Lifetime: one load. *)
+let tested_anns : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
+let written_ann (a : Syntax.Ast.expr) = not (Hashtbl.mem inferred_anns (!cur_mod, a.loc)) || Hashtbl.mem tested_anns (!cur_mod, a.loc)
 
 (* What the source's hints give a type: variables (parameters too), functions' results by the module and
    their bodies' first statements, fields by their class's module, place and name. Lifetime: one run of
@@ -1164,11 +1167,19 @@ let hinted_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_rets : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
 let hinted_fields : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
 let note_var (v : var) = Hashtbl.replace hinted_vars v.vid ()
+(* ... and those of them whose hint is no hint of the source's (tested_anns), for what is told of the program *)
+let tested_vars : (int, unit) Hashtbl.t = Hashtbl.create 16
+let tested_rets : (string * Syntax.Ast.loc, unit) Hashtbl.t = Hashtbl.create 16
+let tested_fields : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16
+let tested_ann (a : Syntax.Ast.expr) = Hashtbl.mem tested_anns (!cur_mod, a.loc)
+let note_tested_var (a : Syntax.Ast.expr) (v : var) = if tested_ann a then Hashtbl.replace tested_vars v.vid ()
 let note_param (v : var) (x : Syntax.Ast.arg) =
   Hashtbl.replace param_places v.vid (!cur_mod, x.aloc);
-  match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
+  match x.annotation with Some a when written_ann a -> note_var v; note_tested_var a v | _ -> ()
 let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
-  | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
+  | Some r, st :: _ when written_ann r ->
+    Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ();
+    if tested_ann r then Hashtbl.replace tested_rets (!cur_mod, st.sloc) ()
   | _ -> ()
 (* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)
 let hinted_sites : (string * Syntax.Ast.loc * string, unit) Hashtbl.t = Hashtbl.create 16

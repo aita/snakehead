@@ -3250,9 +3250,32 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
      loads of their own: one that passes with nothing new in the set keeps them typed. A name that an error of such
      a load is about is an Any again in the next; an error about none of them makes all of them Anys again, as
      they were (Flow; docs/design/flow-types.md, 4). *)
+  (* (the names of the checked program that are Anys for what they are given, and have one type in the sets) *)
+  let following (p : Hir.program) =
+    if not (Flow.context_hints ()) then [] else
+    List.concat_map (fun (m : Hir.module_) ->
+        match (if Anys_report.is_dynamic m.mod_name then Flow.path_of m.mod_name else None) with
+        | None -> []
+        | Some path ->
+          List.filter_map (fun (n : Anys_report.name) ->
+              let key = match n.kind, n.owner with
+                | (Anys_report.Parameter | Anys_report.Local), Some loc -> Some (Anys.Local (path, Anys.at loc, n.name))
+                | Anys_report.Result, Some loc -> Some (Anys.Result (path, Anys.at loc))
+                | Anys_report.Field, _ -> Some (Anys.Field n.name)
+                | Anys_report.Global, _ -> Some (Anys.Global (path, n.name))
+                | _ -> None in
+              match key with
+              | Some k when n.ty = Hir.TAny && not (Hashtbl.mem Anys.names k || Hashtbl.mem Flow.rejected k || Hashtbl.mem Flow.live k) && Flow.candidate k -> Some k
+              | _ -> None) (Anys_report.names p m.mod_name)) p.modules
+    |> List.sort_uniq compare in
   let rec typed_more tries p =
     let tried = if tries > 8 then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
           (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
+    let tried = if tries > 8 then [] else begin
+        let more = List.filter (fun k -> not (List.mem k tried)) (following p) in
+        List.iter (fun k -> Hashtbl.replace Flow.followers k ()) more;
+        tried @ more
+      end in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.support k) || Hashtbl.mem Flow.live k) tried in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.rejected k)) tried in
     (* (with them, the parameters of the classes' __init__ that have no hint: Flow.supporting) *)
@@ -3270,7 +3293,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       let stats = Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None in
       List.iter (fun k -> Hashtbl.replace Flow.live k (); Hashtbl.remove Anys.names k) tried;
       let back ks = List.iter (fun k ->
-          if not (Hashtbl.mem Flow.support k) then Hashtbl.replace Anys.names k ();
+          if not (Hashtbl.mem Flow.support k || Hashtbl.mem Flow.followers k) then Hashtbl.replace Anys.names k ();
           Hashtbl.replace Flow.rejected k (); Hashtbl.remove Flow.live k) ks in
       Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
       Anys.flow_blamed := []; Anys.flow_failed := false; Typed_loops.dropped := false;
@@ -3339,7 +3362,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let typed_more p =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then
       prerr_endline (Printf.sprintf "flow: solved %b, %d names are Anys, %d modules with every name an Any" !Flow.solved (Hashtbl.length Anys.names) (Hashtbl.length Anys.whole));
-    if !Flow.solved && Hashtbl.length Anys.names > 0 then typed_more 0 p else p in
+    if !Flow.solved && (Hashtbl.length Anys.names > 0 || following p <> []) then typed_more 0 p else p in
   match go false with
   | p -> finish (typed_more p)
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
@@ -3372,7 +3395,7 @@ and dynamic_copies () =
 
 and load_program_once ~again ~project source : program =
   Dynamic.forget_stored (); Whose.reset ();
-  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns;
+  Bare_hints.reset (); Hashtbl.reset Types.dynamic_mods; Hashtbl.reset Types.mixed_mods; Hashtbl.reset Anys.trees; Hashtbl.reset Types.marked_mods; Hashtbl.reset Anys.marked; Hashtbl.reset Types.inferred_anns; Hashtbl.reset Types.tested_anns;
   Hashtbl.reset mod_files;
   Log_calls.reset ();
   Class_consts.reset ~again;
@@ -3547,7 +3570,7 @@ and load_program_once ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.tested_vars; Hashtbl.reset Types.tested_rets; Hashtbl.reset Types.tested_fields; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     Syntax.Implicit_import.warn_unclosed ();
