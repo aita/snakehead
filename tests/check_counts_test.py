@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+"""How much `snakehead check` checks again, counted (SNAKEHEAD_CHECK_STATS=1): no clock, so the machine does not matter.
+
+    python tests/check_counts_test.py [--update] [-j N]
+
+Inference takes a program in rounds, and a round that finds one more name to be an Any loads and checks all of it again.
+For each program of BOUNDS: the loads of the whole program and the statements checked, its own and the standard library's,
+each counted every time. None may pass its bound by a tenth. A change that lowers them by a tenth has its bounds lowered
+(--update prints them).
+
+A program that grows: the same classes once, twice and four times, and a function in functions, two and six deep. The loads
+stay, and the statements checked grow as the program does.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
+# (loads, the program's statements checked, the standard library's)
+BOUNDS = {
+    "tests/cases/dynamic_field_of_base_joined.py": (4, 94, 0),
+    "tests/cases/dynamic_paths_files.py": (13, 781, 162513),
+    "tests/cases/dynamic_csv_writer.py": (5, 183, 22353),
+    "tests/cases/dynamic_program_parser.py": (4, 903, 67411),
+    "tests/cases/dynamic_re_lexer.py": (7, 330, 60494),
+    "tests/cases/dynamic_sort_calls.py": (7, 2672, 6400),
+    "tests/cases/dynamic_list_of_tuples.py": (21, 1775, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (13, 2161, 0),
+    "tests/vm/cases/dynamic_cycles.py": (10, 1156, 0),
+    "tests/vm/cases/dynamic_library.py": (13, 2686, 3593),
+    "compiler/python/print_checker_parts.py": (1, 10538, 2824),
+}
+
+GROWN = '''
+class Node{k}:
+    def __init__(self, name, link):
+        self.name = name
+        self.link = link
+        self.items = []
+        self.seen = None
+
+    def add(self, x):
+        self.items.append(x)
+        if self.seen is None:
+            self.seen = x
+        return self
+
+    def walk(self, f):
+        node = self
+        while node is not None:
+            for x in node.items:
+                f(x)
+            node = node.link
+
+
+def use{k}(n):
+    out = []
+    first = Node{k}("a", None)
+    second = Node{k}("b", first)
+    for i in range(n):
+        first.add(i).add(str(i))
+        second.add((i, None))
+    second.walk(lambda x: out.append(x))
+    return len(out), first.seen, second.seen
+
+
+print(use{k}(3))
+'''
+
+
+def counts(program: Path) -> tuple[int, int, int]:
+    env = {**os.environ, "SNAKEHEAD_CHECK_STATS": "1"}
+    r = subprocess.run([str(SNAKEHEAD), "check", "--no-ast-compare", str(program)], capture_output=True, text=True, encoding="utf-8", env=env, cwd=ROOT)
+    m = re.search(r"^check: (\d+) loads, .*?program: \d+ statements, (\d+) checked.*?standard library: \d+ statements, (\d+) checked", r.stderr, re.M)
+    if r.returncode != 0 or m is None:
+        raise SystemExit(f"FAIL {program}: {r.stdout[-1000:]}{r.stderr[-2000:]}")
+    return int(m[1]), int(m[2]), int(m[3])
+
+
+def nested(depth: int) -> str:
+    """A def in a def, so deep, each with a statement that makes a field an Any."""
+    lines = ["class P:", "    def __init__(self):", "        self.a = None", "        self.n = 0", "", "", "def top(x, q):"]
+    for k in range(depth):
+        pad = "    " * (k + 1)
+        lines += [f"{pad}y{k} = [x]", f"{pad}q.a = y{k}", f"{pad}q.n += len(y{k})", f"{pad}def f{k}(z{k}):"]
+    lines += ["    " * (depth + 1) + "q.a = x", "    " * (depth + 1) + f"return z{depth - 1}"]
+    lines += ["    " * (k + 1) + f"return f{k}(x)" for k in reversed(range(depth))]
+    return "\n".join([*lines, "", "", 'print(top(1, P()), top("a", P()))', ""])
+
+
+def grown(to: Path) -> list[str]:
+    """What is wrong with how the work grows with the program."""
+    wrong = []
+    found = []
+    for n in (1, 2, 4):
+        p = to / f"grown{n}.py"
+        p.write_text("# snakehead: dynamic\n" + "".join(GROWN.replace("{k}", str(k)) for k in range(n)), encoding="utf-8")
+        found.append(counts(p))
+    print("a program once, twice and four times:", ", ".join(f"{a} loads and {b} statements" for a, b, _ in found))
+    for n, (loads, own, _) in zip((2, 4), found[1:]):
+        if loads > found[0][0] + 1:
+            wrong.append(f"{n} times the program: {loads} loads, once {found[0][0]}")
+        if own > 1.25 * n * found[0][1]:
+            wrong.append(f"{n} times the program: {own} statements checked, once {found[0][1]}")
+    deep = []
+    for n in (2, 6):
+        p = to / f"nested{n}.py"
+        p.write_text("# snakehead: dynamic\n" + nested(n), encoding="utf-8")
+        deep.append(counts(p))
+    print("a function two and six deep:", ", ".join(f"{a} loads and {b} statements" for a, b, _ in deep))
+    if deep[1][0] > deep[0][0] + 1 or deep[1][1] > 3 * deep[0][1]:
+        wrong.append(f"a function six deep: {deep[1][0]} loads and {deep[1][1]} statements checked, two deep {deep[0][0]} and {deep[0][1]}")
+    return wrong
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
+    ap.add_argument("--update", action="store_true", help="print the counts as BOUNDS")
+    ap.add_argument("-j", type=int, default=os.cpu_count() or 2)
+    args = ap.parse_args()
+    with ThreadPoolExecutor(args.j) as pool:
+        found = dict(zip(BOUNDS, pool.map(lambda n: counts(ROOT / n), BOUNDS)))
+    failed = []
+    for name, now in found.items():
+        if args.update:
+            print(f'    "{name}": {now},')
+        for what, n, bound in zip(("loads", "statements of its own checked", "statements of the standard library checked"), now, BOUNDS[name]):
+            if n > bound * 1.1:
+                failed.append(f"{name}: {n} {what}, at most {bound}")
+            elif n < bound * 0.9 and not args.update:
+                print(f"{name}: {n} {what}, fewer than its {bound}: lower the bound (--update)")
+    with tempfile.TemporaryDirectory() as tmp:
+        failed += grown(Path(tmp))
+    for f in failed:
+        print("FAIL", f)
+    print(f"{len(found)} programs, {len(failed)} counts too high")
+    return 1 if failed and not args.update else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

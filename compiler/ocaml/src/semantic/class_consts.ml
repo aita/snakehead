@@ -65,9 +65,14 @@ exception Load_again
    one program. *)
 let declared : Hir.field list ref = ref []
 
-let reset ~again =
+(* [standard]: whether the program is taken again with more Anys and a module is a standard one, whose text is the same: what
+   was found of it stays, or each such round would load the program as often again to find it *)
+let reset ~again ~standard =
   declared := [];
-  if not again then (Hashtbl.reset assigned; Hashtbl.reset Hir.instance_attributes);
+  if not again then begin
+    let keep (md, _, _) v = if standard md then Some v else None in
+    Hashtbl.filter_map_inplace keep assigned; Hashtbl.filter_map_inplace keep Hir.instance_attributes
+  end;
   Hashtbl.reset class_only; Hashtbl.reset object_targets;
   Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := []
 

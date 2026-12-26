@@ -11661,7 +11661,9 @@ and check_stmt fs (st : A.stmt) : stmt list =
        if Typed_loops.refuse l && !Dynamic.why then prerr_endline (Printf.sprintf "line %d: this loop is written once, for: %s" l.line m);
        Typed_loops.dropped := true;
        check_stmt fs loop)
-  | None -> Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+  | None ->
+    if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.statement ~std:(Stdmods.in_std_module ()) !cur_mod st.sloc.line st.sloc.col;
+    Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
 
 and check_unit fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound
@@ -15162,8 +15164,13 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     let t = (unwiden (check_expr fs value)).ty in
     (match Implicit.join fld.fty t with
      | Some j when not (equal_ty j fld.fty) ->
-       Implicit.set_partial ("field@" ^ (generic_of c).cmod ^ "." ^ c.cname ^ "." ^ f ^ "#join") (ty_name j);
-       raise Implicit.Restart
+       (* (for the class that has the field, which is where the next run reads it; what is recorded already helped nothing) *)
+       let owner = Option.value (field_owner c f) ~default:(generic_of c) in
+       let key = "field@" ^ owner.cmod ^ "." ^ owner.cname ^ "." ^ f ^ "#join" in
+       if Implicit.find_partial key <> Some (ty_name j) then begin
+         Implicit.set_partial key (ty_name j);
+         raise Implicit.Restart
+       end
      | _ -> ());
     let classy = function TClass k | TOptional (TClass k) -> not k.cbuiltin | _ -> false in
     if classy t && classy fld.fty then
