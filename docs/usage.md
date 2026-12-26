@@ -562,7 +562,7 @@ refused  test_counts: module 'shop' has no attribute 'counts' that a loaded modu
 - **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
   the test caught the exception. The exit status is 1. These are refused:
   - what is no test yet: a function with parameters (there are no fixtures), a class of tests, `async def`, a generator, a file with `setup_module()`,
-    `setup_function()` or their like. `conftest.py` is not read;
+    `setup_function()` or their like. `conftest.py` is not read, which a run that finds one says;
   - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `pytest`, `unittest`, `json`, `os` or `re`;
   - a function or method with a type that dynamic code has no form for (`dict[str, int]`, `set[str]`), a generic function or class;
   - an argument of another type than a hint says, which CPython does not look at;
@@ -576,7 +576,7 @@ refused  test_counts: module 'shop' has no attribute 'counts' that a loaded modu
   - an ordinary class that the shipped program may hold by value (`snakehead check --values`) is held by reference;
   - the VM and the tables that it finds names by are in it;
   - the program's first file is the module `app`, not `__main__`, as under pytest.
-- A function or a method that nothing in the program calls needs hints, or the build ends with an error that names it.
+- A function or a method that nothing in the program calls needs hints, or the build ends with an error that names all of them.
 - Not yet: a program with a host or `threading`, `--int 64`, `32` or `native`; with `--native` what
   "Modules loaded while a program runs" does not have either (MSVC, WebAssembly, `--gc mini`).
 

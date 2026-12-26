@@ -236,7 +236,17 @@ let argument (n, k) = match k with
   | Bound -> "bound " ^ n
   | Refused why -> Printf.sprintf "refused %s %s" n why
 
+(* The conftest.py files that pytest would read for [tests]: in their directories and those above, up to the program's *)
+let conftests ~program tests =
+  let top = Unix.realpath (Filename.dirname program) in
+  let rec above d = d :: (if d = top || Filename.dirname d = d then [] else above (Filename.dirname d)) in
+  let near path =
+    let d = Unix.realpath (Filename.dirname path) in
+    if d = top || String.starts_with ~prefix:(top ^ Filename.dir_sep) d then above d else [ d ] in
+  List.filter Sys.file_exists (List.map (fun d -> Filename.concat d "conftest.py") (List.sort_uniq compare (List.concat_map near tests)))
+
 type t = {
+  conftests : string list;  (** files that pytest reads and this command does not *)
   source : string;  (** the runner's path, where no file is *)
   project : Semantic.Project.t;
   files : (file * file list) list;  (** each test file, and the modules beside it that it imports *)
@@ -291,4 +301,6 @@ let prepare ~(project : Semantic.Project.t) ~given program =
       else if Filename.basename path = Filename.basename program && Sys.file_exists path && Unix.realpath path = program_path then Some (text, guarded)
       else None);
   Semantic.Context.test_names := Some (guard :: List.sort_uniq compare (List.concat_map (fun f -> f.mentions) all));
-  { source; project = { project with register = Semantic.Project.Reg_all }; files }
+  let cwd = Unix.realpath (Sys.getcwd ()) ^ Filename.dir_sep in
+  let shown p = if String.starts_with ~prefix:cwd p then String.sub p (String.length cwd) (String.length p - String.length cwd) else p in
+  { conftests = List.map shown (conftests ~program (List.map (fun (f, _) -> f.path) files)); source; project = { project with register = Semantic.Project.Reg_all }; files }

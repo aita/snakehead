@@ -18,6 +18,7 @@ let compile ~(project : Semantic.Project.t) ~dir (f : Tests.file) helpers =
 
 let run ~(t : Tests.t) ~dir ~note command =
   let failed = ref 0 in
+  if t.conftests <> [] then Printf.printf "note: not read: %s (its fixtures and hooks do not run)\n%!" (String.concat ", " t.conftests);
   List.iter (fun ((f : Tests.file), helpers) ->
       print_endline f.path;
       flush stdout;
