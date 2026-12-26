@@ -1236,6 +1236,16 @@ constexpr struct {
     {"generator",
      " __class_getitem__ __del__ __iter__ __name__ __next__ __qualname__ close gi_code gi_frame gi_running gi_suspended "
      "gi_yieldfrom send throw "},
+    {"map",
+     " __iter__ __next__ __setstate__ "},
+    {"zip",
+     " __iter__ __next__ __setstate__ "},
+    {"enumerate",
+     " __class_getitem__ __iter__ __next__ "},
+    {"filter",
+     " __iter__ __next__ "},
+    {"iterator",   // (CPython's are a type for each container; those of some have __setstate__ too: listed_whole)
+     " __iter__ __length_hint__ __next__ "},
     {"dict_keys",
      " __and__ __contains__ __iter__ __len__ __or__ __rand__ __reversed__ __ror__ __rsub__ __rxor__ __sub__ "
      "__xor__ isdisjoint mapping "},
@@ -1257,6 +1267,14 @@ bool builtin_attribute(const Any& a, std::string_view name)
     if (name == "with_traceback" && a.object() != nullptr && !known(a) && is_instance(a.object(), &BaseException::descriptor))
         return true;
     return a.is_none() && object_names.find(word) != std::string_view::npos;
+}
+
+// Whether builtin_attribute knows all that a value of a's type has: what it does not name, a lacks
+bool listed_whole(const Any& a, std::string_view name)
+{
+    const std::string_view type = type_name(a);
+    return std::any_of(std::begin(type_names), std::end(type_names), [&](const auto& t) { return type == t.type; })
+        && !(type == "iterator" && name == "__setstate__");
 }
 
 std::string builtin_names(std::string_view type)
@@ -5883,7 +5901,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return attribute_error(x[0], attr), Any();
         }
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
-        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
+        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !listed_whole(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
         note_absent(x[0], attr);
         if (is("hasattr"))
