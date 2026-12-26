@@ -572,7 +572,7 @@ let enum_twin st m =
         let src, tree = match !given path with
           | Some given -> given
           | None -> let src = Syntax.Parse.read_file path in (src, Syntax.Parse.module_ src) in
-        if Enum_twins.enums_of tree = [] || is_dynamic path src tree then None
+        if Enum_twins.enums_of tree = [] || is_dynamic path src tree || Project.takes_as_dynamic st.dynamic ~name:m ~path then None
         else begin
           let twin = Enum_twins.make m ~cname:(cpp_module_name m) tree in
           Hashtbl.replace Enum_twins.made name (path ^ " (its Enums in dynamic code)", ("# snakehead: dynamic\n", twin));
