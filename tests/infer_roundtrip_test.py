@@ -798,7 +798,6 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/generic_classes.py::unbox": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/generic_classes.py::fill": BY_DESIGN_ONE_INSTANCE,
     "tests/cases/generic_classes.py::Tagged.__init__": GENERIC_CLASSES,
-    "tests/cases/generic_classes.py::Mark.same": GENERIC_CLASSES,
     "tests/cases/generic_constrained_ops.py::split": LINKED_POSITIONS,
     "tests/cases/generic_constrained_ops.py::sum_ratio": GENERIC_CLASSES,
     "tests/cases/generic_features.py::largest": PLACEHOLDER_USE,
