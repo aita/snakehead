@@ -1,0 +1,58 @@
+# Is my library supported?
+
+Three kinds of library, three answers.
+
+## The standard library
+
+These modules can be imported. Many are **partly** supported: [Standard modules](stdlib.md) says for each
+what works, what takes fewer types and what is missing. `snakehead check` reports the first thing it
+refuses.
+
+`abc`, `argparse`, `array`, `base64`, `binascii`, `bisect`, `bz2`, `calendar`, `collections`, `colorsys`,
+`compression.zstd`, `concurrent.futures`¹, `configparser`, `contextlib`, `copy`, `csv`, `dataclasses`,
+`datetime`, `decimal`, `difflib`, `enum`, `errno`, `fnmatch`, `fractions`, `functools`, `gc`, `getopt`,
+`glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html`, `http` (the status codes only),
+`importlib` (`import_module`), `io`, `ipaddress`, `itertools`, `json`, `keyword`, `logging`, `lzma`, `math`,
+`mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `posixpath`, `pprint`, `queue`¹, `quopri`,
+`random`, `re`, `shlex`, `shutil`, `sqlite3`, `stat`, `statistics`, `string`, `struct`, `subprocess`
+(not on Windows or WebAssembly), `sys`, `tempfile`, `textwrap`, `threading`¹, `time`, `tomllib`,
+`traceback`, `typing`, `types`, `urllib.parse`, `zlib`
+
+¹ Compiled programs only, not the register VM.
+
+`bz2`, `compression.zstd`, `lzma`, `sqlite3`, `zlib` and `gzip` use a C library. The build takes the
+system's where its development package is installed (`libsqlite3-dev`, `zlib1g-dev` and so on on Debian),
+and otherwise downloads the sources and compiles them.
+
+**Not there**, among others:
+
+| Module | What to do |
+|---|---|
+| `asyncio` | threads with `concurrent.futures`; `async def` and `await` work with what a C++ host gives |
+| `multiprocessing` | `concurrent.futures` |
+| `socket`, `urllib.request`, `http.client` | no network of its own: a C library ([Calling C](ffi.md)) or a C++ host |
+| `ctypes` | [`snakehead.ffi`](ffi.md) |
+| `unittest`, `doctest` | run the tests under CPython |
+| `pickle`, `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
+| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `xml`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
+
+## Packages from PyPI
+
+Snakehead does not use what `pip` installed. It compiles source, so:
+
+- A package with **C extensions** (NumPy and most of the scientific stack) cannot be used.
+- A **pure Python** package can be compiled if it stays within what Snakehead supports. Many do not.
+  Name the directory that holds it, in `snakehead.build`:
+
+  ```python
+  build(paths=["../venv/lib/python3.14/site-packages"])
+  ```
+
+  or in the variable `SNAKEHEADPATH`. `snakehead check` then says what in it is refused. You may also try
+  [`--dynamic`](no-hints.md#dynamic-code) for your own modules, but packages found in `site-packages` keep
+  their typed rules unless they say otherwise.
+
+## C and C++ libraries
+
+- A C library: [Calling C](ffi.md). One file that CPython runs with cffi.
+- A C++ library, or a program in C++ that runs Python code inside it: [Hosts](hosts.md).

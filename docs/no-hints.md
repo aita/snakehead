@@ -1,0 +1,171 @@
+# Programs without type hints
+
+You can give Snakehead a script with no hints at all. It looks for the types and compiles the program as
+if you had written them.
+
+## When a type is found
+
+<!-- from: examples/no_hints.py -->
+```python
+def total(prices):
+    result = 0
+    for price in prices:
+        result += price
+    return result
+
+
+def label(value):
+    if value > 100:
+        return "large"
+    return "small"
+
+
+amount = total([30, 50, 40])
+print(amount, label(amount))
+```
+
+<!-- from: examples/no_hints.out -->
+```
+120 large
+```
+
+`snakehead check --show-inferred no_hints.py` shows what was found:
+
+<!-- from: examples/no_hints.inferred.txt -->
+```
+no_hints.py:1: def total(prices: list[int]) -> int
+no_hints.py:8: def label(value: int) -> str
+no_hints.py: ok
+```
+
+`snakehead annotate` writes the hints into the source (`--diff` shows the change and makes none,
+`--check` lists the files that lack hints):
+
+<!-- from: examples/no_hints.annotate.txt -->
+```
+--- no_hints.py
++++ no_hints.py
+@@ -1,11 +1,11 @@
+-def total(prices):
++def total(prices: list[int]) -> int:
+     result = 0
+     for price in prices:
+         result += price
+     return result
+ 
+ 
+-def label(value):
++def label(value: int) -> str:
+     if value > 100:
+         return "large"
+     return "small"
+```
+
+`annotate` also writes `snakehead.hints`, beside `snakehead.build` or else beside the program. It records
+the hints that `annotate` wrote, so that a later run may find them again where the calls changed. A hint you
+edit is yours and stays. **Commit the file with the source**; it is also one of a build's inputs.
+
+Types come from the calls, so:
+
+- A function without hints that nothing calls is not compiled. Where the module's
+  `if __name__ == "__main__":` block calls a function, as `main()`, that is a warning. Without such a call it
+  is an error, also with a block that only runs other statements.
+- A function called with two types may become generic or take a union; where neither fits, it is an
+  error at the call.
+
+## When no one type fits
+
+A variable that holds an `int` and later a `str` has no one type:
+
+<!-- from: examples/changing.py -->
+```python
+def describe(value):
+    return f"{type(value).__name__}: {value}"
+
+
+setting = 80
+print(describe(setting))
+setting = "eighty"
+print(describe(setting))
+```
+
+<!-- from: examples/changing.err -->
+```
+changing.py:7:1: error: expected int, got str
+```
+
+Give the values different names, write the union (`setting: int | str = 80`), or compile the module as
+**dynamic code**.
+
+## Dynamic code
+
+A line `# snakehead: dynamic` among the first lines of a module, before its first statement, lets its
+names hold values of any type, as in CPython:
+
+<!-- from: examples/dynamic.py -->
+```python
+# snakehead: dynamic
+
+
+def describe(value):
+    return f"{type(value).__name__}: {value}"
+
+
+setting = 80
+print(describe(setting))
+setting = "eighty"
+print(describe(setting))
+```
+
+<!-- from: examples/dynamic.out -->
+```
+int: 80
+str: eighty
+```
+
+To do the same without editing the file, give `--dynamic` to `check`, `build`, `run` or `vm`. It applies to
+every module of your program. `--dynamic=NAME,...` takes the named modules only.
+
+A name that has one type keeps it, and compiles as before. Only a name that has none becomes an `Any`,
+whose type is looked at while the program runs. `check --show-inferred` counts them:
+
+<!-- from: examples/dynamic.inferred.txt -->
+```
+dynamic.py:4: def describe(value: Any) -> str
+dynamic.py: 3 names without hints: 2 are Any (parameters 1 of 1, results 0 of 1, module variables 1 of 1), 0 hold Any items
+dynamic.py: ok
+```
+
+Dynamic code is not all of Python either: `eval()` and `exec()` are still refused, and some forms that
+typed code has are not there yet ([Differences](differences.md#not-yet)).
+
+## Making them fast
+
+An `Any` costs time: each operation on it looks at the value's type first, and numbers in it are not held
+as plain machine values. A name with a type costs nothing extra. So:
+
+1. **Keep dynamic code to the modules that need it.** Do not mark a whole program dynamic for one module.
+2. **Ask which names have no type.** `--untyped-warnings=warn` (or the word `untyped-warnings=warn` in the
+   comment) names the first of them for each cause:
+
+   <!-- from: examples/dynamic_warned.py -->
+   ```python
+   # snakehead: dynamic, untyped-warnings=warn
+   setting = 80
+   print(f"{setting}")
+   setting = "eighty"
+   print(f"{setting}")
+   ```
+
+   <!-- from: examples/dynamic_warned.warn -->
+   ```
+   dynamic_warned.py:2:1: warning: no type found: setting is an Any: on line 4, expected int, got str [untyped]
+     hint: write its type, `setting: T`, or Any for T where any value is meant
+   ```
+
+3. **Write a hint where it helps most**, on a parameter above all: what is computed from it often gets its
+   type back.
+4. **Build with `--release`** before you time anything. The default `dev` build is not optimised.
+
+`--pedantic` turns the `untyped` warning into an error, and also reports an `Any` that is used before its
+type is tested ([Options](options.md#warnings)).

@@ -1,0 +1,59 @@
+snakehead-interface 1
+module random (../../stdlib/random.py)
+imports math
+const _RECIP_BPF: float
+def _seed(n: int) -> None: may allocate
+def random() -> float: noalloc
+def _word() -> int: may allocate
+def _entropy() -> int: may allocate
+def _range_length(start: int, stop: int, step: int) -> int: may raise ValueError, ZeroDivisionError; may allocate
+class Random: heap
+  field _state: list[u32]
+  field _index: int
+  field gauss_next: Any
+  def __init__(x: int | None) -> None: may raise IndexError; may allocate; escapes x
+  def _start(x: int | None) -> None: virtual; may raise IndexError; may allocate; escapes x; overridden in random._Shared
+  def seed(a: int | None) -> None: virtual; may raise IndexError; may allocate; escapes a; overridden in random._Shared
+  def _init_by_array(key: list[u32]) -> None: may raise IndexError; may allocate
+  def _next() -> u32: virtual; may raise IndexError; noalloc; overridden in random._Shared
+  def random() -> float: virtual; may raise IndexError; may allocate; overridden in random._Shared
+  def getrandbits(k: int) -> int: may raise OverflowError, ValueError, IndexError; may allocate
+  def randbytes(n: int) -> bytes: may raise ValueError, OverflowError, IndexError; may allocate; escapes n
+  def _bytes_of_words(n: int) -> bytes: may raise IndexError, ValueError; may allocate; escapes n
+  def _step_below(start: int, last: u64, step: u64) -> int: may raise IndexError; may allocate; escapes start
+  def _randbelow(n: int) -> int: may raise OverflowError, ValueError, IndexError; may allocate; escapes n
+  def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
+  def randint(a: int, b: int) -> int: may raise ValueError, IndexError, OverflowError; may allocate; escapes a, b
+  def _index_below(n: int) -> int: may raise IndexError, OverflowError, ValueError; may allocate; escapes n
+  def _sample_indices(n: int, k: int) -> list[int]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate; escapes n
+  def _weighted(n: int, weights: list[float] | None, cum_weights: list[float] | None, k: int) -> list[int]: may raise OverflowError, IndexError, ValueError, TypeError; may allocate
+  def choice(seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError; may allocate
+  def $own_6_choice_Random(seq: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes seq
+  def shuffle(x: list[T]) -> None: may raise OverflowError, ValueError, IndexError; may allocate
+  def $own_7_shuffle_Random(x: list[Any]) -> None: may raise OverflowError, ValueError, IndexError; may allocate
+  def sample(population: Iterator[T], k: int) -> list[T]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate
+  def $own_6_sample_Random(population: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes population
+  def choices(population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
+  def $own_7_choices_Random(population: Any, weights: Any, cum_weights: Any, k: int) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes population, weights, cum_weights
+  def _choice_of_range(start: int, stop: int, step: int) -> int: may raise ValueError, ZeroDivisionError, IndexError, OverflowError; may allocate
+  def _choices_of_range(start: int, stop: int, step: int, weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[int]: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError; may allocate
+  def uniform(a: float, b: float) -> float: may raise IndexError; may allocate
+  def triangular(low: float, high: float, mode: float | None) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate; escapes low, high
+  def normalvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
+  def gauss(mu: float, sigma: float) -> float: may raise TypeError, IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+  def lognormvariate(mu: float, sigma: float) -> float: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate
+  def expovariate(lambd: float) -> float: may raise ZeroDivisionError, IndexError, ValueError, OverflowError; may allocate
+  def vonmisesvariate(mu: float, kappa: float) -> float: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate
+  def gammavariate(alpha: float, beta: float) -> float: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
+  def betavariate(alpha: float, beta: float) -> float: may raise ValueError, OverflowError, ZeroDivisionError, IndexError; may allocate
+  def paretovariate(alpha: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError; may allocate
+  def weibullvariate(alpha: float, beta: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
+  def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
+class _Shared(Random): heap
+  def _start(x: int | None) -> None: noalloc
+  def seed(a: int | None) -> None: may allocate
+  def _next() -> u32: may allocate
+  def random() -> float: noalloc
+def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, ZeroDivisionError; may allocate; escapes start, stop, step
+def $init() -> None: may raise ValueError, IndexError; may allocate
+cpp-interface 70754809918670962abe9f57383f2138

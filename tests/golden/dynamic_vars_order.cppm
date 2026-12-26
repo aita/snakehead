@@ -10,6 +10,7 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -20,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_vars_order {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::str;
+using py::Any, py::Exception, py::Int, py::Object;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
@@ -34,7 +35,7 @@ export namespace snk::dynamic_vars_order {
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int a{};
+    Any a{};
     Any dyn_attrs_{};
 
     // L4: def __init__(self, k):
@@ -47,7 +48,7 @@ struct Base : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Base_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Base_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Base_members_[] =
         {{0, py::MemberKind::Field, 1038, &Base_types_[0],
         static_cast<std::uint32_t>(offsetof(Base, a) - py::object_offset_of<Base>), 0, 0, 0, 0,
@@ -64,7 +65,7 @@ inline constexpr py::TypeTable Base_table_{reflect_pool_, Base_members_, Base_by
 struct D : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int c{};
+    Any c{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
     py::FieldOrder<2> fields_order_;   // the order of first assignments, for vars()
 
@@ -78,7 +79,7 @@ struct D : Base {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType D_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType D_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member D_members_[] =
         {{2, py::MemberKind::Field, 1166, &D_types_[0],
         static_cast<std::uint32_t>(offsetof(D, c) - py::object_offset_of<D>), 0, 0, 0, 0, nullptr,
@@ -96,7 +97,7 @@ inline constexpr py::TypeTable D_table_{reflect_pool_, D_members_, D_by_name_, 1
 struct Root : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str tag{};
+    Any tag{};
     Any dyn_attrs_{};
 
     // L12: def __init__(self):
@@ -109,7 +110,7 @@ struct Root : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Root_types_[] = {{py::Kind::Str, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Root_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Root_members_[] =
         {{4, py::MemberKind::Field, 1038, &Root_types_[0],
         static_cast<std::uint32_t>(offsetof(Root, tag) - py::object_offset_of<Root>), 0, 0, 0, 0,
@@ -126,8 +127,8 @@ inline constexpr py::TypeTable Root_table_{reflect_pool_, Root_members_, Root_by
 struct Mid : Root {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int mid{};
-    Int z{};
+    Any mid{};
+    Any z{};
 
     // L14: def __init__(self):
     SNK_SMALL void init_();
@@ -140,8 +141,8 @@ struct Mid : Root {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType Mid_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Mid_members_[] =
         {{8, py::MemberKind::Field, 1038, &Mid_types_[0],
         static_cast<std::uint32_t>(offsetof(Mid, mid) - py::object_offset_of<Mid>), 0, 0, 0, 0,
@@ -160,7 +161,7 @@ inline constexpr py::TypeTable Mid_table_{reflect_pool_, Mid_members_, Mid_by_na
 struct Lazy : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int q{};
+    Any q{};
     Any dyn_attrs_{};
 
     // L20: def __init__(self, k):
@@ -173,7 +174,7 @@ struct Lazy : Object {
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
-inline constexpr py::FieldType Lazy_types_[] = {{py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::FieldType Lazy_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Lazy_members_[] =
         {{14, py::MemberKind::Field, 1038, &Lazy_types_[0],
         static_cast<std::uint32_t>(offsetof(Lazy, q) - py::object_offset_of<Lazy>), 0, 0, 0, 0,
@@ -190,10 +191,10 @@ inline constexpr py::TypeTable Lazy_table_{reflect_pool_, Lazy_members_, Lazy_by
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int z{};
+    Any z{};
     Any y{};
     Any b{};
-    Int a{};
+    Any a{};
     Any dyn_attrs_{};
 
     // L27: def __init__(self, k):
@@ -207,10 +208,10 @@ struct N : Object {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType N_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member N_members_[] =
         {{12, py::MemberKind::Field, 1038, &N_types_[0],
         static_cast<std::uint32_t>(offsetof(N, z) - py::object_offset_of<N>), 0, 0, 0, 0, nullptr},
@@ -232,8 +233,8 @@ inline constexpr py::TypeTable N_table_{reflect_pool_, N_members_, N_by_name_, 4
 struct D2 : N {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int first{};
-    Int last{};
+    Any first{};
+    Any last{};
 
     // L40: def __init__(self, k):
     SNK_SMALL void init_(Int k);
@@ -246,8 +247,8 @@ struct D2 : N {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType D2_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member D2_members_[] =
         {{20, py::MemberKind::Field, 1038, &D2_types_[0],
         static_cast<std::uint32_t>(offsetof(D2, first) - py::object_offset_of<D2>), 0, 0, 0, 0,
@@ -266,8 +267,8 @@ inline constexpr py::TypeTable D2_table_{reflect_pool_, D2_members_, D2_by_name_
 struct E : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int code{};
-    Int extra{};
+    Any code{};
+    Any extra{};
 
     // L46: def __init__(self, code):
     SNK_SMALL void init_(Int code);
@@ -280,8 +281,8 @@ struct E : Exception {
 #pragma GCC diagnostic ignored "-Winvalid-offsetof"
 #endif
 inline constexpr py::FieldType E_types_[] =
-        {{py::Kind::Int, 0, false, 0, nullptr, nullptr},
-        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+        {{py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member E_members_[] =
         {{31, py::MemberKind::Field, 1038, &E_types_[0],
         static_cast<std::uint32_t>(offsetof(E, code) - py::object_offset_of<E>), 0, 0, 0, 0,
@@ -296,20 +297,83 @@ inline constexpr py::TypeTable E_table_{reflect_pool_, E_members_, E_by_name_, 2
 #pragma GCC diagnostic pop
 #endif
 
+// L51: class Few:
+struct Few : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L52: def __init__(self, k):
+    SNK_SMALL void init_(Int k);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Few's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Few_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+// L54: class More(Few):
+struct More : Few {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any a{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
+    py::FieldOrder<1> fields_order_;   // the order of first assignments, for vars()
+
+    // L55: def __init__(self, k):
+    SNK_SMALL void init_(Int k);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// More's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType More_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member More_members_[] =
+        {{0, py::MemberKind::Field, 1166, &More_types_[0],
+        static_cast<std::uint32_t>(offsetof(More, a) - py::object_offset_of<More>), 0, 0, 0, 0,
+        nullptr,
+        static_cast<std::uint32_t>(offsetof(More, fields_set_) - py::object_offset_of<More>), 0,
+        0}};
+inline constexpr std::uint16_t More_by_name_[] = {0};
+inline constexpr py::MemberRef More_vars_[] = {{1, 0}};
+inline constexpr py::TypeTable More_table_{reflect_pool_, More_members_, More_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, More_vars_, 1, 1,
+        static_cast<std::int32_t>(offsetof(More, fields_order_) - py::object_offset_of<More>)};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
 inline Any snk_u_Zudyncls_LazyZd_x{};
+inline Any m{};
 inline Any o{};
 inline bool snk_h_set_o{};
 inline Int k{};
 inline bool snk_h_set_k{};
 inline D2* d{};
+inline bool snk_h_set_d{};
+inline bool snk_h_set_m{};
 
 // L23: def show(o):
 void show(Any o);
+
+// L60: def names(o):
+Any names(Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_LazyZd_x);
+    py::trace(tracer, m);
     py::trace(tracer, o);
     py::trace(tracer, k);
     py::trace(tracer, d);
@@ -328,9 +392,7 @@ void snk_h_start();
 
 // the names of class Base for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Base_fields_[] = {
-    {"a", [](Object* o) -> Any { return py::box(static_cast<Base*>(o)->a); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Base*>(o)->a = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<Base*>(o)->a; }),
 };
 inline const py::dyn::Param snk_dyn_Base_params0_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_Base_methods_[] = {
@@ -351,10 +413,9 @@ inline const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Ba
 
 // the names of class D for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_D_fields_[] = {
-    {"c", [](Object* o) -> Any { return py::box(static_cast<D*>(o)->c); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<D*>(o), &D::c, &D::fields_set_, 0, &D::fields_order_, 1) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"c", [](Object* o) -> Any { return static_cast<D*>(o)->c; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<D*>(o), &D::c, &D::fields_set_, 0,
+        &D::fields_order_, 1) = py::stored<Any>(o, v); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<D*>(o), &D::fields_set_, 0); }},
 };
 inline const py::dyn::Param snk_dyn_D_params0_[] = {{"k", 0, false}};
@@ -375,9 +436,7 @@ inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 // the names of class Root for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Root_fields_[] = {
-    {"tag", [](Object* o) -> Any { return py::box(static_cast<Root*>(o)->tag); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Root*>(o)->tag = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("tag", [](Object* o) -> Any* { return &static_cast<Root*>(o)->tag; }),
 };
 inline const py::dyn::Method snk_dyn_Root_methods_[] = {
     {"__init__", nullptr, 0,
@@ -394,12 +453,8 @@ inline const bool snk_dyn_Root_registered_ = py::dyn::register_class(&snk_dyn_Ro
 
 // the names of class Mid for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Mid_fields_[] = {
-    {"mid", [](Object* o) -> Any { return py::box(static_cast<Mid*>(o)->mid); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Mid*>(o)->mid = py::stored<Int>(o, x); }, true},
-    {"z", [](Object* o) -> Any { return py::box(static_cast<Mid*>(o)->z); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Mid*>(o)->z = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("mid", [](Object* o) -> Any* { return &static_cast<Mid*>(o)->mid; }),
+    py::dyn::any_field("z", [](Object* o) -> Any* { return &static_cast<Mid*>(o)->z; }),
 };
 inline const py::dyn::Method snk_dyn_Mid_methods_[] = {
     {"__init__", nullptr, 0,
@@ -415,9 +470,7 @@ inline const bool snk_dyn_Mid_registered_ = py::dyn::register_class(&snk_dyn_Mid
 
 // the names of class Lazy for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Lazy_fields_[] = {
-    {"q", [](Object* o) -> Any { return py::box(static_cast<Lazy*>(o)->q); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Lazy*>(o)->q = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("q", [](Object* o) -> Any* { return &static_cast<Lazy*>(o)->q; }),
 };
 inline const py::dyn::Param snk_dyn_Lazy_params0_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_Lazy_methods_[] = {
@@ -444,14 +497,10 @@ inline const bool snk_dyn_Lazy_registered_ = py::dyn::register_class(&snk_dyn_La
 
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_N_fields_[] = {
-    {"z", [](Object* o) -> Any { return py::box(static_cast<N*>(o)->z); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<N*>(o)->z = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("z", [](Object* o) -> Any* { return &static_cast<N*>(o)->z; }),
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<N*>(o)->y; }),
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<N*>(o)->b; }),
-    {"a", [](Object* o) -> Any { return py::box(static_cast<N*>(o)->a); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<N*>(o)->a = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<N*>(o)->a; }),
 };
 inline const py::dyn::Param snk_dyn_N_params0_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_N_methods_[] = {
@@ -472,12 +521,8 @@ inline const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 
 // the names of class D2 for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_D2_fields_[] = {
-    {"first", [](Object* o) -> Any { return py::box(static_cast<D2*>(o)->first); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<D2*>(o)->first = py::stored<Int>(o, x); }, true},
-    {"last", [](Object* o) -> Any { return py::box(static_cast<D2*>(o)->last); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<D2*>(o)->last = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("first", [](Object* o) -> Any* { return &static_cast<D2*>(o)->first; }),
+    py::dyn::any_field("last", [](Object* o) -> Any* { return &static_cast<D2*>(o)->last; }),
 };
 inline const py::dyn::Param snk_dyn_D2_params0_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_D2_methods_[] = {
@@ -497,12 +542,8 @@ inline const bool snk_dyn_D2_registered_ = py::dyn::register_class(&snk_dyn_D2_)
 
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_E_fields_[] = {
-    {"code", [](Object* o) -> Any { return py::box(static_cast<E*>(o)->code); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<E*>(o)->code = py::stored<Int>(o, x); }, true},
-    {"extra", [](Object* o) -> Any { return py::box(static_cast<E*>(o)->extra); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<E*>(o)->extra = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("code", [](Object* o) -> Any* { return &static_cast<E*>(o)->code; }),
+    py::dyn::any_field("extra", [](Object* o) -> Any* { return &static_cast<E*>(o)->extra; }),
 };
 inline const py::dyn::Param snk_dyn_E_init_[] = {{"code", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 2, nullptr, 0,
@@ -512,5 +553,47 @@ inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, snk_dyn_E_fields_, 2
         return py::box(static_cast<const Object*>(py::init(py::make<E>(), a0_))); }, "E.__init__",
         0, nullptr, 0, &py::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
+
+// the names of class Few for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Few_params0_[] = {{"k", 0, false}};
+inline const py::dyn::Method snk_dyn_Few_methods_[] = {
+    {"__init__", snk_dyn_Few_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Few*>(o)->init_(a0_); return Any(); }},
+};
+inline const py::dyn::Param snk_dyn_Few_init_[] = {{"k", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Few_{&Few::descriptor, nullptr, 0, snk_dyn_Few_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Few*>(o)->dyn_attrs_; },
+        snk_dyn_Few_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Few>(), a0_))); },
+        "Few.__init__", 0, nullptr, 0, &py::dyn::clone_object<Few>};
+inline const bool snk_dyn_Few_registered_ = py::dyn::register_class(&snk_dyn_Few_);
+
+// the names of class More for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_More_fields_[] = {
+    {"a", [](Object* o) -> Any { return static_cast<More*>(o)->a; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<More*>(o), &More::a,
+        &More::fields_set_, 0, &More::fields_order_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<More*>(o), &More::fields_set_,
+        0); }},
+};
+inline const py::dyn::Param snk_dyn_More_params0_[] = {{"k", 0, false}};
+inline const py::dyn::Method snk_dyn_More_methods_[] = {
+    {"__init__", snk_dyn_More_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<More*>(o)->init_(a0_); return Any(); }},
+};
+inline const py::dyn::Param snk_dyn_More_init_[] = {{"k", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_More_{&More::descriptor, snk_dyn_More_fields_, 1,
+        snk_dyn_More_methods_, 1, nullptr, 0, nullptr, snk_dyn_More_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<More>(), a0_))); },
+        "More.__init__", 0, nullptr, 0, &py::dyn::clone_object<More>};
+inline const bool snk_dyn_More_registered_ = py::dyn::register_class(&snk_dyn_More_);
 
 }  // namespace snk::dynamic_vars_order

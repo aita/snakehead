@@ -158,8 +158,6 @@ let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.res
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
    does (Infer asks for it, and the program is loaded again). By the module's path. *)
 let type_imports : (string, string * string) Hashtbl.t = Hashtbl.create 4
-(* The error that no set of names dealt with, so that every name became an Any (check --show-inferred says it) *)
-let fallback : string option ref = ref None
 let imports_asked = ref false   (* (or something else that wants the program loaded again) *)
 let type_name (m, c) = "_dyn_type_" ^ String.map (fun ch -> if ch = '.' then '_' else ch) m ^ "_" ^ c
 let ask_import path from =
@@ -188,7 +186,7 @@ let with_type_imports path (m : A.module_) : A.module_ =
      | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> { body = doc :: added @ rest }
      | body -> { body = added @ body })
 
-let reset () = fallback := None; reset_names (); Hashtbl.reset type_imports; imports_asked := false
+let reset () = reset_names (); Hashtbl.reset type_imports; imports_asked := false
 
 let at (l : A.loc) = (l.line, l.col)
 let is_display file l = Hashtbl.length names > 0 && Hashtbl.mem names (Display (file, at l))
@@ -596,7 +594,6 @@ let everything path = Hashtbl.replace whole path ()
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
-  if !fallback = None then fallback := Some for_;
   if !whole_for = "" then whole_for := for_;
   Hashtbl.iter (fun path () -> everything path) some; true
 

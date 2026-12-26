@@ -72,6 +72,8 @@ class Facts:
     passes_on: list[Loc] = field(default_factory=list)
     source_names: dict[tuple[str, int], str] = field(default_factory=dict)
     left_out: dict[str, bool] = field(default_factory=dict)
+    # the first @contextmanager function without a result's annotation, and the error it is but in dynamic code
+    unannotated: tuple[Loc, str] | None = None
 
 
 @dataclass(eq=False)
@@ -228,11 +230,15 @@ def generator_type(base: Expr, y: Expr, at: Loc, loc: Loc) -> Expr:
     return Expr(Subscript(name_expr("Generator", base.loc), Expr(Tuple([y, none, none]), at)), loc)
 
 
+def unannotated_text(f: FunctionDef) -> str:
+    why = "a @contextmanager function needs its result annotated -> Iterator[T] or -> Generator[T, None, None]"
+    return f"{why} ({f.name})"
+
+
 def yield_type(f: FunctionDef, loc: Loc) -> tuple[Expr, Expr]:
     """The yield type of the function's annotation, and its generator's annotation: Iterator[Y] becomes
     Generator[Y, None, None]; Generator[Y, S, R] stays."""
-    why = "a @contextmanager function needs its result annotated -> Iterator[T] or -> Generator[T, None, None]"
-    needed = SourceError(loc, f"{why} ({f.name})")
+    needed = SourceError(loc, unannotated_text(f))
     if f.returns is None:
         raise needed
     ret = unquote(f.returns)
@@ -394,7 +400,9 @@ class Rewriter:
         self.managers = managers
         self.nulls = nulls
         self.facts = facts
-        self.used: Used | None = None  # (asked once a decorated function is found)
+        self.names: Used | None = None  # (asked once a decorated function is found)
+        self.used = False
+        self.method_used = False
         self.whole: list[Stmt] = []
         self.null_used = False
 
@@ -405,14 +413,42 @@ class Rewriter:
         out: list[Stmt] = []
         for s in ss:
             match s.s:
+                case FunctionDef(returns=None, is_async=False) as f if self.decorated(f):
+                    out.extend(self.unannotated(s, f, in_class))
                 case FunctionDef() as f if self.decorated(f):
-                    used = Used(self.whole) if self.used is None else self.used
-                    self.used = used
-                    for made in split(s, f, in_class, used.generator_of(f.name), self.facts):
+                    self.used = True
+                    for made in split(s, f, in_class, self.generator_of(f.name), self.facts):
                         out.append(self.inner(made, in_class))
                 case _:
                     out.append(self.inner(s, in_class))
         return out
+
+    def generator_of(self, name: str) -> str:
+        names = Used(self.whole) if self.names is None else self.names
+        self.names = names
+        return names.generator_of(name)
+
+    def unannotated(self, s: Stmt, f: FunctionDef, in_class: bool) -> list[Stmt]:
+        """A function without a result's annotation stays, for dynamic code's contextmanager; a method is written out: the
+        function that the decorator would make of it."""
+        if self.facts.unannotated is None:
+            self.facts.unannotated = (s.loc, unannotated_text(f))
+        if not in_class or len(f.decorators) != 1 or len(f.args.args) == 0:
+            return [self.inner(s, in_class)]
+        self.method_used = True
+        loc = s.loc
+        made_name = self.generator_of(f.name)
+        me = f.args.args[0]
+        given = [Expr(Attribute(name_expr(me.name, loc), made_name), loc), name_expr("args", loc), name_expr("kwds", loc)]
+        made = Expr(Call(name_expr(GCM, loc), given, []), loc)
+        params = Arguments([me], [], Arg("args", None, loc), [], [], Arg("kwds", None, loc), [])
+        d = f.decorators[0].loc
+        generator = FunctionDef(made_name, f.args, f.body, [], f.returns, f.type_params, f.is_async)
+        wrapper = FunctionDef(f.name, params, [Stmt(Return(made), loc)], [], f.returns, f.type_params, f.is_async)
+        return [
+            self.inner(Stmt(generator, Loc(d.line, d.col, loc.end_line, loc.end_col)), in_class),
+            Stmt(wrapper, loc),
+        ]
 
     def in_class(self, ss: list[Stmt]) -> list[Stmt]:
         return self.block(ss, True)
@@ -490,12 +526,16 @@ def module(ss: list[Stmt], facts: Facts) -> list[Stmt]:
     r.whole = ss
     body = ss
     if managers.some():
-        body = drop(map_block(r.check, r.block(ss, False)))
+        body = r.block(ss, False)
+        if facts.unannotated is None:
+            body = drop(map_block(r.check, body))
     if nulls.some():
         body = map_block(r.null, body)
     imports: list[Stmt] = []
     at = import_at(body)
-    if r.used is not None:
+    if r.method_used:
+        imports.append(import_one("contextlib", "GeneratorContextManager", GCM, at))
+    if r.used:
         imports.append(import_one("contextlib", "_GeneratorContextManager", GCM, at))
         imports.append(import_one("contextlib", "_GeneratorContextManagerNone", GCM_NONE, at))
         imports.append(import_one("collections.abc", "Generator", None, at))

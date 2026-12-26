@@ -1,0 +1,2 @@
+pedantic.py:5:12: error: always raises: the divisor is zero: ZeroDivisionError when it runs, as in CPython [always-raises]
+  hint: divide by a value that is not zero

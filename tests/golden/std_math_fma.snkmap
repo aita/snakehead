@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 474 def fma(x: float, y: float, z: float, /) -> float:
-64 552 def isnan(x: float, /) -> bool:
-70 46 inf: Final = float("inf")
-78 47 nan: Final = float("nan")
-84 46 inf: Final = float("inf")
+50 474 def fma(x: float, y: float, z: float, /) -> float:
+66 552 def isnan(x: float, /) -> bool:
+72 46 inf: Final = float("inf")
+80 47 nan: Final = float("nan")
+86 46 inf: Final = float("inf")
 file std_math_fma.cppm std_math_fma.py
 0 15 main()
 file std_math_fma.impl.cpp std_math_fma.py

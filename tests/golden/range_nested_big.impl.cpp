@@ -193,7 +193,7 @@ void main()
 {
     SNK_DEF("main", 27, void);
 
-    list<Int> values{0, 5, std::int64_t{9223372036854775806},
+    list<Int> values{0, 5, py::int_constant<std::int64_t{9223372036854775806}>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }()),

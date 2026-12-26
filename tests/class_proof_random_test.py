@@ -6,7 +6,7 @@
 Where one class of the program has an attribute, code that has read it takes the object for one of that class and uses its fields with
 no test (Check.prove): a wrong proof reads another object's memory. Here classes of other layouts below one base share functions that read
 such a name and then use other fields, and something of the program may give the name to an object of another class: a store by another
-function, by setattr() with the name or a computed one, before or after the reads were seen, in the same module, in one
+function, by setattr() with the name or a computed one, into the object's __dict__, on its class, on what a copy is made of, before or after the reads were seen, in the same module, in one
 it imports or in one that imports it; a class that comes later; a class attribute or a property. The register VM runs each; with --cpp
 the C++ path too.
 """
@@ -137,9 +137,40 @@ def a_giver(r: random.Random) -> tuple[str, list[str]]:
     n = OWN[r.choice("ABC")][r.randint(0, 1)]
     good = value(r, n)
     v = r.choice([good, good, "'other'", "None"])
-    match r.randint(0, 7):
+    by_dict = r.choice(
+        [
+            f"o.__dict__['{n}'] = {v}",
+            f"vars(o)['{n}'] = {v}",
+            f"o.__dict__.update({n}={v})",
+            f"o.__dict__.update({{'{n}': {v}}})",
+            f"vars(o).setdefault('{n}', {v})",
+            f"getattr(o, '__dict__')['{n}'] = {v}",
+            f"o.__dict__.pop('{n}', None)",
+        ]
+    )
+    by_class = r.choice(
+        [
+            f"Record.{n} = {v}",
+            f"setattr(Record, '{n}', {v})",
+            f"type(o).{n} = {v}",
+        ]
+    )
+    match r.randint(0, 10):
         case 0 | 1:
             return "none", ["def give(o):", "    return o"]
+        case 8:
+            return "dict", ["def give(o):", f"    {by_dict}", "    return o"]
+        case 9:
+            return "class", ["def give(o):", f"    {by_class}", "    return o"]
+        case 10:
+            made = r.choice(["copy.copy(o)", "copy.deepcopy(o)"])
+            return "copy", [
+                "def give(o):",
+                "    import copy",
+                "",
+                f"    o.{n} = {v}",
+                f"    return {made}",
+            ]
         case 2 | 3:
             return "store", ["def give(o):", f"    o.{n} = {v}", "    return o"]
         case 4:

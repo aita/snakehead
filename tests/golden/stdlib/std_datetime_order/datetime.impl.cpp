@@ -17,13 +17,7 @@
 // overrides, and datetime's replace(), +, fromordinal() and others do): a datetime is not passed
 // where a date is expected, and isinstance(d, date) is False of one. Combine them through date()
 // and combine().
-// - The module has no overloaded methods and no reflected operators yet: d1 - d2 takes two
-// dates (or two datetimes) and gives a timedelta, so write d - delta as d + -delta; write
-// delta + d as d + delta and 2 * delta as delta * 2; of timedeltas, // takes an int (and gives a
-// timedelta) and / takes a timedelta (and gives a float).
-// - Dates, datetimes and timedeltas have no order for sorted(), list.sort(), min() and max() yet:
-// pass a key (key=date.toordinal is not a value here: key=lambda d: d.toordinal()).
-// - abs() of a timedelta is not supported yet.
+// - sorted() does not take tuples with a date, a datetime or a timedelta in them yet.
 // - strftime() is the module's own, with the C locale's names (the directives of C99 and glibc's
 // %C %e %g %G %h %k %l %P %s %u %V, and the flags -, _, 0, ^ and a width).
 // - now(), today(), fromtimestamp(), timestamp() and astimezone() read the C library's local time.
@@ -35,7 +29,7 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: typed, without __new__, pickling and __slots__; datetime is not derived from date;
-// the operators take one type each; strftime() is written here instead of the C library's;
+// strftime() is written here instead of the C library's;
 // local time comes from two functions of the runtime.
 module;
 
@@ -58,28 +52,28 @@ using py::Int, py::NotImplementedError, py::Optional, py::OverflowError, py::Typ
         py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
-// L906: def __repr__(self) -> str:
+// L957: def __repr__(self) -> str:
 SNK_SMALL str IsoCalendarDate::repr_() const
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
     const IsoCalendarDate self = *this;  SNK_ROOTS_IN(py::ctx(), self);
-    // L907: return f"datetime.IsoCalendarDate(year={self.year}, week={self.week},
+    // L958: return f"datetime.IsoCalendarDate(year={self.year}, week={self.week},
     //         weekday={self.weekday})"
     str value_1 = py::format("datetime.IsoCalendarDate(year=", self.year, ", week=", self.week,
-            ", weekday=", self.weekday, ")");  SNK_CHECK(907);
+            ", weekday=", self.weekday, ")");  SNK_CHECK(958);
     return value_1;
 }
 
-// L1236: def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0,
+// L1300: def __init__(self, hour: int = 0, minute: int = 0, second: int = 0, microsecond: int = 0,
 //         tzinfo: _TZInfo | None = None, *, fold: int = 0) -> None:
 SNK_SMALL void snk_h_type_time::init_(Int hour, Int minute, Int second, Int microsecond,
         snk_h_type_tzinfo* tzinfo, Int fold)
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::datetime::_check_time_fields(hour, minute, second, microsecond, fold);  SNK_CHECK(1238);
+    ::snk::datetime::_check_time_fields(hour, minute, second, microsecond, fold);  SNK_CHECK(1302);
     this->_hour = py::stored<Int>(this, hour);
     this->_minute = py::stored<Int>(this, minute);
     this->_second = py::stored<Int>(this, second);
@@ -88,48 +82,48 @@ SNK_SMALL void snk_h_type_time::init_(Int hour, Int minute, Int second, Int micr
     this->_fold = py::stored<Int>(this, fold);
 }
 
-// L1248: def hour(self) -> int:
+// L1312: def hour(self) -> int:
 // hour (0-23)
 SNK_SMALL Int snk_h_type_time::hour()
 {
     return this->_hour;
 }
 
-// L1253: def minute(self) -> int:
+// L1317: def minute(self) -> int:
 // minute (0-59)
 SNK_SMALL Int snk_h_type_time::minute()
 {
     return this->_minute;
 }
 
-// L1258: def second(self) -> int:
+// L1322: def second(self) -> int:
 // second (0-59)
 SNK_SMALL Int snk_h_type_time::second()
 {
     return this->_second;
 }
 
-// L1263: def microsecond(self) -> int:
+// L1327: def microsecond(self) -> int:
 // microsecond (0-999999)
 SNK_SMALL Int snk_h_type_time::microsecond()
 {
     return this->_microsecond;
 }
 
-// L1268: def tzinfo(self) -> _TZInfo | None:
+// L1332: def tzinfo(self) -> _TZInfo | None:
 // timezone info object
 SNK_SMALL snk_h_type_tzinfo* snk_h_type_time::tzinfo()
 {
     return this->_tzinfo;
 }
 
-// L1273: def fold(self) -> int:
+// L1337: def fold(self) -> int:
 SNK_SMALL Int snk_h_type_time::fold()
 {
     return this->_fold;
 }
 
-// L1277: def fromisoformat(cls, time_string: str) -> time:
+// L1341: def fromisoformat(cls, time_string: str) -> time:
 // str -> Construct a time from a string in ISO 8601 format.
 snk_h_type_time* snk_h_type_time::fromisoformat(str time_string)
 {
@@ -146,11 +140,11 @@ snk_h_type_time* snk_h_type_time::fromisoformat(str time_string)
     Int microsecond;  SNK_KEEP(microsecond);
     snk_h_type_tzinfo* tz;
     SNK_TRY {
-        // L1284: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(text,
+        // L1348: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(text,
         //         True)
         std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> values_1 =
                 ::snk::datetime::_parse_isoformat_time(text, true);
-                SNK_KEEP(values_1); SNK_CHECK(1284);
+                SNK_KEEP(values_1); SNK_CHECK(1348);
         hour = std::get<0>(values_1);  SNK_KEEP(hour);
         minute = std::get<1>(values_1);  SNK_KEEP(minute);
         second = std::get<2>(values_1);  SNK_KEEP(second);
@@ -158,76 +152,76 @@ snk_h_type_time* snk_h_type_time::fromisoformat(str time_string)
         tz = std::get<4>(values_1);  SNK_KEEP(tz);
         bool next_day = std::get<5>(values_1);
     } SNK_EXCEPT(ValueError, e) {
-        // L1286: if str(e) == "Invalid isoformat string":
+        // L1350: if str(e) == "Invalid isoformat string":
         //            raise ValueError(f"Invalid isoformat string: {time_string!r}")
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(1286);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(1350);
         if (tmp_1 == "Invalid isoformat string") {
-            // L1287: raise ValueError(f"Invalid isoformat string: {time_string!r}")
+            // L1351: raise ValueError(f"Invalid isoformat string: {time_string!r}")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("Invalid isoformat string: ", py::repr(time_string)))),
-                    1287);
+                    1351);
         }
                 SNK_DROP(tmp_1);
-        // L1288: raise
+        // L1352: raise
         py::raise(e);  SNK_PASS();
     } SNK_END_TRY
-    // L1289: return time(hour, minute, second, microsecond, tz)
+    // L1353: return time(hour, minute, second, microsecond, tz)
     snk_h_type_time* time_1 = py::init(py::make<snk_h_type_time>(), hour, minute, second,
-            microsecond, tz, 0);  SNK_CHECK(1289);
+            microsecond, tz, 0);  SNK_CHECK(1353);
     return time_1;
 }
 
-// L1293: def __eq__(self, other: object) -> bool:
+// L1357: def __eq__(self, other: object) -> bool:
 SNK_SMALL bool snk_h_type_time::eq_(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1295: return self._cmp(other, True) == 0
-    Int _cmp_1 = _cmp(other, true);  SNK_CHECK(1295);
+    // L1359: return self._cmp(other, True) == 0
+    Int _cmp_1 = _cmp(other, true);  SNK_CHECK(1359);
     return _cmp_1 == 0;
 }
 
-// L1298: def __le__(self, other: time) -> bool:
+// L1362: def __le__(self, other: time) -> bool:
 SNK_SMALL bool snk_h_type_time::snk_u_ZuZule_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1299: return self._cmp(other, False) <= 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1299);
+    // L1363: return self._cmp(other, False) <= 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1363);
     return _cmp_1 <= 0;
 }
 
-// L1301: def __lt__(self, other: time) -> bool:
+// L1365: def __lt__(self, other: time) -> bool:
 SNK_SMALL bool snk_h_type_time::snk_u_ZuZult_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1302: return self._cmp(other, False) < 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1302);
+    // L1366: return self._cmp(other, False) < 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1366);
     return _cmp_1 < 0;
 }
 
-// L1304: def __ge__(self, other: time) -> bool:
+// L1368: def __ge__(self, other: time) -> bool:
 SNK_SMALL bool snk_h_type_time::snk_u_ZuZuge_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1305: return self._cmp(other, False) >= 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1305);
+    // L1369: return self._cmp(other, False) >= 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1369);
     return _cmp_1 >= 0;
 }
 
-// L1307: def __gt__(self, other: time) -> bool:
+// L1371: def __gt__(self, other: time) -> bool:
 SNK_SMALL bool snk_h_type_time::snk_u_ZuZugt_Zu(snk_h_type_time* other)
 {
     SNK_LIB_FRAME(bool);
 
-    // L1308: return self._cmp(other, False) > 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1308);
+    // L1372: return self._cmp(other, False) > 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1372);
     return _cmp_1 > 0;
 }
 
-// L1310: def _cmp(self, other: time, allow_mixed: bool) -> int:
+// L1374: def _cmp(self, other: time, allow_mixed: bool) -> int:
 Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
 {
     SNK_LIB_FRAME(Int);
@@ -238,8 +232,8 @@ Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
     timedelta* otoff = nullptr;
     bool base_compare = py::same_object(mytz, ottz);
     if (!base_compare) {
-        myoff = utcoffset();  SNK_CHECK(1317);
-        otoff = other->utcoffset();  SNK_CHECK(1318);
+        myoff = utcoffset();  SNK_CHECK(1381);
+        otoff = other->utcoffset();  SNK_CHECK(1382);
         base_compare = ::snk::datetime::_same_offset(myoff, otoff);
     }
     if (base_compare) {
@@ -255,16 +249,16 @@ Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
         if (allow_mixed) {
             return 2;
         }
-        // L1327: raise TypeError("can't compare offset-naive and offset-aware times")
+        // L1391: raise TypeError("can't compare offset-naive and offset-aware times")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("can't compare offset-naive and offset-aware times"))), 1327);
+                py::box(str("can't compare offset-naive and offset-aware times"))), 1391);
     }
     Int x = _day_microseconds() - myoff->_to_microseconds();
     Int y = other->_day_microseconds() - otoff->_to_microseconds();
     return x == y ? Int(0) : x > y ? Int(1) : Int(-1);
 }
 
-// L1332: def _day_microseconds(self) -> int:
+// L1396: def _day_microseconds(self) -> int:
 SNK_SMALL Int snk_h_type_time::_day_microseconds()
 {
     return py::own::add<1>(py::own::mul<1>(
@@ -272,7 +266,7 @@ SNK_SMALL Int snk_h_type_time::_day_microseconds()
             Int(US_)), this->_microsecond);
 }
 
-// L1335: def __hash__(self) -> int:
+// L1399: def __hash__(self) -> int:
 Int snk_h_type_time::hash_()
 {
     SNK_LIB_FRAME(Int);
@@ -283,9 +277,9 @@ Int snk_h_type_time::hash_()
         t = replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                true}, Optional<Int>{py::some, 0});  SNK_KEEP(t); SNK_CHECK(1338);
+                true}, Optional<Int>{py::some, 0});  SNK_KEEP(t); SNK_CHECK(1402);
     }
-    timedelta* tzoff = t->utcoffset();  SNK_KEEP(tzoff); SNK_CHECK(1339);
+    timedelta* tzoff = t->utcoffset();  SNK_KEEP(tzoff); SNK_CHECK(1403);
     if (tzoff == none) {
         return py::hash_tuple(std::pair<Int, Int>{t->_day_microseconds(), 0});
     }
@@ -293,19 +287,19 @@ Int snk_h_type_time::hash_()
             1});
 }
 
-// L1346: def _tzstr(self) -> str:
+// L1410: def _tzstr(self) -> str:
 // Return formatted timezone offset (+xx:xx) or an empty string.
 SNK_SMALL str snk_h_type_time::_tzstr()
 {
     SNK_LIB_FRAME(str);
 
-    // L1348: return _format_offset(self.utcoffset(), ":")
-    timedelta* utcoffset_1 = utcoffset();  SNK_CHECK(1348);
-    str _format_offset_1 = ::snk::datetime::_format_offset(utcoffset_1, ":");  SNK_CHECK(1348);
+    // L1412: return _format_offset(self.utcoffset(), ":")
+    timedelta* utcoffset_1 = utcoffset();  SNK_CHECK(1412);
+    str _format_offset_1 = ::snk::datetime::_format_offset(utcoffset_1, ":");  SNK_CHECK(1412);
     return _format_offset_1;
 }
 
-// L1350: def __repr__(self) -> str:
+// L1414: def __repr__(self) -> str:
 str snk_h_type_time::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -313,25 +307,25 @@ str snk_h_type_time::repr_()
     py::Unrooted unrooted_;
     str s;  SNK_ROOTS_IN(py::ctx(), this, s, (snk_h_type_tzinfo*) tz, (str) tmp_1);
     if (this->_microsecond != 0) {
-        // L1352: s = f", {self._second}, {self._microsecond}"
-        str value_1 = py::format(", ", this->_second, ", ", this->_microsecond);  SNK_CHECK(1352);
+        // L1416: s = f", {self._second}, {self._microsecond}"
+        str value_1 = py::format(", ", this->_second, ", ", this->_microsecond);  SNK_CHECK(1416);
         s = value_1;  SNK_KEEP(s);
     } else if (this->_second != 0) {
-        // L1354: s = f", {self._second}"
-        str value_2 = py::format(", ", this->_second);  SNK_CHECK(1354);
+        // L1418: s = f", {self._second}"
+        str value_2 = py::format(", ", this->_second);  SNK_CHECK(1418);
         s = value_2;  SNK_KEEP(s);
     } else {
         s = "";  SNK_KEEP(s);
     }
-    // L1357: s = f"{_class_name(type(self).__name__)}({self._hour}, {self._minute}{s})"
+    // L1421: s = f"{_class_name(type(self).__name__)}({self._hour}, {self._minute}{s})"
     str value_3 = py::format(::snk::datetime::_class_name(py::type_attr_name(py::type_of(this))),
-            "(", this->_hour, ", ", this->_minute, s, ")");  SNK_CHECK(1357);
+            "(", this->_hour, ", ", this->_minute, s, ")");  SNK_CHECK(1421);
     s = value_3;  SNK_KEEP(s);
     snk_h_type_tzinfo* tz = this->_tzinfo;  SNK_KEEP(tz);
     if (tz != none) {
-        // L1360: s = s[:-1] + f", tzinfo={tz!r})"
+        // L1424: s = s[:-1] + f", tzinfo={tz!r})"
         str tmp_1 = s.slice(0, -1);  SNK_KEEP(tmp_1);
-        str tmp_2 = str(repr_text(tz));  SNK_CHECK(1360);
+        str tmp_2 = str(repr_text(tz));  SNK_CHECK(1424);
         s = py::format(tmp_1, ", tzinfo=", tmp_2, ")");  SNK_KEEP(s); SNK_DROP(tmp_1);
     }
             SNK_DROP(tz);
@@ -341,7 +335,7 @@ str snk_h_type_time::repr_()
     return s;
 }
 
-// L1365: def isoformat(self, timespec: str = "auto") -> str:
+// L1429: def isoformat(self, timespec: str = "auto") -> str:
 // Return string in ISO 8601 format, [HH[:MM[:SS[.mmm[uuu]]]]][+HH:MM].
 //
 // The optional argument timespec specifies the number of additional
@@ -353,74 +347,74 @@ str snk_h_type_time::isoformat(str timespec)
     std::uint64_t s_room = 0;
     s_room = 0;  SNK_ROOTS_IN(py::ctx(), this, (str) s, (str) tz);
     str s = ::snk::datetime::_format_time(this->_hour, this->_minute, this->_second,
-            this->_microsecond, timespec);  SNK_KEEP(s); SNK_CHECK(1371);
-    str tz = _tzstr();  SNK_KEEP(tz); SNK_CHECK(1372);
+            this->_microsecond, timespec);  SNK_KEEP(s); SNK_CHECK(1435);
+    str tz = _tzstr();  SNK_KEEP(tz); SNK_CHECK(1436);
     if (py::len(tz) != 0) {
         s = py::own::append(s, s_room, tz);  SNK_KEEP(s);
     }
     return py::own::share(s, s_room);
 }
 
-// L1377: def __str__(self) -> str:
+// L1441: def __str__(self) -> str:
 SNK_SMALL str snk_h_type_time::str_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1378: return self.isoformat()
-    str isoformat_1 = isoformat("auto");  SNK_CHECK(1378);
+    // L1442: return self.isoformat()
+    str isoformat_1 = isoformat("auto");  SNK_CHECK(1442);
     return isoformat_1;
 }
 
-// L1380: def strftime(self, format: str) -> str:
+// L1444: def strftime(self, format: str) -> str:
 // format -> strftime() style string.
 str snk_h_type_time::strftime(str format)
 {
     SNK_LIB_FRAME(str);
 
-    // L1382: return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
+    // L1446: return _wrap_strftime(format, 1900, 1, 1, self._hour, self._minute, self._second,
     //                              self._microsecond, self.utcoffset(), self._zone())
     Int hour_1 = this->_hour;
     Int minute_1 = this->_minute;
     Int second_1 = this->_second;
     Int microsecond_1 =
             this->_microsecond;
-    timedelta* utcoffset_1 = utcoffset();  SNK_CHECK(1383);
+    timedelta* utcoffset_1 = utcoffset();  SNK_CHECK(1447);
             SNK_ROOTS_IN(py::ctx(), this, format, hour_1, minute_1, second_1, microsecond_1,
                     utcoffset_1);
-    str _zone_1 = _zone();  SNK_CHECK(1383);
+    str _zone_1 = _zone();  SNK_CHECK(1447);
     str _wrap_strftime_1 = ::snk::datetime::_wrap_strftime(format, 1900, 1, 1, hour_1, minute_1,
-            second_1, microsecond_1, utcoffset_1, _zone_1);  SNK_CHECK(1383);
+            second_1, microsecond_1, utcoffset_1, _zone_1);  SNK_CHECK(1447);
     return _wrap_strftime_1;
 }
 
-// L1385: def _zone(self) -> str:
+// L1449: def _zone(self) -> str:
 SNK_SMALL str snk_h_type_time::_zone()
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (Optional<str>) name);
 
-    Optional<str> name = tzname();  SNK_KEEP(name); SNK_CHECK(1386);
+    Optional<str> name = tzname();  SNK_KEEP(name); SNK_CHECK(1450);
     return name == none ? "" : *name;
 }
 
-// L1389: def __format__(self, fmt: str) -> str:
+// L1453: def __format__(self, fmt: str) -> str:
 SNK_SMALL str snk_h_type_time::format_(str fmt)
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, fmt);
     if (py::len(fmt) != 0) {
-        // L1391: return self.strftime(fmt)
-        str strftime_1 = strftime(fmt);  SNK_CHECK(1391);
+        // L1455: return self.strftime(fmt)
+        str strftime_1 = strftime(fmt);  SNK_CHECK(1455);
         return strftime_1;
     }
             SNK_DROP(fmt);
-    // L1392: return str(self)
-    str _str_1 = str_();  SNK_CHECK(1392);
+    // L1456: return str(self)
+    str _str_1 = str_();  SNK_CHECK(1456);
     return _str_1;
 }
 
-// L1396: def utcoffset(self) -> timedelta | None:
+// L1460: def utcoffset(self) -> timedelta | None:
 // Return self.tzinfo.utcoffset(self).
 SNK_SMALL timedelta* snk_h_type_time::utcoffset()
 {
@@ -430,14 +424,14 @@ SNK_SMALL timedelta* snk_h_type_time::utcoffset()
     if (tz == none) {
         return nullptr;
     }
-    // L1401: return _check_utc_offset(tz.utcoffset(None))
-    timedelta* utcoffset_1 = tz->utcoffset(nullptr);  SNK_CHECK(1401);
+    // L1465: return _check_utc_offset(tz.utcoffset(None))
+    timedelta* utcoffset_1 = tz->utcoffset(nullptr);  SNK_CHECK(1465);
     timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(utcoffset_1);
-            SNK_CHECK(1401);
+            SNK_CHECK(1465);
     return _check_utc_offset_1;
 }
 
-// L1403: def tzname(self) -> str | None:
+// L1467: def tzname(self) -> str | None:
 // Return self.tzinfo.tzname(self).
 SNK_SMALL Optional<str> snk_h_type_time::tzname()
 {
@@ -448,12 +442,12 @@ SNK_SMALL Optional<str> snk_h_type_time::tzname()
         return Optional<str>{py::nothing};
     }
             SNK_ROOTS_IN(py::ctx(), tz);
-    // L1408: return tz.tzname(None)
-    Optional<str> tzname_1 = tz->tzname(nullptr);  SNK_CHECK(1408);
+    // L1472: return tz.tzname(None)
+    Optional<str> tzname_1 = tz->tzname(nullptr);  SNK_CHECK(1472);
     return tzname_1;
 }
 
-// L1410: def dst(self) -> timedelta | None:
+// L1474: def dst(self) -> timedelta | None:
 // Return self.tzinfo.dst(self).
 SNK_SMALL timedelta* snk_h_type_time::dst()
 {
@@ -463,13 +457,13 @@ SNK_SMALL timedelta* snk_h_type_time::dst()
     if (tz == none) {
         return nullptr;
     }
-    // L1415: return _check_utc_offset(tz.dst(None))
-    timedelta* dst_1 = tz->dst(nullptr);  SNK_CHECK(1415);
-    timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(dst_1);  SNK_CHECK(1415);
+    // L1479: return _check_utc_offset(tz.dst(None))
+    timedelta* dst_1 = tz->dst(nullptr);  SNK_CHECK(1479);
+    timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(dst_1);  SNK_CHECK(1479);
     return _check_utc_offset_1;
 }
 
-// L1417: def replace(self, hour: int | None = None, minute: int | None = None, second: int | None =
+// L1481: def replace(self, hour: int | None = None, minute: int | None = None, second: int | None =
 //         None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int
 //         | None = None) -> time:
 // Return time with new specified fields.
@@ -479,7 +473,7 @@ snk_h_type_time* snk_h_type_time::replace(Optional<Int> hour, Optional<Int> minu
 {
     SNK_LIB_FRAME(snk_h_type_time*);
 
-    // L1421: return time(self._hour if hour is None else hour,
+    // L1485: return time(self._hour if hour is None else hour,
     //                    self._minute if minute is None else minute,
     //                    self._second if second is None else second,
     //                    self._microsecond if microsecond is None else microsecond,
@@ -493,15 +487,15 @@ snk_h_type_time* snk_h_type_time::replace(Optional<Int> hour, Optional<Int> minu
     Int microsecond_1 = microsecond == none ?
             this->_microsecond : *microsecond;
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, this->_tzinfo);
-            SNK_CHECK(1425);
+            SNK_CHECK(1489);
     snk_h_type_time* time_1 = py::init(py::make<snk_h_type_time>(), hour_1, minute_1, second_1,
             microsecond_1,
             py::line_arg(_replaced_tz_1), fold == none ?
-            this->_fold : *fold);  SNK_CHECK(1426);
+            this->_fold : *fold);  SNK_CHECK(1490);
     return time_1;
 }
 
-// L725: def __init__(self, days: int | float = 0, seconds: int | float = 0, microseconds: int |
+// L742: def __init__(self, days: int | float = 0, seconds: int | float = 0, microseconds: int |
 //         float = 0, milliseconds: int | float = 0, minutes: int | float = 0, hours: int | float =
 //         0, weeks: int | float = 0) -> None:
 void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> seconds,
@@ -520,7 +514,7 @@ void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> 
                     weeks, total, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
                     (str) value_5);
-    // L734: for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
+    // L751: for value, factor in ((microseconds, 1), (milliseconds, 1000), (seconds, _US),
     {
         auto&& held = list<std::pair<std::variant<double, Int>, Int>>{
                 std::pair<std::variant<double, Int>, Int>{microseconds, 1},
@@ -534,48 +528,48 @@ void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> 
         for (auto held_2 : held) {  SNK_KEEP(held_2);
             auto& [value, factor] = held_2;
             if (value.index() == 0) {
-                ::snk::datetime::_check_finite(*std::get_if<0>(&value));  SNK_CHECK(738);
-                // L739: frac, whole = _math.modf(value)
+                ::snk::datetime::_check_finite(*std::get_if<0>(&value));  SNK_CHECK(755);
+                // L756: frac, whole = _math.modf(value)
                 std::pair<double, double> values_1 = ::snk::math::modf(*std::get_if<0>(&value));
                 frac = values_1.first;
                 whole = values_1.second;
-                // L740: total += int(whole) * factor
-                Int tmp_1 = py::to_int(whole);  SNK_CHECK(740);
+                // L757: total += int(whole) * factor
+                Int tmp_1 = py::to_int(whole);  SNK_CHECK(757);
                 total += tmp_1 * factor;  SNK_KEEP(total);
-                // L741: about += value * factor
+                // L758: about += value * factor
                 double value_1{};
-                SNK_REQUIRE(py::to_float(factor, value_1), 741);
+                SNK_REQUIRE(py::to_float(factor, value_1), 758);
                 about += *std::get_if<0>(&value) * value_1;
                 if (frac != 0.0) {
-                    // L743: frac, whole = _math.modf(float(factor) * frac)
+                    // L760: frac, whole = _math.modf(float(factor) * frac)
                     double value_2{};
-                    SNK_REQUIRE(py::to_float(factor, value_2), 743);
+                    SNK_REQUIRE(py::to_float(factor, value_2), 760);
                     std::pair<double, double> values_2 = ::snk::math::modf(value_2 * frac);
                     frac = values_2.first;
                     whole = values_2.second;
-                    // L744: total += int(whole)
-                    Int tmp_2 = py::to_int(whole);  SNK_CHECK(744);
+                    // L761: total += int(whole)
+                    Int tmp_2 = py::to_int(whole);  SNK_CHECK(761);
                     total += tmp_2;  SNK_KEEP(total);
                     leftover += frac;
                 }
             } else {
                 total += *std::get_if<1>(&value) * factor;  SNK_KEEP(total);
                 if (::snk::datetime::FIXED_) {
-                    // L749: about += float(value) * factor
+                    // L766: about += float(value) * factor
                     double value_3{};
-                    SNK_REQUIRE(py::to_float(*std::get_if<1>(&value), value_3), 749);
+                    SNK_REQUIRE(py::to_float(*std::get_if<1>(&value), value_3), 766);
                     double value_4{};
-                    SNK_REQUIRE(py::to_float(factor, value_4), 749);
+                    SNK_REQUIRE(py::to_float(factor, value_4), 766);
                     about += value_3 * value_4;
                 }
             }
         }
     }
     if (::snk::datetime::FIXED_) {
-        ::snk::datetime::_check_span(about);  SNK_CHECK(751);
+        ::snk::datetime::_check_span(about);  SNK_CHECK(768);
     }
     if (leftover != 0.0) {
-        // L754: frac, whole = _math.modf(leftover)
+        // L771: frac, whole = _math.modf(leftover)
         std::pair<double, double> values_3 = ::snk::math::modf(leftover);
         frac = values_3.first;
         whole = values_3.second;
@@ -587,7 +581,7 @@ void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> 
         if (py::math::fabs(whole - leftover) == 0.5) {
             std::int64_t odd = static_cast<std::int64_t>(total.low_bits() & 1ULL);
             double half = (leftover + static_cast<double>(odd)) * 0.5;
-            // L762: frac, whole = _math.modf(half)
+            // L779: frac, whole = _math.modf(half)
             std::pair<double, double> values_4 = ::snk::math::modf(half);
             frac = values_4.first;
             whole = values_4.second;
@@ -598,26 +592,26 @@ void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> 
             }
             whole = 2.0 * whole - static_cast<double>(odd);
         }
-        // L768: total += int(whole)
-        Int tmp_3 = py::to_int(whole);  SNK_CHECK(768);
+        // L785: total += int(whole)
+        Int tmp_3 = py::to_int(whole);  SNK_CHECK(785);
         total += tmp_3;  SNK_KEEP(total);
     }
 
     auto held_3 = py::divmod_int(total, US_);  SNK_KEEP(held_3);
-    auto& [q, us] = held_3;  SNK_CHECK(770);
+    auto& [q, us] = held_3;  SNK_CHECK(787);
     auto held_4 = py::divmod_int(q, DAY_SECONDS_);  SNK_KEEP(held_4);
-    auto& [d, s] = held_4;  SNK_CHECK(771);
+    auto& [d, s] = held_4;  SNK_CHECK(788);
 
     if (!(-999999999 <= d && d <= 999999999)) {
         if (!(-std::int64_t{2147483648} <= d && d <= 2147483647)) {
-            // L775: raise OverflowError("Python int too large to convert to C int")
+            // L792: raise OverflowError("Python int too large to convert to C int")
             SNK_RAISE(py::exception_with<OverflowError>(
-                    py::box(str("Python int too large to convert to C int"))), 775);
+                    py::box(str("Python int too large to convert to C int"))), 792);
         }
-        // L776: raise OverflowError(f"days={d}; must have magnitude <= 999999999")
+        // L793: raise OverflowError(f"days={d}; must have magnitude <= 999999999")
         str value_5 = py::format("days=", d, "; must have magnitude <= 999999999");
-                SNK_KEEP(value_5); SNK_CHECK(776);
-        SNK_RAISE(py::exception_with<OverflowError>(py::box(value_5)), 776);
+                SNK_KEEP(value_5); SNK_CHECK(793);
+        SNK_RAISE(py::exception_with<OverflowError>(py::box(value_5)), 793);
     }
 
     this->_days = py::stored<Int>(this, d);
@@ -625,7 +619,7 @@ void timedelta::init_(std::variant<double, Int> days, std::variant<double, Int> 
     this->_microseconds = py::stored<Int>(this, us);
 }
 
-// L782: def __repr__(self) -> str:
+// L799: def __repr__(self) -> str:
 str timedelta::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -633,18 +627,18 @@ str timedelta::repr_()
     py::Unrooted unrooted_;
     list<str> args;  SNK_ROOTS_IN(py::ctx(), this, args);
     if (this->_days != 0) {
-        // L785: args.append(f"days={self._days}")
-        str value_1 = py::format("days=", this->_days);  SNK_CHECK(785);
+        // L802: args.append(f"days={self._days}")
+        str value_1 = py::format("days=", this->_days);  SNK_CHECK(802);
         args.append(value_1);
     }
     if (this->_seconds != 0) {
-        // L787: args.append(f"seconds={self._seconds}")
-        str value_2 = py::format("seconds=", this->_seconds);  SNK_CHECK(787);
+        // L804: args.append(f"seconds={self._seconds}")
+        str value_2 = py::format("seconds=", this->_seconds);  SNK_CHECK(804);
         args.append(value_2);
     }
     if (this->_microseconds != 0) {
-        // L789: args.append(f"microseconds={self._microseconds}")
-        str value_3 = py::format("microseconds=", this->_microseconds);  SNK_CHECK(789);
+        // L806: args.append(f"microseconds={self._microseconds}")
+        str value_3 = py::format("microseconds=", this->_microseconds);  SNK_CHECK(806);
         args.append(value_3);
     }
     if (py::len(args) == 0) {
@@ -654,7 +648,7 @@ str timedelta::repr_()
             str(", ").join(args), ")");
 }
 
-// L794: def __str__(self) -> str:
+// L811: def __str__(self) -> str:
 str timedelta::str_()
 {
     SNK_LIB_FRAME(str);
@@ -664,92 +658,92 @@ str timedelta::str_()
             SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) tmp_1, (str) tmp_2,
                     (str) s, (str) tmp_4);
     auto held = py::divmod_int(this->_seconds, 60);  SNK_KEEP(held);
-    auto& [mm, ss] = held;  SNK_CHECK(795);
-    // L796: hh, mm = divmod(mm, 60)
-    std::pair<Int, Int> values_1 = py::divmod_int(mm, 60);  SNK_CHECK(796);
+    auto& [mm, ss] = held;  SNK_CHECK(812);
+    // L813: hh, mm = divmod(mm, 60)
+    std::pair<Int, Int> values_1 = py::divmod_int(mm, 60);  SNK_CHECK(813);
     Int hh = values_1.first;
     mm = values_1.second;  SNK_KEEP(held);
     s_room = 0;
-    // L797: s = f"{hh}:{mm:02d}:{ss:02d}"
-    Int tmp_1 = py::int_text(hh);  SNK_KEEP(tmp_1); SNK_CHECK(797);
-    str tmp_2 = py::format_int(mm, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(797);
-    str tmp_3 = py::format_int(ss, "02d");  SNK_CHECK(797);
-    str value_1 = py::format(tmp_1, ":", tmp_2, ":", tmp_3);  SNK_DROP(tmp_2); SNK_CHECK(797);
+    // L814: s = f"{hh}:{mm:02d}:{ss:02d}"
+    Int tmp_1 = py::int_text(hh);  SNK_KEEP(tmp_1); SNK_CHECK(814);
+    str tmp_2 = py::format_int(mm, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(814);
+    str tmp_3 = py::format_int(ss, "02d");  SNK_CHECK(814);
+    str value_1 = py::format(tmp_1, ":", tmp_2, ":", tmp_3);  SNK_DROP(tmp_2); SNK_CHECK(814);
     str s = value_1;  SNK_KEEP(s);
     if (this->_days != 0) {
         str plural = this->_days != 1 && this->_days != -1 ? str("s") : str("");
         s_room = 0;
-        // L800: s = f"{self._days} day{plural}, " + s
-        str value_2 = py::format(this->_days, " day", plural, ", ", s);  SNK_CHECK(800);
+        // L817: s = f"{self._days} day{plural}, " + s
+        str value_2 = py::format(this->_days, " day", plural, ", ", s);  SNK_CHECK(817);
         s = value_2;  SNK_KEEP(s);
     }
     if (this->_microseconds != 0) {
-        // L802: s = s + f".{self._microseconds:06d}"
-        str tmp_4 = py::format_int(this->_microseconds, "06d");  SNK_KEEP(tmp_4); SNK_CHECK(802);
+        // L819: s = s + f".{self._microseconds:06d}"
+        str tmp_4 = py::format_int(this->_microseconds, "06d");  SNK_KEEP(tmp_4); SNK_CHECK(819);
         s = py::own::append(s, s_room, py::format(".", tmp_4));  SNK_KEEP(s);
     }
     return py::own::share(s, s_room);
 }
 
-// L805: def __format__(self, fmt: str) -> str:
+// L822: def __format__(self, fmt: str) -> str:
 str timedelta::format_(str fmt)
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, fmt);
     if (py::len(fmt) != 0) {
-        // L807: raise TypeError("unsupported format string passed to
+        // L824: raise TypeError("unsupported format string passed to
         //         datetime.timedelta.__format__")
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("unsupported format string passed to datetime.timedelta.__format__"))),
-                807);
+                824);
     }
             SNK_DROP(fmt);
-    // L808: return str(self)
-    str _str_1 = str_();  SNK_CHECK(808);
+    // L825: return str(self)
+    str _str_1 = str_();  SNK_CHECK(825);
     return _str_1;
 }
 
-// L810: def total_seconds(self) -> float:
+// L827: def total_seconds(self) -> float:
 // Total seconds in the duration.
 double timedelta::total_seconds()
 {
     SNK_LIB_FRAME(double);
 
-    // L812: return self._to_microseconds() / 10**6
+    // L829: return self._to_microseconds() / 10**6
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(_to_microseconds(), 1000000, truediv_1), 812);
+    SNK_REQUIRE(py::truediv(_to_microseconds(), 1000000, truediv_1), 829);
     return truediv_1;
 }
 
-// L816: def days(self) -> int:
+// L833: def days(self) -> int:
 // Number of days.
 Int timedelta::days()
 {
     return this->_days;
 }
 
-// L821: def seconds(self) -> int:
+// L838: def seconds(self) -> int:
 // Number of seconds (>= 0 and less than 1 day).
 Int timedelta::seconds()
 {
     return this->_seconds;
 }
 
-// L826: def microseconds(self) -> int:
+// L843: def microseconds(self) -> int:
 // Number of microseconds (>= 0 and less than 1 second).
 Int timedelta::microseconds()
 {
     return this->_microseconds;
 }
 
-// L833: def __add__(self, other: timedelta) -> timedelta:
+// L847: def __add__(self, other: timedelta) -> timedelta:
 timedelta* timedelta::operator+(timedelta* other)
 {
     SNK_LIB_FRAME(timedelta*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
-    // L834: return timedelta(self._days + other._days, self._seconds + other._seconds,
+    // L848: return timedelta(self._days + other._days, self._seconds + other._seconds,
     //                        self._microseconds + other._microseconds)
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, this->_days + other->_days},
@@ -759,17 +753,17 @@ timedelta* timedelta::operator+(timedelta* other)
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
-                    std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(835);
+                    std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(849);
     return timedelta_1;
 }
 
-// L837: def __sub__(self, other: timedelta) -> timedelta:
+// L851: def __sub__(self, other: timedelta) -> timedelta:
 timedelta* timedelta::operator-(timedelta* other)
 {
     SNK_LIB_FRAME(timedelta*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
-    // L838: return timedelta(self._days - other._days, self._seconds - other._seconds,
+    // L852: return timedelta(self._days - other._days, self._seconds - other._seconds,
     //                        self._microseconds - other._microseconds)
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, this->_days - other->_days},
@@ -779,16 +773,16 @@ timedelta* timedelta::operator-(timedelta* other)
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
-                    std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(839);
+                    std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(853);
     return timedelta_1;
 }
 
-// L841: def __neg__(self) -> timedelta:
+// L855: def __neg__(self) -> timedelta:
 timedelta* timedelta::snk_u_ZuZuneg_Zu()
 {
     SNK_LIB_FRAME(timedelta*);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L842: return timedelta(-self._days, -self._seconds, -self._microseconds)
+    // L856: return timedelta(-self._days, -self._seconds, -self._microseconds)
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, -this->_days},
             std::variant<double, Int>{std::in_place_index<1>, -this->_seconds},
@@ -796,39 +790,39 @@ timedelta* timedelta::snk_u_ZuZuneg_Zu()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(842);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(856);
     return timedelta_1;
 }
 
-// L844: def __pos__(self) -> timedelta:
+// L858: def __pos__(self) -> timedelta:
 timedelta* timedelta::snk_u_ZuZupos_Zu()
 {
     return this;
 }
 
-// L847: def __abs__(self) -> timedelta:
+// L861: def __abs__(self) -> timedelta:
 timedelta* timedelta::snk_u_ZuZuabs_Zu()
 {
     SNK_LIB_FRAME(timedelta*);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (this->_days < 0) {
-        // L850: return -self
-        timedelta* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_CHECK(850);
+        // L864: return -self
+        timedelta* _neg_1 = snk_u_ZuZuneg_Zu();  SNK_CHECK(864);
         return _neg_1;
     }
     return this;
 }
 
-// L853: def __mul__(self, other: int | float) -> timedelta:
+// L867: def __mul__(self, other: int | float) -> timedelta:
 timedelta* timedelta::operator*(std::variant<double, Int> other)
 {
     SNK_LIB_FRAME(timedelta*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (Int) _scaled_1);
     if (other.index() == 0) {
-        // L855: return timedelta(0, 0, _scaled(self._to_microseconds(), other))
+        // L869: return timedelta(0, 0, _scaled(self._to_microseconds(), other))
         Int _scaled_1 = ::snk::datetime::_scaled(_to_microseconds(), *std::get_if<0>(&other));
-                SNK_KEEP(_scaled_1); SNK_CHECK(855);
+                SNK_KEEP(_scaled_1); SNK_CHECK(869);
         timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -836,18 +830,18 @@ timedelta* timedelta::operator*(std::variant<double, Int> other)
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
-                std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(855);
+                std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(869);
         return timedelta_1;
     }
     if (::snk::datetime::FIXED_) {
-        // L857: _check_span(float(self._to_microseconds()) * other)
+        // L871: _check_span(float(self._to_microseconds()) * other)
         double value_1{};
-        SNK_REQUIRE(py::to_float(_to_microseconds(), value_1), 857);
+        SNK_REQUIRE(py::to_float(_to_microseconds(), value_1), 871);
         double value_2{};
-        SNK_REQUIRE(py::to_float(*std::get_if<1>(&other), value_2), 857);
-        ::snk::datetime::_check_span(value_1 * value_2);  SNK_CHECK(857);
+        SNK_REQUIRE(py::to_float(*std::get_if<1>(&other), value_2), 871);
+        ::snk::datetime::_check_span(value_1 * value_2);  SNK_CHECK(871);
     }
-    // L858: return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
+    // L872: return timedelta(self._days * other, self._seconds * other, self._microseconds * other)
     timedelta* timedelta_2 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>,
             this->_days * *std::get_if<1>(&other)},
@@ -858,11 +852,21 @@ timedelta* timedelta::operator*(std::variant<double, Int> other)
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(858);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(872);
     return timedelta_2;
 }
 
-// L860: def _to_microseconds(self) -> int:
+// L874: def __rmul__(self, other: int | float) -> timedelta:
+timedelta* timedelta::snk_u_ZuZurmul_Zu(std::variant<double, Int> other)
+{
+    SNK_LIB_FRAME(timedelta*);  SNK_ROOTS_IN(py::ctx(), this);
+
+    // L875: return self * other
+    timedelta* _mul_1 = operator*(other);  SNK_CHECK(875);
+    return _mul_1;
+}
+
+// L877: def _to_microseconds(self) -> int:
 Int timedelta::_to_microseconds()
 {
     return py::own::add<1>(py::own::mul<1>(
@@ -870,14 +874,41 @@ Int timedelta::_to_microseconds()
             this->_microseconds);
 }
 
-// L863: def __floordiv__(self, other: int) -> timedelta:
-timedelta* timedelta::snk_u_ZuZufloordiv_Zu(Int other)
+// L884: def __floordiv__(self, other: timedelta | int) -> timedelta | int:
+std::variant<Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::variant<Int, timedelta*> other)
+{
+    SNK_LIB_FRAME(std::variant<Int, timedelta*>);  SNK_ROOTS_IN(py::ctx(), this, other);
+
+    if (other.index() == 1) {
+        // L886: return self._floordiv_by_timedelta(other)
+        Int _floordiv_by_timedelta_1 = _floordiv_by_timedelta(*std::get_if<1>(&other));
+                SNK_CHECK(886);
+        return std::variant<Int, timedelta*>{std::in_place_index<0>, _floordiv_by_timedelta_1};
+    }
+    // L887: return self._floordiv_by_int(other)
+    timedelta* _floordiv_by_int_1 = _floordiv_by_int(*std::get_if<0>(&other));  SNK_CHECK(887);
+    return std::variant<Int, timedelta*>{std::in_place_index<1>, _floordiv_by_int_1};
+}
+
+// L890: def _floordiv_by_timedelta(self, other: timedelta) -> int:
+Int timedelta::_floordiv_by_timedelta(timedelta* other)
+{
+    SNK_LIB_FRAME(Int);
+
+    // L891: return self._to_microseconds() // other._to_microseconds()
+    Int floordiv_1{};
+    SNK_REQUIRE(py::floordiv(_to_microseconds(), other->_to_microseconds(), floordiv_1), 891);
+    return floordiv_1;
+}
+
+// L893: def _floordiv_by_int(self, other: int) -> timedelta:
+timedelta* timedelta::_floordiv_by_int(Int other)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    // L864: return timedelta(0, 0, self._to_microseconds() // other)
+    // L894: return timedelta(0, 0, self._to_microseconds() // other)
     Int floordiv_1{};
-    SNK_REQUIRE(py::floordiv(_to_microseconds(), other, floordiv_1), 864);
+    SNK_REQUIRE(py::floordiv(_to_microseconds(), other, floordiv_1), 894);
             SNK_ROOTS_IN(py::ctx(), floordiv_1);
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -886,29 +917,90 @@ timedelta* timedelta::snk_u_ZuZufloordiv_Zu(Int other)
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(864);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(894);
     return timedelta_1;
 }
 
-// L866: def __truediv__(self, other: timedelta) -> float:
-double timedelta::operator/(timedelta* other)
+// L900: def __truediv__(self, other: timedelta | int | float) -> timedelta | float:
+std::variant<double, timedelta*> timedelta::operator/(std::variant<double, Int, timedelta*> other)
+{
+    SNK_LIB_FRAME(std::variant<double, timedelta*>);
+
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
+    if (other.index() == 2) {
+        // L902: return self._truediv_by_timedelta(other)
+        double _truediv_by_timedelta_1 = _truediv_by_timedelta(*std::get_if<2>(&other));
+                SNK_CHECK(902);
+        return std::variant<double, timedelta*>{std::in_place_index<0>, _truediv_by_timedelta_1};
+    }
+    if (other.index() == 0) {
+        // L904: return self._truediv_by_float(other)
+        timedelta* _truediv_by_float_1 = _truediv_by_float(*std::get_if<0>(&other));
+                SNK_CHECK(904);
+        return std::variant<double, timedelta*>{std::in_place_index<1>, _truediv_by_float_1};
+    }
+    // L905: return self._truediv_by_int(other)
+    timedelta* _truediv_by_int_1 = _truediv_by_int(*std::get_if<1>(&other));  SNK_CHECK(905);
+    return std::variant<double, timedelta*>{std::in_place_index<1>, _truediv_by_int_1};
+}
+
+// L907: def _truediv_by_timedelta(self, other: timedelta) -> float:
+double timedelta::_truediv_by_timedelta(timedelta* other)
 {
     SNK_LIB_FRAME(double);
 
-    // L867: return self._to_microseconds() / other._to_microseconds()
+    // L908: return self._to_microseconds() / other._to_microseconds()
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(_to_microseconds(), other->_to_microseconds(), truediv_1), 867);
+    SNK_REQUIRE(py::truediv(_to_microseconds(), other->_to_microseconds(), truediv_1), 908);
     return truediv_1;
 }
 
-// L869: def __mod__(self, other: timedelta) -> timedelta:
+// L910: def _truediv_by_float(self, other: float) -> timedelta:
+timedelta* timedelta::_truediv_by_float(double other)
+{
+    SNK_LIB_FRAME(timedelta*);  SNK_ROOTS_IN(py::ctx(), this, (Int) _divided_1);
+
+    // L911: return timedelta(0, 0, _divided(self._to_microseconds(), other))
+    Int _divided_1 = ::snk::datetime::_divided(_to_microseconds(), other);
+            SNK_KEEP(_divided_1); SNK_CHECK(911);
+    timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, _divided_1},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(911);
+    return timedelta_1;
+}
+
+// L913: def _truediv_by_int(self, other: int) -> timedelta:
+timedelta* timedelta::_truediv_by_int(Int other)
+{
+    SNK_LIB_FRAME(timedelta*);
+
+    // L914: return timedelta(0, 0, _divide_and_round(self._to_microseconds(), other))
+    Int _divide_and_round_1 = ::snk::datetime::_divide_and_round(_to_microseconds(), other);
+            SNK_CHECK(914);  SNK_ROOTS_IN(py::ctx(), _divide_and_round_1);
+    timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, _divide_and_round_1},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(914);
+    return timedelta_1;
+}
+
+// L916: def __mod__(self, other: timedelta) -> timedelta:
 timedelta* timedelta::snk_u_ZuZumod_Zu(timedelta* other)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    // L870: return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
+    // L917: return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
     Int mod_1{};
-    SNK_REQUIRE(py::mod(_to_microseconds(), other->_to_microseconds(), mod_1), 870);
+    SNK_REQUIRE(py::mod(_to_microseconds(), other->_to_microseconds(), mod_1), 917);
             SNK_ROOTS_IN(py::ctx(), mod_1);
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -917,87 +1009,108 @@ timedelta* timedelta::snk_u_ZuZumod_Zu(timedelta* other)
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(870);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(917);
     return timedelta_1;
 }
 
-// L874: def __eq__(self, other: object) -> bool:
+// L919: def __divmod__(self, other: timedelta) -> tuple[int, timedelta]:
+std::pair<Int, timedelta*> timedelta::snk_u_ZuZudivmod_Zu(timedelta* other)
+{
+    SNK_LIB_FRAME(std::pair<Int, timedelta*>);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::shadow::ErasedWide) held);
+
+    auto held = py::divmod_int(_to_microseconds(), other->_to_microseconds());
+            SNK_KEEP(held); SNK_DROP(other);
+    auto& [q, r] = held;  SNK_CHECK(920);
+    // L921: return q, timedelta(0, 0, r)
+    timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, r},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(921);
+    return {q, timedelta_1};
+}
+
+// L925: def __eq__(self, other: object) -> bool:
 bool timedelta::eq_(timedelta* other)
 {
     return this->_days == other->_days && this->_seconds == other->_seconds &&
             this->_microseconds == other->_microseconds;
 }
 
-// L880: def __lt__(self, other: timedelta) -> bool:
+// L931: def __lt__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZult_Zu(timedelta* other)
 {
     return _to_microseconds() < other->_to_microseconds();
 }
 
-// L883: def __le__(self, other: timedelta) -> bool:
+// L934: def __le__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZule_Zu(timedelta* other)
 {
     return _to_microseconds() <= other->_to_microseconds();
 }
 
-// L886: def __gt__(self, other: timedelta) -> bool:
+// L937: def __gt__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZugt_Zu(timedelta* other)
 {
     return _to_microseconds() > other->_to_microseconds();
 }
 
-// L889: def __ge__(self, other: timedelta) -> bool:
+// L940: def __ge__(self, other: timedelta) -> bool:
 bool timedelta::snk_u_ZuZuge_Zu(timedelta* other)
 {
     return _to_microseconds() >= other->_to_microseconds();
 }
 
-// L892: def __hash__(self) -> int:
+// L943: def __hash__(self) -> int:
 Int timedelta::hash_()
 {
     return py::hash_tuple(std::tuple<Int, Int, Int>{this->_days, this->_seconds,
             this->_microseconds});
 }
 
-// L895: def __bool__(self) -> bool:
+// L946: def __bool__(self) -> bool:
 bool timedelta::snk_u_ZuZubool_Zu()
 {
     return this->_days != 0 || this->_seconds != 0 || this->_microseconds != 0;
 }
 
-// L917: def __init__(self, year: int, month: int, day: int) -> None:
+// L968: def __init__(self, year: int, month: int, day: int) -> None:
 void snk_h_type_date::init_(Int year, Int month, Int day)
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::datetime::_check_date_fields(year, month, day);  SNK_CHECK(918);
+    ::snk::datetime::_check_date_fields(year, month, day);  SNK_CHECK(969);
     this->_year = py::stored<Int>(this, year);
     this->_month = py::stored<Int>(this, month);
     this->_day = py::stored<Int>(this, day);
 }
 
-// L924: def year(self) -> int:
+// L975: def year(self) -> int:
 // year (1-9999)
 Int snk_h_type_date::year()
 {
     return this->_year;
 }
 
-// L929: def month(self) -> int:
+// L980: def month(self) -> int:
 // month (1-12)
 Int snk_h_type_date::month()
 {
     return this->_month;
 }
 
-// L934: def day(self) -> int:
+// L985: def day(self) -> int:
 // day (1-31)
 Int snk_h_type_date::day()
 {
     return this->_day;
 }
 
-// L938: def toordinal(self) -> int:
+// L989: def toordinal(self) -> int:
 // Return proleptic Gregorian ordinal.
 //
 // January 1 of year 1 is day 1.  Only the year, month and day values
@@ -1006,58 +1119,58 @@ Int snk_h_type_date::toordinal()
 {
     SNK_LIB_FRAME(Int);
 
-    // L944: return _ymd2ord(self._year, self._month, self._day)
+    // L995: return _ymd2ord(self._year, self._month, self._day)
     Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(this->_year, this->_month, this->_day);
-            SNK_CHECK(944);
+            SNK_CHECK(995);
     return _ymd2ord_1;
 }
 
-// L946: def weekday(self) -> int:
+// L997: def weekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 0 ... Sunday == 6
 Int snk_h_type_date::weekday()
 {
     SNK_LIB_FRAME(Int);
 
-    // L950: return (self.toordinal() + 6) % 7
-    Int toordinal_1 = toordinal();  SNK_CHECK(950);
+    // L1001: return (self.toordinal() + 6) % 7
+    Int toordinal_1 = toordinal();  SNK_CHECK(1001);
     return py::own::mod<1>(toordinal_1 + 6, Int(7));
 }
 
-// L952: def isoweekday(self) -> int:
+// L1003: def isoweekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 1 ... Sunday == 7
 Int snk_h_type_date::isoweekday()
 {
     SNK_LIB_FRAME(Int);
 
-    // L956: return (self.toordinal() + 6) % 7 + 1
-    Int toordinal_1 = toordinal();  SNK_CHECK(956);
+    // L1007: return (self.toordinal() + 6) % 7 + 1
+    Int toordinal_1 = toordinal();  SNK_CHECK(1007);
     return py::small(py::own::mod<1>(toordinal_1 + 6, Int(7)).value() + 1);
 }
 
-// L958: def isocalendar(self) -> IsoCalendarDate:
+// L1009: def isocalendar(self) -> IsoCalendarDate:
 // Return a named tuple containing ISO year, week number, and weekday.
 IsoCalendarDate snk_h_type_date::isocalendar()
 {
     SNK_LIB_FRAME(IsoCalendarDate);
 
     Int year = this->_year;
-    Int week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(961);
-    Int today = toordinal();  SNK_CHECK(962);
-    auto [week, day] = py::divmod_int(today - week1monday, 7);  SNK_CHECK(963);
+    Int week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(1012);
+    Int today = toordinal();  SNK_CHECK(1013);
+    auto [week, day] = py::divmod_int(today - week1monday, 7);  SNK_CHECK(1014);
     if (week < 0) {
         year -= 1;
-        week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(966);
-        // L967: week, day = divmod(today - week1monday, 7)
-        std::pair<Int, Int> values_1 = py::divmod_int(today - week1monday, 7);  SNK_CHECK(967);
+        week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(1017);
+        // L1018: week, day = divmod(today - week1monday, 7)
+        std::pair<Int, Int> values_1 = py::divmod_int(today - week1monday, 7);  SNK_CHECK(1018);
         week = values_1.first;
         day = values_1.second;
     } else if (week >= 52) {
-        // L969: if today >= _isoweek1monday(year + 1):
-        //           year += 1
-        //           week = 0
-        Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year + 1);  SNK_CHECK(969);
+        // L1020: if today >= _isoweek1monday(year + 1):
+        //            year += 1
+        //            week = 0
+        Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year + 1);  SNK_CHECK(1020);
         if (today >= _isoweek1monday_1) {
             year += 1;
             week = 0;
@@ -1066,53 +1179,53 @@ IsoCalendarDate snk_h_type_date::isocalendar()
     return {year, week + 1, day + 1};
 }
 
-// L977: def fromtimestamp(cls, timestamp: int | float) -> date:
+// L1028: def fromtimestamp(cls, timestamp: int | float) -> date:
 // Create a date from a POSIX timestamp.
 snk_h_type_date* snk_h_type_date::fromtimestamp(std::variant<double, Int> timestamp)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
-    Int t = ::snk::datetime::_floor_seconds(timestamp);  SNK_CHECK(979);
+    Int t = ::snk::datetime::_floor_seconds(timestamp);  SNK_CHECK(1030);
             SNK_ROOTS_IN(py::ctx(), t, (py::shadow::ErasedWide) held);
-    // L980: ordinal = (t + _local_offset(t)) // _DAY_SECONDS + _EPOCH_ORDINAL
-    Int tmp_1 = py::time::local_offset(t);  SNK_CHECK(980);
+    // L1031: ordinal = (t + _local_offset(t)) // _DAY_SECONDS + _EPOCH_ORDINAL
+    Int tmp_1 = py::time::local_offset(t);  SNK_CHECK(1031);
     Int ordinal = py::own::add<1>(py::own::floordiv<1>(t + tmp_1, Int(DAY_SECONDS_)),
             Int(EPOCH_ORDINAL_));
-    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(981);
+    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(1032);
     auto held = ::snk::datetime::_ord2ymd(ordinal);  SNK_KEEP(held);
-    auto& [y, m, d] = held;  SNK_CHECK(982);
-    // L983: return date(y, m, d)
-    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(983);
+    auto& [y, m, d] = held;  SNK_CHECK(1033);
+    // L1034: return date(y, m, d)
+    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(1034);
     return date_1;
 }
 
-// L986: def today(cls) -> date:
+// L1037: def today(cls) -> date:
 // Current date or datetime:  same as self.__class__.fromtimestamp(time.time()).
 snk_h_type_date* snk_h_type_date::today()
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
-    // L988: return date.fromtimestamp(_clock.time())
+    // L1039: return date.fromtimestamp(_clock.time())
     snk_h_type_date* fromtimestamp_1 =
             py::class_object<snk_h_type_date>()->fromtimestamp(
-            std::variant<double, Int>{std::in_place_index<0>, py::time::time()});  SNK_CHECK(988);
+            std::variant<double, Int>{std::in_place_index<0>, py::time::time()});  SNK_CHECK(1039);
     return fromtimestamp_1;
 }
 
-// L991: def fromordinal(cls, ordinal: int) -> date:
+// L1042: def fromordinal(cls, ordinal: int) -> date:
 // int -> date corresponding to a proleptic Gregorian ordinal.
 snk_h_type_date* snk_h_type_date::fromordinal(Int ordinal)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
-    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(993);
-    auto [y, m, d] = ::snk::datetime::_ord2ymd(ordinal);  SNK_CHECK(994);
-    // L995: return date(y, m, d)
-    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(995);
+    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(1044);
+    auto [y, m, d] = ::snk::datetime::_ord2ymd(ordinal);  SNK_CHECK(1045);
+    // L1046: return date(y, m, d)
+    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(1046);
     return date_1;
 }
 
-// L998: def fromisoformat(cls, date_string: str) -> date:
+// L1049: def fromisoformat(cls, date_string: str) -> date:
 // str -> Construct a date from a string in ISO 8601 format.
 snk_h_type_date* snk_h_type_date::fromisoformat(str date_string)
 {
@@ -1125,29 +1238,29 @@ snk_h_type_date* snk_h_type_date::fromisoformat(str date_string)
         Int m;  SNK_KEEP(m);
         Int d;  SNK_KEEP(d);
         SNK_TRY {
-            // L1002: y, m, d = _parse_isoformat_date(date_string)
+            // L1053: y, m, d = _parse_isoformat_date(date_string)
             std::tuple<Int, Int, Int> values_1 =
                     ::snk::datetime::_parse_isoformat_date(date_string);
-                    SNK_KEEP(values_1); SNK_CHECK(1002);
+                    SNK_KEEP(values_1); SNK_CHECK(1053);
             y = std::get<0>(values_1);  SNK_KEEP(y);
             m = std::get<1>(values_1);  SNK_KEEP(m);
             d = std::get<2>(values_1);  SNK_KEEP(d); SNK_DROP(values_1);
         } SNK_EXCEPT(ValueError) {
-            // L1004: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+            // L1055: raise ValueError(f"Invalid isoformat string: {date_string!r}")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))),
-                    1004);
+                    1055);
         } SNK_END_TRY
-        // L1005: return date(y, m, d)
-        snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(1005);
+        // L1056: return date(y, m, d)
+        snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(1056);
         return date_1;
     }
-    // L1006: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+    // L1057: raise ValueError(f"Invalid isoformat string: {date_string!r}")
     SNK_RAISE(py::exception_with<ValueError>(
-            py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))), 1006);
+            py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))), 1057);
 }
 
-// L1009: def fromisocalendar(cls, year: int, week: int, day: int) -> date:
+// L1060: def fromisocalendar(cls, year: int, week: int, day: int) -> date:
 // int, int, int -> Construct a date from the ISO year, week number and weekday.
 //
 // This is the inverse of the date.isocalendar() function
@@ -1155,99 +1268,99 @@ snk_h_type_date* snk_h_type_date::fromisocalendar(Int year, Int week, Int day)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
-    auto [y, m, d] = ::snk::datetime::_isoweek_to_gregorian(year, week, day);  SNK_CHECK(1014);
-    // L1015: return date(y, m, d)
-    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(1015);
+    auto [y, m, d] = ::snk::datetime::_isoweek_to_gregorian(year, week, day);  SNK_CHECK(1065);
+    // L1066: return date(y, m, d)
+    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), y, m, d);  SNK_CHECK(1066);
     return date_1;
 }
 
-// L1019: def __repr__(self) -> str:
+// L1070: def __repr__(self) -> str:
 str snk_h_type_date::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1020: return f"{_class_name(type(self).__name__)}({self._year}, {self._month}, {self._day})"
+    // L1071: return f"{_class_name(type(self).__name__)}({self._year}, {self._month}, {self._day})"
     str value_1 = py::format(::snk::datetime::_class_name(py::type_attr_name(py::type_of(this))),
-            "(", this->_year, ", ", this->_month, ", ", this->_day, ")");  SNK_CHECK(1020);
+            "(", this->_year, ", ", this->_month, ", ", this->_day, ")");  SNK_CHECK(1071);
     return value_1;
 }
 
-// L1022: def ctime(self) -> str:
+// L1073: def ctime(self) -> str:
 // Return ctime() style string.
 str snk_h_type_date::ctime()
 {
     SNK_LIB_FRAME(str);
 
-    Int weekday = isoweekday();  SNK_CHECK(1024);
-    // L1025: return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
+    Int weekday = isoweekday();  SNK_CHECK(1075);
+    // L1076: return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} "
     //                f"{self._day:2d} 00:00:00 {self._year:04d}")
     str item_1{};
-    SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1025);
+    SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1076);
     str item_2{};
-    SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(this->_month, item_2), 1025);
+    SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(this->_month, item_2), 1076);
             SNK_ROOTS_IN(py::ctx(), this, item_1, item_2, (str) tmp_1);
     str tmp_1 = py::format_int(
-            py::line_arg(this->_day), "2d");  SNK_KEEP(tmp_1); SNK_CHECK(1026);
-    str tmp_2 = py::format_int(this->_year, "04d");  SNK_CHECK(1026);
+            py::line_arg(this->_day), "2d");  SNK_KEEP(tmp_1); SNK_CHECK(1077);
+    str tmp_2 = py::format_int(this->_year, "04d");  SNK_CHECK(1077);
     return py::format(item_1, " ", item_2, " ", tmp_1, " 00:00:00 ", tmp_2);
 }
 
-// L1028: def strftime(self, format: str) -> str:
+// L1079: def strftime(self, format: str) -> str:
 // format -> strftime() style string.
 str snk_h_type_date::strftime(str format)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1030: return _wrap_strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, None,
+    // L1081: return _wrap_strftime(format, self._year, self._month, self._day, 0, 0, 0, 0, None,
     //         "")
     str _wrap_strftime_1 = ::snk::datetime::_wrap_strftime(format, this->_year, this->_month,
-            this->_day, 0, 0, 0, 0, nullptr, "");  SNK_CHECK(1030);
+            this->_day, 0, 0, 0, 0, nullptr, "");  SNK_CHECK(1081);
     return _wrap_strftime_1;
 }
 
-// L1032: def __format__(self, fmt: str) -> str:
+// L1083: def __format__(self, fmt: str) -> str:
 str snk_h_type_date::format_(str fmt)
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, fmt);
     if (py::len(fmt) != 0) {
-        // L1034: return self.strftime(fmt)
-        str strftime_1 = strftime(fmt);  SNK_CHECK(1034);
+        // L1085: return self.strftime(fmt)
+        str strftime_1 = strftime(fmt);  SNK_CHECK(1085);
         return strftime_1;
     }
             SNK_DROP(fmt);
-    // L1035: return str(self)
-    str _str_1 = str_();  SNK_CHECK(1035);
+    // L1086: return str(self)
+    str _str_1 = str_();  SNK_CHECK(1086);
     return _str_1;
 }
 
-// L1037: def isoformat(self) -> str:
+// L1088: def isoformat(self) -> str:
 // Return string in ISO 8601 format, YYYY-MM-DD.
 str snk_h_type_date::isoformat()
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2);
 
-    // L1039: return f"{self._year:04d}-{self._month:02d}-{self._day:02d}"
-    str tmp_1 = py::format_int(this->_year, "04d");  SNK_KEEP(tmp_1); SNK_CHECK(1039);
-    str tmp_2 = py::format_int(this->_month, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1039);
-    str tmp_3 = py::format_int(this->_day, "02d");  SNK_CHECK(1039);
+    // L1090: return f"{self._year:04d}-{self._month:02d}-{self._day:02d}"
+    str tmp_1 = py::format_int(this->_year, "04d");  SNK_KEEP(tmp_1); SNK_CHECK(1090);
+    str tmp_2 = py::format_int(this->_month, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1090);
+    str tmp_3 = py::format_int(this->_day, "02d");  SNK_CHECK(1090);
     return py::format(tmp_1, "-", tmp_2, "-", tmp_3);
 }
 
-// L1041: def __str__(self) -> str:
+// L1092: def __str__(self) -> str:
 str snk_h_type_date::str_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1042: return self.isoformat()
-    str isoformat_1 = isoformat();  SNK_CHECK(1042);
+    // L1093: return self.isoformat()
+    str isoformat_1 = isoformat();  SNK_CHECK(1093);
     return isoformat_1;
 }
 
-// L1044: def replace(self, year: int | None = None, month: int | None = None, day: int | None =
+// L1095: def replace(self, year: int | None = None, month: int | None = None, day: int | None =
 //         None) -> date:
 // Return date with new specified fields.
 snk_h_type_date* snk_h_type_date::replace(Optional<Int> year, Optional<Int> month,
@@ -1255,47 +1368,47 @@ snk_h_type_date* snk_h_type_date::replace(Optional<Int> year, Optional<Int> mont
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
-    // L1047: return date(self._year if year is None else year,
+    // L1098: return date(self._year if year is None else year,
     //                    self._month if month is None else month,
     //                    self._day if day is None else day)
     snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(),
             year == none ? this->_year : *year, month == none ?
             this->_month : *month, day == none ?
-            this->_day : *day);  SNK_CHECK(1049);
+            this->_day : *day);  SNK_CHECK(1100);
     return date_1;
 }
 
-// L1053: def __eq__(self, other: object) -> bool:
+// L1104: def __eq__(self, other: object) -> bool:
 bool snk_h_type_date::eq_(snk_h_type_date* other)
 {
     return _cmp(other) == 0;
 }
 
-// L1058: def __le__(self, other: date) -> bool:
+// L1109: def __le__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZule_Zu(snk_h_type_date* other)
 {
     return _cmp(other) <= 0;
 }
 
-// L1061: def __lt__(self, other: date) -> bool:
+// L1112: def __lt__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZult_Zu(snk_h_type_date* other)
 {
     return _cmp(other) < 0;
 }
 
-// L1064: def __ge__(self, other: date) -> bool:
+// L1115: def __ge__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZuge_Zu(snk_h_type_date* other)
 {
     return _cmp(other) >= 0;
 }
 
-// L1067: def __gt__(self, other: date) -> bool:
+// L1118: def __gt__(self, other: date) -> bool:
 bool snk_h_type_date::snk_u_ZuZugt_Zu(snk_h_type_date* other)
 {
     return _cmp(other) > 0;
 }
 
-// L1070: def _cmp(self, other: date) -> int:
+// L1121: def _cmp(self, other: date) -> int:
 Int snk_h_type_date::_cmp(snk_h_type_date* other)
 {
     std::tuple<Int, Int, Int> a = std::tuple<Int, Int, Int>{this->_year, this->_month, this->_day};
@@ -1304,41 +1417,69 @@ Int snk_h_type_date::_cmp(snk_h_type_date* other)
     return py::py_eq(a, b) ? Int(0) : a > b ? Int(1) : Int(-1);
 }
 
-// L1075: def __hash__(self) -> int:
+// L1126: def __hash__(self) -> int:
 Int snk_h_type_date::hash_()
 {
     return py::hash_tuple(std::tuple<Int, Int, Int>{this->_year, this->_month, this->_day});
 }
 
-// L1080: def __add__(self, other: timedelta) -> date:
+// L1131: def __add__(self, other: timedelta) -> date:
 snk_h_type_date* snk_h_type_date::operator+(timedelta* other)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
     py::Unrooted unrooted_;
-    // L1081: o = self.toordinal() + other.days
-    Int toordinal_1 = toordinal();  SNK_CHECK(1081);
+    // L1132: o = self.toordinal() + other.days
+    Int toordinal_1 = toordinal();  SNK_CHECK(1132);
     Int o = toordinal_1 + other->days();  SNK_ROOTS_IN(py::ctx(), o);
     if (0 < o && o <= MAXORDINAL_) {
-        // L1083: return date.fromordinal(o)
+        // L1134: return date.fromordinal(o)
         snk_h_type_date* fromordinal_1 = py::class_object<snk_h_type_date>()->fromordinal(o);
-                SNK_CHECK(1083);
+                SNK_CHECK(1134);
         return fromordinal_1;
     }
-    // L1084: raise OverflowError("date value out of range")
-    SNK_RAISE(py::exception_with<OverflowError>(py::box(str("date value out of range"))), 1084);
+    // L1135: raise OverflowError("date value out of range")
+    SNK_RAISE(py::exception_with<OverflowError>(py::box(str("date value out of range"))), 1135);
 }
 
-// L1088: def __sub__(self, other: date) -> timedelta:
-// Subtract two dates (d - delta is written d + -delta).
-timedelta* snk_h_type_date::operator-(snk_h_type_date* other)
+// L1137: def __radd__(self, other: timedelta) -> date:
+snk_h_type_date* snk_h_type_date::snk_u_ZuZuradd_Zu(timedelta* other)
+{
+    SNK_LIB_FRAME(snk_h_type_date*);  SNK_ROOTS_IN(py::ctx(), this);
+
+    // L1138: return self + other
+    snk_h_type_date* _add_1 = operator+(other);  SNK_CHECK(1138);
+    return _add_1;
+}
+
+// L1144: def __sub__(self, other: date | timedelta) -> date | timedelta:
+// Subtract two dates, or a date and a timedelta.
+std::variant<snk_h_type_date*, timedelta*> snk_h_type_date::operator-(
+        std::variant<snk_h_type_date*, timedelta*> other)
+{
+    SNK_LIB_FRAME(std::variant<snk_h_type_date*, timedelta*>);
+
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
+    if (other.index() == 1) {
+        // L1147: return self._sub_by_timedelta(other)
+        snk_h_type_date* _sub_by_timedelta_1 = _sub_by_timedelta(*std::get_if<1>(&other));
+                SNK_CHECK(1147);
+        return std::variant<snk_h_type_date*, timedelta*>{std::in_place_index<0>,
+                _sub_by_timedelta_1};
+    }
+    // L1148: return self._sub_by_date(other)
+    timedelta* _sub_by_date_1 = _sub_by_date(*std::get_if<0>(&other));  SNK_CHECK(1148);
+    return std::variant<snk_h_type_date*, timedelta*>{std::in_place_index<1>, _sub_by_date_1};
+}
+
+// L1150: def _sub_by_date(self, other: date) -> timedelta:
+timedelta* snk_h_type_date::_sub_by_date(snk_h_type_date* other)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    py::Unrooted unrooted_;
-    // L1090: return timedelta(self.toordinal() - other.toordinal())
-    Int toordinal_1 = toordinal();  SNK_CHECK(1090);
-    Int toordinal_2 = other->toordinal();  SNK_CHECK(1090);
+    // L1151: return timedelta(self.toordinal() - other.toordinal())
+    Int toordinal_1 = toordinal();  SNK_CHECK(1151);
+    Int toordinal_2 = other->toordinal();  SNK_CHECK(1151);
             SNK_ROOTS_IN(py::ctx(), toordinal_1, toordinal_2);
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, toordinal_1 - toordinal_2},
@@ -1347,51 +1488,72 @@ timedelta* snk_h_type_date::operator-(snk_h_type_date* other)
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1090);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1151);
     return timedelta_1;
 }
 
-// L1120: def __repr__(self) -> str:
+// L1153: def _sub_by_timedelta(self, other: timedelta) -> date:
+snk_h_type_date* snk_h_type_date::_sub_by_timedelta(timedelta* other)
+{
+    SNK_LIB_FRAME(snk_h_type_date*);
+    SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<timedelta>) timedelta_obj);
+
+    py::stack<timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
+    // L1154: return self + timedelta(-other.days)
+    timedelta* timedelta_1 = py::init_rooted(timedelta_obj.make(),
+            std::variant<double, Int>{std::in_place_index<1>, -other->days()},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0},
+            std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_DROP(other); SNK_CHECK(1154);
+    snk_h_type_date* _add_1 = operator+(timedelta_1);  SNK_CHECK(1154);
+    return _add_1;
+}
+
+// L1184: def __repr__(self) -> str:
 str snk_h_type_tzinfo::repr_()
 {
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
     return py::format("<", py::type_attr_name(py::type_of(this)), " object>");
 }
 
-// L1123: def tzname(self, dt: datetime | None, /) -> str | None:
+// L1187: def tzname(self, dt: datetime | None, /) -> str | None:
 // datetime -> string name of time zone.
 Optional<str> snk_h_type_tzinfo::tzname(datetime* dt)
 {
     SNK_LIB_FRAME(Optional<str>);
 
-    // L1125: raise NotImplementedError("a tzinfo subclass must implement tzname()")
+    // L1189: raise NotImplementedError("a tzinfo subclass must implement tzname()")
     SNK_RAISE(py::exception_with<NotImplementedError>(
-            py::box(str("a tzinfo subclass must implement tzname()"))), 1125);
+            py::box(str("a tzinfo subclass must implement tzname()"))), 1189);
 }
 
-// L1127: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+// L1191: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
 // datetime -> timedelta showing offset from UTC, negative values indicating West of UTC
 timedelta* snk_h_type_tzinfo::utcoffset(datetime* dt)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    // L1129: raise NotImplementedError("a tzinfo subclass must implement utcoffset()")
+    // L1193: raise NotImplementedError("a tzinfo subclass must implement utcoffset()")
     SNK_RAISE(py::exception_with<NotImplementedError>(
-            py::box(str("a tzinfo subclass must implement utcoffset()"))), 1129);
+            py::box(str("a tzinfo subclass must implement utcoffset()"))), 1193);
 }
 
-// L1131: def dst(self, dt: datetime | None, /) -> timedelta | None:
+// L1195: def dst(self, dt: datetime | None, /) -> timedelta | None:
 // datetime -> DST offset as timedelta positive east of UTC.
 timedelta* snk_h_type_tzinfo::dst(datetime* dt)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    // L1133: raise NotImplementedError("a tzinfo subclass must implement dst()")
+    // L1197: raise NotImplementedError("a tzinfo subclass must implement dst()")
     SNK_RAISE(py::exception_with<NotImplementedError>(
-            py::box(str("a tzinfo subclass must implement dst()"))), 1133);
+            py::box(str("a tzinfo subclass must implement dst()"))), 1197);
 }
 
-// L1135: def fromutc(self, dt: datetime, /) -> datetime:
+// L1199: def fromutc(self, dt: datetime, /) -> datetime:
 // datetime in UTC -> datetime in local time.
 datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
 {
@@ -1399,63 +1561,63 @@ datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
     SNK_ROOTS_IN(py::ctx(), this, dt, (timedelta*) dtoff, (timedelta*) dtdst, (timedelta*) delta);
 
     if (!py::same_object(dt->tzinfo(), this)) {
-        // L1138: raise ValueError("fromutc: dt.tzinfo is not self")
+        // L1202: raise ValueError("fromutc: dt.tzinfo is not self")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("fromutc: dt.tzinfo is not self"))),
-                1138);
+                1202);
     }
-    timedelta* dtoff = dt->utcoffset();  SNK_KEEP(dtoff); SNK_CHECK(1139);
+    timedelta* dtoff = dt->utcoffset();  SNK_KEEP(dtoff); SNK_CHECK(1203);
     if (dtoff == none) {
-        // L1141: raise ValueError("fromutc: non-None utcoffset() result required")
+        // L1205: raise ValueError("fromutc: non-None utcoffset() result required")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("fromutc: non-None utcoffset() result required"))), 1141);
+                py::box(str("fromutc: non-None utcoffset() result required"))), 1205);
     }
-    timedelta* dtdst = dt->dst();  SNK_KEEP(dtdst); SNK_CHECK(1142);
+    timedelta* dtdst = dt->dst();  SNK_KEEP(dtdst); SNK_CHECK(1206);
     if (dtdst == none) {
-        // L1144: raise ValueError("fromutc: non-None dst() result required")
+        // L1208: raise ValueError("fromutc: non-None dst() result required")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("fromutc: non-None dst() result required"))), 1144);
+                py::box(str("fromutc: non-None dst() result required"))), 1208);
     }
-    timedelta* delta = dtoff->operator-(dtdst);  SNK_KEEP(delta); SNK_CHECK(1145);
+    timedelta* delta = dtoff->operator-(dtdst);  SNK_KEEP(delta); SNK_CHECK(1209);
     if (delta->snk_u_ZuZubool_Zu()) {
-        dt = dt->operator+(delta);  SNK_KEEP(dt); SNK_CHECK(1147);
-        dtdst = dt->dst();  SNK_KEEP(dtdst); SNK_CHECK(1148);
+        dt = dt->operator+(delta);  SNK_KEEP(dt); SNK_CHECK(1211);
+        dtdst = dt->dst();  SNK_KEEP(dtdst); SNK_CHECK(1212);
         if (dtdst == none) {
-            // L1150: raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot
+            // L1214: raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot
             //         convert")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(str("fromutc: tz.dst() gave inconsistent results; cannot convert"))),
-                    1150);
+                    1214);
         }
     }
             SNK_DROP(delta, dtoff);
-    // L1151: return dt + dtdst
-    datetime* _add_1 = dt->operator+(dtdst);  SNK_CHECK(1151);
+    // L1215: return dt + dtdst
+    datetime* _add_1 = dt->operator+(dtdst);  SNK_CHECK(1215);
     return _add_1;
 }
 
-// L1164: def __init__(self, offset: timedelta, name: str | None = None) -> None:
+// L1228: def __init__(self, offset: timedelta, name: str | None = None) -> None:
 void timezone::init_(timedelta* offset, Optional<str> name)
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::datetime::_check_utc_offset(offset);  SNK_CHECK(1165);
+    ::snk::datetime::_check_utc_offset(offset);  SNK_CHECK(1229);
     this->_offset = offset;
     this->_name = py::stored<Optional<str>>(this, name);
 }
 
-// L1169: def __eq__(self, other: object) -> bool:
+// L1233: def __eq__(self, other: object) -> bool:
 bool timezone::eq_(timezone* other)
 {
     return this->_offset->eq_(other->_offset);
 }
 
-// L1174: def __hash__(self) -> int:
+// L1238: def __hash__(self) -> int:
 Int timezone::hash_()
 {
     return py::hash_result(this->_offset->hash_());
 }
 
-// L1177: def __repr__(self) -> str:
+// L1241: def __repr__(self) -> str:
 // Convert to formal string, for repr().
 //
 // >>> tz = timezone.utc
@@ -1475,27 +1637,27 @@ str timezone::repr_()
         if (!this->_offset->snk_u_ZuZubool_Zu()) {
             return "datetime.timezone.utc";
         }
-        // L1191: return f"datetime.timezone({self._offset!r})"
-        str tmp_1 = str(repr_text(this->_offset));  SNK_KEEP(tmp_1); SNK_CHECK(1191);
+        // L1255: return f"datetime.timezone({self._offset!r})"
+        str tmp_1 = str(repr_text(this->_offset));  SNK_KEEP(tmp_1); SNK_CHECK(1255);
         return py::format("datetime.timezone(", tmp_1, ")");
     }
-    // L1192: return f"datetime.timezone({self._offset!r}, {name!r})"
-    str tmp_2 = str(repr_text(this->_offset));  SNK_KEEP(tmp_2); SNK_CHECK(1192);
+    // L1256: return f"datetime.timezone({self._offset!r}, {name!r})"
+    str tmp_2 = str(repr_text(this->_offset));  SNK_KEEP(tmp_2); SNK_CHECK(1256);
     return py::format("datetime.timezone(", tmp_2, ", ", py::repr(*name), ")");
 }
 
-// L1194: def __str__(self) -> str:
+// L1258: def __str__(self) -> str:
 str timezone::str_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1195: return self._tzname()
-    str _tzname_1 = snk_u_Zutzname();  SNK_CHECK(1195);
+    // L1259: return self._tzname()
+    str _tzname_1 = snk_u_Zutzname();  SNK_CHECK(1259);
     return _tzname_1;
 }
 
-// L1197: def _tzname(self) -> str:
+// L1261: def _tzname(self) -> str:
 str timezone::snk_u_Zutzname()
 {
     SNK_LIB_FRAME(str);
@@ -1505,52 +1667,52 @@ str timezone::snk_u_Zutzname()
         if (!this->_offset->snk_u_ZuZubool_Zu()) {
             return "UTC";
         }
-        // L1202: return "UTC" + _format_offset(self._offset, ":")
+        // L1266: return "UTC" + _format_offset(self._offset, ":")
         str _format_offset_1 = ::snk::datetime::_format_offset(this->_offset, ":");
-                SNK_KEEP(_format_offset_1); SNK_CHECK(1202);
+                SNK_KEEP(_format_offset_1); SNK_CHECK(1266);
         return "UTC" + _format_offset_1;
     }
     return *name;
 }
 
-// L1205: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
+// L1269: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
 timedelta* timezone::utcoffset(datetime* dt)
 {
     return this->_offset;
 }
 
-// L1208: def tzname(self, dt: datetime | None, /) -> str | None:
+// L1272: def tzname(self, dt: datetime | None, /) -> str | None:
 Optional<str> timezone::tzname(datetime* dt)
 {
     SNK_LIB_FRAME(Optional<str>);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1209: return self._tzname()
-    str _tzname_1 = snk_u_Zutzname();  SNK_CHECK(1209);
+    // L1273: return self._tzname()
+    str _tzname_1 = snk_u_Zutzname();  SNK_CHECK(1273);
     return Optional<str>{py::some, _tzname_1};
 }
 
-// L1211: def dst(self, dt: datetime | None, /) -> timedelta | None:
+// L1275: def dst(self, dt: datetime | None, /) -> timedelta | None:
 timedelta* timezone::dst(datetime* dt)
 {
     return nullptr;
 }
 
-// L1214: def fromutc(self, dt: datetime, /) -> datetime:
+// L1278: def fromutc(self, dt: datetime, /) -> datetime:
 datetime* timezone::fromutc(datetime* dt)
 {
     SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this, dt);
 
     if (!py::same_object(dt->tzinfo(), this)) {
-        // L1216: raise ValueError("fromutc: dt.tzinfo is not self")
+        // L1280: raise ValueError("fromutc: dt.tzinfo is not self")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("fromutc: dt.tzinfo is not self"))),
-                1216);
+                1280);
     }
-    // L1217: return dt + self._offset
-    datetime* _add_1 = dt->operator+(this->_offset);  SNK_CHECK(1217);
+    // L1281: return dt + self._offset
+    datetime* _add_1 = dt->operator+(this->_offset);  SNK_CHECK(1281);
     return _add_1;
 }
 
-// L1463: def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0,
+// L1527: def __init__(self, year: int, month: int, day: int, hour: int = 0, minute: int = 0,
 //         second: int = 0, microsecond: int = 0, tzinfo: _TZInfo | None = None, *, fold: int = 0)
 //         -> None:
 void datetime::init_(Int year, Int month, Int day, Int hour, Int minute, Int second,
@@ -1558,11 +1720,11 @@ void datetime::init_(Int year, Int month, Int day, Int hour, Int minute, Int sec
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::datetime::_check_date_fields(year, month, day);  SNK_CHECK(1466);
+    ::snk::datetime::_check_date_fields(year, month, day);  SNK_CHECK(1530);
     this->_year = py::stored<Int>(this, year);
     this->_month = py::stored<Int>(this, month);
     this->_day = py::stored<Int>(this, day);
-    ::snk::datetime::_check_time_fields(hour, minute, second, microsecond, fold);  SNK_CHECK(1470);
+    ::snk::datetime::_check_time_fields(hour, minute, second, microsecond, fold);  SNK_CHECK(1534);
     this->_hour = py::stored<Int>(this, hour);
     this->_minute = py::stored<Int>(this, minute);
     this->_second = py::stored<Int>(this, second);
@@ -1571,28 +1733,28 @@ void datetime::init_(Int year, Int month, Int day, Int hour, Int minute, Int sec
     this->_fold = py::stored<Int>(this, fold);
 }
 
-// L1479: def year(self) -> int:
+// L1543: def year(self) -> int:
 // year (1-9999)
 Int datetime::year()
 {
     return this->_year;
 }
 
-// L1484: def month(self) -> int:
+// L1548: def month(self) -> int:
 // month (1-12)
 Int datetime::month()
 {
     return this->_month;
 }
 
-// L1489: def day(self) -> int:
+// L1553: def day(self) -> int:
 // day (1-31)
 Int datetime::day()
 {
     return this->_day;
 }
 
-// L1493: def toordinal(self) -> int:
+// L1557: def toordinal(self) -> int:
 // Return proleptic Gregorian ordinal.
 //
 // January 1 of year 1 is day 1.  Only the year, month and day values
@@ -1601,58 +1763,58 @@ Int datetime::toordinal()
 {
     SNK_LIB_FRAME(Int);
 
-    // L1499: return _ymd2ord(self._year, self._month, self._day)
+    // L1563: return _ymd2ord(self._year, self._month, self._day)
     Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(this->_year, this->_month, this->_day);
-            SNK_CHECK(1499);
+            SNK_CHECK(1563);
     return _ymd2ord_1;
 }
 
-// L1501: def weekday(self) -> int:
+// L1565: def weekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 0 ... Sunday == 6
 Int datetime::weekday()
 {
     SNK_LIB_FRAME(Int);
 
-    // L1505: return (self.toordinal() + 6) % 7
-    Int toordinal_1 = toordinal();  SNK_CHECK(1505);
+    // L1569: return (self.toordinal() + 6) % 7
+    Int toordinal_1 = toordinal();  SNK_CHECK(1569);
     return py::own::mod<1>(toordinal_1 + 6, Int(7));
 }
 
-// L1507: def isoweekday(self) -> int:
+// L1571: def isoweekday(self) -> int:
 // Return the day of the week represented by the date.
 // Monday == 1 ... Sunday == 7
 Int datetime::isoweekday()
 {
     SNK_LIB_FRAME(Int);
 
-    // L1511: return (self.toordinal() + 6) % 7 + 1
-    Int toordinal_1 = toordinal();  SNK_CHECK(1511);
+    // L1575: return (self.toordinal() + 6) % 7 + 1
+    Int toordinal_1 = toordinal();  SNK_CHECK(1575);
     return py::small(py::own::mod<1>(toordinal_1 + 6, Int(7)).value() + 1);
 }
 
-// L1513: def isocalendar(self) -> IsoCalendarDate:
+// L1577: def isocalendar(self) -> IsoCalendarDate:
 // Return a named tuple containing ISO year, week number, and weekday.
 IsoCalendarDate datetime::isocalendar()
 {
     SNK_LIB_FRAME(IsoCalendarDate);
 
     Int year = this->_year;
-    Int week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(1516);
-    Int today = toordinal();  SNK_CHECK(1517);
-    auto [week, day] = py::divmod_int(today - week1monday, 7);  SNK_CHECK(1518);
+    Int week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(1580);
+    Int today = toordinal();  SNK_CHECK(1581);
+    auto [week, day] = py::divmod_int(today - week1monday, 7);  SNK_CHECK(1582);
     if (week < 0) {
         year -= 1;
-        week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(1521);
-        // L1522: week, day = divmod(today - week1monday, 7)
-        std::pair<Int, Int> values_1 = py::divmod_int(today - week1monday, 7);  SNK_CHECK(1522);
+        week1monday = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(1585);
+        // L1586: week, day = divmod(today - week1monday, 7)
+        std::pair<Int, Int> values_1 = py::divmod_int(today - week1monday, 7);  SNK_CHECK(1586);
         week = values_1.first;
         day = values_1.second;
     } else if (week >= 52) {
-        // L1524: if today >= _isoweek1monday(year + 1):
+        // L1588: if today >= _isoweek1monday(year + 1):
         //            year += 1
         //            week = 0
-        Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year + 1);  SNK_CHECK(1524);
+        Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year + 1);  SNK_CHECK(1588);
         if (today >= _isoweek1monday_1) {
             year += 1;
             week = 0;
@@ -1661,48 +1823,48 @@ IsoCalendarDate datetime::isocalendar()
     return {year, week + 1, day + 1};
 }
 
-// L1531: def hour(self) -> int:
+// L1595: def hour(self) -> int:
 // hour (0-23)
 Int datetime::hour()
 {
     return this->_hour;
 }
 
-// L1536: def minute(self) -> int:
+// L1600: def minute(self) -> int:
 // minute (0-59)
 Int datetime::minute()
 {
     return this->_minute;
 }
 
-// L1541: def second(self) -> int:
+// L1605: def second(self) -> int:
 // second (0-59)
 Int datetime::second()
 {
     return this->_second;
 }
 
-// L1546: def microsecond(self) -> int:
+// L1610: def microsecond(self) -> int:
 // microsecond (0-999999)
 Int datetime::microsecond()
 {
     return this->_microsecond;
 }
 
-// L1551: def tzinfo(self) -> _TZInfo | None:
+// L1615: def tzinfo(self) -> _TZInfo | None:
 // timezone info object
 snk_h_type_tzinfo* datetime::tzinfo()
 {
     return this->_tzinfo;
 }
 
-// L1556: def fold(self) -> int:
+// L1620: def fold(self) -> int:
 Int datetime::fold()
 {
     return this->_fold;
 }
 
-// L1562: def fromtimestamp(cls, timestamp: int | float, tz: _TZInfo | None = None) -> datetime:
+// L1626: def fromtimestamp(cls, timestamp: int | float, tz: _TZInfo | None = None) -> datetime:
 // timestamp[, tz] -> tz's local time from POSIX timestamp.
 datetime* datetime::fromtimestamp(std::variant<double, Int> timestamp, snk_h_type_tzinfo* tz)
 {
@@ -1718,10 +1880,10 @@ datetime* datetime::fromtimestamp(std::variant<double, Int> timestamp, snk_h_typ
         auto& [frac, whole] = held;
         t = ::snk::datetime::_floor_seconds(
                 std::variant<double, Int>{std::in_place_index<0>, whole});
-                SNK_KEEP(t); SNK_CHECK(1566);
-        us = py::round_float(frac * 1e6);  SNK_KEEP(us); SNK_CHECK(1567);
+                SNK_KEEP(t); SNK_CHECK(1630);
+        us = py::round_float(frac * 1e6);  SNK_KEEP(us); SNK_CHECK(1631);
     } else {
-        t = ::snk::datetime::_floor_seconds(timestamp);  SNK_KEEP(t); SNK_CHECK(1569);
+        t = ::snk::datetime::_floor_seconds(timestamp);  SNK_KEEP(t); SNK_CHECK(1633);
         us = 0;  SNK_KEEP(us);
     }
             SNK_DROP(timestamp);
@@ -1733,47 +1895,47 @@ datetime* datetime::fromtimestamp(std::variant<double, Int> timestamp, snk_h_typ
         us += US_;  SNK_KEEP(us);
     }
     bool utc = tz != none;
-    // L1578: local = t if utc else t + _local_offset(t)
+    // L1642: local = t if utc else t + _local_offset(t)
     Int value_1;  SNK_KEEP(value_1);
     if (utc) {
         value_1 = t;  SNK_KEEP(value_1);
     } else {
-        Int tmp_1 = py::time::local_offset(t);  SNK_CHECK(1578);
+        Int tmp_1 = py::time::local_offset(t);  SNK_CHECK(1642);
         value_1 = t + tmp_1;  SNK_KEEP(value_1);
     }
     Int local = value_1;  SNK_KEEP(local);
     datetime* result = ::snk::datetime::_from_seconds(local, us, tz, 0);
-            SNK_KEEP(result); SNK_CHECK(1579);
+            SNK_KEEP(result); SNK_CHECK(1643);
     if (tz == none) {
         std::int64_t max_fold_seconds = 24 * 3600;
         Int probe = t - py::small(max_fold_seconds);  SNK_KEEP(probe);
-        // L1584: earlier = probe + _local_offset(probe)
-        Int tmp_2 = py::time::local_offset(probe);  SNK_CHECK(1584);
+        // L1648: earlier = probe + _local_offset(probe)
+        Int tmp_2 = py::time::local_offset(probe);  SNK_CHECK(1648);
         Int earlier = probe + tmp_2;  SNK_KEEP(earlier);
         if (earlier < -EPOCH_ORDINAL_ * DAY_SECONDS_ + DAY_SECONDS_) {
-            // L1587: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not 0")
+            // L1651: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not 0")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not 0"))),
-                    1587);
+                    1651);
         }
         Int trans = py::own::sub<1>(local - earlier, py::small(max_fold_seconds));  SNK_KEEP(trans);
         if (trans < 0) {
             probe = t + trans;  SNK_KEEP(probe);
-            // L1591: if probe + _local_offset(probe) == local:
+            // L1655: if probe + _local_offset(probe) == local:
             //            result = _from_seconds(local, us, None, 1)
-            Int tmp_3 = py::time::local_offset(probe);  SNK_KEEP(tmp_3); SNK_CHECK(1591);
+            Int tmp_3 = py::time::local_offset(probe);  SNK_KEEP(tmp_3); SNK_CHECK(1655);
             if (probe + tmp_3 == local) {
                 result = ::snk::datetime::_from_seconds(local, us, nullptr, 1);
-                        SNK_KEEP(result); SNK_CHECK(1592);
+                        SNK_KEEP(result); SNK_CHECK(1656);
             }
         }
     } else {
-        result = tz->fromutc(result);  SNK_KEEP(result); SNK_CHECK(1594);
+        result = tz->fromutc(result);  SNK_KEEP(result); SNK_CHECK(1658);
     }
     return result;
 }
 
-// L1598: def now(cls, tz: _TZInfo | None = None) -> datetime:
+// L1662: def now(cls, tz: _TZInfo | None = None) -> datetime:
 // Returns new datetime object representing current time local to tz.
 //
 // If no tz is specified, uses local timezone.
@@ -1785,65 +1947,65 @@ datetime* datetime::now(snk_h_type_tzinfo* tz)
 
     Int ns = py::time::time_ns();
     auto held = py::divmod_int(ns, 1000000000);  SNK_KEEP(held);
-    auto& [t, rest] = held;  SNK_CHECK(1604);
+    auto& [t, rest] = held;  SNK_CHECK(1668);
     Int us = py::floordiv(rest, Int(1000));  SNK_KEEP(us);
     if (tz == none) {
-        // L1607: return datetime.fromtimestamp(t).replace(microsecond=us)
+        // L1671: return datetime.fromtimestamp(t).replace(microsecond=us)
         datetime* fromtimestamp_1 = py::class_object<datetime>()->fromtimestamp(
                 std::variant<double, Int>{std::in_place_index<1>, t}, nullptr);
-                SNK_KEEP(fromtimestamp_1); SNK_CHECK(1607);
+                SNK_KEEP(fromtimestamp_1); SNK_CHECK(1671);
         datetime* replace_1 = fromtimestamp_1->replace(Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::some, us},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                true}, Optional<Int>{py::nothing});  SNK_DROP(fromtimestamp_1); SNK_CHECK(1607);
+                true}, Optional<Int>{py::nothing});  SNK_DROP(fromtimestamp_1); SNK_CHECK(1671);
         return replace_1;
     }
-    // L1608: return tz.fromutc(_from_seconds(t, us, tz, 0))
-    datetime* _from_seconds_1 = ::snk::datetime::_from_seconds(t, us, tz, 0);  SNK_CHECK(1608);
-    datetime* fromutc_1 = tz->fromutc(_from_seconds_1);  SNK_CHECK(1608);
+    // L1672: return tz.fromutc(_from_seconds(t, us, tz, 0))
+    datetime* _from_seconds_1 = ::snk::datetime::_from_seconds(t, us, tz, 0);  SNK_CHECK(1672);
+    datetime* fromutc_1 = tz->fromutc(_from_seconds_1);  SNK_CHECK(1672);
     return fromutc_1;
 }
 
-// L1611: def today(cls) -> datetime:
+// L1675: def today(cls) -> datetime:
 // Current date or datetime:  same as self.__class__.fromtimestamp(time.time()).
 datetime* datetime::today()
 {
     SNK_LIB_FRAME(datetime*);
 
-    // L1613: return datetime.now()
-    datetime* now_1 = py::class_object<datetime>()->now(nullptr);  SNK_CHECK(1613);
+    // L1677: return datetime.now()
+    datetime* now_1 = py::class_object<datetime>()->now(nullptr);  SNK_CHECK(1677);
     return now_1;
 }
 
-// L1616: def fromordinal(cls, ordinal: int) -> datetime:
+// L1680: def fromordinal(cls, ordinal: int) -> datetime:
 // int -> date corresponding to a proleptic Gregorian ordinal.
 datetime* datetime::fromordinal(Int ordinal)
 {
     SNK_LIB_FRAME(datetime*);
 
-    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(1618);
-    auto [y, m, d] = ::snk::datetime::_ord2ymd(ordinal);  SNK_CHECK(1619);
-    // L1620: return datetime(y, m, d)
+    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(1682);
+    auto [y, m, d] = ::snk::datetime::_ord2ymd(ordinal);  SNK_CHECK(1683);
+    // L1684: return datetime(y, m, d)
     datetime* datetime_1 = py::init(py::make<datetime>(), y, m, d, 0, 0, 0, 0, nullptr, 0);
-            SNK_CHECK(1620);
+            SNK_CHECK(1684);
     return datetime_1;
 }
 
-// L1623: def fromisocalendar(cls, year: int, week: int, day: int) -> datetime:
+// L1687: def fromisocalendar(cls, year: int, week: int, day: int) -> datetime:
 // int, int, int -> Construct a datetime from the ISO year, week number and weekday.
 datetime* datetime::fromisocalendar(Int year, Int week, Int day)
 {
     SNK_LIB_FRAME(datetime*);
 
-    auto [y, m, d] = ::snk::datetime::_isoweek_to_gregorian(year, week, day);  SNK_CHECK(1625);
-    // L1626: return datetime(y, m, d)
+    auto [y, m, d] = ::snk::datetime::_isoweek_to_gregorian(year, week, day);  SNK_CHECK(1689);
+    // L1690: return datetime(y, m, d)
     datetime* datetime_1 = py::init(py::make<datetime>(), y, m, d, 0, 0, 0, 0, nullptr, 0);
-            SNK_CHECK(1626);
+            SNK_CHECK(1690);
     return datetime_1;
 }
 
-// L1629: def combine(cls, date: _Date, time: _Time, tzinfo: _TZInfo | bool | None = True) ->
+// L1693: def combine(cls, date: _Date, time: _Time, tzinfo: _TZInfo | bool | None = True) ->
 //         datetime:
 // date, time -> datetime with same date and time fields
 datetime* datetime::combine(snk_h_type_date* date, snk_h_type_time* time,
@@ -1851,7 +2013,7 @@ datetime* datetime::combine(snk_h_type_date* date, snk_h_type_time* time,
 {
     SNK_LIB_FRAME(datetime*);
 
-    // L1631: return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
+    // L1695: return datetime(date.year, date.month, date.day, time.hour, time.minute, time.second,
     //                        time.microsecond, _replaced_tz(tzinfo, time.tzinfo), fold=time.fold)
     Int year_1 = date->year();
     Int month_1 = date->month();
@@ -1861,14 +2023,14 @@ datetime* datetime::combine(snk_h_type_date* date, snk_h_type_time* time,
     Int second_1 = time->second();
     Int microsecond_1 = time->microsecond();
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, time->tzinfo());
-            SNK_CHECK(1632);
+            SNK_CHECK(1696);
     datetime* datetime_1 = py::init(py::make<datetime>(), year_1, month_1, day_1, hour_1, minute_1,
             second_1, microsecond_1,
-            py::line_arg(_replaced_tz_1), time->fold());  SNK_CHECK(1632);
+            py::line_arg(_replaced_tz_1), time->fold());  SNK_CHECK(1696);
     return datetime_1;
 }
 
-// L1635: def fromisoformat(cls, date_string: str) -> datetime:
+// L1699: def fromisoformat(cls, date_string: str) -> datetime:
 // str -> Construct a datetime from a string in ISO 8601 format.
 datetime* datetime::fromisoformat(str date_string)
 {
@@ -1880,42 +2042,42 @@ datetime* datetime::fromisoformat(str date_string)
             (Int) value_1, (Int) dim);
 
     if (py::len(date_string) < 7) {
-        // L1638: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+        // L1702: raise ValueError(f"Invalid isoformat string: {date_string!r}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))), 1638);
+                py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))), 1702);
     }
     Int separator_location;  SNK_KEEP(separator_location);
     Int y;  SNK_KEEP(y);
     Int m;  SNK_KEEP(m);
     Int d;  SNK_KEEP(d);
     SNK_TRY {
-        // L1640: separator_location = _find_isoformat_datetime_separator(date_string)
+        // L1704: separator_location = _find_isoformat_datetime_separator(date_string)
         Int _find_isoformat_datetime_separator_1 =
-                ::snk::datetime::_find_isoformat_datetime_separator(date_string);  SNK_CHECK(1640);
+                ::snk::datetime::_find_isoformat_datetime_separator(date_string);  SNK_CHECK(1704);
         separator_location = _find_isoformat_datetime_separator_1;  SNK_KEEP(separator_location);
-        // L1641: y, m, d = _parse_isoformat_date(date_string[:separator_location])
+        // L1705: y, m, d = _parse_isoformat_date(date_string[:separator_location])
         std::tuple<Int, Int, Int> values_1 =
                 ::snk::datetime::_parse_isoformat_date(date_string.slice(0, separator_location));
-                SNK_KEEP(values_1); SNK_CHECK(1641);
+                SNK_KEEP(values_1); SNK_CHECK(1705);
         y = std::get<0>(values_1);  SNK_KEEP(y);
         m = std::get<1>(values_1);  SNK_KEEP(m);
         d = std::get<2>(values_1);  SNK_KEEP(d); SNK_DROP(values_1);
     } SNK_EXCEPT(ValueError) {
-        // L1643: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+        // L1707: raise ValueError(f"Invalid isoformat string: {date_string!r}")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))), 1643);
+                py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))), 1707);
     } SNK_END_TRY
     str tstr = date_string.slice(separator_location + 1, py::len(date_string));  SNK_KEEP(tstr);
     if (py::len(tstr) == 0) {
         if (py::len(date_string) > separator_location) {
-            // L1647: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+            // L1711: raise ValueError(f"Invalid isoformat string: {date_string!r}")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))),
-                    1647);
+                    1711);
         }
-        // L1648: return datetime(y, m, d)
+        // L1712: return datetime(y, m, d)
         datetime* datetime_1 = py::init(py::make<datetime>(), y, m, d, 0, 0, 0, 0, nullptr, 0);
-                SNK_CHECK(1648);
+                SNK_CHECK(1712);
         return datetime_1;
     }
     Int hour;  SNK_KEEP(hour);
@@ -1925,11 +2087,11 @@ datetime* datetime::fromisoformat(str date_string)
     snk_h_type_tzinfo* tz;
     bool next_day;
     SNK_TRY {
-        // L1650: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(tstr,
+        // L1714: hour, minute, second, microsecond, tz, next_day = _parse_isoformat_time(tstr,
         //         False)
         std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> values_2 =
                 ::snk::datetime::_parse_isoformat_time(tstr, false);
-                SNK_KEEP(values_2); SNK_CHECK(1650);
+                SNK_KEEP(values_2); SNK_CHECK(1714);
         hour = std::get<0>(values_2);  SNK_KEEP(hour);
         minute = std::get<1>(values_2);  SNK_KEEP(minute);
         second = std::get<2>(values_2);  SNK_KEEP(second);
@@ -1937,24 +2099,24 @@ datetime* datetime::fromisoformat(str date_string)
         tz = std::get<4>(values_2);  SNK_KEEP(tz);
         next_day = std::get<5>(values_2);  SNK_DROP(values_2);
     } SNK_EXCEPT(ValueError, e) {
-        // L1652: if str(e) == "Invalid isoformat string":
+        // L1716: if str(e) == "Invalid isoformat string":
         //            raise ValueError(f"Invalid isoformat string: {date_string!r}")
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(1652);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK(1716);
         if (tmp_1 == "Invalid isoformat string") {
-            // L1653: raise ValueError(f"Invalid isoformat string: {date_string!r}")
+            // L1717: raise ValueError(f"Invalid isoformat string: {date_string!r}")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("Invalid isoformat string: ", py::repr(date_string)))),
-                    1653);
+                    1717);
         }
                 SNK_DROP(tmp_1);
-        // L1654: raise
+        // L1718: raise
         py::raise(e);  SNK_PASS();
     } SNK_END_GUARD  SNK_DROP(date_string, tstr); SNK_PASS();
     if ((next_day || hour == 24) && m <= 12) {
-        // L1658: dim = _days_in_month(y, m) if m else 0
+        // L1722: dim = _days_in_month(y, m) if m else 0
         Int value_1;  SNK_KEEP(value_1);
         if (m != 0) {
-            Int _days_in_month_1 = ::snk::datetime::_days_in_month(y, m);  SNK_CHECK(1658);
+            Int _days_in_month_1 = ::snk::datetime::_days_in_month(y, m);  SNK_CHECK(1722);
             value_1 = _days_in_month_1;  SNK_KEEP(value_1);
         } else {
             value_1 = Int(0);  SNK_KEEP(value_1);
@@ -1962,10 +2124,10 @@ datetime* datetime::fromisoformat(str date_string)
         Int dim = value_1;  SNK_KEEP(dim);
         if (d <= dim) {
             if (!next_day) {
-                // L1661: raise ValueError(_HOUR_24)
+                // L1725: raise ValueError(_HOUR_24)
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("minute, second, and microsecond must be 0 when hour is 24"))),
-                        1661);
+                        1725);
             }
             d += 1;  SNK_KEEP(d);
             if (d > dim) {
@@ -1978,52 +2140,52 @@ datetime* datetime::fromisoformat(str date_string)
             }
         }
     }
-    // L1669: return datetime(y, m, d, hour, minute, second, microsecond, tz)
+    // L1733: return datetime(y, m, d, hour, minute, second, microsecond, tz)
     datetime* datetime_2 = py::init(py::make<datetime>(), y, m, d, hour, minute, second,
-            microsecond, tz, 0);  SNK_CHECK(1669);
+            microsecond, tz, 0);  SNK_CHECK(1733);
     return datetime_2;
 }
 
-// L1673: def date(self) -> _Date:
+// L1737: def date(self) -> _Date:
 // Return date object with same year, month and day.
 snk_h_type_date* datetime::date()
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
-    // L1675: return date(self._year, self._month, self._day)
+    // L1739: return date(self._year, self._month, self._day)
     snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), this->_year, this->_month,
-            this->_day);  SNK_CHECK(1675);
+            this->_day);  SNK_CHECK(1739);
     return date_1;
 }
 
-// L1677: def time(self) -> _Time:
+// L1741: def time(self) -> _Time:
 // Return time object with same time but with tzinfo=None.
 snk_h_type_time* datetime::time()
 {
     SNK_LIB_FRAME(snk_h_type_time*);
 
-    // L1679: return time(self._hour, self._minute, self._second, self._microsecond,
+    // L1743: return time(self._hour, self._minute, self._second, self._microsecond,
     //         fold=self._fold)
     snk_h_type_time* time_1 = py::init(py::make<snk_h_type_time>(), this->_hour, this->_minute,
-            this->_second, this->_microsecond, nullptr, this->_fold);  SNK_CHECK(1679);
+            this->_second, this->_microsecond, nullptr, this->_fold);  SNK_CHECK(1743);
     return time_1;
 }
 
-// L1681: def timetz(self) -> _Time:
+// L1745: def timetz(self) -> _Time:
 // Return time object with same time and tzinfo.
 snk_h_type_time* datetime::timetz()
 {
     SNK_LIB_FRAME(snk_h_type_time*);
 
-    // L1683: return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
+    // L1747: return time(self._hour, self._minute, self._second, self._microsecond, self._tzinfo,
     //                    fold=self._fold)
     snk_h_type_time* time_1 = py::init(py::make<snk_h_type_time>(), this->_hour, this->_minute,
             this->_second, this->_microsecond, this->_tzinfo,
-            py::line_arg(this->_fold));  SNK_CHECK(1684);
+            py::line_arg(this->_fold));  SNK_CHECK(1748);
     return time_1;
 }
 
-// L1686: def replace(self, year: int | None = None, month: int | None = None, day: int | None =
+// L1750: def replace(self, year: int | None = None, month: int | None = None, day: int | None =
 //         None, hour: int | None = None, minute: int | None = None, second: int | None = None,
 //         microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None
 //         = None) -> datetime:
@@ -2034,7 +2196,7 @@ datetime* datetime::replace(Optional<Int> year, Optional<Int> month, Optional<In
 {
     SNK_LIB_FRAME(datetime*);
 
-    // L1691: return datetime(self._year if year is None else year,
+    // L1755: return datetime(self._year if year is None else year,
     //                        self._month if month is None else month,
     //                        self._day if day is None else day,
     //                        self._hour if hour is None else hour,
@@ -2057,34 +2219,34 @@ datetime* datetime::replace(Optional<Int> year, Optional<Int> month, Optional<In
     Int microsecond_1 = microsecond == none ?
             this->_microsecond : *microsecond;
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, this->_tzinfo);
-            SNK_CHECK(1698);
+            SNK_CHECK(1762);
     datetime* datetime_1 = py::init(py::make<datetime>(), year_1, month_1, day_1, hour_1, minute_1,
             second_1, microsecond_1,
             py::line_arg(_replaced_tz_1), fold == none ?
-            this->_fold : *fold);  SNK_CHECK(1699);
+            this->_fold : *fold);  SNK_CHECK(1763);
     return datetime_1;
 }
 
-// L1701: def _local_timezone(self) -> timezone:
+// L1765: def _local_timezone(self) -> timezone:
 timezone* datetime::_local_timezone()
 {
     SNK_LIB_FRAME(timezone*);
 
     Int ts;
     if (this->_tzinfo == none) {
-        ts = _mktime();  SNK_CHECK(1703);
+        ts = _mktime();  SNK_CHECK(1767);
     } else {
-        // L1705: ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
-        Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1705);
+        // L1769: ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
+        Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1769);
         ts = _naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_;
-        timedelta* off = utcoffset();  SNK_CHECK(1706);
+        timedelta* off = utcoffset();  SNK_CHECK(1770);
         if (off != none) {
             ts -= py::own::add<1>(off->days() * Int(DAY_SECONDS_), off->seconds());
         }
     }
             SNK_ROOTS_IN(py::ctx(), ts, (Int) tmp_1, (timedelta*) timedelta_1);
-    // L1709: return timezone(timedelta(seconds=_local_offset(ts)), _local_name(ts))
-    Int tmp_1 = py::time::local_offset(ts);  SNK_KEEP(tmp_1); SNK_CHECK(1709);
+    // L1773: return timezone(timedelta(seconds=_local_offset(ts)), _local_name(ts))
+    Int tmp_1 = py::time::local_offset(ts);  SNK_KEEP(tmp_1); SNK_CHECK(1773);
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, tmp_1},
@@ -2093,13 +2255,13 @@ timezone* datetime::_local_timezone()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_1); SNK_CHECK(1709);
+            SNK_KEEP(timedelta_1); SNK_CHECK(1773);
     timezone* timezone_1 = py::init(py::make<timezone>(), timedelta_1,
-            Optional<str>{py::some, py::time::local_name_of(ts)});  SNK_CHECK(1709);
+            Optional<str>{py::some, py::time::local_name_of(ts)});  SNK_CHECK(1773);
     return timezone_1;
 }
 
-// L1711: def astimezone(self, tz: _TZInfo | None = None) -> datetime:
+// L1775: def astimezone(self, tz: _TZInfo | None = None) -> datetime:
 // tz -> convert to local time in new timezone tz
 datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
 {
@@ -2111,77 +2273,77 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
         if (py::same_object(mytz, tz)) {
             return this;
         }
-        myoffset = mytz->utcoffset(this);  SNK_CHECK(1718);
+        myoffset = mytz->utcoffset(this);  SNK_CHECK(1782);
     }
             SNK_ROOTS_IN(py::ctx(), this, tz, myoffset, (datetime*) utc, (datetime*) replace_1,
                     (timezone*) local);
     datetime* utc;
     if (myoffset == none) {
-        // L1723: utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
-        Int _mktime_1 = _mktime();  SNK_CHECK(1723);
+        // L1787: utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
+        Int _mktime_1 = _mktime();  SNK_CHECK(1787);
         utc = ::snk::datetime::_from_seconds(_mktime_1, this->_microsecond, nullptr, 0);
-                SNK_KEEP(utc); SNK_CHECK(1723);
+                SNK_KEEP(utc); SNK_CHECK(1787);
     } else {
-        // L1725: utc = self + -myoffset
-        timedelta* _neg_1 = myoffset->snk_u_ZuZuneg_Zu();  SNK_CHECK(1725);
-        utc = operator+(_neg_1);  SNK_KEEP(utc); SNK_CHECK(1725);
+        // L1789: utc = self + -myoffset
+        timedelta* _neg_1 = myoffset->snk_u_ZuZuneg_Zu();  SNK_CHECK(1789);
+        utc = operator+(_neg_1);  SNK_KEEP(utc); SNK_CHECK(1789);
     }
             SNK_DROP(myoffset);
     if (tz == none) {
-        // L1727: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
+        // L1791: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
         datetime* replace_1 = utc->replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<1>,
                 ::snk::datetime::snk_h_class_timezoneZd_utc}, Optional<Int>{py::nothing});
-                SNK_KEEP(replace_1); SNK_CHECK(1727);
+                SNK_KEEP(replace_1); SNK_CHECK(1791);
         timezone* local = replace_1->_local_timezone();
-                SNK_KEEP(local); SNK_DROP(replace_1); SNK_CHECK(1727);
-        // L1728: return local.fromutc(utc.replace(tzinfo=local))
+                SNK_KEEP(local); SNK_DROP(replace_1); SNK_CHECK(1791);
+        // L1792: return local.fromutc(utc.replace(tzinfo=local))
         datetime* replace_2 = utc->replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<1>,
-                local}, Optional<Int>{py::nothing});  SNK_CHECK(1728);
-        datetime* fromutc_1 = local->fromutc(replace_2);  SNK_DROP(local); SNK_CHECK(1728);
+                local}, Optional<Int>{py::nothing});  SNK_CHECK(1792);
+        datetime* fromutc_1 = local->fromutc(replace_2);  SNK_DROP(local); SNK_CHECK(1792);
         return fromutc_1;
     }
-    // L1730: return tz.fromutc(utc.replace(tzinfo=tz))
+    // L1794: return tz.fromutc(utc.replace(tzinfo=tz))
     datetime* replace_3 = utc->replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<1>, tz},
-            Optional<Int>{py::nothing});  SNK_DROP(utc); SNK_CHECK(1730);
-    datetime* fromutc_2 = tz->fromutc(replace_3);  SNK_CHECK(1730);
+            Optional<Int>{py::nothing});  SNK_DROP(utc); SNK_CHECK(1794);
+    datetime* fromutc_2 = tz->fromutc(replace_3);  SNK_CHECK(1794);
     return fromutc_2;
 }
 
-// L1734: def ctime(self) -> str:
+// L1798: def ctime(self) -> str:
 // Return ctime() style string.
 str datetime::ctime()
 {
     SNK_LIB_FRAME(str);
 
-    Int weekday = isoweekday();  SNK_CHECK(1736);
-    // L1737: return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
+    Int weekday = isoweekday();  SNK_CHECK(1800);
+    // L1801: return (f"{_DAYNAMES[weekday]} {_MONTHNAMES[self._month]} {self._day:2d} "
     //                f"{self._hour:02d}:{self._minute:02d}:{self._second:02d} {self._year:04d}")
     str item_1{};
-    SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1737);
+    SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday, item_1), 1801);
     str item_2{};
-    SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(this->_month, item_2), 1737);
+    SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(this->_month, item_2), 1801);
             SNK_ROOTS_IN(py::ctx(), this, item_1, item_2, (str) tmp_1, (str) tmp_2, (str) tmp_3,
                     (str) tmp_4);
-    str tmp_1 = py::format_int(this->_day, "2d");  SNK_KEEP(tmp_1); SNK_CHECK(1737);
+    str tmp_1 = py::format_int(this->_day, "2d");  SNK_KEEP(tmp_1); SNK_CHECK(1801);
     str tmp_2 = py::format_int(
-            py::line_arg(this->_hour), "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1738);
-    str tmp_3 = py::format_int(this->_minute, "02d");  SNK_KEEP(tmp_3); SNK_CHECK(1738);
-    str tmp_4 = py::format_int(this->_second, "02d");  SNK_KEEP(tmp_4); SNK_CHECK(1738);
-    str tmp_5 = py::format_int(this->_year, "04d");  SNK_CHECK(1738);
+            py::line_arg(this->_hour), "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1802);
+    str tmp_3 = py::format_int(this->_minute, "02d");  SNK_KEEP(tmp_3); SNK_CHECK(1802);
+    str tmp_4 = py::format_int(this->_second, "02d");  SNK_KEEP(tmp_4); SNK_CHECK(1802);
+    str tmp_5 = py::format_int(this->_year, "04d");  SNK_CHECK(1802);
     return py::format(item_1, " ", item_2, " ", tmp_1, " ", tmp_2, ":", tmp_3, ":", tmp_4, " ",
             tmp_5);
 }
 
-// L1740: def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
+// L1804: def isoformat(self, sep: str = "T", timespec: str = "auto") -> str:
 // [sep] -> string in ISO 8601 format, YYYY-MM-DDT[HH[:MM[:SS[.mmm[uuu]]]]][+HH:MM].
 //
 // sep is used to separate the year from the time, and defaults to 'T'.
@@ -2193,31 +2355,31 @@ str datetime::isoformat(str sep, str timespec)
             SNK_ROOTS_IN(py::ctx(), this, sep, timespec, (str) tmp_1, (str) tmp_2, (str) tmp_3,
                     (str) s, (str) tz);
     if (py::len(sep) != 1) {
-        // L1746: raise TypeError("isoformat() argument 1 must be a unicode character, not str")
+        // L1810: raise TypeError("isoformat() argument 1 must be a unicode character, not str")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("isoformat() argument 1 must be a unicode character, not str"))), 1746);
+                py::box(str("isoformat() argument 1 must be a unicode character, not str"))), 1810);
     }
     s_room = 0;
-    // L1747: s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
+    // L1811: s = f"{self._year:04d}-{self._month:02d}-{self._day:02d}{sep}" + _format_time(
     //            self._hour, self._minute, self._second, self._microsecond, timespec)
-    str tmp_1 = py::format_int(this->_year, "04d");  SNK_KEEP(tmp_1); SNK_CHECK(1747);
-    str tmp_2 = py::format_int(this->_month, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1747);
-    str tmp_3 = py::format_int(this->_day, "02d");  SNK_KEEP(tmp_3); SNK_CHECK(1747);
+    str tmp_1 = py::format_int(this->_year, "04d");  SNK_KEEP(tmp_1); SNK_CHECK(1811);
+    str tmp_2 = py::format_int(this->_month, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(1811);
+    str tmp_3 = py::format_int(this->_day, "02d");  SNK_KEEP(tmp_3); SNK_CHECK(1811);
     str _format_time_1 = ::snk::datetime::_format_time(
             py::line_arg(this->_hour), this->_minute, this->_second, this->_microsecond, timespec);
-            SNK_DROP(timespec); SNK_CHECK(1748);
+            SNK_DROP(timespec); SNK_CHECK(1812);
     str s = py::format(tmp_1, "-", tmp_2, "-", tmp_3, sep, _format_time_1);
             SNK_KEEP(s); SNK_DROP(sep, tmp_1, tmp_2, tmp_3);
-    // L1749: tz = _format_offset(self.utcoffset(), ":")
-    timedelta* utcoffset_1 = utcoffset();  SNK_CHECK(1749);
-    str tz = ::snk::datetime::_format_offset(utcoffset_1, ":");  SNK_KEEP(tz); SNK_CHECK(1749);
+    // L1813: tz = _format_offset(self.utcoffset(), ":")
+    timedelta* utcoffset_1 = utcoffset();  SNK_CHECK(1813);
+    str tz = ::snk::datetime::_format_offset(utcoffset_1, ":");  SNK_KEEP(tz); SNK_CHECK(1813);
     if (py::len(tz) != 0) {
         s = py::own::append(s, s_room, tz);  SNK_KEEP(s);
     }
     return py::own::share(s, s_room);
 }
 
-// L1754: def __repr__(self) -> str:
+// L1818: def __repr__(self) -> str:
 str datetime::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -2225,25 +2387,25 @@ str datetime::repr_()
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
                     (str) tmp_5, (list<str>) parts, (snk_h_type_tzinfo*) tz, (str) tmp_9);
-    // L1755: parts = [str(self._year), str(self._month), str(self._day), str(self._hour),
+    // L1819: parts = [str(self._year), str(self._month), str(self._day), str(self._hour),
     //                 str(self._minute)]
-    str tmp_1 = py::to_str(this->_year);  SNK_KEEP(tmp_1); SNK_CHECK(1755);
-    str tmp_2 = py::to_str(this->_month);  SNK_KEEP(tmp_2); SNK_CHECK(1755);
-    str tmp_3 = py::to_str(this->_day);  SNK_KEEP(tmp_3); SNK_CHECK(1755);
-    str tmp_4 = py::to_str(this->_hour);  SNK_KEEP(tmp_4); SNK_CHECK(1755);
-    str tmp_5 = py::to_str(this->_minute);  SNK_KEEP(tmp_5); SNK_CHECK(1756);
+    str tmp_1 = py::to_str(this->_year);  SNK_KEEP(tmp_1); SNK_CHECK(1819);
+    str tmp_2 = py::to_str(this->_month);  SNK_KEEP(tmp_2); SNK_CHECK(1819);
+    str tmp_3 = py::to_str(this->_day);  SNK_KEEP(tmp_3); SNK_CHECK(1819);
+    str tmp_4 = py::to_str(this->_hour);  SNK_KEEP(tmp_4); SNK_CHECK(1819);
+    str tmp_5 = py::to_str(this->_minute);  SNK_KEEP(tmp_5); SNK_CHECK(1820);
     list<str> parts{tmp_1, tmp_2, tmp_3, tmp_4,
             tmp_5};  SNK_KEEP(parts);
     if (this->_microsecond != 0) {
-        // L1758: parts.append(str(self._second))
-        str tmp_6 = py::to_str(this->_second);  SNK_CHECK(1758);
+        // L1822: parts.append(str(self._second))
+        str tmp_6 = py::to_str(this->_second);  SNK_CHECK(1822);
         parts.append(tmp_6);
-        // L1759: parts.append(str(self._microsecond))
-        str tmp_7 = py::to_str(this->_microsecond);  SNK_CHECK(1759);
+        // L1823: parts.append(str(self._microsecond))
+        str tmp_7 = py::to_str(this->_microsecond);  SNK_CHECK(1823);
         parts.append(tmp_7);
     } else if (this->_second != 0) {
-        // L1761: parts.append(str(self._second))
-        str tmp_8 = py::to_str(this->_second);  SNK_CHECK(1761);
+        // L1825: parts.append(str(self._second))
+        str tmp_8 = py::to_str(this->_second);  SNK_CHECK(1825);
         parts.append(tmp_8);
     }
     snk_h_type_tzinfo* tz = this->_tzinfo;  SNK_KEEP(tz);
@@ -2251,26 +2413,26 @@ str datetime::repr_()
         parts.append("fold=1");
     }
     if (tz != none) {
-        // L1766: parts.append(f"tzinfo={tz!r}")
-        str tmp_9 = str(repr_text(tz));  SNK_KEEP(tmp_9); SNK_CHECK(1766);
+        // L1830: parts.append(f"tzinfo={tz!r}")
+        str tmp_9 = str(repr_text(tz));  SNK_KEEP(tmp_9); SNK_CHECK(1830);
         parts.append(py::format("tzinfo=", tmp_9));  SNK_DROP(tmp_9);
     }
     return py::format(::snk::datetime::_class_name(py::type_attr_name(py::type_of(this))), "(",
             str(", ").join(parts), ")");
 }
 
-// L1769: def __str__(self) -> str:
+// L1833: def __str__(self) -> str:
 str datetime::str_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1770: return self.isoformat(sep=" ")
-    str isoformat_1 = isoformat(" ", "auto");  SNK_CHECK(1770);
+    // L1834: return self.isoformat(sep=" ")
+    str isoformat_1 = isoformat(" ", "auto");  SNK_CHECK(1834);
     return isoformat_1;
 }
 
-// L1772: def strftime(self, format: str) -> str:
+// L1836: def strftime(self, format: str) -> str:
 // format -> strftime() style string.
 str datetime::strftime(str format)
 {
@@ -2279,8 +2441,8 @@ str datetime::strftime(str format)
             (Int) day_1, (Int) hour_1, (Int) minute_1, (Int) second_1, (Int) microsecond_1,
             (timedelta*) utcoffset_1);
 
-    Optional<str> name = tzname();  SNK_KEEP(name); SNK_CHECK(1774);
-    // L1775: return _wrap_strftime(format, self._year, self._month, self._day, self._hour,
+    Optional<str> name = tzname();  SNK_KEEP(name); SNK_CHECK(1838);
+    // L1839: return _wrap_strftime(format, self._year, self._month, self._day, self._hour,
     //         self._minute,
     //                              self._second, self._microsecond, self.utcoffset(),
     //                              "" if name is None else name)
@@ -2292,97 +2454,97 @@ str datetime::strftime(str format)
     Int second_1 =
             this->_second;  SNK_KEEP(second_1);
     Int microsecond_1 = this->_microsecond;  SNK_KEEP(microsecond_1);
-    timedelta* utcoffset_1 = utcoffset();  SNK_KEEP(utcoffset_1); SNK_CHECK(1776);
+    timedelta* utcoffset_1 = utcoffset();  SNK_KEEP(utcoffset_1); SNK_CHECK(1840);
     str _wrap_strftime_1 = ::snk::datetime::_wrap_strftime(format, year_1, month_1, day_1, hour_1,
             minute_1, second_1, microsecond_1, utcoffset_1, name == none ? "" : *name);
-            SNK_CHECK(1776);
+            SNK_CHECK(1840);
     return _wrap_strftime_1;
 }
 
-// L1779: def __format__(self, fmt: str) -> str:
+// L1843: def __format__(self, fmt: str) -> str:
 str datetime::format_(str fmt)
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, fmt);
     if (py::len(fmt) != 0) {
-        // L1781: return self.strftime(fmt)
-        str strftime_1 = strftime(fmt);  SNK_CHECK(1781);
+        // L1845: return self.strftime(fmt)
+        str strftime_1 = strftime(fmt);  SNK_CHECK(1845);
         return strftime_1;
     }
             SNK_DROP(fmt);
-    // L1782: return str(self)
-    str _str_1 = str_();  SNK_CHECK(1782);
+    // L1846: return str(self)
+    str _str_1 = str_();  SNK_CHECK(1846);
     return _str_1;
 }
 
-// L1784: def timestamp(self) -> float:
+// L1848: def timestamp(self) -> float:
 // Return POSIX timestamp as float
 double datetime::timestamp()
 {
     SNK_LIB_FRAME(double);
 
     if (this->_tzinfo == none) {
-        // L1787: return self._mktime() + self._microsecond / 1e6
-        Int _mktime_1 = _mktime();  SNK_CHECK(1787);
+        // L1851: return self._mktime() + self._microsecond / 1e6
+        Int _mktime_1 = _mktime();  SNK_CHECK(1851);
         double value_1{};
-        SNK_REQUIRE(py::to_float(_mktime_1, value_1), 1787);
+        SNK_REQUIRE(py::to_float(_mktime_1, value_1), 1851);
         double value_2{};
-        SNK_REQUIRE(py::to_float(this->_microsecond, value_2), 1787);
+        SNK_REQUIRE(py::to_float(this->_microsecond, value_2), 1851);
         return value_1 + value_2 / 1e6;
     }
-    timedelta* off = utcoffset();  SNK_CHECK(1788);
+    timedelta* off = utcoffset();  SNK_CHECK(1852);
     if (off == none) {
-        // L1790: return self._mktime() + self._microsecond / 1e6
-        Int _mktime_2 = _mktime();  SNK_CHECK(1790);
+        // L1854: return self._mktime() + self._microsecond / 1e6
+        Int _mktime_2 = _mktime();  SNK_CHECK(1854);
         double value_3{};
-        SNK_REQUIRE(py::to_float(_mktime_2, value_3), 1790);
+        SNK_REQUIRE(py::to_float(_mktime_2, value_3), 1854);
         double value_4{};
-        SNK_REQUIRE(py::to_float(this->_microsecond, value_4), 1790);
+        SNK_REQUIRE(py::to_float(this->_microsecond, value_4), 1854);
         return value_3 + value_4 / 1e6;
     }
-    // L1791: us = ((self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS) * _US +
+    // L1855: us = ((self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS) * _US +
     //         self._microsecond
     //              - off._to_microseconds())
-    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1791);
+    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1855);
     Int us =
             py::own::sub<1>(py::own::add<1>(
             py::own::mul<1>(_naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_, Int(US_)),
             this->_microsecond), off->_to_microseconds());
-    // L1793: return us / 10**6
+    // L1857: return us / 10**6
     double truediv_1{};
-    SNK_REQUIRE(py::truediv(us, 1000000, truediv_1), 1793);
+    SNK_REQUIRE(py::truediv(us, 1000000, truediv_1), 1857);
     return truediv_1;
 }
 
-// L1795: def _naive_seconds(self) -> int:
+// L1859: def _naive_seconds(self) -> int:
 Int datetime::_naive_seconds()
 {
     SNK_LIB_FRAME(Int);
 
-    // L1796: return (self.toordinal() * _DAY_SECONDS + self._hour * 3600 + self._minute * 60
+    // L1860: return (self.toordinal() * _DAY_SECONDS + self._hour * 3600 + self._minute * 60
     //                + self._second)
-    Int toordinal_1 = toordinal();  SNK_CHECK(1796);
+    Int toordinal_1 = toordinal();  SNK_CHECK(1860);
     return py::own::add<1>(py::own::add<3>(
             py::own::add<3>(toordinal_1 * Int(DAY_SECONDS_), this->_hour * 3600),
             this->_minute * 60),
             py::line_arg(this->_second));
 }
 
-// L1799: def _mktime(self) -> int:
+// L1863: def _mktime(self) -> int:
 // Return integer POSIX timestamp.
 Int datetime::_mktime()
 {
     SNK_LIB_FRAME(Int);
 
-    // L1801: return _mktime(self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS, self._fold)
-    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1801);
+    // L1865: return _mktime(self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS, self._fold)
+    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1865);
     Int _mktime_1 = ::snk::datetime::_mktime(_naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_,
-            this->_fold);  SNK_CHECK(1801);
+            this->_fold);  SNK_CHECK(1865);
     return _mktime_1;
 }
 
-// L1805: def utcoffset(self) -> timedelta | None:
+// L1869: def utcoffset(self) -> timedelta | None:
 // Return self.tzinfo.utcoffset(self).
 timedelta* datetime::utcoffset()
 {
@@ -2392,14 +2554,14 @@ timedelta* datetime::utcoffset()
     if (tz == none) {
         return nullptr;
     }
-    // L1810: return _check_utc_offset(tz.utcoffset(self))
-    timedelta* utcoffset_1 = tz->utcoffset(this);  SNK_CHECK(1810);
+    // L1874: return _check_utc_offset(tz.utcoffset(self))
+    timedelta* utcoffset_1 = tz->utcoffset(this);  SNK_CHECK(1874);
     timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(utcoffset_1);
-            SNK_CHECK(1810);
+            SNK_CHECK(1874);
     return _check_utc_offset_1;
 }
 
-// L1812: def tzname(self) -> str | None:
+// L1876: def tzname(self) -> str | None:
 // Return self.tzinfo.tzname(self).
 Optional<str> datetime::tzname()
 {
@@ -2410,12 +2572,12 @@ Optional<str> datetime::tzname()
         return Optional<str>{py::nothing};
     }
             SNK_ROOTS_IN(py::ctx(), tz);
-    // L1817: return tz.tzname(self)
-    Optional<str> tzname_1 = tz->tzname(this);  SNK_CHECK(1817);
+    // L1881: return tz.tzname(self)
+    Optional<str> tzname_1 = tz->tzname(this);  SNK_CHECK(1881);
     return tzname_1;
 }
 
-// L1819: def dst(self) -> timedelta | None:
+// L1883: def dst(self) -> timedelta | None:
 // Return self.tzinfo.dst(self).
 timedelta* datetime::dst()
 {
@@ -2425,65 +2587,65 @@ timedelta* datetime::dst()
     if (tz == none) {
         return nullptr;
     }
-    // L1824: return _check_utc_offset(tz.dst(self))
-    timedelta* dst_1 = tz->dst(this);  SNK_CHECK(1824);
-    timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(dst_1);  SNK_CHECK(1824);
+    // L1888: return _check_utc_offset(tz.dst(self))
+    timedelta* dst_1 = tz->dst(this);  SNK_CHECK(1888);
+    timedelta* _check_utc_offset_1 = ::snk::datetime::_check_utc_offset(dst_1);  SNK_CHECK(1888);
     return _check_utc_offset_1;
 }
 
-// L1828: def __eq__(self, other: object) -> bool:
+// L1892: def __eq__(self, other: object) -> bool:
 bool datetime::eq_(datetime* other)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1830: return self._cmp(other, True) == 0
-    Int _cmp_1 = _cmp(other, true);  SNK_CHECK(1830);
+    // L1894: return self._cmp(other, True) == 0
+    Int _cmp_1 = _cmp(other, true);  SNK_CHECK(1894);
     return _cmp_1 == 0;
 }
 
-// L1833: def __le__(self, other: datetime) -> bool:
+// L1897: def __le__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZule_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1834: return self._cmp(other, False) <= 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1834);
+    // L1898: return self._cmp(other, False) <= 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1898);
     return _cmp_1 <= 0;
 }
 
-// L1836: def __lt__(self, other: datetime) -> bool:
+// L1900: def __lt__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZult_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L1837: return self._cmp(other, False) < 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1837);
+    // L1901: return self._cmp(other, False) < 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1901);
     return _cmp_1 < 0;
 }
 
-// L1839: def __ge__(self, other: datetime) -> bool:
+// L1903: def __ge__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZuge_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1840: return self._cmp(other, False) >= 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1840);
+    // L1904: return self._cmp(other, False) >= 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1904);
     return _cmp_1 >= 0;
 }
 
-// L1842: def __gt__(self, other: datetime) -> bool:
+// L1906: def __gt__(self, other: datetime) -> bool:
 bool datetime::snk_u_ZuZugt_Zu(datetime* other)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L1843: return self._cmp(other, False) > 0
-    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1843);
+    // L1907: return self._cmp(other, False) > 0
+    Int _cmp_1 = _cmp(other, false);  SNK_CHECK(1907);
     return _cmp_1 > 0;
 }
 
-// L1845: def _cmp(self, other: datetime, allow_mixed: bool) -> int:
+// L1909: def _cmp(self, other: datetime, allow_mixed: bool) -> int:
 Int datetime::_cmp(datetime* other, bool allow_mixed)
 {
     SNK_LIB_FRAME(Int);
@@ -2497,30 +2659,30 @@ Int datetime::_cmp(datetime* other, bool allow_mixed)
                     (std::tuple<Int, Int, Int, Int, Int>) a,
                     (std::tuple<Int, Int, Int, Int, Int>) b);
     if (!base_compare) {
-        myoff = utcoffset();  SNK_KEEP(myoff); SNK_CHECK(1852);
-        otoff = other->utcoffset();  SNK_KEEP(otoff); SNK_CHECK(1853);
+        myoff = utcoffset();  SNK_KEEP(myoff); SNK_CHECK(1916);
+        otoff = other->utcoffset();  SNK_KEEP(otoff); SNK_CHECK(1917);
         if (allow_mixed) {
-            // L1856: if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
+            // L1920: if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
             //            return 2
             datetime* replace_1 = replace(Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing},
                     std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                    true}, Optional<Int>{py::some, 1 - this->_fold});  SNK_CHECK(1856);
-            timedelta* utcoffset_1 = replace_1->utcoffset();  SNK_CHECK(1856);
+                    true}, Optional<Int>{py::some, 1 - this->_fold});  SNK_CHECK(1920);
+            timedelta* utcoffset_1 = replace_1->utcoffset();  SNK_CHECK(1920);
             if (!::snk::datetime::_same_offset(myoff, utcoffset_1)) {
                 return 2;
             }
-            // L1858: if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
+            // L1922: if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
             //            return 2
             datetime* replace_2 = other->replace(Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                    true}, Optional<Int>{py::some, 1 - other->_fold});  SNK_CHECK(1858);
-            timedelta* utcoffset_2 = replace_2->utcoffset();  SNK_CHECK(1858);
+                    true}, Optional<Int>{py::some, 1 - other->_fold});  SNK_CHECK(1922);
+            timedelta* utcoffset_2 = replace_2->utcoffset();  SNK_CHECK(1922);
             if (!::snk::datetime::_same_offset(otoff, utcoffset_2)) {
                 return 2;
             }
@@ -2528,14 +2690,14 @@ Int datetime::_cmp(datetime* other, bool allow_mixed)
         base_compare = ::snk::datetime::_same_offset(myoff, otoff);
     }
     if (base_compare) {
-        // L1862: a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
-        Int toordinal_1 = toordinal();  SNK_CHECK(1862);
+        // L1926: a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
+        Int toordinal_1 = toordinal();  SNK_CHECK(1926);
         std::tuple<Int, Int, Int, Int, Int> a =
                 std::tuple<Int, Int, Int, Int, Int>{toordinal_1, this->_hour, this->_minute,
                 this->_second, this->_microsecond};  SNK_KEEP(a);
-        // L1863: b = (other.toordinal(), other._hour, other._minute, other._second,
+        // L1927: b = (other.toordinal(), other._hour, other._minute, other._second,
         //         other._microsecond)
-        Int toordinal_2 = other->toordinal();  SNK_CHECK(1863);
+        Int toordinal_2 = other->toordinal();  SNK_CHECK(1927);
         std::tuple<Int, Int, Int, Int, Int> b =
                 std::tuple<Int, Int, Int, Int, Int>{toordinal_2, other->_hour, other->_minute,
                 other->_second, other->_microsecond};  SNK_KEEP(b);
@@ -2545,74 +2707,111 @@ Int datetime::_cmp(datetime* other, bool allow_mixed)
         if (allow_mixed) {
             return 2;
         }
-        // L1868: raise TypeError("can't compare offset-naive and offset-aware datetimes")
+        // L1932: raise TypeError("can't compare offset-naive and offset-aware datetimes")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("can't compare offset-naive and offset-aware datetimes"))), 1868);
+                py::box(str("can't compare offset-naive and offset-aware datetimes"))), 1932);
     }
-    // L1869: x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
-    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1869);
+    // L1933: x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
+    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1933);
     Int x = py::own::sub<1>(py::own::add<1>(_naive_seconds_1 * Int(US_), this->_microsecond),
             myoff->_to_microseconds());
-    // L1870: y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
-    Int _naive_seconds_2 = other->_naive_seconds();  SNK_CHECK(1870);
+    // L1934: y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
+    Int _naive_seconds_2 = other->_naive_seconds();  SNK_CHECK(1934);
     Int y = py::own::sub<1>(py::own::add<1>(_naive_seconds_2 * Int(US_), other->_microsecond),
             otoff->_to_microseconds());
     return x == y ? Int(0) : x > y ? Int(1) : Int(-1);
 }
 
-// L1875: def __add__(self, other: timedelta) -> datetime:
+// L1939: def __add__(self, other: timedelta) -> datetime:
 // Add a datetime and a timedelta.
 datetime* datetime::operator+(timedelta* other)
 {
     SNK_LIB_FRAME(datetime*);
 
     py::Unrooted unrooted_;
-    // L1877: us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
-    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1877);
+    // L1941: us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
+    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1941);
     Int us = py::own::add<1>(py::own::add<1>(_naive_seconds_1 * Int(US_), this->_microsecond),
             other->_to_microseconds());
             SNK_ROOTS_IN(py::ctx(), this, us, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Int) hour, (py::shadow::ErasedWide) held_3);
-    // L1878: seconds, us = divmod(us, _US)
-    std::pair<Int, Int> values_1 = py::divmod_int(us, US_);  SNK_CHECK(1878);
+    // L1942: seconds, us = divmod(us, _US)
+    std::pair<Int, Int> values_1 = py::divmod_int(us, US_);  SNK_CHECK(1942);
     Int seconds = values_1.first;
     us = values_1.second;  SNK_KEEP(us);
     auto held = py::divmod_int(seconds, DAY_SECONDS_);  SNK_KEEP(held);
-    auto& [ordinal, rem] = held;  SNK_CHECK(1879);
+    auto& [ordinal, rem] = held;  SNK_CHECK(1943);
     if (0 < ordinal && ordinal <= MAXORDINAL_) {
         auto held_2 = ::snk::datetime::_ord2ymd(ordinal);  SNK_KEEP(held_2);
-        auto& [y, m, d] = held_2;  SNK_CHECK(1881);
-        // L1882: hour, rem = divmod(rem, 3600)
-        std::pair<Int, Int> values_2 = py::divmod_int(rem, 3600);  SNK_CHECK(1882);
+        auto& [y, m, d] = held_2;  SNK_CHECK(1945);
+        // L1946: hour, rem = divmod(rem, 3600)
+        std::pair<Int, Int> values_2 = py::divmod_int(rem, 3600);  SNK_CHECK(1946);
         Int hour = values_2.first;  SNK_KEEP(hour);
         rem = values_2.second;  SNK_KEEP(held);
         auto held_3 = py::divmod_int(rem, 60);  SNK_KEEP(held_3);
-        auto& [minute, second] = held_3;  SNK_CHECK(1883);
-        // L1884: return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
+        auto& [minute, second] = held_3;  SNK_CHECK(1947);
+        // L1948: return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
         datetime* datetime_1 = py::init(py::make<datetime>(), y, m, d, hour, minute, second, us,
-                this->_tzinfo, 0);  SNK_CHECK(1884);
+                this->_tzinfo, 0);  SNK_CHECK(1948);
         return datetime_1;
     }
-    // L1885: raise OverflowError("date value out of range")
-    SNK_RAISE(py::exception_with<OverflowError>(py::box(str("date value out of range"))), 1885);
+    // L1949: raise OverflowError("date value out of range")
+    SNK_RAISE(py::exception_with<OverflowError>(py::box(str("date value out of range"))), 1949);
 }
 
-// L1889: def __sub__(self, other: datetime) -> timedelta:
-// Subtract two datetimes (d - delta is written d + -delta).
-timedelta* datetime::operator-(datetime* other)
+// L1951: def __radd__(self, other: timedelta) -> datetime:
+datetime* datetime::snk_u_ZuZuradd_Zu(timedelta* other)
+{
+    SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this);
+
+    // L1952: return self + other
+    datetime* _add_1 = operator+(other);  SNK_CHECK(1952);
+    return _add_1;
+}
+
+// L1958: def __sub__(self, other: datetime | timedelta) -> datetime | timedelta:
+// Subtract two datetimes, or a datetime and a timedelta.
+std::variant<datetime*, timedelta*> datetime::operator-(std::variant<datetime*, timedelta*> other)
+{
+    SNK_LIB_FRAME(std::variant<datetime*, timedelta*>);
+
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
+    if (other.index() == 1) {
+        // L1961: return self._sub_by_timedelta(other)
+        datetime* _sub_by_timedelta_1 = _sub_by_timedelta(*std::get_if<1>(&other));
+                SNK_CHECK(1961);
+        return std::variant<datetime*, timedelta*>{std::in_place_index<0>, _sub_by_timedelta_1};
+    }
+    // L1962: return self._sub_by_datetime(other)
+    timedelta* _sub_by_datetime_1 = _sub_by_datetime(*std::get_if<0>(&other));  SNK_CHECK(1962);
+    return std::variant<datetime*, timedelta*>{std::in_place_index<1>, _sub_by_datetime_1};
+}
+
+// L1964: def _sub_by_timedelta(self, other: timedelta) -> datetime:
+datetime* datetime::_sub_by_timedelta(timedelta* other)
+{
+    SNK_LIB_FRAME(datetime*);  SNK_ROOTS_IN(py::ctx(), this, other);
+
+    // L1965: return self + -other
+    timedelta* _neg_1 = other->snk_u_ZuZuneg_Zu();  SNK_DROP(other); SNK_CHECK(1965);
+    datetime* _add_1 = operator+(_neg_1);  SNK_CHECK(1965);
+    return _add_1;
+}
+
+// L1967: def _sub_by_datetime(self, other: datetime) -> timedelta:
+timedelta* datetime::_sub_by_datetime(datetime* other)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    py::Unrooted unrooted_;
-    // L1891: base = (self._naive_seconds() - other._naive_seconds()) * _US + (
+    // L1968: base = (self._naive_seconds() - other._naive_seconds()) * _US + (
     //            self._microsecond - other._microsecond)
-    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1891);
-    Int _naive_seconds_2 = other->_naive_seconds();  SNK_CHECK(1891);
+    Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1968);
+    Int _naive_seconds_2 = other->_naive_seconds();  SNK_CHECK(1968);
     Int base = py::own::add<3>(py::own::mul<1>(_naive_seconds_1 - _naive_seconds_2, Int(US_)),
             this->_microsecond - other->_microsecond);
             SNK_ROOTS_IN(py::ctx(), this, other, base, (timedelta*) myoff, (timedelta*) otoff);
     if (py::same_object(this->_tzinfo, other->_tzinfo)) {
-        // L1894: return timedelta(microseconds=base)
+        // L1971: return timedelta(microseconds=base)
         timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -2620,13 +2819,13 @@ timedelta* datetime::operator-(datetime* other)
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
-                std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1894);
+                std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1971);
         return timedelta_1;
     }
-    timedelta* myoff = utcoffset();  SNK_KEEP(myoff); SNK_CHECK(1895);
-    timedelta* otoff = other->utcoffset();  SNK_KEEP(otoff); SNK_DROP(other); SNK_CHECK(1896);
+    timedelta* myoff = utcoffset();  SNK_KEEP(myoff); SNK_CHECK(1972);
+    timedelta* otoff = other->utcoffset();  SNK_KEEP(otoff); SNK_DROP(other); SNK_CHECK(1973);
     if (::snk::datetime::_same_offset(myoff, otoff)) {
-        // L1898: return timedelta(microseconds=base)
+        // L1975: return timedelta(microseconds=base)
         timedelta* timedelta_2 = py::init_rooted(py::make<timedelta>(),
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -2634,15 +2833,15 @@ timedelta* datetime::operator-(datetime* other)
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
                 std::variant<double, Int>{std::in_place_index<1>, 0},
-                std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1898);
+                std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1975);
         return timedelta_2;
     }
     if (myoff == none || otoff == none) {
-        // L1900: raise TypeError("can't subtract offset-naive and offset-aware datetimes")
+        // L1977: raise TypeError("can't subtract offset-naive and offset-aware datetimes")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("can't subtract offset-naive and offset-aware datetimes"))), 1900);
+                py::box(str("can't subtract offset-naive and offset-aware datetimes"))), 1977);
     }
-    // L1901: return timedelta(microseconds=base - myoff._to_microseconds() +
+    // L1978: return timedelta(microseconds=base - myoff._to_microseconds() +
     //         otoff._to_microseconds())
     timedelta* timedelta_3 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -2652,11 +2851,11 @@ timedelta* datetime::operator-(datetime* other)
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1901);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1978);
     return timedelta_3;
 }
 
-// L1903: def __hash__(self) -> int:
+// L1980: def __hash__(self) -> int:
 Int datetime::hash_()
 {
     SNK_LIB_FRAME(Int);
@@ -2668,11 +2867,11 @@ Int datetime::hash_()
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                true}, Optional<Int>{py::some, 0});  SNK_KEEP(t); SNK_CHECK(1906);
+                true}, Optional<Int>{py::some, 0});  SNK_KEEP(t); SNK_CHECK(1983);
     }
-    timedelta* tzoff = t->utcoffset();  SNK_KEEP(tzoff); SNK_CHECK(1907);
-    // L1908: us = t._naive_seconds() * _US + t._microsecond
-    Int _naive_seconds_1 = t->_naive_seconds();  SNK_CHECK(1908);
+    timedelta* tzoff = t->utcoffset();  SNK_KEEP(tzoff); SNK_CHECK(1984);
+    // L1985: us = t._naive_seconds() * _US + t._microsecond
+    Int _naive_seconds_1 = t->_naive_seconds();  SNK_CHECK(1985);
     Int us = py::own::add<1>(_naive_seconds_1 * Int(US_), t->_microsecond);
             SNK_KEEP(us); SNK_DROP(t);
     if (tzoff == none) {
@@ -2685,23 +2884,23 @@ Int datetime::hash_()
 
 namespace snk::datetime {
 
-// L73: def _local_offset(t: int, /) -> int:
+// L67: def _local_offset(t: int, /) -> int:
 SNK_SMALL Int _local_offset(Int t)
 {
     SNK_LIB_FRAME(Int);
 
-    // L73: def _local_offset(t: int, /) -> int: ...
-    Int tmp_1 = py::time::local_offset(t);  SNK_CHECK(73);
+    // L67: def _local_offset(t: int, /) -> int: ...
+    Int tmp_1 = py::time::local_offset(t);  SNK_CHECK(67);
     return tmp_1;
 }
 
-// L77: def _local_name(t: int, /) -> str:
+// L71: def _local_name(t: int, /) -> str:
 SNK_SMALL str _local_name(Int t)
 {
     return py::time::local_name_of(t);
 }
 
-// L80: def _is_leap(year: int) -> bool:
+// L74: def _is_leap(year: int) -> bool:
 // year -> 1 if leap year, else 0.
 SNK_SMALL bool _is_leap(Int year)
 {
@@ -2709,7 +2908,7 @@ SNK_SMALL bool _is_leap(Int year)
             (year % 100 != 0 || year % 400 == 0);
 }
 
-// L85: def _days_before_year(year: int) -> int:
+// L79: def _days_before_year(year: int) -> int:
 // year -> number of days before January 1st of year.
 SNK_SMALL Int _days_before_year(Int year)
 {
@@ -2718,7 +2917,7 @@ SNK_SMALL Int _days_before_year(Int year)
             py::floordiv(y, Int(100))), py::floordiv(y, Int(400)));
 }
 
-// L91: def _days_in_month(year: int, month: int) -> int:
+// L85: def _days_in_month(year: int, month: int) -> int:
 // year, month -> number of days in that month in that year.
 SNK_SMALL Int _days_in_month(Int year, Int month)
 {
@@ -2727,58 +2926,58 @@ SNK_SMALL Int _days_in_month(Int year, Int month)
     if (month == 2 && ::snk::datetime::_is_leap(year)) {
         return 29;
     }
-    // L95: return _DAYS_IN_MONTH[month]
+    // L89: return _DAYS_IN_MONTH[month]
     Int item_1{};
-    SNK_REQUIRE(::snk::datetime::DAYS_IN_MONTH_.item(month, item_1), 95);
+    SNK_REQUIRE(::snk::datetime::DAYS_IN_MONTH_.item(month, item_1), 89);
     return item_1;
 }
 
-// L98: def _days_before_month(year: int, month: int) -> int:
+// L92: def _days_before_month(year: int, month: int) -> int:
 // year, month -> number of days in year preceding first day of month.
 SNK_SMALL Int _days_before_month(Int year, Int month)
 {
     SNK_LIB_FRAME(Int);
 
-    // L100: return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
+    // L94: return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
     Int item_1{};
-    SNK_REQUIRE(::snk::datetime::DAYS_BEFORE_MONTH_.item(month, item_1), 100);
+    SNK_REQUIRE(::snk::datetime::DAYS_BEFORE_MONTH_.item(month, item_1), 94);
     return item_1 + (month > 2 && ::snk::datetime::_is_leap(year) ? Int(1) : Int(0));
 }
 
-// L103: def _ymd2ord(year: int, month: int, day: int) -> int:
+// L97: def _ymd2ord(year: int, month: int, day: int) -> int:
 // year, month, day -> ordinal, considering 01-Jan-0001 as day 1.
 Int _ymd2ord(Int year, Int month, Int day)
 {
     SNK_LIB_FRAME(Int);
 
-    // L105: return _days_before_year(year) + _days_before_month(year, month) + day
+    // L99: return _days_before_year(year) + _days_before_month(year, month) + day
     Int _days_before_year_1 = ::snk::datetime::_days_before_year(year);
-    Int _days_before_month_1 = ::snk::datetime::_days_before_month(year, month);  SNK_CHECK(105);
+    Int _days_before_month_1 = ::snk::datetime::_days_before_month(year, month);  SNK_CHECK(99);
     return py::own::add<1>(_days_before_year_1 + _days_before_month_1, day);
 }
 
-// L113: def _ord2ymd(n: int) -> tuple[int, int, int]:
+// L107: def _ord2ymd(n: int) -> tuple[int, int, int]:
 // ordinal -> (year, month, day), considering 01-Jan-0001 as day 1.
 std::tuple<Int, Int, Int> _ord2ymd(Int n)
 {
     SNK_LIB_FRAME(std::tuple<Int, Int, Int>);
 
     n -= 1;
-    // L116: n400, n = divmod(n, _DI400Y)
-    std::pair<Int, Int> values_1 = py::divmod_int(n, DI400Y_);  SNK_CHECK(116);
+    // L110: n400, n = divmod(n, _DI400Y)
+    std::pair<Int, Int> values_1 = py::divmod_int(n, DI400Y_);  SNK_CHECK(110);
     Int n400 = values_1.first;
     n = values_1.second;
     Int year = py::own::add<1>(n400 * 400, Int(1));
-    // L118: n100, n = divmod(n, _DI100Y)
-    std::pair<Int, Int> values_2 = py::divmod_int(n, DI100Y_);  SNK_CHECK(118);
+    // L112: n100, n = divmod(n, _DI100Y)
+    std::pair<Int, Int> values_2 = py::divmod_int(n, DI100Y_);  SNK_CHECK(112);
     Int n100 = values_2.first;
     n = values_2.second;
-    // L119: n4, n = divmod(n, _DI4Y)
-    std::pair<Int, Int> values_3 = py::divmod_int(n, DI4Y_);  SNK_CHECK(119);
+    // L113: n4, n = divmod(n, _DI4Y)
+    std::pair<Int, Int> values_3 = py::divmod_int(n, DI4Y_);  SNK_CHECK(113);
     Int n4 = values_3.first;
     n = values_3.second;
-    // L120: n1, n = divmod(n, 365)
-    std::pair<Int, Int> values_4 = py::divmod_int(n, 365);  SNK_CHECK(120);
+    // L114: n1, n = divmod(n, 365)
+    std::pair<Int, Int> values_4 = py::divmod_int(n, 365);  SNK_CHECK(114);
     Int n1 = values_4.first;
     n = values_4.second;
     year += n100.value() * 100 + n4.value() * 4 + n1.value();
@@ -2787,29 +2986,29 @@ std::tuple<Int, Int, Int> _ord2ymd(Int n)
     }
     bool leapyear = n1 == 3 && (n4 != 24 || n100 == 3);
     std::int64_t month = py::rshift64(n.value() + 50, 5);
-    // L126: preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
+    // L120: preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
     Int item_1{};
-    SNK_REQUIRE(::snk::datetime::DAYS_BEFORE_MONTH_.item(month, item_1), 126);
+    SNK_REQUIRE(::snk::datetime::DAYS_BEFORE_MONTH_.item(month, item_1), 120);
     Int preceding = item_1 + (month > 2 && leapyear ? Int(1) : Int(0));
     if (preceding > n) {
         month -= 1;
-        // L129: preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
+        // L123: preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
         Int item_2{};
-        SNK_REQUIRE(::snk::datetime::DAYS_IN_MONTH_.item(month, item_2), 129);
+        SNK_REQUIRE(::snk::datetime::DAYS_IN_MONTH_.item(month, item_2), 123);
         preceding = py::own::sub<3>(preceding, item_2 + (month == 2 && leapyear ? Int(1) : Int(0)));
     }
     n -= preceding;
     return {year, month, n + 1};
 }
 
-// L134: def _isoweek1monday(year: int) -> int:
+// L128: def _isoweek1monday(year: int) -> int:
 // the ordinal of the Monday starting week 1 of year
 SNK_SMALL Int _isoweek1monday(Int year)
 {
     SNK_LIB_FRAME(Int);
 
     std::int64_t thursday = 3;
-    Int firstday = ::snk::datetime::_ymd2ord(year, 1, 1);  SNK_CHECK(137);
+    Int firstday = ::snk::datetime::_ymd2ord(year, 1, 1);  SNK_CHECK(131);
     std::int64_t firstweekday = py::own::mod<1>(firstday + 6, Int(7)).value();
     Int week1monday = firstday - py::small(firstweekday);
     if (firstweekday > thursday) {
@@ -2818,128 +3017,128 @@ SNK_SMALL Int _isoweek1monday(Int year)
     return week1monday;
 }
 
-// L145: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
+// L139: def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> _isoweek_to_gregorian(Int year, Int week, Int day)
 {
     SNK_LIB_FRAME(std::tuple<Int, Int, Int>);
 
     if (!(MINYEAR <= year && year <= MAXYEAR)) {
-        // L147: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        // L141: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
         str value_1 = py::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not ", year);
-                SNK_CHECK(147);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 147);
+                SNK_CHECK(141);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 141);
     }
     if (!(0 < week && week < 53)) {
         bool out_of_range = true;
         if (week == 53) {
-            // L153: first_weekday = _ymd2ord(year, 1, 1) % 7
-            Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(year, 1, 1);  SNK_CHECK(153);
+            // L147: first_weekday = _ymd2ord(year, 1, 1) % 7
+            Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(year, 1, 1);  SNK_CHECK(147);
             std::int64_t first_weekday = (_ymd2ord_1 % 7).value();
             if (first_weekday == 4 || first_weekday == 3 && ::snk::datetime::_is_leap(year)) {
                 out_of_range = false;
             }
         }
         if (out_of_range) {
-            // L157: raise ValueError(f"Invalid week: {week}")
-            str value_2 = py::format("Invalid week: ", week);  SNK_CHECK(157);
-            SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 157);
+            // L151: raise ValueError(f"Invalid week: {week}")
+            str value_2 = py::format("Invalid week: ", week);  SNK_CHECK(151);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 151);
         }
     }
     if (!(0 < day && day < 8)) {
-        // L159: raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
-        str value_3 = py::format("Invalid weekday: ", day, " (range is [1, 7])");  SNK_CHECK(159);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 159);
+        // L153: raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
+        str value_3 = py::format("Invalid weekday: ", day, " (range is [1, 7])");  SNK_CHECK(153);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 153);
     }
     Int day_offset = py::own::add<1>(py::own::mul<1>(week - 1, Int(7)), py::small(day.value() - 1));
-    // L161: ord_day = _isoweek1monday(year) + day_offset
-    Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(161);
+    // L155: ord_day = _isoweek1monday(year) + day_offset
+    Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(155);
     Int ord_day = _isoweek1monday_1 + day_offset;
-    // L162: return _ord2ymd(ord_day)
-    std::tuple<Int, Int, Int> _ord2ymd_1 = ::snk::datetime::_ord2ymd(ord_day);  SNK_CHECK(162);
+    // L156: return _ord2ymd(ord_day)
+    std::tuple<Int, Int, Int> _ord2ymd_1 = ::snk::datetime::_ord2ymd(ord_day);  SNK_CHECK(156);
     return _ord2ymd_1;
 }
 
-// L165: def _check_ordinal(n: int) -> None:
+// L159: def _check_ordinal(n: int) -> None:
 void _check_ordinal(Int n)
 {
     SNK_LIB_FRAME(void);
 
     if (n < 1) {
-        // L167: raise ValueError("ordinal must be >= 1")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("ordinal must be >= 1"))), 167);
+        // L161: raise ValueError("ordinal must be >= 1")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("ordinal must be >= 1"))), 161);
     }
     if (n > MAXORDINAL_) {
-        // L169: year = _ord2ymd(n)[0]
-        std::tuple<Int, Int, Int> _ord2ymd_1 = ::snk::datetime::_ord2ymd(n);  SNK_CHECK(169);
+        // L163: year = _ord2ymd(n)[0]
+        std::tuple<Int, Int, Int> _ord2ymd_1 = ::snk::datetime::_ord2ymd(n);  SNK_CHECK(163);
         Int year = std::get<0>(_ord2ymd_1);
-        // L170: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        // L164: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
         str value_1 = py::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not ", year);
-                SNK_CHECK(170);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 170);
+                SNK_CHECK(164);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 164);
     }
 }
 
-// L173: def _check_date_fields(year: int, month: int, day: int) -> None:
+// L167: def _check_date_fields(year: int, month: int, day: int) -> None:
 void _check_date_fields(Int year, Int month, Int day)
 {
     SNK_LIB_FRAME(void);
 
     if (!(MINYEAR <= year && year <= MAXYEAR)) {
-        // L175: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        // L169: raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
         str value_1 = py::format("year must be in ", MINYEAR, "..", MAXYEAR, ", not ", year);
-                SNK_CHECK(175);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 175);
+                SNK_CHECK(169);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 169);
     }
     if (!(1 <= month && month <= 12)) {
-        // L177: raise ValueError(f"month must be in 1..12, not {month}")
-        str value_2 = py::format("month must be in 1..12, not ", month);  SNK_CHECK(177);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 177);
+        // L171: raise ValueError(f"month must be in 1..12, not {month}")
+        str value_2 = py::format("month must be in 1..12, not ", month);  SNK_CHECK(171);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 171);
     }
-    Int dim = ::snk::datetime::_days_in_month(year, month);  SNK_CHECK(178);
+    Int dim = ::snk::datetime::_days_in_month(year, month);  SNK_CHECK(172);
     if (!(1 <= day && day <= dim)) {
-        // L180: raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year
+        // L174: raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year
         //         {year}")
         str value_3 = py::format("day ", day, " must be in range 1..", dim, " for month ", month,
-                " in year ", year);  SNK_CHECK(180);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 180);
+                " in year ", year);  SNK_CHECK(174);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 174);
     }
 }
 
-// L183: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) ->
+// L177: def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) ->
 //         None:
 void _check_time_fields(Int hour, Int minute, Int second, Int microsecond, Int fold)
 {
     SNK_LIB_FRAME(void);
 
     if (!(0 <= hour && hour <= 23)) {
-        // L185: raise ValueError(f"hour must be in 0..23, not {hour}")
-        str value_1 = py::format("hour must be in 0..23, not ", hour);  SNK_CHECK(185);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 185);
+        // L179: raise ValueError(f"hour must be in 0..23, not {hour}")
+        str value_1 = py::format("hour must be in 0..23, not ", hour);  SNK_CHECK(179);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 179);
     }
     if (!(0 <= minute && minute <= 59)) {
-        // L187: raise ValueError(f"minute must be in 0..59, not {minute}")
-        str value_2 = py::format("minute must be in 0..59, not ", minute);  SNK_CHECK(187);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 187);
+        // L181: raise ValueError(f"minute must be in 0..59, not {minute}")
+        str value_2 = py::format("minute must be in 0..59, not ", minute);  SNK_CHECK(181);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_2)), 181);
     }
     if (!(0 <= second && second <= 59)) {
-        // L189: raise ValueError(f"second must be in 0..59, not {second}")
-        str value_3 = py::format("second must be in 0..59, not ", second);  SNK_CHECK(189);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 189);
+        // L183: raise ValueError(f"second must be in 0..59, not {second}")
+        str value_3 = py::format("second must be in 0..59, not ", second);  SNK_CHECK(183);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_3)), 183);
     }
     if (!(0 <= microsecond && microsecond <= 999999)) {
-        // L191: raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
+        // L185: raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
         str value_4 = py::format("microsecond must be in 0..999999, not ", microsecond);
-                SNK_CHECK(191);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_4)), 191);
+                SNK_CHECK(185);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_4)), 185);
     }
     if (fold != 0 && fold != 1) {
-        // L193: raise ValueError(f"fold must be either 0 or 1, not {fold}")
-        str value_5 = py::format("fold must be either 0 or 1, not ", fold);  SNK_CHECK(193);
-        SNK_RAISE(py::exception_with<ValueError>(py::box(value_5)), 193);
+        // L187: raise ValueError(f"fold must be either 0 or 1, not {fold}")
+        str value_5 = py::format("fold must be either 0 or 1, not ", fold);  SNK_CHECK(187);
+        SNK_RAISE(py::exception_with<ValueError>(py::box(value_5)), 187);
     }
 }
 
-// L196: def _divide_and_round(a: int, b: int) -> int:
+// L190: def _divide_and_round(a: int, b: int) -> int:
 // divide a by b and round result to the nearest integer
 //
 // When the ratio is exactly half-way between two integers,
@@ -2948,7 +3147,7 @@ SNK_SMALL Int _divide_and_round(Int a, Int b)
 {
     SNK_LIB_FRAME(Int);
 
-    auto [q, r] = py::divmod_int(a, b);  SNK_CHECK(202);
+    auto [q, r] = py::divmod_int(a, b);  SNK_CHECK(196);
     r *= 2;
     bool greater_than_half = b > 0 ? r > b : r < b;
     if (greater_than_half || r == b && static_cast<std::int64_t>(q.low_bits() & 1ULL) == 1) {
@@ -2957,49 +3156,49 @@ SNK_SMALL Int _divide_and_round(Int a, Int b)
     return q;
 }
 
-// L210: def _ratio(x: float) -> tuple[int, int]:
+// L204: def _ratio(x: float) -> tuple[int, int]:
 // float.as_integer_ratio(), the denominator a power of two
 std::pair<Int, Int> _ratio(double x)
 {
     SNK_LIB_FRAME(std::pair<Int, Int>);
 
     if (py::math::isinf(x)) {
-        // L213: raise OverflowError("cannot convert Infinity to integer ratio")
+        // L207: raise OverflowError("cannot convert Infinity to integer ratio")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("cannot convert Infinity to integer ratio"))), 213);
+                py::box(str("cannot convert Infinity to integer ratio"))), 207);
     }
     if (py::math::isnan(x)) {
-        // L215: raise ValueError("cannot convert NaN to integer ratio")
+        // L209: raise ValueError("cannot convert NaN to integer ratio")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("cannot convert NaN to integer ratio"))), 215);
+                py::box(str("cannot convert NaN to integer ratio"))), 209);
     }
     auto held = ::snk::math::frexp(x);
     auto& [m, e] = held;
     for (std::int64_t i = 0; i < 300; i++) {
-        // L218: if m == _math.floor(m):
+        // L212: if m == _math.floor(m):
         //           break
         Int floor_1 = ::snk::math::floor(std::variant<double, Int>{std::in_place_index<0>, m});
-                SNK_CHECK(218);
+                SNK_CHECK(212);
         if (m == floor_1) {
             break;
         }
         m *= 2.0;
         e -= 1;
     }
-    Int n = py::to_int(m);  SNK_CHECK(222);
+    Int n = py::to_int(m);  SNK_CHECK(216);
     if (e > 0) {
-        // L224: return n * 2 ** e, 1
+        // L218: return n * 2 ** e, 1
         Int ipow_1{};
-        SNK_REQUIRE(py::ipow(Int(2), e, ipow_1), 224);
+        SNK_REQUIRE(py::ipow(Int(2), e, ipow_1), 218);
         return {py::own::mul<2>(n, ipow_1), 1};
     }
-    // L225: return n, 2 ** -e
+    // L219: return n, 2 ** -e
     Int ipow_2{};
-    SNK_REQUIRE(py::ipow(Int(2), -e, ipow_2), 225);
+    SNK_REQUIRE(py::ipow(Int(2), -e, ipow_2), 219);
     return {n, ipow_2};
 }
 
-// L228: def _check_span(us: float) -> None:
+// L222: def _check_span(us: float) -> None:
 // An int of 64 bits holds a timedelta's microseconds up to 2**63: an error past that, not what
 //         wraps.
 void _check_span(double us)
@@ -3007,17 +3206,102 @@ void _check_span(double us)
     SNK_LIB_FRAME(void);
 
     if (!(-9.2e18 < us && us < 9.2e18)) {
-        // L231: raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an
+        // L225: raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an
         //         int has 64 bits)")
         SNK_RAISE(py::exception_with<OverflowError>(
                 py::box(
                 str(
                 "a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)"))),
-                231);
+                225);
     }
 }
 
-// L234: def _scaled(n: int, x: float) -> int:
+// L228: def _divided(n: int, x: float) -> int:
+// n / x rounded to the nearest int, a half to even
+Int _divided(Int n, double x)
+{
+    SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), n, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) _from_1,
+            (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+
+    auto held = ::snk::datetime::_ratio(x);  SNK_KEEP(held);
+    auto& [a, b] = held;  SNK_CHECK(230);
+    if (!::snk::datetime::FIXED_ || a == 0) {
+        // L232: return _divide_and_round(b * n, a)
+        Int _divide_and_round_1 = ::snk::datetime::_divide_and_round(b * n, a);  SNK_CHECK(232);
+        return _divide_and_round_1;
+    }
+    // L234: _check_span(float(n) / x)
+    double value_1{};
+    SNK_REQUIRE(py::to_float(n, value_1), 234);
+    double div_1{};
+    SNK_REQUIRE(py::div(value_1, x, div_1), 234);
+    ::snk::datetime::_check_span(div_1);  SNK_CHECK(234);
+    auto held_2 = ::snk::math::frexp(py::math::fabs(x));  SNK_KEEP(held_2);
+    auto& [m, e] = held_2;
+    if (e > 62) {
+        return 0;
+    }
+    // L238: d, bits = int(m * 9007199254740992.0), 53 - e
+    Int tmp_1 = py::to_int(m * 9007199254740992.0);  SNK_CHECK(238);
+    auto held_3 = std::pair<Int, Int>{tmp_1, 53 - e};  SNK_KEEP(held_3);
+    auto& [d, bits] = held_3;
+    if (bits < 0) {
+        // L240: d, bits = d << -bits, 0
+        std::pair<Int, Int> values_1 = std::pair<Int, Int>{py::lshift(d, py::small(-bits.value())),
+                0};
+        d = values_1.first;  SNK_KEEP(held_3);
+        bits = values_1.second;  SNK_KEEP(held_3);
+    }
+    auto held_4 = py::divmod_int(py::abs_int(n), d);  SNK_KEEP(held_4);
+    auto& [q, r] = held_4;  SNK_CHECK(241);
+    // L242: for _ in range(bits):
+    //           q, r = q * 2, r * 2
+    //           if r >= d:
+    //               q, r = q + 1, r - d
+    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
+    Int _to_1 = bits;  SNK_KEEP(_to_1);
+    std::int64_t _a_1 = 0;
+    std::int64_t _b_1 = 0;
+    bool _cut_1 = false;
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    if (_cut_1) {
+        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
+        Int _big_1;  SNK_KEEP(_big_1);
+        for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
+            // L243: q, r = q * 2, r * 2
+            std::pair<Int, Int> values_4 = std::pair<Int, Int>{q * 2, r * 2};
+            q = values_4.first;  SNK_KEEP(held_4);
+            r = values_4.second;  SNK_KEEP(held_4);
+            if (r >= d) {
+                // L245: q, r = q + 1, r - d
+                std::pair<Int, Int> values_5 = std::pair<Int, Int>{q + 1, r - d};
+                q = values_5.first;  SNK_KEEP(held_4);
+                r = values_5.second;  SNK_KEEP(held_4);
+            }
+        }
+    } else {
+        for (std::int64_t _ = _a_1; _ < _b_1; _++) {
+            // L243: q, r = q * 2, r * 2
+            std::pair<Int, Int> values_2 = std::pair<Int, Int>{q * 2, r * 2};
+            q = values_2.first;  SNK_KEEP(held_4);
+            r = values_2.second;  SNK_KEEP(held_4);
+            if (r >= d) {
+                // L245: q, r = q + 1, r - d
+                std::pair<Int, Int> values_3 = std::pair<Int, Int>{q + 1, r - d};
+                q = values_3.first;  SNK_KEEP(held_4);
+                r = values_3.second;  SNK_KEEP(held_4);
+            }
+        }
+    }
+    if (r > d - r || r == d - r && static_cast<std::int64_t>(q.low_bits() & 1ULL) == 1) {
+        q += 1;  SNK_KEEP(held_4);
+    }
+    return n < 0 != x < 0.0 ? -q : q;
+}
+
+// L251: def _scaled(n: int, x: float) -> int:
 // n * x rounded to the nearest int, a half to even
 Int _scaled(Int n, double x)
 {
@@ -3027,19 +3311,19 @@ Int _scaled(Int n, double x)
 
     if (!::snk::datetime::FIXED_ || !py::math::isfinite(x)) {
         auto held = ::snk::datetime::_ratio(x);  SNK_KEEP(held);
-        auto& [a, b] = held;  SNK_CHECK(237);
-        // L238: return _divide_and_round(n * a, b)
-        Int _divide_and_round_1 = ::snk::datetime::_divide_and_round(n * a, b);  SNK_CHECK(238);
+        auto& [a, b] = held;  SNK_CHECK(254);
+        // L255: return _divide_and_round(n * a, b)
+        Int _divide_and_round_1 = ::snk::datetime::_divide_and_round(n * a, b);  SNK_CHECK(255);
         return _divide_and_round_1;
     }
-    // L240: _check_span(float(n) * x)
+    // L257: _check_span(float(n) * x)
     double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 240);
-    ::snk::datetime::_check_span(value_1 * x);  SNK_CHECK(240);
+    SNK_REQUIRE(py::to_float(n, value_1), 257);
+    ::snk::datetime::_check_span(value_1 * x);  SNK_CHECK(257);
     auto held_2 = ::snk::math::frexp(py::math::fabs(x));  SNK_KEEP(held_2);
     auto& [m, e] = held_2;
-    // L242: f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
-    std::int64_t tmp_1 = py::trunc_bits(m * 9007199254740992.0);  SNK_CHECK(242);
+    // L259: f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
+    std::int64_t tmp_1 = py::trunc_bits(m * 9007199254740992.0);  SNK_CHECK(259);
     auto held_3 = std::pair<std::uint64_t, std::uint64_t>{static_cast<std::uint64_t>(tmp_1),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(py::abs_int(n).low_bits()))};
             SNK_KEEP(held_3);
@@ -3073,7 +3357,7 @@ Int _scaled(Int n, double x)
         if (k > 64) {
             std::uint64_t sticky = py::cmp_ne(low, 0) ? static_cast<std::uint64_t>(1)
                     : static_cast<std::uint64_t>(0);
-            // L256: q, rest = high >> (k - 64), (high << (128 - k)) | sticky
+            // L273: q, rest = high >> (k - 64), (high << (128 - k)) | sticky
             std::pair<std::uint64_t, std::uint64_t> values_1 =
                     std::pair<std::uint64_t, std::uint64_t>{
                     py::fixed_rshift<std::uint64_t>(high, k - 64),
@@ -3082,13 +3366,13 @@ Int _scaled(Int n, double x)
             q = values_1.first;
             rest = values_1.second;
         } else if (k == 64) {
-            // L258: q, rest = high, low
+            // L275: q, rest = high, low
             std::pair<std::uint64_t, std::uint64_t> values_2 =
                     std::pair<std::uint64_t, std::uint64_t>{high, low};
             q = values_2.first;
             rest = values_2.second;
         } else {
-            // L260: q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
+            // L277: q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
             std::pair<std::uint64_t, std::uint64_t> values_3 =
                     std::pair<std::uint64_t, std::uint64_t>{
                     py::fixed_or<std::uint64_t>(py::fixed_lshift<std::uint64_t>(high, 64 - k),
@@ -3106,7 +3390,7 @@ Int _scaled(Int n, double x)
     return n < 0 != x < 0.0 ? -Int::from_u64(q) : Int::from_u64(q);
 }
 
-// L267: def _class_name(name: str) -> str:
+// L284: def _class_name(name: str) -> str:
 // a class's name in repr(): with the module for this module's own
 SNK_SMALL str _class_name(str name)
 {
@@ -3119,7 +3403,7 @@ SNK_SMALL str _class_name(str name)
     return name;
 }
 
-// L276: def _pad(text: str, width: int, pad: str) -> str:
+// L293: def _pad(text: str, width: int, pad: str) -> str:
 str _pad(str text, Int width, str pad)
 {
     SNK_LIB_FRAME(str);
@@ -3128,8 +3412,8 @@ str _pad(str text, Int width, str pad)
         return text;
     }
             SNK_ROOTS_IN(py::ctx(), text, width, pad, (str) fill);
-    // L279: fill = pad * (width - len(text))
-    str value_1 = pad * (width - py::len(text));  SNK_DROP(width); SNK_CHECK(279);
+    // L296: fill = pad * (width - len(text))
+    str value_1 = pad * (width - py::len(text));  SNK_DROP(width); SNK_CHECK(296);
     str fill = value_1;  SNK_KEEP(fill);
     if (pad == "0" && text.startswith("-")) {
         return py::format("-", fill, text.slice(1, py::len(text)));
@@ -3138,7 +3422,7 @@ str _pad(str text, Int width, str pad)
     return fill + text;
 }
 
-// L285: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
+// L302: def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
 // glibc's padding of a number: to at least digits, or the width given; - pads nothing but to
 // a width, with spaces
 str _number(Int value, Int digits, str fill, str flag, Int width)
@@ -3146,9 +3430,9 @@ str _number(Int value, Int digits, str fill, str flag, Int width)
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), value, digits, fill, flag, width);
 
     if (flag == "-") {
-        // L289: return _pad(str(value), width, " ")
-        str tmp_1 = py::to_str(value);  SNK_CHECK(289);
-        str _pad_1 = ::snk::datetime::_pad(tmp_1, width, " ");  SNK_CHECK(289);
+        // L306: return _pad(str(value), width, " ")
+        str tmp_1 = py::to_str(value);  SNK_CHECK(306);
+        str _pad_1 = ::snk::datetime::_pad(tmp_1, width, " ");  SNK_CHECK(306);
         return _pad_1;
     }
     if (flag == "_") {
@@ -3157,30 +3441,30 @@ str _number(Int value, Int digits, str fill, str flag, Int width)
         fill = "0";  SNK_KEEP(fill);
     }
             SNK_DROP(flag);
-    // L294: return _pad(str(value), width if width > digits else digits, fill)
-    str tmp_2 = py::to_str(value);  SNK_DROP(value); SNK_CHECK(294);
+    // L311: return _pad(str(value), width if width > digits else digits, fill)
+    str tmp_2 = py::to_str(value);  SNK_DROP(value); SNK_CHECK(311);
     str _pad_2 = ::snk::datetime::_pad(tmp_2, width > digits ? width : digits, fill);
-            SNK_CHECK(294);
+            SNK_CHECK(311);
     return _pad_2;
 }
 
-// L297: def _text(value: str, flag: str, width: int) -> str:
+// L314: def _text(value: str, flag: str, width: int) -> str:
 SNK_SMALL str _text(str value, str flag, Int width)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), value, flag, width);
 
     if (flag == "0") {
-        // L299: return _pad(value, width, "0")
-        str _pad_1 = ::snk::datetime::_pad(value, width, "0");  SNK_CHECK(299);
+        // L316: return _pad(value, width, "0")
+        str _pad_1 = ::snk::datetime::_pad(value, width, "0");  SNK_CHECK(316);
         return _pad_1;
     }
             SNK_DROP(flag);
-    // L300: return _pad(value, width, " ")
-    str _pad_2 = ::snk::datetime::_pad(value, width, " ");  SNK_CHECK(300);
+    // L317: return _pad(value, width, " ")
+    str _pad_2 = ::snk::datetime::_pad(value, width, " ");  SNK_CHECK(317);
     return _pad_2;
 }
 
-// L303: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
+// L320: def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
 //         second: int, microsecond: int, offset: timedelta | None, zone: str) -> str:
 // CPython's own pass over the format, two characters at a time: %f, %z, %:z and %Z, and a
 // plain %Y, %G, %C and %F of a year below 1000, which it pads; the rest goes to the C library's
@@ -3206,46 +3490,46 @@ str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minut
         ch = format.unchecked(i);  SNK_KEEP(ch);
         i += 1;
         if (ch == "f") {
-            // L320: new.append(_pad(str(microsecond), 6, "0"))
-            str tmp_1 = py::to_str(microsecond);  SNK_CHECK(320);
-            str _pad_1 = ::snk::datetime::_pad(tmp_1, 6, "0");  SNK_CHECK(320);
+            // L337: new.append(_pad(str(microsecond), 6, "0"))
+            str tmp_1 = py::to_str(microsecond);  SNK_CHECK(337);
+            str _pad_1 = ::snk::datetime::_pad(tmp_1, 6, "0");  SNK_CHECK(337);
             new_.append(_pad_1);
         } else if (ch == "z") {
-            // L322: new.append(_format_offset(offset, ""))
-            str _format_offset_1 = ::snk::datetime::_format_offset(offset, "");  SNK_CHECK(322);
+            // L339: new.append(_format_offset(offset, ""))
+            str _format_offset_1 = ::snk::datetime::_format_offset(offset, "");  SNK_CHECK(339);
             new_.append(_format_offset_1);
         } else if (ch == ":" && i < n && format.code_unchecked(i) == U'z') {
             i += 1;
-            // L325: new.append(_format_offset(offset, ":"))
-            str _format_offset_2 = ::snk::datetime::_format_offset(offset, ":");  SNK_CHECK(325);
+            // L342: new.append(_format_offset(offset, ":"))
+            str _format_offset_2 = ::snk::datetime::_format_offset(offset, ":");  SNK_CHECK(342);
             new_.append(_format_offset_2);
         } else if (ch == "Z") {
             new_.append(zone.replace("%", "%%"));
         } else if (ch == "Y" && year < 1000) {
-            // L329: new.append(_pad(str(year), 4, "0"))
-            str tmp_2 = py::to_str(year);  SNK_CHECK(329);
-            str _pad_2 = ::snk::datetime::_pad(tmp_2, 4, "0");  SNK_CHECK(329);
+            // L346: new.append(_pad(str(year), 4, "0"))
+            str tmp_2 = py::to_str(year);  SNK_CHECK(346);
+            str _pad_2 = ::snk::datetime::_pad(tmp_2, 4, "0");  SNK_CHECK(346);
             new_.append(_pad_2);
         } else if (ch == "G" && year < 1000) {
-            // L331: new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
-            Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(year, month, day);  SNK_CHECK(331);
+            // L348: new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
+            Int _ymd2ord_1 = ::snk::datetime::_ymd2ord(year, month, day);  SNK_CHECK(348);
             std::pair<Int, Int> _iso_week_1 = ::snk::datetime::_iso_week(_ymd2ord_1, year);
-                    SNK_KEEP(_iso_week_1); SNK_CHECK(331);
+                    SNK_KEEP(_iso_week_1); SNK_CHECK(348);
             str tmp_3 = py::to_str(std::get<0>(_iso_week_1));
-                    SNK_DROP(_iso_week_1); SNK_CHECK(331);
-            str _pad_3 = ::snk::datetime::_pad(tmp_3, 4, "0");  SNK_CHECK(331);
+                    SNK_DROP(_iso_week_1); SNK_CHECK(348);
+            str _pad_3 = ::snk::datetime::_pad(tmp_3, 4, "0");  SNK_CHECK(348);
             new_.append(_pad_3);
         } else if (ch == "C" && year < 1000) {
-            // L333: new.append(_pad(str(year // 100), 2, "0"))
-            str tmp_4 = py::to_str(py::floordiv(year, Int(100)));  SNK_CHECK(333);
-            str _pad_4 = ::snk::datetime::_pad(tmp_4, 2, "0");  SNK_CHECK(333);
+            // L350: new.append(_pad(str(year // 100), 2, "0"))
+            str tmp_4 = py::to_str(py::floordiv(year, Int(100)));  SNK_CHECK(350);
+            str _pad_4 = ::snk::datetime::_pad(tmp_4, 2, "0");  SNK_CHECK(350);
             new_.append(_pad_4);
         } else if (ch == "F" && year < 1000) {
-            // L335: new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
-            str tmp_5 = py::to_str(year);  SNK_CHECK(335);
-            str _pad_5 = ::snk::datetime::_pad(tmp_5, 4, "0");  SNK_KEEP(_pad_5); SNK_CHECK(335);
-            str tmp_6 = py::format_int(month, "02d");  SNK_KEEP(tmp_6); SNK_CHECK(335);
-            str tmp_7 = py::format_int(day, "02d");  SNK_KEEP(tmp_7); SNK_CHECK(335);
+            // L352: new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
+            str tmp_5 = py::to_str(year);  SNK_CHECK(352);
+            str _pad_5 = ::snk::datetime::_pad(tmp_5, 4, "0");  SNK_KEEP(_pad_5); SNK_CHECK(352);
+            str tmp_6 = py::format_int(month, "02d");  SNK_KEEP(tmp_6); SNK_CHECK(352);
+            str tmp_7 = py::format_int(day, "02d");  SNK_KEEP(tmp_7); SNK_CHECK(352);
             new_.append(py::format(_pad_5, "-", tmp_6, "-", tmp_7));
                     SNK_DROP(_pad_5, tmp_6, tmp_7);
         } else {
@@ -3254,32 +3538,32 @@ str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minut
                 SNK_DROP(ch);
     }
             SNK_DROP(format, microsecond, offset, zone);
-    // L338: return _strftime("".join(new), year, month, day, hour, minute, second)
+    // L355: return _strftime("".join(new), year, month, day, hour, minute, second)
     str _strftime_1 = ::snk::datetime::_strftime(str("").join(new_), year, month, day, hour, minute,
-            second);  SNK_CHECK(338);
+            second);  SNK_CHECK(355);
     return _strftime_1;
 }
 
-// L341: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
+// L358: def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
 // (ISO year, ISO week) of a day of the calendar year
 std::pair<Int, Int> _iso_week(Int ordinal, Int year)
 {
     SNK_LIB_FRAME(std::pair<Int, Int>);
 
-    // L343: week = (ordinal - _isoweek1monday(year)) // 7
-    Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(343);
+    // L360: week = (ordinal - _isoweek1monday(year)) // 7
+    Int _isoweek1monday_1 = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(360);
     Int week = py::own::floordiv<1>(ordinal - _isoweek1monday_1, Int(7));
     if (week < 0) {
         year -= 1;
-        // L346: week = (ordinal - _isoweek1monday(year)) // 7
-        Int _isoweek1monday_2 = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(346);
+        // L363: week = (ordinal - _isoweek1monday(year)) // 7
+        Int _isoweek1monday_2 = ::snk::datetime::_isoweek1monday(year);  SNK_CHECK(363);
         py::replace(week, py::own::floordiv<1>(ordinal - _isoweek1monday_2, Int(7)));
     } else {
-        // L347: elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
+        // L364: elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
         //           year += 1
         //           week = 0
         if (week >= 52) {
-            Int _isoweek1monday_3 = ::snk::datetime::_isoweek1monday(year + 1);  SNK_CHECK(347);
+            Int _isoweek1monday_3 = ::snk::datetime::_isoweek1monday(year + 1);  SNK_CHECK(364);
             if (ordinal >= _isoweek1monday_3) {
                 year += 1;
                 py::replace(week, Int(0));
@@ -3289,7 +3573,7 @@ std::pair<Int, Int> _iso_week(Int ordinal, Int year)
     return {year, week + 1};
 }
 
-// L353: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second:
+// L370: def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int, second:
 //         int) -> str:
 // glibc's strftime() in the C locale, with no time zone
 str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, Int second)
@@ -3301,16 +3585,16 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
             (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
     Int ordinal = ::snk::datetime::_ymd2ord(year, month, day);
-            SNK_KEEP(ordinal); SNK_CHECK_GC(356);
+            SNK_KEEP(ordinal); SNK_CHECK_GC(373);
     std::int64_t weekday = py::own::mod<1>(ordinal + 6, Int(7)).value();
     Int yday = ordinal - ::snk::datetime::_days_before_year(year);  SNK_KEEP(yday);
     std::int64_t hour12 = py::own::mod<1>(hour + 11, Int(12)).value() + 1;
     auto held = ::snk::datetime::_iso_week(ordinal, year);  SNK_KEEP(held);
-    auto& [iso_year, week] = held;  SNK_CHECK(360);
+    auto& [iso_year, week] = held;  SNK_CHECK(377);
     list<str> out_;  SNK_KEEP(out_);
     std::int64_t i = 0;
     std::int64_t n = py::len(format).value();
-    while (i < n) {  SNK_GC_POLL(364);
+    while (i < n) {  SNK_GC_POLL(381);
         str ch = format.unchecked(i);  SNK_KEEP(ch);
         i += 1;
         if (ch != "%") {
@@ -3324,7 +3608,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         }
         str flag = "";  SNK_KEEP(flag);
         bool upper = false;
-        while (i < n && py::text_has("-_0^#", format.code_unchecked(i))) {  SNK_GC_POLL(377);
+        while (i < n && py::text_has("-_0^#", format.code_unchecked(i))) {  SNK_GC_POLL(394);
             if (format.code_unchecked(i) == U'^') {
                 upper = true;
             } else if (format.code_unchecked(i) != U'#') {
@@ -3334,11 +3618,11 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         }
         Int width = 0;  SNK_KEEP(width);
         while (i < n && py::text_has("0123456789", format.code_unchecked(i)) && width < 1000000) {
-                    SNK_GC_POLL(384);
-            // L385: width = width * 10 + ord(format[i]) - ord("0")
-            Int tmp_1 = py::ord(format.unchecked(i));  SNK_CHECK(385);
+                    SNK_GC_POLL(401);
+            // L402: width = width * 10 + ord(format[i]) - ord("0")
+            Int tmp_1 = py::ord(format.unchecked(i));  SNK_CHECK(402);
             Int tmp_2 = py::own::add<1>(width * 10, tmp_1);
-            Int tmp_3 = py::ord("0");  SNK_CHECK(385);
+            Int tmp_3 = py::ord("0");  SNK_CHECK(402);
             width = py::own::sub<1>(tmp_2, tmp_3);  SNK_KEEP(width);
             i += 1;
         }
@@ -3348,9 +3632,9 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
             i += 1;
         }
         if (i >= n) {
-            // L392: out.append(_text(format[start:], flag, width))
+            // L409: out.append(_text(format[start:], flag, width))
             str _text_1 = ::snk::datetime::_text(format.slice(start, py::len(format)), flag, width);
-                    SNK_CHECK(392);
+                    SNK_CHECK(409);
             out_.append(_text_1);
             break;
         }
@@ -3359,175 +3643,175 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         std::int64_t done = py::len(out_).value();
         if (modifier == "E" && !py::text_has("cCnpPrRstTuxXyYzZ%", ch) || modifier == "O" &&
                 !py::text_has("bBCdegGhHIjklmMnpPrRsStTuUVwWyzZ%", ch)) {
-            // L399: out.append(_text(format[start:i], flag, width))
+            // L416: out.append(_text(format[start:i], flag, width))
             str _text_2 = ::snk::datetime::_text(format.slice(start, i), flag, width);
-                    SNK_CHECK(399);
+                    SNK_CHECK(416);
             out_.append(_text_2);
         } else if (ch == "Y") {
-            // L401: out.append(_number(year, 1, "0", flag, width))
-            str _number_1 = ::snk::datetime::_number(year, 1, "0", flag, width);  SNK_CHECK(401);
+            // L418: out.append(_number(year, 1, "0", flag, width))
+            str _number_1 = ::snk::datetime::_number(year, 1, "0", flag, width);  SNK_CHECK(418);
             out_.append(_number_1);
         } else if (ch == "m") {
-            // L403: out.append(_number(month, 2, "0", flag, width))
-            str _number_2 = ::snk::datetime::_number(month, 2, "0", flag, width);  SNK_CHECK(403);
+            // L420: out.append(_number(month, 2, "0", flag, width))
+            str _number_2 = ::snk::datetime::_number(month, 2, "0", flag, width);  SNK_CHECK(420);
             out_.append(_number_2);
         } else if (ch == "d") {
-            // L405: out.append(_number(day, 2, "0", flag, width))
-            str _number_3 = ::snk::datetime::_number(day, 2, "0", flag, width);  SNK_CHECK(405);
+            // L422: out.append(_number(day, 2, "0", flag, width))
+            str _number_3 = ::snk::datetime::_number(day, 2, "0", flag, width);  SNK_CHECK(422);
             out_.append(_number_3);
         } else if (ch == "H") {
-            // L407: out.append(_number(hour, 2, "0", flag, width))
-            str _number_4 = ::snk::datetime::_number(hour, 2, "0", flag, width);  SNK_CHECK(407);
+            // L424: out.append(_number(hour, 2, "0", flag, width))
+            str _number_4 = ::snk::datetime::_number(hour, 2, "0", flag, width);  SNK_CHECK(424);
             out_.append(_number_4);
         } else if (ch == "M") {
-            // L409: out.append(_number(minute, 2, "0", flag, width))
-            str _number_5 = ::snk::datetime::_number(minute, 2, "0", flag, width);  SNK_CHECK(409);
+            // L426: out.append(_number(minute, 2, "0", flag, width))
+            str _number_5 = ::snk::datetime::_number(minute, 2, "0", flag, width);  SNK_CHECK(426);
             out_.append(_number_5);
         } else if (ch == "S") {
-            // L411: out.append(_number(second, 2, "0", flag, width))
-            str _number_6 = ::snk::datetime::_number(second, 2, "0", flag, width);  SNK_CHECK(411);
+            // L428: out.append(_number(second, 2, "0", flag, width))
+            str _number_6 = ::snk::datetime::_number(second, 2, "0", flag, width);  SNK_CHECK(428);
             out_.append(_number_6);
         } else if (ch == "y") {
-            // L413: out.append(_number(year % 100, 2, "0", flag, width))
+            // L430: out.append(_number(year % 100, 2, "0", flag, width))
             str _number_7 = ::snk::datetime::_number(year % 100, 2, "0", flag, width);
-                    SNK_CHECK(413);
+                    SNK_CHECK(430);
             out_.append(_number_7);
         } else if (ch == "C") {
-            // L415: out.append(_number(year // 100, 1, "0", flag, width))
+            // L432: out.append(_number(year // 100, 1, "0", flag, width))
             str _number_8 = ::snk::datetime::_number(py::floordiv(year, Int(100)), 1, "0", flag,
-                    width);  SNK_CHECK(415);
+                    width);  SNK_CHECK(432);
             out_.append(_number_8);
         } else if (ch == "j") {
-            // L417: out.append(_number(yday, 3, "0", flag, width))
-            str _number_9 = ::snk::datetime::_number(yday, 3, "0", flag, width);  SNK_CHECK(417);
+            // L434: out.append(_number(yday, 3, "0", flag, width))
+            str _number_9 = ::snk::datetime::_number(yday, 3, "0", flag, width);  SNK_CHECK(434);
             out_.append(_number_9);
         } else if (ch == "e") {
-            // L419: out.append(_number(day, 2, " ", flag, width))
-            str _number_10 = ::snk::datetime::_number(day, 2, " ", flag, width);  SNK_CHECK(419);
+            // L436: out.append(_number(day, 2, " ", flag, width))
+            str _number_10 = ::snk::datetime::_number(day, 2, " ", flag, width);  SNK_CHECK(436);
             out_.append(_number_10);
         } else if (ch == "k") {
-            // L421: out.append(_number(hour, 2, " ", flag, width))
-            str _number_11 = ::snk::datetime::_number(hour, 2, " ", flag, width);  SNK_CHECK(421);
+            // L438: out.append(_number(hour, 2, " ", flag, width))
+            str _number_11 = ::snk::datetime::_number(hour, 2, " ", flag, width);  SNK_CHECK(438);
             out_.append(_number_11);
         } else if (ch == "I") {
-            // L423: out.append(_number(hour12, 2, "0", flag, width))
+            // L440: out.append(_number(hour12, 2, "0", flag, width))
             str _number_12 = ::snk::datetime::_number(py::small(hour12), 2, "0", flag, width);
-                    SNK_CHECK(423);
+                    SNK_CHECK(440);
             out_.append(_number_12);
         } else if (ch == "l") {
-            // L425: out.append(_number(hour12, 2, " ", flag, width))
+            // L442: out.append(_number(hour12, 2, " ", flag, width))
             str _number_13 = ::snk::datetime::_number(py::small(hour12), 2, " ", flag, width);
-                    SNK_CHECK(425);
+                    SNK_CHECK(442);
             out_.append(_number_13);
         } else if (ch == "U") {
-            // L427: out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
+            // L444: out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
             str _number_14 = ::snk::datetime::_number(
                     py::own::floordiv<1>(py::own::sub<1>(yday + 6,
                     py::small(py::mod64(weekday + 1, 7))), Int(7)), 2, "0", flag, width);
-                    SNK_CHECK(427);
+                    SNK_CHECK(444);
             out_.append(_number_14);
         } else if (ch == "W") {
-            // L429: out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
+            // L446: out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
             str _number_15 = ::snk::datetime::_number(
                     py::own::floordiv<1>(py::own::sub<1>(yday + 6, py::small(weekday)), Int(7)), 2,
-                    "0", flag, width);  SNK_CHECK(429);
+                    "0", flag, width);  SNK_CHECK(446);
             out_.append(_number_15);
         } else if (ch == "V") {
-            // L431: out.append(_number(week, 2, "0", flag, width))
-            str _number_16 = ::snk::datetime::_number(week, 2, "0", flag, width);  SNK_CHECK(431);
+            // L448: out.append(_number(week, 2, "0", flag, width))
+            str _number_16 = ::snk::datetime::_number(week, 2, "0", flag, width);  SNK_CHECK(448);
             out_.append(_number_16);
         } else if (ch == "G") {
-            // L433: out.append(_number(iso_year, 1, "0", flag, width))
+            // L450: out.append(_number(iso_year, 1, "0", flag, width))
             str _number_17 = ::snk::datetime::_number(iso_year, 1, "0", flag, width);
-                    SNK_CHECK(433);
+                    SNK_CHECK(450);
             out_.append(_number_17);
         } else if (ch == "g") {
-            // L435: out.append(_number(iso_year % 100, 2, "0", flag, width))
+            // L452: out.append(_number(iso_year % 100, 2, "0", flag, width))
             str _number_18 = ::snk::datetime::_number(iso_year % 100, 2, "0", flag, width);
-                    SNK_CHECK(435);
+                    SNK_CHECK(452);
             out_.append(_number_18);
         } else if (ch == "u") {
-            // L437: out.append(_number(weekday + 1, 1, "0", flag, width))
+            // L454: out.append(_number(weekday + 1, 1, "0", flag, width))
             str _number_19 = ::snk::datetime::_number(py::small(weekday + 1), 1, "0", flag, width);
-                    SNK_CHECK(437);
+                    SNK_CHECK(454);
             out_.append(_number_19);
         } else if (ch == "w") {
-            // L439: out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
+            // L456: out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
             str _number_20 = ::snk::datetime::_number(py::small(py::mod64(weekday + 1, 7)), 1, "0",
-                    flag, width);  SNK_CHECK(439);
+                    flag, width);  SNK_CHECK(456);
             out_.append(_number_20);
         } else if (ch == "s") {
             Int naive =
                     py::own::add<1>(py::own::add<3>(
                     py::own::add<3>(py::own::mul<1>(ordinal - EPOCH_ORDINAL_, Int(DAY_SECONDS_)),
                     hour * 3600), minute * 60), second);
-            // L442: out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
-            Int _mktime_1 = ::snk::datetime::_mktime(naive, 0);  SNK_CHECK(442);
+            // L459: out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
+            Int _mktime_1 = ::snk::datetime::_mktime(naive, 0);  SNK_CHECK(459);
             str _number_21 = ::snk::datetime::_number(_mktime_1, 1, " ", flag, width);
-                    SNK_CHECK(442);
+                    SNK_CHECK(459);
             out_.append(_number_21);
         } else if (ch == "a") {
-            // L444: out.append(_text(_DAYNAMES[weekday + 1], flag, width))
+            // L461: out.append(_text(_DAYNAMES[weekday + 1], flag, width))
             str item_1{};
-            SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday + 1, item_1), 444);
-            str _text_3 = ::snk::datetime::_text(item_1, flag, width);  SNK_CHECK(444);
+            SNK_REQUIRE(::snk::datetime::DAYNAMES_.item(weekday + 1, item_1), 461);
+            str _text_3 = ::snk::datetime::_text(item_1, flag, width);  SNK_CHECK(461);
             out_.append(_text_3);
         } else if (ch == "A") {
-            // L446: out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
+            // L463: out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
             str item_2{};
-            SNK_REQUIRE(::snk::datetime::FULL_DAYNAMES_.item(weekday + 1, item_2), 446);
-            str _text_4 = ::snk::datetime::_text(item_2, flag, width);  SNK_CHECK(446);
+            SNK_REQUIRE(::snk::datetime::FULL_DAYNAMES_.item(weekday + 1, item_2), 463);
+            str _text_4 = ::snk::datetime::_text(item_2, flag, width);  SNK_CHECK(463);
             out_.append(_text_4);
         } else if (ch == "b" || ch == "h") {
-            // L448: out.append(_text(_MONTHNAMES[month], flag, width))
+            // L465: out.append(_text(_MONTHNAMES[month], flag, width))
             str item_3{};
-            SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(month, item_3), 448);
-            str _text_5 = ::snk::datetime::_text(item_3, flag, width);  SNK_CHECK(448);
+            SNK_REQUIRE(::snk::datetime::MONTHNAMES_.item(month, item_3), 465);
+            str _text_5 = ::snk::datetime::_text(item_3, flag, width);  SNK_CHECK(465);
             out_.append(_text_5);
         } else if (ch == "B") {
-            // L450: out.append(_text(_FULL_MONTHNAMES[month], flag, width))
+            // L467: out.append(_text(_FULL_MONTHNAMES[month], flag, width))
             str item_4{};
-            SNK_REQUIRE(::snk::datetime::FULL_MONTHNAMES_.item(month, item_4), 450);
-            str _text_6 = ::snk::datetime::_text(item_4, flag, width);  SNK_CHECK(450);
+            SNK_REQUIRE(::snk::datetime::FULL_MONTHNAMES_.item(month, item_4), 467);
+            str _text_6 = ::snk::datetime::_text(item_4, flag, width);  SNK_CHECK(467);
             out_.append(_text_6);
         } else if (ch == "p") {
-            // L452: out.append(_text("AM" if hour < 12 else "PM", flag, width))
+            // L469: out.append(_text("AM" if hour < 12 else "PM", flag, width))
             str _text_7 = ::snk::datetime::_text(hour < 12 ? str("AM") : str("PM"), flag, width);
-                    SNK_CHECK(452);
+                    SNK_CHECK(469);
             out_.append(_text_7);
         } else if (ch == "P") {
-            // L454: out.append(_text("am" if hour < 12 else "pm", flag, width))
+            // L471: out.append(_text("am" if hour < 12 else "pm", flag, width))
             str _text_8 = ::snk::datetime::_text(hour < 12 ? str("am") : str("pm"), flag, width);
-                    SNK_CHECK(454);
+                    SNK_CHECK(471);
             out_.append(_text_8);
             upper = false;
         } else if (ch == "n") {
-            // L457: out.append(_text("\n", flag, width))
-            str _text_9 = ::snk::datetime::_text("\n", flag, width);  SNK_CHECK(457);
+            // L474: out.append(_text("\n", flag, width))
+            str _text_9 = ::snk::datetime::_text("\n", flag, width);  SNK_CHECK(474);
             out_.append(_text_9);
         } else if (ch == "t") {
-            // L459: out.append(_text("\t", flag, width))
-            str _text_10 = ::snk::datetime::_text("\t", flag, width);  SNK_CHECK(459);
+            // L476: out.append(_text("\t", flag, width))
+            str _text_10 = ::snk::datetime::_text("\t", flag, width);  SNK_CHECK(476);
             out_.append(_text_10);
         } else if (ch == "%") {
-            // L461: out.append(_text("%", flag, width))
-            str _text_11 = ::snk::datetime::_text("%", flag, width);  SNK_CHECK(461);
+            // L478: out.append(_text("%", flag, width))
+            str _text_11 = ::snk::datetime::_text("%", flag, width);  SNK_CHECK(478);
             out_.append(_text_11);
         } else if (ch == "z") {
             out_.append("");
         } else if (ch == "Z") {
-            // L466: out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
+            // L483: out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
             str _text_12 = ::snk::datetime::_text("", flag == "-" ? "" : flag,
-                    flag == "-" ? Int(0) : width);  SNK_CHECK(466);
+                    flag == "-" ? Int(0) : width);  SNK_CHECK(483);
             out_.append(_text_12);
         } else if (ch == "F") {
-            // L469: text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
-            str tmp_4 = py::to_str(year);  SNK_KEEP(tmp_4); SNK_CHECK(469);
+            // L486: text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
+            str tmp_4 = py::to_str(year);  SNK_KEEP(tmp_4); SNK_CHECK(486);
             str text = ::snk::datetime::_pad(tmp_4, width - 6, flag == "0" ? str("0") : str(" "));
-                    SNK_KEEP(text); SNK_DROP(tmp_4); SNK_CHECK(469);
-            // L470: out.append(f"{text}-{month:02d}-{day:02d}")
-            str tmp_5 = py::format_int(month, "02d");  SNK_KEEP(tmp_5); SNK_CHECK(470);
-            str tmp_6 = py::format_int(day, "02d");  SNK_KEEP(tmp_6); SNK_CHECK(470);
+                    SNK_KEEP(text); SNK_DROP(tmp_4); SNK_CHECK(486);
+            // L487: out.append(f"{text}-{month:02d}-{day:02d}")
+            str tmp_5 = py::format_int(month, "02d");  SNK_KEEP(tmp_5); SNK_CHECK(487);
+            str tmp_6 = py::format_int(day, "02d");  SNK_KEEP(tmp_6); SNK_CHECK(487);
             out_.append(py::format(text, "-", tmp_5, "-", tmp_6));  SNK_DROP(text, tmp_5, tmp_6);
         } else {
             str composite = "";  SNK_KEEP(composite);
@@ -3543,24 +3827,24 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
                 composite = "%a %b %e %H:%M:%S %-Y";  SNK_KEEP(composite);
             }
             if (py::len(composite) != 0) {
-                // L485: out.append(_text(_strftime(composite, year, month, day, hour, minute,
+                // L502: out.append(_text(_strftime(composite, year, month, day, hour, minute,
                 //         second),
                 //                        flag, width))
                 str _strftime_1 = ::snk::datetime::_strftime(composite, year, month, day, hour,
-                        minute, second);  SNK_CHECK(485);
-                str _text_13 = ::snk::datetime::_text(_strftime_1, flag, width);  SNK_CHECK(485);
+                        minute, second);  SNK_CHECK(502);
+                str _text_13 = ::snk::datetime::_text(_strftime_1, flag, width);  SNK_CHECK(502);
                 out_.append(_text_13);
             } else {
-                // L488: out.append(_text(format[start:i], flag, width))
+                // L505: out.append(_text(format[start:i], flag, width))
                 str _text_14 = ::snk::datetime::_text(format.slice(start, i), flag, width);
-                        SNK_CHECK(488);
+                        SNK_CHECK(505);
                 out_.append(_text_14);
             }
                     SNK_DROP(composite);
         }
                 SNK_DROP(ch, flag, modifier);
         if (upper) {
-            // L490: for k in range(done, len(out)):
+            // L507: for k in range(done, len(out)):
             //           out[k] = out[k].upper()
             Int k_from_1 = Int(done);  SNK_KEEP(k_from_1);
             Int k_to_1 = py::len(out_);  SNK_KEEP(k_to_1);
@@ -3574,11 +3858,11 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
                         SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {
-                            SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(490);
+                            SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(507);
                     out_.set_unchecked(k_big_1.value(), out_.unchecked(k_big_1.value()).upper());
                 }
             } else {
-                for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(490);
+                for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(507);
                     const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
                     for (; k < k_end_1; k++) {  SNK_GC();
                         out_.set_unchecked(k, out_.unchecked(k).upper());
@@ -3591,7 +3875,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
     return str("").join(out_);
 }
 
-// L495: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
+// L512: def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
 str _format_time(Int hh, Int mm, Int ss, Int us, str timespec)
 {
     SNK_LIB_FRAME(str);
@@ -3602,45 +3886,45 @@ str _format_time(Int hh, Int mm, Int ss, Int us, str timespec)
         timespec = us != 0 ? str("microseconds") : str("seconds");  SNK_KEEP(timespec);
     }
     if (timespec == "hours") {
-        // L500: return f"{hh:02d}"
-        str tmp_1 = py::format_int(hh, "02d");  SNK_CHECK(500);
+        // L517: return f"{hh:02d}"
+        str tmp_1 = py::format_int(hh, "02d");  SNK_CHECK(517);
         return py::format(tmp_1);
     }
     if (timespec == "minutes") {
-        // L502: return f"{hh:02d}:{mm:02d}"
-        str tmp_2 = py::format_int(hh, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(502);
-        str tmp_3 = py::format_int(mm, "02d");  SNK_CHECK(502);
+        // L519: return f"{hh:02d}:{mm:02d}"
+        str tmp_2 = py::format_int(hh, "02d");  SNK_KEEP(tmp_2); SNK_CHECK(519);
+        str tmp_3 = py::format_int(mm, "02d");  SNK_CHECK(519);
         return py::format(tmp_2, ":", tmp_3);
     }
     if (timespec == "seconds") {
-        // L504: return f"{hh:02d}:{mm:02d}:{ss:02d}"
-        str tmp_4 = py::format_int(hh, "02d");  SNK_KEEP(tmp_4); SNK_CHECK(504);
-        str tmp_5 = py::format_int(mm, "02d");  SNK_KEEP(tmp_5); SNK_CHECK(504);
-        str tmp_6 = py::format_int(ss, "02d");  SNK_CHECK(504);
+        // L521: return f"{hh:02d}:{mm:02d}:{ss:02d}"
+        str tmp_4 = py::format_int(hh, "02d");  SNK_KEEP(tmp_4); SNK_CHECK(521);
+        str tmp_5 = py::format_int(mm, "02d");  SNK_KEEP(tmp_5); SNK_CHECK(521);
+        str tmp_6 = py::format_int(ss, "02d");  SNK_CHECK(521);
         return py::format(tmp_4, ":", tmp_5, ":", tmp_6);
     }
     if (timespec == "milliseconds") {
-        // L506: return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
-        str tmp_7 = py::format_int(hh, "02d");  SNK_KEEP(tmp_7); SNK_CHECK(506);
-        str tmp_8 = py::format_int(mm, "02d");  SNK_KEEP(tmp_8); SNK_CHECK(506);
-        str tmp_9 = py::format_int(ss, "02d");  SNK_KEEP(tmp_9); SNK_CHECK(506);
-        str tmp_10 = py::format_int(py::floordiv(us, Int(1000)), "03d");  SNK_CHECK(506);
+        // L523: return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
+        str tmp_7 = py::format_int(hh, "02d");  SNK_KEEP(tmp_7); SNK_CHECK(523);
+        str tmp_8 = py::format_int(mm, "02d");  SNK_KEEP(tmp_8); SNK_CHECK(523);
+        str tmp_9 = py::format_int(ss, "02d");  SNK_KEEP(tmp_9); SNK_CHECK(523);
+        str tmp_10 = py::format_int(py::floordiv(us, Int(1000)), "03d");  SNK_CHECK(523);
         return py::format(tmp_7, ":", tmp_8, ":", tmp_9, ".", tmp_10);
     }
     if (timespec == "microseconds") {
-        // L508: return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
-        str tmp_11 = py::format_int(hh, "02d");  SNK_KEEP(tmp_11); SNK_CHECK(508);
-        str tmp_12 = py::format_int(mm, "02d");  SNK_KEEP(tmp_12); SNK_CHECK(508);
-        str tmp_13 = py::format_int(ss, "02d");  SNK_KEEP(tmp_13); SNK_CHECK(508);
-        str tmp_14 = py::format_int(us, "06d");  SNK_CHECK(508);
+        // L525: return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
+        str tmp_11 = py::format_int(hh, "02d");  SNK_KEEP(tmp_11); SNK_CHECK(525);
+        str tmp_12 = py::format_int(mm, "02d");  SNK_KEEP(tmp_12); SNK_CHECK(525);
+        str tmp_13 = py::format_int(ss, "02d");  SNK_KEEP(tmp_13); SNK_CHECK(525);
+        str tmp_14 = py::format_int(us, "06d");  SNK_CHECK(525);
         return py::format(tmp_11, ":", tmp_12, ":", tmp_13, ".", tmp_14);
     }
             SNK_DROP(hh, mm, ss, us);
-    // L509: raise ValueError("Unknown timespec value")
-    SNK_RAISE(py::exception_with<ValueError>(py::box(str("Unknown timespec value"))), 509);
+    // L526: raise ValueError("Unknown timespec value")
+    SNK_RAISE(py::exception_with<ValueError>(py::box(str("Unknown timespec value"))), 526);
 }
 
-// L512: def _format_offset(off: timedelta | None, sep: str) -> str:
+// L529: def _format_offset(off: timedelta | None, sep: str) -> str:
 str _format_offset(timedelta* off, str sep)
 {
     SNK_LIB_FRAME(str);
@@ -3657,51 +3941,51 @@ str _format_offset(timedelta* off, str sep)
     }
             SNK_ROOTS_IN(py::ctx(), sep, us, sign, (Int) hh, (Int) mm, (Int) ss, (str) tmp_1,
                     (str) s, (str) tmp_3, (str) tmp_4);
-    // L520: hh, us = divmod(us, 3600 * _US)
-    std::pair<Int, Int> values_1 = py::divmod_int(us, 3600 * US_);  SNK_CHECK(520);
+    // L537: hh, us = divmod(us, 3600 * _US)
+    std::pair<Int, Int> values_1 = py::divmod_int(us, 3600 * US_);  SNK_CHECK(537);
     Int hh = values_1.first;  SNK_KEEP(hh);
     us = values_1.second;  SNK_KEEP(us);
-    // L521: mm, us = divmod(us, 60 * _US)
-    std::pair<Int, Int> values_2 = py::divmod_int(us, 60 * US_);  SNK_CHECK(521);
+    // L538: mm, us = divmod(us, 60 * _US)
+    std::pair<Int, Int> values_2 = py::divmod_int(us, 60 * US_);  SNK_CHECK(538);
     Int mm = values_2.first;  SNK_KEEP(mm);
     us = values_2.second;  SNK_KEEP(us);
-    // L522: ss, us = divmod(us, _US)
-    std::pair<Int, Int> values_3 = py::divmod_int(us, US_);  SNK_CHECK(522);
+    // L539: ss, us = divmod(us, _US)
+    std::pair<Int, Int> values_3 = py::divmod_int(us, US_);  SNK_CHECK(539);
     Int ss = values_3.first;  SNK_KEEP(ss);
     us = values_3.second;  SNK_KEEP(us);
     s_room = 0;
-    // L523: s = f"{sign}{hh:02d}{sep}{mm:02d}"
-    str tmp_1 = py::format_int(hh, "02d");  SNK_KEEP(tmp_1); SNK_CHECK(523);
-    str tmp_2 = py::format_int(mm, "02d");  SNK_CHECK(523);
+    // L540: s = f"{sign}{hh:02d}{sep}{mm:02d}"
+    str tmp_1 = py::format_int(hh, "02d");  SNK_KEEP(tmp_1); SNK_CHECK(540);
+    str tmp_2 = py::format_int(mm, "02d");  SNK_CHECK(540);
     str s = py::format(sign, tmp_1, sep, tmp_2);  SNK_KEEP(s); SNK_DROP(sign, tmp_1);
     if (ss != 0 || us != 0) {
-        // L525: s += f"{sep}{ss:02d}"
-        str tmp_3 = py::format_int(ss, "02d");  SNK_KEEP(tmp_3); SNK_CHECK(525);
+        // L542: s += f"{sep}{ss:02d}"
+        str tmp_3 = py::format_int(ss, "02d");  SNK_KEEP(tmp_3); SNK_CHECK(542);
         s = py::own::append(s, s_room, py::format(sep, tmp_3));  SNK_KEEP(s); SNK_DROP(tmp_3);
         if (us != 0) {
-            // L527: s += f".{us:06d}"
-            str tmp_4 = py::format_int(us, "06d");  SNK_KEEP(tmp_4); SNK_CHECK(527);
+            // L544: s += f".{us:06d}"
+            str tmp_4 = py::format_int(us, "06d");  SNK_KEEP(tmp_4); SNK_CHECK(544);
             s = py::own::append(s, s_room, py::format(".", tmp_4));  SNK_KEEP(s);
         }
     }
     return py::own::share(s, s_room);
 }
 
-// L533: def _is_ascii_digit(c: str) -> bool:
+// L550: def _is_ascii_digit(c: str) -> bool:
 SNK_SMALL bool _is_ascii_digit(str c)
 {
     return c != "" && py::text_has("0123456789", c);
 }
 
-// L537: def _digits(s: str, pos: int, count: int) -> int:
+// L554: def _digits(s: str, pos: int, count: int) -> int:
 // the int of the count ASCII digits at pos (CPython's C parser takes nothing else)
 Int _digits(str s, Int pos, Int count)
 {
     SNK_LIB_FRAME(Int);
 
     if (pos + count > py::len(s)) {
-        // L540: raise ValueError("Invalid isoformat string")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 540);
+        // L557: raise ValueError("Invalid isoformat string")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 557);
     }
     Int value = 0;
     Int i_from_1 = pos;
@@ -3710,26 +3994,26 @@ Int _digits(str s, Int pos, Int count)
     {
         Int i;
         for (; i_range_1.next(i); ) {
-            // L543: c = s[i]
+            // L560: c = s[i]
             str item_1{};
-            SNK_REQUIRE(s.item(i, item_1), 543);
+            SNK_REQUIRE(s.item(i, item_1), 560);
             str c = item_1;
             if (!py::text_has("0123456789", c)) {
-                // L545: raise ValueError("Invalid isoformat string")
+                // L562: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                        545);
+                        562);
             }
-            // L546: value = value * 10 + ord(c) - ord("0")
-            Int tmp_1 = py::ord(c);  SNK_CHECK(546);
+            // L563: value = value * 10 + ord(c) - ord("0")
+            Int tmp_1 = py::ord(c);  SNK_CHECK(563);
             Int tmp_2 = py::own::add<1>(value * 10, tmp_1);
-            Int tmp_3 = py::ord("0");  SNK_CHECK(546);
+            Int tmp_3 = py::ord("0");  SNK_CHECK(563);
             py::replace(value, py::own::sub<1>(tmp_2, tmp_3));
         }
     }
     return value;
 }
 
-// L550: def _find_isoformat_datetime_separator(dtstr: str) -> int:
+// L567: def _find_isoformat_datetime_separator(dtstr: str) -> int:
 Int _find_isoformat_datetime_separator(str dtstr)
 {
     SNK_LIB_FRAME(Int);
@@ -3738,7 +4022,7 @@ Int _find_isoformat_datetime_separator(str dtstr)
     if (len_dtstr == 7) {
         return 7;
     }
-    // L555: if dtstr[4] == "-":
+    // L572: if dtstr[4] == "-":
     //           if dtstr[5] == "W":
     //               if len_dtstr < 8:
     //                   raise ValueError("Invalid isoformat string")
@@ -3753,9 +4037,9 @@ Int _find_isoformat_datetime_separator(str dtstr)
     //           # YYYY-MM-DD (10)
     //           return 10
     char32_t code_1{};
-    SNK_REQUIRE(dtstr.code(4, code_1), 555);
+    SNK_REQUIRE(dtstr.code(4, code_1), 572);
     if (code_1 == U'-') {
-        // L556: if dtstr[5] == "W":
+        // L573: if dtstr[5] == "W":
         //           if len_dtstr < 8:
         //               raise ValueError("Invalid isoformat string")
         //           if len_dtstr > 8 and dtstr[8] == "-":
@@ -3767,18 +4051,18 @@ Int _find_isoformat_datetime_separator(str dtstr)
         //           # YYYY-Www (8)
         //           return 8
         char32_t code_2{};
-        SNK_REQUIRE(dtstr.code(5, code_2), 556);
+        SNK_REQUIRE(dtstr.code(5, code_2), 573);
         if (code_2 == U'W') {
             if (len_dtstr < 8) {
-                // L558: raise ValueError("Invalid isoformat string")
+                // L575: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                        558);
+                        575);
             }
             if (len_dtstr > 8 && dtstr.code_unchecked(8) == U'-') {
                 if (len_dtstr == 9) {
-                    // L561: raise ValueError("Invalid isoformat string")
+                    // L578: raise ValueError("Invalid isoformat string")
                     SNK_RAISE(py::exception_with<ValueError>(
-                            py::box(str("Invalid isoformat string"))), 561);
+                            py::box(str("Invalid isoformat string"))), 578);
                 }
                 if (len_dtstr > 10 && ::snk::datetime::_is_ascii_digit(dtstr.unchecked(10))) {
                     return 8;
@@ -3808,7 +4092,7 @@ Int _find_isoformat_datetime_separator(str dtstr)
     return 8;
 }
 
-// L585: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+// L602: def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
 std::tuple<Int, Int, Int> _parse_isoformat_date(str dtstr)
 {
     SNK_LIB_FRAME(std::tuple<Int, Int, Int>);
@@ -3816,45 +4100,45 @@ std::tuple<Int, Int, Int> _parse_isoformat_date(str dtstr)
             (py::shadow::ErasedWide) held, (Int) month);
 
     if (py::len(dtstr) != 7 && py::len(dtstr) != 8 && py::len(dtstr) != 10) {
-        // L587: raise ValueError("Invalid isoformat string")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 587);
+        // L604: raise ValueError("Invalid isoformat string")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 604);
     }
-    Int year = ::snk::datetime::_digits(dtstr, 0, 4);  SNK_KEEP(year); SNK_CHECK(588);
+    Int year = ::snk::datetime::_digits(dtstr, 0, 4);  SNK_KEEP(year); SNK_CHECK(605);
     bool has_sep = dtstr.code_unchecked(4) == U'-';
     std::int64_t pos = (has_sep ? Int(5) : Int(4)).value();
     if (dtstr.slice(pos, pos + 1) == "W") {
         pos += 1;
         Int weekno = ::snk::datetime::_digits(dtstr, py::small(pos), 2);
-                SNK_KEEP(weekno); SNK_CHECK(594);
+                SNK_KEEP(weekno); SNK_CHECK(611);
         pos += 2;
         Int dayno = 1;  SNK_KEEP(dayno);
         if (py::len(dtstr) > py::small(pos)) {
             if (dtstr.slice(pos, pos + 1) == "-" != has_sep) {
-                // L599: raise ValueError("Invalid isoformat string")
+                // L616: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                        599);
+                        616);
             }
             pos += (has_sep ? Int(1) : Int(0)).value();
             dayno = ::snk::datetime::_digits(dtstr, py::small(pos), 1);
-                    SNK_KEEP(dayno); SNK_CHECK(601);
+                    SNK_KEEP(dayno); SNK_CHECK(618);
         }
         auto held = ::snk::datetime::_isoweek_to_gregorian(year, weekno, dayno);  SNK_KEEP(held);
-        auto& [y, m, d] = held;  SNK_CHECK(602);
+        auto& [y, m, d] = held;  SNK_CHECK(619);
         return {y, m, d};
     }
     Int month = ::snk::datetime::_digits(dtstr, py::small(pos), 2);
-            SNK_KEEP(month); SNK_CHECK(604);
+            SNK_KEEP(month); SNK_CHECK(621);
     pos += 2;
     if (dtstr.slice(pos, pos + 1) == "-" != has_sep) {
-        // L607: raise ValueError("Invalid isoformat string")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 607);
+        // L624: raise ValueError("Invalid isoformat string")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 624);
     }
     pos += (has_sep ? Int(1) : Int(0)).value();
-    Int day = ::snk::datetime::_digits(dtstr, py::small(pos), 2);  SNK_CHECK(610);
+    Int day = ::snk::datetime::_digits(dtstr, py::small(pos), 2);  SNK_CHECK(627);
     return {year, month, day};
 }
 
-// L614: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+// L631: def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
 // HH[:?MM[:?SS[{.,}fff[fff]]]] as CPython's C parser reads it: the four numbers, and whether
 // something is left over (an error, but for the time before a time zone)
 std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr)
@@ -3866,9 +4150,9 @@ std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr)
     std::int64_t pos = 0;
     bool has_sep = false;  SNK_ROOTS_IN(py::ctx(), tstr, comps, (str) c);
     for (std::int64_t comp = 0; comp < 3; comp++) {
-        // L622: comps[comp] = _digits(tstr, pos, 2)
-        Int _digits_1 = ::snk::datetime::_digits(tstr, py::small(pos), 2);  SNK_CHECK(622);
-        SNK_REQUIRE(comps.put(comp, _digits_1), 622);
+        // L639: comps[comp] = _digits(tstr, pos, 2)
+        Int _digits_1 = ::snk::datetime::_digits(tstr, py::small(pos), 2);  SNK_CHECK(639);
+        SNK_REQUIRE(comps.put(comp, _digits_1), 639);
         pos += 2;
         if (comp == 0) {
             has_sep = tstr.slice(pos, pos + 1) == ":";
@@ -3886,34 +4170,34 @@ std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr)
         }
         if (c == "." || c == ",") {
             if (comp < 2) {
-                // L636: raise ValueError("Invalid isoformat string")
+                // L653: raise ValueError("Invalid isoformat string")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                        636);
+                        653);
             }
             break;
         }
                 SNK_DROP(c);
         if (has_sep) {
-            // L639: raise ValueError("Invalid isoformat string")
+            // L656: raise ValueError("Invalid isoformat string")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                    639);
+                    656);
         }
         pos -= 1;
     }
     std::int64_t count = py::min_of<Int>(len_str - pos, 6).value();
-    Int value = ::snk::datetime::_digits(tstr, py::small(pos), py::small(count));  SNK_CHECK(642);
+    Int value = ::snk::datetime::_digits(tstr, py::small(pos), py::small(count));  SNK_CHECK(659);
     pos += count;
     for (std::int64_t k = count; k < 6; k++) {
         value *= 10;
     }
-    SNK_REQUIRE(comps.put(3, value), 646);
-    // L647: while pos < len_str and tstr[pos] in "0123456789":
+    SNK_REQUIRE(comps.put(3, value), 663);
+    // L664: while pos < len_str and tstr[pos] in "0123456789":
     //           pos += 1
     while (true) {
         bool and_1 = pos < len_str;
         if (and_1) {
             char32_t code_1{};
-            SNK_REQUIRE(tstr.code(pos, code_1), 647);
+            SNK_REQUIRE(tstr.code(pos, code_1), 664);
             and_1 = py::text_has("0123456789", code_1);
         }
         if (!and_1)
@@ -3923,7 +4207,7 @@ std::pair<list<Int>, bool> _parse_hh_mm_ss_ff(str tstr)
     return {comps, pos < len_str};
 }
 
-// L652: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
+// L669: def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo |
 //         None, bool]:
 // (hour, minute, second, microsecond, tzinfo, the hour was 24); alone: a time with no date
 std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(str tstr, bool alone)
@@ -3935,8 +4219,8 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
                     (py::shadow::ErasedWide) held_2, (snk_h_type_tzinfo*) tzi, (str) tzstr,
                     (list<Int>) offs, (py::shadow::ErasedWide) held_3, (Int) total);
     if (len_str < 2) {
-        // L656: raise ValueError("Invalid isoformat string")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 656);
+        // L673: raise ValueError("Invalid isoformat string")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 673);
     }
     std::int64_t tz_pos = tstr.find("-").value() + 1;
     if (tz_pos == 0) {
@@ -3947,20 +4231,20 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
     }
     str timestr = tz_pos > 0 ? tstr.slice(0, tz_pos - 1) : tstr;
     auto held = ::snk::datetime::_parse_hh_mm_ss_ff(timestr);  SNK_KEEP(held);
-    auto& [comps, leftover] = held;  SNK_CHECK(663);
+    auto& [comps, leftover] = held;  SNK_CHECK(680);
     if (leftover && tz_pos == 0) {
-        // L665: raise ValueError("Invalid isoformat string")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 665);
+        // L682: raise ValueError("Invalid isoformat string")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))), 682);
     }
-    // L666: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
+    // L683: hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
     Int item_1{};
-    SNK_REQUIRE(comps.item(0, item_1), 666);
+    SNK_REQUIRE(comps.item(0, item_1), 683);
     Int item_2{};
-    SNK_REQUIRE(comps.item(1, item_2), 666);
+    SNK_REQUIRE(comps.item(1, item_2), 683);
     Int item_3{};
-    SNK_REQUIRE(comps.item(2, item_3), 666);
+    SNK_REQUIRE(comps.item(2, item_3), 683);
     Int item_4{};
-    SNK_REQUIRE(comps.item(3, item_4), 666);
+    SNK_REQUIRE(comps.item(3, item_4), 683);
     auto held_2 = std::tuple<Int, Int, Int, Int>{item_1, item_2, item_3, item_4};  SNK_KEEP(held_2);
     auto& [hour, minute, second, microsecond] = held_2;
     bool next_day = false;
@@ -3974,15 +4258,15 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
     snk_h_type_tzinfo* tzi = nullptr;  SNK_KEEP(tzi);
     if (tz_pos == len_str && tstr.code_at(-1) == U'Z') {
         if (bad_hour) {
-            // L676: raise ValueError(_HOUR_24)
+            // L693: raise ValueError(_HOUR_24)
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(str("minute, second, and microsecond must be 0 when hour is 24"))),
-                    676);
+                    693);
         }
         tzi = ::snk::datetime::snk_h_class_timezoneZd_utc;  SNK_KEEP(tzi);
     } else if (tz_pos > 0) {
         str tzstr = tstr.slice(tz_pos, py::len(tstr));  SNK_KEEP(tzstr);
-        // L680: if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] ==
+        // L697: if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] ==
         //         "Z":
         //           raise ValueError("Invalid isoformat string")
         bool or_1 = py::len(tzstr) == 0;
@@ -3994,41 +4278,41 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
         }
         if (!or_1) {
             char32_t code_1{};
-            SNK_REQUIRE(tstr.code(tz_pos - 1, code_1), 680);
+            SNK_REQUIRE(tstr.code(tz_pos - 1, code_1), 697);
             or_1 = code_1 == U'Z';
         }
         if (or_1) {
-            // L681: raise ValueError("Invalid isoformat string")
+            // L698: raise ValueError("Invalid isoformat string")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                    681);
+                    698);
         }
-        // L682: offs, leftover = _parse_hh_mm_ss_ff(tzstr)
+        // L699: offs, leftover = _parse_hh_mm_ss_ff(tzstr)
         std::pair<list<Int>, bool> values_1 = ::snk::datetime::_parse_hh_mm_ss_ff(tzstr);
-                SNK_DROP(tzstr); SNK_CHECK(682);
+                SNK_DROP(tzstr); SNK_CHECK(699);
         list<Int> offs = values_1.first;  SNK_KEEP(offs);
         leftover = values_1.second;  SNK_KEEP(held);
         if (leftover) {
-            // L684: raise ValueError("Invalid isoformat string")
+            // L701: raise ValueError("Invalid isoformat string")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("Invalid isoformat string"))),
-                    684);
+                    701);
         }
-        // L685: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
+        // L702: th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
         Int item_5{};
-        SNK_REQUIRE(offs.item(0, item_5), 685);
+        SNK_REQUIRE(offs.item(0, item_5), 702);
         Int item_6{};
-        SNK_REQUIRE(offs.item(1, item_6), 685);
+        SNK_REQUIRE(offs.item(1, item_6), 702);
         Int item_7{};
-        SNK_REQUIRE(offs.item(2, item_7), 685);
+        SNK_REQUIRE(offs.item(2, item_7), 702);
         Int item_8{};
-        SNK_REQUIRE(offs.item(3, item_8), 685);  SNK_DROP(offs);
+        SNK_REQUIRE(offs.item(3, item_8), 702);  SNK_DROP(offs);
         auto held_3 = std::tuple<Int, Int, Int, Int>{item_5, item_6, item_7, item_8};
                 SNK_KEEP(held_3);
         auto& [th, tm, ts, tus] = held_3;
         if (bad_hour) {
-            // L687: raise ValueError(_HOUR_24)
+            // L704: raise ValueError(_HOUR_24)
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(str("minute, second, and microsecond must be 0 when hour is 24"))),
-                    687);
+                    704);
         }
         if (th == 0 && tm == 0 && ts == 0) {
             tzi = ::snk::datetime::snk_h_class_timezoneZd_utc;  SNK_KEEP(tzi);
@@ -4039,7 +4323,7 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
                     py::own::add<1>(py::own::mul<1>(
                     py::own::add<1>(py::own::add<3>(th * 3600, tm * 60), ts), Int(US_)), tus));
                     SNK_KEEP(total);
-            // L694: tzi = timezone(timedelta(microseconds=total))
+            // L711: tzi = timezone(timedelta(microseconds=total))
             timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4047,67 +4331,67 @@ std::tuple<Int, Int, Int, Int, snk_h_type_tzinfo*, bool> _parse_isoformat_time(s
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
                     std::variant<double, Int>{std::in_place_index<1>, 0},
-                    std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(694);
+                    std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(711);
             tzi = py::init(py::make<timezone>(), timedelta_1, Optional<str>{py::nothing});
-                    SNK_KEEP(tzi); SNK_CHECK(694);
+                    SNK_KEEP(tzi); SNK_CHECK(711);
         }
     }
             SNK_DROP(tstr);
     if (bad_hour) {
-        // L696: raise ValueError(_HOUR_24)
+        // L713: raise ValueError(_HOUR_24)
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("minute, second, and microsecond must be 0 when hour is 24"))), 696);
+                py::box(str("minute, second, and microsecond must be 0 when hour is 24"))), 713);
     }
     return {hour, minute, second, microsecond, tzi, next_day};
 }
 
-// L700: def _check_finite(x: float) -> None:
+// L717: def _check_finite(x: float) -> None:
 void _check_finite(double x)
 {
     SNK_LIB_FRAME(void);
 
     if (py::math::isnan(x)) {
-        // L702: raise ValueError("cannot convert float NaN to integer")
+        // L719: raise ValueError("cannot convert float NaN to integer")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("cannot convert float NaN to integer"))), 702);
+                py::box(str("cannot convert float NaN to integer"))), 719);
     }
     if (py::math::isinf(x)) {
-        // L704: raise OverflowError("cannot convert float infinity to integer")
+        // L721: raise OverflowError("cannot convert float infinity to integer")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("cannot convert float infinity to integer"))), 704);
+                py::box(str("cannot convert float infinity to integer"))), 721);
     }
 }
 
-// L1093: def _floor_seconds(timestamp: int | float) -> int:
+// L1157: def _floor_seconds(timestamp: int | float) -> int:
 Int _floor_seconds(std::variant<double, Int> timestamp)
 {
     SNK_LIB_FRAME(Int);
 
     if (timestamp.index() == 0) {
         if (py::math::isnan(*std::get_if<0>(&timestamp))) {
-            // L1096: raise ValueError("Invalid value NaN (not a number)")
+            // L1160: raise ValueError("Invalid value NaN (not a number)")
             SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(str("Invalid value NaN (not a number)"))), 1096);
+                    py::box(str("Invalid value NaN (not a number)"))), 1160);
         }
         if (!(-1e17 < *std::get_if<0>(&timestamp) && *std::get_if<0>(&timestamp) < 1e17)) {
-            // L1098: raise OverflowError("timestamp out of range for platform time_t")
+            // L1162: raise OverflowError("timestamp out of range for platform time_t")
             SNK_RAISE(py::exception_with<OverflowError>(
-                    py::box(str("timestamp out of range for platform time_t"))), 1098);
+                    py::box(str("timestamp out of range for platform time_t"))), 1162);
         }
-        // L1099: return _math.floor(timestamp)
-        Int floor_1 = ::snk::math::floor(timestamp);  SNK_CHECK(1099);
+        // L1163: return _math.floor(timestamp)
+        Int floor_1 = ::snk::math::floor(timestamp);  SNK_CHECK(1163);
         return floor_1;
     }
     if (!(-std::int64_t{100000000000000000} < *std::get_if<1>(&timestamp) &&
             *std::get_if<1>(&timestamp) < std::int64_t{100000000000000000})) {
-        // L1101: raise OverflowError("timestamp out of range for platform time_t")
+        // L1165: raise OverflowError("timestamp out of range for platform time_t")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("timestamp out of range for platform time_t"))), 1101);
+                py::box(str("timestamp out of range for platform time_t"))), 1165);
     }
     return *std::get_if<1>(&timestamp);
 }
 
-// L1105: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+// L1169: def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
 timedelta* _check_utc_offset(timedelta* offset)
 {
     SNK_LIB_FRAME(timedelta*);
@@ -4117,19 +4401,19 @@ timedelta* _check_utc_offset(timedelta* offset)
     }
     Int us = offset->_to_microseconds();
     if (!(-DAY_SECONDS_ * US_ < us && us < DAY_SECONDS_ * US_)) {
-        // L1110: raise ValueError("offset must be a timedelta strictly between "
+        // L1174: raise ValueError("offset must be a timedelta strictly between "
         //                         f"-timedelta(hours=24) and timedelta(hours=24), not {offset!r}")
-        str tmp_1 = str(repr_text(offset));  SNK_CHECK(1110);
+        str tmp_1 = str(repr_text(offset));  SNK_CHECK(1174);
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 py::format(
                 "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24), not ",
-                tmp_1))), 1110);
+                tmp_1))), 1174);
     }
     return offset;
 }
 
-// L1429: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+// L1493: def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
 // replace()'s tzinfo argument: True (the default) keeps the old one
 snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::monostate> new_,
         snk_h_type_tzinfo* old)
@@ -4143,17 +4427,17 @@ snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::mono
         return *std::get_if<1>(&new_);
     }
     if (!*std::get_if<0>(&new_)) {
-        // L1436: raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type
+        // L1500: raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type
         //         'bool'")
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'"))),
-                1436);
+                1500);
     }
     return old;
 }
 
-// L1440: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+// L1504: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b)
 {
     if (a == none || b == none) {
@@ -4162,7 +4446,7 @@ SNK_SMALL bool _same_offset(timedelta* a, timedelta* b)
     return a->eq_(b);
 }
 
-// L1919: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+// L1996: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
 datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold)
 {
@@ -4171,24 +4455,24 @@ datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold)
             (py::shadow::ErasedWide) held_2, (Int) hh, (py::shadow::ErasedWide) held_3);
 
     auto held = py::divmod_int(t, DAY_SECONDS_);  SNK_KEEP(held);
-    auto& [days, rem] = held;  SNK_CHECK(1921);
+    auto& [days, rem] = held;  SNK_CHECK(1998);
     Int ordinal = days + EPOCH_ORDINAL_;
-    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(1923);
+    ::snk::datetime::_check_ordinal(ordinal);  SNK_CHECK(2000);
     auto held_2 = ::snk::datetime::_ord2ymd(ordinal);  SNK_KEEP(held_2);
-    auto& [y, m, d] = held_2;  SNK_CHECK(1924);
-    // L1925: hh, rem = divmod(rem, 3600)
-    std::pair<Int, Int> values_1 = py::divmod_int(rem, 3600);  SNK_CHECK(1925);
+    auto& [y, m, d] = held_2;  SNK_CHECK(2001);
+    // L2002: hh, rem = divmod(rem, 3600)
+    std::pair<Int, Int> values_1 = py::divmod_int(rem, 3600);  SNK_CHECK(2002);
     Int hh = values_1.first;  SNK_KEEP(hh);
     rem = values_1.second;  SNK_KEEP(held);
     auto held_3 = py::divmod_int(rem, 60);  SNK_KEEP(held_3);
-    auto& [mm, ss] = held_3;  SNK_CHECK(1926);
-    // L1927: return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
+    auto& [mm, ss] = held_3;  SNK_CHECK(2003);
+    // L2004: return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
     datetime* datetime_1 = py::init(py::make<datetime>(), y, m, d, hh, mm, ss, us, tz, fold);
-            SNK_CHECK(1927);
+            SNK_CHECK(2004);
     return datetime_1;
 }
 
-// L1930: def _mktime(t: int, fold: int) -> int:
+// L2007: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
 Int _mktime(Int t, Int fold)
 {
@@ -4196,16 +4480,16 @@ Int _mktime(Int t, Int fold)
 
     std::int64_t max_fold_seconds = 24 * 3600;
 
-    Int a = py::time::local_offset(t);  SNK_CHECK(1934);
+    Int a = py::time::local_offset(t);  SNK_CHECK(2011);
     Int u1 = t - a;
-    // L1936: t1 = u1 + _local_offset(u1)
-    Int tmp_1 = py::time::local_offset(u1);  SNK_CHECK(1936);
+    // L2013: t1 = u1 + _local_offset(u1)
+    Int tmp_1 = py::time::local_offset(u1);  SNK_CHECK(2013);
     Int t1 = u1 + tmp_1;
     Int b = 0;
     Int u2;
     if (t1 == t) {
         u2 = u1 + (fold != 0 ? Int(max_fold_seconds) : Int(-max_fold_seconds));
-        b = py::time::local_offset(u2);  SNK_CHECK(1943);
+        b = py::time::local_offset(u2);  SNK_CHECK(2020);
         if (a == b) {
             return u1;
         }
@@ -4213,8 +4497,8 @@ Int _mktime(Int t, Int fold)
         b = t1 - u1;
     }
     u2 = t - b;
-    // L1949: t2 = u2 + _local_offset(u2)
-    Int tmp_2 = py::time::local_offset(u2);  SNK_CHECK(1949);
+    // L2026: t2 = u2 + _local_offset(u2)
+    Int tmp_2 = py::time::local_offset(u2);  SNK_CHECK(2026);
     Int t2 = u2 + tmp_2;
     if (t2 == t) {
         return u2;
@@ -4234,7 +4518,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
 
-    ::snk::math::snk_h_init();  SNK_CHECK(39);
+    ::snk::math::snk_h_init();  SNK_CHECK(33);
     ::snk::datetime::FIXED_ =
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
@@ -4342,7 +4626,7 @@ void snk_h_top()
         return py::of_rows<list<str>>(snk_rows_);
     }());
 
-    // L720: min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
+    // L737: min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
     timedelta* timedelta_1 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, -::snk::datetime::MAX_DAYS_},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4350,10 +4634,10 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(720);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(737);
     ::snk::datetime::snk_h_class_timedeltaZd_min = py::stored_global<timedelta*>(timedelta_1);
-            SNK_CHECK(720);
-    // L721: max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
+            SNK_CHECK(737);
+    // L738: max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
     //                                            microseconds=999999)
     timedelta* timedelta_2 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, ::snk::datetime::MAX_DAYS_},
@@ -4362,10 +4646,10 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 59},
             std::variant<double, Int>{std::in_place_index<1>, 23},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(721);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(738);
     ::snk::datetime::snk_h_class_timedeltaZd_max = py::stored_global<timedelta*>(timedelta_2);
-            SNK_CHECK(721);
-    // L723: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+            SNK_CHECK(738);
+    // L740: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_3 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4373,19 +4657,19 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(723);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(740);
     ::snk::datetime::snk_h_class_timedeltaZd_resolution =
-            py::stored_global<timedelta*>(timedelta_3);  SNK_CHECK(723);
+            py::stored_global<timedelta*>(timedelta_3);  SNK_CHECK(740);
 
-    // L913: min: ClassVar[date] = date(1, 1, 1)
-    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), 1, 1, 1);  SNK_CHECK(913);
+    // L964: min: ClassVar[date] = date(1, 1, 1)
+    snk_h_type_date* date_1 = py::init(py::make<snk_h_type_date>(), 1, 1, 1);  SNK_CHECK(964);
     ::snk::datetime::snk_h_class_dateZd_min = py::stored_global<snk_h_type_date*>(date_1);
-            SNK_CHECK(913);
-    // L914: max: ClassVar[date] = date(9999, 12, 31)
-    snk_h_type_date* date_2 = py::init(py::make<snk_h_type_date>(), 9999, 12, 31);  SNK_CHECK(914);
+            SNK_CHECK(964);
+    // L965: max: ClassVar[date] = date(9999, 12, 31)
+    snk_h_type_date* date_2 = py::init(py::make<snk_h_type_date>(), 9999, 12, 31);  SNK_CHECK(965);
     ::snk::datetime::snk_h_class_dateZd_max = py::stored_global<snk_h_type_date*>(date_2);
-            SNK_CHECK(914);
-    // L915: resolution: ClassVar[timedelta] = timedelta(days=1)
+            SNK_CHECK(965);
+    // L966: resolution: ClassVar[timedelta] = timedelta(days=1)
     timedelta* timedelta_4 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4393,11 +4677,11 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(915);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(966);
     ::snk::datetime::snk_h_class_dateZd_resolution = py::stored_global<timedelta*>(timedelta_4);
-            SNK_CHECK(915);
+            SNK_CHECK(966);
 
-    // L1157: utc: ClassVar[timezone] = timezone(timedelta(0))
+    // L1221: utc: ClassVar[timezone] = timezone(timedelta(0))
     timedelta* timedelta_5 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4405,12 +4689,12 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1157);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1221);
     timezone* timezone_1 = py::init(py::make<timezone>(), timedelta_5, Optional<str>{py::nothing});
-            SNK_CHECK(1157);
+            SNK_CHECK(1221);
     ::snk::datetime::snk_h_class_timezoneZd_utc = py::stored_global<timezone*>(timezone_1);
-            SNK_CHECK(1157);
-    // L1161: min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
+            SNK_CHECK(1221);
+    // L1225: min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
     timedelta* timedelta_6 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4418,12 +4702,12 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1161);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1225);
     timezone* timezone_2 = py::init(py::make<timezone>(), timedelta_6, Optional<str>{py::nothing});
-            SNK_CHECK(1161);
+            SNK_CHECK(1225);
     ::snk::datetime::snk_h_class_timezoneZd_min = py::stored_global<timezone*>(timezone_2);
-            SNK_CHECK(1161);
-    // L1162: max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
+            SNK_CHECK(1225);
+    // L1226: max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
     timedelta* timedelta_7 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4431,26 +4715,26 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1162);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1226);
     timezone* timezone_3 = py::init(py::make<timezone>(), timedelta_7, Optional<str>{py::nothing});
-            SNK_CHECK(1162);
+            SNK_CHECK(1226);
     ::snk::datetime::snk_h_class_timezoneZd_max = py::stored_global<timezone*>(timezone_3);
-            SNK_CHECK(1162);
+            SNK_CHECK(1226);
 
     ::snk::datetime::UTC = py::stored_global<timezone*>(
             ::snk::datetime::snk_h_class_timezoneZd_utc);
 
-    // L1232: min: ClassVar[time] = time(0, 0, 0)
+    // L1296: min: ClassVar[time] = time(0, 0, 0)
     snk_h_type_time* time_1 = py::init(py::make<snk_h_type_time>(), 0, 0, 0, 0, nullptr, 0);
-            SNK_CHECK(1232);
+            SNK_CHECK(1296);
     ::snk::datetime::snk_h_class_timeZd_min = py::stored_global<snk_h_type_time*>(time_1);
-            SNK_CHECK(1232);
-    // L1233: max: ClassVar[time] = time(23, 59, 59, 999999)
+            SNK_CHECK(1296);
+    // L1297: max: ClassVar[time] = time(23, 59, 59, 999999)
     snk_h_type_time* time_2 = py::init(py::make<snk_h_type_time>(), 23, 59, 59, 999999, nullptr, 0);
-            SNK_CHECK(1233);
+            SNK_CHECK(1297);
     ::snk::datetime::snk_h_class_timeZd_max = py::stored_global<snk_h_type_time*>(time_2);
-            SNK_CHECK(1233);
-    // L1234: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+            SNK_CHECK(1297);
+    // L1298: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_8 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4458,21 +4742,21 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1234);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1298);
     ::snk::datetime::snk_h_class_timeZd_resolution = py::stored_global<timedelta*>(timedelta_8);
-            SNK_CHECK(1234);
+            SNK_CHECK(1298);
 
-    // L1459: min: ClassVar[datetime] = datetime(1, 1, 1)
+    // L1523: min: ClassVar[datetime] = datetime(1, 1, 1)
     datetime* datetime_1 = py::init(py::make<datetime>(), 1, 1, 1, 0, 0, 0, 0, nullptr, 0);
-            SNK_CHECK(1459);
+            SNK_CHECK(1523);
     ::snk::datetime::snk_h_class_datetimeZd_min = py::stored_global<datetime*>(datetime_1);
-            SNK_CHECK(1459);
-    // L1460: max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
+            SNK_CHECK(1523);
+    // L1524: max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
     datetime* datetime_2 = py::init(py::make<datetime>(), 9999, 12, 31, 23, 59, 59, 999999, nullptr,
-            0);  SNK_CHECK(1460);
+            0);  SNK_CHECK(1524);
     ::snk::datetime::snk_h_class_datetimeZd_max = py::stored_global<datetime*>(datetime_2);
-            SNK_CHECK(1460);
-    // L1461: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+            SNK_CHECK(1524);
+    // L1525: resolution: ClassVar[timedelta] = timedelta(microseconds=1)
     timedelta* timedelta_9 = py::init_rooted(py::make<timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -4480,9 +4764,9 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1461);
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(1525);
     ::snk::datetime::snk_h_class_datetimeZd_resolution = py::stored_global<timedelta*>(timedelta_9);
-            SNK_CHECK(1461);
+            SNK_CHECK(1525);
 }
 
 // The module's initialisation (../../stdlib/datetime.py's top): it runs once, at the first import

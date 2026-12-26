@@ -7,7 +7,7 @@
 // round (a half to even, with ndigits of floats and ints), divmod, pow with a modulus (a
 // negative exponent through the inverse), hex, bin, oct, format, hash (CPython 3.14's values of
 // ints, floats, bools, tuples, frozensets and Enum members; strs are hashed as CPython hashes
-// them under PYTHONHASHSEED=0, which the corpus test sets), issubclass of class names, the
+// them under the same seed, which the corpus test sets), issubclass of class names, the
 // iterators of iter(), reversed(), map() and filter() (in for loops, in the builtins that take
 // their elements, and as values with next()), and frozenset (as a dict key and a set's element).
 // The last line is a pow() with a modulus whose base has no inverse (ValueError).

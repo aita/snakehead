@@ -140,7 +140,7 @@ SNK_SMALL bool Node::eq_(Node* o)
 // L42: @cache def total(self, n: int) -> int:
 SNK_SMALL Int Node::_cached_functools_cache_methods_4_Node_total(Int n)
 {
-    this->runs += 1;
+    this->runs = py::counted(this->runs, 1, "Node.runs");
     return this->k + n;
 }
 
@@ -433,8 +433,8 @@ void main()
                     (str) cached_GridZd_name_2, (str) cached_GridZd_name_3,
                     (str) cached_GridZd_name_4, (str) cached_GridZd_name_5,
                     (py::shadow::ErasedWide) held, (Int) cached_NodeZd_total_1,
-                    (Int) cached_NodeZd_total_2, (Int) snk_u, (Int) snk_u_1,
-                    (Int) cached_NodeZd_total_3, (Int) go_1, (Int) go_2, (Int) apply_1);
+                    (Int) cached_NodeZd_total_2, (Int) cached_NodeZd_total_3, (Int) go_1,
+                    (Int) go_2, (Int) apply_1);
     // L59: print(g.ways(0, 0), Grid.ways.cache_info())
     Int cached_GridZd_ways_1 = functools_cache_methods::snk_h_cached_GridZd_ways(4, g, 0, 0);
             SNK_KEEP(cached_GridZd_ways_1); SNK_CHECK_GC(59);
@@ -474,8 +474,8 @@ void main()
             SNK_KEEP(cached_NodeZd_total_1); SNK_CHECK(70);
     Int cached_NodeZd_total_2 = functools_cache_methods::snk_h_cached_NodeZd_total(3, b, 1);
             SNK_KEEP(cached_NodeZd_total_2); SNK_CHECK(70);
-    Int snk_u = a->runs;  SNK_KEEP(snk_u);
-    Int snk_u_1 = b->runs;  SNK_KEEP(snk_u_1);
+    std::int64_t snk_u = a->runs;
+    std::int64_t snk_u_1 = b->runs;
     Int cached_NodeZd_total_3 = functools_cache_methods::snk_h_cached_NodeZd_total(3, a, 2);
             SNK_KEEP(cached_NodeZd_total_3); SNK_CHECK(70);
     Int cached_NodeZd_total_4 = functools_cache_methods::snk_h_cached_NodeZd_total(10, a, 2);

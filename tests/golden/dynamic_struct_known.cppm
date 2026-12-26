@@ -113,6 +113,11 @@ inline Any m{};
 inline Any n{};
 inline str E1{};
 inline Int SIZE{};
+inline bool snk_h_set_Zudyncls_ReaderZd_HEAD{};
+inline bool snk_h_set_long{};
+inline bool snk_h_set_r{};
+inline bool snk_h_set_Zudyncls_HZd_FMT{};
+inline bool snk_h_set_m{};
 inline bool snk_h_set_n{};
 
 // L11: def local(d):

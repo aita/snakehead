@@ -95,7 +95,7 @@ raw pointer, so a collector that moves objects may run between two reads.
   its bytes). The register VM takes 9 times CPython's time.
 - **The dev profile** does not optimise, and the engine is a loop over instructions: 8 times CPython's
   time there. So `re/_engine.py` is built with `-O1` in it too, which makes it 2.8 times
-  (stdlib.md, "Engines"; question 5).
+  ([stdlib-port.md](../stdlib-port.md), "Engines"; question 5).
 
 ## 5. What a typed program sees
 

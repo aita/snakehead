@@ -6,18 +6,18 @@ file class_method_attributes.cppm class_method_attributes.py
 56 30 class Registry:
 74 47 class Shares(Registry):
 82 51 class Own(Registry):
-g 126
-127 51 class Own(Registry):
-g 130
-131 51 class Own(Registry):
-g 156
-157 51 class Own(Registry):
-g 177
-178 51 class Own(Registry):
-g 181
-182 51 class Own(Registry):
-g 184
-185 51 class Own(Registry):
+g 127
+128 51 class Own(Registry):
+g 131
+132 51 class Own(Registry):
+g 157
+158 51 class Own(Registry):
+g 178
+179 51 class Own(Registry):
+g 182
+183 51 class Own(Registry):
+g 185
+186 51 class Own(Registry):
 file class_method_attributes.impl.cpp class_method_attributes.py
 0 71 main()
 28 35 def add(cls, key):
@@ -52,21 +52,21 @@ f 118 137 24 get
 175 61 Shares.add(2)
 176 62 Own.add(3)
 178 63 print(Registry.show(), Shares.show(), Own.show(), Shares.entries is Registry.entries)
-185 64 try:
-186 65 Own.missing()
-l 186 187
-189 67 print(e)
-l 188 191
-f 147 192 55 main
-195 0 
-213 6 total = 0
-215 7 label = "c"
-217 21 _one = None
-220 31 entries = {}
-223 32 tag = "R"
-225 48 tag = "S"
-228 52 entries = {}
-f 196 232 1 <module>
-236 0 
-255 55 def main():
-260 71 main()
+188 64 try:
+189 65 Own.missing()
+l 189 190
+192 67 print(e)
+l 191 194
+f 147 195 55 main
+198 0 
+216 6 total = 0
+218 7 label = "c"
+220 21 _one = None
+223 31 entries = {}
+226 32 tag = "R"
+228 48 tag = "S"
+231 52 entries = {}
+f 199 236 1 <module>
+240 0 
+259 55 def main():
+264 71 main()

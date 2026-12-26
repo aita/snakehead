@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 87 def _log(x: float, /) -> float: ...
-60 90 def _ln(x: int | float) -> float:
-64 93 if isinstance(x, int):
-66 94 return _log_int(x, 0)
-70 95 return _log(x)
-75 99 def _log2(x: float, /) -> float: ...
-85 103 def _log10(x: float, /) -> float: ...
-96 106 def _log_by(x: float, which: int) -> float:
-101 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-122 111 def _log_int(x: int, which: int) -> float:
-126 114 if x <= 0:
-128 115 raise ValueError("expected a positive input")
-130 116 e = _bit_length(x)
-131 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-133 118 return _log_by(float(x), which)
-138 119 m = x >> (e - 64)
-139 120 if m << (e - 64) != x:
-140 121 m |= 1   # (what is cut off, for the rounding of float(m))
-143 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-165 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-169 144 if base is None:
-171 145 return _ln(x)
-175 146 return _ln(x) / _ln(base)
-184 153 def log2(x: int | float, /) -> float:
-188 155 if isinstance(x, int):
-190 156 return _log_int(x, 1)
-194 157 return _log2(x)
-200 164 def log10(x: int | float, /) -> float:
-204 166 if isinstance(x, int):
-206 167 return _log_int(x, 2)
-210 168 return _log10(x)
-220 712 def _bit_length(n: int) -> int:
-222 714 return n.bit_length()
-230 46 inf: Final = float("inf")
-238 47 nan: Final = float("nan")
-244 46 inf: Final = float("inf")
+50 87 def _log(x: float, /) -> float: ...
+62 90 def _ln(x: int | float) -> float:
+66 93 if isinstance(x, int):
+68 94 return _log_int(x, 0)
+72 95 return _log(x)
+77 99 def _log2(x: float, /) -> float: ...
+87 103 def _log10(x: float, /) -> float: ...
+98 106 def _log_by(x: float, which: int) -> float:
+103 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+124 111 def _log_int(x: int, which: int) -> float:
+128 114 if x <= 0:
+130 115 raise ValueError("expected a positive input")
+132 116 e = _bit_length(x)
+133 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+135 118 return _log_by(float(x), which)
+140 119 m = x >> (e - 64)
+141 120 if m << (e - 64) != x:
+142 121 m |= 1   # (what is cut off, for the rounding of float(m))
+145 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+167 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+171 144 if base is None:
+173 145 return _ln(x)
+177 146 return _ln(x) / _ln(base)
+186 153 def log2(x: int | float, /) -> float:
+190 155 if isinstance(x, int):
+192 156 return _log_int(x, 1)
+196 157 return _log2(x)
+202 164 def log10(x: int | float, /) -> float:
+206 166 if isinstance(x, int):
+208 167 return _log_int(x, 2)
+212 168 return _log10(x)
+222 726 def _bit_length(n: int) -> int:
+224 728 return n.bit_length()
+232 46 inf: Final = float("inf")
+240 47 nan: Final = float("nan")
+246 46 inf: Final = float("inf")
 file dynamic_math_log.cppm dynamic_math_log.py
 file dynamic_math_log.impl.cpp dynamic_math_log.py
 29 7 def show(f, *a):

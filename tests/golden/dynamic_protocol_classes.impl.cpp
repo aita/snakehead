@@ -22,6 +22,9 @@ using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_protocol_classes.py";
 
+// L7: def area(self):
+SNK_SMALL void HasArea::area() {}
+
 // L11: def __init__(self, n):
 SNK_SMALL void Square::init_(Int n)
 {
@@ -105,6 +108,13 @@ void snk_h_start()
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
+
+void HasArea::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(HasArea, "HasArea", "__main__");
 
 void Square::trace_fields(py::Tracer& t) const
 {

@@ -236,6 +236,10 @@ inline L* o{};
 inline bool snk_h_set_o{};
 inline Q* q{};
 inline bool snk_h_set_q{};
+inline bool snk_h_set_Zudyncls_SZd_x{};
+inline bool snk_h_set_Zudyncls_TZd_x{};
+inline bool snk_h_set_Zudyncls_TZd_y{};
+inline bool snk_h_set_Zudyncls_VZd_x{};
 inline P* s{};
 inline bool snk_h_set_s{};
 

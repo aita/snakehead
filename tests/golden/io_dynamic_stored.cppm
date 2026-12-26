@@ -41,6 +41,7 @@ struct Out : Object {
 };
 
 inline str d{};
+inline bool snk_h_set_d{};
 inline str p{};
 inline bool snk_h_set_p{};
 inline Out* o{};

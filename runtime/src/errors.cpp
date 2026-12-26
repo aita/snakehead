@@ -1340,8 +1340,22 @@ void set_context(BaseException* e, BaseException* handled)
 
 }  // namespace
 
+#if defined(SNAKEHEAD_VM_LOADING)
+namespace dyn {
+extern bool watching_lists;   // (dynamic.hpp)
+}
+namespace loading {
+void note_refused(std::string_view why);
+}
+#endif
 void raise(BaseException* e)
 {
+#if defined(SNAKEHEAD_VM_LOADING)
+    // (`snakehead test`: an exception of dynamic code's own modules, stdlib/_dyn_*.py, that says so is a refusal)
+    if (dyn::watching_lists && args_size(e) == 1 && any_is_str(arg_at(e, 0)))
+        if (const str text = unbox_str(arg_at(e, 0)); text.view().find("Snakehead") != std::string_view::npos)
+            loading::note_refused(text.view());
+#endif
     Context& c = ctx();
     // a raise where nothing can test: no host entry under way, or a host function called through
     // host_call innermost (COMPILER.md "Exceptions", question 5)

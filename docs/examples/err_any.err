@@ -1,0 +1,1 @@
+err_any.py:5:12: error: an Any value must be narrowed before arithmetic: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)

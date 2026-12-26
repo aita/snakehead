@@ -54,9 +54,9 @@ void Body::step(double dt)
     SNK_DEF("step", 33, void);
 
     this->pos = this->pos + this->vel.scaled(dt);
-    Int n = this->steps;
+    std::int64_t n = this->steps;
     if (0 <= n && n < 1000000) {
-        this->steps = py::small(n.value() + 1);
+        this->steps = n + 1;
     }
 }
 

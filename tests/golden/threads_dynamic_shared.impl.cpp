@@ -81,16 +81,13 @@ void one_thread()
     Any i = py::dyn::unbound();
     std::int64_t bad = 0;
             SNK_ROOTS(i, (Any) attribute_of_3, (str) tmp_1, (Any) attribute_value_3, (str) tmp_2,
-                    (str) tmp_3, (Any) snk_u, (Any) snk_u_1, (Any) tmp_4, (str) tmp_5, (Any) tmp_7,
-                    (str) tmp_8, (Int) held34, (Any) tmp_10, (Any) held34_2, (Int) held34_3);
+                    (str) tmp_3, (Any) snk_u, (Any) tmp_4, (str) tmp_5, (Any) tmp_7, (str) tmp_8,
+                    (Int) held34, (Any) tmp_10, (Any) held34_2, (Int) held34_3);
     for (std::int64_t _dyn_i_27_4 = 0; _dyn_i_27_4 < 60; ) {  SNK_GC_POLL(27);
         const std::int64_t _dyn_i_27_4_end_1 = py::range_block_end(_dyn_i_27_4, 60, 1);
         for (; _dyn_i_27_4 < _dyn_i_27_4_end_1; _dyn_i_27_4++) {  SNK_GC();
             i = py::box(Int(_dyn_i_27_4));  SNK_KEEP(i);
             // L28: SEEN.add("key-" + str(i))
-            // L28: SEEN.add("key-" + str(i))
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                    py::FaultKind::NameError, "name 'SEEN' is not defined"), 28);
             Any attribute_of_3 = py::dyn::method_held(site_add_1,
                     py::load_global(threads_dynamic_shared::SEEN));
                     SNK_KEEP(attribute_of_3); SNK_CHECK(28);
@@ -102,24 +99,17 @@ void one_thread()
             // L29: OBJ.b = "val-" + str(i)
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                     SNK_KEEP(tmp_2); SNK_CHECK(29);
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_OBJ),
-                    py::FaultKind::NameError, "name 'OBJ' is not defined"), 29);
             py::dyn::setattr(site_b_1, py::box(py::load_global(threads_dynamic_shared::OBJ)),
                     py::box("val-" + tmp_2));  SNK_CHECK(29);
             // L30: KEYED[(i, "k")] = ["v" + str(i)]
             str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
                     SNK_KEEP(tmp_3); SNK_CHECK(30);
             Any snk_u = py::box(list<Any>{py::box("v" + tmp_3)});  SNK_KEEP(snk_u);
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                    py::FaultKind::NameError, "name 'KEYED' is not defined"), 30);
-            Any snk_u_1 = py::load_global(threads_dynamic_shared::KEYED);  SNK_KEEP(snk_u_1);
-            py::dyn::setitem(snk_u_1, py::box(std::pair<Any, Any>{i, py::box(str("k"))}), snk_u);
-                    SNK_CHECK(30);
+            py::dyn::setitem(py::load_global(threads_dynamic_shared::KEYED),
+                    py::box(std::pair<Any, Any>{i, py::box(str("k"))}), snk_u);  SNK_CHECK(30);
             threads_dynamic_shared::churn(200);  SNK_CHECK(31);
             // L32: if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
             //          bad += 1
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_OBJ),
-                    py::FaultKind::NameError, "name 'OBJ' is not defined"), 32);
             Any tmp_4 = py::dyn::getattr(site_b_2,
                     py::box(py::load_global(threads_dynamic_shared::OBJ)));
                     SNK_KEEP(tmp_4); SNK_CHECK(32);
@@ -128,8 +118,6 @@ void one_thread()
             bool tmp_6 = py::dyn::ne(tmp_4, py::box("val-" + tmp_5));  SNK_CHECK(32);
             bool or_1 = tmp_6;
             if (!or_1) {
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                        py::FaultKind::NameError, "name 'KEYED' is not defined"), 32);
                 Any tmp_7 = py::dyn::getitem(py::load_global(threads_dynamic_shared::KEYED),
                         py::box(std::pair<Any, Any>{i, py::box(str("k"))}));
                         SNK_KEEP(tmp_7); SNK_CHECK(32);
@@ -139,27 +127,21 @@ void one_thread()
                         SNK_DROP(tmp_7, tmp_8); SNK_CHECK(32);
                 or_1 = tmp_9;
             }
-                    SNK_DROP(attribute_of_3, attribute_value_3, snk_u, snk_u_1, tmp_1, tmp_2);
-                    SNK_DROP(tmp_3, tmp_4, tmp_5);
+                    SNK_DROP(attribute_of_3, attribute_value_3, snk_u, tmp_1, tmp_2, tmp_3, tmp_4);
+                    SNK_DROP(tmp_5);
             if (or_1) {
                 bad += 1;
             }
         }
     }
     // L34: print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
-    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-            py::FaultKind::NameError, "name 'SEEN' is not defined"), 34);  SNK_GC();
     Int held34 = py::dyn::len(py::load_global(threads_dynamic_shared::SEEN));
-            SNK_KEEP(held34); SNK_CHECK(34);
-    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-            py::FaultKind::NameError, "name 'SEEN' is not defined"), 34);  SNK_GC();
+            SNK_KEEP(held34); SNK_CHECK_GC(34);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "sorted",
             {py::load_global(threads_dynamic_shared::SEEN)});
             SNK_KEEP(tmp_10); SNK_DROP(i); SNK_CHECK_GC(34);
     Any held34_2 = py::dyn::getslice(tmp_10, Any(), py::box(Int(3)), Any());
             SNK_KEEP(held34_2); SNK_DROP(tmp_10); SNK_CHECK_GC(34);
-    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-            py::FaultKind::NameError, "name 'KEYED' is not defined"), 34);  SNK_GC();
     Int held34_3 = py::dyn::len(py::load_global(threads_dynamic_shared::KEYED));
             SNK_KEEP(held34_3); SNK_CHECK(34);
     py::print_in_turn(bad, held34, held34_2, held34_3);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
@@ -179,11 +161,10 @@ void change(Any who)
     static constinit const py::dyn::Site site_pop_3{"pop"};
     static constinit const py::dyn::Site site_pop_4{"pop"};
     str key;
-            SNK_ROOTS(who, key, (Int) i_2, (Int) who_2, (str) value_1, (Any) snk_u, (str) tmp_1,
-                    (Any) snk_u_1, (Any) snk_u_2, (str) value_2, (Any) attribute_of_4, (str) tmp_2,
-                    (Any) snk_u_3, (Any) snk_u_4, (Any) snk_u_5, (Any) tmp_3, (Any) snk_u_6,
-                    (Any) snk_u_7, (str) tmp_4, (Any) snk_u_8, (Any) attribute_of_7, (Any) tmp_5,
-                    (Any) snk_u_9);
+            SNK_ROOTS(who, key, (Int) i_2, (Int) who_2, (str) value_1, (str) tmp_1, (Any) snk_u,
+                    (str) value_2, (Any) attribute_of_4, (str) tmp_2, (Any) snk_u_1, (Any) tmp_3,
+                    (Any) snk_u_2, (Any) snk_u_3, (str) tmp_4, (Any) snk_u_4, (Any) attribute_of_7,
+                    (Any) tmp_5, (Any) snk_u_5);
     if (py::dyn::is_just_int(who)) {
         Int i_2 = 0;  SNK_KEEP(i_2);
         Int who_2 = py::unbox_int(who, nullptr);  SNK_KEEP(who_2); SNK_CHECK_GC(38);
@@ -195,54 +176,28 @@ void change(Any who)
                 str value_1 = py::format("s", who_2, "-", py::mod64(i_2.value(), 50));
                         SNK_KEEP(value_1); SNK_CHECK(39);
                 key = value_1;  SNK_KEEP(key);
-                // L40: SEEN.add(key)
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                        py::FaultKind::NameError, "name 'SEEN' is not defined"), 40);
                 py::dyn::callmethod(site_add_1, py::load_global(threads_dynamic_shared::SEEN),
                         {py::box(key)});  SNK_CHECK(40);
-                // L41: TABLE[key] = [who, i]
-                Any snk_u = py::box(list<Any>{py::box(who_2), py::box(i_2)});  SNK_KEEP(snk_u);
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_TABLE),
-                        py::FaultKind::NameError, "name 'TABLE' is not defined"), 41);
                 py::dyn::setitem(py::load_global(threads_dynamic_shared::TABLE), py::box(key),
-                        snk_u);  SNK_CHECK(41);
+                        py::box(list<Any>{py::box(who_2), py::box(i_2)}));  SNK_CHECK(41);
                 // L42: KEYED[(who + 100, i % 40)] = str(i)
                 str tmp_1 = py::to_str(i_2);  SNK_KEEP(tmp_1); SNK_CHECK(42);
-                Any snk_u_1 = py::box(tmp_1);  SNK_KEEP(snk_u_1);
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                        py::FaultKind::NameError, "name 'KEYED' is not defined"), 42);
                 py::dyn::setitem(py::load_global(threads_dynamic_shared::KEYED),
                         py::box(std::pair<Any, Any>{py::box(who_2 + 100),
-                        py::box(Int(py::mod64(i_2.value(), 40)))}), snk_u_1);  SNK_CHECK(42);
+                        py::box(Int(py::mod64(i_2.value(), 40)))}), py::box(tmp_1));  SNK_CHECK(42);
                 // L43: setattr(OBJ, "a" + str(who), [i, i])
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_OBJ),
-                        py::FaultKind::NameError, "name 'OBJ' is not defined"), 43);
-                Any snk_u_2 = py::box(py::load_global(threads_dynamic_shared::OBJ));
-                        SNK_KEEP(snk_u_2);
+                Any snk_u = py::box(py::load_global(threads_dynamic_shared::OBJ));  SNK_KEEP(snk_u);
                 str value_2 = py::format("a", who_2);  SNK_KEEP(value_2); SNK_CHECK(43);
                 py::dyn::run(py::dyn::Op(49), "setattr",
-                        {snk_u_2, py::box(value_2),
-                        py::box(list<Any>{py::box(i_2), py::box(i_2)})});
-                        SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1, value_1, value_2); SNK_CHECK(43);
+                        {snk_u, py::box(value_2), py::box(list<Any>{py::box(i_2), py::box(i_2)})});
+                        SNK_DROP(snk_u, tmp_1, value_1, value_2); SNK_CHECK(43);
                 if (py::mod64(i_2.value(), 3) == 0) {
-                    // L45: SEEN.discard(key)
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                            py::FaultKind::NameError, "name 'SEEN' is not defined"), 45);
                     py::dyn::callmethod(site_discard_1,
                             py::load_global(threads_dynamic_shared::SEEN), {py::box(key)});
                             SNK_CHECK(45);
-                    // L46: TABLE.pop(key, None)
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_TABLE),
-                            py::FaultKind::NameError, "name 'TABLE' is not defined"), 46);
                     py::dyn::callmethod(site_pop_1, py::load_global(threads_dynamic_shared::TABLE),
                             {py::box(key), Any()});  SNK_CHECK(46);
                     // L47: KEYED.pop((who + 100, i % 40), None)
-                    // L47: KEYED.pop((who + 100, i % 40), None)
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                            py::FaultKind::NameError, "name 'KEYED' is not defined"), 47);
                     Any attribute_of_4 = py::dyn::method_held(site_pop_2,
                             py::load_global(threads_dynamic_shared::KEYED));
                             SNK_KEEP(attribute_of_4); SNK_CHECK(47);
@@ -260,67 +215,44 @@ void change(Any who)
                 str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {who}));
                         SNK_KEEP(tmp_2); SNK_CHECK(39);
                 key = py::format("s", tmp_2, "-", py::mod64(i, 50));  SNK_KEEP(key);
-                // L40: SEEN.add(key)
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                        py::FaultKind::NameError, "name 'SEEN' is not defined"), 40);
                 py::dyn::callmethod(site_add_2, py::load_global(threads_dynamic_shared::SEEN),
                         {py::box(key)});  SNK_CHECK(40);
-                // L41: TABLE[key] = [who, i]
-                Any snk_u_3 = py::box(list<Any>{who, py::box(Int(i))});  SNK_KEEP(snk_u_3);
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_TABLE),
-                        py::FaultKind::NameError, "name 'TABLE' is not defined"), 41);
                 py::dyn::setitem(py::load_global(threads_dynamic_shared::TABLE), py::box(key),
-                        snk_u_3);  SNK_CHECK(41);
+                        py::box(list<Any>{who, py::box(Int(i))}));  SNK_CHECK(41);
                 // L42: KEYED[(who + 100, i % 40)] = str(i)
-                Any snk_u_4 = py::box(py::to_str(Int(i)));  SNK_KEEP(snk_u_4);
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                        py::FaultKind::NameError, "name 'KEYED' is not defined"), 42);
-                Any snk_u_5 = py::load_global(threads_dynamic_shared::KEYED);  SNK_KEEP(snk_u_5);
+                Any snk_u_1 = py::box(py::to_str(Int(i)));  SNK_KEEP(snk_u_1);
                 Any tmp_3 = py::dyn::add(who, py::box(Int(100)));  SNK_KEEP(tmp_3); SNK_CHECK(42);
-                Any snk_u_6 = py::box(std::pair<Any, Any>{tmp_3, py::box(Int(py::mod64(i, 40)))});
-                        SNK_KEEP(snk_u_6);
-                py::dyn::setitem(snk_u_5, snk_u_6, snk_u_4);  SNK_CHECK(42);
+                Any snk_u_2 = py::box(std::pair<Any, Any>{tmp_3, py::box(Int(py::mod64(i, 40)))});
+                        SNK_KEEP(snk_u_2);
+                py::dyn::setitem(py::load_global(threads_dynamic_shared::KEYED), snk_u_2, snk_u_1);
+                        SNK_CHECK(42);
                 // L43: setattr(OBJ, "a" + str(who), [i, i])
-                SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_OBJ),
-                        py::FaultKind::NameError, "name 'OBJ' is not defined"), 43);
-                Any snk_u_7 = py::box(py::load_global(threads_dynamic_shared::OBJ));
-                        SNK_KEEP(snk_u_7);
+                Any snk_u_3 = py::box(py::load_global(threads_dynamic_shared::OBJ));
+                        SNK_KEEP(snk_u_3);
                 str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {who}));
                         SNK_KEEP(tmp_4); SNK_CHECK(43);
-                Any snk_u_8 = py::box("a" + tmp_4);  SNK_KEEP(snk_u_8);
+                Any snk_u_4 = py::box("a" + tmp_4);  SNK_KEEP(snk_u_4);
                 py::dyn::run(py::dyn::Op(49), "setattr",
-                        {snk_u_7, snk_u_8, py::box(list<Any>{py::box(Int(i)), py::box(Int(i))})});
-                        SNK_DROP(snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, tmp_2);
-                        SNK_DROP(tmp_3, tmp_4); SNK_CHECK(43);
+                        {snk_u_3, snk_u_4, py::box(list<Any>{py::box(Int(i)), py::box(Int(i))})});
+                        SNK_DROP(snk_u_1, snk_u_2, snk_u_3, snk_u_4, tmp_2, tmp_3, tmp_4);
+                        SNK_CHECK(43);
                 if (py::mod64(i, 3) == 0) {
-                    // L45: SEEN.discard(key)
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                            py::FaultKind::NameError, "name 'SEEN' is not defined"), 45);
                     py::dyn::callmethod(site_discard_2,
                             py::load_global(threads_dynamic_shared::SEEN), {py::box(key)});
                             SNK_CHECK(45);
-                    // L46: TABLE.pop(key, None)
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_TABLE),
-                            py::FaultKind::NameError, "name 'TABLE' is not defined"), 46);
                     py::dyn::callmethod(site_pop_3, py::load_global(threads_dynamic_shared::TABLE),
                             {py::box(key), Any()});  SNK_CHECK(46);
                     // L47: KEYED.pop((who + 100, i % 40), None)
-                    // L47: KEYED.pop((who + 100, i % 40), None)
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                            py::FaultKind::NameError, "name 'KEYED' is not defined"), 47);
                     Any attribute_of_7 = py::dyn::method_held(site_pop_4,
                             py::load_global(threads_dynamic_shared::KEYED));
                             SNK_KEEP(attribute_of_7); SNK_CHECK(47);
                     // L47: KEYED.pop((who + 100, i % 40), None)
                     Any tmp_5 = py::dyn::add(who, py::box(Int(100)));
                             SNK_KEEP(tmp_5); SNK_CHECK(47);
-                    Any snk_u_9 = py::box(std::pair<Any, Int>{tmp_5, py::mod64(i, 40)});
-                            SNK_KEEP(snk_u_9); SNK_DROP(tmp_5);
-                    Any attribute_value_7 = py::dyn::call(attribute_of_7, {snk_u_9, Any()});
-                            SNK_DROP(attribute_of_7, snk_u_9); SNK_CHECK(47);
+                    Any snk_u_5 = py::box(std::pair<Any, Int>{tmp_5, py::mod64(i, 40)});
+                            SNK_KEEP(snk_u_5); SNK_DROP(tmp_5);
+                    Any attribute_value_7 = py::dyn::call(attribute_of_7, {snk_u_5, Any()});
+                            SNK_DROP(attribute_of_7, snk_u_5); SNK_CHECK(47);
                 }
             }
         }
@@ -341,31 +273,26 @@ void look(Any bad)
     static constinit const py::dyn::Site site_get_2{"get"};
     static constinit const py::dyn::Site site_append_5{"append"};
     Any both = py::dyn::unbound();
-            SNK_ROOTS(bad, both, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) tmp_3,
-                    (py::shadow::ErasedWide) held, (Int) who, (Any) snk_u_2, (str) value_1,
-                    (Any) pair, (Any) tmp_6, (Any) attribute_of_5, (Any) snk_u_3, (Any) v,
-                    (Any) tmp_10, (Any) tmp_12);
+            SNK_ROOTS(bad, both, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held, (Int) who,
+                    (Any) snk_u, (str) value_1, (Any) pair, (Any) tmp_6, (Any) attribute_of_5,
+                    (Any) snk_u_1, (Any) v, (Any) tmp_10, (Any) tmp_12);
     for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(51);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L52: if "key-1" not in SEEN:
             //          bad.append("in")
-            Any snk_u = py::box(str("key-1"));  SNK_KEEP(snk_u);
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                    py::FaultKind::NameError, "name 'SEEN' is not defined"), 52);
             bool tmp_1 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(20), "",
-                    {snk_u, py::load_global(threads_dynamic_shared::SEEN)}));  SNK_CHECK(52);
+                    {py::box(str("key-1")), py::load_global(threads_dynamic_shared::SEEN)}));
+                    SNK_CHECK(52);
             if (tmp_1) {
                 py::dyn::callmethod(site_append_1, bad, {py::box(str("in"))});  SNK_CHECK(53);
             }
             // L54: both = SEEN | {"extra"}
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_SEEN),
-                    py::FaultKind::NameError, "name 'SEEN' is not defined"), 54);
-            Any snk_u_1 = py::load_global(threads_dynamic_shared::SEEN);  SNK_KEEP(snk_u_1);
             Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(str("extra"))});
                     SNK_KEEP(tmp_2); SNK_CHECK(54);
-            both = py::dyn::bit_or(snk_u_1, tmp_2);  SNK_KEEP(both); SNK_CHECK(54);
+            both = py::dyn::bit_or(py::load_global(threads_dynamic_shared::SEEN), tmp_2);
+                    SNK_KEEP(both); SNK_CHECK(54);
             // L55: if not (both >= {"key-2", "key-3"}) or len(both) < 61:
             //          bad.append("or")
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_of",
@@ -384,16 +311,13 @@ void look(Any bad)
                 auto held = list<Int>{1, 2};  SNK_KEEP(held);
                 for (Int who : held) {  SNK_KEEP(who); SNK_GC_POLL(57);
                     // L58: pair = getattr(OBJ, "a" + str(who), [0, 0])
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_OBJ),
-                            py::FaultKind::NameError, "name 'OBJ' is not defined"), 58);
-                    Any snk_u_2 = py::box(py::load_global(threads_dynamic_shared::OBJ));
-                            SNK_KEEP(snk_u_2);
+                    Any snk_u = py::box(py::load_global(threads_dynamic_shared::OBJ));
+                            SNK_KEEP(snk_u);
                     str value_1 = py::format("a", who);  SNK_KEEP(value_1); SNK_CHECK(58);
                     Any pair = py::dyn::run(py::dyn::Op(49), "getattr",
-                            {snk_u_2, py::box(value_1),
+                            {snk_u, py::box(value_1),
                             py::box(list<Any>{py::box(Int(0)), py::box(Int(0))})});
-                            SNK_KEEP(pair); SNK_DROP(snk_u_2, value_1); SNK_CHECK(58);
+                            SNK_KEEP(pair); SNK_DROP(snk_u, value_1); SNK_CHECK(58);
                     // L59: if pair[0] != pair[1]:
                     //          bad.append("attribute")
                     Any tmp_6 = py::dyn::getitem(pair, py::box(Int(0)));
@@ -406,17 +330,14 @@ void look(Any bad)
                                 SNK_CHECK(60);
                     }
                     // L61: v = TABLE.get("s" + str(who) + "-1", [who, 0])
-                    SNK_REQUIRE(py::var_is_set(
-                            py::load_global(threads_dynamic_shared::snk_h_set_TABLE),
-                            py::FaultKind::NameError, "name 'TABLE' is not defined"), 61);
                     Any attribute_of_5 = py::dyn::method_held(site_get_1,
                             py::load_global(threads_dynamic_shared::TABLE));
                             SNK_KEEP(attribute_of_5); SNK_CHECK(61);
                     str value_2 = py::format("s", who, "-1");  SNK_CHECK(61);
-                    Any snk_u_3 = py::box(value_2);  SNK_KEEP(snk_u_3);
+                    Any snk_u_1 = py::box(value_2);  SNK_KEEP(snk_u_1);
                     Any tmp_9 = py::dyn::box_copy(list<Int>{who, 0});  SNK_CHECK(61);
-                    Any attribute_value_5 = py::dyn::call(attribute_of_5, {snk_u_3, tmp_9});
-                            SNK_DROP(attribute_of_5, snk_u_3); SNK_CHECK(61);
+                    Any attribute_value_5 = py::dyn::call(attribute_of_5, {snk_u_1, tmp_9});
+                            SNK_DROP(attribute_of_5, snk_u_1); SNK_CHECK(61);
                     Any v = attribute_value_5;  SNK_KEEP(v);
                     // L62: if v[0] != who:
                     //          bad.append("table")
@@ -430,11 +351,9 @@ void look(Any bad)
                     }
                 }
             }
-                    SNK_DROP(snk_u, snk_u_1, tmp_2, tmp_3);
+                    SNK_DROP(tmp_2, tmp_3);
             // L64: if KEYED.get((5, "k")) != ["v5"]:
             //          bad.append("keyed")
-            SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_KEYED),
-                    py::FaultKind::NameError, "name 'KEYED' is not defined"), 64);
             Any tmp_12 = py::dyn::callmethod(site_get_2,
                     py::load_global(threads_dynamic_shared::KEYED),
                     {py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(str("k"))})});
@@ -461,8 +380,6 @@ void step(Any out_)
                     (Any) attribute_of_5);
     // L74: for x in NUMBERS:
     //          n += int(x) >= 0
-    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_NUMBERS),
-            py::FaultKind::NameError, "name 'NUMBERS' is not defined"), 74);  SNK_GC();
     Iterator<Any>* tmp_1 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {py::load_global(threads_dynamic_shared::NUMBERS)}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
@@ -476,8 +393,6 @@ void step(Any out_)
     Any item76_8;  SNK_KEEP(item76_8);
     // L76: for i, x in COUNTED:
     //          n += i >= 1 << 70 and int(x) >= 0
-    SNK_REQUIRE(py::var_is_set(py::load_global(threads_dynamic_shared::snk_h_set_COUNTED),
-            py::FaultKind::NameError, "name 'COUNTED' is not defined"), 76);  SNK_GC();
     Iterator<Any>* tmp_3 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {py::load_global(threads_dynamic_shared::COUNTED)}));
             SNK_KEEP(tmp_3); SNK_DROP(generator_1, tmp_1); SNK_CHECK_GC(76);
@@ -527,15 +442,14 @@ void snk_h_top()
                     (fn<void(Any)>) function, (list<Any>) bad_1, (fn<void()>) _call1_3,
                     (::snk::threading::Thread*) thread_3, (fn<void(Any)>) function_1,
                     (list<Any>) bad_2, (fn<void()>) _call1_4, (::snk::threading::Thread*) thread_4,
-                    (list<::snk::threading::Thread*>) old_2, (fn<void(Any)>) function_2,
-                    (list<Any>) out_1, (fn<void()>) _call1_5, (::snk::threading::Thread*) thread_5,
-                    (fn<void(Any)>) function_3, (list<Any>) out_2, (fn<void()>) _call1_6,
+                    (list<::snk::threading::Thread*>) old_2, (fn<void()>) _call1_5,
+                    (::snk::threading::Thread*) thread_5, (fn<void()>) _call1_6,
                     (::snk::threading::Thread*) thread_6, (py::shadow::ErasedWide) held,
                     (::snk::threading::Thread*) _dyn_t_87_0_value,
                     (::snk::threading::Thread*) _dyn_t_87_0_1, (py::shadow::ErasedWide) held_2,
                     (::snk::threading::Thread*) _dyn_t_89_0_value,
                     (::snk::threading::Thread*) _dyn_t_89_0_1, (Any) held91, (Any) held91_2,
-                    (Thing*) OBJ_1, (Any) held91_4, (Thing*) OBJ_2, (Any) held91_5);
+                    (Any) held91_4, (Any) held91_5);
     ::snk::threading::snk_h_init();  SNK_GC();
     py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(py::dyn::unbound()));
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(py::dyn::unbound()));
@@ -545,18 +459,13 @@ void snk_h_top()
     // L11: SEEN = set()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     py::store_global(threads_dynamic_shared::SEEN, py::stored_global<Any>(tmp_1));  SNK_CHECK(11);
-
-    py::store_global(threads_dynamic_shared::snk_h_set_SEEN, true);
     py::store_global(threads_dynamic_shared::OBJ, py::stored_global<Thing*>(py::make<Thing>()));
-    py::store_global(threads_dynamic_shared::snk_h_set_OBJ, true);
     // L13: TABLE = {}
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
     py::store_global(threads_dynamic_shared::TABLE, py::stored_global<Any>(tmp_2));  SNK_CHECK(13);
-    py::store_global(threads_dynamic_shared::snk_h_set_TABLE, true);
     // L14: KEYED = {}
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
     py::store_global(threads_dynamic_shared::KEYED, py::stored_global<Any>(tmp_3));  SNK_CHECK(14);
-    py::store_global(threads_dynamic_shared::snk_h_set_KEYED, true);
 
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
     list<Any> comp;  SNK_KEEP(comp);
@@ -570,8 +479,6 @@ void snk_h_top()
     Any tmp_4 = py::dyn::iterator_of(py::box(comp));  SNK_KEEP(tmp_4); SNK_CHECK_GC(68);
     py::store_global(threads_dynamic_shared::NUMBERS, py::stored_global<Any>(tmp_4));
             SNK_CHECK(68);
-
-    py::store_global(threads_dynamic_shared::snk_h_set_NUMBERS, true);
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
     list<Any> comp_2;  SNK_KEEP(comp_2);
     const bool comp_own_1_2 = comp_2.unshared();
@@ -589,7 +496,6 @@ void snk_h_top()
             SNK_CHECK_GC(69);
     py::store_global(threads_dynamic_shared::COUNTED, py::stored_global<Any>(tmp_5));
             SNK_DROP(tmp_5); SNK_CHECK(69);
-    py::store_global(threads_dynamic_shared::snk_h_set_COUNTED, true);
 
     threads_dynamic_shared::one_thread();  SNK_CHECK(81);
     py::store_global(threads_dynamic_shared::bad, py::stored_global<list<Any>>(list<Any>()));
@@ -597,7 +503,6 @@ void snk_h_top()
     py::store_global(threads_dynamic_shared::snk_h_set_bad, true);
     py::store_global(threads_dynamic_shared::out_, py::stored_global<list<Any>>(list<Any>()));
             SNK_GC();
-    py::store_global(threads_dynamic_shared::snk_h_set_out, true);
     // L84: ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change,
     //         args=(2,))]
     fn<void()> _call1_1 = ::snk::threading::_call1<Any>(threads_dynamic_shared::change,
@@ -645,18 +550,14 @@ void snk_h_top()
     //         args=(out,))]
     list<::snk::threading::Thread*> old_2 = py::load_global(threads_dynamic_shared::ts);
             SNK_KEEP(old_2);
-    fn<void(Any)> function_2 = threads_dynamic_shared::step;  SNK_KEEP(function_2);
-    list<Any> out_1 = py::load_global(threads_dynamic_shared::out_);  SNK_KEEP(out_1);
-    fn<void()> _call1_5 = ::snk::threading::_call1<Any>(function_2, py::box(out_1));
-            SNK_KEEP(_call1_5); SNK_DROP(function_2, out_1); SNK_GC();
+    fn<void()> _call1_5 = ::snk::threading::_call1<Any>(threads_dynamic_shared::step,
+            py::box(py::load_global(threads_dynamic_shared::out_)));  SNK_KEEP(_call1_5); SNK_GC();
     ::snk::threading::Thread* thread_5 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_5,
             Optional<str>{py::nothing}, "step");
             SNK_KEEP(thread_5); SNK_DROP(_call1_5); SNK_CHECK_GC(86);
-    fn<void(Any)> function_3 = threads_dynamic_shared::step;  SNK_KEEP(function_3);
-    list<Any> out_2 = py::load_global(threads_dynamic_shared::out_);  SNK_KEEP(out_2);
-    fn<void()> _call1_6 = ::snk::threading::_call1<Any>(function_3, py::box(out_2));
-            SNK_KEEP(_call1_6); SNK_DROP(function_3, out_2); SNK_GC();
+    fn<void()> _call1_6 = ::snk::threading::_call1<Any>(threads_dynamic_shared::step,
+            py::box(py::load_global(threads_dynamic_shared::out_)));  SNK_KEEP(_call1_6); SNK_GC();
     ::snk::threading::Thread* thread_6 =
             py::init_rooted(py::make<::snk::threading::Thread>(), _call1_6,
             Optional<str>{py::nothing}, "step");
@@ -704,17 +605,16 @@ void snk_h_top()
     // L91: print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
     list<Any> bad_3 = py::load_global(threads_dynamic_shared::bad);
     Any held91 = py::box(bad_3);  SNK_KEEP(held91); SNK_GC();
-    list<Any> out_3 = py::load_global(threads_dynamic_shared::out_);
-    Any held91_2 = py::box(out_3);  SNK_KEEP(held91_2); SNK_GC();
-    Any SEEN_1 = py::load_global(threads_dynamic_shared::SEEN);
-    Int tmp_6 = py::dyn::len(SEEN_1);  SNK_CHECK(91);
+    Any held91_2 = py::box(py::load_global(threads_dynamic_shared::out_));
+            SNK_KEEP(held91_2); SNK_GC();
+    Int tmp_6 = py::dyn::len(py::load_global(threads_dynamic_shared::SEEN));  SNK_CHECK(91);
     bool held91_3 = tmp_6 >= 60;
-    Thing* OBJ_1 = py::load_global(threads_dynamic_shared::OBJ);  SNK_KEEP(OBJ_1);
-    Any held91_4 = py::dyn::getattr(site_a1_1, py::box(OBJ_1));
-            SNK_KEEP(held91_4); SNK_DROP(OBJ_1); SNK_CHECK_GC(91);
-    Thing* OBJ_2 = py::load_global(threads_dynamic_shared::OBJ);  SNK_KEEP(OBJ_2);
-    Any held91_5 = py::dyn::getattr(site_a2_1, py::box(OBJ_2));
-            SNK_KEEP(held91_5); SNK_DROP(OBJ_2); SNK_CHECK_GC(91);
+    Any held91_4 = py::dyn::getattr(site_a1_1,
+            py::box(py::load_global(threads_dynamic_shared::OBJ)));
+            SNK_KEEP(held91_4); SNK_CHECK_GC(91);
+    Any held91_5 = py::dyn::getattr(site_a2_1,
+            py::box(py::load_global(threads_dynamic_shared::OBJ)));
+            SNK_KEEP(held91_5); SNK_CHECK_GC(91);
     py::print_in_turn(held91, held91_2, held91_3, held91_4, held91_5);
             SNK_DROP(held91_2, held91_4, held91_5, held91); SNK_CHECK_GC(91);
 }

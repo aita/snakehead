@@ -1,148 +1,165 @@
 snakehead-sourcemap 1
 file dynamic_types_kept.cppm dynamic_types_kept.py
-36 40 class Box:
-85 12 def clamp(low, x, high):
-89 13 return max(low, min(x, high))
-f 86 90 12 clamp
-92 12 def clamp(low, x, high):
-96 13 return max(low, min(x, high))
-f 93 97 12 clamp
-101 16 def smaller(a, b):
-106 17 return min(a, b)
-f 102 109 16 smaller
-111 16 def smaller(a, b):
-115 17 return min(a, b)
-f 112 116 16 smaller
-118 16 def smaller(a, b):
-123 17 return min(a, b)
-f 119 126 16 smaller
-128 16 def smaller(a, b):
-133 17 return min(a, b)
-f 129 136 16 smaller
-138 16 def smaller(a, b):
-143 17 return min(a, b)
-f 139 145 16 smaller
-147 16 def smaller(a, b):
-152 17 return min(a, b)
-f 148 155 16 smaller
-157 16 def smaller(a, b):
-162 17 return min(a, b)
-f 158 164 16 smaller
-166 16 def smaller(a, b):
-171 17 return min(a, b)
-f 167 174 16 smaller
-176 16 def smaller(a, b):
-181 17 return min(a, b)
-f 177 184 16 smaller
-186 16 def smaller(a, b):
-191 17 return min(a, b)
-f 187 194 16 smaller
-196 16 def smaller(a, b):
-201 17 return min(a, b)
-f 197 204 16 smaller
+37 40 class Box:
+88 105 def in_turn(items):
+144 12 def clamp(low, x, high):
+148 13 return max(low, min(x, high))
+f 145 149 12 clamp
+151 12 def clamp(low, x, high):
+155 13 return max(low, min(x, high))
+f 152 156 12 clamp
+160 16 def smaller(a, b):
+165 17 return min(a, b)
+f 161 168 16 smaller
+170 16 def smaller(a, b):
+174 17 return min(a, b)
+f 171 175 16 smaller
+177 16 def smaller(a, b):
+182 17 return min(a, b)
+f 178 185 16 smaller
+187 16 def smaller(a, b):
+192 17 return min(a, b)
+f 188 195 16 smaller
+197 16 def smaller(a, b):
+202 17 return min(a, b)
+f 198 204 16 smaller
 206 16 def smaller(a, b):
-210 17 return min(a, b)
-f 207 211 16 smaller
-213 16 def smaller(a, b):
-217 17 return min(a, b)
-f 214 218 16 smaller
-220 16 def smaller(a, b):
-225 17 return min(a, b)
-f 221 228 16 smaller
-230 16 def smaller(a, b):
-235 17 return min(a, b)
-f 231 237 16 smaller
-239 16 def smaller(a, b):
-244 17 return min(a, b)
-f 240 247 16 smaller
-g 312
-313 17 return min(a, b)
+211 17 return min(a, b)
+f 207 214 16 smaller
+216 16 def smaller(a, b):
+221 17 return min(a, b)
+f 217 223 16 smaller
+225 16 def smaller(a, b):
+230 17 return min(a, b)
+f 226 233 16 smaller
+235 16 def smaller(a, b):
+240 17 return min(a, b)
+f 236 243 16 smaller
+245 16 def smaller(a, b):
+250 17 return min(a, b)
+f 246 253 16 smaller
+255 16 def smaller(a, b):
+260 17 return min(a, b)
+f 256 263 16 smaller
+265 16 def smaller(a, b):
+269 17 return min(a, b)
+f 266 270 16 smaller
+272 16 def smaller(a, b):
+276 17 return min(a, b)
+f 273 277 16 smaller
+279 16 def smaller(a, b):
+284 17 return min(a, b)
+f 280 287 16 smaller
+289 16 def smaller(a, b):
+294 17 return min(a, b)
+f 290 296 16 smaller
+298 16 def smaller(a, b):
+303 17 return min(a, b)
+f 299 306 16 smaller
+g 372
+373 17 return min(a, b)
 file dynamic_types_kept.impl.cpp dynamic_types_kept.py
 32 41 def __init__(self, w=COUNT, h=RATE):
 36 42 self.w = w
 37 43 self.h = h
 38 44 self.cells = [i * w for i in range(3)]
 f 33 46 41 __init__
-49 20 def total(row):
-53 21 n = 0
-59 22 for v in row:
-63 23 n = n + v
-66 24 return n
-f 50 67 20 total
-70 27 def scaled(x, by=RATE, times=COUNT):
-75 28 return x * by * times
-f 71 79 27 scaled
-82 31 def same(t=PAIR):
-84 32 return t
-88 35 def grown(xs=SHARED):
-92 36 xs.append(len(xs) + 1)
-94 37 return xs
-f 89 95 35 grown
-98 0 
-153 6 COUNT = 3
-154 7 RATE = 1.5
-155 8 PAIR = (1, 2)
-157 9 SHARED = [1]
-159 27 def scaled(x, by=RATE, times=COUNT):
-165 31 def same(t=PAIR):
-167 35 def grown(xs=SHARED):
-169 41 def __init__(self, w=COUNT, h=RATE):
-174 47 COUNT = 10
-175 48 mixed = 1
-176 49 mixed = "text"
-177 50 print(mixed)
-180 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
-186 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))
-203 55 print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3), min(2.5, 1.5), max("x", "ab"))
-215 56 print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5), sum(x > 1 for x in [1, 2, 3]))
-237 57 print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3), pow(2, -1), pow(2.0, 2))
-249 58 print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0, 1]), all([]), str(True), chr(97), ord("a"), hex(255))
-282 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
-294 62 squares = [i * i for i in range(3)]
-302 63 halves = [i / 2 for i in range(3)]
-308 64 print(squares, halves, [i > 0 for i in range(2)])
-316 65 squares.append(1.5)
-318 66 halves.append(1)
-320 67 squares.append(True)
-323 68 print(squares, halves, sum(squares), max(squares))
-330 69 grid = [[x * y for x in range(3)] for y in range(2)]
-342 70 for row in grid:
-347 71 for i in range(3):
-351 72 row[i] += i
-363 73 print(grid)
-364 74 names = [n for n in ("a", "b")]
-372 75 also = names
-373 76 also.append("c")
-376 77 print(names, also is names)
-379 78 held = [names, 1]
-381 79 held[0].append("d")
-383 80 print(names, held)
-386 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
-404 84 for v in PAIR:
-414 85 print(v, end=" ")
-417 84 for v in PAIR:
-418 86 for v in (1, 2.5, True, None, "s"):
-429 87 print(v, end=" ")
-433 88 odd = (1, "one", 1.0)
-437 89 for v in odd:
-447 90 print(v, end=" ")
-450 91 print()
-452 92 print([*PAIR, 3])
-456 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
-483 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
-l 488 500
-l 501 507
-l 516 527
-l 528 534
-547 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-565 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
-580 35 def grown(xs=SHARED):
-583 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-586 35 def grown(xs=SHARED):
-589 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-592 35 def grown(xs=SHARED):
-595 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
-602 100 b = Box()
-609 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
-f 99 629 1 <module>
-633 0 
+63 106 order = list(range(len(items)))
+116 107 left = order[:]
+127 108 while len(left) > 1:
+132 109 order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
+145 110 left = left[1:]
+148 111 yield tuple(items[i] for i in order)
+l 151 179
+l 180 188
+c 52 199 105 in_turn
+226 20 def total(row):
+230 21 n = 0
+236 22 for v in row:
+240 23 n = n + v
+243 24 return n
+f 227 244 20 total
+247 27 def scaled(x, by=RATE, times=COUNT):
+252 28 return x * by * times
+f 248 255 27 scaled
+258 31 def same(t=PAIR):
+260 32 return t
+264 35 def grown(xs=SHARED):
+268 36 xs.append(len(xs) + 1)
+270 37 return xs
+f 265 271 35 grown
+274 0 
+334 6 COUNT = 3
+335 7 RATE = 1.5
+336 8 PAIR = (1, 2)
+338 9 SHARED = [1]
+340 27 def scaled(x, by=RATE, times=COUNT):
+346 31 def same(t=PAIR):
+348 35 def grown(xs=SHARED):
+350 41 def __init__(self, w=COUNT, h=RATE):
+355 47 COUNT = 10
+356 48 mixed = 1
+357 49 mixed = "text"
+358 50 print(mixed)
+361 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
+367 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))
+384 55 print(max(2, 1), max(True, False), min([3, 1, 2]), max([True, False]), max(1, 2, 3), min(2.5, 1.5), max("x", "ab"))
+396 56 print(sum([1, 2]), sum([True, True, False]), sum([0.5, 1]), sum([]), sum([1, 2], 0.5), sum(x > 1 for x in [1, 2, 3]))
+418 57 print(round(2.5), round(2.567, 1), round(7), divmod(7, 2), divmod(7.5, 2), pow(2, 3), pow(2, -1), pow(2.0, 2))
+430 58 print(sorted([3, 1, 2]), sorted([2, 1.5, True]), sorted("cab"), list(range(3)), any([0, 1]), all([]), str(True), chr(97), ord("a"), hex(255))
+463 59 print(bytes([1, 2]), bytes((3, 4)), bytes(i * 2 for i in range(3)), bytearray((5,)), bytes(PAIR))
+475 62 squares = [i * i for i in range(3)]
+483 63 halves = [i / 2 for i in range(3)]
+489 64 print(squares, halves, [i > 0 for i in range(2)])
+497 65 squares.append(1.5)
+499 66 halves.append(1)
+501 67 squares.append(True)
+504 68 print(squares, halves, sum(squares), max(squares))
+511 69 grid = [[x * y for x in range(3)] for y in range(2)]
+523 70 for row in grid:
+528 71 for i in range(3):
+532 72 row[i] += i
+544 73 print(grid)
+545 74 names = [n for n in ("a", "b")]
+553 75 also = names
+554 76 also.append("c")
+557 77 print(names, also is names)
+561 78 held = [names, 1]
+563 79 held[0].append("d")
+565 80 print(names, held)
+568 83 print(total((1, 2)), total((1, 2, 3)), total((1, 2.5)), total([True, True]))
+586 84 for v in PAIR:
+596 85 print(v, end=" ")
+599 84 for v in PAIR:
+600 86 for v in (1, 2.5, True, None, "s"):
+611 87 print(v, end=" ")
+615 88 odd = (1, "one", 1.0)
+619 89 for v in odd:
+629 90 print(v, end=" ")
+632 91 print()
+634 92 print([*PAIR, 3])
+638 93 print([v * 2 for v in PAIR], list(zip(PAIR, "ab")), list(map(str, PAIR)), dict([PAIR]))
+665 94 print(b"".join(bytes([v]) for v in PAIR), b"-".join([b"a", b"b"]), "".join(str(v) for v in PAIR))
+l 670 682
+l 683 689
+l 698 709
+l 710 716
+721 97 print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
+738 98 print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
+755 35 def grown(xs=SHARED):
+758 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+760 35 def grown(xs=SHARED):
+763 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+765 35 def grown(xs=SHARED):
+768 99 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
+775 100 b = Box()
+782 101 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
+802 114 for one in in_turn((3, "b", 2.5)):
+812 115 print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in range(3))), len({one[i] for i in range(2)}))
+l 816 825
+l 826 832
+l 837 848
+l 849 855
+868 114 for one in in_turn((3, "b", 2.5)):
+f 275 869 1 <module>
+873 0 

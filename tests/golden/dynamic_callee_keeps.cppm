@@ -75,7 +75,6 @@ struct Holder : Object {
 };
 
 inline Any box{};
-inline bool snk_h_set_box{};
 
 // L10: def churn(n):
 Int churn(Int n);

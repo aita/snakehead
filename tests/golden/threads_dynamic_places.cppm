@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -74,9 +75,9 @@ struct snk_h_type_B : Object {
 struct snk_h_type_C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int one{};
-    Int two{};
-    Int three{};
+    std::int64_t one{};
+    std::int64_t two{};
+    std::int64_t three{};
     Any n{};
     Any dyn_attrs_{};
 
@@ -190,16 +191,15 @@ inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 
 // the names of class C for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_C_fields_[] = {
-    {"one", [](Object* o) -> Any { return py::box(py::load(static_cast<snk_h_type_C*>(o)->one)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<snk_h_type_C*>(o)->one, py::stored<Int>(o, x)); }, true},
-    {"two", [](Object* o) -> Any { return py::box(py::load(static_cast<snk_h_type_C*>(o)->two)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::store(static_cast<snk_h_type_C*>(o)->two, py::stored<Int>(o, x)); }, true},
-    {"three", [](Object* o) -> Any { return py::box(py::load(static_cast<snk_h_type_C*>(o)->three));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
-        if (py::raised()) return; py::store(static_cast<snk_h_type_C*>(o)->three,
-        py::stored<Int>(o, x)); }, true},
+    {"one",
+        [](Object* o) -> Any { return py::box(Int(py::load(static_cast<snk_h_type_C*>(o)->one))); },
+        nullptr, true},
+    {"two",
+        [](Object* o) -> Any { return py::box(Int(py::load(static_cast<snk_h_type_C*>(o)->two))); },
+        nullptr, true},
+    {"three",
+        [](Object* o) -> Any { return py::box(Int(py::load(static_cast<snk_h_type_C*>(o)->three)));
+        }, nullptr, true},
     py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<snk_h_type_C*>(o)->n; }),
 };
 inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};

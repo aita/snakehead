@@ -53,7 +53,6 @@ struct Items : Object {
 
 inline Any names{};
 inline Any d{};
-inline bool snk_h_set_d{};
 inline M* m{};
 inline Any xs{};
 inline bool snk_h_set_xs{};

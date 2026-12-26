@@ -81,7 +81,7 @@ struct Labeler : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str prefix{};
-    Int count{};
+    std::int64_t count{};
 
     // L96: def __init__(self, prefix: str) -> None:
     SNK_SMALL void init_(str prefix);
@@ -91,7 +91,8 @@ struct Labeler : Object {
     {
         SNK_DEF("tag", 100, std::pair<str, T>);
 
-        this->count += 1;  SNK_ROOTS(this, x, (str) value_1);
+        this->count = py::counted(this->count, 1, "Labeler.count");
+                SNK_ROOTS(this, x, (str) value_1);
         // L102: return (self.prefix + str(self.count), x)
         str value_1 = py::format(this->prefix, this->count);  SNK_KEEP(value_1); SNK_CHECK_GC(102);
         return {value_1, x};

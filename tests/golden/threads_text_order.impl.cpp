@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -75,7 +76,7 @@ SNK_SMALL void Holder::init_()
     py::store(this, this->o, py::init(py::make<Shown>(), 50));
     py::store(this, this->u, py::stored<std::variant<Shown*, Int>>(this,
             std::variant<Shown*, Int>{std::in_place_index<0>, py::init(py::make<Shown>(), 60)}));
-    py::store(this, this->n, 0);
+    py::store(this->n, 0);
 }
 
 // (object.__format__: str(self), for an empty spec)
@@ -101,8 +102,9 @@ SNK_SMALL str Swap::str_()
     py::store(py::load(this->h)->o, nullptr);
     py::store(py::load(this->h)->u, py::stored<std::variant<Shown*, Int>>(py::load(this->h),
             std::variant<Shown*, Int>{std::in_place_index<1>, 4}));
-    py::store(py::load(this->h)->n, py::stored<Int>(py::load(this->h),
-            py::load(py::load(this->h)->n) + 1));
+    // L45: self.h.n += 1
+    Holder* target_1 = py::load(this->h);
+    py::store(target_1->n, py::counted(py::load(target_1->n), 1, "Holder.n"));
     return "swap";
 }
 
@@ -116,7 +118,7 @@ str Pop::format_(str)
 void Shown::init_(Int x)
 {
     py::store(this, this->x, py::stored<Int>(this, x));
-    py::store(this, this->n, 0);
+    py::store(this->n, 0);
 }
 
 // L12: def __repr__(self) -> str:
@@ -129,7 +131,7 @@ str Shown::repr_()
             py::stored_global<Shown*>(py::init(py::make<Shown>(), py::load(this->x) + 1)));
     py::store_global(threads_text_order::count,
             py::stored_global<Int>(py::load_global(threads_text_order::count) + 1));
-    py::store(this, this->n, py::stored<Int>(this, py::load(this->n) + 1));
+    py::store(this->n, py::counted(py::load(this->n), 1, "Shown.n"));
             SNK_ROOTS(this, (str) value_1);
     // L17: return f"S{self.x}"
     str value_1 = py::format("S", py::load(this->x));  SNK_KEEP(value_1); SNK_CHECK_GC(17);
@@ -177,14 +179,13 @@ void snk_h_top()
             (str) _format_2, (str) value_1, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
             (str) _str_3, (str) _str_4, (str) tmp_3, (str) formatted, (str) value_2,
             (Shown*) print_arg1, (Shown*) print_arg2, (str) value_3, (str) print_text0,
-            (Holder*) holder_1, (str) _format_7, (str) _format_8, (Int) tmp_4, (Int) tmp_5,
-            (str) value_4, (str) value_5, (str) _format_9, (Int) tmp_6, (str) value_6,
-            (Holder*) holder_2, (str) value_7, (str) tmp_7, (str) _format_12, (str) value_8,
-            (str) value_9, (str) value_10, (str) tmp_8, (str) _format_13, (str) value_11,
-            (str) value_12, (str) _format_14, (Int) tmp_9, (str) _format_15, (str) value_13,
-            (str) value_14, (str) _format_18, (Int) tmp_10, (Int) tmp_11, (str) tmp_12,
-            (str) _format_19, (str) tmp_13, (str) value_15, (fn<void()>) _call0_1,
-            (::snk::threading::Thread*) thread_1);
+            (Holder*) holder_1, (str) _format_7, (str) _format_8, (str) value_4, (str) value_5,
+            (str) _format_9, (Int) tmp_6, (str) value_6, (Holder*) holder_2, (str) value_7,
+            (str) tmp_7, (str) _format_12, (str) value_8, (str) value_9, (str) value_10,
+            (str) tmp_8, (str) _format_13, (str) value_11, (str) value_12, (str) _format_14,
+            (Int) tmp_9, (str) _format_15, (str) value_13, (str) value_14, (str) _format_18,
+            (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19, (str) tmp_13,
+            (str) value_15, (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1);
 
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
@@ -259,8 +260,8 @@ void snk_h_top()
             SNK_KEEP(_format_7); SNK_CHECK(59);
     str _format_8 = py::load(py::load_own_global(threads_text_order::h)->s)->format_("");
             SNK_KEEP(_format_8); SNK_CHECK(59);
-    Int tmp_4 = py::load(py::load_own_global(threads_text_order::h)->n);  SNK_KEEP(tmp_4);
-    Int tmp_5 = py::load(py::load_own_global(threads_text_order::h)->n) + 1;  SNK_KEEP(tmp_5);
+    std::int64_t tmp_4 = py::load(py::load_own_global(threads_text_order::h)->n);
+    std::int64_t tmp_5 = py::load(py::load_own_global(threads_text_order::h)->n) + 1;
     str value_4 = py::format(py::load(py::load_own_global(threads_text_order::h)->o));
             SNK_KEEP(value_4); SNK_CHECK_GC(59);
     str value_5 = py::format(_format_7, " ", _format_8, " ", tmp_4, " ", tmp_5, " ", value_4, " ",

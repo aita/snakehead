@@ -1,6 +1,76 @@
 # The language: types and functions
 
-Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md).
+The reference for types and functions: what is supported, and the rules. It also says how much of it is
+built in C++; you can pass over those parts. To start with Snakehead, read the [tutorial](tutorial.md).
+
+## In short
+
+| Supported | Not yet, among others |
+|---|---|
+| inference of the hints you leave out; `T \| None` and unions, narrowed by tests and `match` | a generic Protocol, or one with properties |
+| generics (`def f[T]`, `class Box[T]`), type aliases (`type Name = ...`) | type parameters of an alias, or with a default |
+| closures, lambdas, `*args`, `**kwargs` of one type, many decorators | decorators on generators and `async def` |
+| `Enum`, `NamedTuple`, `TypedDict`, `Literal`, `NewType`, `Protocol`, `overload` | generic protocols, `runtime_checkable`, overloads of `__init__` |
+| `Any`, narrowed before use | a `Literal` in a union with other types |
+
+<!-- from: examples/types_tour.py -->
+```python
+from dataclasses import dataclass
+from enum import Enum
+
+
+class Color(Enum):
+    RED = 1
+    GREEN = 2
+
+
+@dataclass
+class Circle:
+    radius: float
+
+
+@dataclass
+class Square:
+    side: float
+
+
+type Shape = Circle | Square
+
+
+def area(shape: Shape) -> float:
+    match shape:
+        case Circle(radius=r):
+            return 3.0 * r * r
+        case Square(side=s):
+            return s * s
+
+
+def last[T](items: list[T]) -> T | None:
+    return items[-1] if items else None
+
+
+def main() -> None:
+    shapes: list[Shape] = [Circle(1.0), Square(2.0)]
+    areas = [area(s) for s in shapes]
+    print(areas)
+    end = last(areas)
+    if end is not None:
+        print(f"last {end:.1f}")
+    print(Color.GREEN.name, Color(1) == Color.RED)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+<!-- from: examples/types_tour.out -->
+```
+[3.0, 4.0]
+last 4.0
+GREEN True
+```
+
+What follows is the full rules.
 
 ## Effects and the claims `@noalloc` and `@noraise`
 
@@ -585,6 +655,15 @@ instead, converted at the call ("The host API and the project file").
   an `if` whose body returns, raises, breaks or continues. Narrowed to one
   member, the local reads as that member; narrowed to several, it is still the union, and later
   tests narrow further.
+- A call of a function or a method whose result is a `TypeIs[T]`, with a name or a path of names as its first argument,
+  narrows that one, as mypy does: a T where it holds, none where it does not (`Check.told`, `tests/cases/type_is.py`). The
+  function is not believed alone, since what it says is how the value is read. Where the body of a module's function is one `return` of the test for
+  just that type (`isinstance(x, T)`, `x is None`, an `or` of them), the call is that test. Otherwise the call is followed by the test, and where
+  the two differ it raises `TypeError` (`is_short() gave False for a value of its TypeIs[str]`). A call that narrows nothing
+  (`b = is_short(x)`) is a call of a function that gives a bool. Dynamic code is narrowed only by a body that is the test. `T` is
+  what `isinstance` can show: a class, an Enum, a built-in type, None, `list[Any]`, `dict[str, Any]` or a union of them;
+  `TypeIs[list[str]]` is refused, since no test shows it.
+  Not yet: a function defined in another, and a function given as a value, whose result is a bool there; an `object` tested for an Enum.
 - A `T | None` as a condition (`if x:`, `not x`, `x and x.n`): not None, and then the T's own truth
   (an object without `__bool__` and `__len__` is true). Where it holds `x` is a T, as mypy narrows
   it; where it does not, it is still a `T | None`. A union with more members is no condition yet.
@@ -1089,8 +1168,14 @@ through the Protocol may raise what any of them raises, may fault where one may,
 allocate where one may, and its arguments escape where one keeps them; an implementation
 may raise what the Protocol method does not declare (a Protocol declares nothing).
 
+**A property in a Protocol** (`tests/cases/protocol_property.py`) is one of its methods that is read without a call. A property of
+the class gives it, or a field that every path of `__init__` sets, of its type or, since it is only read, of a class below it. In C++ the function
+`Shape_name_(x)`, a template beside the Protocol, calls the one or reads the other (`Protocol_cpp.property_fn`); a stored
+value's wrapper has a virtual function for it. On the VM it is found by name (`attr.get`). An attribute of a Protocol can be
+assigned, so a property of the class does not give one.
+
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
-properties; a value struct (a frozen dataclass or NamedTuple of
+a property's setter, or a value of the class (`name = "a"` in its body) as a property; a value struct (a frozen dataclass or NamedTuple of
 values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
@@ -1277,11 +1362,11 @@ program prints.
 | Declarations | `Final`, `ClassVar`, `final`, `override`, `overload`, `TypeAlias`, `type X = ...`, `NewType` over int, float, str and bytes | `type X[T] = ...`, a recursive alias, `NewType` over a class or a container, `no_type_check`, `dataclass_transform` |
 | Type parameters | `def f[T]`, `class C[T]`, bounds, lists of types, `[**P]`, `TypeVar`, `ParamSpec`, `Generic` | a default (PEP 696), `*Ts`, `TypeVarTuple`, `Unpack`, `Concatenate`, an `R[int]` where an `R[float]` is expected, a call of a `type[T]` |
 | Callables, iterables | `Callable[[A], B]`, `Iterator`, `Iterable`, `Sequence`, `Mapping` (of a parameter), `Generator`, `Coroutine`, `Hashable` (a bound) | `Callable[..., R]`, `Sized`, `Buffer`, `Awaitable`, `AbstractContextManager`, `tuple[int, *tuple[str, ...]]`, `**kw: T` |
-| Protocols | methods, several bases, one as a bound, a parameter or a stored value | generic ones, properties, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
+| Protocols | methods, several bases, one as a bound, a parameter or a stored value, properties without a setter | generic ones, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
 | Numbers | `SupportsInt`, `SupportsFloat`, `SupportsAbs`, `SupportsIndex` (above) | |
 | Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
 | Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |
-| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already | `TypeGuard`, `TypeIs`, a `cast` that nothing shows to hold, `reveal_type` |
+| Narrowing | `isinstance` (a class, a tuple, a union), `is None`, `match`, `assert_never`, `assert_type`, `cast` to what the value is already, `TypeIs` | `TypeGuard`, a `cast` that nothing shows to hold, `reveal_type` |
 | Types as values | `type[C]` of a class, `get_type_hints` of a dataclass | `get_origin`, `get_args`, `FunctionType`, `ModuleType`, `GenericAlias`, `UnionType`, `SimpleNamespace`, `MappingProxyType`, `new_class` |
 
 `assert_never(x)` is accepted where the tests before leave nothing of `x`: of a union, a `T | None`, a Literal, an Enum and a

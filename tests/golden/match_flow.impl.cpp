@@ -65,7 +65,7 @@ SNK_SMALL str Machine::step()
         this->state_ = State::RUNNING;
         return "start";
     } else if (subject == State::RUNNING && this->steps < 2) {
-        this->steps += 1;
+        this->steps = py::counted(this->steps, 1, "Machine.steps");
         // L54: return f"run {self.steps}"
         str value_1 = py::format("run ", this->steps);  SNK_KEEP(value_1); SNK_CHECK_GC(54);
         return value_1;

@@ -12,6 +12,7 @@
 // and a tuple the object it is.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -24,7 +25,7 @@ import snakehead;
 namespace snk::dynamic_types_kept {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::StopIteration, py::list, py::str;
 
 }  // namespace snk::dynamic_types_kept
 
@@ -79,6 +80,64 @@ inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
 inline bool snk_h_set_b{};
+inline Any one{};
+inline bool snk_h_set_one{};
+
+// L105: def in_turn(items):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct in_turn final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Any items;
+    Any order;
+    std::int64_t snk_h_part_range_start_106_17_106_17 = 0;
+    Int snk_h_part_range_stop_106_17_106_17;
+    std::int64_t snk_h_elt_106_17 = 0;
+    list<Int> snk_h_comp_106_17;
+    Any left;
+    Any snk_h_v_i_111_19;
+    list<Any> snk_h_comp_111_19;
+    StopIteration* snk_h_part_stop_111_19 = nullptr;
+    bool snk_h_part_running_111_19;
+    Int tmp_1;
+    Int snk_h_elt_106_17_from_1;
+    Int snk_h_elt_106_17_to_1;
+    std::int64_t snk_h_elt_106_17_a_1;
+    std::int64_t snk_h_elt_106_17_b_1;
+    bool snk_h_elt_106_17_cut_1;
+    Any tmp_2;
+    Any tmp_3;
+    Int tmp_4;
+    Int tmp_5;
+    Any snk_u;
+    Any tmp_6;
+    Int tmp_7;
+    Any snk_u_1;
+    Int tmp_8;
+    Any snk_u_2;
+    Any tmp_9;
+    Any tmp_10;
+    Int tmp_11;
+    Any snk_u_3;
+    Any tmp_12;
+    Any tmp_15;
+
+    explicit in_turn(Any items);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
 
 template <class T> T clamp(T low, T x, T high);
 
@@ -285,6 +344,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, odd);
     py::trace(tracer, _dyn_v_89_0);
     py::trace(tracer, b);
+    py::trace(tracer, one);
 }
 
 // dynamic_types_kept.py's top, which the initialisation runs.

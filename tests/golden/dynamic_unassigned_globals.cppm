@@ -55,8 +55,6 @@ inline bool snk_h_set_text{};
 inline bool snk_h_set_unicode2{};
 inline bool snk_h_set_w{};
 inline bool snk_h_set_count{};
-inline bool snk_h_set_n{};
-inline bool snk_h_set_zz{};
 inline bool snk_h_set_tag{};
 inline bool snk_h_set_sign{};
 

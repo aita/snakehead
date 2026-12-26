@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+55 223 class _GroupBy[T: Ordered]:
+103 253 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+144 254 while True:
+145 255 self.id += 1
+146 257 while len(self.currkey) == 0 or (len(self.tgtkey) == 1 and self.same_key()):
+149 258 if not self.advance():
+151 259 return
+156 260 self.tgtkey = [self.currkey[0]]
+162 261 self.same = True
+164 262 yield (self.currkey[0], self.grouper(self.id))
+214 264 def grouper(self, id: int) -> Iterator[T]:
+260 266 while self.id == id:
+263 267 if len(self.value) == 0 and not self.advance():
+269 268 return
+272 269 if not self.same_key():
+273 270 return
+277 271 v = self.value[0]
+283 272 self.value = []
+285 273 yield v
+336 228 def __init__(self, it: Iterator[T], key: Callable[[T], T] | None) -> None:
+338 229 self.it = it
+339 230 self.key = key
+340 231 self.value: list[T] = []
+341 232 self.currkey: list[T] = []
+342 233 self.tgtkey: list[T] = []
+343 236 self.same = False
+344 237 self.id = 0
+348 239 def advance(self) -> bool:
+352 240 got = _take(self.it)
+353 241 if len(got) == 0:
+354 242 return False
+356 243 self.value = got
+357 244 k = self.key
+358 245 self.currkey = [got[0] if k is None else k(got[0])]
+360 246 self.same = False
+361 247 return True
+366 249 def same_key(self) -> bool:
+368 251 return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
+372 253 def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
+379 264 def grouper(self, id: int) -> Iterator[T]:
+398 207 def groupby[T: Ordered](iterable: Iterable[T], key: Callable[[T], T] | None = None) -> Iterator[tuple[T, Iterator[T]]]:
+403 220 return _GroupBy(iter(iterable), key).groups()
+411 376 def _take[T](it: Iterator[T]) -> list[T]:
+418 377 for x in it:
+420 378 return [x]
+423 379 return []
+file itertools.impl.cpp ../../stdlib/itertools.py
+file groupby_nan.cppm groupby_nan.py
+32 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+file groupby_nan.impl.cpp groupby_nan.py
+26 7 def sizes(xs: list[float]) -> list[int]:
+30 8 return [len(list(g)) for _, g in itertools.groupby(xs)]
+l 44 58
+l 59 60
+f 27 62 7 sizes
+64 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+70 3 import itertools
+95 10 nan = float("nan")
+98 11 print(sizes([nan, nan]), sizes([1.0, nan, nan, 1.0, 1.0, nan]), sizes([nan]))
+106 12 print([(k, list(g)) for k, g in itertools.groupby([1.5, nan, nan, 2.0], lambda x: x)])
+l 116 129
+l 130 131
+134 13 print([len(list(g)) for _, g in itertools.groupby([(nan, 1), (nan, 1), (nan, 2)])])
+l 145 158
+l 159 160
+163 14 print([k for k, _ in itertools.groupby([nan, nan, 2.0])])
+l 172 178
+l 179 180
+f 71 182 1 <module>
+186 3 import itertools

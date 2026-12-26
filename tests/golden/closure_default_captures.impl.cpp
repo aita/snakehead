@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -87,7 +88,7 @@ Int Base::cm(Int q)
 // L10: def num(n: int, yellow: int = 0) -> int:
 Int num_closure_0::operator()(Int n, Int yellow)
 {
-    return py::own::add<1>(n + yellow, self_->k);
+    return py::own::add<1>(n + yellow, py::small(self_->k));
 }
 
 // L16: def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None)
@@ -107,7 +108,7 @@ str show_closure_1::operator()(Int n, str sep, str end, double f, Optional<Int> 
 // L24: def inner(b: int = 3) -> int:
 Int inner_closure_2::operator()(Int b)
 {
-    return py::own::add<1>(a * b, self_->k);
+    return py::own::add<1>(a * b, py::small(self_->k));
 }
 
 // L23: def outer(a: int = 2) -> int:

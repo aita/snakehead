@@ -1,0 +1,1 @@
+refused.py:2:12: error: sum() of floats needs a float start: write sum(xs, 0.0) (of an empty list CPython gives back the int start, which a float cannot hold)

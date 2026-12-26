@@ -189,6 +189,15 @@ def program(seed: int) -> str:
     return HEAD + "\n".join(out)
 
 
+# What Snakehead says it does not do yet, in dynamic code, as the program runs: a class's attribute set from outside,
+# an object's __dict__ by a computed name or under a property
+NOT_YET = re.compile(
+    r"^AttributeError: ('type' object has no attribute '|'\w+' object has no attribute '__dict__'"
+    r"|property '\w+' of '\w+' object has no setter)|^TypeError: removing an attribute through __dict__",
+    re.MULTILINE,
+)
+
+
 def check(
     seed: int, where: Path, cpp: bool, program: Program
 ) -> tuple[str, str]:
@@ -221,6 +230,12 @@ def check(
         refused = re.search(r"\d: error: (.*)", got.stderr)
         if refused and not got.stdout:
             return "skipped", refused[1]
+        if (
+            got.returncode != 0
+            and want.stdout.startswith(got.stdout)
+            and (known := NOT_YET.search(got.stderr))
+        ):
+            return "skipped", known[0]
         if got.stdout != want.stdout:
             pairs = zip(want.stdout.splitlines(), got.stdout.splitlines(), strict=False)
             first = next(

@@ -86,11 +86,12 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) held23, (Any) held23_2, (Any) held23_3, (Any) held24, (Any) xs, (Any) tmp_2,
             (Any) held24_2, (list<Any>) comp, (Any) item25_13,
-            (::snk::_dyn_itertools::groupby*) groupby_1, (py::shadow::ErasedWide) held, (Any) tmp_3,
-            (list<Any>) comp_2, (Any) item27_24, (Iterator<Any>*) tmp_4,
+            (::snk::_dyn_itertools::groupby*) groupby_1, (py::shadow::ErasedWide) held,
+            (Any) held27, (Any) held27_2, (Any) held27_3, (Any) held27_4, (Any) tmp_3,
+            (list<Any>) comp_2, (Any) item29_24, (Iterator<Any>*) tmp_4,
             (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held_2, (Any) tmp_5, (Any) tmp_6,
-            (std::pair<Any, Any>) values_1, (Any) k_1, (Any) held30, (Any) g_1, (Any) held30_2,
-            (Any) tmp_7, (Any) held30_3, (Any) g_2, (Any) held30_4);
+            (std::pair<Any, Any>) values_1, (Any) k_1, (Any) held32, (Any) g_1, (Any) held32_2,
+            (Any) tmp_7, (Any) held32_3, (Any) g_2, (Any) held32_4);
 
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
 
@@ -137,55 +138,74 @@ void snk_h_top()
     }
             SNK_KEEP(item25_13); SNK_CHECK(25);
     py::print(py::box(comp));  SNK_CHECK_GC(25);
-    // L26: old = list(itertools.groupby([1, 1, 2]))
+    dynamic_groupby_nan::one = py::stored_global<Never*>(py::make<Never>());
+    // L27: print(groups([nan, nan]), groups([one, one, Never()]), groups(["a", nan, nan, 1]),
+    //         groups([(nan, "a"), (nan, "a")]))
+    Any held27 = dynamic_groupby_nan::groups(
+            py::box(list<Any>{dynamic_groupby_nan::nan, dynamic_groupby_nan::nan}), Any());
+            SNK_KEEP(held27); SNK_CHECK_GC(27);
+    Any held27_2 = dynamic_groupby_nan::groups(
+            py::box(list<Any>{py::box(dynamic_groupby_nan::one), py::box(dynamic_groupby_nan::one),
+            py::box(py::make<Never>())}), Any());  SNK_KEEP(held27_2); SNK_CHECK_GC(27);
+    Any held27_3 = dynamic_groupby_nan::groups(
+            py::box(list<Any>{py::box(str("a")), dynamic_groupby_nan::nan, dynamic_groupby_nan::nan,
+            py::box(Int(1))}), Any());  SNK_KEEP(held27_3); SNK_CHECK_GC(27);
+    Any held27_4 = dynamic_groupby_nan::groups(
+            py::box(
+            list<Any>{py::box(std::pair<Any, Any>{dynamic_groupby_nan::nan, py::box(str("a"))}),
+            py::box(std::pair<Any, Any>{dynamic_groupby_nan::nan, py::box(str("a"))})}), Any());
+            SNK_KEEP(held27_4); SNK_CHECK_GC(27);
+    py::print_in_turn(held27, held27_2, held27_3, held27_4);  SNK_CHECK_GC(27);
+    // L28: old = list(itertools.groupby([1, 1, 2]))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list",
             {
             py::dyn::from_generator(py::make<::snk::_dyn_itertools::groupby>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(2))}), Any()))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-    dynamic_groupby_nan::old = py::stored_global<Any>(tmp_3);  SNK_CHECK(26);
-    // L27: print([(k, list(g)) for k, g in old])
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+    dynamic_groupby_nan::old = py::stored_global<Any>(tmp_3);  SNK_CHECK(28);
+    // L29: print([(k, list(g)) for k, g in old])
     list<Any> comp_2;  SNK_KEEP(comp_2);
-    Any item27_24;  SNK_KEEP(item27_24);
+    Any item29_24;  SNK_KEEP(item29_24);
     Iterator<Any>* tmp_4 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {dynamic_groupby_nan::old}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
     Iterator<Any>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
-    while (generator_1->next(item27_24)) {  SNK_KEEP(item27_24); SNK_GC_POLL(27);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item27_24, 2));  SNK_KEEP(held_2);
-        auto& [k_2, g_3] = held_2;  SNK_CHECK(27);
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {g_3});  SNK_KEEP(tmp_5); SNK_CHECK(27);
-        comp_2.append(py::box(std::pair<Any, Any>{k_2, tmp_5}));  SNK_DROP(tmp_5); SNK_CHECK(27);
+    while (generator_1->next(item29_24)) {  SNK_KEEP(item29_24); SNK_GC_POLL(29);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item29_24, 2));  SNK_KEEP(held_2);
+        auto& [k_2, g_3] = held_2;  SNK_CHECK(29);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {g_3});  SNK_KEEP(tmp_5); SNK_CHECK(29);
+        comp_2.append(py::box(std::pair<Any, Any>{k_2, tmp_5}));  SNK_DROP(tmp_5); SNK_CHECK(29);
     }
-            SNK_KEEP(item27_24); SNK_CHECK(27);
-    py::print(py::box(comp_2));  SNK_CHECK_GC(27);
+            SNK_KEEP(item29_24); SNK_CHECK(29);
+    py::print(py::box(comp_2));  SNK_CHECK_GC(29);
     dynamic_groupby_nan::both = py::stored_global<Generator<Any, Any, Any>*>(
             py::make<::snk::_dyn_itertools::groupby>(
             py::box(list<Any>{py::box(Int(1)), py::box(Int(1)), py::box(Int(2)), py::box(Int(2))}),
             Any()));  SNK_GC();
-    // L29: k, g = next(both)
-    Any tmp_6 = py::next_or_stop(dynamic_groupby_nan::both);  SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
+    // L31: k, g = next(both)
+    Any tmp_6 = py::next_or_stop(dynamic_groupby_nan::both);  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_6, 2));
-            SNK_KEEP(values_1); SNK_CHECK_GC(29);
+            SNK_KEEP(values_1); SNK_CHECK_GC(31);
     dynamic_groupby_nan::k = py::stored_global<Any>(values_1.first);
     dynamic_groupby_nan::g = py::stored_global<Any>(values_1.second);
     dynamic_groupby_nan::snk_h_set_k = true;
     dynamic_groupby_nan::snk_h_set_g = true;
-    // L30: print(k, next(g), next(both)[0], list(g))
+    // L32: print(k, next(g), next(both)[0], list(g))
     Any k_1 = dynamic_groupby_nan::k;  SNK_KEEP(k_1);
-    Any held30 = k_1;  SNK_KEEP(held30);
+    Any held32 = k_1;  SNK_KEEP(held32);
     Any g_1 = dynamic_groupby_nan::g;  SNK_KEEP(g_1);
-    Any held30_2 = py::dyn::run(py::dyn::Op(42), "", {g_1});  SNK_KEEP(held30_2); SNK_CHECK_GC(30);
-    Any tmp_7 = py::next_or_stop(dynamic_groupby_nan::both);  SNK_KEEP(tmp_7); SNK_CHECK_GC(30);
-    Any held30_3 = py::dyn::getitem(tmp_7, py::box(Int(0)));  SNK_KEEP(held30_3); SNK_CHECK_GC(30);
+    Any held32_2 = py::dyn::run(py::dyn::Op(42), "", {g_1});  SNK_KEEP(held32_2); SNK_CHECK_GC(32);
+    Any tmp_7 = py::next_or_stop(dynamic_groupby_nan::both);  SNK_KEEP(tmp_7); SNK_CHECK_GC(32);
+    Any held32_3 = py::dyn::getitem(tmp_7, py::box(Int(0)));  SNK_KEEP(held32_3); SNK_CHECK_GC(32);
     Any g_2 = dynamic_groupby_nan::g;  SNK_KEEP(g_2);
-    Any held30_4 = py::dyn::run(py::dyn::Op(49), "list", {g_2});
-            SNK_KEEP(held30_4);
+    Any held32_4 = py::dyn::run(py::dyn::Op(49), "list", {g_2});
+            SNK_KEEP(held32_4);
             SNK_DROP(g_1, g_2, generator_1, groupby_1, k_1, comp, comp_2, held23_2);
-            SNK_DROP(held23_3, held23, held24_2, held24, item25_13, item27_24, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_6, tmp_7, values_1, xs); SNK_CHECK_GC(30);
-    py::print_in_turn(held30, held30_2, held30_3, held30_4);
-            SNK_DROP(held30_3, held30_4, held30, held30_2); SNK_CHECK_GC(30);
+            SNK_DROP(held23_3, held23, held24_2, held24, held27_2, held27_3, held27, held27_4);
+            SNK_DROP(item25_13, item29_24, tmp_2, tmp_3, tmp_4, tmp_6, tmp_7, values_1);
+            SNK_DROP(xs); SNK_CHECK_GC(32);
+    py::print_in_turn(held32, held32_2, held32_3, held32_4);
+            SNK_DROP(held32_3, held32_4, held32, held32_2); SNK_CHECK_GC(32);
 }
 
 // The module's initialisation (dynamic_groupby_nan.py's top): it runs once, at the first import of

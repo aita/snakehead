@@ -8,6 +8,7 @@
 // Values given to a slice by an iterator that raises: its error, and the list as it was.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_slices_raise;
@@ -48,12 +49,12 @@ Int Bad2::snk_u_ZuZunext_Zu()
 {
     SNK_DEF("__next__", 23, Int);
 
-    this->n += 1;
+    this->n = py::counted(this->n, 1, "Bad2.n");
     if (this->n == 3) {
         // L26: raise ZeroDivisionError("next")
         SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("next"))), 26);
     }
-    return this->n;
+    return py::small(this->n);
 }
 
 g::g() {}

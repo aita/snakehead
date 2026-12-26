@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <tuple>
 #include "snakehead/check.hpp"
@@ -27,7 +28,7 @@ struct Order : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     bytes data{};
-    Int n{};
+    std::int64_t n{};
 
     // L67: def __init__(self) -> None:
     void init_();

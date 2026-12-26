@@ -9,6 +9,7 @@
 // defined out of line, after them.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module init_names_later;
@@ -45,7 +46,7 @@ struct Shelf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<Bag> bag{};
-    Int count{};
+    std::int64_t count{};
 
     // L16: def __init__(self) -> None:
     SNK_SMALL void init_();

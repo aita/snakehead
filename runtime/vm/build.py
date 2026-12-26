@@ -340,7 +340,7 @@ def main() -> int:
     natives = a.native_link or [f for n in a.native for f in profiles.NATIVE[n]]
     # (Windows: the stack Linux gives, as compiler/ocaml/src/driver/toolchain.ml's executables; MinGW's
     # libraries linked in, whose C++ one in a DLL would not take the collector's operator new)
-    libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
+    libraries = (["-static", "-Wl,--stack,8388608", "-ldbghelp", "-lbcrypt", "-lpthread"] if gnu else ["-Wl,/STACK:8388608"]) if windows else ["-lpthread", "-lm"]
     if a.ship and gnu:
         libraries.append("-s")
     elif a.ship and not windows and sys.platform != "darwin":

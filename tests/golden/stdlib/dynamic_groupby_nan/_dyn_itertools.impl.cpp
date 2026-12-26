@@ -16,6 +16,7 @@
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -46,22 +47,18 @@ void Groups_::advance()
 {
     SNK_LIB_FRAME(void);
 
-    Any value = py::dyn::unbound();
-    // L70: value = next(self.it, _missing)
-    Any snk_u = this->it;  SNK_ROOTS_IN(py::ctx(), this, value, snk_u, (Any) value_1);
-    SNK_REQUIRE(py::var_is_set(_dyn_itertools::snk_h_set_Zumissing, py::FaultKind::NameError,
-            "name '_missing' is not defined"), 70);
-    value = py::dyn::run(py::dyn::Op(42), "", {snk_u, _dyn_itertools::_missing});
-            SNK_KEEP(value); SNK_DROP(snk_u); SNK_CHECK(70);
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, (Any) value_1);
+    value = py::dyn::run(py::dyn::Op(42), "", {this->it, _dyn_itertools::_missing});
+            SNK_KEEP(value); SNK_CHECK(70);
     // L71: if value is _missing:
     //          self.more = False
     //      else:
     //          self.value = value
     //          self.now = value if self.key is None else self.key(value)
     //          self.same = False
-    SNK_REQUIRE(py::var_is_set(_dyn_itertools::snk_h_set_Zumissing, py::FaultKind::NameError,
-            "name '_missing' is not defined"), 71);
-    bool tmp_1 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(71);
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {value, _dyn_itertools::_missing}));
+            SNK_CHECK(71);
     if (tmp_1) {
         this->more = py::stored<Any>(this, py::box(false));
     } else {
@@ -84,14 +81,17 @@ Any Groups_::in_group()
 {
     SNK_LIB_FRAME(Any);
 
-    // L79: return self.more and (self.same or self.target == self.now)
+    // L79: return self.more and (self.same or self.now in (self.target,))   # (one object equals
+    //         itself, and a nan one of its bits)
     Any boolop = this->more;  SNK_ROOTS_IN(py::ctx(), this, boolop, (Any) boolop_2);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(79);
     if (tmp_1) {
         Any boolop_2 = this->same;  SNK_KEEP(boolop_2);
         bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(79);
         if (!tmp_2) {
-            bool tmp_3 = py::dyn::eq(this->target, this->now);  SNK_CHECK(79);
+            bool tmp_3 = py::dyn::as_bool(
+                    py::dyn::run(py::dyn::Op(19), "",
+                    {this->now, py::box(std::tuple<Any>{this->target})}));  SNK_CHECK(79);
             boolop_2 = py::box(tmp_3);  SNK_KEEP(boolop_2);
         }
         boolop = boolop_2;  SNK_KEEP(boolop);
@@ -279,8 +279,6 @@ void snk_h_top()
     // L11: _missing = object()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(11);
     _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(11);
-
-    _dyn_itertools::snk_h_set_Zumissing = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -321,8 +319,8 @@ void Groups_::trace_fields(py::Tracer& t) const
 const py::GcType Groups_::gc_type{sizeof(Groups_), &py::trace_object<Groups_>, nullptr, false, 0,
         &Groups_::descriptor};
 const py::Descriptor Groups_::descriptor{"itertools._Groups", nullptr, &Groups_::gc_type,
-        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Groups_>};
+        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class, 0,
+        py::object_offset_of<Groups_>};
 
 void _grouper::trace_fields(py::Tracer& t) const
 {

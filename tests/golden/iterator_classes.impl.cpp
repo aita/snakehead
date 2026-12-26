@@ -8,6 +8,7 @@
 // Classes with a __next__: loops, next() with and without a default, iterator arguments.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -337,12 +338,12 @@ Int Count::snk_u_ZuZunext_Zu()
 {
     SNK_DEF("__next__", 15, Int);
 
-    if (this->i >= this->stop) {
+    if (py::small(this->i) >= this->stop) {
         // L17: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 17);
     }
-    this->i += 1;
-    return this->i;
+    this->i = py::counted(this->i, 1, "Count.i");
+    return py::small(this->i);
 }
 
 // L15: def __next__(self) -> int:

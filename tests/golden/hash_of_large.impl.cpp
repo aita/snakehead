@@ -75,8 +75,9 @@ void main()
     py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(26);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
-                std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
-                (-std::int64_t{9223372036854775807} - 1),
+                std::int64_t{2305843009213693951},
+                py::int_constant<std::int64_t{9223372036854775807}>(),
+                py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return py::bigint::constant_int(k);
@@ -88,7 +89,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
-                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held); SNK_GC();
+                return py::bigint::constant_int(k); }()), -1, -2};  SNK_KEEP(held);
         for (Int h : held) {  SNK_KEEP(h); SNK_GC_POLL(27);
             py::print(py::hash_result(py::init(w_obj.make(), h)->hash_()));  SNK_CHECK(28);
         }
@@ -108,7 +109,7 @@ void main()
         }
     }
 
-    dict<W*, Int> d = comp;  SNK_KEEP(d);
+    dict<W*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
     // L31: print(d[W(2**70)], d[W(2**63)], W(2**62) in d, len({W(-1), W(2**64)}), len({U(1, 2),
     //         U(1, 2)}))
     Int item_1{};
@@ -127,7 +128,7 @@ void main()
             SNK_KEEP(item_2); SNK_GC();
     bool snk_u =
             d.contains(py::init(w_obj_1.make(),
-            py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_GC();
+            py::int_constant<std::int64_t{4611686018427387904}>()));  SNK_DROP(d); SNK_GC();
     Int snk_u_1 =
             py::len(set<W*>{py::init(py::make<W>(), -1),
             py::init(py::make<W>(),

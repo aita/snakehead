@@ -42,7 +42,6 @@ GAPS = {
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
-    "cases/recursion_limit_deep": "a recursion as deep as this is a RecursionError on the VM; compiled, a field that is a union is a TypeError yet",
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
@@ -55,6 +54,7 @@ UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError whe
 # (compiled alone)
 COMPILED = {
     **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
+    "cases/recursion_limit_deep": UNION_FIELD,
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
@@ -78,6 +78,7 @@ INIT_VAR = "a dataclass's InitVar, whose type __post_init__ must repeat"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
 CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
+    **dict.fromkeys(("cases/protocol_bases", "cases/protocol_property"), "a class with two bases, which without hints are no Protocols"),
     **dict.fromkeys((
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
@@ -92,10 +93,10 @@ REFUSED: dict[str, str] = {
         "cases/generic_constrained_shapes", "cases/generic_hashed", "cases/generic_optional_param",
         "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
         "cases/hashable_listed", "cases/init_dispatch_more", "cases/isinstance_generic",
-        "cases/isinstance_generic_below", "cases/overload_methods", "cases/special_methods_aug",
-        "cases/special_methods_generic", "cases/special_methods_truth", "cases/std_collections",
-        "cases/std_collections_more", "cases/std_deque", "cases/std_queue", "cases/std_re", "cases/std_re_threads",
-        "cases/std_re_types", "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
+        "cases/isinstance_generic_below", "cases/overload_methods",
+        "cases/special_methods_generic",
+        "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
+        "cases/thread_pool", "cases/thread_pool_calls", "cases/threads_alone",
         "cases/threads_unshared", "cases/threads_unshared_fixed", "cases/threads_unshared_function",
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
     **dict.fromkeys((
@@ -104,11 +105,11 @@ REFUSED: dict[str, str] = {
         "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
         "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
-        "cases/threads_globals", "cases/with_narrowing_kept", "cases/with_reraising_manager"), GENERATOR_HINT),
+        "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
         "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads", "cases/protocol_two_ways",
-        "cases/std_array", "cases/std_csv", "cases/std_csv_sniffer", "cases/std_defaultdict", "cases/std_itertools",
+        "cases/std_array", "cases/std_csv_sniffer", "cases/std_itertools",
         "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array", "cases/traceback_field",
         "corpus/mandel_jobs"), NO_ANY),
@@ -118,7 +119,7 @@ REFUSED: dict[str, str] = {
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
         "cases/features_generics_unions", "cases/literals", "cases/nested_classes", "cases/type_aliases",
-        "cases/type_values", "cases/typevar_generics"), TYPING_VALUE),
+        "cases/typevar_generics"), TYPING_VALUE),
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
     "corpus/dunder_raises": "functools.total_ordering",

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -70,7 +71,7 @@ str Pop::str_()
     text_order_later::ba.append(65);  SNK_CHECK(31);
     text_order_later::d.set("b", 2);
     text_order_later::s.add(2);  SNK_GC();
-    text_order_later::box->n += 1;
+    text_order_later::box->n = py::counted(text_order_later::box->n, 1, "Box.n");
     return "p";
 }
 

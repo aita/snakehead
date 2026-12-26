@@ -11,8 +11,9 @@ This file is the index: each section is a file under `docs/`. A reference such a
 
 | Section | File |
 |---|---|
-| Building and running | [docs/usage.md](docs/usage.md) |
-| The formatter | [docs/usage.md](docs/usage.md) |
+| Commands | [docs/usage.md](docs/usage.md) |
+| Every command, the toolchains | [docs/build.md](docs/build.md) |
+| The formatter | [docs/internals.md](docs/internals.md) |
 | The header form | [docs/build.md](docs/build.md) |
 | Build speed: the header form by default | [docs/build.md](docs/build.md) |
 | The build cache | [docs/build.md](docs/build.md) |
@@ -21,7 +22,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Porting a module of CPython's Lib | [docs/stdlib-port.md](docs/stdlib-port.md) |
 | Writing a host | [docs/hosts.md](docs/hosts.md) |
 | The host API and the project file | [docs/hosts.md](docs/hosts.md) |
-| snakehead.ffi | [docs/hosts.md](docs/hosts.md) |
+| snakehead.ffi | [docs/ffi.md](docs/ffi.md), [docs/ffi-internals.md](docs/ffi-internals.md) |
 
 ## The language as implemented
 
@@ -59,7 +60,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Releases, tags and branches | [docs/releases.md](docs/releases.md) |
 | Differences from CPython (documented) | [docs/differences.md](docs/differences.md) |
 | CPython's own tests: how far Snakehead is | [docs/cpython-survey.md](docs/cpython-survey.md) |
-| Warnings | [docs/differences.md](docs/differences.md) |
+| Warnings | [docs/options.md](docs/options.md) |
 | Not yet | [docs/differences.md](docs/differences.md) |
 
 ## The compiler's source
@@ -86,7 +87,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Integers: where the work stands | built | [docs/design/integers-status.md](docs/design/integers-status.md) |
 | The size of `int` as an option: `--int big`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
 | Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
-| Ranges of ints over the whole program | proposed | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
+| Ranges of ints over the whole program | built in part | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
 | Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
@@ -126,6 +127,7 @@ experiment (made to measure, not a part of a release); dropped.
 | CPython's libraries, through a linked CPython | planned, an experiment for 0.5 | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
+| `snakehead test`: tests on the register VM, against the release build's C++ with `--native` | built in part | [docs/design/test-native.md](docs/design/test-native.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
 | Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |
 | subprocess (Windows: not built) | built in part | [docs/design/subprocess.md](docs/design/subprocess.md) |
@@ -134,6 +136,7 @@ experiment (made to measure, not a part of a release); dropped.
 | `snakehead.log`: a log library, and `logging` over it | built in part | [docs/design/log.md](docs/design/log.md) |
 | Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
+| iOS and Android: a library for apps, whole apps | decided in part, not built | [docs/design/mobile.md](docs/design/mobile.md) |
 | Plugins of the compiler: checks and rewrites of a project's own | proposed | [docs/design/plugins.md](docs/design/plugins.md) |
 | Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
@@ -148,7 +151,7 @@ experiment (made to measure, not a part of a release); dropped.
 
 | Title | File |
 |---|---|
-| Build profiles | [docs/usage.md](docs/usage.md) |
+| Build profiles | [docs/build.md](docs/build.md) |
 | Timings | [docs/build.md](docs/build.md) |
 | Import cycles | [docs/modules.md](docs/modules.md) |
 | Module variables | [docs/modules.md](docs/modules.md) |

@@ -46,7 +46,7 @@ void World::act()
 {
     SNK_DEF("act", 11, void);
 
-    this->calls += 1;
+    this->calls = py::counted(this->calls, 1, "World.calls");
     if (this->calls != 2) {
         return;
     }
@@ -440,7 +440,7 @@ void main()
                     text_changes_container::W->k =
                             py::stored<dict<Item*, Int>>(text_changes_container::W, value_1);
                             SNK_DROP(value_1);
-                    text_changes_container::W->how = py::small(how);
+                    text_changes_container::W->how = how;
                     text_changes_container::W->calls = 0;
                     str r;  SNK_KEEP(r);
                     SNK_TRY {
