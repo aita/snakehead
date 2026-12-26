@@ -242,7 +242,10 @@ void snk_h_start()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void Mine::trace_fields(py::Tracer&) const {}
+void Mine::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType Mine::gc_type{sizeof(Mine), &py::trace_object<Mine>, nullptr, false, 0,
         &Mine::descriptor};
@@ -256,6 +259,7 @@ static const bool Mine_str_registered_ =
 void Two::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType Two::gc_type{sizeof(Two), &py::trace_object<Two>, nullptr, false, 0,
@@ -264,7 +268,10 @@ const py::Descriptor Two::descriptor{"Two", &ValueError::descriptor, &Two::gc_ty
         py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 3,
         py::ancestors<BaseException, Exception, ValueError>};
 
-void R::trace_fields(py::Tracer&) const {}
+void R::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>, nullptr, false, 0, &R::descriptor};
 const py::Descriptor R::descriptor{"R", &Exception::descriptor, &R::gc_type, "__main__",
@@ -284,7 +291,10 @@ static const bool Ob_repr_registered_ =
         py::register_object_repr(&Ob::descriptor,
         [](Object* o) -> str { return static_cast<Ob*>(o)->repr_(); });
 
-void MyOs::trace_fields(py::Tracer&) const {}
+void MyOs::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType MyOs::gc_type{sizeof(MyOs), &py::trace_object<MyOs>, nullptr, false, 0,
         &MyOs::descriptor};
@@ -292,7 +302,10 @@ const py::Descriptor MyOs::descriptor{"MyOs", &OSError::descriptor, &MyOs::gc_ty
         py::type_id("__main__", "MyOs"), py::Kind::Class, 0, py::object_offset_of<MyOs>, 3,
         py::ancestors<BaseException, Exception, OSError>};
 
-void MyOs2::trace_fields(py::Tracer&) const {}
+void MyOs2::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType MyOs2::gc_type{sizeof(MyOs2), &py::trace_object<MyOs2>, nullptr, false, 0,
         &MyOs2::descriptor};
@@ -303,7 +316,10 @@ static const bool MyOs2_str_registered_ =
         py::register_exception_str(&MyOs2::descriptor,
         [](BaseException* e) -> str { return static_cast<MyOs2*>(e)->str_(); });
 
-void K2::trace_fields(py::Tracer&) const {}
+void K2::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
 
 const py::GcType K2::gc_type{sizeof(K2), &py::trace_object<K2>, nullptr, false, 0, &K2::descriptor};
 const py::Descriptor K2::descriptor{"K2", &KeyError::descriptor, &K2::gc_type, "__main__",

@@ -3660,13 +3660,13 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
     if (e->args_ == nullptr)
         return false;
-    if (!as_repr && e->os_error_ != nullptr) {   // OSError.__str__: its file names are not in its args
+    if (const unsigned there = as_repr || !is_instance(e, &OSError::descriptor) ? 0 : snakehead::os_error_there(e); (there & 4) != 0 || (there & 3) == 3) {   // OSError.__str__: its file names are not in its args
         const snakehead::Any win = os_error_attribute(e, 4), file = os_error_attribute(e, 2), file2 = os_error_attribute(e, 3);
         *out = (win.is_none() ? "[Errno " + any_text(from_any(os_error_attribute(e, 0)), true) : "[WinError " + any_text(from_any(win), true)) + "] ";
         *out += any_text(from_any(os_error_attribute(e, 1)), true);
-        if (!file.is_none())
+        if ((there & 4) != 0)
             *out += ": " + any_text(from_any(file), false);
-        if (!file.is_none() && !file2.is_none())
+        if ((there & 4) != 0 && (there & 8) != 0)
             *out += " -> " + any_text(from_any(file2), false);
         return true;
     }

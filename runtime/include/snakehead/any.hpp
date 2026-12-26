@@ -718,6 +718,7 @@ SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const Bas
 // filename and filename2 (Any); None for one not made from an errno and a text. winerror is an int
 // on Windows, and an AttributeError elsewhere.
 Any os_error_attribute(const BaseException* e, int which);   // 0 to 4, in os_error_'s order
+unsigned os_error_there(const BaseException* e);   // the bits of those that it has
 SNAKEHEAD_RAISES std::variant<Int, std::monostate> os_error_errno(const BaseException* e);
 SNAKEHEAD_RAISES std::variant<str, std::monostate> os_error_strerror(const BaseException* e);
 inline Any os_error_filename(const BaseException* e) { return os_error_attribute(e, 2); }

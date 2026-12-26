@@ -930,7 +930,6 @@ Any os_error_attribute(const BaseException* e, int which)
     return e->os_error_ == nullptr ? Any() : detail::ListSlot<Any>::get(os_error_values(e)->items[static_cast<std::size_t>(which)]);
 }
 
-namespace {
 // The bits of an OSError's own attributes that are there: a file name of None that was set is one, as in CPython
 unsigned os_error_there(const BaseException* e)
 {
@@ -940,6 +939,8 @@ unsigned os_error_there(const BaseException* e)
         return static_cast<unsigned>(os_error_attribute(e, 5).int_value().value());
     return 3U | (os_error_attribute(e, 2).is_none() ? 0U : 4U) | (os_error_attribute(e, 3).is_none() ? 0U : 8U);
 }
+
+namespace {
 }  // namespace
 
 void set_own_value(BaseException* e, int which, const Any& v)
