@@ -3177,11 +3177,12 @@ and dynamic_copies () =
   (* (a tuple would be another object each time) *)
   let tuple = function Hir.TTuple _ | TTupleOf _ | TOptional (TTuple _ | TTupleOf _) -> true | _ -> false in
   let hidden t = not (Implicit.mentions_placeholder t) && (Types.copied t || tuple t || Types.unboxable t <> None) in
-  let reached n = Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
+  let set_any = Hashtbl.mem Anys.reached Anys.Any_set in
+  let reached n = Hashtbl.mem Anys.reached Anys.Any_read || Hashtbl.mem Anys.reached (Anys.Called n) || Hashtbl.mem Anys.reached (Anys.Read n) in
   List.iter (fun (c : cls) ->
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
         (* (a field with a hint keeps its type: a list goes by reference) *)
-        List.iter (fun (f : field) -> if hidden f.fty && not (Types.hinted_field c f) && reached f.fname then
+        List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && reached f.fname) then
                       Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
                       Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods

@@ -49,6 +49,9 @@ let names (p : program) md =
   !out
 
 let lines (p : program) =
+  (match !Anys.fallback with
+   | Some why -> [ "every name without a hint is an Any, since no fewer of them would do for: " ^ why ]
+   | None -> []) @
   List.filter_map (fun (m : module_) ->
       if not (is_dynamic m.mod_name) then None
       else begin
