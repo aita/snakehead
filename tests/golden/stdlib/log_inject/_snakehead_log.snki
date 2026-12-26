@@ -104,4 +104,4 @@ def info(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate
 def error(msg: str) -> None: may raise TypeError, KeyboardInterrupt; may allocate; escapes msg
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 0e75d8dea0aa568a010ddf7c096c4391
+cpp-interface 2be3f4de6a297f5beb16c342c4625493

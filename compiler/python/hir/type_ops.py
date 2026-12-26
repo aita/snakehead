@@ -699,7 +699,8 @@ class Types:
         match t:
             case TClass(i):
                 c = self.cls(i)
-                return c.dataclass or generated_eq(c) is not None or find_method(c, "__eq__") is not None
+                # (a Protocol's value: the object it was made from, which may have one)
+                return c.kind == "protocol" or c.dataclass or generated_eq(c) is not None or find_method(c, "__eq__") is not None
             case TVar(n):
                 return self.may_be_object(n)
             case TTuple(ts):
@@ -717,7 +718,7 @@ class Types:
         """Whether comparing it may call a class's own __eq__, which may do anything."""
         match t:
             case TClass(i):
-                return find_method(self.cls(i), "__eq__") is not None
+                return self.cls(i).kind == "protocol" or find_method(self.cls(i), "__eq__") is not None
             case TVar(n):
                 return self.may_be_object(n)
             case TTuple() | TUnion() | TOptional() | TList() | TTupleOf() | TSet() | TFrozenSet() | TDict():

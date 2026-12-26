@@ -1,42 +1,42 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 85 129 class Record:
-174 173 class _BuiltIn:
-188 207 class _Planned:
-203 226 class _Streamed:
-227 238 class _Std:
-246 342 class _State:
-265 469 class Logger:
-g 506
-507 469 class Logger:
-g 577
-578 469 class Logger:
-g 581
-582 469 class Logger:
-g 616
-617 469 class Logger:
-g 638
-639 469 class Logger:
-g 642
-643 469 class Logger:
-g 666
-667 469 class Logger:
-g 686
-687 469 class Logger:
-g 690
-691 469 class Logger:
-g 694
-695 469 class Logger:
-g 698
-699 469 class Logger:
-g 702
-703 469 class Logger:
-g 706
-707 469 class Logger:
-g 710
-711 469 class Logger:
-g 714
-715 469 class Logger:
+177 173 class _BuiltIn:
+191 207 class _Planned:
+206 226 class _Streamed:
+230 238 class _Std:
+249 342 class _State:
+268 469 class Logger:
+g 509
+510 469 class Logger:
+g 580
+581 469 class Logger:
+g 584
+585 469 class Logger:
+g 619
+620 469 class Logger:
+g 641
+642 469 class Logger:
+g 645
+646 469 class Logger:
+g 669
+670 469 class Logger:
+g 689
+690 469 class Logger:
+g 693
+694 469 class Logger:
+g 697
+698 469 class Logger:
+g 701
+702 469 class Logger:
+g 705
+706 469 class Logger:
+g 709
+710 469 class Logger:
+g 713
+714 469 class Logger:
+g 717
+718 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})

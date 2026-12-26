@@ -130,6 +130,7 @@ struct Goes : Object {
     virtual Int go() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Goes, stored as a Goes (type erasure): its functions call the object's
@@ -144,6 +145,8 @@ struct Goes_of final : Goes {
     Int go() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

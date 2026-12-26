@@ -32,6 +32,7 @@ struct Source_int_ : Object {
     virtual Int get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[int], stored as a Source[int] (type erasure): its functions call the
@@ -47,6 +48,8 @@ struct Source_of_int_ final : Source_int_ {
     Int get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -80,6 +83,7 @@ struct Source_str_ : Object {
     virtual str get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[str], stored as a Source[str] (type erasure): its functions call the
@@ -95,6 +99,8 @@ struct Source_of_str_ final : Source_str_ {
     str get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,6 +134,7 @@ struct Source_Late_ : Object {
     virtual Late* get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[Late], stored as a Source[Late] (type erasure): its functions call
@@ -143,6 +150,8 @@ struct Source_of_Late_ final : Source_Late_ {
     Late* get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -180,6 +189,7 @@ struct Reader : Object {
     virtual str read() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Reader, stored as a Reader (type erasure): its functions call the object's
@@ -194,6 +204,8 @@ struct Reader_of final : Reader {
     str read() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -37,6 +37,7 @@ struct Source_int_ : Object {
     virtual Int put(Int x, Int times) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[int], stored as a Source[int] (type erasure): its functions call the
@@ -54,6 +55,8 @@ struct Source_of_int_ final : Source_int_ {
     Int put(Int x, Int times) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -96,6 +99,7 @@ struct Source_Dog_ : Object {
     virtual Int put(Dog* x, Int times) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[Dog], stored as a Source[Dog] (type erasure): its functions call the
@@ -113,6 +117,8 @@ struct Source_of_Dog_ final : Source_Dog_ {
     Int put(Dog* x, Int times) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -155,6 +161,7 @@ struct Named_str_list_float_ : Object {
     virtual list<double> value() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Named[str, list[float]].value, a property, of a T that conforms: T's property, or its field
@@ -183,6 +190,8 @@ struct Named_of_str_list_float_ final : Named_str_list_float_ {
     list<double> value() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -226,6 +235,7 @@ struct Source_str_ : Object {
     virtual Int put(str x, Int times) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[str], stored as a Source[str] (type erasure): its functions call the
@@ -243,6 +253,8 @@ struct Source_of_str_ final : Source_str_ {
     Int put(str x, Int times) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

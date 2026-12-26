@@ -94,6 +94,7 @@ struct Source_int_ : Object {
     virtual Int get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[int], stored as a Source[int] (type erasure): its functions call the
@@ -109,6 +110,8 @@ struct Source_of_int_ final : Source_int_ {
     Int get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -145,6 +148,7 @@ struct Node_str_ : Object {
     virtual Node_str_* next() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Node[str], stored as a Node[str] (type erasure): its functions call the
@@ -162,6 +166,8 @@ struct Node_of_str_ final : Node_str_ {
     Node_str_* next() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -207,6 +213,7 @@ struct Pipe_int_ : Object {
     virtual void put(Int x) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Pipe[int], stored as a Pipe[int] (type erasure): its functions call the
@@ -224,6 +231,8 @@ struct Pipe_of_int_ final : Pipe_int_ {
     void put(Int x) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -262,6 +271,7 @@ struct Source_Color_ : Object {
     virtual Color get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[Color], stored as a Source[Color] (type erasure): its functions call
@@ -277,6 +287,8 @@ struct Source_of_Color_ final : Source_Color_ {
     Color get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -311,6 +323,7 @@ struct Source_Source_int_ : Object {
     virtual Source_int_* get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[Source[int]], stored as a Source[Source[int]] (type erasure): its
@@ -326,6 +339,8 @@ struct Source_of_Source_int_ final : Source_Source_int_ {
     Source_int_* get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -360,6 +375,7 @@ struct Source_int_None_ : Object {
     virtual Optional<Int> get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[int | None], stored as a Source[int | None] (type erasure): its
@@ -375,6 +391,8 @@ struct Source_of_int_None_ final : Source_int_None_ {
     Optional<Int> get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -409,6 +427,7 @@ struct Source_list_int_ : Object {
     virtual list<Int> get() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Source[list[int]], stored as a Source[list[int]] (type erasure): its
@@ -424,6 +443,8 @@ struct Source_of_list_int_ final : Source_list_int_ {
     list<Int> get() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -461,6 +482,7 @@ struct IntPipe : Object {
     virtual Int more() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to IntPipe, stored as a IntPipe (type erasure): its functions call the object's
@@ -477,6 +499,8 @@ struct IntPipe_of final : IntPipe {
     Int more() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -56,6 +56,7 @@ struct HasTag : Object {
     py::SetBit tag_set_bit_() const { return tag_set_; }
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // HasTag.tag of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -79,6 +80,8 @@ struct HasTag_of final : HasTag {
     explicit HasTag_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

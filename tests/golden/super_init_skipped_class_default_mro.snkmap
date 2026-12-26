@@ -1,37 +1,37 @@
 snakehead-sourcemap 1
 file super_init_skipped_class_default_mro.cppm super_init_skipped_class_default_mro.py
 0 223 main()
-117 28 class B:
-165 34 class OverrideT(B):
-202 38 class SkipOverride(OverrideT):
-235 44 class NoDefault:
-274 49 class AddT(NoDefault):
-310 53 class SkipAdd(AddT):
-343 59 class Redeclare(B):
-374 63 class SkipRedeclare(Redeclare):
-407 69 class Factory(B):
-437 73 class SkipFactory(Factory):
-470 79 class InitFalse(B):
-504 83 class SkipInitFalse(InitFalse):
-537 89 class Level2(OverrideT):
-579 94 class Level3(Level2):
-615 98 class SkipLevel2(Level2):
-647 103 class SkipLevel3(Level3):
-679 108 class Plain(B):
-701 113 class OverPlain(Plain):
-739 117 class SkipPlain(Plain):
-771 122 class SkipOverPlain(OverPlain):
-804 128 class Slots:
-847 133 class SkipSlots(Slots):
-880 139 class SlotsOverB(B):
-918 143 class SkipSlotsOverB(SlotsOverB):
-952 149 class OverSlots(Slots):
-992 154 class OverSlotsAgain(Slots):
-1029 158 class SkipOverSlots(OverSlots):
-1062 163 class SkipOverSlotsAgain(OverSlotsAgain):
-1101 183 def y_of(h: HasY) -> str:
-1106 184 return h.y
-f 1102 1108 183 y_of
+120 28 class B:
+168 34 class OverrideT(B):
+205 38 class SkipOverride(OverrideT):
+238 44 class NoDefault:
+277 49 class AddT(NoDefault):
+313 53 class SkipAdd(AddT):
+346 59 class Redeclare(B):
+377 63 class SkipRedeclare(Redeclare):
+410 69 class Factory(B):
+440 73 class SkipFactory(Factory):
+473 79 class InitFalse(B):
+507 83 class SkipInitFalse(InitFalse):
+540 89 class Level2(OverrideT):
+582 94 class Level3(Level2):
+618 98 class SkipLevel2(Level2):
+650 103 class SkipLevel3(Level3):
+682 108 class Plain(B):
+704 113 class OverPlain(Plain):
+742 117 class SkipPlain(Plain):
+774 122 class SkipOverPlain(OverPlain):
+807 128 class Slots:
+850 133 class SkipSlots(Slots):
+883 139 class SlotsOverB(B):
+921 143 class SkipSlotsOverB(SlotsOverB):
+955 149 class OverSlots(Slots):
+995 154 class OverSlotsAgain(Slots):
+1032 158 class SkipOverSlots(OverSlots):
+1065 163 class SkipOverSlotsAgain(OverSlotsAgain):
+1104 183 def y_of(h: HasY) -> str:
+1109 184 return h.y
+f 1105 1111 183 y_of
 file super_init_skipped_class_default_mro.impl.cpp super_init_skipped_class_default_mro.py
 0 223 main()
 g 78

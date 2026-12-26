@@ -79,17 +79,24 @@ class Texts:
         g = generic_of(c)
         if not any(g is d for d in out):
             out.append(g)
+            if g.kind == "protocol":  # the objects its values are made from: type arguments of the wrapper
+                self.add_given(out)
             if g.dataclass:
                 for f in g.dfields:
                     self.add_classes(f.ty, out)
+
+    def add_given(self, out: list[Cls]) -> None:
+        """Any class the program gives a type parameter."""
+        for c in self.program.type_arguments:
+            if not any(generic_of(c) is d for d in out):
+                self.add_class(c, out)
 
     def add_classes(self, t: Ty, out: list[Cls]) -> None:
         match t:
             case TClass():
                 self.add_class(self.program.classes[t.cls], out)
-            case TVar():  # any class the program gives a type parameter
-                for c in self.program.type_arguments:
-                    self.add_class(c, out)
+            case TVar():
+                self.add_given(out)
             case TList(x) | TTupleOf(x) | TOptional(x) | TSet(x) | TFrozenSet(x):
                 self.add_classes(x, out)
             case TDict(k, v) | TDictView(_, k, v):

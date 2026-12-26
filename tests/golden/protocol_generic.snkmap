@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file protocol_generic.cppm protocol_generic.py
-278 22 class Animal:
-290 27 class Dog(Animal):
-298 31 class Ints:
-316 44 class Kennel:
-336 58 class Box[T]:
-355 59 def __init__(self, v: T) -> None:
-357 60 self.v = v
-361 62 def get(self) -> T:
-363 63 return self.v
-367 65 def put(self, x: T, times: int = 1) -> int:
-369 66 self.v = x
-370 67 return times
-385 70 def total(s: Source[int], n: int) -> int:
-389 71 s.put(n, times=2)
-391 72 return s.get() + s.put(5)
-f 386 394 70 total
-397 75 def dog(s: Source[Dog]) -> str:
-402 76 return s.get().name
-f 398 404 75 dog
-407 79 def named(x: Named[str, list[float]]) -> str:
-412 80 return x.key + str(x.value)
-f 408 416 79 named
+290 22 class Animal:
+302 27 class Dog(Animal):
+310 31 class Ints:
+328 44 class Kennel:
+348 58 class Box[T]:
+367 59 def __init__(self, v: T) -> None:
+369 60 self.v = v
+373 62 def get(self) -> T:
+375 63 return self.v
+379 65 def put(self, x: T, times: int = 1) -> int:
+381 66 self.v = x
+382 67 return times
+397 70 def total(s: Source[int], n: int) -> int:
+401 71 s.put(n, times=2)
+403 72 return s.get() + s.put(5)
+f 398 406 70 total
+409 75 def dog(s: Source[Dog]) -> str:
+414 76 return s.get().name
+f 410 416 75 dog
+419 79 def named(x: Named[str, list[float]]) -> str:
+424 80 return x.key + str(x.value)
+f 420 428 79 named
 file protocol_generic.impl.cpp protocol_generic.py
 26 23 def __init__(self, name: str) -> None:
 28 24 self.name = name

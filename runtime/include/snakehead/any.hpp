@@ -159,6 +159,9 @@ private:
 
 // -- boxing -----------------------------------------------------------------------------
 
+// (dict.hpp's object_equal: an object of a class that is not known there)
+template <class T>
+inline Any box_object(const Descriptor* type, T* o) { return Any::of_object(type, o); }
 inline Any box(Int v) { return Any::of_int(v); }
 inline Any box(double v) { return Any::of_float(v); }
 inline Any box(bool v) { return Any::of_bool(v); }

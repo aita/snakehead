@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file protocol_among_bases.cppm protocol_among_bases.py
-223 17 class Base:
-238 25 class File(Base, Reader, Source[int]):
-252 33 class Only(Reader):
-267 41 class Below(Only):
-279 47 class Data(Source[str], Reader):
-303 57 class Late(Source["Late"]):
-314 62 def read(r: Reader) -> str:
-319 63 return r.name + r.read()
-f 315 322 62 read
-325 66 def number(s: Source[int]) -> int:
-330 67 return s.get()
-f 326 332 66 number
-335 70 def word(s: Source[str]) -> str:
-340 71 return s.get()
-f 336 342 70 word
+235 17 class Base:
+250 25 class File(Base, Reader, Source[int]):
+264 33 class Only(Reader):
+279 41 class Below(Only):
+291 47 class Data(Source[str], Reader):
+315 57 class Late(Source["Late"]):
+326 62 def read(r: Reader) -> str:
+331 63 return r.name + r.read()
+f 327 334 62 read
+337 66 def number(s: Source[int]) -> int:
+342 67 return s.get()
+f 338 344 66 number
+347 70 def word(s: Source[str]) -> str:
+352 71 return s.get()
+f 348 354 70 word
 file protocol_among_bases.impl.cpp protocol_among_bases.py
 24 18 def __init__(self) -> None:
 26 19 self.name = "base"
