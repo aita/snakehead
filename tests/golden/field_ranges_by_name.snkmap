@@ -164,42 +164,39 @@ l 911 915
 file field_ranges_by_name.cppm field_ranges_by_name.py
 26 6 class Box:
 44 19 class Other:
-g 100
-101 19 class Other:
-g 103
-104 19 class Other:
-g 120
-121 19 class Other:
+g 95
+96 19 class Other:
+g 98
+99 19 class Other:
+g 115
+116 19 class Other:
 file field_ranges_by_name.impl.cpp field_ranges_by_name.py
 25 7 def __init__(self):
 27 8 self.plain: int = 1
 28 9 self.named: int = 1
 29 10 self.given: int = 1
 33 12 def turn(self):
-37 13 self.plain = (self.plain * 31 + 7) & 65535
-38 14 self.named = (self.named * 31 + 7) & 65535
-40 15 self.given = (self.given * 31 + 7) & 65535
-42 16 return self.plain + self.named + self.given
-f 34 43 12 turn
-46 20 def __init__(self):
-50 21 self.given = "text"
-f 47 51 20 __init__
-54 24 def give(o, v):
-59 25 o.given = v
-f 55 63 24 give
-66 3 import copy
-81 0 
-85 28 boxes = [Box(), Other(), Box()]
-92 29 for o in boxes:
-100 30 give(o, 2**70)
-107 29 for o in boxes:
-109 31 boxes[0].named = 2**80
-123 32 for o in boxes:
-131 33 if isinstance(o, Box):
-133 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
-153 36 print(o.given)
-165 37 c: Box = copy.copy(boxes[0])
-170 38 c.plain = 12
-172 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
-f 67 190 1 <module>
-194 3 import copy
+35 13 self.plain = (self.plain * 31 + 7) & 65535
+36 14 self.named = (self.named * 31 + 7) & 65535
+38 15 self.given = (self.given * 31 + 7) & 65535
+40 16 return self.plain + self.named + self.given
+44 20 def __init__(self):
+48 21 self.given = "text"
+f 45 49 20 __init__
+52 24 def give(o, v):
+57 25 o.given = v
+f 53 61 24 give
+64 3 import copy
+81 28 boxes = [Box(), Other(), Box()]
+85 29 for o in boxes:
+91 30 give(o, 2**70)
+100 31 boxes[0].named = 2**80
+109 32 for o in boxes:
+118 33 if isinstance(o, Box):
+121 34 print(o.plain, o.named, o.given, getattr(o, "plain"), o.turn(), o.turn())
+145 36 print(o.given)
+156 37 c: Box = copy.copy(boxes[0])
+161 38 c.plain = 12
+163 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
+f 65 181 1 <module>
+185 3 import copy

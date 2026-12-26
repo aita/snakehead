@@ -43,7 +43,9 @@ SNK_SMALL void Hist::append(Any x)
 
     // L26: self.k += 1; super().append(x)
     SNK_REQUIRE(py::field_set_ok(this, &Hist::fields_set_, 0, "k"), 26);
-    py::get_field(this, &Hist::k, &Hist::fields_set_, 0, "k") += 1;  SNK_ROOTS(this);
+    py::get_field(this, &Hist::k, &Hist::fields_set_, 0, "k") =
+            py::counted(py::get_field(this, &Hist::k, &Hist::fields_set_, 0, "k"), 1, "Hist.k");
+            SNK_ROOTS(this);
     ::snk::_dyn_collections::deque::append(x);  SNK_CHECK_GC(26);
 }
 
@@ -463,12 +465,12 @@ void snk_h_top()
                     (Any) held18_7, (::snk::_dyn_collections::deque*) deque_6, (Any) tmp_32,
                     (Any) held18_8, (Any) held18_9, (::snk::_dyn_collections::deque*) deque_7,
                     (Any) tmp_33, (Any) held23, (Any) held23_2, (Hist*) hist_1, (Int) i_1,
-                    (Hist*) print_arg0, (Int) print_arg1, (Any) print_arg3, (Any) copy_1,
-                    (Any) deepcopy_1, (Int) tmp_34),
-                    ((Int) tmp_35, (Any) e_1, (Any) tmp_36, (Any) e_2, (Any) tmp_38, (Any) held33,
-                    (Any) tmp_40, (::snk::_dyn_collections::deque*) deque_8, (Any) tmp_41,
-                    (Any) held33_3, (Any) tmp_42, (Any) tmp_43, (Any) held33_4, (Any) tmp_44,
-                    (Any) tmp_45, (Any) held33_5, (Any) tmp_46, (Any) tmp_47, (Any) held33_6));
+                    (Hist*) print_arg0, (Any) print_arg3, (Any) copy_1, (Any) deepcopy_1,
+                    (Int) tmp_34, (Int) tmp_35),
+                    ((Any) e_1, (Any) tmp_36, (Any) e_2, (Any) tmp_38, (Any) held33, (Any) tmp_40,
+                    (::snk::_dyn_collections::deque*) deque_8, (Any) tmp_41, (Any) held33_3,
+                    (Any) tmp_42, (Any) tmp_43, (Any) held33_4, (Any) tmp_44, (Any) tmp_45,
+                    (Any) held33_5, (Any) tmp_46, (Any) tmp_47, (Any) held33_6));
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     // L4: ds = [deque([1, 2, 3]), None, "a"]
     ::snk::_dyn_collections::deque* deque_1 =
@@ -730,8 +732,8 @@ void snk_h_top()
     Hist* print_arg0 = dynamic_deque_values::h;  SNK_KEEP(print_arg0);
     // L29: print(h, h.k, isinstance(h, deque), h.maxlen)
     SNK_REQUIRE(py::field_set_ok(dynamic_deque_values::h, &Hist::fields_set_, 0, "k"), 29);
-    Int print_arg1 = py::get_field(dynamic_deque_values::h, &Hist::k, &Hist::fields_set_, 0, "k");
-            SNK_KEEP(print_arg1);
+    std::int64_t print_arg1 = py::get_field(dynamic_deque_values::h, &Hist::k, &Hist::fields_set_,
+            0, "k");
     Any print_arg3 = dynamic_deque_values::h->maxlen();  SNK_KEEP(print_arg3);
     py::print_in_turn(py::text_of(print_arg0), print_arg1, true, print_arg3);  SNK_CHECK_GC(29);
     ::snk::copy::snk_h_init();
