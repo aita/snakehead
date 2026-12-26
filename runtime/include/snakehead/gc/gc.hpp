@@ -435,7 +435,9 @@ struct SizeClass {
 
 /* What the inline functions below read of a heap. */
 struct State {
+#if !defined(SNAKEHEAD_GC_MINI)
     SizeClass classes[size_classes] = {};
+#endif
     /* The bytes allocated so far (allocated()) are kept as two words: a step of the
      * collector is due once they reach due_at (plan_step() sets it), and to_step is
      * how far they are past it, negative until then: the allocator's one addition

@@ -244,6 +244,7 @@ struct Records {
     /* Pages of small cells the sweep found with no object left, by class: their cells are in no
      * free list, and allocate_slow() makes one its class's current page before it takes a new one. */
     std::vector<PageHeader *> vacant[size_classes];
+    std::size_t vacant_pages = 0;  /* in all of them */
     std::map<std::uintptr_t, Large> larges;
     Stack grey;
     /* The barrier's log: what was stored into the heap (and what was made)
@@ -889,13 +890,22 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         *out = p;
         return Status::ok;
     }
-    /* The class's page is full and nothing is free: a vacant page, else a new one. */
+    /* The class's page is full and nothing is free: a vacant page of its own, else one of the class that has the most, laid
+     * out anew, else a new one. */
     const std::size_t k = (bytes - 1) / alignment;
     const std::size_t cell = (k + 1) * alignment;
     PageHeader *pg;
-    if (!r.vacant[k].empty()) {
-        pg = r.vacant[k].back();  /* (its bitmaps are clear) */
-        r.vacant[k].pop_back();
+    if (r.vacant_pages != 0) {
+        std::size_t from = k;
+        if (r.vacant[k].empty())
+            for (std::size_t j = 0; j < size_classes; ++j)
+                if (r.vacant[j].size() > r.vacant[from].size())
+                    from = j;
+        pg = r.vacant[from].back();  /* (its bitmaps are clear) */
+        r.vacant[from].pop_back();
+        r.vacant_pages -= 1;
+        if (from != k)
+            init_page(pg, PageKind::small, cell, 1, pg->swept);
         /* (vacant since an earlier sweep: the one under way has still to come to it) */
         if (h.state.sweeping)
             taken_while_sweeping(h, pg, 0);
@@ -1228,7 +1238,33 @@ bool vacate_page(Records &r, const detail::SizeClass &c, PageHeader *pg) noexcep
     fill_freed(reinterpret_cast<char *>(pg) + page_header, pg->cells * std::size_t{pg->cell});
     pg->swept = r.sweep_number;
     r.vacant[pg->cell / alignment - 1].push_back(pg);
+    r.vacant_pages += 1;
     return true;
+}
+
+/* At the end of a sweep, the vacant pages past `most` bytes, the spares' own cap then, go back to the range, 16 MiB of them at
+ * most: the next sweep's end goes on. */
+void release_vacant(Records &r, std::uint64_t most) noexcept
+{
+    const auto cap = static_cast<std::size_t>(most / page_size);
+    std::size_t over = r.vacant_pages > cap ? std::min<std::size_t>(r.vacant_pages - cap, 256) : 0;
+    if (over == 0)
+        return;
+    r.vacant_pages -= over;
+    for (auto &v : r.vacant)
+        for (; over != 0 && !v.empty(); --over) {
+            v.back()->run_pages = 0;  /* (the mark of one that goes) */
+            v.pop_back();
+        }
+    std::size_t kept = 0;
+    for (PageHeader *pg : r.pages) {
+        if (pg->run_pages == 0)
+            release_pages(pg, 1, false);
+        else
+            r.pages[kept++] = pg;
+    }
+    r.pages.resize(kept);
+    r.totals.pages = kept;
 }
 
 /* One page: its unreached cells into its class's free list, its marks cleared. */
@@ -1420,6 +1456,7 @@ void end_sweep(Heap &h, Records &r) noexcept
         if (r.stale.empty()) {
             h.state.sweeping = false;
             release_empty_blocks(r.blocks, r.block_pages, &r.empty_blocks);
+            release_vacant(r, cap);
         }
     }
 }
@@ -2428,6 +2465,7 @@ void trim_sealed(Heap &h, Records &r) noexcept
             r.pages[kept++] = pg;
     }
     r.pages.resize(kept);
+    r.vacant_pages = 0;
     for (auto &v : r.vacant)  /* (all of them empty: gone) */
         v.clear();
     r.sweep_next = r.sweep_end = kept;
@@ -2519,6 +2557,8 @@ Status adopt_heap(Heap &from) noexcept
         r.vacant[k].insert(r.vacant[k].end(), f.vacant[k].begin(), f.vacant[k].end());
         f.vacant[k].clear();
     }
+    r.vacant_pages += f.vacant_pages;
+    f.vacant_pages = 0;
     for (std::size_t k = 0; k < medium_classes; ++k) {
         splice(&r.blocks[k].free, f.blocks[k].free, sealed ? f.block_tail[k] : nullptr);
         f.blocks[k] = detail::BlockClass{};
@@ -2778,7 +2818,7 @@ bool over_heap_limit() noexcept
     const double live = static_cast<double>(live_floor(r));
     /* the spares too: memory the heap holds (a spare taken counts as allocated, no longer as a spare) */
     const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
+                                            r.reusable_bytes + r.stale_bytes + r.vacant_pages * page_size);
     if (heap > r.settings.heap_limit * live)
         return true;
     /* the shared heap over its limit L_s, while its cycle waits for this heap's mark (N5) */
@@ -2791,7 +2831,7 @@ double heap_pressure() noexcept
     const Records &r = records(*detail::current);
     const double live = static_cast<double>(live_floor(r));
     const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
+                                            r.reusable_bytes + r.stale_bytes + r.vacant_pages * page_size);
     const double own = heap / (r.settings.heap_limit * live);
     if (owes_mark(h)) {
         const double of_shared = pressure_of_shared();

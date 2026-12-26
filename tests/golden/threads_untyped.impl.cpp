@@ -148,7 +148,7 @@ Any work(Any n)
     Any z;  SNK_KEEP(z);
     Any a;  SNK_KEEP(a);
     Any b;  SNK_KEEP(b);
-    if (py::any_is_int(n) && !py::any_is_bool(n)) {
+    if (py::dyn::is_just_int(n)) {
         Int i_2 = 0;  SNK_KEEP(i_2);
         Int n_2 = py::unbox_int(n, nullptr);  SNK_KEEP(n_2); SNK_CHECK_GC(40);
         for (std::int64_t i_i_1 = 0; i_i_1 < 2000; ) {  SNK_GC_POLL(40);

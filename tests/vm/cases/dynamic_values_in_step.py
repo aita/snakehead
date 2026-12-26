@@ -138,7 +138,36 @@ class Late(Flag):
             self.late = 1
 
 
+class It:
+    def __init__(self, n):
+        self.n = n
+
+    def __iter__(self):
+        return iter([])
+
+
+def weigh(q):
+    for i in range(2000):
+        s = "x" * 2000 + str(i)
+    return len(s) + (q.n if isinstance(q, It) else 100)
+
+
 def main():
+    print(
+        min(
+            gen([1, 2]),
+            It(9),
+            It(8),
+            It(7),
+            It(6),
+            It(5),
+            It(4),
+            It(3),
+            It(2),
+            It(1),
+            key=weigh,
+        ).n
+    )
     t(lambda xs: {g(x) for x in xs}, [1, [], 3])
     t(lambda xs: set(g(x) for x in xs), [1, [], 3])
     t(lambda xs: {g(x): g(1) for x in xs}, [1, [], 3])

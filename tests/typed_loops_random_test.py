@@ -28,6 +28,15 @@ SNAKEHEAD = (
 
 HEAD = """# snakehead: dynamic
 from contextlib import suppress
+from enum import IntEnum
+
+
+class E(IntEnum):
+    ONE = 1
+    NINE = 9
+
+
+TEXTS = True
 
 
 def change(buf):
@@ -47,7 +56,7 @@ def run(k, f, data, buf, *args):
     try:
         print(k, big(f(data, buf, *args)), list(buf))
     except Exception as e:
-        print(k, type(e).__name__, e, list(buf))
+        print(k, type(e).__name__, e if TEXTS else "", list(buf))
 """
 
 NAMES = ["a", "b", "c", "d", "g"]
@@ -69,6 +78,7 @@ VALUES = [
     "4",
     "2",
 ]
+MEMBERS = ["E.ONE", "E.NINE"]
 DATA = [
     "b'\\x01\\x02\\xff\\x40\\x05\\x06\\x07'",
     "b'hello wide'",
@@ -290,16 +300,22 @@ class Function:
 
 def program(seed: int, functions: int = 40, calls: int = 9) -> str:
     r = random.Random(seed)
-    out = [HEAD.rstrip("\n")]
+    # with members of an Enum among the values the texts of errors are not compared: stdlib/_enum.py computes with a member's value, and
+    # an error names int
+    enums = seed % 2 == 0
+    some = VALUES + MEMBERS * 2 if enums else VALUES
+    out = [
+        HEAD.rstrip("\n").replace("TEXTS = True", "TEXTS = False")
+        if enums
+        else HEAD.rstrip("\n")
+    ]
     main: list[str] = []
     for k in range(functions):
         f = Function(r, k)
         out += f.text()
         for _ in range(calls):
             values = [
-                r.choice(VALUES)
-                if r.random() < 0.5
-                else r.choice(["1", "2", "9", "17"])
+                r.choice(some) if r.random() < 0.5 else r.choice(["1", "2", "9", "17"])
                 for _ in f.params
             ]
             n = r.choice(["0", "1", "4", "5", "6", "6", "True", "4.0"])

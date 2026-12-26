@@ -497,7 +497,7 @@ and bkind =
           got U"); a float takes an int, an Optional None. A list becomes a new one: what happens to
           the list it was made of is [lent]'s *)
   | AnyBox  (** a value stored as Any (a snakehead::Any): the box is a value; what it makes: Effects.boxed_anew *)
-  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class) *)
+  | AnyIs of ty  (** isinstance(x, T) of an Any x (T an int, float, bool, str, list[Any], dict[str, Any] or a class); a Literal of int with no value: type(x) is int (Typed_loops) *)
   | AnyGet of ty
       (** an Any narrowed to T, read as a T: checked again (a TypeError where it holds
           another type: a bool narrowed to int, a field changed since the test) *)

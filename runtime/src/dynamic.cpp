@@ -5834,7 +5834,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         const Any key = kw("key", Any());
         Any best, best_key;
         bool any = false;
-        const bool polls = std::exchange(above_rooted, false);
+        const bool polls = std::exchange(above_rooted, false) && npos == 1;   // (of several arguments `it` is new, and in no root)
         for (Any v; !raised() && next_of(it, v);) {   // (a step at a time: key may change what is walked)
             if (polls)
                 shadow::safe_point_with(best, best_key, v);

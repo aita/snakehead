@@ -607,7 +607,7 @@ and check_display fs ?expected (e : A.expr) : expr =
     let t = List.assoc n Typed_loops.tests and x = check_expr fs a in
     let is t = call_builtin (AnyIs t) TBool loc [ x ] in
     if x.ty <> TAny then mk (Bool (x.ty = t || (n = Typed_loops.is_bytes && x.ty = TByteArray))) TBool loc
-    else if t = TInt then mk (And [ is TInt; mk (Not (is TBool)) TBool loc ]) TBool loc
+    else if t = TInt then is Typed_loops.just_int
     else if n = Typed_loops.is_bytes then mk (Or [ is TBytes; is TByteArray ]) TBool loc
     else is t
   | A.Call ({ desc = A.Name n; _ }, [ a; i ], []) when n = Typed_loops.byte_at ->

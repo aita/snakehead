@@ -271,7 +271,7 @@ it is the same code either way.
   loop does, the surest evidence first: what is shifted, masked, an index of bytes or a `range()`'s stop is an int; then what meets a float
   is one; then what meets an int. A name whose every assignment in the loop does not give its kind has none, and stays the `Any` it was in the copy too. A
   wrong guess costs the copy, never a result: a bool, an Enum's member, an object, an int where a float was guessed all take the
-  general loop.
+  general loop. The test for an int is `type(x) is int` (`Hir.AnyIs` of a Literal of int without a value), as a member would leave the loop as a plain int.
 - **The names** come back at each way out. One that the loop reads before it sets it is tested, held in the typed local, and given its value
   after the loop (the end, `break`, `else`); a `return` or an exception leaves the function, so nothing reads it. One that the loop is the first
   to bind is given its value at each assignment, so that after no round it is unbound as before; only names read outside the loop need any of this.
@@ -280,9 +280,10 @@ it is the same code either way.
   a nested function or class speaks of, at any depth, keeps its `Any`; a built-in's name that the module binds anywhere is not taken for the built-in.
 - **An error of the checker** in a copy takes that copy away: the loop itself is checked in its place, and the program is loaded once more
   without all such copies (`SNAKEHEAD_DYNAMIC_WHY=1` prints them).
-- **The compiler's time**: the copies of a module may have a sixth of its nodes, or 1200 of a small one's, a third of that for loops in another loop. The
+- **The compiler's time**: the copies of a module may have a sixth of its nodes, or 600 of a small one's, a third of that for loops in another loop. The
   relation prover (relations.md) leaves the copies out: it took more time there than everything else, for a test of an instruction or two. A file of
-  160 functions of one loop each compiles in 1.1 to 1.2 times the time without copies, for the VM in up to 1.5 times.
+  160 functions of one loop each compiles in 1.1 to 1.2 times the time without copies, for the VM in up to 1.5 times; the worst seen, a small file of 60
+  functions of three loops in one another, in 1.4 and 1.8 times (0.1 s more).
 - **A bytearray's length** is asked at each access, as the loop may call what changes it.
 - **What is told of the program** is told once: the copy's places are the loop's (`Ast.loop_copies`), its names are hidden ones, a warning in it is
   not printed, and `check` and `annotate` make no copies (but `check --certificates`, whose proofs are those of what is built).
