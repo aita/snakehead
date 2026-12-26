@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_object_index {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::fn;
 
 }  // namespace snk::dynamic_object_index
 
@@ -39,7 +39,7 @@ struct At : Object {
 };
 
 // L14: def attempt(f):
-void attempt(Any f);
+void attempt(fn<Any()> f);
 
 // L21: def pick(x):
 SNK_SMALL Any pick(Any x);

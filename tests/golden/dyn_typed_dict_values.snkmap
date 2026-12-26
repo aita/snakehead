@@ -48,29 +48,27 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 170 51 members[member._name_] = member
 173 52 return member
 177 55 def _auto_(members):
-185 56 """auto(): one more than the largest value so far."""
-190 57 values = []
-196 58 for m in members.values():
-204 59 if not isinstance(m._value_, (int, float)):
-210 60 raise TypeError("unable to sort non-numeric values")
-214 61 values.append(m._value_)
-220 62 return max(values) + 1 if values else 1
+186 56 """auto(): one more than the largest value so far."""
+191 57 values = []
+197 58 for m in members.values():
+205 59 if not isinstance(m._value_, (int, float)):
+211 60 raise TypeError("unable to sort non-numeric values")
+215 61 values.append(m._value_)
+222 62 return max(values) + 1 if values else 1
 file dyn_typed_dict_values.cppm dyn_typed_dict_values.py
 0 271 main()
 35 11 class Kind(Enum):
 43 16 class Shop:
-g 348
-349 16 class Shop:
 g 351
 352 16 class Shop:
-g 355
-356 16 class Shop:
-g 359
-360 16 class Shop:
+g 354
+355 16 class Shop:
+g 358
+359 16 class Shop:
 g 362
 363 16 class Shop:
-g 366
-367 16 class Shop:
+g 365
+366 16 class Shop:
 g 369
 370 16 class Shop:
 g 372
@@ -83,285 +81,287 @@ g 381
 382 16 class Shop:
 g 384
 385 16 class Shop:
-g 388
-389 16 class Shop:
+g 387
+388 16 class Shop:
 g 391
 392 16 class Shop:
-g 395
-396 16 class Shop:
-g 399
-400 16 class Shop:
+g 394
+395 16 class Shop:
+g 398
+399 16 class Shop:
 g 402
 403 16 class Shop:
-g 408
-409 16 class Shop:
+g 405
+406 16 class Shop:
+g 411
+412 16 class Shop:
 file dyn_typed_dict_values.impl.cpp dyn_typed_dict_values.py
 0 271 main()
 33 17 def __init__(self) -> None:
 37 18 self.words: dict[str, int] = {"a": 1}
 38 19 self.lists: dict[str, list[int]] = {"a": [1, 2]}
 42 20 self.kinds: dict[str, Kind] = {"x": Kind.A}
-46 21 self.pairs: dict[str, tuple[int, list[int]]] = {}
-48 22 self.deep: dict[str, dict[str, dict[str, int]]] = {}
-50 23 self.many: dict[str, list[dict[str, int]]] = {}
-52 24 self.maybe: dict[str, int | None] = {}
-53 25 self.rows: list[dict[str, int]] = [{}]
-55 26 self.flags: dict[str, bool] = {}
-56 27 self.owners: dict[str, Shop] = {}
-57 28 self.calls: dict[str, Callable[[dict[str, int]], int]] = {"own": len_of}
-60 29 self.sets: dict[str, set[int]] = {}
-f 34 61 17 __init__
-64 31 def grow(self, k: str, n: int) -> None:
-69 32 self.lists[k].append(n)
-f 65 74 31 grow
-77 34 def grow_pair(self, k: str) -> None:
-82 35 self.pairs[k][1].append(9)
-f 78 87 34 grow_pair
-90 37 def show(self) -> str:
-95 38 return str(self.lists)
-f 91 97 37 show
-100 40 def kind(self, k: str) -> str:
-105 41 return self.kinds[k].name
-f 101 109 40 kind
-112 43 def dig(self) -> None:
-117 44 self.deep["d"]["e"]["h"] = 3
-124 45 for k, v in self.deep.items():
-128 46 v["new"] = {}
-131 45 for k, v in self.deep.items():
-f 113 132 43 dig
-135 48 def dig_many(self) -> None:
-140 49 self.many["m"][1]["y"] = 25
-146 50 self.many["m"].append({"last": 0})
-f 136 151 48 dig_many
-154 52 def count_none(self) -> int:
-159 53 return sum(1 for v in self.maybe.values() if v is None)
-f 155 169 52 count_none
-172 55 def grow_rows(self) -> None:
-177 56 self.rows[1]["s"] = 3
-180 57 self.rows.append({"t": 4})
-f 173 181 55 grow_rows
-184 59 def own_pair(self) -> None:
-188 60 self.pairs["o"] = (3, [1])
-f 185 189 59 own_pair
-192 62 def owner_words(self) -> str:
-197 63 self.owners["me"].words["o"] = 3
-201 64 return str(self.owners["me"].words)
-f 193 205 62 owner_words
-208 66 def call(self, k: str) -> int:
-213 67 return self.calls[k](self.words)
-f 209 216 66 call
-219 69 def count(self) -> int:
-221 70 return len(self.words)
-225 72 def has(self, k: str) -> bool:
-229 73 return k in self.words
-f 226 230 72 has
-233 75 def set_size(self, k: str) -> int:
-238 76 return len(self.sets[k])
-f 234 241 75 set_size
-244 78 def view(self) -> str:
-250 79 ks = self.words.keys()
-251 80 self.words["new"] = 7
-254 81 t = str(ks) + str(len(ks)) + str("new" in ks) + str(self.words.items()) + str(list(self.words.values()))
-262 82 del self.words["new"]
-264 83 return t + str(ks)
-f 245 266 78 view
-269 85 def same(self, d: dict[str, int]) -> bool:
-273 86 return self.words is d
-f 270 274 85 same
-277 88 def add(self, k: str) -> None:
-281 89 self.words[k] = len(self.words)
-f 278 282 88 add
-285 92 def len_of(d: dict[str, int]) -> int:
-287 93 return len(d)
-291 99 def hold(d: dict[str, float]) -> None:
-293 100 HELD.append(d)
-297 103 def table(n: int) -> dict[int, list[list[str]]]:
-301 104 return {i: [[str(i)]] for i in range(n)}
-f 298 330 103 table
-333 107 def total(d: dict[str, int]) -> int:
-337 108 return sum(d.values())
-f 334 338 107 total
-341 111 def widths(d: dict[str, float]) -> float:
-345 112 n = 0.0
-346 113 for v in d.values():
-347 114 n += v
-349 115 return n
-f 342 350 111 widths
-353 118 def longest(d: dict[str, list[int]]) -> int:
-358 119 return max(len(v) for v in d.values())
-f 354 376 118 longest
-379 122 def keep(s: Shop, d: dict[str, int]) -> dict[str, int]:
-381 123 s.words = d
-382 124 return s.words
-386 127 def back(d: dict[str, int]) -> dict[str, int]:
-388 128 return d
-392 131 def lists(s):
-405 132 s.lists["a"].append(5)
-412 133 s.lists["b"] = [7]
-417 134 s.grow("b", 8)
-419 135 return s.show(), s.lists["b"]
-f 393 426 131 lists
-429 138 def enums(s):
-439 139 s.kinds["k"] = Kind.B
-444 140 return s.kinds, s.kind("k"), s.kinds["k"] is Kind.B
-f 430 456 138 enums
-459 143 def own_pairs(s):
-471 144 s.own_pair()
-475 145 s.pairs["o"][1].append(4)
-483 146 s.grow_pair("o")
-485 147 return s.pairs, s.pairs["o"][1]
-f 460 494 143 own_pairs
-497 150 def deep(s):
-508 151 s.deep["d"] = {"e": {"f": 1}}
-517 152 s.deep["d"]["e"]["g"] = 2
-523 153 s.dig()
-527 154 return s.deep
-f 498 530 150 deep
-533 157 def deep_held(s):
-540 158 inner = {"f": 1}
-545 159 s.deep["d"] = {"e": inner}
-550 160 inner["i"] = 5
-551 161 s.dig()
-554 162 return s.deep, inner
-f 534 557 157 deep_held
-560 165 def maybe(s):
-571 166 s.maybe["none"] = None
-577 167 s.maybe["some"] = 3
-583 168 return s.maybe, s.count_none()
-f 561 589 165 maybe
-592 171 def views(s):
-608 172 return s.view(), list(s.lists.keys()), s.words == {"a": 1}, {"a": 1} == s.words, s.words.keys() == {"a"}
-f 593 635 171 views
-638 175 def reads(s):
-646 176 return total({"a": 1, "b": 2}), total(s.words), widths({"a": 1.0, "b": 2.5})
-f 639 662 175 reads
-665 179 def kept(s):
-673 180 e = {"q": 1}
-679 181 r = keep(s, e)
-686 182 e["w"] = 2
-687 183 s.add("t")
-689 184 return id(r) == id(e), s.same(e), e, s.words, len(s.words)
-f 666 702 179 kept
-705 187 def copies(s):
-718 188 c = s.words.copy()
-721 189 c["n"] = "no int"
-723 190 return {**s.words, "zz": None}, s.words | {"n": None}, dict(s.words), c, s.words
-f 706 739 187 copies
-742 193 def walks(s):
-757 194 out = []
-763 195 s.add("b")
-767 196 for k, v in s.words.items():
-776 197 out.append((k, v))
-782 198 return out, sorted(s.words.items()), max(s.words, key=s.words.get), sum(s.words.values())
-f 743 802 193 walks
-805 201 def values_bool(s):
-817 202 s.flags["b"] = True
-822 203 s.words["b"] = s.flags["b"]
-830 204 return s.flags, s.words["b"] + 1
-f 806 839 201 values_bool
-842 207 def take_floats_fine(s):
-846 208 d = {"a": 1.5}
-850 209 hold(d)
-856 210 d["b"] = 2.0
-857 211 return d
-f 843 858 207 take_floats_fine
-861 214 def classes(s):
-872 215 s.owners["me"] = s
-876 216 return s.owners["me"] is s, s.owner_words(), len(s.owners)
-f 862 890 214 classes
-893 219 def tables(s):
-898 220 t = table(3)
-905 221 t[9] = [["x"]]
-910 222 t[0][0].append("y")
-914 223 return t, len(t), sorted(t)
-f 894 919 219 tables
-922 226 def strs(s):
-935 227 return "-".join(s.words), "%(a)s" % s.words, "{a}".format(**s.words), dict(**s.words)
-f 923 962 226 strs
-965 230 def pops(s):
-981 231 s.add("b")
-986 232 a = s.words.pop("a"), s.words.pop("nope", None), s.words.popitem(), s.words
-1003 233 s.words.clear()
-1007 234 return a, s.words, s.count()
-f 966 1013 230 pops
-1016 237 def dels(s):
-1030 238 del s.words["a"]
-1035 239 s.words["a"] = 2
-1040 240 s.words["z"] = 1
-1046 241 return s.words, s.count(), s.has("a"), s.has("q")
-f 1017 1055 237 dels
-1058 244 def frozen(s):
-1070 245 s.sets["s"] = {1, 2}
-1076 246 s.sets["s"].add(3)
-1081 247 return sorted(s.sets["s"]), s.set_size("s")
-f 1059 1089 244 frozen
-1092 250 def members(s):
-1096 251 d = {"a": 1}
-1098 252 return id(back(d)) == id(d), back(d)
-f 1093 1103 250 members
-1106 255 def read_lists(s):
-1111 256 d = {"a": [1, 2], "b": []}
-1118 257 n = longest(d)
-1125 258 d["a"].append(1)
-1128 259 return n, longest(d), d
-f 1107 1137 255 read_lists
-1140 262 def main():
-1146 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1166
-1167 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1174
-1175 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1182
-1183 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1190
-1191 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1198
-1199 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1206
-1207 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1214
-1215 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1222
-1223 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1230
-1231 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1238
-1239 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1246
-1247 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1254
-1255 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1262
-1263 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1270
-1271 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1278
-1279 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1286
-1287 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1294
-1295 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1302
-1303 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1310
-1311 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1318
-1319 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-g 1326
-1327 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
-1334 264 try:
-1336 265 print(f.__name__, f(Shop()))
-l 1335 1342
-1344 267 print(f.__name__, e)
-l 1343 1348
-f 1141 1351 262 main
-1354 8 from enum import Enum
-1358 0 
-1366 11 class Kind(Enum):
-1370 12 A = 1
-1377 13 B = 2
-1384 96 HELD: list[dict[str, float]] = []
-f 1355 1386 1 <module>
-1390 8 from enum import Enum
-1409 262 def main():
-1414 271 main()
+48 21 self.pairs: dict[str, tuple[int, list[int]]] = {}
+50 22 self.deep: dict[str, dict[str, dict[str, int]]] = {}
+52 23 self.many: dict[str, list[dict[str, int]]] = {}
+54 24 self.maybe: dict[str, int | None] = {}
+55 25 self.rows: list[dict[str, int]] = [{}]
+57 26 self.flags: dict[str, bool] = {}
+58 27 self.owners: dict[str, Shop] = {}
+59 28 self.calls: dict[str, Callable[[dict[str, int]], int]] = {"own": len_of}
+62 29 self.sets: dict[str, set[int]] = {}
+f 34 63 17 __init__
+66 31 def grow(self, k: str, n: int) -> None:
+71 32 self.lists[k].append(n)
+f 67 76 31 grow
+79 34 def grow_pair(self, k: str) -> None:
+84 35 self.pairs[k][1].append(9)
+f 80 89 34 grow_pair
+92 37 def show(self) -> str:
+97 38 return str(self.lists)
+f 93 99 37 show
+102 40 def kind(self, k: str) -> str:
+107 41 return self.kinds[k].name
+f 103 111 40 kind
+114 43 def dig(self) -> None:
+119 44 self.deep["d"]["e"]["h"] = 3
+126 45 for k, v in self.deep.items():
+130 46 v["new"] = {}
+133 45 for k, v in self.deep.items():
+f 115 134 43 dig
+137 48 def dig_many(self) -> None:
+142 49 self.many["m"][1]["y"] = 25
+148 50 self.many["m"].append({"last": 0})
+f 138 153 48 dig_many
+156 52 def count_none(self) -> int:
+161 53 return sum(1 for v in self.maybe.values() if v is None)
+f 157 171 52 count_none
+174 55 def grow_rows(self) -> None:
+179 56 self.rows[1]["s"] = 3
+182 57 self.rows.append({"t": 4})
+f 175 183 55 grow_rows
+186 59 def own_pair(self) -> None:
+190 60 self.pairs["o"] = (3, [1])
+f 187 191 59 own_pair
+194 62 def owner_words(self) -> str:
+199 63 self.owners["me"].words["o"] = 3
+203 64 return str(self.owners["me"].words)
+f 195 207 62 owner_words
+210 66 def call(self, k: str) -> int:
+215 67 return self.calls[k](self.words)
+f 211 218 66 call
+221 69 def count(self) -> int:
+223 70 return len(self.words)
+227 72 def has(self, k: str) -> bool:
+231 73 return k in self.words
+f 228 232 72 has
+235 75 def set_size(self, k: str) -> int:
+240 76 return len(self.sets[k])
+f 236 243 75 set_size
+246 78 def view(self) -> str:
+252 79 ks = self.words.keys()
+253 80 self.words["new"] = 7
+256 81 t = str(ks) + str(len(ks)) + str("new" in ks) + str(self.words.items()) + str(list(self.words.values()))
+264 82 del self.words["new"]
+266 83 return t + str(ks)
+f 247 268 78 view
+271 85 def same(self, d: dict[str, int]) -> bool:
+275 86 return self.words is d
+f 272 276 85 same
+279 88 def add(self, k: str) -> None:
+283 89 self.words[k] = len(self.words)
+f 280 284 88 add
+287 92 def len_of(d: dict[str, int]) -> int:
+289 93 return len(d)
+293 99 def hold(d: dict[str, float]) -> None:
+295 100 HELD.append(d)
+299 103 def table(n: int) -> dict[int, list[list[str]]]:
+303 104 return {i: [[str(i)]] for i in range(n)}
+f 300 332 103 table
+335 107 def total(d: dict[str, int]) -> int:
+339 108 return sum(d.values())
+f 336 340 107 total
+343 111 def widths(d: dict[str, float]) -> float:
+347 112 n = 0.0
+348 113 for v in d.values():
+349 114 n += v
+351 115 return n
+f 344 352 111 widths
+355 118 def longest(d: dict[str, list[int]]) -> int:
+360 119 return max(len(v) for v in d.values())
+f 356 378 118 longest
+381 122 def keep(s: Shop, d: dict[str, int]) -> dict[str, int]:
+383 123 s.words = d
+384 124 return s.words
+388 127 def back(d: dict[str, int]) -> dict[str, int]:
+390 128 return d
+394 131 def lists(s):
+407 132 s.lists["a"].append(5)
+414 133 s.lists["b"] = [7]
+419 134 s.grow("b", 8)
+421 135 return s.show(), s.lists["b"]
+f 395 428 131 lists
+431 138 def enums(s):
+442 139 s.kinds["k"] = Kind.B
+449 140 return s.kinds, s.kind("k"), s.kinds["k"] is Kind.B
+f 432 464 138 enums
+467 143 def own_pairs(s):
+479 144 s.own_pair()
+483 145 s.pairs["o"][1].append(4)
+491 146 s.grow_pair("o")
+493 147 return s.pairs, s.pairs["o"][1]
+f 468 502 143 own_pairs
+505 150 def deep(s):
+516 151 s.deep["d"] = {"e": {"f": 1}}
+525 152 s.deep["d"]["e"]["g"] = 2
+531 153 s.dig()
+535 154 return s.deep
+f 506 538 150 deep
+541 157 def deep_held(s):
+548 158 inner = {"f": 1}
+552 159 s.deep["d"] = {"e": inner}
+557 160 inner["i"] = 5
+558 161 s.dig()
+561 162 return s.deep, inner
+f 542 564 157 deep_held
+567 165 def maybe(s):
+578 166 s.maybe["none"] = None
+584 167 s.maybe["some"] = 3
+590 168 return s.maybe, s.count_none()
+f 568 596 165 maybe
+599 171 def views(s):
+615 172 return s.view(), list(s.lists.keys()), s.words == {"a": 1}, {"a": 1} == s.words, s.words.keys() == {"a"}
+f 600 642 171 views
+645 175 def reads(s):
+653 176 return total({"a": 1, "b": 2}), total(s.words), widths({"a": 1.0, "b": 2.5})
+f 646 669 175 reads
+672 179 def kept(s):
+680 180 e = {"q": 1}
+686 181 r = keep(s, e)
+693 182 e["w"] = 2
+694 183 s.add("t")
+696 184 return id(r) == id(e), s.same(e), e, s.words, len(s.words)
+f 673 709 179 kept
+712 187 def copies(s):
+725 188 c = s.words.copy()
+728 189 c["n"] = "no int"
+730 190 return {**s.words, "zz": None}, s.words | {"n": None}, dict(s.words), c, s.words
+f 713 746 187 copies
+749 193 def walks(s):
+764 194 out = []
+770 195 s.add("b")
+774 196 for k, v in s.words.items():
+783 197 out.append((k, v))
+789 198 return out, sorted(s.words.items()), max(s.words, key=s.words.get), sum(s.words.values())
+f 750 809 193 walks
+812 201 def values_bool(s):
+824 202 s.flags["b"] = True
+829 203 s.words["b"] = s.flags["b"]
+837 204 return s.flags, s.words["b"] + 1
+f 813 846 201 values_bool
+849 207 def take_floats_fine(s):
+853 208 d = {"a": 1.5}
+857 209 hold(d)
+863 210 d["b"] = 2.0
+864 211 return d
+f 850 865 207 take_floats_fine
+868 214 def classes(s):
+879 215 s.owners["me"] = s
+883 216 return s.owners["me"] is s, s.owner_words(), len(s.owners)
+f 869 897 214 classes
+900 219 def tables(s):
+905 220 t = table(3)
+912 221 t[9] = [["x"]]
+917 222 t[0][0].append("y")
+921 223 return t, len(t), sorted(t)
+f 901 926 219 tables
+929 226 def strs(s):
+943 227 return "-".join(s.words), "%(a)s" % s.words, "{a}".format(**s.words), dict(**s.words)
+f 930 971 226 strs
+974 230 def pops(s):
+990 231 s.add("b")
+995 232 a = s.words.pop("a"), s.words.pop("nope", None), s.words.popitem(), s.words
+1012 233 s.words.clear()
+1016 234 return a, s.words, s.count()
+f 975 1022 230 pops
+1025 237 def dels(s):
+1039 238 del s.words["a"]
+1044 239 s.words["a"] = 2
+1049 240 s.words["z"] = 1
+1055 241 return s.words, s.count(), s.has("a"), s.has("q")
+f 1026 1064 237 dels
+1067 244 def frozen(s):
+1079 245 s.sets["s"] = {1, 2}
+1085 246 s.sets["s"].add(3)
+1090 247 return sorted(s.sets["s"]), s.set_size("s")
+f 1068 1098 244 frozen
+1101 250 def members(s):
+1105 251 d = {"a": 1}
+1107 252 return id(back(d)) == id(d), back(d)
+f 1102 1112 250 members
+1115 255 def read_lists(s):
+1120 256 d = {"a": [1, 2], "b": []}
+1127 257 n = longest(d)
+1134 258 d["a"].append(1)
+1137 259 return n, longest(d), d
+f 1116 1146 255 read_lists
+1149 262 def main():
+1155 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1175
+1176 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1183
+1184 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1191
+1192 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1199
+1200 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1207
+1208 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1215
+1216 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1223
+1224 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1231
+1232 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1239
+1240 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1247
+1248 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1255
+1256 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1263
+1264 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1271
+1272 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1279
+1280 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1287
+1288 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1295
+1296 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1303
+1304 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1311
+1312 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1319
+1320 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1327
+1328 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+g 1335
+1336 263 for f in [lists, enums, own_pairs, deep, deep_held, maybe, views, reads, kept, copies, walks, values_bool, take_floats_fine, classes, tables, strs, pops, dels, frozen, members, read_lists]:
+1343 264 try:
+1345 265 print(f.__name__, f(Shop()))
+l 1344 1351
+1353 267 print(f.__name__, e)
+l 1352 1357
+f 1150 1360 262 main
+1363 8 from enum import Enum
+1367 0 
+1377 11 class Kind(Enum):
+1383 12 A = 1
+1393 13 B = 2
+1403 96 HELD: list[dict[str, float]] = []
+f 1364 1405 1 <module>
+1409 8 from enum import Enum
+1428 262 def main():
+1433 271 main()

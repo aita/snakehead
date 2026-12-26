@@ -244,10 +244,6 @@ inline const py::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, 
 inline const bool snk_dyn_error_registered_ = py::dyn::register_class(&snk_dyn_error_);
 
 // the names of class _Compress for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Compress_p_fields_[] = {
-    py::dyn::any_field("_stream",
-        [](Object* o) -> Any* { return &static_cast<Compress_*>(o)->_stream; }),
-};
 inline const py::dyn::Param snk_dyn_Compress_p_params0_[] = {{"stream", 0, false}};
 inline const py::dyn::Param snk_dyn_Compress_p_params1_[] = {{"data", 1, false}};
 inline const py::dyn::Param snk_dyn_Compress_p_params2_[] = {{"mode", 1, true}};
@@ -275,9 +271,8 @@ inline const py::dyn::Method snk_dyn_Compress_p_methods_[] = {
          return py::box(static_cast<Compress_*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
 };
 inline const py::dyn::Param snk_dyn_Compress_p_init_[] = {{"stream", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Compress_p_{&Compress_::descriptor,
-        snk_dyn_Compress_p_fields_, 1, snk_dyn_Compress_p_methods_, 6, nullptr, 0, nullptr,
-        snk_dyn_Compress_p_init_, 1,
+inline const py::dyn::ClassTable snk_dyn_Compress_p_{&Compress_::descriptor, nullptr, 0,
+        snk_dyn_Compress_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Compress_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Compress_>(), a[0]))); },
         "_Compress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Compress_>};

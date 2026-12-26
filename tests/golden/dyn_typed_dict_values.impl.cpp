@@ -39,6 +39,8 @@ void Shop::init_()
             dict<str, list<Int>>{{"a", list<Int>{1, 2}}});
             SNK_ROOTS(this, (Kind*) tmp_1, (dict<str, Kind*>) tmp_2);
     // L20: self.kinds: dict[str, Kind] = {"x": Kind.A}
+    SNK_REQUIRE(py::var_is_set(dyn_typed_dict_values::snk_h_set_Zudyncls_KindZd_A,
+            py::FaultKind::NameError, "name '_dyncls_Kind$_A' is not defined"), 20);  SNK_GC();
     Kind* tmp_1 = py::dyn::to_object<Kind>(dyn_typed_dict_values::snk_u_Zudyncls_KindZd_A, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     dict<str, Kind*> tmp_2 = dict<str, Kind*>{{"x", tmp_1}};  SNK_KEEP(tmp_2); SNK_CHECK(20);
@@ -434,12 +436,15 @@ Any enums(Any s)
     static constinit const py::dyn::Site site_kinds_2{"kinds"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_kinds_3{"kinds"};
-            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+            SNK_ROOTS(s, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5);
     // L139: s.kinds["k"] = Kind.B
+    SNK_REQUIRE(py::var_is_set(dyn_typed_dict_values::snk_h_set_Zudyncls_KindZd_B,
+            py::FaultKind::NameError, "name '_dyncls_Kind$_B' is not defined"), 139);  SNK_GC();
+    Any snk_u = dyn_typed_dict_values::snk_u_Zudyncls_KindZd_B;  SNK_KEEP(snk_u);
     Any tmp_1 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->kinds)
             : py::dyn::getattr(site_kinds_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(139);
-    py::dyn::setitem(tmp_1, py::box(str("k")), dyn_typed_dict_values::snk_u_Zudyncls_KindZd_B);
-            SNK_CHECK_GC(139);
+    py::dyn::setitem(tmp_1, py::box(str("k")), snk_u);  SNK_CHECK_GC(139);
     // L140: return s.kinds, s.kind("k"), s.kinds["k"] is Kind.B
     Any tmp_2 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->kinds)
             : py::dyn::getattr(site_kinds_2, s);  SNK_KEEP(tmp_2); SNK_CHECK_GC(140);
@@ -447,11 +452,14 @@ Any enums(Any s)
             SNK_KEEP(tmp_3); SNK_CHECK_GC(140);
     Any tmp_4 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->kinds)
             : py::dyn::getattr(site_kinds_3, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(140);
-    Any tmp_5 = py::dyn::getitem(tmp_4, py::box(str("k")));  SNK_KEEP(tmp_5); SNK_CHECK_GC(140);
+    Any tmp_5 = py::dyn::getitem(tmp_4, py::box(str("k")));  SNK_KEEP(tmp_5); SNK_CHECK(140);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_dict_values::snk_h_set_Zudyncls_KindZd_B,
+            py::FaultKind::NameError, "name '_dyncls_Kind$_B' is not defined"), 140);
+            SNK_GC(); SNK_GC();
     bool tmp_6 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
             {tmp_5, dyn_typed_dict_values::snk_u_Zudyncls_KindZd_B}));
-            SNK_DROP(s, tmp_1, tmp_4, tmp_5); SNK_CHECK_GC(140);
+            SNK_DROP(s, snk_u, tmp_1, tmp_4, tmp_5); SNK_CHECK_GC(140);
     return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_3, py::box(tmp_6)});
 }
 
@@ -537,8 +545,7 @@ Any deep_held(Any s)
     static constinit const py::dyn::Site site_deep_1{"deep"};
     static constinit const py::dyn::Site site_dig_1{"dig"};
     static constinit const py::dyn::Site site_deep_2{"deep"};
-    Any inner = py::dyn::unbound();  SNK_CHECK(158);
-            SNK_ROOTS(s, inner, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any inner = py::dyn::unbound();  SNK_ROOTS(s, inner, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     inner = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("f")), py::box(Int(1))});
             SNK_KEEP(inner); SNK_CHECK_GC(158);
     // L159: s.deep["d"] = {"e": inner}
@@ -670,7 +677,7 @@ Any kept(Any s)
     static constinit const py::dyn::Site site_same_1{"same"};
     static constinit const py::dyn::Site site_words_1{"words"};
     static constinit const py::dyn::Site site_words_2{"words"};
-    Any e = py::dyn::unbound();  SNK_CHECK(180);
+    Any e = py::dyn::unbound();
             SNK_ROOTS(s, e, (Shop*) tmp_1, (dict<str, Int>) tmp_2, (dict<str, Int>) r, (Any) snk_u,
                     (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_10);
     e = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
@@ -754,7 +761,7 @@ Any walks(Any s)
     static constinit const py::dyn::Site site_get_1{"get"};
     static constinit const py::dyn::Site site_words_5{"words"};
     static constinit const py::dyn::Site site_values_1{"values"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(194);
+    Any out_ = py::dyn::unbound();
             SNK_ROOTS(s, out_, (Any) item196_8, (Any) tmp_1, (Any) tmp_2, (Iterator<Any>*) tmp_3,
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
@@ -843,7 +850,7 @@ Any take_floats_fine(Any s)
 {
     SNK_DEF("take_floats_fine", 207, Any);
 
-    Any d = py::dyn::unbound();  SNK_CHECK(208);  SNK_ROOTS(s, d, (dict<str, double>) tmp_1);
+    Any d = py::dyn::unbound();  SNK_ROOTS(s, d, (dict<str, double>) tmp_1);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(1.5)});
             SNK_KEEP(d); SNK_CHECK_GC(208);
     // L209: hold(d)
@@ -895,7 +902,7 @@ Any tables(Any s)
     SNK_DEF("tables", 219, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any t = py::dyn::unbound();  SNK_CHECK(220);
+    Any t = py::dyn::unbound();
             SNK_ROOTS(s, t, (dict<Int, list<list<str>>>) table_1, (Any) tmp_1, (Any) tmp_2,
                     (Int) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L220: t = table(3)
@@ -926,11 +933,12 @@ Any strs(Any s)
     static constinit const py::dyn::Site site_words_1{"words"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_words_2{"words"};
+    static constinit const py::dyn::Site site_format_1{"format"};
     static constinit const py::dyn::Site site_words_3{"words"};
     static constinit const py::dyn::Site site_words_4{"words"};
             SNK_ROOTS(s, (Any) snk_u, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) snk_u_1,
-                    (Any) tmp_4, (Any) tmp_5, (Any) snk_u_2, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
+                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
     // L227: return "-".join(s.words), "%(a)s" % s.words, "{a}".format(**s.words), dict(**s.words)
     Any snk_u = py::box(str("-"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->words)
@@ -942,23 +950,24 @@ Any strs(Any s)
     Any tmp_4 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->words)
             : py::dyn::getattr(site_words_2, s);  SNK_KEEP(tmp_4); SNK_CHECK_GC(227);
     Any tmp_5 = py::dyn::mod(snk_u_1, tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(227);
-    Any snk_u_2 = py::box(str("{a}"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(227);
-    Any tmp_7 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->words)
-            : py::dyn::getattr(site_words_3, s);  SNK_KEEP(tmp_7); SNK_CHECK_GC(227);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_7});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(227);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(36), "format/*", {snk_u_2, tmp_6, tmp_8});
+    Any tmp_6 = py::dyn::method_there(site_format_1, py::box(str("{a}")));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(227);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(227);
+    Any tmp_8 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->words)
+            : py::dyn::getattr(site_words_3, s);  SNK_KEEP(tmp_8); SNK_CHECK_GC(227);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_8});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(227);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_10); SNK_CHECK_GC(227);
-    Any tmp_11 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->words)
-            : py::dyn::getattr(site_words_4, s);  SNK_KEEP(tmp_11); SNK_CHECK_GC(227);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_11});
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(227);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict/*", {tmp_10, tmp_12});
-            SNK_KEEP(tmp_13); SNK_DROP(s, snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_2, tmp_4, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(227);
-    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_5, tmp_9, tmp_13});
+    Any tmp_10 = py::dyn::run(py::dyn::Op(36), "format/*", {tmp_6, tmp_7, tmp_9});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(227);
+    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(227);
+    Any tmp_12 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->words)
+            : py::dyn::getattr(site_words_4, s);  SNK_KEEP(tmp_12); SNK_CHECK_GC(227);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_12});
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(227);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict/*", {tmp_11, tmp_13});
+            SNK_KEEP(tmp_14); SNK_DROP(s, snk_u, snk_u_1, tmp_1, tmp_11, tmp_12, tmp_13, tmp_2);
+            SNK_DROP(tmp_4, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(227);
+    return py::box(std::tuple<Any, Any, Any, Any>{tmp_3, tmp_5, tmp_10, tmp_14});
 }
 
 // L230: def pops(s):
@@ -978,7 +987,7 @@ Any pops(Any s)
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_words_6{"words"};
     static constinit const py::dyn::Site site_count_1{"count"};
-    Any a = py::dyn::unbound();  SNK_CHECK(231);
+    Any a = py::dyn::unbound();
             SNK_ROOTS(s, a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10);
     py::dyn::callmethod(site_add_1, s, {py::box(str("b"))});  SNK_CHECK_GC(231);
@@ -1108,7 +1117,7 @@ Any read_lists(Any s)
     SNK_DEF("read_lists", 255, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any d = py::dyn::unbound();  SNK_CHECK(256);
+    Any d = py::dyn::unbound();
             SNK_ROOTS(s, d, (dict<str, list<Int>>) tmp_1, (Int) n, (Any) tmp_2, (Any) tmp_3,
                     (dict<str, list<Int>>) tmp_4, (Any) tmp_5);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
@@ -1143,7 +1152,7 @@ void main()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-    Any f = py::dyn::unbound();  SNK_CHECK(263);
+    Any f = py::dyn::unbound();
             SNK_ROOTS(f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
@@ -1353,33 +1362,43 @@ void main()
 // dyn_typed_dict_values.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<module>", 1, void);
 
-    dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dyn_typed_dict_values::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_typed_dict_values::snk_u_Zudyncls_KindZd_B = py::stored_global<Any>(Any());  SNK_GC();
-
+    dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_dict_values::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_dict_values::snk_u_Zudyncls_KindZd_B = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) _dyncls_Kind_members_1, (Any) tmp_2,
+                    (Any) _dyncls_Kind_members_2, (Any) tmp_3);
     // L11: class Kind(Enum):
     //          A = 1
     //          B = 2
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(11);
+
+    dyn_typed_dict_values::snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu = true;
     // L12: A = 1
     Kind* self_1 = py::class_object<Kind>();  SNK_GC();
+    Any _dyncls_Kind_members_1 = dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Kind_members_1);
     Any tmp_2 = py::box(py::init(py::make<Kind>(), py::box(str("A")), py::box(Int(1))));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Any _add_1 = Kind::_add_(dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu, tmp_2);
-            SNK_DROP(tmp_2); SNK_CHECK(12);
+    Any _add_1 = Kind::_add_(_dyncls_Kind_members_1, tmp_2);
+            SNK_DROP(_dyncls_Kind_members_1, tmp_2); SNK_CHECK(12);
     dyn_typed_dict_values::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(_add_1);  SNK_CHECK(12);
+    dyn_typed_dict_values::snk_h_set_Zudyncls_KindZd_A = true;
     // L13: B = 2
     Kind* self_2 = py::class_object<Kind>();  SNK_GC();
+    Any _dyncls_Kind_members_2 = dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Kind_members_2);
     Any tmp_3 = py::box(py::init(py::make<Kind>(), py::box(str("B")), py::box(Int(2))));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
-    Any _add_2 = Kind::_add_(dyn_typed_dict_values::snk_u_Zudyncls_KindZd_ZuZumembers_Zu, tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(13);
+    Any _add_2 = Kind::_add_(_dyncls_Kind_members_2, tmp_3);
+            SNK_DROP(_dyncls_Kind_members_2, tmp_3); SNK_CHECK(13);
     dyn_typed_dict_values::snk_u_Zudyncls_KindZd_B = py::stored_global<Any>(_add_2);  SNK_CHECK(13);
+    dyn_typed_dict_values::snk_h_set_Zudyncls_KindZd_B = true;
 
     dyn_typed_dict_values::HELD = py::stored_global<list<dict<str, double>>>(
             list<dict<str, double>>());  SNK_GC();

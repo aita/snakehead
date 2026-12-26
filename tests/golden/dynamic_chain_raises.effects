@@ -1,6 +1,6 @@
 V.__init__: noraise; noalloc
-V.__le__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 5 makes the text it prints, which allocates
-V.__ge__: may raise ValueError; may allocate: line 6 makes the text it prints, which allocates
+V.__le__: noraise; noalloc
+V.__ge__: may raise ValueError; noalloc
 f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
 h: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
 k: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 12 runs a dynamic operation, which may do anything

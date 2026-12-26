@@ -376,14 +376,16 @@ Any lambda_closure_4::operator()(Any z)
 {
     SNK_DEF("<lambda>", 120, Any);
 
-    static constinit const py::dyn::Site site_ints_1{"ints"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1);
+    static constinit const py::dyn::Site site_ints_1{"ints"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L120: put(z.ints, "k", Level.HIGH)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->ints)
             : py::dyn::getattr(site_ints_1, z);  SNK_KEEP(tmp_1); SNK_DROP(z); SNK_CHECK_GC(120);
-    Any put_1 = dyn_typed_none::put(tmp_1, py::box(str("k")),
-            dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
-            SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+    Any k = py::box(str("k"));  SNK_KEEP(k);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH,
+            py::FaultKind::NameError, "name '_dyncls_Level$_HIGH' is not defined"), 120);
+            SNK_GC(); SNK_GC();
+    Any put_1 = dyn_typed_none::put(tmp_1, k, dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
+            SNK_CHECK(120);
     return put_1;
 }
 
@@ -391,12 +393,15 @@ Any lambda_closure_5::operator()(Any z)
 {
     SNK_DEF("<lambda>", 121, Any);
 
-    static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) put_1);
+    static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) k);
     // L121: put(z.li, 0, Level.HIGH)
     Any tmp_1 = py::dyn::getattr(site_li_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
-    Any put_1 = dyn_typed_none::put(tmp_1, py::box(Int(0)),
-            dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
-            SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(121);
+    Any k = py::box(Int(0));  SNK_KEEP(k);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH,
+            py::FaultKind::NameError, "name '_dyncls_Level$_HIGH' is not defined"), 121);
+            SNK_GC(); SNK_GC();
+    Any put_1 = dyn_typed_none::put(tmp_1, k, dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
+            SNK_CHECK(121);
     return put_1;
 }
 
@@ -443,19 +448,21 @@ Any lambda_closure_8::operator()(Any z)
 
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_read_1{"read"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L124: (z.d.update({"k": None}), z.read())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->d)
             : py::dyn::getattr(site_d_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(124);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(124);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(124);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->read())
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(124);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(124);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(124);
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->read())
             : py::dyn::callmethod(site_read_1, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(124);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(124);
+    return py::box(std::pair<Any, Any>{tmp_4, tmp_5});
 }
 
 Any lambda_closure_9::operator()(Any z)
@@ -1000,27 +1007,29 @@ Any lambda_closure_33::operator()(Any z)
 
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+                    (Any) tmp_6, (Any) tmp_7);
     // L149: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
             : py::dyn::getattr(site_o_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(149);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(149);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(py::init(py::make<Animal>(), "u")), py::box(str("n")),
-            Any()});  SNK_KEEP(tmp_2); SNK_CHECK_GC(149);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(149);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
-            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
-    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
+            Any()});  SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(149);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(149);
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
+            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(149);
+    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(149);
-    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("n")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(149);
-    return py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_4, tmp_6});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(149);
+    Any tmp_7 = py::dyn::getitem(tmp_6, py::box(str("n")));
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(149);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_7});
 }
 
 Any lambda_closure_34::operator()(Any z)
@@ -1224,14 +1233,16 @@ Any lambda_closure_42::operator()(Any z)
 
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_update_2{"update"};
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L158: z.i.update({"k": "x"})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(str("x"))});
-            SNK_KEEP(tmp_2); SNK_DROP(z); SNK_CHECK_GC(158);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});  SNK_CHECK(158);
-    return tmp_3;
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(158);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(str("x"))});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, z); SNK_CHECK_GC(158);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});  SNK_CHECK(158);
+    return tmp_4;
 }
 
 Any lambda_closure_43::operator()(Any z)
@@ -1685,14 +1696,16 @@ Any lambda_closure_67::operator()(Any z)
 {
     SNK_DEF("<lambda>", 120, Any);
 
-    static constinit const py::dyn::Site site_ints_1{"ints"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1);
+    static constinit const py::dyn::Site site_ints_1{"ints"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L120: put(z.ints, "k", Level.HIGH)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->ints)
             : py::dyn::getattr(site_ints_1, z);  SNK_KEEP(tmp_1); SNK_DROP(z); SNK_CHECK_GC(120);
-    Any put_1 = dyn_typed_none::put(tmp_1, py::box(str("k")),
-            dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
-            SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+    Any k = py::box(str("k"));  SNK_KEEP(k);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH,
+            py::FaultKind::NameError, "name '_dyncls_Level$_HIGH' is not defined"), 120);
+            SNK_GC(); SNK_GC();
+    Any put_1 = dyn_typed_none::put(tmp_1, k, dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
+            SNK_CHECK(120);
     return put_1;
 }
 
@@ -1700,12 +1713,15 @@ Any lambda_closure_68::operator()(Any z)
 {
     SNK_DEF("<lambda>", 121, Any);
 
-    static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) put_1);
+    static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) k);
     // L121: put(z.li, 0, Level.HIGH)
     Any tmp_1 = py::dyn::getattr(site_li_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
-    Any put_1 = dyn_typed_none::put(tmp_1, py::box(Int(0)),
-            dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
-            SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(121);
+    Any k = py::box(Int(0));  SNK_KEEP(k);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH,
+            py::FaultKind::NameError, "name '_dyncls_Level$_HIGH' is not defined"), 121);
+            SNK_GC(); SNK_GC();
+    Any put_1 = dyn_typed_none::put(tmp_1, k, dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
+            SNK_CHECK(121);
     return put_1;
 }
 
@@ -1752,19 +1768,21 @@ Any lambda_closure_71::operator()(Any z)
 
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_read_1{"read"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L124: (z.d.update({"k": None}), z.read())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->d)
             : py::dyn::getattr(site_d_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(124);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(124);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(124);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->read())
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(124);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(124);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(124);
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->read())
             : py::dyn::callmethod(site_read_1, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(124);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(124);
+    return py::box(std::pair<Any, Any>{tmp_4, tmp_5});
 }
 
 Any lambda_closure_72::operator()(Any z)
@@ -2309,27 +2327,29 @@ Any lambda_closure_96::operator()(Any z)
 
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+                    (Any) tmp_6, (Any) tmp_7);
     // L149: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
             : py::dyn::getattr(site_o_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(149);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(149);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(py::init(py::make<Animal>(), "u")), py::box(str("n")),
-            Any()});  SNK_KEEP(tmp_2); SNK_CHECK_GC(149);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(149);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
-            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
-    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
+            Any()});  SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(149);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(149);
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
+            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(149);
+    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(149);
-    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("n")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(149);
-    return py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_4, tmp_6});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(149);
+    Any tmp_7 = py::dyn::getitem(tmp_6, py::box(str("n")));
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(149);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_7});
 }
 
 Any lambda_closure_97::operator()(Any z)
@@ -2533,14 +2553,16 @@ Any lambda_closure_105::operator()(Any z)
 
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_update_2{"update"};
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L158: z.i.update({"k": "x"})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(str("x"))});
-            SNK_KEEP(tmp_2); SNK_DROP(z); SNK_CHECK_GC(158);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});  SNK_CHECK(158);
-    return tmp_3;
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(158);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(str("x"))});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, z); SNK_CHECK_GC(158);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});  SNK_CHECK(158);
+    return tmp_4;
 }
 
 Any lambda_closure_106::operator()(Any z)
@@ -3012,14 +3034,16 @@ Any lambda_closure_131::operator()(Any z)
 {
     SNK_DEF("<lambda>", 120, Any);
 
-    static constinit const py::dyn::Site site_ints_1{"ints"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) put_1);
+    static constinit const py::dyn::Site site_ints_1{"ints"};  SNK_ROOTS(z, (Any) tmp_1, (Any) k);
     // L120: put(z.ints, "k", Level.HIGH)
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->ints)
             : py::dyn::getattr(site_ints_1, z);  SNK_KEEP(tmp_1); SNK_DROP(z); SNK_CHECK_GC(120);
-    Any put_1 = dyn_typed_none::put(tmp_1, py::box(str("k")),
-            dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
-            SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+    Any k = py::box(str("k"));  SNK_KEEP(k);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH,
+            py::FaultKind::NameError, "name '_dyncls_Level$_HIGH' is not defined"), 120);
+            SNK_GC(); SNK_GC();
+    Any put_1 = dyn_typed_none::put(tmp_1, k, dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
+            SNK_CHECK(120);
     return put_1;
 }
 
@@ -3027,12 +3051,15 @@ Any lambda_closure_132::operator()(Any z)
 {
     SNK_DEF("<lambda>", 121, Any);
 
-    static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) put_1);
+    static constinit const py::dyn::Site site_li_1{"li"};  SNK_ROOTS((Any) tmp_1, (Any) k);
     // L121: put(z.li, 0, Level.HIGH)
     Any tmp_1 = py::dyn::getattr(site_li_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
-    Any put_1 = dyn_typed_none::put(tmp_1, py::box(Int(0)),
-            dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
-            SNK_KEEP(put_1); SNK_DROP(tmp_1); SNK_CHECK_GC(121);
+    Any k = py::box(Int(0));  SNK_KEEP(k);
+    SNK_REQUIRE(py::var_is_set(dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH,
+            py::FaultKind::NameError, "name '_dyncls_Level$_HIGH' is not defined"), 121);
+            SNK_GC(); SNK_GC();
+    Any put_1 = dyn_typed_none::put(tmp_1, k, dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH);
+            SNK_CHECK(121);
     return put_1;
 }
 
@@ -3079,19 +3106,21 @@ Any lambda_closure_135::operator()(Any z)
 
     static constinit const py::dyn::Site site_d_1{"d"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_read_1{"read"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L124: (z.d.update({"k": None}), z.read())
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->d)
             : py::dyn::getattr(site_d_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(124);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(124);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(124);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->read())
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(124);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), Any()});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(124);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(124);
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->read())
             : py::dyn::callmethod(site_read_1, z, {});
-            SNK_KEEP(tmp_4); SNK_DROP(z); SNK_CHECK_GC(124);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+            SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(124);
+    return py::box(std::pair<Any, Any>{tmp_4, tmp_5});
 }
 
 Any lambda_closure_136::operator()(Any z)
@@ -3636,27 +3665,29 @@ Any lambda_closure_160::operator()(Any z)
 
     static constinit const py::dyn::Site site_o_1{"o"};
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
     static constinit const py::dyn::Site site_ro_1{"ro"};
     static constinit const py::dyn::Site site_o_2{"o"};
             SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6);
+                    (Any) tmp_6, (Any) tmp_7);
     // L149: (z.o.update({"k": Animal("u"), "n": None}), z.ro(), z.o["n"])
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
             : py::dyn::getattr(site_o_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(149);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(149);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("k")), py::box(py::init(py::make<Animal>(), "u")), py::box(str("n")),
-            Any()});  SNK_KEEP(tmp_2); SNK_CHECK_GC(149);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(149);
-    Any tmp_4 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
-            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(149);
-    Any tmp_5 = py::dyn::is_exactly<Zoo>(z)
+            Any()});  SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(149);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK(149);
+    Any tmp_5 = py::dyn::is_exactly_plainly<Zoo>(z) ? py::box(py::dyn::as_a<Zoo>(z)->ro())
+            : py::dyn::callmethod(site_ro_1, z, {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(149);
+    Any tmp_6 = py::dyn::is_exactly<Zoo>(z)
             ? py::dyn::boxed_as<dict<str, py::dyn::Maybe<Animal*>>>(py::dyn::as_a<Zoo>(z)->o)
-            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_5); SNK_DROP(z); SNK_CHECK_GC(149);
-    Any tmp_6 = py::dyn::getitem(tmp_5, py::box(str("n")));
-            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(149);
-    return py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_4, tmp_6});
+            : py::dyn::getattr(site_o_2, z);  SNK_KEEP(tmp_6); SNK_DROP(z); SNK_CHECK_GC(149);
+    Any tmp_7 = py::dyn::getitem(tmp_6, py::box(str("n")));
+            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(149);
+    return py::box(std::tuple<Any, Any, Any>{tmp_4, tmp_5, tmp_7});
 }
 
 Any lambda_closure_161::operator()(Any z)
@@ -3860,14 +3891,16 @@ Any lambda_closure_169::operator()(Any z)
 
     static constinit const py::dyn::Site site_i_1{"i"};
     static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2);
+    static constinit const py::dyn::Site site_update_2{"update"};
+            SNK_ROOTS(z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
     // L158: z.i.update({"k": "x"})
     Any tmp_1 = py::dyn::is_exactly<Zoo>(z) ? py::dyn::boxed(py::dyn::as_a<Zoo>(z)->i)
             : py::dyn::getattr(site_i_1, z);  SNK_KEEP(tmp_1); SNK_CHECK_GC(158);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(str("x"))});
-            SNK_KEEP(tmp_2); SNK_DROP(z); SNK_CHECK_GC(158);
-    Any tmp_3 = py::dyn::callmethod(site_update_1, tmp_1, {tmp_2});  SNK_CHECK(158);
-    return tmp_3;
+    Any tmp_2 = py::dyn::method_there(site_update_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(158);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(str("x"))});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, z); SNK_CHECK_GC(158);
+    Any tmp_4 = py::dyn::callmethod(site_update_2, tmp_2, {tmp_3});  SNK_CHECK(158);
+    return tmp_4;
 }
 
 Any lambda_closure_170::operator()(Any z)
@@ -4279,49 +4312,55 @@ Any lambda_closure_190::operator()(Any z)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((Any) tmp_1, (Level*) self_1, (Any) tmp_2, (Any) _add_1, (Any) snk_u,
-            (Any) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) snk_u_2, (Any) tmp_5, (Any) snk_u_3,
-            (Any) tmp_6, (Any) snk_u_4, (Any) tmp_7, (Any) snk_u_5, (Any) tmp_8, (Any) snk_u_6,
-            (Any) tmp_9, (Any) snk_u_7, (Any) tmp_10, (Any) snk_u_8, (Any) tmp_11, (Any) snk_u_9,
-            (Any) tmp_12, (Any) snk_u_10, (Any) tmp_13, (Any) snk_u_11, (Any) tmp_14,
-            (Any) snk_u_12, (Any) tmp_15, (Any) snk_u_13, (Any) tmp_16, (Any) snk_u_14,
-            (Any) tmp_17, (Any) snk_u_15, (Any) tmp_18, (Any) snk_u_16, (Any) tmp_19,
-            (Any) snk_u_17, (Any) tmp_20, (Any) snk_u_18, (Any) tmp_21, (Any) snk_u_19,
-            (Any) tmp_22, (Any) snk_u_20, (Any) tmp_23, (Any) snk_u_21, (Any) tmp_24,
-            (Any) snk_u_22, (Any) tmp_25, (Any) snk_u_23, (Any) tmp_26, (Any) snk_u_24,
-            (Any) tmp_27, (Any) snk_u_25, (Any) tmp_28, (Any) snk_u_26, (Any) tmp_29,
-            (Any) snk_u_27, (Any) tmp_30, (Any) snk_u_28, (Any) tmp_31, (Any) snk_u_29,
-            (Any) tmp_32), ((Any) snk_u_30, (Any) tmp_33, (Any) snk_u_31, (Any) tmp_34,
-            (Any) snk_u_32, (Any) tmp_35, (Any) snk_u_33, (Any) tmp_36, (Any) snk_u_34,
-            (Any) tmp_37, (Any) snk_u_35, (Any) tmp_38, (Any) snk_u_36, (Any) tmp_39,
-            (Any) snk_u_37, (Any) tmp_40, (Any) snk_u_38, (Any) tmp_41, (Any) snk_u_39,
-            (Any) tmp_42, (Any) snk_u_40, (Any) tmp_43, (Any) snk_u_41, (Any) tmp_44,
-            (Any) snk_u_42, (Any) tmp_45, (Any) snk_u_43, (Any) tmp_46, (Any) snk_u_44,
-            (Any) tmp_47, (Any) snk_u_45, (Any) tmp_48, (Any) snk_u_46, (Any) tmp_49,
-            (Any) snk_u_47, (Any) tmp_50, (Any) snk_u_48, (Any) tmp_51, (Any) snk_u_49,
-            (Any) tmp_52, (Any) snk_u_50, (Any) tmp_53, (Any) snk_u_51, (Any) tmp_54,
-            (Any) snk_u_52, (Any) tmp_55, (Any) snk_u_53, (Any) tmp_56, (Any) snk_u_54,
-            (Any) tmp_57, (Any) snk_u_55, (Any) tmp_58, (Any) snk_u_56, (Any) tmp_59,
-            (Any) snk_u_57, (Any) tmp_60, (Any) snk_u_58, (Any) tmp_61, (Any) snk_u_59,
-            (Any) tmp_62, (Any) snk_u_60, (Any) tmp_63, (Any) snk_u_61, (Any) tmp_64),
-            ((Any) snk_u_62, (Any) tmp_65, (Any) snk_u_63, (Any) tmp_66, (Any) tmp_67));
 
-    dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH = py::stored_global<Any>(Any());  SNK_GC();
-
+    dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (Level*) self_1, (Any) _dyncls_Level_members_1,
+                    (Any) tmp_2, (Any) _add_1, (Any) snk_u, (Any) tmp_3, (Any) snk_u_1, (Any) tmp_4,
+                    (Any) snk_u_2, (Any) tmp_5, (Any) snk_u_3, (Any) tmp_6, (Any) snk_u_4,
+                    (Any) tmp_7, (Any) snk_u_5, (Any) tmp_8, (Any) snk_u_6, (Any) tmp_9,
+                    (Any) snk_u_7, (Any) tmp_10, (Any) snk_u_8, (Any) tmp_11, (Any) snk_u_9,
+                    (Any) tmp_12, (Any) snk_u_10, (Any) tmp_13, (Any) snk_u_11, (Any) tmp_14,
+                    (Any) snk_u_12, (Any) tmp_15, (Any) snk_u_13, (Any) tmp_16, (Any) snk_u_14,
+                    (Any) tmp_17, (Any) snk_u_15, (Any) tmp_18, (Any) snk_u_16, (Any) tmp_19,
+                    (Any) snk_u_17, (Any) tmp_20, (Any) snk_u_18, (Any) tmp_21, (Any) snk_u_19,
+                    (Any) tmp_22, (Any) snk_u_20, (Any) tmp_23, (Any) snk_u_21, (Any) tmp_24,
+                    (Any) snk_u_22, (Any) tmp_25, (Any) snk_u_23, (Any) tmp_26, (Any) snk_u_24,
+                    (Any) tmp_27, (Any) snk_u_25, (Any) tmp_28, (Any) snk_u_26, (Any) tmp_29,
+                    (Any) snk_u_27, (Any) tmp_30, (Any) snk_u_28, (Any) tmp_31, (Any) snk_u_29),
+                    ((Any) tmp_32, (Any) snk_u_30, (Any) tmp_33, (Any) snk_u_31, (Any) tmp_34,
+                    (Any) snk_u_32, (Any) tmp_35, (Any) snk_u_33, (Any) tmp_36, (Any) snk_u_34,
+                    (Any) tmp_37, (Any) snk_u_35, (Any) tmp_38, (Any) snk_u_36, (Any) tmp_39,
+                    (Any) snk_u_37, (Any) tmp_40, (Any) snk_u_38, (Any) tmp_41, (Any) snk_u_39,
+                    (Any) tmp_42, (Any) snk_u_40, (Any) tmp_43, (Any) snk_u_41, (Any) tmp_44,
+                    (Any) snk_u_42, (Any) tmp_45, (Any) snk_u_43, (Any) tmp_46, (Any) snk_u_44,
+                    (Any) tmp_47, (Any) snk_u_45, (Any) tmp_48, (Any) snk_u_46, (Any) tmp_49,
+                    (Any) snk_u_47, (Any) tmp_50, (Any) snk_u_48, (Any) tmp_51, (Any) snk_u_49,
+                    (Any) tmp_52, (Any) snk_u_50, (Any) tmp_53, (Any) snk_u_51, (Any) tmp_54,
+                    (Any) snk_u_52, (Any) tmp_55, (Any) snk_u_53, (Any) tmp_56, (Any) snk_u_54,
+                    (Any) tmp_57, (Any) snk_u_55, (Any) tmp_58, (Any) snk_u_56, (Any) tmp_59,
+                    (Any) snk_u_57, (Any) tmp_60, (Any) snk_u_58, (Any) tmp_61, (Any) snk_u_59,
+                    (Any) tmp_62, (Any) snk_u_60, (Any) tmp_63, (Any) snk_u_61),
+                    ((Any) tmp_64, (Any) snk_u_62, (Any) tmp_65, (Any) snk_u_63, (Any) tmp_66,
+                    (Any) tmp_67));
     // L18: class Level(IntEnum):
     //          HIGH = 3
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(18);
+
+    dyn_typed_none::snk_h_set_Zudyncls_LevelZd_ZuZumembers_Zu = true;
     // L19: HIGH = 3
     Level* self_1 = py::class_object<Level>();  SNK_KEEP(self_1); SNK_GC();
+    Any _dyncls_Level_members_1 = dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Level_members_1);
     Any tmp_2 = py::box(py::init(py::make<Level>(), py::box(str("HIGH")), py::box(Int(3))));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    Any _add_1 = Level::_add_(dyn_typed_none::snk_u_Zudyncls_LevelZd_ZuZumembers_Zu, tmp_2);
-            SNK_KEEP(_add_1); SNK_CHECK(19);
+    Any _add_1 = Level::_add_(_dyncls_Level_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(19);
     dyn_typed_none::snk_u_Zudyncls_LevelZd_HIGH = py::stored_global<Any>(_add_1);  SNK_CHECK(19);
+    dyn_typed_none::snk_h_set_Zudyncls_LevelZd_HIGH = true;
 
     // L115: CASES = {
     //           "many": lambda z: (put(z.many, "k", (1, 2)), z.many),
@@ -4857,23 +4896,24 @@ void snk_h_top()
             tmp_58, snk_u_56, tmp_59, snk_u_57, tmp_60, snk_u_58, tmp_61, snk_u_59, tmp_62,
             snk_u_60, tmp_63, snk_u_61, tmp_64, snk_u_62, tmp_65, snk_u_63, tmp_66});
             SNK_KEEP(tmp_67);
-            SNK_DROP(_add_1, self_1, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12, snk_u_13);
-            SNK_DROP(snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_18, snk_u_19, snk_u_2, snk_u_20);
-            SNK_DROP(snk_u_21, snk_u_22, snk_u_23, snk_u_24, snk_u_25, snk_u_26, snk_u_27);
-            SNK_DROP(snk_u_28, snk_u_29, snk_u_3, snk_u_30, snk_u_31, snk_u_32, snk_u_33, snk_u_34);
-            SNK_DROP(snk_u_35, snk_u_36, snk_u_37, snk_u_38, snk_u_39, snk_u_4, snk_u_40, snk_u_41);
-            SNK_DROP(snk_u_42, snk_u_43, snk_u_44, snk_u_45, snk_u_46, snk_u_47, snk_u_48);
-            SNK_DROP(snk_u_49, snk_u_5, snk_u_50, snk_u_51, snk_u_52, snk_u_53, snk_u_54, snk_u_55);
-            SNK_DROP(snk_u_56, snk_u_57, snk_u_58, snk_u_59, snk_u_6, snk_u_60, snk_u_61, snk_u_62);
-            SNK_DROP(snk_u_63, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34);
-            SNK_DROP(tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4, tmp_40, tmp_41);
-            SNK_DROP(tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47, tmp_48, tmp_49);
-            SNK_DROP(tmp_5, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54, tmp_55, tmp_56);
-            SNK_DROP(tmp_57, tmp_58, tmp_59, tmp_6, tmp_60, tmp_61, tmp_62, tmp_63);
-            SNK_DROP(tmp_64, tmp_65, tmp_66, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(115);
+            SNK_DROP(_add_1, _dyncls_Level_members_1, self_1, snk_u, snk_u_1, snk_u_10, snk_u_11);
+            SNK_DROP(snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_18);
+            SNK_DROP(snk_u_19, snk_u_2, snk_u_20, snk_u_21, snk_u_22, snk_u_23, snk_u_24, snk_u_25);
+            SNK_DROP(snk_u_26, snk_u_27, snk_u_28, snk_u_29, snk_u_3, snk_u_30, snk_u_31, snk_u_32);
+            SNK_DROP(snk_u_33, snk_u_34, snk_u_35, snk_u_36, snk_u_37, snk_u_38, snk_u_39, snk_u_4);
+            SNK_DROP(snk_u_40, snk_u_41, snk_u_42, snk_u_43, snk_u_44, snk_u_45, snk_u_46);
+            SNK_DROP(snk_u_47, snk_u_48, snk_u_49, snk_u_5, snk_u_50, snk_u_51, snk_u_52, snk_u_53);
+            SNK_DROP(snk_u_54, snk_u_55, snk_u_56, snk_u_57, snk_u_58, snk_u_59, snk_u_6, snk_u_60);
+            SNK_DROP(snk_u_61, snk_u_62, snk_u_63, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
+            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
+            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
+            SNK_DROP(tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4);
+            SNK_DROP(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47);
+            SNK_DROP(tmp_48, tmp_49, tmp_5, tmp_50, tmp_51, tmp_52, tmp_53, tmp_54);
+            SNK_DROP(tmp_55, tmp_56, tmp_57, tmp_58, tmp_59, tmp_6, tmp_60, tmp_61);
+            SNK_DROP(tmp_62, tmp_63, tmp_64, tmp_65, tmp_66, tmp_7, tmp_8, tmp_9);
+            SNK_CHECK_GC(115);
     dyn_typed_none::CASES = py::stored_global<Any>(tmp_67);  SNK_CHECK(115);
 }
 

@@ -232,6 +232,7 @@ class Unbound:
         self.maybe_free: dict[int, bool] = {}  # the locals a closure may read while they are unbound
         self.bits: dict[int, int] = {}  # the function's locals
         self.captured = 0
+        self.unbound_first: dict[int, bool] = {}  # the module variables that a module's top declares unbound, while it is read
         self.at_breaks: State = []
 
     def bit(self, v: Var) -> int:
@@ -243,8 +244,11 @@ class Unbound:
         return b
 
     def read(self, assigned: int, v: Var, x: Expr) -> None:
-        if not v.is_global and assigned & self.bit(v) == 0:
-            self.reads[(v.id, x.line, x.col)] = self.captured & self.bit(v) != 0
+        if not v.is_global:
+            if assigned & self.bit(v) == 0:
+                self.reads[(v.id, x.line, x.col)] = self.captured & self.bit(v) != 0
+        elif v.id in self.unbound_first and v.ty == TAny() and assigned & self.bit(v) == 0:
+            self.reads[(v.id, x.line, x.col)] = True
 
     # -- expressions: the locals assigned after one, given those before it --
 
@@ -504,6 +508,18 @@ class Unbound:
         self.block([Path(assigned, [])], body)
 
 
+def declared_unbound(top: list[Stmt]) -> dict[int, bool]:
+    """The module variables that dynamic code's top begins with as unbound."""
+    out: dict[int, bool] = {}
+    for s in top:
+        match s.s:
+            case Assign(v, x) if v.is_global and is_unbound_value(x):
+                out[v.id] = True
+            case _:
+                pass
+    return out
+
+
 def exit_may_swallow(manager: Expr, leave: Meth) -> bool:
     if not exit_returns_truth(leave):
         return False
@@ -524,7 +540,10 @@ def unbound_reads(p: Program) -> dict[tuple[int, int, int], bool]:
         for m in p.modules:
             if m.dynamic:
                 for f in m.funcs:
+                    if f is m.init:
+                        out.unbound_first = declared_unbound(f.body)
                     out.function(f.params, f.captures, f.body)
+                    out.unbound_first = {}
                 for c in m.classes:
                     if c.kind != "protocol":
                         for me in c.methods:

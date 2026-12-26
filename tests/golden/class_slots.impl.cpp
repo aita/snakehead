@@ -155,8 +155,8 @@ void main()
     SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1,
             (py::stack<Free>) free_obj, (py::stack<One>) one_obj, (py::stack<Empty>) empty_obj,
             (py::stack<Square>) square_obj, (py::stack<Node<Int>>) node_obj, (py::stack<D>) d_obj,
-            (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (P*) p, (Q*) q_1, (Int) print_arg1,
-            (Q*) q_2, (str) print_arg2, (Free*) free_1, (str) print_arg3, (One*) one_1,
+            (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (P*) p, (Q*) q_1, (Q*) q_2,
+            (str) print_arg2, (Free*) free_1, (str) print_arg3, (One*) one_1,
             (list<Int>) print_arg4, (Int) print_arg5, (Int) print_arg6, (Node<Int>*) n, (Int) snk_u,
             (Optional<Int>) value_1, (D*) print_arg0, (Err*) err_1, (Int) print_arg1_3,
             (Int) print_arg2_2);
@@ -177,7 +177,7 @@ void main()
     // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     Q* q_1 = py::init(q_obj.make());  SNK_KEEP(q_1); SNK_CHECK_GC(97);
-    Int print_arg1 = q_1->z;  SNK_KEEP(print_arg1); SNK_DROP(q_1);
+    std::int64_t print_arg1 = q_1->z;  SNK_DROP(q_1);
     // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     Q* q_2 = py::init(q_obj_1.make());  SNK_KEEP(q_2); SNK_CHECK_GC(97);
     str print_arg2 = q_2->tell();  SNK_KEEP(print_arg2); SNK_DROP(q_2);

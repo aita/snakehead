@@ -264,7 +264,7 @@ def in_dynamic(text: str) -> str:
 
 def run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False, timeout=600,
-                          env={**os.environ, "PYTHONHASHSEED": "0"})
+                          env={**os.environ, "PYTHONHASHSEED": "0", "SNAKEHEAD_HASH_SEED": "0"})
 
 
 def judge(what: str, r: subprocess.CompletedProcess[str], want: str) -> str:

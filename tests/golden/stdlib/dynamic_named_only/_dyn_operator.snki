@@ -2,10 +2,10 @@ snakehead-interface 1
 module _dyn_operator (../../stdlib/_dyn_operator.py)
 imports _dyn_builtins
 class methodcaller: heap
-  field _name: Any
-  field _args: Any
-  field _kwargs: Any
+  field _snk_name: Any
+  field _snk_args: Any
+  field _snk_kwargs: Any
   def __init__(name: Any, _dyn_args: tuple[Any, ...], _dyn_kwargs: dict[str, Any]) -> None: may raise TypeError; noalloc; escapes name, _dyn_args, _dyn_kwargs
   def __call__(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj
   def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface df5a43578ac97e5def0704da5a1756eb
+cpp-interface 451b7cb4dd85f0772568bef5a15247d0

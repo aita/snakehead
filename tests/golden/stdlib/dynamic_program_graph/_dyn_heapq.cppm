@@ -17,6 +17,7 @@
 //         default.
 module;
 
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module _dyn_heapq;
@@ -48,10 +49,10 @@ Any heappop(Any heap);
 
 namespace snk::_dyn_heapq {
 
-// L70: def _siftdown(heap, startpos, pos):
+// L76: def _siftdown(heap, startpos, pos):
 void _siftdown(Any heap, Any startpos, Any pos);
 
-// L85: def _siftup(heap, pos):
+// L91: def _siftup(heap, pos):
 void _siftup(Any heap, Any pos);
 
 }  // namespace snk::_dyn_heapq

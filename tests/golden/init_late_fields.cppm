@@ -61,7 +61,7 @@ struct Base : Object {
 struct Child : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int early{};
+    std::int64_t early{};
     Int late{};
     list<Int> items{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -82,7 +82,7 @@ struct Child : Base {
 struct Shortened : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int extra{};
+    std::int64_t extra{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L47: def __init__(self, seen: list[Base], short: bool) -> None:
@@ -98,7 +98,7 @@ struct Shortened : Base {
 struct Grand : Child {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int depth{};
+    std::int64_t depth{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L58: def __init__(self, seen: list[Base]) -> None:

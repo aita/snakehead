@@ -99,6 +99,9 @@ struct Shop : Object {
 inline Any snk_u_Zudyncls_KindZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_KindZd_A{};
 inline Any snk_u_Zudyncls_KindZd_B{};
+inline bool snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_KindZd_A{};
+inline bool snk_h_set_Zudyncls_KindZd_B{};
 inline list<dict<str, double>> HELD = list<dict<str, double>>::of_object(nullptr);
 
 // L92: def len_of(d: dict[str, int]) -> int:

@@ -36,6 +36,9 @@ ordinary classes that a build holds by value (docs/design/value-classes.md; --va
 checks, and the interpreter. Their control: a class that must stay an object, held by value all the same (--hold), must be
 refused or make the program print something else.
 
+The int fields that a build holds as machine integers (docs/design/program-ranges.md): in each program every store into one must
+stay in the range found, by the rules of the locals' ranges (snakehead-formal fields); and that range narrower by one is refused.
+
 The gaps of the last two that are known are named here, with why (INTERP_GAPS, UNTYPED). A program that
 snakehead-formal does not take must be one the compiler rejects too, and no program may get worse than
 tests/formal/corpus.txt says it was (a function accepted there and left out now). A program that file does not
@@ -71,6 +74,8 @@ import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import shard
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -206,12 +211,14 @@ UNTYPED = {
     **{("tests/cases/dynamic_types_kept.py", f"smaller[{a}, {b}]"): "the parameters of an instance no call of the program makes"
        for a in ("bool", "float", "int", "str") for b in ("bool", "float", "int", "str")
        if (a, b) not in (("int", "bool"), ("int", "float"), ("str", "str"), ("bool", "int"), ("float", "int"))},
+    **{("tests/cases/dynamic_paths.py", f"f[{a}, {b}]"): "the parameters of an instance no call of the program makes"
+       for a, b in (("Path", "int"), ("int", "Path"), ("int", "str"), ("str", "int"), ("str", "str"))},
     ("tests/cases/union_methods.py", "kinds"): "k, the results of a union's members",
     ("tests/cases/union_methods.py", "both"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/union_methods.py", "$init"): "locals of the compiler's own for a method called on a union",
     ("tests/cases/log_values.py", "objects"): "locals of the compiler's own for the parts of a call with more names than parameters",
-    ("tests/cases/std_configparser.py", "RawConfigParser.add_section"): "no local: an empty dict, by the field it goes to",
-    ("tests/cases/std_configparser.py", "RawConfigParser._read_inner"): "no local: an empty dict, by the field it goes to",
+    **{(f"tests/cases/{f}.py", f"RawConfigParser.{m}"): "no local: an empty dict, by the field it goes to"
+       for f in ("std_configparser", "dynamic_paths_files") for m in ("add_section", "_read_inner")},
 }
 
 
@@ -226,7 +233,8 @@ DISPLAYS = {("dynamic_cpp.py", "main"), ("dynamic_genexp_reads.py", "lambda (val
             ("memoryview_bytes.py", "lambda (value)"), ("memoryview_cast.py", "lambda (value)"), ("std_mmap.py", "lambda (value)"), ("mmap_unix.py", "lambda (value)"),
             ("struct_memoryview.py", "lambda (value)"), ("dynamic_types_kept.py", "smaller[str, str]"), ("dynamic_raise_value.py", "$init"),
             ("recursion_defaults.py", "through"), ("recursion_defaults.py", "Steps.by_name"),   # (None, the one value acc and o have; the compiler has Any)
-            ("dynamic_class_lambdas.py", "g"),
+            ("dynamic_deque_items.py", "Q.__init__"), ("dynamic_class_lambdas.py", "g"), ("dynamic_paths.py", "f[int, int]"),
+            ("dynamic_deque_values.py", "lambda (value)"), ("dynamic_re_values.py", "lambda (value)"), ("dynamic_paths_files.py", "lambda (value)"),
             ("star_args_derived.py", "main"), ("dynamic_bytes_errors.py", "lambda (value)"), ("std_difflib.py", "HtmlDiff._convert_flags"),
             ("std_difflib_bytes.py", "HtmlDiff._convert_flags"),
             ("narrowed_by_assignment_tests.py", "lam"),
@@ -283,14 +291,14 @@ def interp(exe: Path, f: Path, *options: str) -> subprocess.CompletedProcess:
     `snakehead-formal build`, writes what crosses the host boundary, and the interpreter takes the host's
     part from it (its run then carries the compiled program's output and exit status)."""
     r = subprocess.run([str(exe), "interp", str(f), *options], capture_output=True, text=True, timeout=120,
-                       env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
+                       env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
     if r.returncode == 2 and not options and any(f.parent.glob("*.snkstub")):
         return replayed(exe, f) or r
     return r
 
 
 def replayed(exe: Path, f: Path) -> subprocess.CompletedProcess | None:
-    env = {**os.environ, **program_env(f)}
+    env = {**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}
     with tempfile.TemporaryDirectory() as out:
         b = subprocess.run([str(exe), "build", str(f), "--modules", "-o", out],
                            capture_output=True, text=True, timeout=600, cwd=f.parent)
@@ -332,7 +340,7 @@ def stops_as_expected(r: subprocess.CompletedProcess, f: Path, snakehead: Path) 
             return False
         exe = b.stdout.strip().splitlines()[-1]
         c = subprocess.run([exe], capture_output=True, text=True, timeout=120, cwd=f.parent,
-                           env={**os.environ, **program_env(f)}, encoding="utf-8", errors="replace")
+                           env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
     return (c.stdout.replace("\r\n", "\n"), c.returncode) == (r.stdout, r.returncode)
 
 
@@ -586,7 +594,7 @@ def controls(exe: Path, update: bool) -> int:
         if total["locals"] < 130 or total["expressions"] < 1500:
             print(f"FAIL ranges narrower by one: only {dict(total)} tried")
             failed += 1
-    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe)
+    failed += mutations(exe, update) + relations_control(exe, update) + forgotten(exe, programs) + held_against(exe) + fields_narrower(exe)
     own = ROOT / "tests" / "formal" / "own_claims.py"
     generators = ROOT / "tests" / "formal" / "generic_generators.py"
     for program, options, line in ((own, ["--forget-raise", "ValueError"], "check: accepted with 1 opaque part, but RAISES ValueError beyond"),
@@ -598,7 +606,7 @@ def controls(exe: Path, update: bool) -> int:
             print(f"FAIL {program.name}: check {' '.join(options)} passes (exit {r.returncode})\n{r.stdout}{r.stderr}")
             failed += 1
     if not failed:
-        print("the controls are refused: ranges and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
+        print("the controls are refused: ranges, of locals and of fields, and relations narrower by one, a raise left out, parameters said to be lent, a yield of another type, a class held by value that must be an object")
     return failed
 
 
@@ -608,6 +616,41 @@ NOTHING_SHOWN = {"Holds", "Typed", "Made", "Text"}
 NOT_OF_THE_SHAPE = {"Named", "Below", "Self1"}
 # Those whose own __eq__ may say that an object is not equal to itself: no class with such a one is ever a value (semantic/own_eq.ml)
 NEVER_A_VALUE = {"NeverIn", "NeverIndex", "NeverCount", "NeverRemoved", "NeverKey", "NeverMember", "NeverList", "NeverTuple"}
+
+
+# The fields' ends that pass narrower by one: the range found is wider than the rules need
+WIDER_FIELDS = {"claims.py": ["Body.steps held high", "Body.steps settled high"]}
+
+
+def fields_narrower(exe: Path) -> int:
+    """The control of the check of the int fields' ranges: each range narrower by one at an end is refused."""
+    failed = ends = 0
+    for f in sorted((ROOT / "tests" / "cases").glob("field_*.py")) + [ROOT / "tests" / "cases" / "claims.py"]:
+        r = formal(exe, "narrow-fields", f)
+        m = re.search(r"^field ranges narrower by one: (\d+) of (\d+) ends refused$", r.stdout, re.M)
+        passes = re.findall(r"^passes: (.*)$", r.stdout, re.M)
+        if died(r) or r.returncode != 0 or passes != WIDER_FIELDS.get(f.name, []):
+            print(f"FAIL {f.name}: narrow-fields (exit {r.returncode})\n{r.stderr}{r.stdout}")
+            failed += 1
+        ends += int(m.group(2)) if m else 0
+    if ends < 40:
+        print(f"FAIL the fields' ranges narrower by one: only {ends} ends tried")
+        failed += 1
+    return failed
+
+
+def fields_in_range(exe: Path, f: Path) -> tuple[Counter[str], str]:
+    """The int fields that a build holds as machine integers: each store into one stays in its range."""
+    n: Counter[str] = Counter()
+    r = formal(exe, "fields", f, None, "--values")
+    if m := re.search(r"^int fields: (\d+) with a range, (\d+) counters?; (\d+) functions? with (\d+) stores?$", r.stdout, re.M):
+        n.update(field_programs=1, fields=int(m[1]), counters=int(m[2]), field_bodies=int(m[3]), field_stores=int(m[4]))
+    if m := re.search(r"^int fields: (\d+) functions? that reads? one with an assignment", r.stdout, re.M):
+        n["field_not"] = int(m[1])
+    if died(r) or r.returncode != 0:
+        n["failed"] = 1
+        return n, f"FAIL {f.relative_to(ROOT).as_posix()}: the int fields (exit {r.returncode})\n{r.stderr}{r.stdout}"
+    return n, ""
 
 
 def held_against(exe: Path) -> int:
@@ -794,6 +837,9 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     # what the compiler's (unverified) inference still fills, outside the verified slice
     n["left"] = len(re.findall(r"^left to the compiler's inference", i.stdout, re.M))
     n["same"], n["holes"], n["whole"] = inferred_counts(i)
+    c, said = fields_in_range(exe, f)
+    n += c
+    out += said
     # not run: the demos, which are long, and the range rules' ints that wrap, which are not CPython's
     if f.parent in (ROOT / "tests" / "corpus", ROOT / "tests" / "ranges" / "no_bigint"):
         c, said = rewritten(snakehead, exe, python, f, None)
@@ -973,16 +1019,19 @@ def main() -> int:
     ap.add_argument("--corpus", action="store_true")
     ap.add_argument("--hint-free", action="store_true", help="the verified inference on the test programs without their hints")
     ap.add_argument("--reasons", action="store_true", help="with --corpus or --hint-free, why functions are outside the slice")
+    ap.add_argument("--shard", type=shard.parse, default=shard.Shard(), metavar="K/N", help="with --corpus, only the K-th of N parts of its programs (tests/shard.py)")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1, help="programs of the corpus checked at a time")
     ap.add_argument("--lists", action="store_true", help="write anew all the test compares with: --update --corpus --hint-free, and README's figures")
     args = ap.parse_args()
     if args.lists:
         return lists(sys.argv[1:])
     args.snakehead, args.formal = args.snakehead.resolve(), args.formal.resolve()
+    if args.update and args.shard.n > 1:
+        ap.error("--update writes the lists of the whole corpus: not with --shard")
     if not args.formal.is_file():
         ap.error(f"{args.formal}: not built: dune build compiler/ocaml/formal/main.exe")
     failed = 0
-    files = sorted((ROOT / "tests" / "formal").glob("*.py"))
+    files = sorted((ROOT / "tests" / "formal").glob("*.py")) if args.shard.k == 1 else []
     for f in files:
         r = check(args.formal, f)
         got = "".join(line + "\n" for line in r.stdout.splitlines())
@@ -1002,11 +1051,13 @@ def main() -> int:
             print(f"FAIL {f.name}: the verified interpreter and CPython differ\n{d}")
             failed += 1
     print(f"{len(files) - failed} of {len(files)} formal tests pass")
-    failed += verified_infer(args.formal, args.update)
-    failed += controls(args.formal, args.update)
+    if args.shard.k == 1:
+        failed += verified_infer(args.formal, args.update)
+        failed += controls(args.formal, args.update)
     if args.corpus:
         corpus = sorted((ROOT / "tests" / "cases").glob("*.py")) + sorted((ROOT / "tests" / "expect").glob("*/*.py"))
         corpus += sorted((ROOT / "tests" / "ranges").rglob("*.py")) + sorted((ROOT / "tests" / "infer").glob("*.py")) + sorted((ROOT / "tests" / "corpus").glob("*.py"))
+        corpus = args.shard.of(corpus)
         n: Counter[str] = Counter()
         reasons: Counter[str] = Counter()
         lines: list[str] = []
@@ -1056,7 +1107,9 @@ def main() -> int:
               f"without the rewrites, {n['rewritten_not_run']} no longer run by it ({REWRITTEN_NOT_RUN} expected)")
         print(f"held by value: {n['by_value']} programs with ordinary classes that a build holds so checked again, {n['by_value_runs']} run by the "
               f"interpreter; {n['by_value_rewritten']} of them with the rewrites too, {n['by_value_rewritten_runs']} run")
-        if n["by_value"] < 50:
+        print(f"int fields: {n['fields']} with a range and {n['counters']} counters in {n['field_programs']} programs, {n['field_stores']} stores in "
+              f"{n['field_bodies']} functions checked, {n['field_not']} functions not")
+        if n["by_value"] < 50 and args.shard.n == 1:
             print("FAIL fewer than 50 programs have classes held by value")
             failed += 1
         print(f"tests/cases: {n['cases']} programs, {n['cases_whole']} with every function in the slice and every claim verified, "

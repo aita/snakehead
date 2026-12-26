@@ -50,18 +50,18 @@ struct Match : Object {
     static const py::Descriptor descriptor;
     Any re{};
     Any string{};
-    py::member<::snk::re::Match<str>> _s{};
-    py::member<::snk::re::Match<bytes>> _b{};
+    py::member<::snk::re::Match<str>> _snk_s{};
+    py::member<::snk::re::Match<bytes>> _snk_b{};
     Any dyn_attrs_{};
 
     // L52: def __init__(self, of, string, s: re.Match[str] | None, b: re.Match[bytes] | None):
     SNK_SMALL void init_(Any of, Any string, ::snk::re::Match<str>* s, ::snk::re::Match<bytes>* b);
 
-    // L58: def _of_b(self) -> re.Match[bytes]:
-    ::snk::re::Match<bytes>* _of_b();
+    // L58: def _snk_of_b(self) -> re.Match[bytes]:
+    ::snk::re::Match<bytes>* _snk_of_b();
 
-    // L64: def _one(self, group):
-    Any _one(Any group);
+    // L64: def _snk_one(self, group):
+    Any _snk_one(Any group);
 
     // L69: def group(self, *groups):
     Any group(tuple_of<Any> _dyn_groups);
@@ -123,8 +123,8 @@ struct Match : Object {
 struct Pattern : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<::snk::re::Pattern<str>> _s{};
-    py::member<::snk::re::Pattern<bytes>> _b{};
+    py::member<::snk::re::Pattern<str>> _snk_s{};
+    py::member<::snk::re::Pattern<bytes>> _snk_b{};
     Int groups{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -133,7 +133,7 @@ struct Pattern : Object {
 
     SNK_SMALL void init_(::snk::re::Pattern<str>* s, ::snk::re::Pattern<bytes>* b);
 
-    ::snk::re::Pattern<bytes>* _of_b();
+    ::snk::re::Pattern<bytes>* _snk_of_b();
 
     SNK_SMALL Any pattern();
 
@@ -141,9 +141,9 @@ struct Pattern : Object {
 
     Any groupindex();
 
-    SNK_SMALL Any _of_str(Any string, ::snk::re::Match<str>* m);
+    SNK_SMALL Any _snk_of_str(Any string, ::snk::re::Match<str>* m);
 
-    SNK_SMALL Any _of_bytes(Any string, ::snk::re::Match<bytes>* m);
+    SNK_SMALL Any _snk_of_bytes(Any string, ::snk::re::Match<bytes>* m);
 
     Any match(Any string, Any pos = py::box(Int(0)), Any endpos = Any::of_type(&py::dyn::omitted));
 
@@ -335,18 +335,18 @@ void snk_h_init();
 inline const py::dyn::Field snk_dyn_Match_fields_[] = {
     py::dyn::any_field("re", [](Object* o) -> Any* { return &static_cast<Match*>(o)->re; }),
     py::dyn::any_field("string", [](Object* o) -> Any* { return &static_cast<Match*>(o)->string; }),
-    {"_s",
+    {"_snk_s",
         [](Object* o) -> Any { return py::box(
-        static_cast<::snk::re::Match<str>*>(static_cast<Match*>(o)->_s)); },
+        static_cast<::snk::re::Match<str>*>(static_cast<Match*>(o)->_snk_s)); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_object<::snk::re::Match<str>>(v, true); if (py::raised()) return;
-        static_cast<Match*>(o)->_s = x; }},
-    {"_b",
+        static_cast<Match*>(o)->_snk_s = x; }},
+    {"_snk_b",
         [](Object* o) -> Any { return py::box(
-        static_cast<::snk::re::Match<bytes>*>(static_cast<Match*>(o)->_b)); },
+        static_cast<::snk::re::Match<bytes>*>(static_cast<Match*>(o)->_snk_b)); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_object<::snk::re::Match<bytes>>(v, true); if (py::raised()) return;
-        static_cast<Match*>(o)->_b = x; }},
+        static_cast<Match*>(o)->_snk_b = x; }},
 };
 inline const py::dyn::Param snk_dyn_Match_params0_[] =
         {{"of", 0, false}, {"string", 0, false}, {"s", 0, false}, {"b", 0, false}};
@@ -366,12 +366,12 @@ inline const py::dyn::Method snk_dyn_Match_methods_[] = {
         const auto a3_ = py::dyn::to_object<::snk::re::Match<bytes>>(a[3], true);
         if (py::raised()) return Any(); static_cast<Match*>(o)->init_(a[0], a[1], a2_, a3_);
         return Any(); }},
-    {"_of_b", nullptr, 0,
+    {"_snk_of_b", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Match*>(o)->_of_b()); }},
-    {"_one", snk_dyn_Match_params2_, 1,
+         return py::box(static_cast<Match*>(o)->_snk_of_b()); }},
+    {"_snk_one", snk_dyn_Match_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Match*>(o)->_one(a[0]); }},
+         return static_cast<Match*>(o)->_snk_one(a[0]); }},
     {"group", snk_dyn_Match_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
@@ -434,21 +434,21 @@ inline const bool snk_dyn_Match_registered_ = py::dyn::register_class(&snk_dyn_M
 
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Pattern_fields_[] = {
-    {"_s",
+    {"_snk_s",
         [](Object* o) -> Any { return py::box(
-        static_cast<::snk::re::Pattern<str>*>(static_cast<Pattern*>(o)->_s)); },
+        static_cast<::snk::re::Pattern<str>*>(static_cast<Pattern*>(o)->_snk_s)); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_object<::snk::re::Pattern<str>>(v, true); if (py::raised()) return;
-        py::set_field(static_cast<Pattern*>(o), &Pattern::_s, &Pattern::fields_set_, 0) = x; },
+        py::set_field(static_cast<Pattern*>(o), &Pattern::_snk_s, &Pattern::fields_set_, 0) = x; },
         false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Pattern*>(o),
         &Pattern::fields_set_, 0); }},
-    {"_b",
+    {"_snk_b",
         [](Object* o) -> Any { return py::box(
-        static_cast<::snk::re::Pattern<bytes>*>(static_cast<Pattern*>(o)->_b)); },
+        static_cast<::snk::re::Pattern<bytes>*>(static_cast<Pattern*>(o)->_snk_b)); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_object<::snk::re::Pattern<bytes>>(v, true); if (py::raised()) return;
-        py::set_field(static_cast<Pattern*>(o), &Pattern::_b, &Pattern::fields_set_, 1) = x; },
+        py::set_field(static_cast<Pattern*>(o), &Pattern::_snk_b, &Pattern::fields_set_, 1) = x; },
         false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Pattern*>(o),
         &Pattern::fields_set_, 1); }},
@@ -485,17 +485,18 @@ inline const py::dyn::Method snk_dyn_Pattern_methods_[] = {
          const auto a0_ = py::dyn::to_object<::snk::re::Pattern<str>>(a[0], true);
         const auto a1_ = py::dyn::to_object<::snk::re::Pattern<bytes>>(a[1], true);
         if (py::raised()) return Any(); static_cast<Pattern*>(o)->init_(a0_, a1_); return Any(); }},
-    {"_of_b", nullptr, 0,
+    {"_snk_of_b", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Pattern*>(o)->_of_b()); }},
-    {"_of_str", snk_dyn_Pattern_params2_, 2,
+         return py::box(static_cast<Pattern*>(o)->_snk_of_b()); }},
+    {"_snk_of_str", snk_dyn_Pattern_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_object<::snk::re::Match<str>>(a[1], true);
-        if (py::raised()) return Any(); return static_cast<Pattern*>(o)->_of_str(a[0], a1_); }},
-    {"_of_bytes", snk_dyn_Pattern_params3_, 2,
+        if (py::raised()) return Any(); return static_cast<Pattern*>(o)->_snk_of_str(a[0], a1_); }},
+    {"_snk_of_bytes", snk_dyn_Pattern_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_object<::snk::re::Match<bytes>>(a[1], true);
-        if (py::raised()) return Any(); return static_cast<Pattern*>(o)->_of_bytes(a[0], a1_); }},
+        if (py::raised()) return Any(); return static_cast<Pattern*>(o)->_snk_of_bytes(a[0], a1_);
+        }},
     {"match", snk_dyn_Pattern_params4_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(0))) : a[1]);

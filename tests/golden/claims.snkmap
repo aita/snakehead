@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file claims.cppm claims.py
 0 126 main()
-32 14 class Vec:
-47 25 class Body:
-73 48 class Rock(Body):
+33 14 class Vec:
+48 25 class Body:
+74 48 class Rock(Body):
 file claims.impl.cpp claims.py
 0 126 main()
 30 18 def __add__(self, other: "Vec") -> "Vec":

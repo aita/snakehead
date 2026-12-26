@@ -104,7 +104,7 @@ SUITES = [
     suite("cpython-compat", 5, r"cpython-compat/", r"tests/cpython-compat/", script="-m", args="unittest discover -s tests/cpython-compat"),
     suite("unicode-tables", 5, r"tools/unicode_tables\.py", r"runtime/(src|include/snakehead)/.*unicode", r"compiler/.*(width_data|unicode_tables)\.ml",
           script="tools/unicode_tables.py", args="--check"),
-    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/ocaml/src/semantic/private_names\.ml", script="tools/private_names.py", args="--check"),
+    suite("private-names", 2, r"stdlib/", r"tools/private_names\.py", r"compiler/(ocaml/src/semantic|python/hir)/private_names\.(ml|py)", script="tools/private_names.py", args="--check"),
     suite("generated-parsers", 1, r"compiler/polypact/", r"compiler/(python|ocaml/src)/syntax/pygram\.(py|ml)", script="compiler/polypact/generate.py", args="--check"),
     suite("number-tables", 5, r"tools/number_tables\.py", r"runtime/src/core_number_tables\.cpp", script="tools/number_tables.py", args="--check"),
     # the front end: records of what `snakehead check` says
@@ -137,6 +137,7 @@ SUITES = [
     suite("infer_roundtrip", 300, CHECK, r"tests/(cases|corpus)/.*\.py$", files=r"tests/(cases|corpus)/.*\.py$"),
     suite("hir_json", 200, r"compiler/ocaml/src/(hir|hirjson|semantic|lower|opt)/", r"compiler/ocaml/src/cli/main\.ml", files=r"compiler/ocaml/src/lower/"),
     # the compiler's parts written in Python, against the OCaml ones
+    suite("port_compiles", 20, CPP, STDLIB, SELFHOST),
     suite("lexer", 60, r"compiler/ocaml/src/syntax/(lexer|token|diag)\.ml", r"compiler/ocaml/tests/tokens/", r"compiler/python/(syntax/lexer|base/|print_tokens)"),
     suite("parser_port", 30, r"compiler/ocaml/src/syntax/(lexer|token|diag|parse|pygram)\.ml", r"compiler/ocaml/tests/(trees|tree_text)/",
           r"compiler/python/(syntax/(lexer|parse|pygram|pyast|ast_text)|base/|print_trees)"),
@@ -191,7 +192,7 @@ SUITES = [
 ]
 
 ALWAYS_LEFT = ("the module form, GCC, MSVC and WebAssembly; the release profile, the sanitizers, --stress, --all-threads, "
-               "--store-entry, --poison-freed, --assert-ranges and --no-opt")
+               "--store-entry, --assert-ranges and --no-opt")
 # files whose change no test sees, or that are the CI's own
 NO_TEST = re.compile(r"(\.github/|\.gitignore$|LICENSE|bench/|backend/|runtime/bench/|tools/(bench_drafts|buildbench|jobs_bench|rtti_bench)|.*\.opam$)")
 

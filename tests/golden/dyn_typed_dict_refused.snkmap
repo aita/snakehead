@@ -48,29 +48,27 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 170 51 members[member._name_] = member
 173 52 return member
 177 55 def _auto_(members):
-185 56 """auto(): one more than the largest value so far."""
-190 57 values = []
-196 58 for m in members.values():
-204 59 if not isinstance(m._value_, (int, float)):
-210 60 raise TypeError("unable to sort non-numeric values")
-214 61 values.append(m._value_)
-220 62 return max(values) + 1 if values else 1
+186 56 """auto(): one more than the largest value so far."""
+191 57 values = []
+197 58 for m in members.values():
+205 59 if not isinstance(m._value_, (int, float)):
+211 60 raise TypeError("unable to sort non-numeric values")
+215 61 values.append(m._value_)
+222 62 return max(values) + 1 if values else 1
 file dyn_typed_dict_refused.cppm dyn_typed_dict_refused.py
 0 229 main()
 35 11 class Kind(Enum):
 43 16 class Shop:
-g 325
-326 16 class Shop:
 g 328
 329 16 class Shop:
-g 332
-333 16 class Shop:
-g 336
-337 16 class Shop:
+g 331
+332 16 class Shop:
+g 335
+336 16 class Shop:
 g 339
 340 16 class Shop:
-g 343
-344 16 class Shop:
+g 342
+343 16 class Shop:
 g 346
 347 16 class Shop:
 g 349
@@ -83,217 +81,219 @@ g 358
 359 16 class Shop:
 g 361
 362 16 class Shop:
-g 365
-366 16 class Shop:
+g 364
+365 16 class Shop:
 g 368
 369 16 class Shop:
-g 372
-373 16 class Shop:
-g 376
-377 16 class Shop:
+g 371
+372 16 class Shop:
+g 375
+376 16 class Shop:
 g 379
 380 16 class Shop:
-g 385
-386 16 class Shop:
+g 382
+383 16 class Shop:
+g 388
+389 16 class Shop:
 file dyn_typed_dict_refused.impl.cpp dyn_typed_dict_refused.py
 0 229 main()
 32 17 def __init__(self) -> None:
 36 18 self.words: dict[str, int] = {"a": 1}
 37 19 self.lists: dict[str, list[int]] = {"a": [1, 2]}
 41 20 self.kinds: dict[str, Kind] = {"x": Kind.A}
-45 21 self.pairs: dict[str, tuple[int, list[int]]] = {}
-47 22 self.deep: dict[str, dict[str, dict[str, int]]] = {}
-49 23 self.many: dict[str, list[dict[str, int]]] = {}
-51 24 self.maybe: dict[str, int | None] = {}
-52 25 self.rows: list[dict[str, int]] = [{}]
-54 26 self.flags: dict[str, bool] = {}
-55 27 self.owners: dict[str, Shop] = {}
-56 28 self.calls: dict[str, Callable[[dict[str, int]], int]] = {"own": len_of}
-59 29 self.sets: dict[str, set[int]] = {}
-f 33 60 17 __init__
-63 31 def grow(self, k: str, n: int) -> None:
-68 32 self.lists[k].append(n)
-f 64 73 31 grow
-76 34 def grow_pair(self, k: str) -> None:
-81 35 self.pairs[k][1].append(9)
-f 77 86 34 grow_pair
-89 37 def show(self) -> str:
-94 38 return str(self.lists)
-f 90 96 37 show
-99 40 def kind(self, k: str) -> str:
-104 41 return self.kinds[k].name
-f 100 108 40 kind
-111 43 def dig(self) -> None:
-116 44 self.deep["d"]["e"]["h"] = 3
-123 45 for k, v in self.deep.items():
-127 46 v["new"] = {}
-130 45 for k, v in self.deep.items():
-f 112 131 43 dig
-134 48 def dig_many(self) -> None:
-139 49 self.many["m"][1]["y"] = 25
-145 50 self.many["m"].append({"last": 0})
-f 135 150 48 dig_many
-153 52 def count_none(self) -> int:
-158 53 return sum(1 for v in self.maybe.values() if v is None)
-f 154 168 52 count_none
-171 55 def grow_rows(self) -> None:
-176 56 self.rows[1]["s"] = 3
-179 57 self.rows.append({"t": 4})
-f 172 180 55 grow_rows
-183 59 def own_pair(self) -> None:
-187 60 self.pairs["o"] = (3, [1])
-f 184 188 59 own_pair
-191 62 def owner_words(self) -> str:
-196 63 self.owners["me"].words["o"] = 3
-200 64 return str(self.owners["me"].words)
-f 192 204 62 owner_words
-207 66 def call(self, k: str) -> int:
-212 67 return self.calls[k](self.words)
-f 208 215 66 call
-218 69 def count(self) -> int:
-220 70 return len(self.words)
-224 72 def has(self, k: str) -> bool:
-228 73 return k in self.words
-f 225 229 72 has
-232 75 def set_size(self, k: str) -> int:
-237 76 return len(self.sets[k])
-f 233 240 75 set_size
-243 78 def view(self) -> str:
-249 79 ks = self.words.keys()
-250 80 self.words["new"] = 7
-253 81 t = str(ks) + str(len(ks)) + str("new" in ks) + str(self.words.items()) + str(list(self.words.values()))
-261 82 del self.words["new"]
-263 83 return t + str(ks)
-f 244 265 78 view
-268 85 def same(self, d: dict[str, int]) -> bool:
-272 86 return self.words is d
-f 269 273 85 same
-276 88 def add(self, k: str) -> None:
-280 89 self.words[k] = len(self.words)
-f 277 281 88 add
-284 92 def len_of(d: dict[str, int]) -> int:
-286 93 return len(d)
-290 99 def hold(d: dict[str, float]) -> None:
-292 100 HELD.append(d)
-296 122 def keep(s: Shop, d: dict[str, int]) -> dict[str, int]:
-298 123 s.words = d
-299 124 return s.words
-303 131 def merge(d, other):
-307 132 d |= other
-f 304 308 131 merge
-311 135 def update(d, other):
-316 136 d.update(other)
-f 312 317 135 update
-320 139 def wrong(x):
-324 140 out = {}
-325 141 out["x"] = x
-326 142 return out
-f 321 327 139 wrong
-330 145 def list_held_changed(s):
-337 146 xs = [1]
-340 147 s.lists["x"] = xs
-343 148 xs.append(3)
-345 149 return s.show(), xs
-f 331 349 145 list_held_changed
-352 152 def default(s):
-369 153 s.lists.setdefault("n", [3])
-374 154 s.grow("n", 4)
-376 155 return s.lists["n"], s.lists.setdefault("n", None), s.lists.get("q"), s.lists.get("n")
-f 353 393 152 default
-396 158 def pairs(s):
-406 159 s.pairs["p"] = (1, [2])
-411 160 s.grow_pair("p")
-413 161 return s.pairs, s.pairs["p"] == (1, [2, 9])
-f 397 425 158 pairs
-428 164 def pairs_changed(s):
-440 165 s.pairs["p"] = (1, [2])
-446 166 s.pairs["p"][1].append(4)
-454 167 s.grow_pair("p")
-456 168 return s.pairs
-f 429 459 164 pairs_changed
-462 171 def values_bad(s):
-469 172 s.words["b"] = "x"
-f 463 473 171 values_bad
-476 175 def values_none(s):
-483 176 s.words["b"] = None
-f 477 487 175 values_none
-490 179 def values_int_flag(s):
-498 180 s.flags["b"] = 1
-503 181 return s.flags
-f 491 506 179 values_int_flag
-509 184 def keys_bad(s):
-516 185 s.words[1] = 1
-f 510 520 184 keys_bad
-523 188 def list_bad(s):
-530 189 s.lists["b"] = ["x"]
-f 524 536 188 list_bad
-539 192 def list_item_bad(s):
-548 193 s.lists["a"].append("x")
-555 194 return s.lists
-f 540 558 192 list_item_bad
-561 197 def nested_bad(s):
-568 198 s.deep["d"] = {"e": {"f": "x"}}
-f 562 576 197 nested_bad
-579 201 def nested_bad_later(s):
-588 202 s.deep["d"] = {"e": {"f": 1}}
-597 203 s.deep["d"]["e"]["f"] = "x"
-f 580 606 201 nested_bad_later
-609 206 def update_bad(s):
-616 207 update(s.words, wrong("y"))
-f 610 621 206 update_bad
-624 210 def merge_bad(s):
-631 211 merge(s.words, wrong("y"))
-f 625 636 210 merge_bad
-639 214 def take_two(s):
-643 215 d = {}
-647 216 keep(s, d)
-655 217 hold(d)
-f 640 661 214 take_two
-664 220 def main():
-670 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 689
-690 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 697
-698 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 705
-706 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 713
-714 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 721
-722 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 729
-730 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 737
-738 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 745
-746 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 753
-754 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 761
-762 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 769
-770 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 777
-778 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 785
-786 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 793
-794 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-g 801
-802 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
-808 222 try:
-810 223 print(f.__name__, f(Shop()))
-l 809 816
-818 225 print(f.__name__, e)
-l 817 822
-f 665 825 220 main
-828 8 from enum import Enum
-832 0 
-840 11 class Kind(Enum):
-844 12 A = 1
-852 13 B = 2
-860 96 HELD: list[dict[str, float]] = []
-f 829 862 1 <module>
-866 8 from enum import Enum
-885 220 def main():
-890 229 main()
+47 21 self.pairs: dict[str, tuple[int, list[int]]] = {}
+49 22 self.deep: dict[str, dict[str, dict[str, int]]] = {}
+51 23 self.many: dict[str, list[dict[str, int]]] = {}
+53 24 self.maybe: dict[str, int | None] = {}
+54 25 self.rows: list[dict[str, int]] = [{}]
+56 26 self.flags: dict[str, bool] = {}
+57 27 self.owners: dict[str, Shop] = {}
+58 28 self.calls: dict[str, Callable[[dict[str, int]], int]] = {"own": len_of}
+61 29 self.sets: dict[str, set[int]] = {}
+f 33 62 17 __init__
+65 31 def grow(self, k: str, n: int) -> None:
+70 32 self.lists[k].append(n)
+f 66 75 31 grow
+78 34 def grow_pair(self, k: str) -> None:
+83 35 self.pairs[k][1].append(9)
+f 79 88 34 grow_pair
+91 37 def show(self) -> str:
+96 38 return str(self.lists)
+f 92 98 37 show
+101 40 def kind(self, k: str) -> str:
+106 41 return self.kinds[k].name
+f 102 110 40 kind
+113 43 def dig(self) -> None:
+118 44 self.deep["d"]["e"]["h"] = 3
+125 45 for k, v in self.deep.items():
+129 46 v["new"] = {}
+132 45 for k, v in self.deep.items():
+f 114 133 43 dig
+136 48 def dig_many(self) -> None:
+141 49 self.many["m"][1]["y"] = 25
+147 50 self.many["m"].append({"last": 0})
+f 137 152 48 dig_many
+155 52 def count_none(self) -> int:
+160 53 return sum(1 for v in self.maybe.values() if v is None)
+f 156 170 52 count_none
+173 55 def grow_rows(self) -> None:
+178 56 self.rows[1]["s"] = 3
+181 57 self.rows.append({"t": 4})
+f 174 182 55 grow_rows
+185 59 def own_pair(self) -> None:
+189 60 self.pairs["o"] = (3, [1])
+f 186 190 59 own_pair
+193 62 def owner_words(self) -> str:
+198 63 self.owners["me"].words["o"] = 3
+202 64 return str(self.owners["me"].words)
+f 194 206 62 owner_words
+209 66 def call(self, k: str) -> int:
+214 67 return self.calls[k](self.words)
+f 210 217 66 call
+220 69 def count(self) -> int:
+222 70 return len(self.words)
+226 72 def has(self, k: str) -> bool:
+230 73 return k in self.words
+f 227 231 72 has
+234 75 def set_size(self, k: str) -> int:
+239 76 return len(self.sets[k])
+f 235 242 75 set_size
+245 78 def view(self) -> str:
+251 79 ks = self.words.keys()
+252 80 self.words["new"] = 7
+255 81 t = str(ks) + str(len(ks)) + str("new" in ks) + str(self.words.items()) + str(list(self.words.values()))
+263 82 del self.words["new"]
+265 83 return t + str(ks)
+f 246 267 78 view
+270 85 def same(self, d: dict[str, int]) -> bool:
+274 86 return self.words is d
+f 271 275 85 same
+278 88 def add(self, k: str) -> None:
+282 89 self.words[k] = len(self.words)
+f 279 283 88 add
+286 92 def len_of(d: dict[str, int]) -> int:
+288 93 return len(d)
+292 99 def hold(d: dict[str, float]) -> None:
+294 100 HELD.append(d)
+298 122 def keep(s: Shop, d: dict[str, int]) -> dict[str, int]:
+300 123 s.words = d
+301 124 return s.words
+305 131 def merge(d, other):
+309 132 d |= other
+f 306 310 131 merge
+313 135 def update(d, other):
+318 136 d.update(other)
+f 314 319 135 update
+322 139 def wrong(x):
+326 140 out = {}
+327 141 out["x"] = x
+328 142 return out
+f 323 329 139 wrong
+332 145 def list_held_changed(s):
+339 146 xs = [1]
+342 147 s.lists["x"] = xs
+345 148 xs.append(3)
+347 149 return s.show(), xs
+f 333 351 145 list_held_changed
+354 152 def default(s):
+371 153 s.lists.setdefault("n", [3])
+376 154 s.grow("n", 4)
+378 155 return s.lists["n"], s.lists.setdefault("n", None), s.lists.get("q"), s.lists.get("n")
+f 355 395 152 default
+398 158 def pairs(s):
+408 159 s.pairs["p"] = (1, [2])
+413 160 s.grow_pair("p")
+415 161 return s.pairs, s.pairs["p"] == (1, [2, 9])
+f 399 427 158 pairs
+430 164 def pairs_changed(s):
+442 165 s.pairs["p"] = (1, [2])
+448 166 s.pairs["p"][1].append(4)
+456 167 s.grow_pair("p")
+458 168 return s.pairs
+f 431 461 164 pairs_changed
+464 171 def values_bad(s):
+471 172 s.words["b"] = "x"
+f 465 475 171 values_bad
+478 175 def values_none(s):
+485 176 s.words["b"] = None
+f 479 489 175 values_none
+492 179 def values_int_flag(s):
+500 180 s.flags["b"] = 1
+505 181 return s.flags
+f 493 508 179 values_int_flag
+511 184 def keys_bad(s):
+518 185 s.words[1] = 1
+f 512 522 184 keys_bad
+525 188 def list_bad(s):
+532 189 s.lists["b"] = ["x"]
+f 526 538 188 list_bad
+541 192 def list_item_bad(s):
+550 193 s.lists["a"].append("x")
+557 194 return s.lists
+f 542 560 192 list_item_bad
+563 197 def nested_bad(s):
+570 198 s.deep["d"] = {"e": {"f": "x"}}
+f 564 578 197 nested_bad
+581 201 def nested_bad_later(s):
+590 202 s.deep["d"] = {"e": {"f": 1}}
+599 203 s.deep["d"]["e"]["f"] = "x"
+f 582 608 201 nested_bad_later
+611 206 def update_bad(s):
+618 207 update(s.words, wrong("y"))
+f 612 623 206 update_bad
+626 210 def merge_bad(s):
+633 211 merge(s.words, wrong("y"))
+f 627 638 210 merge_bad
+641 214 def take_two(s):
+645 215 d = {}
+649 216 keep(s, d)
+657 217 hold(d)
+f 642 663 214 take_two
+666 220 def main():
+672 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 691
+692 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 699
+700 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 707
+708 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 715
+716 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 723
+724 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 731
+732 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 739
+740 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 747
+748 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 755
+756 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 763
+764 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 771
+772 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 779
+780 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 787
+788 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 795
+796 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+g 803
+804 221 for f in [list_held_changed, default, pairs, pairs_changed, values_bad, values_none, values_int_flag, keys_bad, list_bad, list_item_bad, nested_bad, nested_bad_later, update_bad, merge_bad, take_two]:
+810 222 try:
+812 223 print(f.__name__, f(Shop()))
+l 811 818
+820 225 print(f.__name__, e)
+l 819 824
+f 667 827 220 main
+830 8 from enum import Enum
+834 0 
+844 11 class Kind(Enum):
+850 12 A = 1
+861 13 B = 2
+872 96 HELD: list[dict[str, float]] = []
+f 831 874 1 <module>
+878 8 from enum import Enum
+897 220 def main():
+902 229 main()

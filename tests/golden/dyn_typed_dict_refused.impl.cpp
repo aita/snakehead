@@ -38,6 +38,8 @@ void Shop::init_()
             dict<str, list<Int>>{{"a", list<Int>{1, 2}}});
             SNK_ROOTS(this, (Kind*) tmp_1, (dict<str, Kind*>) tmp_2);
     // L20: self.kinds: dict[str, Kind] = {"x": Kind.A}
+    SNK_REQUIRE(py::var_is_set(dyn_typed_dict_refused::snk_h_set_Zudyncls_KindZd_A,
+            py::FaultKind::NameError, "name '_dyncls_Kind$_A' is not defined"), 20);  SNK_GC();
     Kind* tmp_1 = py::dyn::to_object<Kind>(dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_A, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     dict<str, Kind*> tmp_2 = dict<str, Kind*>{{"x", tmp_1}};  SNK_KEEP(tmp_2); SNK_CHECK(20);
@@ -334,7 +336,7 @@ Any list_held_changed(Any s)
     static constinit const py::dyn::Site site_lists_1{"lists"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_show_1{"show"};
-    Any xs = py::dyn::unbound();  SNK_CHECK(146);  SNK_ROOTS(s, xs, (Any) tmp_1, (Any) tmp_2);
+    Any xs = py::dyn::unbound();  SNK_ROOTS(s, xs, (Any) tmp_1, (Any) tmp_2);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
     // L147: s.lists["x"] = xs
     Any tmp_1 = py::dyn::is_exactly<Shop>(s) ? py::dyn::boxed(py::dyn::as_a<Shop>(s)->lists)
@@ -640,7 +642,7 @@ SNK_SMALL void take_two(Any s)
 {
     SNK_DEF("take_two", 214, void);
 
-    Any d = py::dyn::unbound();  SNK_CHECK(215);
+    Any d = py::dyn::unbound();
             SNK_ROOTS(s, d, (Shop*) tmp_1, (dict<str, Int>) tmp_2, (dict<str, double>) tmp_3);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(215);
     // L216: keep(s, d)
@@ -667,7 +669,7 @@ void main()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-    Any f = py::dyn::unbound();  SNK_CHECK(221);
+    Any f = py::dyn::unbound();
             SNK_ROOTS(f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
@@ -827,35 +829,45 @@ void main()
 // dyn_typed_dict_refused.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("<module>", 1, void);
 
-    dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = py::stored_global<Any>(Any());
-            SNK_GC();
-    dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_B = py::stored_global<Any>(Any());  SNK_GC();
-
+    dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu =
+            py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_B = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS((Any) tmp_1, (Any) _dyncls_Kind_members_1, (Any) tmp_2,
+                    (Any) _dyncls_Kind_members_2, (Any) tmp_3);
     // L11: class Kind(Enum):
     //          A = 1
     //          B = 2
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(11);
+
+    dyn_typed_dict_refused::snk_h_set_Zudyncls_KindZd_ZuZumembers_Zu = true;
     // L12: A = 1
     Kind* self_1 = py::class_object<Kind>();  SNK_GC();
+    Any _dyncls_Kind_members_1 = dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Kind_members_1);
     Any tmp_2 = py::box(py::init(py::make<Kind>(), py::box(str("A")), py::box(Int(1))));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Any _add_1 = Kind::_add_(dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu, tmp_2);
-            SNK_DROP(tmp_2); SNK_CHECK(12);
+    Any _add_1 = Kind::_add_(_dyncls_Kind_members_1, tmp_2);
+            SNK_DROP(_dyncls_Kind_members_1, tmp_2); SNK_CHECK(12);
     dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_A = py::stored_global<Any>(_add_1);
             SNK_CHECK(12);
+    dyn_typed_dict_refused::snk_h_set_Zudyncls_KindZd_A = true;
     // L13: B = 2
     Kind* self_2 = py::class_object<Kind>();  SNK_GC();
+    Any _dyncls_Kind_members_2 = dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu;
+            SNK_KEEP(_dyncls_Kind_members_2);
     Any tmp_3 = py::box(py::init(py::make<Kind>(), py::box(str("B")), py::box(Int(2))));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
-    Any _add_2 = Kind::_add_(dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_ZuZumembers_Zu, tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK(13);
+    Any _add_2 = Kind::_add_(_dyncls_Kind_members_2, tmp_3);
+            SNK_DROP(_dyncls_Kind_members_2, tmp_3); SNK_CHECK(13);
     dyn_typed_dict_refused::snk_u_Zudyncls_KindZd_B = py::stored_global<Any>(_add_2);
             SNK_CHECK(13);
+    dyn_typed_dict_refused::snk_h_set_Zudyncls_KindZd_B = true;
 
     dyn_typed_dict_refused::HELD = py::stored_global<list<dict<str, double>>>(
             list<dict<str, double>>());  SNK_GC();

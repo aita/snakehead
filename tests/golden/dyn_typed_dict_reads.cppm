@@ -73,10 +73,10 @@ struct Shop : Object {
 inline Any DICT{};
 
 // L38: def result(f, *args):
-Any result(Any f, tuple_of<Any> _dyn_args);
+str result(Any f, tuple_of<Any> _dyn_args);
 
 // L46: def both(name, typed, plain, ops):
-void both(Any name, Any typed, Any plain, Any ops);
+void both(str name, Any typed, Any plain, Any ops);
 
 // L53: def loop(d):
 Any loop(Any d);
@@ -110,7 +110,7 @@ struct lambda_closure_91 {
 // L143: lambda:
 struct lambda_closure_92 {
     py::Cell<Any>* shop;
-    py::Cell<Any>* each;
+    Any each;
     py::Cell<Any>* s;
     Any operator()();
 

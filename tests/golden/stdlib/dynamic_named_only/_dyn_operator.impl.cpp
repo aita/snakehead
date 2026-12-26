@@ -34,13 +34,13 @@ void methodcaller::init_(Any name, tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     Any args = py::box(_dyn_args);
 
     Any kwargs = py::box(_dyn_kwargs);
-    this->_name = py::stored<Any>(this, name);
-    if (!py::any_is_str(this->_name)) {
+    this->_snk_name = py::stored<Any>(this, name);
+    if (!py::any_is_str(this->_snk_name)) {
         // L352: raise TypeError("method name must be a string")
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("method name must be a string"))), 352);
     }
-    this->_args = py::stored<Any>(this, args);
-    this->_kwargs = py::stored<Any>(this, kwargs);
+    this->_snk_args = py::stored<Any>(this, args);
+    this->_snk_kwargs = py::stored<Any>(this, kwargs);
 }
 
 // L356: def __call__(self, obj, /):
@@ -48,11 +48,11 @@ SNK_SMALL Any methodcaller::snk_u_ZuZucall_Zu(Any obj)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, obj, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
 
-    // L357: return getattr(obj, self._name)(*self._args, **self._kwargs)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_name});
+    // L357: return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, this->_snk_name});
             SNK_KEEP(tmp_1); SNK_CHECK(357);
-    Any snk_u = this->_args;  SNK_KEEP(snk_u);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_kwargs});
+    Any snk_u = this->_snk_args;  SNK_KEEP(snk_u);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {this->_snk_kwargs});
             SNK_KEEP(tmp_2); SNK_CHECK(357);
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, snk_u, tmp_2});  SNK_CHECK(357);
     return tmp_3;
@@ -65,65 +65,69 @@ str methodcaller::repr_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
-    static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
+    static constinit const py::dyn::Site site_extend_3{"extend"};
+    static constinit const py::dyn::Site site_items_1{"items"};
+    static constinit const py::dyn::Site site_extend_4{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any args = py::dyn::unbound();  SNK_CHECK(360);
-            SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (list<Any>) comp, (Any) a,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1, (str) tmp_3,
-                    (list<Any>) comp_2, (Any) item362_38, (Any) tmp_4, (Iterator<Any>*) tmp_5,
-                    (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held, (str) tmp_6,
-                    (str) tmp_7, (str) tmp_8);
-    // L360: args = [repr(self._name)]
-    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_name}));
+    Any args = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) a,
+                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (str) tmp_4, (Any) tmp_5,
+                    (list<Any>) comp_2, (Any) item362_38, (Any) tmp_6, (Iterator<Any>*) tmp_7,
+                    (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held, (str) tmp_8,
+                    (str) tmp_9, (str) tmp_10);
+    // L360: args = [repr(self._snk_name)]
+    str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_snk_name}));
             SNK_KEEP(tmp_1); SNK_CHECK(360);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args);
-    // L361: args.extend([repr(a) for a in self._args])
+    // L361: args.extend([repr(a) for a in self._snk_args])
+    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(361);
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->_args}));
-            SNK_KEEP(tmp_2); SNK_CHECK(361);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {this->_snk_args}));
+            SNK_KEEP(tmp_3); SNK_CHECK(361);
+    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
     while (generator_1->next(a)) {  SNK_KEEP(a);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));
-                SNK_KEEP(tmp_3); SNK_CHECK(361);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(361);
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));
+                SNK_KEEP(tmp_4); SNK_CHECK(361);
+        comp.append(py::box(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(361);
     }
             SNK_KEEP(a); SNK_CHECK(361);
-    py::dyn::callmethod(site_extend_1, args, {py::box(comp)});  SNK_CHECK(361);
-    // L362: args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK(361);
+    // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+    Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(362);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any item362_38;  SNK_KEEP(item362_38);
-    Any tmp_4 = py::dyn::callmethod(site_items_1, this->_kwargs, {});
-            SNK_KEEP(tmp_4); SNK_CHECK(362);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-            SNK_KEEP(tmp_5); SNK_CHECK(362);
-    Iterator<Any>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
+    Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
+            SNK_KEEP(tmp_6); SNK_CHECK(362);
+    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
+            SNK_KEEP(tmp_7); SNK_CHECK(362);
+    Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
     while (generator_2->next(item362_38)) {  SNK_KEEP(item362_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item362_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(362);
-        str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_6); SNK_CHECK(362);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_7); SNK_CHECK(362);
-        comp_2.append(py::box(py::format(tmp_6, "=", tmp_7)));
-                SNK_DROP(tmp_6, tmp_7); SNK_CHECK(362);
+        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
+                SNK_KEEP(tmp_8); SNK_CHECK(362);
+        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+                SNK_KEEP(tmp_9); SNK_CHECK(362);
+        comp_2.append(py::box(py::format(tmp_8, "=", tmp_9)));
+                SNK_DROP(tmp_8, tmp_9); SNK_CHECK(362);
     }
             SNK_KEEP(item362_38); SNK_CHECK(362);
-    py::dyn::callmethod(site_extend_2, args, {py::box(comp_2)});  SNK_CHECK(362);
+    py::dyn::callmethod(site_extend_4, tmp_5, {py::box(comp_2)});  SNK_CHECK(362);
     // L363: return f"operator.methodcaller({', '.join(args)})"
-    str tmp_8 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_8); SNK_CHECK(363);
-    return py::format("operator.methodcaller(", tmp_8, ")");
+    str tmp_10 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
+            SNK_KEEP(tmp_10); SNK_CHECK(363);
+    return py::format("operator.methodcaller(", tmp_10, ")");
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
 void methodcaller::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_name);
-    py::trace(t, this->_args);
-    py::trace(t, this->_kwargs);
+    py::trace(t, this->_snk_name);
+    py::trace(t, this->_snk_args);
+    py::trace(t, this->_snk_kwargs);
     py::trace(t, this->dyn_attrs_);
 }
 

@@ -53,18 +53,17 @@ struct D : Object {
 };
 
 inline Any x{};
-inline Any FLAGS{};
-inline Any _dyn_x_6_0{};
-inline bool snk_h_set_Zudyn_x_6_0{};
+inline bool snk_h_set_x{};
+inline Int FLAGS{};
 
 // L5: def f(x):
-Any f(Any x);
+std::tuple<bool, bool, bool, bool, bool> f(Any x);
 
 // L10: def h(x):
-SNK_SMALL Any h(Any x);
+SNK_SMALL str h(Any x);
 
 // L18: def g(x):
-SNK_SMALL Any g(Any x);
+SNK_SMALL bool g(std::variant<B*, D*, Int> x);
 
 // L20: def k(x: T, y):
 SNK_SMALL Any k(std::variant<Int, str> x, Any y);
@@ -74,7 +73,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, x);
     py::trace(tracer, FLAGS);
-    py::trace(tracer, _dyn_x_6_0);
 }
 
 // dynamic_union_alias.py's top, which the initialisation runs.
@@ -84,8 +82,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """T = int | str at the top of a module: isinstance() of it, alone or among others, and a
-//         hint.""" T = int | str U = T | None def f(x):
+// L6: for x in [1, "a", None, 1.5, [1], True]:
 void snk_h_start();
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)

@@ -313,13 +313,13 @@ void main()
     static constinit const py::dyn::Site site_tags_1{"tags"};
     static constinit const py::dyn::Site site_total_1{"total"};
     static constinit const py::dyn::Site site_tags_2{"tags"};
-    Any s = py::dyn::unbound();  SNK_CHECK(86);
-    Any e = py::dyn::unbound();  SNK_CHECK(86);
-    Any same = py::dyn::unbound();  SNK_CHECK(86);
-    Any u = py::dyn::unbound();  SNK_CHECK(86);
-    Any v = py::dyn::unbound();  SNK_CHECK(86);
-    Any n = py::dyn::unbound();  SNK_CHECK(86);
-    Any walk = py::dyn::unbound();  SNK_CHECK(86);
+    Any s = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any same = py::dyn::unbound();
+    Any u = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any n = py::dyn::unbound();
+    Any walk = py::dyn::unbound();
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}};
             SNK_ROOTS_GROUPS((s, e, same, u, v, n, walk, d, (Int) total_1, (Int) total_2,
                     (Int) total_3, (Any) tmp_1, (dict<str, Int>) tmp_2, (Int) total_4,

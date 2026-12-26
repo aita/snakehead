@@ -567,13 +567,16 @@ Any lambda_closure_15::operator()(Any d)
 {
     SNK_DEF("<lambda>", 68, Any);
 
-    static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(d, (Any) tmp_1);
+    static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
+            SNK_ROOTS(d, (Any) tmp_1, (Any) tmp_2);
     // L68: d.update({"a": 7, "n": 8})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_1 = py::dyn::method_there(site_update_1, d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(7)), py::box(str("n")), py::box(Int(8))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
-    Any tmp_2 = py::dyn::callmethod(site_update_1, d, {tmp_1});  SNK_CHECK(68);
-    return tmp_2;
+            SNK_KEEP(tmp_2); SNK_DROP(d); SNK_CHECK_GC(68);
+    Any tmp_3 = py::dyn::callmethod(site_update_2, tmp_1, {tmp_2});  SNK_CHECK(68);
+    return tmp_3;
 }
 
 Any lambda_closure_16::operator()(Any d)
@@ -740,26 +743,28 @@ Any lambda_closure_29::operator()(Any d)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-            (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-            (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-            (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
-            (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
-            (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53, (Any) tmp_54,
-            (Any) tmp_55, (Any) tmp_56, (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60,
-            (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
-            ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
-            (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76,
-            (Any) tmp_77, (Any) tmp_78, (Any) tmp_79, (Any) tmp_80, (Any) tmp_81, (Any) tmp_82,
-            (Any) tmp_83, (Any) tmp_84, (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88,
-            (Any) tmp_89, (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93));
 
-    dyn_typed_dict_changes::WORDS = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_typed_dict_changes::NAMES = py::stored_global<Any>(Any());  SNK_GC();
-
+    dyn_typed_dict_changes::WORDS = py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_dict_changes::NAMES = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
+                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
+                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
+                    (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
+                    (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46,
+                    (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51,
+                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
+                    (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60, (Any) tmp_61,
+                    (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
+                    ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69,
+                    (Any) tmp_70, (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
+                    (Any) tmp_75, (Any) tmp_76, (Any) tmp_77, (Any) tmp_78, (Any) tmp_79,
+                    (Any) tmp_80, (Any) tmp_81, (Any) tmp_82, (Any) tmp_83, (Any) tmp_84,
+                    (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88, (Any) tmp_89,
+                    (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93));
     // L63: WORDS = [
     //          ("put", lambda d: put(d, "z", 9)), ("put there", lambda d: put(d, "a", 9)), ("add",
     //         lambda d: add(d, "a", 4)), ("add none", lambda d: add(d, "q", 4)),
@@ -778,6 +783,7 @@ void snk_h_top()
     //          ("put list", lambda d: put(d, [], 1)), ("put, del, put", lambda d: (put(d, "z", 1),
     //         take(d, "a"), put(d, "a", 5))),
     //      ]
+
     Any tmp_1 = py::box(str("put"));  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {

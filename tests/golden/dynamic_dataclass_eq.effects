@@ -1,6 +1,6 @@
 V.__init__: noraise; noalloc
 V.__eq__: noraise; noalloc
-V.__hash__: may raise TypeError; noalloc
+V.__hash__: noraise; noalloc
 f: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 runs a dynamic operation, which may do anything
 L.__init__: noraise; noalloc
 L.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything

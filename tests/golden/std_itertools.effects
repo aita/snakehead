@@ -15,7 +15,7 @@ filterfalse: may raise ValueError, OverflowError, IndexError; may allocate: line
 groupby: noraise; may allocate: line 220 allocates a _GroupBy object (its field it is a Iterator[T])
 _GroupBy.__init__: noraise; may allocate: line 231 allocates a list
 _GroupBy.advance: may raise ValueError, OverflowError, IndexError; may allocate: line 240 calls _take, which resumes a generator, which may do anything (line 377)
-_GroupBy.same_key: may raise IndexError; noalloc
+_GroupBy.same_key: noraise; noalloc
 _GroupBy.groups: noraise; may allocate: line 253 creates a generator, which allocates its frame
 _GroupBy.grouper: noraise; may allocate: line 264 creates a generator, which allocates its frame
 zip_longest: may raise ValueError, OverflowError, IndexError; may allocate: line 276 is a generator, whose call allocates its frame
@@ -37,17 +37,16 @@ combinations: may raise OverflowError, ValueError, IndexError; may allocate: lin
 _combinations: may raise IndexError; may allocate: line 539 is a generator, whose call allocates its frame
 combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 566 allocates a list
 _combinations_with_replacement: may raise IndexError; may allocate: line 569 is a generator, whose call allocates its frame
-_GroupBy_groups: may raise IndexError, ValueError, OverflowError; may allocate: line 253 is a generator, whose call allocates its frame
+_GroupBy_groups: may raise ValueError, OverflowError, IndexError; may allocate: line 253 is a generator, whose call allocates its frame
 _GroupBy_grouper: may raise ValueError, OverflowError, IndexError; may allocate: line 264 is a generator, whose call allocates its frame
 _TeeData_reader: may raise ValueError, OverflowError, IndexError; may allocate: line 435 is a generator, whose call allocates its frame
 [std_itertools.py]
 squares: noraise; may allocate: line 8 is a generator, whose call allocates its frame
 main: may raise StopIteration, ValueError, TypeError, OverflowError, IndexError; may allocate: line 16 creates a generator, which allocates its frame
 larger: noraise; noalloc
-range_list: noraise; may allocate: line 79 allocates a list
+range_list: noraise; may allocate: line 77 allocates a list
 lambda (line 30): noraise; may allocate: line 30 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
 lambda (line 33): noraise; noalloc
 lambda (line 34): noraise; noalloc
 lambda (line 35): noraise; noalloc
 lambda (line 48): noraise; noalloc
-lambda (line 66): noraise; noalloc

@@ -90,7 +90,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::pprint::snk_h_init();
+    ::snk::pprint::snk_h_init();  SNK_GC();
 }
 
 // The module's initialisation (std_pprint.py's top): it runs once, at the first import of the

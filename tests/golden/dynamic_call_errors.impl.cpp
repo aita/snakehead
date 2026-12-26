@@ -70,10 +70,10 @@ void main()
     static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_c_1{"c"};
-    Any a = py::dyn::unbound();  SNK_CHECK(42);
-    Any f = py::dyn::unbound();  SNK_CHECK(42);
-    Any args = py::dyn::unbound();  SNK_CHECK(42);
-    Any kw = py::dyn::unbound();  SNK_CHECK(42);
+    Any a = py::dyn::unbound();
+    Any f = py::dyn::unbound();
+    Any args = py::dyn::unbound();
+    Any kw = py::dyn::unbound();
     fn<void(Any, Any)> inner = inner_closure_0{};
             SNK_ROOTS(a, f, args, kw, inner, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,

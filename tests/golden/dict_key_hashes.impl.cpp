@@ -27,7 +27,7 @@ SNK_SMALL void Log::init_()
 {
     this->hashes = 0;
     this->eqs = 0;
-    this->fail_at = py::stored<Int>(this, -1);
+    this->fail_at = -1;
 }
 
 // L16: def __init__(self, n: int) -> None:
@@ -39,7 +39,7 @@ void Key::init_(Int n)
 // L19: def __eq__(self, other: object) -> bool:
 bool Key::eq_(Key* other)
 {
-    dict_key_hashes::LOG->eqs += 1;
+    dict_key_hashes::LOG->eqs = py::counted(dict_key_hashes::LOG->eqs, 1, "Log.eqs");
     return this->n == other->n;
 }
 
@@ -48,7 +48,7 @@ Int Key::hash_()
 {
     SNK_DEF("__hash__", 23, Int);
 
-    dict_key_hashes::LOG->hashes += 1;
+    dict_key_hashes::LOG->hashes = py::counted(dict_key_hashes::LOG->hashes, 1, "Log.hashes");
     if (dict_key_hashes::LOG->hashes == dict_key_hashes::LOG->fail_at) {
         // L26: raise ValueError("hash")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("hash"))), 26);
@@ -165,7 +165,7 @@ void main()
             } SNK_END_TRY
         }
     }
-    dict_key_hashes::LOG->fail_at = py::stored<Int>(dict_key_hashes::LOG, -1);
+    dict_key_hashes::LOG->fail_at = -1;
     // L69: print(len(f), [q.n for q in f])
     Int tmp_11 = py::len(f);  SNK_KEEP(tmp_11); SNK_CHECK(69);
     list<Int> comp_2;  SNK_KEEP(comp_2);
