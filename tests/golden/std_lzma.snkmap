@@ -1603,18 +1603,18 @@ l 5553 5554
 5832 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
-122 213 class LZMACompressor:
-161 284 class LZMADecompressor:
-g 313
-314 284 class LZMADecompressor:
-g 327
-328 284 class LZMADecompressor:
-g 331
-332 284 class LZMADecompressor:
-g 387
-388 284 class LZMADecompressor:
-g 399
-400 284 class LZMADecompressor:
+123 213 class LZMACompressor:
+162 284 class LZMADecompressor:
+g 315
+316 284 class LZMADecompressor:
+g 329
+330 284 class LZMADecompressor:
+g 333
+334 284 class LZMADecompressor:
+g 389
+390 284 class LZMADecompressor:
+g 401
+402 284 class LZMADecompressor:
 file _lzma.impl.cpp ../../stdlib/_lzma.py
 53 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
 57 244 format = _c_int(format)

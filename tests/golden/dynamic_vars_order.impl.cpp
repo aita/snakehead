@@ -474,6 +474,7 @@ void E::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->code);
     py::trace(t, this->extra);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};

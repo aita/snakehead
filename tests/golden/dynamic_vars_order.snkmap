@@ -250,26 +250,26 @@ file dynamic_vars_order.cppm dynamic_vars_order.py
 191 26 class N:
 233 39 class D2(N):
 267 45 class E(Exception):
-301 51 class Few:
-323 54 class More(Few):
-g 400
-401 54 class More(Few):
-g 424
-425 54 class More(Few):
-g 443
-444 54 class More(Few):
-g 461
-462 54 class More(Few):
-g 478
-479 54 class More(Few):
-g 508
-509 54 class More(Few):
-g 530
-531 54 class More(Few):
-g 561
-562 54 class More(Few):
-g 586
-587 54 class More(Few):
+302 51 class Few:
+324 54 class More(Few):
+g 401
+402 54 class More(Few):
+g 425
+426 54 class More(Few):
+g 444
+445 54 class More(Few):
+g 462
+463 54 class More(Few):
+g 479
+480 54 class More(Few):
+g 509
+510 54 class More(Few):
+g 531
+532 54 class More(Few):
+g 563
+564 54 class More(Few):
+g 588
+589 54 class More(Few):
 file dynamic_vars_order.impl.cpp dynamic_vars_order.py
 31 4 def __init__(self, k):
 35 5 self.a = 1

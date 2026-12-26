@@ -14,9 +14,11 @@ tests/pedantic/unchecked_any.py:47:23: error: unchecked Any: an Any value must b
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:49:19: error: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:55:1: error: no type found: the result of untyped is an Any, and 1 more name with it: on line 55, cannot infer one signature for untyped: it is called with (list[int], int); (str, str); (dict[int, None], None), and no type parameters express them [untyped]
+tests/pedantic/unchecked_any.py:63:16: error: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/unchecked_any.py:66:1: error: no type found: the result of untyped is an Any, and 1 more name with it: on line 66, cannot infer one signature for untyped: it is called with (list[int], int); (str, str); (dict[int, None], None), and no type parameters express them [untyped]
   hint: write its type, `-> T`, or Any for T where any value is meant
-tests/pedantic/unchecked_any.py:61:5: error: no type found: table in main is an Any: on line 61, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
+tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
@@ -33,16 +35,18 @@ tests/pedantic/unchecked_any.py:47:23: warning: unchecked Any: an Any value must
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:49:19: warning: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:55:1: error: no type found: the result of untyped is an Any, and 1 more name with it: on line 55, cannot infer one signature for untyped: it is called with (list[int], int); (str, str); (dict[int, None], None), and no type parameters express them [untyped]
+tests/pedantic/unchecked_any.py:63:16: warning: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/unchecked_any.py:66:1: error: no type found: the result of untyped is an Any, and 1 more name with it: on line 66, cannot infer one signature for untyped: it is called with (list[int], int); (str, str); (dict[int, None], None), and no type parameters express them [untyped]
   hint: write its type, `-> T`, or Any for T where any value is meant
-tests/pedantic/unchecked_any.py:61:5: error: no type found: table in main is an Any: on line 61, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
+tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
 $ --pedantic --unchecked-any-warnings=off
-tests/pedantic/unchecked_any.py:55:1: error: no type found: the result of untyped is an Any, and 1 more name with it: on line 55, cannot infer one signature for untyped: it is called with (list[int], int); (str, str); (dict[int, None], None), and no type parameters express them [untyped]
+tests/pedantic/unchecked_any.py:66:1: error: no type found: the result of untyped is an Any, and 1 more name with it: on line 66, cannot infer one signature for untyped: it is called with (list[int], int); (str, str); (dict[int, None], None), and no type parameters express them [untyped]
   hint: write its type, `-> T`, or Any for T where any value is meant
-tests/pedantic/unchecked_any.py:61:5: error: no type found: table in main is an Any: on line 61, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
+tests/pedantic/unchecked_any.py:72:5: error: no type found: table in main is an Any: on line 72, what `json.loads('{"port": 1}')` gives has no type known when compiling [untyped]
   hint: write its type, `table: T`, or Any for T where any value is meant
 exit 1
 
@@ -59,12 +63,14 @@ tests/pedantic/unchecked_any.py:47:23: warning: unchecked Any: an Any value must
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/unchecked_any.py:49:19: warning: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:57:12: warning: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
+tests/pedantic/unchecked_any.py:63:16: warning: unchecked Any: an Any value must be narrowed before passing it to len() [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:64:11: warning: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+tests/pedantic/unchecked_any.py:68:12: warning: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:64:25: warning: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+tests/pedantic/unchecked_any.py:76:11: warning: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
-tests/pedantic/unchecked_any.py:64:39: warning: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+tests/pedantic/unchecked_any.py:76:25: warning: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
+  hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/unchecked_any.py:76:39: warning: unchecked Any: an Any value must be narrowed before printing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 exit 0

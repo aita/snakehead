@@ -26,6 +26,7 @@ export namespace snk::dynamic_exception_in_args {
 struct L : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
 
     // L3: def __str__(self):
     SNK_SMALL str str_();
@@ -33,7 +34,7 @@ struct L : Exception {
     // L6: def __repr__(self):
     SNK_SMALL str repr_();
 
-    void trace_fields(py::Tracer&) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def f(x):
@@ -60,7 +61,7 @@ inline const py::dyn::Method snk_dyn_L_methods_[] = {
          return py::box(static_cast<L*>(o)->repr_()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, nullptr, 0, snk_dyn_L_methods_, 2,
-        nullptr, 0, nullptr, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<L>())); }, "L", 0, nullptr, 0,
         &py::dyn::clone_object<L>};

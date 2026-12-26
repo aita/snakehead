@@ -24,4 +24,4 @@ class TopologicalSorter: heap
   def static_order() -> Iterator[Any]: may allocate; escapes self
 def TopologicalSorter_static_order(self: TopologicalSorter) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 851058f3dd34a36961cebc2a796a4d86
+cpp-interface 84403b6b1d0a68bcaa9132bc270c130a

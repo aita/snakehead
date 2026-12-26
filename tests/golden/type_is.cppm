@@ -8,7 +8,6 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -83,38 +82,6 @@ inline std::string repr_text(Color c)
 
 inline std::uint64_t hash_key(Color c) { return py::hash_key(Int(static_cast<int>(c))); }
 inline bool key_equal(Color a, Color b) { return a == b; }
-
-}  // namespace snk::type_is
-
-namespace snk::type_is {
-
-template <class... Ts>
-std::string union_text_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::str_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return str_text(x);
-    }, v);
-}
-
-template <class... Ts>
-std::string union_repr_(const std::variant<Ts...>& v)
-{
-    return std::visit([](const auto& x) -> std::string {
-        using py::repr_text;
-        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
-            return "None";
-        else
-            return repr_text(x);
-    }, v);
-}
-
-}  // namespace snk::type_is
-
-export namespace snk::type_is {
 
 // L9: class Animal:
 struct Animal : Object {

@@ -27,7 +27,7 @@ from hir.hir import (
 )
 from hir.private_names import NAMES
 from hir.type_ops import field_owner
-from syntax.own_member import MARK
+from syntax.own_member import MARK, MET, meet
 from vm.image import Unsupported
 from vm.vm_types import Gen, base_of, class_link, generic_class, inst
 
@@ -104,6 +104,20 @@ def note_std(p: Program) -> None:
     for m in p.modules:
         if m.path.replace("\\", "/").endswith((f"/stdlib/{m.name.replace('.', '/')}.py", f"/stdlib/{m.name.replace('.', '/')}/__init__.py")):
             STD[m.name] = True
+
+
+def note_own(p: Program) -> None:
+    """The members that the program has by the name of a private one of the standard library's."""
+    MET.clear()
+    for c in p.classes:
+        for f in [*c.fields, *c.dfields]:
+            meet(f.name)
+        for m in c.methods:
+            meet(m.name)
+        for v in c.class_vars:
+            meet(v.name)
+        for name, _ in c.class_values:
+            meet(name)
 
 
 def is_ours(c: Cls, name: str) -> bool:

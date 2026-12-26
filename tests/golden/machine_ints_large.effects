@@ -1,0 +1,14 @@
+Kept.__init__: noraise; noalloc
+Kept.greatest: noraise; noalloc
+Kept.chosen: noraise; noalloc
+Kept.direct: noraise; noalloc
+Kept.again: noraise; noalloc
+greatest: noraise; noalloc
+least: noraise; noalloc
+chosen: noraise; noalloc
+direct: noraise; noalloc
+loop: noraise; noalloc
+both: noraise; may allocate: line 57 allocates a list
+main: noraise; may allocate: line 62 allocates a list
+$init: noraise; may allocate: line 67 calls main, which allocates a list (line 62)
+$start: noraise; may allocate: line 67 calls $init, which calls main, which allocates a list (line 62)

@@ -1,0 +1,49 @@
+snakehead-sourcemap 1
+file machine_ints_large.cppm machine_ints_large.py
+30 9 class Kept:
+file machine_ints_large.impl.cpp machine_ints_large.py
+25 10 def __init__(self, n: int) -> None:
+27 11 self.n = n & 1023
+31 13 def greatest(self) -> int:
+35 14 return max(self.n, TOP)
+f 32 36 13 greatest
+39 16 def chosen(self, b: bool) -> int:
+41 17 x = self.n if b else TOP
+42 18 return x
+46 20 def direct(self, b: bool) -> int:
+48 21 return self.n if b else LOW
+52 23 def again(self, b: bool) -> int:
+54 24 x = LOW
+55 25 if b:
+56 26 x = self.n
+58 27 y = x
+59 28 return y
+63 31 def greatest(n: int) -> int:
+67 32 return max(n, TOP)
+f 64 68 31 greatest
+71 35 def least(n: int) -> int:
+75 36 return min(n, LOW, 5)
+f 72 76 35 least
+79 39 def chosen(b: bool, n: int) -> int:
+81 40 x = TOP if b else n
+82 41 return x
+86 44 def direct(b: bool, n: int) -> int:
+88 45 return TOP if b else n
+92 48 def loop(n: int) -> int:
+96 49 x = n
+99 50 for i in range(n):
+109 51 x = TOP if i == 2 else n
+119 52 return x
+f 93 120 48 loop
+123 55 def both(b: bool, n: int) -> tuple[int, list[int]]:
+127 56 x = LOW if b else n
+128 57 return (x, [x, n])
+f 124 129 55 both
+132 60 def main() -> None:
+141 61 k = Kept(5000)
+142 62 for b in (True, False):
+147 63 print(k.greatest(), k.chosen(b), k.direct(b), k.again(b), greatest(3), least(4), chosen(b, 5), direct(b, 6), loop(2), loop(5), both(b, 9))
+161 64 print(max(k.chosen(b), direct(b, 1)), chosen(b, 2) + 1, loop(3) - loop(1))
+f 133 168 60 main
+171 67 main()
+f 172 176 1 <module>
