@@ -692,7 +692,8 @@ let rec param_type loc (t : ty) =
         let name = const_index (KStr m.mname) in
         let ret = word m.msig.ret in
         let ps = List.map (fun (p : param) -> try 1 + param_type loc p.pty with Unsupported _ -> 0) m.msig.params in
-        name :: (List.length ps + 1) :: ret :: ps) c.methods in
+        (* (a property, which a field gives too: 2^31) *)
+        name :: (if is_property m then 1 lsl 31 else List.length ps + 1) :: ret :: ps) c.methods in
     let ms = fields @ methods in
     intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
   | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
@@ -2013,10 +2014,16 @@ and call fc loc ty callee args order d =
         | _ -> None in
       (match stands with
        (* (the receiver as that class: a method of a generic class above it is its instance's) *)
-       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, args))
+       | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, { recv with ty = TClass c } :: others))
        | None -> (callee, args))
     | _ -> (callee, args) in
   let args = Semantic.Host_spans.as_lists callee args in
+  match callee, args with
+  (* a Protocol's property that a field of the class gives *)
+  | Method m, [ ({ ty = TClass c; _ } as o) ] when is_protocol m.mcls && is_property m && not (is_protocol c) && find_field c m.mname <> None ->
+    let f = Option.get (find_field c m.mname) in
+    into fc { e = Field (o, c, f); ty; loc } d
+  | _ ->
   match callee with
   | Func ({ extern = Some { cpp; _ }; _ } as f) when String.starts_with ~prefix:system_wrapper cpp ->
     (* a function of the system that stdlib/ calls (snakehead_system): a native of a desktop's shvm
@@ -2081,6 +2088,8 @@ and call fc loc ty callee args order d =
     word fc (native "object.format");
     if base <> d then abc fc "MOV" d base 0
   | Method m when is_default_text m -> unsupported loc "a format spec on an object in the VM"
+  | Method m when is_protocol m.mcls && is_property m ->
+    attr_native fc loc "attr.get" [ List.hd args; { e = Str m.mname; ty = TStr; loc } ] [ 0; 1 ] d
   | Method m when is_protocol m.mcls ->
     (* on a Protocol's value: the method its class has by that name *)
     let base = window fc loc args order in

@@ -23,6 +23,9 @@ let ret_text t = if t = TNone then "void" else cty t
    names it too), unqualified. *)
 let attr_fn (p : cls) f = Semantic.Names.join (Semantic.Names.cpp p.cname) (fname f ^ "_")
 
+(* The function that reads a property of a Protocol of any T that conforms: T's own property, or its field (Lexpr calls it) *)
+let property_fn (p : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp p.cname) (Semantic.Names.cpp m.mname ^ "_")
+
 let params_text (me : meth) = List.map (fun (q : param) -> param_ty q.pty ^ " " ^ Semantic.Names.cpp q.pname) me.msig.params
 
 let lower_protocol src (p : cls) : C.decl list =
@@ -58,7 +61,8 @@ let lower_protocol src (p : cls) : C.decl list =
   let iface = C.DStruct (comment, name, Some "snakehead::Object", refs @ ctor @ virtuals @ object_, None) in
   (* the wrapper *)
   let forward (me : meth) =
-    let call = C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
+    let call = if is_property me then C.Call (C.Id (property_fn p me), [ C.Id "obj" ]) else
+      C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
     C.MFunc { comment = []; ret = ret_text me.msig.ret; name = Semantic.Names.cpp me.mname; params = params_text me; qual = " override"; inits = [];
               body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fields = []; fsrc = None; prefix = "" } in
   let base_init =
@@ -75,7 +79,13 @@ let lower_protocol src (p : cls) : C.decl list =
                  p.cname f.fname (attr_fn p f) n n n n n in
       List.map (fun l -> C.DText l) (String.split_on_char '
 ' text) @ [ C.DBlank ]) checked in
-  if checked <> [] then need "type_traits";
+  let property_fns = List.concat_map (fun (me : meth) ->
+      let n = Semantic.Names.cpp me.mname in
+      let text = Printf.sprintf
+                 "// %s.%s, a property, of a T that conforms: T's property, or its field\ntemplate <class T>\ninline %s %s(const T& o)\n{\n    if constexpr (requires { requires std::is_member_function_pointer_v<decltype(&std::remove_cvref_t<decltype(*o)>::%s)>; })\n        return o->%s();\n    else\n        return o->%s;\n}"
+                 p.cname me.mname (ret_text me.msig.ret) (property_fn p me) n n n in
+      List.map (fun l -> C.DText l) (String.split_on_char '\n' text) @ [ C.DBlank ]) (List.filter is_property p.methods) in
+  if checked <> [] || property_fns <> [] then need "type_traits";
   let wmembers =
     [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
       C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
@@ -100,10 +110,11 @@ let lower_protocol src (p : cls) : C.decl list =
           let a = Printf.sprintf "a%d" !k in
           req_params := !req_params @ [ cty q.pty ^ " " ^ a ];
           a) me.msig.params in
-      Printf.sprintf "x->%s(%s);" (Semantic.Names.cpp me.mname) (String.concat ", " args)) p.methods
+      if is_property me then Printf.sprintf "%s(x);" (property_fn p me)
+      else Printf.sprintf "x->%s(%s);" (Semantic.Names.cpp me.mname) (String.concat ", " args)) p.methods
     @ List.map (fun f -> Printf.sprintf "x->%s;" (fname f)) p.fields in
   let concept =
     C.DText (Printf.sprintf "// what %s asks of a class (the checker has checked the types)\ntemplate <class T>\nconcept %s = %s;"
                p.cname (concept_name p)
                (if uses = [] then "true" else Printf.sprintf "requires(%s) { %s }" (String.concat ", " (("T x") :: !req_params)) (String.concat " " uses))) in
-  [ iface; C.DBlank ] @ attr_fns @ [ wrap; gc_type; desc; C.DBlank; concept ]
+  [ iface; C.DBlank ] @ attr_fns @ property_fns @ [ wrap; gc_type; desc; C.DBlank; concept ]

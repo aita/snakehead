@@ -1208,7 +1208,6 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
     if f.type_params <> [] then error s.sloc "a generic method in a Protocol is not supported yet";
     List.iter (fun (d : A.expr) -> match d.desc with
-        | A.Name "property" -> error d.loc "a property in a Protocol is not supported yet"
         | A.Name ("staticmethod" | "classmethod" as k) -> error d.loc "a @%s in a Protocol is not supported yet" k
         | _ -> ()) f.decorators;
     List.iter (fun (d : A.expr) -> if d.desc = A.Constant A.Ellipsis then
@@ -1297,7 +1296,7 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
 (* A property's setter (`@x.setter`), a method under a hidden name (Hir.property_setter): one
    value, of the type the getter gives, and no result. *)
 let declare_setter menv ~const cls (s : A.stmt) (f : A.funcdef) =
-  if cls.ckind = CKProtocol then error s.sloc "a property in a Protocol is not supported yet";
+  if cls.ckind = CKProtocol then error s.sloc "a property's setter in a Protocol is not supported yet: declare an attribute, `%s: T`, for what is assigned too" f.fname;
   if cls.frozen then error s.sloc "a property's setter in a frozen dataclass is not supported";
   if f.is_async || W.contains_yield f.body then error s.sloc "a property's setter that is a generator or a coroutine is not supported";
   (match f.returns with

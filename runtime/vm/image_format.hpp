@@ -60,7 +60,8 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                               T_UNION = 21,   // only a parameter's: a union, items its members' types
                               T_PROTOCOL // only a parameter's: a Protocol, a its name's const, items its
                                         // members (a field: its name's const, 0, its type + 1; a method: its
-                                        // name's, 1 + its parameters, its result's type + 1, then theirs)
+                                        // name's, 1 + its parameters, its result's type + 1, then theirs; a
+                                        // property: its name's, 2^31, its type + 1)
 };
 
 // How a generator was resumed (RESUME's mode word): what its yield, its end or an exception

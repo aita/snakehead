@@ -884,6 +884,7 @@ protocol_isinstance
 protocol_name_field
 protocol_name_hidden
 protocol_or_str
+protocol_property
 protocol_prototype
 protocol_two_ways
 protocols

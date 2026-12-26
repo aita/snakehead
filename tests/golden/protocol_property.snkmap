@@ -1,0 +1,99 @@
+snakehead-sourcemap 1
+file protocol_property.cppm protocol_property.py
+65 6 class Animal:
+77 11 class Dog(Animal):
+354 35 class Field:
+371 45 class Property:
+395 68 class Below(Property):
+407 75 class Data:
+483 89 class Kennel:
+495 94 class House:
+565 105 class Cat:
+581 114 class Callback:
+593 119 def show(x: Named) -> None:
+598 120 pet = x.pet
+600 121 print(x.name, len(x.name), x.greet(2), None if pet is None else pet.sound)
+f 594 608 119 show
+614 128 def sound(o: Owner) -> str:
+619 129 return o.animal.sound
+f 615 621 128 sound
+624 132 def largest(a: Sized, b: Sized) -> int:
+629 133 return a.size if a.size > b.size else b.size
+f 625 640 132 largest
+file protocol_property.impl.cpp protocol_property.py
+28 7 def __init__(self, sound: str) -> None:
+30 8 self.sound = sound
+34 36 def __init__(self, name: str) -> None:
+36 37 self.name = name
+37 38 self.pet: Animal | None = None
+38 39 self.size = 1
+42 41 def greet(self, n: int) -> str:
+47 42 return "field " * n
+f 43 49 41 greet
+52 46 def __init__(self) -> None:
+54 47 self.reads = 0
+58 50 def name(self) -> str:
+62 51 self.reads += 1
+64 52 return f"read {self.reads}"
+f 59 66 50 name
+69 55 def pet(self) -> Animal | None:
+73 56 return Dog("woof")
+f 70 74 55 pet
+77 59 def size(self) -> int:
+81 60 if self.reads > 6:
+83 61 raise ValueError("too many reads")
+85 62 return self.reads
+f 78 86 59 size
+89 64 def greet(self, n: int) -> str:
+94 65 return "property " * n
+f 90 96 64 greet
+99 70 def name(self) -> str:
+104 71 return "below " + super().name
+f 100 106 70 name
+117 80 def greet(self, n: int) -> str:
+122 81 return self.name * n
+f 118 124 80 greet
+127 90 def __init__(self) -> None:
+131 91 self.animal = Dog("wuff")
+f 128 132 90 __init__
+135 96 def animal(self) -> Dog:
+139 97 return Dog("arf")
+f 136 140 96 animal
+143 106 def __init__(self) -> None:
+147 107 self.name = "cat"
+148 108 self.pet = Dog("meow")
+f 144 149 106 __init__
+152 110 def greet(self, n: int) -> str:
+157 111 return "cat " * n
+f 153 159 110 greet
+162 115 def __init__(self) -> None:
+164 116 self.callback = 5
+168 124 def total(xs: list[NamedSized]) -> int:
+173 125 return sum(x.size for x in xs)
+f 169 179 124 total
+182 136 def stored(x: Named | None = None) -> str:
+187 137 return "nothing" if x is None else x.name
+f 183 195 136 stored
+198 140 def main() -> None:
+225 141 for_all: list[Named] = [Field("f"), Property(), Below(), Data("d", 3), Cat()]
+237 142 for x in for_all:
+238 143 show(x)
+241 144 show(Field("g"))
+242 145 show(Below())
+243 146 both: list[NamedSized] = [Field("h"), Data("e", 4), Property()]
+248 147 print(total(both), [b.name for b in both], stored(both[2]), stored())
+262 148 print(sound(Kennel()), sound(House()), largest(Data("a", 1), Field("b")), largest(Data("a", 7), Property()))
+275 149 c: Calls = Callback()
+277 150 print(c.callback + 1)
+279 151 p = Property()
+280 152 s: Sized = p
+281 153 try:
+282 154 for _ in range(9):
+285 155 show(p)
+287 156 print(s.size)
+l 282 291
+293 158 print(e)
+l 292 295
+f 199 296 140 main
+299 161 main()
+f 300 304 1 <module>

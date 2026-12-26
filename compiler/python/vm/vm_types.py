@@ -994,7 +994,7 @@ def param_type(g: Gen, t: Ty, line: int) -> int:
 
 def protocol_type(g: Gen, c: Cls, line: int) -> int:
     """A Protocol: its name, then a field's name, 0 and its type, a method's name, how many parameters
-    and 1, its result's type and theirs."""
+    and 1 (2^31 for a property, which a field gives too), its result's type and theirs."""
     im = g.image
     n = im.str_const(c.name.encode("utf-8"))
     ms: list[int] = []
@@ -1002,7 +1002,7 @@ def protocol_type(g: Gen, c: Cls, line: int) -> int:
         ms += [im.str_const(f.name.encode("utf-8")), 0]
         ms.append(result_word(g, f.ty, line))
     for m in c.methods:
-        ms += [im.str_const(m.name.encode("utf-8")), len(m.params) + 1]
+        ms += [im.str_const(m.name.encode("utf-8")), 1 << 31 if m.user_property else len(m.params) + 1]
         ms.append(result_word(g, m.result, line))
         for q in m.params:
             ms.append(param_word(g, q.var.ty, line))

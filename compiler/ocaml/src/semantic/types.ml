@@ -907,6 +907,8 @@ let rec conform_error (c : cls) (p : cls) : string option =
     !ensure_fields_hook (generic_of c);
     let field_err (pf : field) =
       match find_field c pf.fname with
+      | None when (match find_method c pf.fname with Some m -> is_property m | None -> false) ->
+        Some (Printf.sprintf "its %s is a property, where %s's is an attribute, which can be assigned too (declare it in %s as a property to read it only)" pf.fname p.cname p.cname)
       | None -> Some (Printf.sprintf "it has no attribute %s" pf.fname)
       | Some _ when has_class_value c pf.fname -> Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pf.fname)
       | Some f ->
@@ -914,16 +916,32 @@ let rec conform_error (c : cls) (p : cls) : string option =
         if equal_ty t pf.fty then None
         else Some (Printf.sprintf "its attribute %s is of type %s, where %s's is of type %s" pf.fname (ty_name t) p.cname (ty_name pf.fty)) in
     let sig_text ps r = "(" ^ String.concat ", " (List.map ty_name ps) ^ ") -> " ^ ty_name r in
+    let gives t u = equal_ty t u || (match (u, t) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+    (* (what is only read: an object where one or None is expected too, the same pointer) *)
+    let reads t u = gives t u || (match (u, t) with TOptional (TClass _ as b), (TClass _ as d | TOptional (TClass _ as d)) -> gives d b | _ -> false) in
     let meth_err (pm : meth) =
       match find_method c pm.mname with
+      (* a property is only read: a property of the class or a field gives it, of its type or of a class below it *)
+      | found when is_property pm ->
+        let had what t =
+          if reads t pm.msig.ret then None
+          else Some (Printf.sprintf "its %s %s is of type %s, where %s's is of type %s" what pm.mname (ty_name t) p.cname (ty_name pm.msig.ret)) in
+        (match found, find_field c pm.mname with
+         | Some cm, _ when is_property cm -> had "property" (member_ty c cm.msig.ret)
+         | Some _, _ -> Some (Printf.sprintf "its %s is a method, where %s's is a property" pm.mname p.cname)
+         | None, Some _ when has_class_value c pm.mname ->
+           Some (Printf.sprintf "its attribute %s is the class's where the object has none, which is not supported yet" pm.mname)
+         | None, Some f -> had "attribute" (member_ty c f.fty)
+         | None, None when const_owner c pm.mname <> None ->
+           Some (Printf.sprintf "its %s is a value of the class, which is not supported as a Protocol's property yet" pm.mname)
+         | None, None -> Some (Printf.sprintf "it has no attribute %s" pm.mname))
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
       | Some _ when own_value_over ~named:true c pm.mname ->
         Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
         let pps = List.map (fun q -> q.pty) pm.msig.params in
-        let ret_ok = equal_ty cr pm.msig.ret
-                     || (match (pm.msig.ret, cr) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
+        let ret_ok = not (is_property cm) && gives cr pm.msig.ret in
         (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
@@ -940,10 +958,10 @@ let rec conform_error (c : cls) (p : cls) : string option =
       | Some e -> Some e
       | None ->
         List.iter (fun (pm : meth) ->
-            let cm = Option.get (find_method c pm.mname) in
             Implicit.touch ();
             pm.mvirtual <- true;
-            if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) p.methods;
+            (* (none: a field, which gives a property) *)
+            Option.iter (fun cm -> if not (List.memq cm pm.moverrides) then pm.moverrides <- pm.moverrides @ [ cm ]) (find_method c pm.mname)) p.methods;
         None)
   end
 

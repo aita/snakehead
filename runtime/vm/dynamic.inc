@@ -724,6 +724,7 @@ std::string with_names(std::string_view name, const Names& kws)
 const VClass* script_class(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
 const Func* seen_method(const VClass* c, std::string_view name);
+bool is_property(const VClass* c, std::string_view name);
 bool hidden_methods(const VClass* c);
 Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, const Names& kws);
 Word* items_of(Object* l);
@@ -1549,6 +1550,14 @@ bool has_members(Word w, const Image* im, const TypeDesc& d)
         if (n == 0) {
             const int f = field_of(c, name);
             if (f < 0 || c->image != im || c->field_types[static_cast<std::size_t>(f)] + 1 != type)
+                return false;
+            continue;
+        }
+        if (n == 1u << 31) {   // a property: a field, or a property of the class
+            if (const int at = field_of(c, name); at >= 0 && c->image == im && c->field_types[static_cast<std::size_t>(at)] + 1 == type)
+                continue;
+            const Func* get = find_method(c, name);
+            if (get == nullptr || get->image != im || get->rtype != type || !is_property(c, name))
                 return false;
             continue;
         }

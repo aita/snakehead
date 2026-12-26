@@ -1,12 +1,12 @@
 # Typing that 0.4 still lacks
 
-**Status: decided** (2026-12-26), not built. Item 7 of SPEC.md section 10: a second exception class among a class's bases, generic Protocols,
+**Status: decided** (2026-12-26); step 1 is built. Item 7 of SPEC.md section 10: a second exception class among a class's bases, generic Protocols,
 properties in a Protocol, `TypeIs`. Each is refused today with a message; what is said of today was tried on the compiler of
 2026-12-26. Sizes are estimates: S, M, L as in [pedantic.md](pedantic.md), section 7.
 
 | Order | What | Today | Size | Needs |
 |---|---|---|---|---|
-| 1 | A property in a Protocol | `a property in a Protocol is not supported yet` | S to M | nothing |
+| 1 | (built) A property in a Protocol | | S to M | nothing |
 | 2 | `TypeIs` | `from typing import TypeIs is not supported yet` | S | nothing |
 | 3 | Generic Protocols, given their argument: `Source[int]`; `io.Reader` and its kin | `a generic Protocol is not supported yet` | M | 1 |
 | 4 | A second exception class among the bases | `multiple inheritance is not supported` | M or L | the trial in section 4 |
@@ -22,7 +22,7 @@ subclass's type is right there too, where a Protocol's attribute asks for the sa
 - In `Types.conform_error`: the members a read finds, field or property; `Decl` takes the `@property` with a body of `...`.
 - A template reads `x->name` of one class and `x->name()` of another: an accessor beside the Protocol, as `P_n_` is one today. The
   erased form has a virtual getter in the place of a reference.
-- A getter may raise and allocate: the effects take it as an implementation of a method.
+- A getter may raise and allocate: the effects take it as an implementation of a method. A field that may not be set gives none yet: an error.
 - Later: a setter. Refused with a message that says so.
 
 ## 2. `TypeIs`

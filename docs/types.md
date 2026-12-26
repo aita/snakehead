@@ -1085,8 +1085,14 @@ through the Protocol may raise what any of them raises, may fault where one may,
 allocate where one may, and its arguments escape where one keeps them; an implementation
 may raise what the Protocol method does not declare (a Protocol declares nothing).
 
+**A property in a Protocol** (`tests/cases/protocol_property.py`) is one of its methods that is read without a call. A property of
+the class gives it, or a field that every path of `__init__` sets, of its type or, since it is only read, of a class below it. In C++ the function
+`Shape_name_(x)`, a template beside the Protocol, calls the one or reads the other (`Protocol_cpp.property_fn`); a stored
+value's wrapper has a virtual function for it. On the VM it is found by name (`attr.get`). An attribute of a Protocol can be
+assigned, so a property of the class does not give one.
+
 Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
-properties; a value struct (a frozen dataclass or NamedTuple of
+a property's setter, or a value of the class (`name = "a"` in its body) as a property; a value struct (a frozen dataclass or NamedTuple of
 values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
@@ -1273,7 +1279,7 @@ program prints.
 | Declarations | `Final`, `ClassVar`, `final`, `override`, `overload`, `TypeAlias`, `type X = ...`, `NewType` over int, float, str and bytes | `type X[T] = ...`, a recursive alias, `NewType` over a class or a container, `no_type_check`, `dataclass_transform` |
 | Type parameters | `def f[T]`, `class C[T]`, bounds, lists of types, `[**P]`, `TypeVar`, `ParamSpec`, `Generic` | a default (PEP 696), `*Ts`, `TypeVarTuple`, `Unpack`, `Concatenate`, an `R[int]` where an `R[float]` is expected, a call of a `type[T]` |
 | Callables, iterables | `Callable[[A], B]`, `Iterator`, `Iterable`, `Sequence`, `Mapping` (of a parameter), `Generator`, `Coroutine`, `Hashable` (a bound) | `Callable[..., R]`, `Sized`, `Buffer`, `Awaitable`, `AbstractContextManager`, `tuple[int, *tuple[str, ...]]`, `**kw: T` |
-| Protocols | methods, several bases, one as a bound, a parameter or a stored value | generic ones, properties, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
+| Protocols | methods, several bases, one as a bound, a parameter or a stored value, properties without a setter | generic ones, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
 | Numbers | `SupportsInt`, `SupportsFloat`, `SupportsAbs`, `SupportsIndex` (above) | |
 | Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
 | Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |

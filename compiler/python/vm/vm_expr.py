@@ -1604,6 +1604,11 @@ def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given
             virtual = m.is_virtual
             # (the receiver as that class: a method of a generic class above it is its instance's)
             args = [Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)] + args[1:]
+        elif m.user_property:
+            # a Protocol's property that a field of the class gives, or one of a Protocol's value, found by its name
+            o = args[0] if k is None else Expr(args[0].e, TClass(k.index), args[0].line, args[0].col)
+            read_field(g, code, line, o, m.name, m.cls if k is None else k, d)
+            return
     if is_default_text(m):
         default_text(g, code, line, m, args, d)
         return
