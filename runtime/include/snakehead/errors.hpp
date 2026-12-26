@@ -196,6 +196,7 @@ struct Context {
 // recursion of the tests (a key function called from sorted(), in the dev profile) needs about
 // 2.5 KB an activation, so 1000 would end in V8's RangeError instead. At 200 that worst
 // case needs about 570 KB: a margin of 1.7 for deeper runtime frames and other V8 versions.
+// (Dynamic code's engine has larger ones, which count as more: LargeFrame, dynamic.cpp.)
 #if defined(__EMSCRIPTEN__)
 inline constexpr std::uint32_t default_depth_limit = 200;
 #else

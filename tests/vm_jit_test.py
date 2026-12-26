@@ -1344,6 +1344,64 @@ except RecursionError:
     print("RecursionError", many(100))
 '''.replace("LOCALS", "\n    ".join(f"v{i} = n + {i}" for i in range(24))).replace("SUM", " + ".join(f"v{i}" for i in range(24)))
 # What a program holds that does next to nothing
+# How deep each kind of call goes under a limit above 1000 and below (tests/vm/cases/dynamic_recursion_limit.py, which programs compiled to
+# C++ run too, whose stack may hold less, has the same without the depths)
+LIMITS = '''# snakehead: dynamic
+import sys
+
+
+def down(n):
+    return 0 if n == 0 else 1 + down(n - 1)
+
+
+def by_key(n):
+    return n if n == 0 else sorted([n], key=lambda v: by_key(n - 1))[0]
+
+
+def counted(n):
+    if n:
+        yield n
+        yield from counted(n - 1)
+
+
+class Nested:
+    def __init__(self, inner):
+        self.inner = inner
+
+    def __eq__(self, other):
+        return self.inner == other.inner
+
+
+def nest(n):
+    o = Nested(0)
+    for _ in range(n):
+        o = Nested(o)
+    return o
+
+
+def attempt(f, n):
+    try:
+        return f(n)
+    except RecursionError:
+        return "RecursionError"
+
+
+def main():
+    print(attempt(down, 900), attempt(down, 2500))
+    sys.setrecursionlimit(3000)
+    for _ in range(3):
+        print(attempt(down, 2500), attempt(down, 4000), attempt(by_key, 100), attempt(lambda n: sum(counted(n)), 300))
+        print(attempt(lambda n: nest(n) == nest(n), 700))
+    try:
+        sys.setrecursionlimit(1)
+    except RecursionError as e:
+        print(type(e).__name__)
+    sys.setrecursionlimit(500)
+    print(attempt(down, 400), attempt(down, 600), sys.getrecursionlimit())
+
+
+main()
+'''
 IDLE = '''# snakehead: dynamic
 with open("/proc/self/status") as f:
     for line in f:
@@ -1388,7 +1446,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("slices", SLICES),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("slices", SLICES),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
