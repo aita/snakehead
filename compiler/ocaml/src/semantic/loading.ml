@@ -24,12 +24,14 @@ let place (m : Hir.module_) =
 (* A program compiled to C++ that loads modules holds the register VM (docs/design/vm-in-programs.md), which has
    one thread and Python's int. What else it needs is of the toolchain (Driver.Build). *)
 let check_compiled (p : Hir.program) =
-  let refuse msg =
+  (* [tested]: what is said where the tests of the program load them, by a runner that is in no file (Driver.Tests) *)
+  let refuse ~tested msg =
+    if !Context.test_names <> None then failwith ("snakehead test --native: " ^ tested);
     let places = List.filter_map (fun (m : Hir.module_) ->
         if Stdmods.is_std_module m.mod_name then None else Option.map (fun loc -> (m, loc)) (place m)) p.modules in
     (match places with (m, _) :: _ -> Syntax.Diag.file := m.file | [] -> ());
     raise (Syntax.Diag.Error ((match places with (_, loc) :: _ -> loc | [] -> A.no_loc), msg)) in
   if !Syntax.Threads.on then
-    refuse "a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread";
+    refuse ~tested:"the program imports threading, and the register VM that the tests run on has one thread" "a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread";
   if not !Syntax.Int_mode.bigint then
-    refuse "importlib.import_module and sys.path load bytecode, whose int is Python's: not with --int 64, 32 or native (--no-bigint; build(int=...) in the project file)"
+    refuse ~tested:"the register VM that the tests run on has Python's int only: not with --int 64, 32 or native (--no-bigint; build(int=...) in the project file)" "importlib.import_module and sys.path load bytecode, whose int is Python's: not with --int 64, 32 or native (--no-bigint; build(int=...) in the project file)"
