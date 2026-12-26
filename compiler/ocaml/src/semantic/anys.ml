@@ -51,11 +51,14 @@ type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
+let new_ : reach list ref = ref []   (* (those of the questions under way) *)
+let reach r = if not (Hashtbl.mem reached r) then (Hashtbl.replace reached r (); new_ := r :: !new_)
 
 (* [f ()], a question about an expression that the program does not evaluate there: it reaches nothing *)
 let unreached f =
-  let before = Hashtbl.copy reached in
-  Fun.protect f ~finally:(fun () -> Hashtbl.reset reached; Hashtbl.iter (Hashtbl.replace reached) before)
+  let before = !new_ in
+  new_ := [];
+  Fun.protect f ~finally:(fun () -> List.iter (Hashtbl.remove reached) !new_; new_ := before)
 
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
@@ -106,7 +109,7 @@ let finish_run () =
   if !forms_moved then raise Another_form;
   went_on := Hashtbl.length added > 0;
   if !failures <> [] || !went_on then raise Widened
-let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached
+let start_run () = forms_moved := false; Hashtbl.reset lost_vars; Hashtbl.reset lost_names; suspect := None; failures := []; Hashtbl.reset reached; new_ := []
 
 
 (* Whether something but a def, a class or an import gives the name [n] of a module's top a value *)

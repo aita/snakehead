@@ -3266,9 +3266,9 @@ and dynamic_copies () =
       if Hashtbl.mem Types.mixed_mods c.cmod then begin
         (* (a field with a hint keeps its type: a list goes by reference) *)
         List.iter (fun (f : field) -> if not (Types.hinted_field c f) && (set_any || hidden f.fty && reached f.fname) then
-                      Hashtbl.replace Anys.reached (Anys.Set f.fname) ()) c.fields;
+                      Anys.reach (Anys.Set f.fname)) c.fields;
         List.iter (fun (m : meth) -> if hidden m.msig.ret && reached m.mname then
-                      Hashtbl.replace Anys.reached (Anys.Result_of m.mname) ()) c.methods
+                      Anys.reach (Anys.Result_of m.mname)) c.methods
       end) !all_classes
 
 and load_program_once ~again ~project source : program =

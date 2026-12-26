@@ -1320,9 +1320,9 @@ let to_any loc (e : expr) =
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
-    | FuncRef f, _ -> Hashtbl.replace Anys.reached (Value f.name) ()
-    | BoundMethod (_, m), _ -> Hashtbl.replace Anys.reached (Called m.mname) ()
-    | TypeRef (TClass c), _ -> Hashtbl.replace Anys.reached (Value c.cname) ()
+    | FuncRef f, _ -> Anys.reach (Value f.name)
+    | BoundMethod (_, m), _ -> Anys.reach (Called m.mname)
+    | TypeRef (TClass c), _ -> Anys.reach (Value c.cname)
     (* (its parameters' names and defaults are known where it is made) *)
     | (Local _ | Field _ | Index _ | Call _ | CallValue _ | IfExp _ | Or _ | And _ | NotNone _ | UnionGet _), TFunc _ when not (hinted_value e) ->
       error loc "a %s made into an Any" (ty_name e.ty)
@@ -1382,7 +1382,7 @@ let note_reach op (args : expr list) =
         let n = String.sub op (String.length p) (String.length op - String.length p) in
         Some (List.hd (String.split_on_char '/' n))
       else None in
-    let note r = Hashtbl.replace Anys.reached r () in
+    let note r = Anys.reach r in
     match (after "getattr:", after "setattr:", after "callmethod:") with
     | Some n, _, _ -> note (Read n)
     | _, Some n, _ -> note (Set n)
