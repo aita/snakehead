@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file dynamic_flow_converted.cppm dynamic_flow_converted.py
-38 7 class Node:
-53 14 class Leaf(Node):
-64 22 class Queue:
-80 39 class Even:
-102 53 def start(state, work):
-106 54 return Queue(work, state)
-f 103 107 53 start
-109 53 def start(state, work):
-113 54 return Queue(work, state)
-f 110 114 53 start
-g 159
-160 54 return Queue(work, state)
-g 174
-175 54 return Queue(work, state)
-g 194
-195 54 return Queue(work, state)
-g 197
-198 54 return Queue(work, state)
-g 221
-222 54 return Queue(work, state)
-g 225
-226 54 return Queue(work, state)
+39 7 class Node:
+54 14 class Leaf(Node):
+65 22 class Queue:
+81 39 class Even:
+104 53 def start(state, work):
+108 54 return Queue(work, state)
+f 105 109 53 start
+111 53 def start(state, work):
+115 54 return Queue(work, state)
+f 112 116 53 start
+g 171
+172 54 return Queue(work, state)
+g 186
+187 54 return Queue(work, state)
+g 206
+207 54 return Queue(work, state)
+g 209
+210 54 return Queue(work, state)
+g 233
+234 54 return Queue(work, state)
+g 237
+238 54 return Queue(work, state)
 file dynamic_flow_converted.impl.cpp dynamic_flow_converted.py
 28 8 def __init__(self, key, value):
 32 9 self.key = key
@@ -69,33 +69,42 @@ f 142 172 65 chain
 175 74 def first_of(n):
 180 75 return Node(n, n) if n else NO_NODE
 f 176 189 74 first_of
-192 78 def total(node):
-198 79 n = 0
-200 80 while node is not None:
-202 81 n += node.key
-205 82 node = node.next
-209 83 return n
-f 193 210 78 total
-213 86 def main():
-223 87 for i in range(4):
-237 88 print(repr(scale(pick(i))), type(pick(i)).__name__)
-249 89 head = chain([3, 4, 5])
-250 90 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
-253 91 back = held["head"]
-256 92 back.value = "changed"
-261 93 print(head.value, back is head, total(back), total(held["head"].next))
-272 94 count, flag, rate = held["count"], held["flag"], held["rate"]
-282 95 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
-293 96 held["count"] = 2.0
-295 97 print(repr(held["count"] + 1), head.next.weight(), total(None))
-308 98 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
-320 99 a = idle(1, NO_NODE)
-323 100 b = start(True, Leaf(7, 8))
-327 101 first = Node(1, 2)
-330 102 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
-341 103 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
-f 214 357 86 main
-360 19 NO_NODE = None
-366 106 main()
-f 361 367 1 <module>
-371 19 NO_NODE = None
+192 78 def three():
+194 79 return 3
+198 82 def with_default(d, k=three()):
+210 83 return held_in(d)["count"], k
+f 199 213 82 with_default
+216 86 def held_in(d):
+218 87 return d
+222 90 def total(node):
+228 91 n = 0
+230 92 while node is not None:
+232 93 n += node.key
+235 94 node = node.next
+239 95 return n
+f 223 240 90 total
+243 98 def main():
+253 99 for i in range(4):
+269 100 print(repr(scale(pick(i))), type(pick(i)).__name__)
+281 101 head = chain([3, 4, 5])
+282 102 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
+286 103 back = held["head"]
+287 104 back.value = "changed"
+292 105 print(head.value, back is head, total(back), total(held["head"].next))
+302 106 count, flag, rate = held["count"], held["flag"], held["rate"]
+309 107 print(with_default(held), with_default(held, 4))
+315 108 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
+326 109 held["count"] = 2.0
+328 110 print(repr(held["count"] + 1), head.next.weight(), total(None))
+342 111 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
+354 112 a = idle(1, NO_NODE)
+357 113 b = start(True, Leaf(7, 8))
+361 114 first = Node(1, 2)
+364 115 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
+375 116 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
+f 244 392 98 main
+395 19 NO_NODE = None
+401 82 def with_default(d, k=three()):
+404 119 main()
+f 396 405 1 <module>
+409 19 NO_NODE = None

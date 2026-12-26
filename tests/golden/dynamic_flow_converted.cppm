@@ -33,6 +33,7 @@ struct Queue;
 template <class T> Queue* start(T state_, Any work);
 template <> inline Queue* start<Int>(Int state_, Any work);
 template <> inline Queue* start<bool>(bool state_, Any work);
+Any held_in(Any d);
 
 // L7: class Node:
 struct Node : Object {
@@ -93,6 +94,7 @@ struct Even : Object {
 };
 
 inline Any NO_NODE{};
+inline Int snk_u_Zudyndef_with_defaultZd_k{};
 
 // L49: def idle(state, work):
 SNK_SMALL Queue* idle(Int state_, Any work);
@@ -125,16 +127,26 @@ Any chain(list<Int> items);
 // L74: def first_of(n):
 SNK_SMALL Any first_of(Any n);
 
-// L78: def total(node):
+// L78: def three():
+SNK_SMALL Int three();
+
+// L82: def with_default(d, k=three()):
+SNK_SMALL Any with_default(Any d, Any k = Any::of_type(&py::dyn::omitted));
+
+// L86: def held_in(d):
+SNK_SMALL Any held_in(Any d);
+
+// L90: def total(node):
 Any total(Any node);
 
-// L86: def main():
+// L98: def main():
 void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, NO_NODE);
+    py::trace(tracer, snk_u_Zudyndef_with_defaultZd_k);
 }
 
 // dynamic_flow_converted.py's top, which the initialisation runs.

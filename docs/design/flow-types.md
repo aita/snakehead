@@ -442,6 +442,9 @@ whether the solver has proved that this expression gives a T and nothing else, a
   now, and `x == _NO_WORK` is a test of identity where no class has an `__eq__`. So the count of `Any`s does not tell the speed: one name
   in a loop weighs more than fifty beside it.
 
+Against CPython with both switches on: the 240 dynamic, flow and `None` cases print the same; no case is refused that compiles today
+(`marker_test.py`: 10 of 1,093 compile to other C++, as their names without hints get other types).
+
 **What is left before it could be the default**: nqueens and fannkuch, which lose a little (fannkuch has two names more as
 `Any`s); the cases, whose loads rise by 5%; the programs the solver leaves alone; and the whole corpus, compiled programs of every
 kind and not the dynamic ones alone, with the switches on.

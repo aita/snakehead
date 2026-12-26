@@ -1954,8 +1954,11 @@ let read_as_proved ~target (e : expr) =
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | (TClass _ as t) | TOptional (TClass _ as t) when same_object t -> Some (DynTo (target, LKeep))
     | _ -> None in
+  (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
+  let default = !Def_defaults.checking <> None
+                || (match e.e with Local v -> Def_defaults.is_hidden v.vname || String.starts_with ~prefix:Syntax.Made.dyn_default v.vname | _ -> false) in
   match bk with
-  | Some bk when !proved !cur_mod e.loc target -> incr converted; Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
+  | Some bk when not default && !proved !cur_mod e.loc target -> incr converted; Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =

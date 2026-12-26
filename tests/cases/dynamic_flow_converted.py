@@ -75,6 +75,18 @@ def first_of(n):
     return Node(n, n) if n else NO_NODE
 
 
+def three():
+    return 3
+
+
+def with_default(d, k=three()):
+    return held_in(d)["count"], k
+
+
+def held_in(d):
+    return d
+
+
 def total(node):
     n = 0
     while node is not None:
@@ -92,6 +104,7 @@ def main():
     back.value = "changed"
     print(head.value, back is head, total(back), total(held["head"].next))
     count, flag, rate = held["count"], held["flag"], held["rate"]
+    print(with_default(held), with_default(held, 4))
     print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
     held["count"] = 2.0
     print(repr(held["count"] + 1), head.next.weight(), total(None))
