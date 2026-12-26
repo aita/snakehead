@@ -100,7 +100,7 @@ l 313 317
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_shared.cppm threads_dynamic_shared.py
-33 7 class Thing:
+32 7 class Thing:
 file threads_dynamic_shared.impl.cpp threads_dynamic_shared.py
 31 17 def churn(n):
 35 18 total = 0
@@ -112,10 +112,10 @@ file threads_dynamic_shared.impl.cpp threads_dynamic_shared.py
 70 22 return total
 f 32 71 17 churn
 74 25 def one_thread():
-79 26 bad = 0
-85 27 for i in range(60):
-90 28 SEEN.add("key-" + str(i))
-99 29 OBJ.b = "val-" + str(i)
+81 26 bad = 0
+86 27 for i in range(60):
+91 28 SEEN.add("key-" + str(i))
+100 29 OBJ.b = "val-" + str(i)
 105 30 KEYED[(i, "k")] = ["v" + str(i)]
 110 31 churn(200)
 113 32 if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
