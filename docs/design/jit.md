@@ -315,9 +315,15 @@ one is longer in the cold part: duum's 1,145 KB are 1,302 KB, richards's 35 KB 4
 `__index__`, a member of an enum, a range; two fifths of fannkuch's instructions. `dyn_slice_fast` asks for the lists' type and
 the bounds' and goes to the list; the interpreter does the same. fannkuch: 386 -> 235 ms (365 before the cells above).
 
+**Three small ones of Havlak's**, 9.66 -> 8.56 billion instructions an iteration. What a call gives for a default that its def computed
+(`omitted`) was an object made anew each time, found by its name among the builtins: it is one object, which compiled code loads as it does a constant.
+`type(a) is type(b)` was `h_dyn`'s and is `h_is_any`'s. `[x] * n` asked for an operator method by its name eight times before it
+multiplied the list. Left as they are: calls of function values where more than four functions come by, a tenth of its calls, by `h_fill`.
+
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
 this list (`NOT_COMPILED`) and runs 16 common loops without hints and 13 with them, compiled after 100 calls or rounds: it fails where one leaves
-compiled code at another instruction than the collector's step in a tenth of its rounds. Against the VM before this it named five loops.
+compiled code at another instruction than the collector's step in a tenth of its rounds. `tests/loading_test.py` runs the same loops in modules
+that a program imports while it runs. Against the VM before this it named five loops.
 
 **Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,
 milliseconds). "Before" is without the JIT; "off" is a VM with the JIT, switched off. `bench/vm_jit/mixed.py`

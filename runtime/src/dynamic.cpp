@@ -8245,6 +8245,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return eval(Op::GetSlice, "", {text, x[1], x[2], x[3]});   // (a StrEnum's member's is its str's)
         if (x[0].is_none())   // (before a bound is looked at)
             return not_subscriptable(x[0]), Any();
+        // (what has no slices says so before its bounds are looked at)
+        if (x[0].kind() != Kind::Str && !is_bytes_like(x[0]) && !is_field_list(x[0]) && !is_list(x[0]) && !is_tuple(x[0]) && !is_range(x[0])) {
+            if (!known(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !has_table(x[0]))
+                return not_yet(std::string("a slice of a '") + type_name(x[0]) + "'"), Any();
+            return no_slice(x[0], SliceUse::Get, is_dict(x[0]) || has_method(x[0], "__getitem__"_site)), Any();
+        }
         const Int step = slice_step(x[3]);
         if (raised())
             return Any();
@@ -8261,14 +8267,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return list_any(list_of(x[0]).slice(lo, hi, step));
         if (is_tuple(x[0]))
             return tuple_slice(x[0], list_of(x[0]).slice(lo, hi, step), step);
-        if (is_range(x[0]))
-            return range_slice(range_obj(x[0]), lo, hi, step);
-        if (!known(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !has_table(x[0]))
-            return not_yet(std::string("a slice of a '") + type_name(x[0]) + "'"), Any();
-        return no_slice(x[0], SliceUse::Get, is_dict(x[0]) || has_method(x[0], "__getitem__"_site)), Any();
+        return range_slice(range_obj(x[0]), lo, hi, step);
     }
     case Op::SetSlice: {
-        if (is_bytes_like(x[0])) {
+        if (is_bytearray(x[0])) {
             const Int by = slice_step(x[3]);
             if (raised())
                 return Any();
@@ -8294,7 +8296,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return Any();
     }
     case Op::DelSlice: {
-        if (is_bytes_like(x[0])) {
+        if (is_bytearray(x[0])) {
             const Int by = slice_step(x[3]);
             if (raised())
                 return Any();

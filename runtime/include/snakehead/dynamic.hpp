@@ -2381,6 +2381,8 @@ extern const Descriptor not_implemented;
 // What stands in a function's defaults for one its def computed (Semantic.Dynamic.defaults): the function
 // reads the variable that holds it. No program can name it.
 extern const Descriptor omitted;
+inline Any omitted_value() { return Any::of_type(&omitted); }
+inline bool is_omitted(const Any& a) { return a.type() == &type_type && a.type_value() == &omitted; }
 // Setting an attribute of a named tuple: its field, a method of its class, or a new one
 SNAKEHEAD_RAISES void namedtuple_set_error(std::string_view cls, std::string_view name, bool field, bool method);
 using snakehead::declined;
