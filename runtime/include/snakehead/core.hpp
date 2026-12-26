@@ -2448,10 +2448,26 @@ Target nest_union(P* p)
         return Target{std::in_place_index<1>};
     return Target{std::in_place_index<0>, p};
 }
+template <class Target>
+Target nest_union(std::nullptr_t) { return Target{std::in_place_index<1>}; }   // (a default that is None, left out)
 template <class V>
 inline constexpr bool is_variant_v = false;
 template <class... Ts>
 inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
+// A generic's value as its `T | None`: None where T holds None itself and x is that (Python's union is flat).
+template <class T>
+std::variant<T, std::monostate> optional_of(const T& x)
+{
+    using U = std::variant<T, std::monostate>;
+    if constexpr (std::is_pointer_v<T>) {
+        if (x == nullptr)
+            return U{std::in_place_index<1>};
+    } else if constexpr (is_variant_v<T>) {
+        if (x.index() + 1 == std::variant_size_v<T> && variant_has<std::monostate, T>::value)
+            return U{std::in_place_index<1>};
+    }
+    return U{std::in_place_index<0>, x};
+}
 template <class Flat, class Inner>
 Flat flat_union(const std::variant<Inner, std::monostate>& n)
 {
@@ -2492,6 +2508,35 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_member(const std::var
     if (v.index() != K) [[unlikely]]
         return detail::raise_narrowed_type(detail::NarrowForm::narrowed, where, expected, names, v.index(), detail::held_object_name(v)), false;
     return true;
+}
+
+// A generic's `T | None` read as a T, where a test or an assignment made sure of it (holds_value: read again, tested). Of a T that
+// holds None itself, None is one of its values: optional_of made the union's None of it, and it is a T's again here.
+template <class T>
+inline constexpr bool none_is_a_value = std::is_pointer_v<T>;
+template <class... Ts>
+inline constexpr bool none_is_a_value<std::variant<Ts...>> = (std::is_same_v<Ts, std::monostate> || ...);
+template <class T>
+SNAKEHEAD_INLINE T value_of(const std::variant<T, std::monostate>& v)
+{
+    if constexpr (none_is_a_value<T>) {
+        if (v.index() == 1) {
+            if constexpr (std::is_pointer_v<T>)
+                return nullptr;
+            else
+                return T{std::in_place_type<std::monostate>};
+        }
+    }
+    return *std::get_if<0>(&v);
+}
+template <class T>
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_value(const std::variant<T, std::monostate>& v, const char* where, const char* expected,
+                                                                 const char* names)
+{
+    if constexpr (none_is_a_value<T> && !std::is_pointer_v<T>)
+        return true;
+    else
+        return holds_member<0>(v, where, expected, names);
 }
 
 // The result of an overloaded function's implementation (its own, wider type) as what the

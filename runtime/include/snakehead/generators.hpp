@@ -451,8 +451,12 @@ template <class Y, class D>
 std::conditional_t<detail::is_variant_v<D> && !std::is_same_v<D, Y>, D, Y> next_or(Iterator<Y>* g, const D& otherwise)
 {
     Y out{};
-    if (g->next(out))
-        return out;
+    if (g->next(out)) {
+        if constexpr (std::is_same_v<D, std::variant<Y, std::monostate>>)
+            return optional_of<Y>(out);   // (a Y that holds None itself: its None is the union's)
+        else
+            return out;
+    }
     if (raised())
         return out;
     if constexpr (std::is_same_v<Y, NoneType>)   // (an Iterator[None]: its default is None too)
@@ -582,7 +586,9 @@ Y element_of(Iterator<Y>*);
 template <class Target, class E>
 Target as_element(const E& v)
 {
-    if constexpr (detail::is_variant_v<E> && !std::is_same_v<E, Target>)
+    if constexpr (std::is_same_v<Target, std::variant<E, std::monostate>>)
+        return optional_of<E>(v);   // (a generic's T as its `T | None`)
+    else if constexpr (detail::is_variant_v<E> && !std::is_same_v<E, Target>)
         return widen_union<Target>(v);   // the inner members are among the outer ones
     else
         return v;
