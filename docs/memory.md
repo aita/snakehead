@@ -544,6 +544,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   between two readings of the count of allocations (`Shadow.quiet_checks`, `shadow::said_quiet`), and the stress mode
   ends the program where it moved with no exception pending. It covers what the corpus runs: not a generator's body, nor what
   a `return` gives or a loop's own condition evaluates.
+  The same code looks for an exception after each statement that no test follows, and first in a branch or a loop's body
+  (`Shadow.tested_checks`, `snakehead::expect_tested`): what the effects said cannot raise and did ends the program there.
+  Not seen: what a `return` gives and a function's last statement, which the caller's test sees; and in a generator's body the
+  statements from where it goes on after a `yield` to its next test, as `throw()` and `close()` deliver theirs there.
 - **No reference only in a C++ expression across a safe point.** A function with safe points
   counts its depth, so every call of it may raise RecursionError: the lowering makes each such
   call its own statement, with its test after it, and binds what the expression evaluated
