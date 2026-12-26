@@ -627,6 +627,15 @@ let is_dynamic path src (tree : A.module_) =
   Dynamic.is_dynamic_source src || List.mem path !Dynamic.forced
   || (!Dynamic.late_names && not (Stdmods.in_dir path) && Dynamic.lacks_hints tree.body)
 
+(* The files as they are parsed, for the loads of one program (forget_sources) *)
+let read_trees : (string, string * A.module_) Hashtbl.t = Hashtbl.create 8
+let read_tree path = match Hashtbl.find_opt read_trees path with
+  | Some read -> read
+  | None ->
+    let src = Syntax.Parse.read_file path in
+    let read = (src, Syntax.Parse.module_ src) in
+    Hashtbl.replace read_trees path read; read
+
 (* The twin of module [m] of the program (Enum_twins), made at its first use, and the names it has;
    None for a module that is dynamic itself, has no Enum or is a standard one. *)
 let enum_twin st m =
@@ -641,7 +650,7 @@ let enum_twin st m =
       | Some (path, _) when not (Stdmods.in_dir path) ->
         let src, tree = match !given path with
           | Some given -> given
-          | None -> let src = Syntax.Parse.read_file path in (src, Syntax.Parse.module_ src) in
+          | None -> read_tree path in
         if Enum_twins.enums_of tree = [] || is_dynamic path src tree || Project.takes_as_dynamic st.dynamic ~name:m ~path then None
         else begin
           let twin = Enum_twins.make m ~cname:(cpp_module_name m) tree in
@@ -899,7 +908,7 @@ and load_unit ?(again = false) st (u : unit_) =
         let src, parsed = match given_or_made u.path with
           | Some (src, Some tree) -> (src, tree)
           | Some (src, None) -> (src, Syntax.Parse.module_ src)
-          | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
+          | None -> read_tree u.path in
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
         Syntax.Walrus.check parsed;
@@ -3112,7 +3121,7 @@ let lend : (program -> unit) ref = ref ignore
 (* What is read from the files once for a program, which may be loaded several times *)
 let forget_sources () =
   Hashtbl.reset Given.fixed;
-  Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
+  Hashtbl.reset read_trees; Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
 
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
