@@ -4459,7 +4459,7 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
     if (m < n)
         return raise_built(FaultKind::ValueError, [&] { return "not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"; }), Any();
     if (m > n)
-        return raise_built(FaultKind::ValueError, [&] { return "too many values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"; }), Any();
+        return raise_built(FaultKind::ValueError, [&] { return "too many values to unpack (expected " + std::to_string(n) + (is_seq(v) || is_dict(v) ? ", got " + std::to_string(m) : "") + ")"; }), Any();   // (only these tell their size)
     return tuple_any(items);
 }
 

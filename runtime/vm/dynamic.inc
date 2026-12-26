@@ -5703,7 +5703,8 @@ Word dyn_unpack(Word v, std::string_view count)
     if (m < n)
         return throw_text<ValueError>("not enough values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"), Word();
     if (m > n)
-        return throw_text<ValueError>("too many values to unpack (expected " + std::to_string(n) + ", got " + std::to_string(m) + ")"), Word();
+        return throw_text<ValueError>("too many values to unpack (expected " + std::to_string(n)
+                                      + (is_list_object(v.p) || is_tuple_object(v.p) || is_dict_s(v.p) || is_dict_a(v) ? ", got " + std::to_string(m) : "") + ")"), Word();   // (only these tell their size)
     for (std::int64_t i = 0; i < n; i++)
         shade_word(fields_of(o)[i] = any_of_element(l, i));
     return wp(o);
