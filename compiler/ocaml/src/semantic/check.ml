@@ -6253,12 +6253,19 @@ and sum_by_adding fs loc (x : expr) (start : expr option) =
 and builtin_isinstance fs loc args kws =
   match (args, kws) with
   (* isinstance(x, A | B) *)
-  | [ a; ({ desc = A.BinOp (_, A.BitOr, _); _ } as t) ], [] when not (dynamic_now ()) ->
+  | [ a; ({ desc = A.BinOp (_, A.BitOr, _); _ } as t) ], [] ->
     let rec leaves (t : A.expr) = match t.desc with A.BinOp (l, A.BitOr, r) -> leaves l @ leaves r | _ -> [ t ] in
     builtin_isinstance fs loc [ a; { t with desc = A.Tuple (leaves t) } ] kws
   (* None in such a union, and types.NoneType *)
   | [ a; t ], [] when (match t.desc with A.Constant A.None_ -> true | A.Name "NoneType" -> global_of fs "NoneType" = Some (GTyping "NoneType") | _ -> false) ->
     check_expr fs (A.mk (A.Compare (a, [ A.Is ], [ A.mk (A.Constant A.None_) t.loc ])) loc)
+  (* (dynamic code's x may be any expression: into a local first) *)
+  | [ a; ({ desc = A.Tuple (_ :: _); _ } as t) ], []
+    when dynamic_now () && walrus_name a == a && (match (whole (check_expr fs a)).e with
+        | Local _ | Const _ | Self | Field ({ e = Local _ | Self; _ }, _, _) -> false | _ -> true) ->
+    bind_first ~always:true fs "asked" a.loc (check_expr fs a) (function
+        | { e = Local v; _ } -> builtin_isinstance fs loc [ a_name v.vname a.loc; t ] kws
+        | _ -> assert false)
   | [ a; { desc = A.Tuple types; loc = tloc } ], [] ->
     (* isinstance(x, (A, B)): one test per type, on x read once each *)
     let x = check_expr fs a in
