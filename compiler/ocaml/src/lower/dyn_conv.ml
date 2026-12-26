@@ -79,6 +79,8 @@ and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> b
    (snakehead::dyn::to_callable). Set by Driver.Exports. *)
 let callables = ref false
 
+let path_like = function TClass c -> c.cname = "PathLike" && Semantic.Stdmods.is_std_module c.cmod | _ -> false
+
 (* An Any [v] as a [t], or None *)
 let rec to_text (t : ty) (v : string) =
   let f n = Some (Printf.sprintf "snakehead::dyn::%s(%s)" n v) in
@@ -100,6 +102,9 @@ let rec to_text (t : ty) (v : string) =
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some (Printf.sprintf "snakehead::dyn::to_enum<%s>(%s, %s)" (cty t) v (c_string en.ename))
   | TUnion _ when Semantic.Types.dyn_reads_as t ->
     Some (Printf.sprintf "snakehead::dyn::to_union<%s>(%s, %s)" (cty t) v (c_string (ty_name t)))
+  (* a path: a str, or the str that an object's __fspath__ gives (Types.expect_ty) *)
+  | TUnion ts when List.mem TStr ts && List.exists path_like ts && Semantic.Types.dyn_reads_as (TUnion (List.filter (fun t -> not (path_like t)) ts)) ->
+    Some (Printf.sprintf "snakehead::dyn::to_union<%s>(snakehead::dyn::fspath(%s), %s)" (cty t) v (c_string (ty_name t)))
   | (TClass k | TOptional (TClass k)) when not k.value && not k.cbuiltin && k.chost = None && not (is_protocol k) ->
     Some (Printf.sprintf "snakehead::dyn::to_object<%s>(%s, %b)" (cls_cpp k) v (match t with TOptional _ -> true | _ -> false))
   (* raise x of an Any *)

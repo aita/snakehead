@@ -260,7 +260,24 @@ inline const py::dyn::Param snk_dyn_LZMAFile_params0_[] =
         {"preset", 2, true}, {"filters", 2, true}};
 inline const py::dyn::Param snk_dyn_LZMAFile_params2_[] = {{"data", 0, false}};
 inline const py::dyn::Method snk_dyn_LZMAFile_methods_[] = {
-    {"__init__", snk_dyn_LZMAFile_params0_, 6, nullptr},
+    {"__init__", snk_dyn_LZMAFile_params0_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(-1) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[4], "int | None"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[5], "list[Any] | None"));
+        if (py::raised()) return Any();
+        static_cast<LZMAFile*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return Any(); }},
     {"__enter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<LZMAFile*>(o)->enter_()); }},
@@ -276,8 +293,26 @@ inline const py::dyn::Param snk_dyn_LZMAFile_init_[] =
         {{"filename", 0, false}, {"mode", 0, true}, {"format", 2, true}, {"check", 2, true},
         {"preset", 2, true}, {"filters", 2, true}};
 inline const py::dyn::ClassTable snk_dyn_LZMAFile_{&LZMAFile::descriptor, snk_dyn_LZMAFile_fields_,
-        1, snk_dyn_LZMAFile_methods_, 4, nullptr, 0, nullptr, snk_dyn_LZMAFile_init_, 6, nullptr,
-        "LZMAFile.__init__", 0, nullptr, 0, &py::dyn::clone_object<LZMAFile>};
+        1, snk_dyn_LZMAFile_methods_, 4, nullptr, 0, nullptr, snk_dyn_LZMAFile_init_, 6,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ =
+        py::dyn::to_union<std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
+        str>>(py::dyn::fspath(a[0]), "PathLike | _BinaryBase | str");
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("r") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Int>(-1) : py::dyn::to_int(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[4], "int | None"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
+        : py::dyn::to_union<Optional<list<Any>>>(a[5], "list[Any] | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init(py::make<LZMAFile>(), a0_, a1_, a2_, a3_, a4_, a5_))); }, "LZMAFile.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<LZMAFile>};
 inline const bool snk_dyn_LZMAFile_registered_ = py::dyn::register_class(&snk_dyn_LZMAFile_);
 
 }  // namespace snk::lzma

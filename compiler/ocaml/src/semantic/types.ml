@@ -1709,12 +1709,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
     suspect ();
     error loc "an Any value where only %s was seen" (ty_name target)
-  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, or what else
-     it takes (a file, None), but no object of the Protocol, which could not be tested *)
+  (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
+     it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
-    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) (dyn "builtin:fspath" TAny loc [ e ]))
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->

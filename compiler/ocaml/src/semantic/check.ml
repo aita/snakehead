@@ -8655,12 +8655,12 @@ and overload_call ?self ?name fs loc (fn : func) (args : A.expr list) kws =
   let std = Stdmods.is_std_module fn.fmod in
   let pos, named = overload_args fs args kws in
   let pos = Option.to_list self @ pos in
-  (* dynamic code's open(p): the path, an Any, is a str, so that a literal mode chooses the class;
+  (* dynamic code's open(p): the path, an Any, is a str or what gives one, so that a literal mode chooses the class;
      one that also takes a file (gzip.open()) tells them apart itself *)
   let takes_file = opens_file fn in
   let pos = match pos with
     | x :: rest when x.ty = TAny && dynamic_now () && fn.name = "open" && std && not takes_file ->
-      expect_ty x.loc ~target:TStr x :: rest
+      expect_ty x.loc ~target:TStr (dyn "builtin:fspath" TAny x.loc [ x ]) :: rest
     | _ -> pos in
   let picked () =
     overload_pick ~skip:(if self = None then 0 else 1) fs loc (Option.value name ~default:fn.name) ~std (List.map fst (Hashtbl.find overloads (func_key fn))) fn.fsig pos named

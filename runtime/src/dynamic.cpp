@@ -5807,6 +5807,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_bool(callable(x[0]));
     if (is("typename"))   // type(x).__name__
         return of_str(str(std::string_view(type_name(x[0]))));
+    if (is("fspath"))
+        return fspath(x[0]);
     if (is("typeis"))   // type(x) is T: by the type's name
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
     if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)
@@ -6177,6 +6179,10 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return bytes_new(is("bytearray"), x, npos, s.kw.data(), s.nkw, bytes_host);
     if (is("str") && n > 1)
         return str_decoded(x, npos, s.kw.data(), s.nkw);
+    if (is("int") && npos == 1 && s.nkw == 1 && s.kw[0] == "base")
+        return int_of_base(x[0], x[1]);
+    if (is("int") && npos == 2 && s.nkw == 0)
+        return int_of_base(x[0], x[1]);
     if (is("int") || is("float") || is("str") || is("bool")) {   // the type called as a value
         if (!only({}) || !arity(0, 1))
             return Any();
@@ -7695,6 +7701,24 @@ Any truediv_other(Any a, Any b)
         return Any::of_float(x / y);
     return arith(Op::TrueDiv, a, b);
 }
+Any int_of_base(const Any& x, const Any& base)
+{
+    const Int b = index_value(base);
+    if (raised())
+        return Any();
+    if (x.kind() != Kind::Str && !is_bytes_like(x))
+        return type_error("int() can't convert non-string with explicit base"), Any();
+    const Int r = parse_int_base(x.kind() == Kind::Str ? str_of(x) : str(byte_view(x)), b);
+    return raised() ? Any() : Any::of_int(r);
+}
+
+Any fspath(const Any& a)
+{
+    if (a.object() == nullptr || known(a) || !has_method(a, "__fspath__"_site))
+        return a;
+    return eval(Op::CallMethod, "__fspath__", {a});
+}
+
 Any floordiv(Any a, Any b)
 {
     if (two_small(a, b) && b.int_value() != Int(0))

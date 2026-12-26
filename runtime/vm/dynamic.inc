@@ -6262,6 +6262,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return from_any(name == "str" ? snakehead::dyn::str_decoded(a, npos, kws.data(), kws.size())
                                       : snakehead::dyn::bytes_new(name == "bytearray", a, npos, kws.data(), kws.size(), bytes_host));
     }
+    if (name == "int" && ((npos == 1 && kws.size() == 1 && kws[0] == "base") || (npos == 2 && kws.empty())))
+        return from_any(snakehead::dyn::int_of_base(to_any(x[0]), to_any(x[1])));
     if (name == "int" || name == "float" || name == "str" || name == "bool") {   // the type called as a value
         if (!only({}) || !arity(0, 1))
             return Word();
@@ -6597,6 +6599,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     }
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(any_type_name(x[0]))));
+    if (name == "fspath")   // an object's __fspath__(), where a function takes a str or an os.PathLike[str]
+        return has_method(x[0], "__fspath__") ? dyn_callmethod(x, 1, "__fspath__") : x[0];
     if (name == "typeis")   // type(x) is T: by the type's name
         return wi(std::string_view(any_type_name(x[0])) == as_str(x[1]).view() ? 1 : 0);   // (a typed bool)
     if (name == "isinstance_builtin") {   // isinstance(x, tuple / object / range / type): a typed bool

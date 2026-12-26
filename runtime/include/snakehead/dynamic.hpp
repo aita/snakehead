@@ -344,6 +344,15 @@ struct AnyTo<dict<str, Any>> {
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void expected(const Any& a, const char* type);
 // a, which must be a tuple of n items
 Any tuple_sized(const Any& a, std::int64_t n, const char* type);
+// int(x, base) of the type held as a value
+Any int_of_base(const Any& x, const Any& base);
+// what __fspath__ gives of an object that has one, else the value
+Any fspath(const Any& a);
+template <class T, class... Us>
+concept OneOf = (std::is_same_v<T, Us> || ...);
+template <class T>
+concept ReadOfAny = (std::is_pointer_v<T> && requires { std::remove_pointer_t<T>::descriptor; }) || std::is_enum_v<T> || BoxedValue<T>
+    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
@@ -358,8 +367,9 @@ V to_union(const Any& a, const char* type)
         return expected(a, type), unfilled<V>();
     } else {
         using T = std::variant_alternative_t<I, V>;
-        if (AnyTo<T>::fits(a))
-            return V(std::in_place_index<I>, AnyTo<T>::get(a));
+        if constexpr (ReadOfAny<T>)   // (a Protocol's wrapper is made of no Any)
+            if (AnyTo<T>::fits(a))
+                return V(std::in_place_index<I>, AnyTo<T>::get(a));
         return to_union<V, I + 1>(a, type);
     }
 }
@@ -400,11 +410,6 @@ bool item_from(const Any& x, bytearray& out);
 template <class E>
     requires (std::is_enum_v<E>)
 bool item_from(const Any& x, E& out) { return is_enum<E>(x) && (out = to_enum<E>(x, ""), true); }
-template <class T, class... Us>
-concept OneOf = (std::is_same_v<T, Us> || ...);
-template <class T>
-concept ReadOfAny = std::is_pointer_v<T> || std::is_enum_v<T> || BoxedValue<T>
-    || OneOf<T, std::monostate, Int, double, bool, str, bytes, bytearray, list<Any>, tuple_of<Any>, dict<str, Any>>;
 template <ReadOfAny... Ts>
 bool item_from(const Any& x, std::variant<Ts...>& out)
 {
