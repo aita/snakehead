@@ -52,8 +52,9 @@ let rec const_same (a : expr) (b : expr) =
   | _, Const k -> const_same a k.kvalue
   | Neg x, Neg y -> const_same x y
   | ToFloat x, ToFloat y | Widen x, Widen y -> const_same x y
-  | ToUnion (i, x), ToUnion (j, y) -> i = j && const_same x y
-  | WidenUnion x, WidenUnion y -> const_same x y
+  (* (what a union holds, which another may hold too: a parameter int | None = -1 that stands for int = -1) *)
+  | (ToUnion (_, x) | WidenUnion x), _ -> const_same x b
+  | _, (ToUnion (_, y) | WidenUnion y) -> const_same a y
   | Arith (op, x1, x2), Arith (op', y1, y2) -> op = op' && const_same x1 y1 && const_same x2 y2
   | Call (Builtin { bk = WrapFixed w1; _ }, [ x ], _),
     Call (Builtin { bk = WrapFixed w2; _ }, [ y ], _) -> w1 = w2 && const_same x y
@@ -2721,7 +2722,7 @@ let add_makers menv classes =
     let stmt s = { A.s; sloc = loc } in
     let body =
       match Stdmods.missing_abstract cls with
-      | Some msg when Stdmods.checks_abstract cls -> [ stmt (raises msg) ]
+      | Some msg when Stdmods.raises_when_made cls -> [ stmt (raises msg) ]
       | Some msg -> error cls.cloc "%s, which cls(...) in a class method makes: not supported where the class does not derive from abc.ABC (CPython makes it)" msg
       | None -> (
         match bind_ctor cls npos kws with

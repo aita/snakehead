@@ -1123,8 +1123,8 @@ Each type-checks as mypy does (`tests/mypy_test.py`) and gives CPython's results
 
 `class Shape(Protocol)` declares attributes (`name: str`) and methods (bodies `...`). A class
 conforms by its members alone, with no inheritance: every attribute is one of its fields of
-the same type (invariant, as mypy has it), every method one of its methods with the same
-parameter types and the same result (or a subclass of a class result). Conformance is checked
+the same type (invariant, as mypy has it), every method one of its methods whose parameters take
+what the Protocol's do and whose result is one of the Protocol's (below). Conformance is checked
 at each use (`Types.conform_error`), and an error names what differs (`its method area is ()
 -> int, where Shape's is () -> float`).
 
@@ -1135,6 +1135,14 @@ A Protocol's method may have default values (`def seek(self, pos: int, whence: i
 Protocol gives, and the class's method must have one there. CPython gives the default of the object's class, and reads the names of
 its parameters: a call that leaves an argument out, or gives one by keyword, is an error where a class it may reach, or one below it, has
 another there (`Decl.check_protocol_calls`).
+
+**A method that takes more or gives less** (`tests/cases/protocol_wider.py`): a parameter may take a class above the Protocol's, that class or
+None, or a union that holds the Protocol's type or every member of its union; a result may be a class below, or a member, or some, of the
+Protocol's union. Not `float` for `int`, nor `Any`. The class is the same pointer; a union is another form of the value, so a call
+converts (`Hir.converted`). In C++ the wrapper, the concept and a template's call go through a function template beside the Protocol,
+`Reads_read_(o, size)` (`Protocol_cpp.converting_fn`), whose C++ converts by itself, or by `snakehead::wider` from one union to another. On the
+VM the call is that of dynamic code (`callmethod`), and where the class is known, its method's own with the arguments converted. A Protocol
+whose classes all have its forms keeps the plain call. Not yet: such a method taken as a value, on the VM.
 
 Two C++ shapes, by where the value is:
 
@@ -1186,6 +1194,8 @@ module that first names it. A `Source[Dog]` is given where a `Source[Animal]` is
 of a Protocol have no body here, so a class has nothing from it; its one other base is its base. A method that the class leaves out is an
 abstract one of its own (`Decl.leave_out`): its other methods may call it, a class below may have it, and to make an object of the class is an
 error, as in mypy, where CPython makes one whose method gives None (`tests/cases/protocol_left_out.py`, `tests/rejects/protocol_left_out*.py`).
+A call of a `type[C]`, or `cls()`, which may make one of a class below, is a TypeError where the class is `C` itself, as an ABC's is
+(`Stdmods.raises_when_made`, `tests/cases/protocol_left_out_type.py`).
 One that returns None is there as CPython has it (mypy takes it for left out too). An attribute that is left out is an error where an object is
 made. What the class has in another form than the Protocol asks is an error at its statement. `super().m()` of a method that has no body is an
 error, of a Protocol's or of an abstract class's (`...` alone), unless it returns None.

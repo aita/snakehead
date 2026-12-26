@@ -1028,6 +1028,11 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let gives t u = equal_ty t u || (match (u, t) with TClass b, TClass d -> not (is_protocol b) && subclass d b | _ -> false) in
     (* (what is only read: an object where one or None is expected too, the same pointer) *)
     let reads t u = gives t u || (match (u, t) with TOptional (TClass _ as b), (TClass _ as d | TOptional (TClass _ as d)) -> gives d b | _ -> false) in
+    (* [u] takes every value of type [t]: the same one, or converted where it is a union (Hir.converted) *)
+    let takes u t = reads t u || (match base_ty u, base_ty t with
+        | TUnion us, TUnion ts -> List.for_all (fun t -> List.exists (equal_ty t) us) ts
+        | TUnion us, t -> t <> TAny && List.exists (equal_ty t) us
+        | _ -> false) in
     let meth_err (pm : meth) =
       match find_method c pm.mname with
       (* a property is only read: a property of the class or a field gives it, of its type or of a class below it *)
@@ -1050,7 +1055,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in
         let pps = List.map (fun q -> q.pty) pm.msig.params in
-        let ret_ok = not (is_property cm) && gives cr pm.msig.ret in
+        let ret_ok = not (is_property cm) && takes pm.msig.ret cr in
         (* (whether the values are the same: Decl.check_protocol_calls, of the calls that leave one out) *)
         let other_default = if List.length cps <> List.length pps then None else
             List.find_opt (fun ((q : param), (r : param)) -> match q.pdefault, r.pdefault with
@@ -1067,7 +1072,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
           let q, r = Option.get other_kind in
           let kind (p : param) = match p.pkind with VarArgs | KwArgs -> "one of any number" | KwOnly -> "taken by keyword alone" | PosOnly -> "taken by position alone" | Positional -> "taken by position too" in
           Some (Printf.sprintf "the parameter %s of its method %s is %s, where %s's %s is %s" r.pname pm.mname (kind r) p.cname q.pname (kind q))
-        else if List.length cps = List.length pps && List.for_all2 equal_ty cps pps && ret_ok then
+        else if List.length cps = List.length pps && List.for_all2 takes cps pps && ret_ok then
           Option.map (fun ((q : param), (r : param)) ->
               Printf.sprintf "the parameter %s of its method %s has no default value, where %s's %s has one" r.pname pm.mname p.cname q.pname) other_default
         else Some (Printf.sprintf "its method %s is %s, where %s's is %s" pm.mname (sig_text cps cr) p.cname (sig_text pps pm.msig.ret)) in

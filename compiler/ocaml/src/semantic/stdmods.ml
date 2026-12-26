@@ -168,7 +168,25 @@ let unimplemented (c : Hir.cls) =
 
 (* Instantiating class [c] at [loc]: CPython's TypeError when it is abstract, at compile time.
    As mypy, whether or not it derives from ABC (CPython checks only under ABCMeta). *)
+(* The methods that a class leaves out of a Protocol it names among its bases, by the same key: the Protocol's name (Decl.leave_out) *)
+let left_out : (string, string) Hashtbl.t = Hashtbl.create 8
+
+(* The first method of those that [c] still leaves out, and the Protocol *)
+let still_left_out (c : Hir.cls) =
+  let rec whose (k : Hir.cls) n = match Hashtbl.find_opt left_out (abstract_key k n), k.base with
+    | Some p, _ -> Some (n, p)
+    | None, Some b -> whose b n
+    | None, None -> None in
+  match unimplemented (match c.origin with Some g -> g | None -> c) with
+  | n :: _ -> whose c n
+  | [] -> None
+
+(* Why no object of [c] can be made *)
 let missing_abstract (c : Hir.cls) =
+  match still_left_out c with
+  | Some (n, p) ->
+    Some (Printf.sprintf "%s cannot be made: it has no %s of its own, which the Protocol %s among its bases leaves without a body (as mypy; CPython makes the object, whose %s gives None)" c.cname n p n)
+  | None ->
   let c = match c.origin with Some g -> g | None -> c in
   match unimplemented c with
     | [] -> None
@@ -177,23 +195,15 @@ let missing_abstract (c : Hir.cls) =
       Some (Printf.sprintf "Can't instantiate abstract class %s without an implementation for abstract methods %s" c.cname
               (String.concat ", " (List.map (fun m -> "'" ^ m ^ "'") ms)))
 
-(* The methods that a class leaves out of a Protocol it names among its bases, by the same key: the Protocol's name (Decl.leave_out) *)
-let left_out : (string, string) Hashtbl.t = Hashtbl.create 8
-
-let check_instantiable loc (c : Hir.cls) =
-  let rec whose (k : Hir.cls) n = match Hashtbl.find_opt left_out (abstract_key k n), k.base with
-    | Some p, _ -> Some p
-    | None, Some b -> whose b n
-    | None, None -> None in
-  match unimplemented (match c.origin with Some g -> g | None -> c) with
-  | n :: _ when whose c n <> None ->
-    Syntax.Diag.error loc "%s cannot be made: it has no %s of its own, which the Protocol %s among its bases leaves without a body (as mypy; CPython makes the object, whose %s gives None)"
-      c.cname n (Option.get (whose c n)) n
-  | _ -> Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
+let check_instantiable loc (c : Hir.cls) = Option.iter (fun msg -> Syntax.Diag.error loc "%s" msg) (missing_abstract c)
 
 (* Whether CPython checks it too: [c] derives from abc.ABC. *)
 let rec checks_abstract (c : Hir.cls) =
   (c.cname = "ABC" && is_std_module c.cmod) || (match c.base with Some b -> checks_abstract b | None -> false)
+
+(* Whether what makes an object of [c] or of a class below it, as the program runs, raises where [c] cannot be made: CPython does for
+   the ABC's; of a class that leaves out a Protocol's method it makes one, whose method would give None for the type it names *)
+let raises_when_made c = checks_abstract c || still_left_out c <> None
 
 (* An abstract method's body that only says it is abstract: docstring, `...`, pass or raise
    NotImplementedError[(message)]. Gives the message the error reports when it runs. *)

@@ -1140,6 +1140,22 @@ let rec classes_in_ty acc = function
   | TFunc (ps, r) -> List.fold_left classes_in_ty acc (r :: ps)
   | _ -> acc
 
+(* Whether the method [pm] of a Protocol stands for one of a class with other forms of types: a parameter that takes a union where
+   pm's gives a member of it (int | None for int), a result that is a member of pm's (Types.conform_error lets them). A call through
+   the Protocol converts then: by a function template in C++ (Protocol_cpp), by the dynamic call in the VM. *)
+let converted (pm : meth) =
+  let differs (a : ty) (b : ty) = match base_ty a, base_ty b with
+    | (TUnion _ as a), (TUnion _ as b) -> not (equal_ty a b)
+    | TUnion _, _ | _, TUnion _ -> true
+    | _ -> false in
+  let rec go seen (pm : meth) =
+    not (is_property pm)
+    && List.exists (fun (cm : meth) ->
+        (List.length cm.msig.params = List.length pm.msig.params && List.exists2 (fun (p : param) (q : param) -> differs p.pty q.pty) pm.msig.params cm.msig.params)
+        || differs pm.msig.ret cm.msig.ret
+        || (is_protocol cm.mcls && not (List.memq cm seen) && go (cm :: seen) cm)) pm.moverrides in
+  is_protocol pm.mcls && go [ pm ] pm
+
 (* An override of another signature than its base's (a result of a subclass, more parameters, with
    defaults) is two methods: the bridge, of the base's name and signature, which a call through the
    base reaches, and the method itself under a hidden name, which the bridge calls (Decl.make_bridge).

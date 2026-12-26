@@ -80,6 +80,7 @@ from hir.hir import (
     is_default_text,
     is_exception_class,
 )
+from hir.type_ops import Types, other_forms
 from vm.image import Unsupported
 from vm.vm_code import BIAS, Code
 from vm.vm_layout import (
@@ -543,6 +544,8 @@ def into(g: Gen, code: Code, x: Expr, d: int) -> None:
         case BoundMethod(on, bound):
             m = bound
             o = on
+            if other_forms(m):
+                raise Unsupported("a method of a Protocol's value bound as a value, which a class has with other types", line)
             if generic_of(m.cls).kind == "protocol":
                 stands = receiver_class(g, on)
                 if stands is None:
@@ -1601,11 +1604,45 @@ def receiver_class(g: Gen, o: Expr) -> Cls | None:
             return None
 
 
+def as_form(target: Ty, x: Expr) -> Expr:
+    """The value as the type, a union that holds its type or every one of its members."""
+    match base_ty(target), base_ty(x.ty):
+        case TUnion(us), TUnion(ts):
+            return x if us == ts else Expr(Test("widen_union", x), target, x.line, x.col)
+        case TUnion(us), t:
+            return Expr(Test("to_union", x, us.index(t)), target, x.line, x.col) if t in us else x
+        case _:
+            return x
+
+
+def converting_call(g: Gen, code: Code, line: int, m: Meth, given: list[Expr], order: list[int], d: int) -> None:
+    """A call through a Protocol's method that a class has with other forms of its types (other_forms)."""
+    k = receiver_class(g, given[0])
+    own = None if k is None else find_method(k, m.name)
+    if k is not None and own is not None:
+        types = Types(g.program)
+        args = [Expr(given[0].e, TClass(k.index), given[0].line, given[0].col)]
+        args += [as_form(types.member_type(k, q.ty), x) for q, x in zip(own.params, given[1:])]
+        into(g, code, as_form(m.result, Expr(Call(CMethod(own), args, order), types.member_type(k, own.result), line)), d)
+        return
+    # (the class is not known: called as dynamic code does, which converts)
+    b = Builtin("dynamic", "callmethod:" + m.name, None, "form", "", True, True)
+    made = Expr(Call(CBuiltin(b), given[:1] + [any_box(a) for a in given[1:]], order), ANY, line)
+    match base_ty(m.result):
+        case TNone() | TAny():
+            into(g, code, made, d)
+        case _:
+            into(g, code, vm_dyn.dyn_to(m.result, line, made), d)
+
+
 def method_call(g: Gen, code: Code, line: int, named: Meth, virtual: bool, given: list[Expr], order: list[int], d: int) -> None:
     m = named
     args = given
     if m.host:
         raise NotPorted("hosts")
+    if other_forms(m):
+        converting_call(g, code, line, m, given, order, d)
+        return
     if generic_of(m.cls).kind == "protocol":
         k = receiver_class(g, args[0])
         found = None if k is None else find_method(k, m.name)

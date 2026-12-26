@@ -2501,6 +2501,28 @@ Target widen_union(const std::variant<Ts...>& v)
     return std::visit([](const auto& x) -> Target { return Target{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, v);
 }
 
+// A union given where another one is taken that holds every one of its members, which one being
+// known only where a template is used (a Protocol's method of a class that takes more or gives less)
+template <class Source>
+struct Wider {
+    const Source& v;
+    template <class... Ts>
+    operator std::variant<Ts...>() const
+    {
+        if constexpr (std::is_same_v<Source, std::variant<Ts...>>)
+            return v;
+        else if constexpr (variant_has<Source, std::variant<Ts...>>::value)
+            return std::variant<Ts...>{std::in_place_type<Source>, v};
+        else
+            return widen_union<std::variant<Ts...>>(v);
+    }
+};
+template <class Source>
+Wider<Source> wider(const Source& v)
+{
+    return {v};
+}
+
 // An overloaded function's implementation result (a union) as the union the chosen overload
 // gives: union_holds<Target>(v, function, expected, names, NarrowForm::overload) first, another
 // member a TypeError (4.3 row 12)

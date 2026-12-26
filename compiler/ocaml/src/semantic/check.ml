@@ -2553,7 +2553,7 @@ and cls_call ?recv fs loc args (kws : A.keyword list) =
     let shape = List.map (fun (k : A.keyword) -> Option.get k.arg) kws in
     match find_method c (Decl.maker_name c (List.length args) shape) with
     | Some m ->
-      Stdmods.(if not (checks_abstract c) then check_instantiable loc c);
+      Stdmods.(if not (raises_when_made c) then check_instantiable loc c);
       as_self @@ object_method_call fs loc (A.mk (A.Name "cls") loc) recv c m.mname (args @ List.map (fun (k : A.keyword) -> k.value) kws) []
     | None ->
       (* arguments its __init__ does not take: the error of C(...) *)
@@ -10878,7 +10878,7 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
     check_stmt fs { A.s = A.Raise (Some (A.mk (A.Call (A.mk (A.Name "TypeError") loc, [ A.mk (A.Constant (A.Str msg)) loc ], [])) loc), None); sloc = loc } in
   let make (d : cls) =
     match Stdmods.missing_abstract d with
-    | Some msg when Stdmods.checks_abstract d -> type_error msg
+    | Some msg when Stdmods.raises_when_made d -> type_error msg
     | _ -> [ mk_stmt (Assign (res, construct fs loc d args' kws')) loc ] in
   let is_class (d : cls) = mk (Compare (A.Eq, mk (Local tv) t.ty loc, mk (TypeRef (TClass d)) (TType (TClass d)) loc)) TBool loc in
   let other =

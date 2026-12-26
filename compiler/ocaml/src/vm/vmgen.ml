@@ -1275,6 +1275,8 @@ and into fc (x : expr) d =
      abc fc "FUNC" d 1 0; word fc (funcref (fn_link f))   (* (1, 0: its one object) *)
    | GenericRef (f, tys) when f.extern = None && f.captures = [] ->
      abc fc "FUNC" d 1 0; word fc (funcref (!request_func loc f (List.map resolve tys)))
+   | BoundMethod (_, m) when converted m ->
+     unsupported loc "a method of a %s value bound as a value, which a class has with other types" m.mcls.cname
    | BoundMethod (o, m) ->
      let o, m = if not (is_protocol m.mcls) then (o, m) else match base_ty (here_ty o) with
          | TClass c when not (is_protocol c) && not c.cbuiltin ->
@@ -2005,15 +2007,31 @@ and window fc loc (args : expr list) (order : int list) =
     base
   end
 
+(* The class of the program's that an object of a Protocol's type is of here, where that is known *)
+and known_here recv = match base_ty (here_ty recv) with
+  | TClass c when not (is_protocol c) && not c.cbuiltin -> Some c
+  | _ -> None
+
+(* [x] as a [target], a union that holds its type or every one of its members *)
+and as_form target (x : expr) = match base_ty target, base_ty x.ty with
+  | TUnion us, TUnion ts when not (equal_ty (TUnion us) (TUnion ts)) -> { x with e = WidenUnion x; ty = target }
+  | TUnion us, t -> (match List.find_index (equal_ty t) us with Some i -> { x with e = ToUnion (i, x); ty = target } | None -> x)
+  | _ -> x
+
 and call fc loc ty callee args order d =
   (* a Protocol's method on a type parameter bound by it (the checker types the receiver as the
      bound): the method of the class the parameter stands for here *)
+  match callee, args with
+  | Method m, recv :: others when converted m && known_here recv <> None && find_method (Option.get (known_here recv)) m.mname <> None ->
+    (* (whose types may have other forms) *)
+    let c = Option.get (known_here recv) in
+    let own = Option.get (find_method c m.mname) in
+    let others = List.map2 (fun (p : param) x -> as_form (Semantic.Types.member_ty c p.pty) x) own.msig.params others in
+    into fc (as_form m.msig.ret { e = Call (Method own, { recv with ty = TClass c } :: others, order); ty = Semantic.Types.member_ty c own.msig.ret; loc }) d
+  | _ ->
   let callee, args = match callee, args with
     | Method m, recv :: others when is_protocol m.mcls ->
-      let stands = match base_ty (here_ty recv) with
-        | TClass c when not (is_protocol c) && not c.cbuiltin -> Some c
-        | _ -> None in
-      (match stands with
+      (match known_here recv with
        (* (the receiver as that class: a method of a generic class above it is its instance's) *)
        | Some c -> (match find_method c m.mname with Some m' -> (Method m', { recv with ty = TClass c } :: others) | None -> (callee, { recv with ty = TClass c } :: others))
        | None -> (callee, args))
@@ -2091,6 +2109,13 @@ and call fc loc ty callee args order d =
   | Method m when is_default_text m -> unsupported loc "a format spec on an object in the VM"
   | Method m when is_protocol m.mcls && is_property m ->
     attr_native fc loc "attr.get" [ List.hd args; { e = Str m.mname; ty = TStr; loc } ] [ 0; 1 ] d
+  | Method m when converted m ->
+    (* ... whose class may have other forms of its types: called as dynamic code does, which converts *)
+    let xs = List.hd args :: List.map any_box (List.tl args) in
+    let call = Semantic.Builtin_facts.call_ (Dyn ("callmethod:" ^ m.mname)) TAny loc xs order in
+    (match base_ty m.msig.ret with
+     | TNone | TAny -> into fc call d
+     | _ -> into fc (dyn_to loc m.msig.ret call) d)
   | Method m when is_protocol m.mcls ->
     (* on a Protocol's value: the method its class has by that name *)
     let base = window fc loc args order in

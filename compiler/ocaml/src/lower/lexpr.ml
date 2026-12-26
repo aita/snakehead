@@ -2546,6 +2546,8 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
          if is_protocol m.mcls && is_property m then
            (* a Protocol's property: the class's property or its field (Protocol_cpp) *)
            C.Call (mark (C.Id (qualify m.mcls.cmod (Protocol_cpp.property_fn m.mcls m))), [ cr ])
+         else if converted m then
+           C.Call (mark (C.Id (qualify m.mcls.cmod (Protocol_cpp.property_fn m.mcls m))), cr :: List.tl cargs)
          else C.Call (mark target, List.tl cargs))
     | Super ({ mhost = Some x; _ } as m) ->
       let r, cr = Option.get recv in

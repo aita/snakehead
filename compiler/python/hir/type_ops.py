@@ -234,6 +234,31 @@ def is_property(m: Meth) -> bool:
     return m.is_property or m.user_property
 
 
+def is_union(t: Ty) -> bool:
+    match base_type(t):
+        case TUnion(_):
+            return True
+        case _:
+            return False
+
+
+def other_forms(m: Meth, seen: list[Meth] | None = None) -> bool:
+    """Whether the method of a Protocol stands for one of a class with other forms of types: a parameter that takes a union
+    where the Protocol's gives a member of it, a result that is a member of the Protocol's. A call through it converts."""
+    if generic_of(m.cls).kind != "protocol" or is_property(m):
+        return False
+    above = [m] if seen is None else [m, *seen]
+    for own in m.overrides:
+        types = [(m.result, own.result)]
+        if len(m.params) == len(own.params):
+            types += [(q.ty, r.ty) for q, r in zip(m.params, own.params)]
+        if any((is_union(a) or is_union(b)) and base_type(a) != base_type(b) for a, b in types):
+            return True
+        if not any(k is own for k in above) and other_forms(own, above):
+            return True
+    return False
+
+
 def has_class_value(c: Cls, name: str) -> bool:
     """Whether the class binds the name of a field of its objects too."""
     owner = field_owner(c, name)
@@ -1038,6 +1063,18 @@ class Types:
             case _:
                 return False
 
+    def takes(self, wanted: Ty, t: Ty) -> bool:
+        """Whether the type takes every value of the other: the same one, or converted where it is a union (other_forms)."""
+        if self.read_as(wanted, t):
+            return True
+        match base_type(wanted), base_type(t):
+            case TUnion(us), TUnion(ts):
+                return all(u in us for u in ts)
+            case TUnion(us), one:
+                return one != TAny() and one in us
+            case _:
+                return False
+
     def method_error(self, c: Cls, proto: Cls, m: Meth) -> str:
         if is_property(m):
             return self.property_error(c, proto, m)
@@ -1052,7 +1089,8 @@ class Types:
                 if not taken_as(q.kind, r.kind):
                     how = (how_taken(r.kind), how_taken(q.kind))
                     return f"the parameter {r.name} of its method {m.name} is {how[0]}, where {proto.name}'s {q.name} is {how[1]}"
-        if params == wanted and not is_property(own) and (result == m.result or self.narrower(m.result, result)):
+        fits = len(params) == len(wanted) and all(self.takes(u, t) for u, t in zip(params, wanted))
+        if fits and not is_property(own) and self.takes(m.result, result):
             for q, r in zip(m.params, own.params):
                 if q.default is not None and r.default is None:
                     return f"the parameter {r.name} of its method {m.name} has no default value, where {proto.name}'s {q.name} has one"

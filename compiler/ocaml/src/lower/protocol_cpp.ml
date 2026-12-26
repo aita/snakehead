@@ -26,6 +26,20 @@ let attr_fn (p : cls) f = Semantic.Names.join (Semantic.Names.cpp p.cname) (fnam
 (* The function that reads a property of a Protocol of any T that conforms: T's own property, or its field (Lexpr calls it) *)
 let property_fn (p : cls) (m : meth) = Semantic.Names.join (Semantic.Names.cpp p.cname) (Semantic.Names.cpp m.mname ^ "_")
 
+(* ... that calls a method whose parameters or result a class has in wider or narrower types (Hir.converted): what is a union on
+   both sides may be another there, and anything else converts by itself *)
+let is_union t = match base_ty t with TUnion _ -> true | _ -> false
+let converting_fn (p : cls) (me : meth) =
+  let n = Semantic.Names.cpp me.mname in
+  let name (q : param) = Semantic.Names.cpp q.pname in
+  let args = List.map (fun (q : param) -> if is_union q.pty then Printf.sprintf "snakehead::wider(%s)" (name q) else name q) me.msig.params in
+  let call = Printf.sprintf "o->%s(%s)" n (String.concat ", " args) in
+  let call = if is_union me.msig.ret then Printf.sprintf "snakehead::wider(%s)" call else call in
+  Printf.sprintf "// %s.%s of a T that conforms, whose method may take more or give less\ntemplate <class T>\ninline %s %s(const T& o%s)\n{\n    %s%s;\n}"
+    p.cname me.mname (ret_text me.msig.ret) (property_fn p me)
+    (String.concat "" (List.map (fun (q : param) -> ", " ^ param_ty q.pty ^ " " ^ name q) me.msig.params))
+    (if me.msig.ret = TNone then "" else "return ") call
+
 let params_text (me : meth) = List.map (fun (q : param) -> param_ty q.pty ^ " " ^ Semantic.Names.cpp q.pname) me.msig.params
 
 let lower_protocol src (p : cls) : C.decl list =
@@ -62,7 +76,8 @@ let lower_protocol src (p : cls) : C.decl list =
   let iface = C.DStruct (comment, name, Some "snakehead::Object", refs @ ctor @ virtuals @ object_, None) in
   (* the wrapper *)
   let forward (me : meth) =
-    let call = if is_property me then C.Call (C.Id (property_fn p me), [ C.Id "obj" ]) else
+    let call = if is_property me then C.Call (C.Id (property_fn p me), [ C.Id "obj" ])
+      else if converted me then C.Call (C.Id (property_fn p me), C.Id "obj" :: List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) else
       C.Call (C.Arrow (C.Id "obj", Semantic.Names.cpp me.mname), List.map (fun (q : param) -> C.Id (Semantic.Names.cpp q.pname)) me.msig.params) in
     C.MFunc { comment = []; ret = ret_text me.msig.ret; name = Semantic.Names.cpp me.mname; params = params_text me; qual = " override"; inits = [];
               body = [ C.s (if me.msig.ret = TNone then C.ExprS call else C.Return (Some call)) ]; fields = []; fsrc = None; prefix = "" } in
@@ -86,8 +101,9 @@ let lower_protocol src (p : cls) : C.decl list =
       let text = Printf.sprintf
                  "// %s.%s, a property, of a T that conforms: T's property, or its field\ntemplate <class T>\ninline %s %s(const T& o)\n{\n    if constexpr (requires { requires std::is_member_function_pointer_v<decltype(&std::remove_cvref_t<decltype(*o)>::%s)>; })\n        return o->%s();\n    else\n        return o->%s;\n}"
                  p.cname me.mname (ret_text me.msig.ret) (property_fn p me) n n n in
-      List.map (fun l -> C.DText l) (String.split_on_char '\n' text) @ [ C.DBlank ]) (List.filter is_property p.methods) in
-  if checked <> [] || property_fns <> [] then need "type_traits";
+      List.map (fun l -> C.DText l) (String.split_on_char '\n' text) @ [ C.DBlank ]) (List.filter is_property p.methods)
+    @ List.concat_map (fun me -> List.map (fun l -> C.DText l) (String.split_on_char '\n' (converting_fn p me)) @ [ C.DBlank ]) (List.filter converted p.methods) in
+  if checked <> [] || List.exists is_property p.methods then need "type_traits";
   let wmembers =
     [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;"; C.MField ("T", "obj", C.NoInit); C.MBlank;
       C.MFunc { comment = []; ret = ""; name = wrapper; params = [ "T obj" ]; qual = ""; inits = base_init @ [ ("obj", C.Id "obj") ];
@@ -114,6 +130,7 @@ let lower_protocol src (p : cls) : C.decl list =
           req_params := !req_params @ [ cty q.pty ^ " " ^ a ];
           a) me.msig.params in
       if is_property me then Printf.sprintf "%s(x);" (property_fn p me)
+      else if converted me then Printf.sprintf "%s(x%s);" (property_fn p me) (String.concat "" (List.map (( ^ ) ", ") args))
       else Printf.sprintf "x->%s(%s);" (Semantic.Names.cpp me.mname) (String.concat ", " args)) p.methods
     @ List.map (fun f -> Printf.sprintf "x->%s;" (fname f)) p.fields in
   let concept =
