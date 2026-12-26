@@ -22,7 +22,7 @@ using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::fn, py::li
 
 export namespace snk::field_ranges {
 
-// L9: class Edges:
+// L7: class Edges:
 // The largest and the smallest 64-bit ints fit; one more does not.
 struct Edges : Object {
     static const py::GcType gc_type;
@@ -33,16 +33,19 @@ struct Edges : Object {
     Int below{};
     std::int64_t small{};
 
+    // L10: def __init__(self) -> None:
     SNK_SMALL void init_();
 
+    // L17: def step(self) -> None:
     SNK_SMALL void step();
 
+    // L22: def flip(self) -> int:
     SNK_SMALL Int flip();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L28: class Turned:
+// L26: class Turned:
 // abs() and - of the smallest 64-bit int.
 struct Turned : Object {
     static const py::GcType gc_type;
@@ -50,16 +53,16 @@ struct Turned : Object {
     std::int64_t v{};
     Int w{};
 
-    // L31: def __init__(self) -> None:
+    // L29: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L35: def turn(self) -> None:
+    // L33: def turn(self) -> None:
     SNK_SMALL void turn();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L39: class Ball:
+// L37: class Ball:
 // Sums that a clamp brings back.
 struct Ball : Object {
     static const py::GcType gc_type;
@@ -67,32 +70,32 @@ struct Ball : Object {
     std::int64_t x{};
     std::int64_t vx{};
 
-    // L42: def __init__(self, seed: int) -> None:
+    // L40: def __init__(self, seed: int) -> None:
     SNK_SMALL void init_(Int seed);
 
-    // L46: def move(self) -> bool:
+    // L44: def move(self) -> bool:
     SNK_SMALL bool move();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L59: class Counter:
+// L57: class Counter:
 // A counter has no bound, wherever it starts.
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
 
-    // L62: def __init__(self) -> None:
+    // L60: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L65: def count(self) -> int:
+    // L63: def count(self) -> int:
     SNK_SMALL Int count();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L70: class Stopped(Exception):
+// L68: class Stopped(Exception):
 struct Stopped : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -100,7 +103,7 @@ struct Stopped : Exception {
     void trace_fields(py::Tracer&) const;
 };
 
-// L74: class Halfway:
+// L72: class Halfway:
 // A clamp that a raise, a return, a call or a loop comes before.
 struct Halfway : Object {
     static const py::GcType gc_type;
@@ -112,50 +115,50 @@ struct Halfway : Object {
     Int e{};
     list<Int> seen{};
 
-    // L77: def __init__(self) -> None:
+    // L75: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L85: def raises(self, stop: bool) -> None:
+    // L83: def raises(self, stop: bool) -> None:
     void raises(bool stop);
 
-    // L91: def divides(self, by: int) -> int:
+    // L89: def divides(self, by: int) -> int:
     SNK_SMALL Int divides(Int by);
 
-    // L97: def returns(self, early: bool) -> int:
+    // L95: def returns(self, early: bool) -> int:
     SNK_SMALL Int returns(bool early);
 
-    // L104: def look(self) -> None:
+    // L102: def look(self) -> None:
     SNK_SMALL void look();
 
-    // L109: def shows(self) -> None:
+    // L107: def shows(self) -> None:
     SNK_SMALL void shows();
 
-    // L114: def loops(self, n: int) -> None:
+    // L112: def loops(self, n: int) -> None:
     void loops(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L120: class Pair:
+// L118: class Pair:
 // Two names of one object.
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
 
-    // L123: def __init__(self) -> None:
+    // L121: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L126: def both(self, other: "Pair") -> None:
+    // L124: def both(self, other: "Pair") -> None:
     SNK_SMALL void both(Pair* other);
 
-    // L134: def twice(self, other: "Pair") -> int:
+    // L132: def twice(self, other: "Pair") -> int:
     SNK_SMALL Int twice(Pair* other);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L143: class Base:
+// L141: class Base:
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -163,72 +166,72 @@ struct Base : Object {
     Int shared{};
     Int own{};
 
-    // L144: def __init__(self) -> None:
+    // L142: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L149: def change(self) -> None:
+    // L147: def change(self) -> None:
     virtual void change();
 
-    // L152: def around(self) -> int:
+    // L150: def around(self) -> int:
     SNK_SMALL Int around();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L159: class Below(Base):
+// L157: class Below(Base):
 // A store in a class below is the field's too, and its method runs in the middle of the base's.
 struct Below : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L162: def change(self) -> None:
+    // L160: def change(self) -> None:
     SNK_SMALL void change() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L167: class Operations:
+// L165: class Operations:
 // Each operation in place, the ones that raise too.
 struct Operations : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
 
-    // L170: def __init__(self) -> None:
+    // L168: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L173: def run(self, k: int) -> None:
+    // L171: def run(self, k: int) -> None:
     SNK_SMALL void run(Int k);
 
-    // L184: def shift(self, k: int) -> None:
+    // L182: def shift(self, k: int) -> None:
     SNK_SMALL void shift(Int k);
 
-    // L187: def big(self, k: int) -> None:
+    // L185: def big(self, k: int) -> None:
     SNK_SMALL void big(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L194: class Constant:
+// L192: class Constant:
 // The same with constants: a machine integer after each.
 struct Constant : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     std::int64_t v{};
 
-    // L197: def __init__(self) -> None:
+    // L195: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L200: def run(self, up: int) -> int:
+    // L198: def run(self, up: int) -> int:
     Int run(Int up);
 
-    // L217: def half(self) -> int:
+    // L215: def half(self) -> int:
     SNK_SMALL Int half();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L222: class Late:
+// L220: class Late:
 // A field that may be read before it is set.
 struct Late : Object {
     static const py::GcType gc_type;
@@ -237,18 +240,16 @@ struct Late : Object {
     Int late{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L225: def __init__(self, early: bool) -> None:
+    // L223: def __init__(self, early: bool) -> None:
     SNK_SMALL void init_(bool early);
 
-    // L231: def bump(self) -> int:
+    // L229: def bump(self) -> int:
     SNK_SMALL Int bump();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Int TOP{};
-
-// L237: def steps(b: Base) -> Iterator[int]:
+// L235: def steps(b: Base) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct steps final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -272,7 +273,7 @@ struct steps final : Generator<Int, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L244: def add(k: int) -> int:
+// L242: def add(k: int) -> int:
 struct add_closure_0 {
     Pair* b;
     Int operator()(Int k);
@@ -280,27 +281,21 @@ struct add_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L243: def adder(b: Pair) -> Callable[[int], int]:
+// L241: def adder(b: Pair) -> Callable[[int], int]:
 fn<Int(Int)> adder(Pair* b);
 
-// L251: def attempt(h: Halfway, what: int) -> None:
+// L249: def attempt(h: Halfway, what: int) -> None:
 void attempt(Halfway* h, Int what);
 
-// L263: def swapped(e: Edges) -> None:
+// L261: def swapped(e: Edges) -> None:
 SNK_SMALL void swapped(Edges* e);
 
-// L267: def local(balls: list[Ball]) -> int:
+// L265: def local(balls: list[Ball]) -> int:
 // The same on an object that a local names.
 Int local(list<Ball*> balls);
 
-// L283: def main() -> None:
+// L281: def main() -> None:
 void main();
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
-{
-    py::trace(tracer, TOP);
-}
 
 // field_ranges.py's top, which the initialisation runs.
 void snk_h_top();
@@ -309,7 +304,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L283: def main() -> None:
+// L281: def main() -> None:
 void snk_h_start();
 
 // the names of class Edges for dynamic code (snakehead::dyn::ClassTable)

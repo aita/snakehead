@@ -3,8 +3,6 @@
 import copy
 from collections.abc import Callable, Iterator
 
-TOP = 2**63 - 1
-
 
 class Edges:
     """The largest and the smallest 64-bit ints fit; one more does not."""
@@ -12,7 +10,7 @@ class Edges:
     def __init__(self) -> None:
         self.top = 2**63 - 1
         self.low = -(2**63)
-        self.past = TOP
+        self.past = 2**63 - 1
         self.below = -(2**63)
         self.small = 2**62 - 1
 

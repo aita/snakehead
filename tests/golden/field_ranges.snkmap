@@ -162,353 +162,351 @@ l 911 915
 1198 68 error = Error   # backward compatibility
 1203 0 
 file field_ranges.cppm field_ranges.py
-0 343 main()
-27 9 class Edges:
-47 28 class Turned:
-64 39 class Ball:
-81 59 class Counter:
-96 70 class Stopped(Exception):
-105 74 class Halfway:
-141 120 class Pair:
-159 143 class Base:
-180 159 class Below(Base):
-192 167 class Operations:
-214 194 class Constant:
-233 222 class Late:
-253 237 def steps(b: Base) -> Iterator[int]:
-276 244 def add(k: int) -> int:
-g 332
-333 244 def add(k: int) -> int:
-g 335
-336 244 def add(k: int) -> int:
-g 338
-339 244 def add(k: int) -> int:
-g 357
-358 244 def add(k: int) -> int:
-g 360
-361 244 def add(k: int) -> int:
-g 378
-379 244 def add(k: int) -> int:
-g 382
-383 244 def add(k: int) -> int:
-g 402
-403 244 def add(k: int) -> int:
-g 405
-406 244 def add(k: int) -> int:
-g 456
-457 244 def add(k: int) -> int:
-g 459
-460 244 def add(k: int) -> int:
-g 463
-464 244 def add(k: int) -> int:
-g 467
-468 244 def add(k: int) -> int:
-g 471
-472 244 def add(k: int) -> int:
-g 474
-475 244 def add(k: int) -> int:
-g 477
-478 244 def add(k: int) -> int:
-g 498
-499 244 def add(k: int) -> int:
-g 501
-502 244 def add(k: int) -> int:
-g 505
-506 244 def add(k: int) -> int:
-g 530
-531 244 def add(k: int) -> int:
-g 533
-534 244 def add(k: int) -> int:
-g 536
-537 244 def add(k: int) -> int:
-g 549
-550 244 def add(k: int) -> int:
-g 570
-571 244 def add(k: int) -> int:
-g 573
-574 244 def add(k: int) -> int:
-g 577
-578 244 def add(k: int) -> int:
-g 581
-582 244 def add(k: int) -> int:
-g 601
-602 244 def add(k: int) -> int:
-g 604
-605 244 def add(k: int) -> int:
-g 608
-609 244 def add(k: int) -> int:
-g 632
-633 244 def add(k: int) -> int:
-g 636
-637 244 def add(k: int) -> int:
+0 341 main()
+27 7 class Edges:
+50 26 class Turned:
+67 37 class Ball:
+84 57 class Counter:
+99 68 class Stopped(Exception):
+108 72 class Halfway:
+144 118 class Pair:
+162 141 class Base:
+183 157 class Below(Base):
+195 165 class Operations:
+217 192 class Constant:
+236 220 class Late:
+254 235 def steps(b: Base) -> Iterator[int]:
+277 242 def add(k: int) -> int:
+g 327
+328 242 def add(k: int) -> int:
+g 330
+331 242 def add(k: int) -> int:
+g 333
+334 242 def add(k: int) -> int:
+g 352
+353 242 def add(k: int) -> int:
+g 355
+356 242 def add(k: int) -> int:
+g 373
+374 242 def add(k: int) -> int:
+g 377
+378 242 def add(k: int) -> int:
+g 397
+398 242 def add(k: int) -> int:
+g 400
+401 242 def add(k: int) -> int:
+g 451
+452 242 def add(k: int) -> int:
+g 454
+455 242 def add(k: int) -> int:
+g 458
+459 242 def add(k: int) -> int:
+g 462
+463 242 def add(k: int) -> int:
+g 466
+467 242 def add(k: int) -> int:
+g 469
+470 242 def add(k: int) -> int:
+g 472
+473 242 def add(k: int) -> int:
+g 493
+494 242 def add(k: int) -> int:
+g 496
+497 242 def add(k: int) -> int:
+g 500
+501 242 def add(k: int) -> int:
+g 525
+526 242 def add(k: int) -> int:
+g 528
+529 242 def add(k: int) -> int:
+g 531
+532 242 def add(k: int) -> int:
+g 544
+545 242 def add(k: int) -> int:
+g 565
+566 242 def add(k: int) -> int:
+g 568
+569 242 def add(k: int) -> int:
+g 572
+573 242 def add(k: int) -> int:
+g 576
+577 242 def add(k: int) -> int:
+g 596
+597 242 def add(k: int) -> int:
+g 599
+600 242 def add(k: int) -> int:
+g 603
+604 242 def add(k: int) -> int:
+g 627
+628 242 def add(k: int) -> int:
+g 631
+632 242 def add(k: int) -> int:
 file field_ranges.impl.cpp field_ranges.py
-0 343 main()
-26 31 def __init__(self) -> None:
-28 32 self.v = -(2**63)
-29 33 self.w = 0
-33 35 def turn(self) -> None:
-35 36 self.w = abs(self.v)
-39 42 def __init__(self, seed: int) -> None:
-41 43 self.x = seed % 500
-42 44 self.vx = seed % 300 - 150
-46 46 def move(self) -> bool:
-48 47 self.x += self.vx
-49 48 if self.x > 500:
-50 49 self.x = 500
-51 50 self.vx = -abs(self.vx)
-52 51 return True
-54 52 if self.x < 0:
-55 53 self.x = 0
-56 54 self.vx = abs(self.vx)
-57 55 return True
-59 56 return False
-63 62 def __init__(self) -> None:
-65 63 self.n = 2**63 - 3
-69 65 def count(self) -> int:
-71 66 self.n += 1
-72 67 return self.n
-76 77 def __init__(self) -> None:
-80 78 self.a = 0
-81 79 self.b = 0
-82 80 self.c = 0
-83 81 self.d = 0
-84 82 self.e = 0
-85 83 self.seen: list[int] = []
-f 77 86 77 __init__
-89 85 def raises(self, stop: bool) -> None:
-93 86 self.a += 2**61
-94 87 if stop:
-96 88 raise Stopped
-98 89 self.a = min(self.a, 100)
-f 90 99 85 raises
-102 91 def divides(self, by: int) -> int:
-106 92 self.b += 2**61
-108 93 n = 7 // by
-111 94 self.b = min(self.b, 100)
-112 95 return n
-f 103 113 91 divides
-116 97 def returns(self, early: bool) -> int:
-120 98 self.c += 2**61
-121 99 if early:
-122 100 return self.c
-124 101 self.c = min(self.c, 100)
-125 102 return self.c
-f 117 126 97 returns
-129 104 def look(self) -> None:
-131 105 self.seen.append(self.d)
-132 106 if self.d < 2**65:
-136 107 self.d += self.d
-141 109 def shows(self) -> None:
-145 110 self.d += 2**61
-146 111 self.look()
-147 112 self.d = min(self.d, 100)
-f 142 148 109 shows
-151 114 def loops(self, n: int) -> None:
-157 115 for _ in range(n):
-168 116 self.e += 2**61
-179 117 self.e = min(self.e, 100)
-f 152 180 114 loops
-183 123 def __init__(self) -> None:
-185 124 self.n = 1
-189 126 def both(self, other: "Pair") -> None:
-193 127 self.n = 2**62
-194 128 other.n = 5
-195 129 self.n += self.n
-196 130 other.n += 2**62
-197 131 self.n = min(self.n, 9)
-198 132 other.n = min(other.n, 9)
-f 190 199 126 both
-202 134 def twice(self, other: "Pair") -> int:
-204 135 if self.n < 100:
-205 136 other.n = 2**62
-206 137 r = self.n + self.n
-207 138 other.n = 1
-208 139 return r
-210 140 return 0
-214 144 def __init__(self) -> None:
-216 145 self.kept = 3
-217 146 self.shared = 3
-218 147 self.own = 0
-222 149 def change(self) -> None:
-224 150 self.kept = (self.kept * 5) & 255
-228 152 def around(self) -> int:
-232 153 self.own += 1
-233 154 self.change()
-234 155 self.own = min(self.own, 4)
-235 156 return self.own
-f 229 236 152 around
-239 162 def change(self) -> None:
-241 163 self.shared = 2**70
-245 164 self.own *= 2**40
-249 170 def __init__(self) -> None:
-251 171 self.v = 1000
-255 173 def run(self, k: int) -> None:
-259 174 self.v &= 4095
-260 175 self.v //= 3
-261 176 self.v %= 97
-262 177 self.v <<= 5
-263 178 self.v ^= 21
-264 179 self.v >>= 2
-265 180 self.v **= 2
-266 181 self.v -= 5000
-267 182 self.v %= k
-f 256 270 173 run
-273 184 def shift(self, k: int) -> None:
-278 185 self.v = (self.v >> k) & 1023
-f 274 281 184 shift
-284 187 def big(self, k: int) -> None:
-288 188 self.v = 3
-289 189 self.v %= 10**30 + k
-297 190 self.v &= 2**80 - 1 if k == 0 else 2**64 - 1
-305 191 self.v %= 1000
-f 285 306 187 big
-309 197 def __init__(self) -> None:
-311 198 self.v = 1000
-315 200 def run(self, up: int) -> int:
-319 201 self.v &= 4095
-320 202 self.v //= -3
-321 203 self.v %= 97
-322 204 self.v <<= 5
-323 205 self.v ^= 21
-324 206 self.v >>= 2
-325 207 self.v **= 2
-326 208 self.v -= 5000
-327 209 self.v *= 2**40
-328 210 self.v //= 2**38
-329 211 self.v += up % 7
-330 212 self.v = -self.v if self.v < 0 else min(self.v, 10**6)
-332 213 self.v += self.half() & 7
-335 214 self.v = max(self.v % 4001, 3)
-336 215 return self.v
-f 316 337 200 run
-340 217 def half(self) -> int:
-342 218 self.v = self.v // 2 % 5000
-343 219 return self.v
-347 225 def __init__(self, early: bool) -> None:
-349 226 self.first = 1
-350 227 if early:
-351 228 return
-353 229 self.late = 7
-357 231 def bump(self) -> int:
-362 232 self.late = (self.late + 1) % 100
-368 233 self.late += 1
-371 234 return self.late
-f 358 373 231 bump
-376 12 def __init__(self) -> None:
-378 13 self.top = 2**63 - 1
-379 14 self.low = -(2**63)
-380 15 self.past = TOP
-381 16 self.below = -(2**63)
-382 17 self.small = 2**62 - 1
-386 19 def step(self) -> None:
-388 20 self.past = 2**63
-392 21 self.below = -(2**63) - 1
-396 22 self.small = 2**62
-400 24 def flip(self) -> int:
-402 25 return -self.low + self.top
-418 238 while b.kept != 0:
-419 239 b.kept -= 1
-421 240 yield b.kept
-c 409 429 237 steps
-455 244 def add(k: int) -> int:
-457 245 b.n = (b.n + k) % 1000
-458 246 return b.n
-462 243 def adder(b: Pair) -> Callable[[int], int]:
-466 244 def add(k: int) -> int:
-468 248 return add
-f 463 469 243 adder
-472 251 def attempt(h: Halfway, what: int) -> None:
-476 252 try:
-477 253 if what == 0:
-478 254 h.raises(True)
-479 255 elif what == 1:
-480 256 h.divides(0)
-482 258 h.returns(True)
+0 341 main()
+26 10 def __init__(self) -> None:
+28 11 self.top = 2**63 - 1
+29 12 self.low = -(2**63)
+30 13 self.past = 2**63 - 1
+31 14 self.below = -(2**63)
+32 15 self.small = 2**62 - 1
+36 17 def step(self) -> None:
+38 18 self.past = 2**63
+42 19 self.below = -(2**63) - 1
+46 20 self.small = 2**62
+50 22 def flip(self) -> int:
+52 23 return -self.low + self.top
+56 29 def __init__(self) -> None:
+58 30 self.v = -(2**63)
+59 31 self.w = 0
+63 33 def turn(self) -> None:
+65 34 self.w = abs(self.v)
+69 40 def __init__(self, seed: int) -> None:
+71 41 self.x = seed % 500
+72 42 self.vx = seed % 300 - 150
+76 44 def move(self) -> bool:
+78 45 self.x += self.vx
+79 46 if self.x > 500:
+80 47 self.x = 500
+81 48 self.vx = -abs(self.vx)
+82 49 return True
+84 50 if self.x < 0:
+85 51 self.x = 0
+86 52 self.vx = abs(self.vx)
+87 53 return True
+89 54 return False
+93 60 def __init__(self) -> None:
+95 61 self.n = 2**63 - 3
+99 63 def count(self) -> int:
+101 64 self.n += 1
+102 65 return self.n
+106 75 def __init__(self) -> None:
+110 76 self.a = 0
+111 77 self.b = 0
+112 78 self.c = 0
+113 79 self.d = 0
+114 80 self.e = 0
+115 81 self.seen: list[int] = []
+f 107 116 75 __init__
+119 83 def raises(self, stop: bool) -> None:
+123 84 self.a += 2**61
+124 85 if stop:
+126 86 raise Stopped
+128 87 self.a = min(self.a, 100)
+f 120 129 83 raises
+132 89 def divides(self, by: int) -> int:
+136 90 self.b += 2**61
+138 91 n = 7 // by
+141 92 self.b = min(self.b, 100)
+142 93 return n
+f 133 143 89 divides
+146 95 def returns(self, early: bool) -> int:
+150 96 self.c += 2**61
+151 97 if early:
+152 98 return self.c
+154 99 self.c = min(self.c, 100)
+155 100 return self.c
+f 147 156 95 returns
+159 102 def look(self) -> None:
+161 103 self.seen.append(self.d)
+162 104 if self.d < 2**65:
+166 105 self.d += self.d
+171 107 def shows(self) -> None:
+175 108 self.d += 2**61
+176 109 self.look()
+177 110 self.d = min(self.d, 100)
+f 172 178 107 shows
+181 112 def loops(self, n: int) -> None:
+187 113 for _ in range(n):
+198 114 self.e += 2**61
+209 115 self.e = min(self.e, 100)
+f 182 210 112 loops
+213 121 def __init__(self) -> None:
+215 122 self.n = 1
+219 124 def both(self, other: "Pair") -> None:
+223 125 self.n = 2**62
+224 126 other.n = 5
+225 127 self.n += self.n
+226 128 other.n += 2**62
+227 129 self.n = min(self.n, 9)
+228 130 other.n = min(other.n, 9)
+f 220 229 124 both
+232 132 def twice(self, other: "Pair") -> int:
+234 133 if self.n < 100:
+235 134 other.n = 2**62
+236 135 r = self.n + self.n
+237 136 other.n = 1
+238 137 return r
+240 138 return 0
+244 142 def __init__(self) -> None:
+246 143 self.kept = 3
+247 144 self.shared = 3
+248 145 self.own = 0
+252 147 def change(self) -> None:
+254 148 self.kept = (self.kept * 5) & 255
+258 150 def around(self) -> int:
+262 151 self.own += 1
+263 152 self.change()
+264 153 self.own = min(self.own, 4)
+265 154 return self.own
+f 259 266 150 around
+269 160 def change(self) -> None:
+271 161 self.shared = 2**70
+275 162 self.own *= 2**40
+279 168 def __init__(self) -> None:
+281 169 self.v = 1000
+285 171 def run(self, k: int) -> None:
+289 172 self.v &= 4095
+290 173 self.v //= 3
+291 174 self.v %= 97
+292 175 self.v <<= 5
+293 176 self.v ^= 21
+294 177 self.v >>= 2
+295 178 self.v **= 2
+296 179 self.v -= 5000
+297 180 self.v %= k
+f 286 300 171 run
+303 182 def shift(self, k: int) -> None:
+308 183 self.v = (self.v >> k) & 1023
+f 304 311 182 shift
+314 185 def big(self, k: int) -> None:
+318 186 self.v = 3
+319 187 self.v %= 10**30 + k
+327 188 self.v &= 2**80 - 1 if k == 0 else 2**64 - 1
+335 189 self.v %= 1000
+f 315 336 185 big
+339 195 def __init__(self) -> None:
+341 196 self.v = 1000
+345 198 def run(self, up: int) -> int:
+349 199 self.v &= 4095
+350 200 self.v //= -3
+351 201 self.v %= 97
+352 202 self.v <<= 5
+353 203 self.v ^= 21
+354 204 self.v >>= 2
+355 205 self.v **= 2
+356 206 self.v -= 5000
+357 207 self.v *= 2**40
+358 208 self.v //= 2**38
+359 209 self.v += up % 7
+360 210 self.v = -self.v if self.v < 0 else min(self.v, 10**6)
+362 211 self.v += self.half() & 7
+365 212 self.v = max(self.v % 4001, 3)
+366 213 return self.v
+f 346 367 198 run
+370 215 def half(self) -> int:
+372 216 self.v = self.v // 2 % 5000
+373 217 return self.v
+377 223 def __init__(self, early: bool) -> None:
+379 224 self.first = 1
+380 225 if early:
+381 226 return
+383 227 self.late = 7
+387 229 def bump(self) -> int:
+392 230 self.late = (self.late + 1) % 100
+398 231 self.late += 1
+401 232 return self.late
+f 388 403 229 bump
+418 236 while b.kept != 0:
+419 237 b.kept -= 1
+421 238 yield b.kept
+c 409 429 235 steps
+455 242 def add(k: int) -> int:
+457 243 b.n = (b.n + k) % 1000
+458 244 return b.n
+462 241 def adder(b: Pair) -> Callable[[int], int]:
+466 242 def add(k: int) -> int:
+468 246 return add
+f 463 469 241 adder
+472 249 def attempt(h: Halfway, what: int) -> None:
+476 250 try:
+477 251 if what == 0:
+478 252 h.raises(True)
+479 253 elif what == 1:
+480 254 h.divides(0)
+482 256 h.returns(True)
 l 477 484
-485 260 print(type(e).__name__)
+485 258 print(type(e).__name__)
 l 485 486
-f 473 487 251 attempt
-490 263 def swapped(e: Edges) -> None:
-494 264 e.top, e.low = e.low, e.top
-f 491 497 263 swapped
-501 267 def local(balls: list[Ball]) -> int:
-505 269 total = 0
-506 270 for ball in balls:
-507 271 ball.x += 1000
-508 272 if ball.x > 500:
-509 273 ball.x = 500
-511 274 x = ball.x + ball.vx
-512 275 if x < 0:
-513 276 x = 0
-515 277 ball.x = x
-516 278 total += ball.x
-517 279 ball.x = min(ball.x, 500)
-519 280 return total
-f 502 520 267 local
-523 283 def main() -> None:
-551 284 e = Edges()
-552 285 print(e.top, e.low, e.past, e.below, e.small, e.flip(), e.top + 1, e.low - 1, -e.low, abs(e.low), e.top * e.top)
-555 286 e.step()
-556 287 print(e.past, e.below, e.small, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
-559 288 swapped(e)
-562 289 print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top), hash(e.low), e.low == 2**63 - 1, float(e.top))
-575 290 t = Turned()
-576 291 t.turn()
-577 292 print(t.v, t.w, t.w - 1)
-578 293 balls = [Ball(74755 * k) for k in range(5)]
-588 294 print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for b in balls], local(balls), [b.x for b in balls])
-612 295 c = Counter()
-614 296 print([c.count() for _ in range(5)])
-624 297 h = Halfway()
-625 298 for _ in range(6):
-628 299 for what in range(3):
-631 300 attempt(h, what)
-634 301 h.shows()
-635 302 h.loops(1)
-638 303 print(h.a, h.b, h.c, h.d, h.e, h.seen)
-639 304 h.raises(False)
-640 305 h.loops(9)
-642 306 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
-647 307 p, q = Pair(), Pair()
-650 308 p.both(q)
-651 309 print(p.n, q.n)
-652 310 p.both(p)
-654 311 print(p.n, p.twice(p), p.twice(q), q.n)
-658 312 add = adder(p)
-660 313 print([add(k) for k in (1, 998, 2**70)], p.n)
-673 314 b, d = Base(), Below()
-678 315 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
-698 316 d.kept = 3
-700 317 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
-717 318 o = Operations()
-718 319 for k in (7, 1000, 2**65, 0):
-725 320 try:
-726 321 o.run(k)
-727 322 print(o.v)
+f 473 487 249 attempt
+490 261 def swapped(e: Edges) -> None:
+494 262 e.top, e.low = e.low, e.top
+f 491 497 261 swapped
+501 265 def local(balls: list[Ball]) -> int:
+505 267 total = 0
+506 268 for ball in balls:
+507 269 ball.x += 1000
+508 270 if ball.x > 500:
+509 271 ball.x = 500
+511 272 x = ball.x + ball.vx
+512 273 if x < 0:
+513 274 x = 0
+515 275 ball.x = x
+516 276 total += ball.x
+517 277 ball.x = min(ball.x, 500)
+519 278 return total
+f 502 520 265 local
+523 281 def main() -> None:
+551 282 e = Edges()
+552 283 print(e.top, e.low, e.past, e.below, e.small, e.flip(), e.top + 1, e.low - 1, -e.low, abs(e.low), e.top * e.top)
+555 284 e.step()
+556 285 print(e.past, e.below, e.small, e.past - 1 == e.top, e.top // -1, e.low // -1, e.low % -1, ~e.top, e.top.bit_length())
+559 286 swapped(e)
+562 287 print(e.top, e.low, [e.top, e.low], {e.top: e.low}, f"{e.top:,} {e.low:x}", str(e.top), hash(e.low), e.low == 2**63 - 1, float(e.top))
+575 288 t = Turned()
+576 289 t.turn()
+577 290 print(t.v, t.w, t.w - 1)
+578 291 balls = [Ball(74755 * k) for k in range(5)]
+588 292 print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for b in balls], local(balls), [b.x for b in balls])
+612 293 c = Counter()
+614 294 print([c.count() for _ in range(5)])
+624 295 h = Halfway()
+625 296 for _ in range(6):
+628 297 for what in range(3):
+631 298 attempt(h, what)
+634 299 h.shows()
+635 300 h.loops(1)
+638 301 print(h.a, h.b, h.c, h.d, h.e, h.seen)
+639 302 h.raises(False)
+640 303 h.loops(9)
+642 304 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
+647 305 p, q = Pair(), Pair()
+650 306 p.both(q)
+651 307 print(p.n, q.n)
+652 308 p.both(p)
+654 309 print(p.n, p.twice(p), p.twice(q), q.n)
+658 310 add = adder(p)
+660 311 print([add(k) for k in (1, 998, 2**70)], p.n)
+673 312 b, d = Base(), Below()
+678 313 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
+698 314 d.kept = 3
+700 315 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
+717 316 o = Operations()
+718 317 for k in (7, 1000, 2**65, 0):
+725 318 try:
+726 319 o.run(k)
+727 320 print(o.v)
 l 726 728
-730 324 print("ZeroDivisionError", z, o.v)
+730 322 print("ZeroDivisionError", z, o.v)
 l 729 733
-736 325 try:
-737 326 o.shift(3)
-738 327 o.shift(-1)
+736 323 try:
+737 324 o.shift(3)
+738 325 o.shift(-1)
 l 737 739
-741 329 print("ValueError", v, o.v)
+741 327 print("ValueError", v, o.v)
 l 740 743
-744 330 o.big(0)
-745 331 print(o.v)
-746 332 con = Constant()
-748 333 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
-766 334 late = Late(False)
-768 335 print(late.bump(), late.bump())
-771 336 try:
-773 337 print(Late(True).bump())
+744 328 o.big(0)
+745 329 print(o.v)
+746 330 con = Constant()
+748 331 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
+766 332 late = Late(False)
+768 333 print(late.bump(), late.bump())
+771 334 try:
+773 335 print(Late(True).bump())
 l 772 776
-778 339 print(a)
+778 337 print(a)
 l 777 780
-f 524 781 283 main
+f 524 781 281 main
 784 3 import copy
-790 6 TOP = 2**63 - 1
-f 785 791 1 <module>
-795 3 import copy
-814 283 def main() -> None:
-819 343 main()
+f 785 789 1 <module>
+807 281 def main() -> None:
+812 341 main()

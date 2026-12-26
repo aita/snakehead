@@ -9,5 +9,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "field_ranges.py", 
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::field_ranges::snk_h_start, argc, argv, &snk_module_, 343);
+    return snakehead::run_main(snk::field_ranges::snk_h_start, argc, argv, &snk_module_, 341);
 }

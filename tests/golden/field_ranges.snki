@@ -77,4 +77,4 @@ def local(balls: list[Ball]) -> int: may raise KeyboardInterrupt, RecursionError
 def main() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 def $start() -> None: may raise RecursionError, OverflowError, KeyboardInterrupt, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, Stopped; may allocate
-cpp-interface 4629b8e17591972410eb81fcd29b525f
+cpp-interface 40417962c9748dcd841e3f2f6163f776
