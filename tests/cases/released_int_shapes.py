@@ -1,7 +1,7 @@
 # Two locals that one statement makes (a, b = 1, 1) and later ones assign, with a collection between: big
 # ints given back at once, in loops, a generator, a handler, comparisons and a str that grows.
 import gc
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 
 
 def f(a: int) -> int:
@@ -98,7 +98,7 @@ def pairs(a: int) -> list[int]:
 
 
 def lam(a: int) -> int:
-    g = lambda x: x * a * f(x) * f(a)
+    g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
     return g(a) + a * f(a) * f(a)
 
 

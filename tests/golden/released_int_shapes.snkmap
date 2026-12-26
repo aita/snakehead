@@ -9,7 +9,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 file released_int_shapes.cppm released_int_shapes.py
 0 160 main()
 22 29 def gen(a: int) -> Generator[int, int, None]:
-90 101 g = lambda x: x * a * f(x) * f(a)
+90 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
 file released_int_shapes.impl.cpp released_int_shapes.py
 0 160 main()
 35 30 q = a * a * (yield 1) * (yield 2)
@@ -106,10 +106,10 @@ f 542 674 85 grow
 677 96 def pairs(a: int) -> list[int]:
 682 97 return [x * a * f(x) * f(x) for x in range(3)]
 f 678 705 96 pairs
-707 101 g = lambda x: x * a * f(x) * f(a)
+707 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
 f 708 725 101 <lambda>
 733 100 def lam(a: int) -> int:
-738 101 g = lambda x: x * a * f(x) * f(a)
+738 101 g: Callable[[int], int] = lambda x: x * a * f(x) * f(a)
 744 102 return g(a) + a * f(a) * f(a)
 f 734 757 100 lam
 760 105 def par(n: int) -> int:
