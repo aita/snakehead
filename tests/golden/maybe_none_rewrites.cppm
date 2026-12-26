@@ -99,7 +99,7 @@ void tried(snakehead::Int k, snakehead::Int x);
 // L68: def first[S](x: S | None, y: S) -> S:
 template <class S> S first(std::variant<S, std::monostate> x, S y)
 {
-    return x.index() == 1 ? y : *std::get_if<0>(&x);
+    return x.index() == 1 ? y : snakehead::value_of<S>(x);
 }
 
 // The module variables that hold references: roots of the collector.

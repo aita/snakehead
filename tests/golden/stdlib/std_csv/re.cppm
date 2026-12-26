@@ -809,8 +809,7 @@ template <class AnyStr> std::variant<AnyStr, std::monostate> Match<AnyStr>::_par
     SNK_CHECK(268);
     SNK_ROOTS(snakehead::ctx(), AnyStr);
     snakehead::shadow::root<0>(snk_roots_, string_1);
-    return std::variant<AnyStr, std::monostate>{std::in_place_index<0>,
-                                                ::snk::re::_cut<AnyStr>(string_1, a, _to_1)};
+    return snakehead::optional_of<AnyStr>(::snk::re::_cut<AnyStr>(string_1, a, _to_1));
 }
 
 // L270: def group(self, group: int | str = 0, /) -> AnyStr | Any:
@@ -1056,8 +1055,7 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
     bool k_cut_1 = false;
     snakehead::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(t), snakehead::list<AnyStr>,
-              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
-              std::variant<AnyStr, std::monostate>);
+              snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, t);
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -1074,13 +1072,10 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
             snakehead::shadow::root<6>(snk_roots_, k_big_1);
             snakehead::shadow::root_moved<5>(snk_roots_, k_range_1);
             std::variant<AnyStr, std::monostate> part = _part(t->groups.unchecked(k_big_1.value()));
-            snakehead::shadow::root<7>(snk_roots_, part);
             SNK_CHECK(337);
             if (part.index() != 1) {
-                out_.append(*std::get_if<0>(&part));
-                snakehead::shadow::root<7>(snk_roots_, part);
+                out_.append(snakehead::value_of<AnyStr>(part));
             }
-            snakehead::shadow::unroot<7>(snk_roots_);
             // L340: out.append(t.literals[k + 1])
             AnyStr item_2 = snakehead::unfilled<AnyStr>();
             SNK_REQUIRE(t->literals.item(k_big_1.value() + 1, item_2), 340);
@@ -1089,13 +1084,10 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
     } else {
         for (std::int64_t k = k_a_1; k < k_b_1; k++) {
             std::variant<AnyStr, std::monostate> part = _part(t->groups.unchecked(k));
-            snakehead::shadow::root<7>(snk_roots_, part);
             SNK_CHECK(337);
             if (part.index() != 1) {
-                out_.append(*std::get_if<0>(&part));
-                snakehead::shadow::root<7>(snk_roots_, part);
+                out_.append(snakehead::value_of<AnyStr>(part));
             }
-            snakehead::shadow::unroot<7>(snk_roots_);
             // L340: out.append(t.literals[k + 1])
             AnyStr item_3 = snakehead::unfilled<AnyStr>();
             SNK_REQUIRE(t->literals.item(k + 1, item_3), 340);
@@ -1597,7 +1589,7 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(string), decltype(maxsplit),
               ::snk::re::_engine::State*, snakehead::list<std::variant<AnyStr, std::monostate>>,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>,
-              snakehead::Int);
+              snakehead::Int, AnyStr, AnyStr);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, string);
     snakehead::shadow::root<2>(snk_roots_, maxsplit);
@@ -1629,8 +1621,9 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
         }
         if (!and_1)
             break;
-        out_.append(std::variant<AnyStr,
-                    std::monostate>{std::in_place_index<0>, ::snk::re::_cut<AnyStr>(string, snakehead::fixed_sub<std::int64_t>(last, st->begin), snakehead::fixed_sub<std::int64_t>(st->start, st->begin))});
+        out_.append(snakehead::optional_of<AnyStr>(::snk::re::_cut<AnyStr>(string,
+                                                                           snakehead::fixed_sub<std::int64_t>(last, st->begin),
+                                                                           snakehead::fixed_sub<std::int64_t>(st->start, st->begin))));
         // L492: for i in range(self.groups):
         //           if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
         //               out.append(_marked(string, st, i))
@@ -1674,9 +1667,11 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
                 if (and_2) {
                     // L494: out.append(_marked(string, st, i))
                     AnyStr _marked_1 = ::snk::re::_marked<AnyStr>(string, st, i_big_1);
+                    snakehead::shadow::root<10>(snk_roots_, _marked_1);
                     SNK_CHECK(494);
-                    out_.append(std::variant<AnyStr,
-                                std::monostate>{std::in_place_index<0>, _marked_1});
+                    out_.append(snakehead::optional_of<AnyStr>(_marked_1));
+                    snakehead::shadow::root<10>(snk_roots_, _marked_1);
+                    snakehead::shadow::unroot<10>(snk_roots_);
                 } else {
                     out_.append(std::variant<AnyStr, std::monostate>{std::in_place_index<1>});
                 }
@@ -1701,9 +1696,11 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
                 if (and_3) {
                     // L494: out.append(_marked(string, st, i))
                     AnyStr _marked_2 = ::snk::re::_marked<AnyStr>(string, st, i);
+                    snakehead::shadow::root<11>(snk_roots_, _marked_2);
                     SNK_CHECK(494);
-                    out_.append(std::variant<AnyStr,
-                                std::monostate>{std::in_place_index<0>, _marked_2});
+                    out_.append(snakehead::optional_of<AnyStr>(_marked_2));
+                    snakehead::shadow::root<11>(snk_roots_, _marked_2);
+                    snakehead::shadow::unroot<11>(snk_roots_);
                 } else {
                     out_.append(std::variant<AnyStr, std::monostate>{std::in_place_index<1>});
                 }
@@ -1714,8 +1711,9 @@ template <class AnyStr> snakehead::list<std::variant<AnyStr, std::monostate>> Pa
         st->advance();
     }
     snakehead::shadow::unroot<2>(snk_roots_);
-    out_.append(std::variant<AnyStr,
-                std::monostate>{std::in_place_index<0>, ::snk::re::_cut<AnyStr>(string, snakehead::fixed_sub<std::int64_t>(last, st->begin), snakehead::fixed_sub<std::int64_t>(st->end, st->begin))});
+    out_.append(snakehead::optional_of<AnyStr>(::snk::re::_cut<AnyStr>(string,
+                                                                       snakehead::fixed_sub<std::int64_t>(last, st->begin),
+                                                                       snakehead::fixed_sub<std::int64_t>(st->end, st->begin))));
     snakehead::shadow::unroot<1>(snk_roots_);
     _left(st);
     return out_;

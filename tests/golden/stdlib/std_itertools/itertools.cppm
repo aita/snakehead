@@ -564,7 +564,7 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
     case 0:
         it = iterable;
         if (initial.index() != 1) {
-            total = *std::get_if<0>(&initial);
+            total = snakehead::value_of<T>(initial);
         } else {
             // L98: first = _take(it)
             _take_1 = ::snk::itertools::_take<T>(it);
@@ -1632,7 +1632,7 @@ template <class T> bool zip_longest<T>::snk_h_step(std::pair<std::variant<T, std
                 if (snakehead::len(got) == 0) {
                     adone = true;
                 } else {
-                    x = std::variant<T, std::monostate>{std::in_place_index<0>, got.unchecked(0)};
+                    x = snakehead::optional_of<T>(got.unchecked(0));
                 }
             }
             if (!bdone) {
@@ -1646,7 +1646,7 @@ template <class T> bool zip_longest<T>::snk_h_step(std::pair<std::variant<T, std
                 if (snakehead::len(got) == 0) {
                     bdone = true;
                 } else {
-                    y = std::variant<T, std::monostate>{std::in_place_index<0>, got.unchecked(0)};
+                    y = snakehead::optional_of<T>(got.unchecked(0));
                 }
             }
             if (adone && bdone) {

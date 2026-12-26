@@ -418,7 +418,7 @@ template <class K, class V> std::variant<V, std::monostate> ChainMap<K, V>::get(
             // L1120: return mapping[key]
             V item_1 = snakehead::unfilled<V>();
             SNK_REQUIRE(mapping.item(key, item_1), 1120);
-            return std::variant<V, std::monostate>{std::in_place_index<0>, item_1};
+            return snakehead::optional_of<V>(item_1);
         }
     }
     return default_;

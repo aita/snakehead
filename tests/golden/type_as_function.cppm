@@ -245,8 +245,10 @@ template <class T> std::variant<T, std::monostate> maybe(snakehead::str text,
         snakehead::shadow::root<0>(snk_roots_, text);
         SNK_CHECK(44);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<2>(snk_roots_, value_1 = std::variant<T,
-                                   std::monostate>{std::in_place_index<0>, result_1});
+        snakehead::shadow::root<2>(snk_roots_, value_1 = snakehead::optional_of<T>(result_1));
+        snakehead::shadow::root<3>(snk_roots_, result_1);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::safe_point();
     }
     return value_1;
 }

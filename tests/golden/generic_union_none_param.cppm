@@ -67,7 +67,7 @@ template <class T> T opt(std::variant<T, std::monostate> x, T d)
     if (x.index() == 1) {
         return d;
     }
-    return *std::get_if<0>(&x);
+    return snakehead::value_of<T>(x);
 }
 
 // L14: def lst[T](xs: list[T] | None, d: T) -> T:
@@ -94,7 +94,7 @@ template <class T> T later(T d, std::variant<T, std::monostate> x)
     if (x.index() == 1) {
         return d;
     }
-    return *std::get_if<0>(&x);
+    return snakehead::value_of<T>(x);
 }
 
 // L36: def is_or_s(n: int) -> int | str:

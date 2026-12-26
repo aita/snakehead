@@ -30,7 +30,7 @@ template <class T> T dflt(T a, T b = 0)
 template <class T> T second(T a, std::variant<T, std::monostate> b = std::variant<T,
                             std::monostate>{std::in_place_index<1>})
 {
-    return b.index() == 1 ? a : *std::get_if<0>(&b);
+    return b.index() == 1 ? a : snakehead::value_of<T>(b);
 }
 
 // L11: def run() -> None:

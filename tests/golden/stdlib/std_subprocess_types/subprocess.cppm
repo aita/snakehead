@@ -633,7 +633,7 @@ template <class T> T CompletedProcess<T>::stdout_()
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("CompletedProcess.stdout is None: it was not captured (stdout=PIPE or capture_output=True)"))),
                   183);
     }
-    return *std::get_if<0>(&out_);
+    return snakehead::value_of<T>(out_);
 }
 
 // L187: def stderr(self) -> T:
@@ -646,7 +646,7 @@ template <class T> T CompletedProcess<T>::stderr_()
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("CompletedProcess.stderr is None: it was not captured (stderr=PIPE or capture_output=True)"))),
                   190);
     }
-    return *std::get_if<0>(&err);
+    return snakehead::value_of<T>(err);
 }
 
 // L193: def __repr__(self) -> str:
@@ -667,9 +667,9 @@ template <class T> snakehead::str CompletedProcess<T>::repr_()
     snakehead::shadow::root<1>(snk_roots_, shown);
     if (_stdout.index() != 1) {
         // L196: shown += f", stdout={self._stdout!r}"
-        SNK_REQUIRE(snakehead::holds_member<0>(_stdout, "field '_stdout' of 'CompletedProcess'", "T", "T|NoneType"),
+        SNK_REQUIRE(snakehead::holds_value<T>(_stdout, "field '_stdout' of 'CompletedProcess'", "T", "T|NoneType"),
                     196);
-        snakehead::str tmp_1 = snakehead::str(repr_text(*std::get_if<0>(&_stdout)));
+        snakehead::str tmp_1 = snakehead::str(repr_text(snakehead::value_of<T>(_stdout)));
         snakehead::shadow::root<2>(snk_roots_, tmp_1);
         SNK_CHECK(196);
         snakehead::shadow::root<1>(snk_roots_,
@@ -680,9 +680,9 @@ template <class T> snakehead::str CompletedProcess<T>::repr_()
     }
     if (_stderr.index() != 1) {
         // L198: shown += f", stderr={self._stderr!r}"
-        SNK_REQUIRE(snakehead::holds_member<0>(_stderr, "field '_stderr' of 'CompletedProcess'", "T", "T|NoneType"),
+        SNK_REQUIRE(snakehead::holds_value<T>(_stderr, "field '_stderr' of 'CompletedProcess'", "T", "T|NoneType"),
                     198);
-        snakehead::str tmp_2 = snakehead::str(repr_text(*std::get_if<0>(&_stderr)));
+        snakehead::str tmp_2 = snakehead::str(repr_text(snakehead::value_of<T>(_stderr)));
         snakehead::shadow::root<3>(snk_roots_, tmp_2);
         SNK_CHECK(198);
         snakehead::shadow::root<1>(snk_roots_,

@@ -146,7 +146,7 @@ template <class T> T give(std::variant<T, std::monostate> x, T d)
     static constexpr snakehead::Function fn_{"give", "maybe_none_places.py", 23};
     SNK_FRAME(T);
     SNK_ENTER();
-    return x.index() != 1 ? *std::get_if<0>(&x) : d;
+    return x.index() != 1 ? snakehead::value_of<T>(x) : d;
 }
 
 // L30: def setname(s: str) -> None:
