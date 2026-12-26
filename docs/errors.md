@@ -73,15 +73,6 @@ err_any.py:5:12: error: an Any value must be narrowed before arithmetic: test is
 
 In typed code, test it (`if isinstance(x, int):`) or use a type instead of `Any`.
 
-## Printing an object
-
-<!-- from: examples/err_object.err -->
-```
-err_object.py:6:7: error: printing a Point is not supported yet
-```
-
-CPython would show its address. Give the class `__repr__` or `__str__`, or make it a `@dataclass`.
-
 ## Iterating a set
 
 <!-- from: examples/err_set.err -->

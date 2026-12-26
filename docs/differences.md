@@ -629,9 +629,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 - Proofs about indexes beyond linear inequalities (docs/design/relations.md): products of two
   values (`y * w + x` in a flat grid), what holds of every element (the rows of a grid all of one
   length), what a function gives back; no hoisting of loop-invariant conversions.
-- Classes beyond the supported part: printing an object without `__str__`, `__repr__` or a
-  generated `__repr__` (CPython shows its address: rejected, as is printing a
-  `@dataclass(repr=False)` object; so is `repr()` of a declared type whose class has only
+- Classes beyond the supported part: printing a `@dataclass(repr=False)` object (CPython shows its
+  address, as Snakehead does for a class that is no dataclass; so is `repr()` of a declared type whose class has only
   `__str__`, even where a subclass adds `__repr__`), a format spec on an object whose class has
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
