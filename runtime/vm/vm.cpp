@@ -4540,6 +4540,11 @@ slog::Value log_any(slog::Convert& c, Word w)
         });
     if (is_set_object(o))
         return snakehead::raise_kind(FaultKind::TypeError, "log: a set has no order; pass sorted(s)"), slog::Value();
+    // an Enum's member of dynamic code (stdlib/_enum.py): Color.RED, whatever its __str__ and __repr__
+    if (const VClass* k = script_class(w); k != nullptr && std::ranges::find(k->fields, "_sort_order_") != k->fields.end())
+        if (const auto at = std::ranges::find(k->fields, "_name_"); at != k->fields.end())
+            if (const Word name = fields_of(o)[at - k->fields.begin()]; any_kind(name) == A_OBJ && name.p->type == &StrObject::gc_type)
+                return c.text(std::string(any_type_name(w)) + "." + std::string(as_str(name).view()));
     return log_object(c, {w, nullptr, 0});
 }
 
