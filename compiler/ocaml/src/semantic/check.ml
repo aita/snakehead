@@ -2501,6 +2501,8 @@ and field_access fs loc (b : expr) attr =
            the object *)
         self_result fs loc c m.mcls m.msig.ret (fun t -> mk (Call (Method m, [ b ], [ 0 ])) t loc)
       | Some m when dynamic_now () && Decl.replaced m -> dyn ("getattr:" ^ attr) TAny loc [ b ]
+      | Some m when Decl.replaced m ->
+        error loc "%s.%s as a value: the program sets an attribute of that name on objects of dynamic code, which typed code does not look up: write a lambda that calls it" m.mcls.cname attr
       | Some m ->
         (* a bound method as a value: the object is read now *)
         if String.length attr > 4 && String.sub attr 0 2 = "__" && attr <> "__call__" then error loc "%s as a value is not supported" attr;

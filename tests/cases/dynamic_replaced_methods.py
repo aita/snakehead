@@ -124,3 +124,32 @@ class Kept:
 p = Kept()
 put(p, "tot" + "als", 2)
 print(p.go(), p.totals)
+
+
+class A:
+    def run(self): return "method"
+class B(A):
+    class run:
+        def __init__(self): self.k = 1
+        def __repr__(self): return "inner"
+def other(self): return "other"
+class E(A):
+    def __init__(self, f): self.run = f
+def go(x): return x.run()
+class Base:
+    def go(self): return self.take()
+    def take(self): return "base"
+class K2(Base):
+    def __init__(self): self.take = lambda: "k2"
+class K3(Base): take = str
+print(go(A()), go(B()), go(E(lambda: "field")))
+print(Base().go(), K2().go(), K3().go())
+
+
+class Field(A):
+    def __init__(self, f):
+        self.held = f
+        self.run = self.held
+
+
+print(go(Field(lambda: "held")))

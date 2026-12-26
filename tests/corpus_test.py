@@ -395,6 +395,7 @@ PROGRAMS += [
     ("tupleitem", "tests/modules/tupleitem/tupleitem.py", "tests/modules/tupleitem/tupleitem.py", []),
     ("dynconst", "tests/modules/dynconst/dynconst.py", "tests/modules/dynconst/dynconst.py", []),
     ("dynearly", "tests/modules/dynearly/dynearly.py", "tests/modules/dynearly/dynearly.py", []),
+    ("dynpatched", "tests/modules/dynpatched/dynpatched.py", "tests/modules/dynpatched/dynpatched.py", []),
     # names bound by := at a module's top, read and rebound across modules
     ("walrus", "tests/modules/walrus/walrus.py", "tests/modules/walrus/walrus.py", []),
     # __name__ in each module and m.__name__ (python -m names), a package's __init__.py

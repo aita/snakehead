@@ -877,8 +877,12 @@ let member_of_union ~target (t : ty) =
    alone (structural subtyping); each check that passes makes c's methods implementations of
    p's, which a call through p may run (the effects and escape analyses read them as
    overrides). *)
+let replaced_method : (meth -> bool) ref = ref (fun _ -> false)   (* (Decl.replaced) *)
 let rec conform_error (c : cls) (p : cls) : string option =
+  let replaced () = List.find_opt (fun (m : meth) -> match find_method c m.mname with Some own -> !replaced_method own | None -> false) p.methods in
   if c == p then None
+  else if replaced () <> None then
+    Some (Printf.sprintf "the program sets an attribute %s on its objects, which would hide the method, and a call through a Protocol does not look for one" (Option.get (replaced ())).mname)
   else if c.value then Some (c.cname ^ " is a value struct (a frozen dataclass or NamedTuple of values), which cannot be used as a Protocol yet")
   else if c.chost <> None || c.cbuiltin then Some (c.cname ^ " is a host or built-in class, which cannot be used as a Protocol yet")
   else begin
