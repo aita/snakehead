@@ -122,7 +122,7 @@ Any Writer_::mark(Any o)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any markerid = py::dyn::unbound();  SNK_CHECK(203);  SNK_ROOTS(this, o, markerid);
+    Any markerid = py::dyn::unbound();  SNK_ROOTS(this, o, markerid);
     if (this->markers.is_none()) {
         return Any();
     }
@@ -163,17 +163,18 @@ void Writer_::array(Any lst, Any level)
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_append_6{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(216);
-    Any markerid = py::dyn::unbound();  SNK_CHECK(216);
-    Any separator = py::dyn::unbound();  SNK_CHECK(216);
-    Any newline_indent = py::dyn::unbound();  SNK_CHECK(216);
-    Any i = py::dyn::unbound();  SNK_CHECK(216);
-    Any value = py::dyn::unbound();  SNK_CHECK(216);
+    static constinit const py::dyn::Site site_append_7{"append"};
+    Any out_ = py::dyn::unbound();
+    Any markerid = py::dyn::unbound();
+    Any separator = py::dyn::unbound();
+    Any newline_indent = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any value = py::dyn::unbound();
     out_ = this->out_;
             SNK_ROOTS(this, lst, level, out_, markerid, separator, newline_indent, i, value,
                     (Any) snk_u_1, (Any) snk_u, (Any) tmp_2, (Int) count227_24, (Any) counted227_24,
                     (Any) walked_1, (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8,
-                    (Any) snk_u_2);
+                    (Any) tmp_9, (Any) snk_u_2);
     // L217: if not lst:
     //           out.append('[]')
     //           return
@@ -247,13 +248,14 @@ void Writer_::array(Any lst, Any level)
             SNK_CHECK_GC(227);
     if (!this->indent.is_none()) {
         // L236: out.append('\n' + self.indent * level)
+        Any tmp_9 = py::dyn::method_there(site_append_5, out_);  SNK_KEEP(tmp_9); SNK_CHECK(236);
         Any snk_u_2 = py::box(str("\n"));  SNK_KEEP(snk_u_2); SNK_GC();
-        Any tmp_9 = py::dyn::mul(this->indent, level);  SNK_CHECK(236);
-        Any tmp_10 = py::dyn::add(snk_u_2, tmp_9);  SNK_DROP(snk_u_2); SNK_CHECK(236);
-        py::dyn::callmethod(site_append_5, out_, {tmp_10});  SNK_CHECK(236);
+        Any tmp_10 = py::dyn::mul(this->indent, level);  SNK_CHECK(236);
+        Any tmp_11 = py::dyn::add(snk_u_2, tmp_10);  SNK_DROP(snk_u_2); SNK_CHECK(236);
+        py::dyn::callmethod(site_append_6, tmp_9, {tmp_11});  SNK_DROP(tmp_9); SNK_CHECK(236);
     }
             SNK_DROP(level); SNK_GC();
-    py::dyn::callmethod(site_append_6, out_, {py::box(str("]"))});
+    py::dyn::callmethod(site_append_7, out_, {py::box(str("]"))});
             SNK_DROP(out_); SNK_CHECK_GC(237);
     unmark(markerid);  SNK_CHECK(238);
 }
@@ -273,24 +275,27 @@ void Writer_::object(Any dct, Any level)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_append_5{"append"};
-    static constinit const py::dyn::Site site_key_separator_1{"key_separator"};
     static constinit const py::dyn::Site site_append_6{"append"};
     static constinit const py::dyn::Site site_append_7{"append"};
+    static constinit const py::dyn::Site site_key_separator_1{"key_separator"};
     static constinit const py::dyn::Site site_append_8{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(241);
-    Any markerid = py::dyn::unbound();  SNK_CHECK(241);
-    Any item_separator = py::dyn::unbound();  SNK_CHECK(241);
-    Any newline_indent = py::dyn::unbound();  SNK_CHECK(241);
-    Any first = py::dyn::unbound();  SNK_CHECK(241);
-    Any items = py::dyn::unbound();  SNK_CHECK(241);
-    Any key = py::dyn::unbound();  SNK_CHECK(241);
-    Any value = py::dyn::unbound();  SNK_CHECK(241);
+    static constinit const py::dyn::Site site_append_9{"append"};
+    static constinit const py::dyn::Site site_append_10{"append"};
+    static constinit const py::dyn::Site site_append_11{"append"};
+    Any out_ = py::dyn::unbound();
+    Any markerid = py::dyn::unbound();
+    Any item_separator = py::dyn::unbound();
+    Any newline_indent = py::dyn::unbound();
+    Any first = py::dyn::unbound();
+    Any items = py::dyn::unbound();
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
     out_ = this->out_;
             SNK_ROOTS(this, dct, level, out_, markerid, item_separator, newline_indent, first,
                     items, key, value, (Any) snk_u_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_4,
                     (Any) tmp_6, (Any) item257_12, (Any) walked_1, (py::shadow::ErasedWide) held,
-                    (Any) tmp_12, (str) tmp_14, (Any) string_1, (Any) tmp_16, (str) tmp_18,
-                    (str) tmp_19, (Any) snk_u_2);
+                    (Any) tmp_12, (str) tmp_14, (Any) tmp_16, (Any) string_1, (Any) tmp_17,
+                    (Any) tmp_18, (str) tmp_20, (str) tmp_21, (Any) tmp_23, (Any) snk_u_2);
     // L242: if not dct:
     //           out.append('{}')
     //           return
@@ -469,46 +474,49 @@ void Writer_::object(Any dct, Any level)
             py::dyn::callmethod(site_append_4, out_, {item_separator});  SNK_CHECK(282);
         }
         // L283: out.append(self.string(key))
+        Any tmp_16 = py::dyn::method_there(site_append_5, out_);  SNK_KEEP(tmp_16); SNK_CHECK(283);
         Any string_1 = string(key);  SNK_KEEP(string_1); SNK_CHECK(283);
-        py::dyn::callmethod(site_append_5, out_, {string_1});  SNK_CHECK(283);
+        py::dyn::callmethod(site_append_6, tmp_16, {string_1});  SNK_CHECK(283);
         // L284: out.append(self.encoder.key_separator)
-        Any tmp_16 = py::dyn::is_exactly<::snk::json::_encode::PlainEncoder>(this->encoder)
+        Any tmp_17 = py::dyn::method_there(site_append_7, out_);  SNK_KEEP(tmp_17); SNK_CHECK(284);
+        Any tmp_18 = py::dyn::is_exactly<::snk::json::_encode::PlainEncoder>(this->encoder)
                 ? py::box(py::dyn::as_a<::snk::json::_encode::PlainEncoder>(
                 this->encoder)->key_separator) : py::dyn::is_exactly<JSONEncoder>(this->encoder)
                 ? py::dyn::as_a<JSONEncoder>(this->encoder)->key_separator
                 : py::dyn::getattr(site_key_separator_1, this->encoder);
-                SNK_KEEP(tmp_16); SNK_CHECK(284);
-        py::dyn::callmethod(site_append_6, out_, {tmp_16});  SNK_CHECK(284);
+                SNK_KEEP(tmp_18); SNK_CHECK(284);
+        py::dyn::callmethod(site_append_8, tmp_17, {tmp_18});  SNK_CHECK(284);
         SNK_TRY {
             // L286: self.value(value, level + 1)
-            Any tmp_17 = py::dyn::add(level, py::box(Int(1)));  SNK_CHECK(286);
-            this->value(value, tmp_17);  SNK_CHECK(286);
+            Any tmp_19 = py::dyn::add(level, py::box(Int(1)));  SNK_CHECK(286);
+            this->value(value, tmp_19);  SNK_CHECK(286);
         } SNK_EXCEPT(BaseException, exc) {
             // L288: exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-            str tmp_18 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {dct}));
-                    SNK_KEEP(tmp_18); SNK_CHECK(288);
-            str tmp_19 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key}));
-                    SNK_KEEP(tmp_19); SNK_CHECK(288);
-            py::exception_add_note(exc, py::format("when serializing ", tmp_18, " item ", tmp_19));
-                    SNK_DROP(tmp_18, tmp_19);
+            str tmp_20 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {dct}));
+                    SNK_KEEP(tmp_20); SNK_CHECK(288);
+            str tmp_21 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {key}));
+                    SNK_KEEP(tmp_21); SNK_CHECK(288);
+            py::exception_add_note(exc, py::format("when serializing ", tmp_20, " item ", tmp_21));
+                    SNK_DROP(tmp_20, tmp_21);
             // L289: raise
             py::raise(exc);  SNK_PASS();
-        } SNK_END_GUARD  SNK_DROP(string_1, tmp_16); SNK_PASS();
+        } SNK_END_GUARD  SNK_DROP(string_1, tmp_16, tmp_17, tmp_18); SNK_PASS();
     }
             SNK_DROP(dct, item_separator, items, key, item257_12, tmp_4, value, walked_1);
             SNK_CHECK_GC(257);
     // L290: if not first and newline_indent is not None:
     //           out.append('\n' + self.indent * level)
-    bool tmp_20 = py::dyn::truth(first);  SNK_DROP(first); SNK_CHECK(290);
-    if (!tmp_20 && !newline_indent.is_none()) {
+    bool tmp_22 = py::dyn::truth(first);  SNK_DROP(first); SNK_CHECK(290);
+    if (!tmp_22 && !newline_indent.is_none()) {
         // L291: out.append('\n' + self.indent * level)
+        Any tmp_23 = py::dyn::method_there(site_append_9, out_);  SNK_KEEP(tmp_23); SNK_CHECK(291);
         Any snk_u_2 = py::box(str("\n"));  SNK_KEEP(snk_u_2); SNK_GC();
-        Any tmp_21 = py::dyn::mul(this->indent, level);  SNK_CHECK(291);
-        Any tmp_22 = py::dyn::add(snk_u_2, tmp_21);  SNK_DROP(snk_u_2); SNK_CHECK(291);
-        py::dyn::callmethod(site_append_7, out_, {tmp_22});  SNK_CHECK(291);
+        Any tmp_24 = py::dyn::mul(this->indent, level);  SNK_CHECK(291);
+        Any tmp_25 = py::dyn::add(snk_u_2, tmp_24);  SNK_DROP(snk_u_2); SNK_CHECK(291);
+        py::dyn::callmethod(site_append_10, tmp_23, {tmp_25});  SNK_DROP(tmp_23); SNK_CHECK(291);
     }
             SNK_DROP(level, newline_indent); SNK_GC();
-    py::dyn::callmethod(site_append_8, out_, {py::box(str("}"))});
+    py::dyn::callmethod(site_append_11, out_, {py::box(str("}"))});
             SNK_DROP(out_); SNK_CHECK_GC(292);
     unmark(markerid);  SNK_CHECK(293);
 }
@@ -524,22 +532,25 @@ void Writer_::value(Any o, Any level)
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_append_5{"append"};
     static constinit const py::dyn::Site site_append_6{"append"};
+    static constinit const py::dyn::Site site_append_7{"append"};
+    static constinit const py::dyn::Site site_append_8{"append"};
+    static constinit const py::dyn::Site site_append_9{"append"};
     static constinit const py::dyn::Site site_snk_default_1{"_snk_default"};
     static constinit const py::dyn::Site site_snk_default_2{"_snk_default"};
     static constinit const py::dyn::Site site_default_1{"default"};
-    Any markerid = py::dyn::unbound();  SNK_CHECK(296);
-    Any newobj = py::dyn::unbound();  SNK_CHECK(296);
-            SNK_ROOTS(this, o, level, markerid, newobj, (Any) snk_u, (Any) string_1, (Any) snk_u_1,
-                    (str) tmp_4, (Any) snk_u_2, (Any) snk_u_3, (Any) tmp_7, (str) tmp_8);
+    Any markerid = py::dyn::unbound();
+    Any newobj = py::dyn::unbound();
+            SNK_ROOTS(this, o, level, markerid, newobj, (Any) tmp_1, (Any) tmp_4, (str) tmp_6,
+                    (Any) tmp_7, (Any) tmp_10, (str) tmp_11);
     if (py::any_is_str(o)) {
         // L297: self.out.append(self.string(o))
-        Any snk_u = this->out_;  SNK_KEEP(snk_u);
-        Any string_1 = string(o);  SNK_KEEP(string_1); SNK_CHECK_GC(297);
-        py::dyn::callmethod(site_append_1, snk_u, {string_1});
-                SNK_DROP(snk_u, string_1); SNK_CHECK(297);
+        Any tmp_1 = py::dyn::method_there(site_append_1, this->out_);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(297);
+        Any string_1 = string(o);  SNK_CHECK(297);
+        py::dyn::callmethod(site_append_2, tmp_1, {string_1});  SNK_DROP(tmp_1); SNK_CHECK(297);
     } else {
         if (o.is_none()) {
-            py::dyn::callmethod(site_append_2, this->out_, {py::box(str("null"))});
+            py::dyn::callmethod(site_append_3, this->out_, {py::box(str("null"))});
                     SNK_CHECK_GC(299);
         } else {
             // L300: elif o is True:
@@ -570,10 +581,10 @@ void Writer_::value(Any o, Any level)
             //               exc.add_note(f'when serializing {type(o).__name__} object')
             //               raise
             //           self.unmark(markerid)
-            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {o, py::box(true)}));
+            bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {o, py::box(true)}));
                     SNK_CHECK_GC(300);
-            if (tmp_1) {
-                py::dyn::callmethod(site_append_3, this->out_, {py::box(str("true"))});
+            if (tmp_2) {
+                py::dyn::callmethod(site_append_4, this->out_, {py::box(str("true"))});
                         SNK_CHECK_GC(301);
             } else {
                 // L302: elif o is False:
@@ -602,27 +613,28 @@ void Writer_::value(Any o, Any level)
                 //               exc.add_note(f'when serializing {type(o).__name__} object')
                 //               raise
                 //           self.unmark(markerid)
-                bool tmp_2 = py::dyn::as_bool(
+                bool tmp_3 = py::dyn::as_bool(
                         py::dyn::run(py::dyn::Op(21), "", {o, py::box(false)}));  SNK_CHECK_GC(302);
-                if (tmp_2) {
-                    py::dyn::callmethod(site_append_4, this->out_, {py::box(str("false"))});
+                if (tmp_3) {
+                    py::dyn::callmethod(site_append_5, this->out_, {py::box(str("false"))});
                             SNK_CHECK_GC(303);
                 } else {
                     if (py::any_is_int(o)) {
                         // L308: self.out.append(str(int(o)))
-                        Any snk_u_1 = this->out_;  SNK_KEEP(snk_u_1);
-                        Int tmp_3 = py::dyn::whole_of(o);  SNK_CHECK(308);
-                        str tmp_4 = py::to_str(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(308);
-                        Any snk_u_2 = py::box(tmp_4);  SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
-                        py::dyn::callmethod(site_append_5, snk_u_1, {snk_u_2});
-                                SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK(308);
+                        Any tmp_4 = py::dyn::method_there(site_append_6, this->out_);
+                                SNK_KEEP(tmp_4); SNK_CHECK(308);
+                        Int tmp_5 = py::dyn::whole_of(o);  SNK_CHECK(308);
+                        str tmp_6 = py::to_str(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(308);
+                        py::dyn::callmethod(site_append_7, tmp_4, {py::box(tmp_6)});
+                                SNK_DROP(tmp_4, tmp_6); SNK_CHECK_GC(308);
                     } else {
                         if (py::any_is_float(o)) {
                             // L311: self.out.append(self.floatstr(o))
-                            Any snk_u_3 = this->out_;  SNK_KEEP(snk_u_3);
+                            Any tmp_7 = py::dyn::method_there(site_append_8, this->out_);
+                                    SNK_KEEP(tmp_7); SNK_CHECK(311);
                             Any floatstr_1 = floatstr(o);  SNK_CHECK(311);
-                            py::dyn::callmethod(site_append_6, snk_u_3, {floatstr_1});
-                                    SNK_DROP(snk_u_3); SNK_CHECK(311);
+                            py::dyn::callmethod(site_append_9, tmp_7, {floatstr_1});
+                                    SNK_DROP(tmp_7); SNK_CHECK(311);
                         } else {
                             // L312: elif isinstance(o, (list, tuple)):
                             //           self.array(o, level)
@@ -643,10 +655,10 @@ void Writer_::value(Any o, Any level)
                             //           self.unmark(markerid)
                             bool or_1 = py::any_is_list(o);  SNK_GC();
                             if (!or_1) {
-                                bool tmp_5 = py::dyn::as_bool(
+                                bool tmp_8 = py::dyn::as_bool(
                                         py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                                         {o, py::box(str("tuple"))}));  SNK_CHECK_GC(312);
-                                or_1 = tmp_5;
+                                or_1 = tmp_8;
                             }
                             if (or_1) {
                                 array(o, level);  SNK_CHECK(313);
@@ -668,10 +680,10 @@ void Writer_::value(Any o, Any level)
                                 //           self.unmark(markerid)
                                 bool or_2 = py::any_is_dict(o);  SNK_GC();
                                 if (!or_2) {
-                                    bool tmp_6 = py::dyn::as_bool(
+                                    bool tmp_9 = py::dyn::as_bool(
                                             py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
                                             {o, py::box(str("dict"))}));  SNK_CHECK_GC(314);
-                                    or_2 = tmp_6;
+                                    or_2 = tmp_9;
                                 }
                                 if (or_2) {
                                     object(o, level);  SNK_CHECK(315);
@@ -681,12 +693,12 @@ void Writer_::value(Any o, Any level)
                                     //           newobj = self.encoder._snk_default(o)
                                     //       else:
                                     //           newobj = self.encoder.default(o)
-                                    Any tmp_7 = py::dyn::is_exactly<JSONEncoder>(this->encoder)
+                                    Any tmp_10 = py::dyn::is_exactly<JSONEncoder>(this->encoder)
                                             ? py::dyn::as_a<JSONEncoder>(
                                             this->encoder)->_snk_default
                                             : py::dyn::getattr(site_snk_default_1, this->encoder);
-                                            SNK_KEEP(tmp_7); SNK_CHECK(318);
-                                    if (!tmp_7.is_none()) {
+                                            SNK_KEEP(tmp_10); SNK_CHECK(318);
+                                    if (!tmp_10.is_none()) {
                                         newobj = py::dyn::callmethod(site_snk_default_2,
                                                 this->encoder, {o});
                                                 SNK_KEEP(newobj); SNK_CHECK(319);
@@ -704,15 +716,15 @@ void Writer_::value(Any o, Any level)
                                     } SNK_EXCEPT(BaseException, exc) {
                                         // L325: exc.add_note(f'when serializing {type(o).__name__}
                                         //         object')
-                                        str tmp_8 = py::dyn::as_str(
+                                        str tmp_11 = py::dyn::as_str(
                                                 py::dyn::run(py::dyn::Op(49), "typename", {o}));
-                                                SNK_KEEP(tmp_8); SNK_CHECK_GC(325);
+                                                SNK_KEEP(tmp_11); SNK_CHECK_GC(325);
                                         py::exception_add_note(exc,
-                                                py::format("when serializing ", tmp_8, " object"));
-                                                SNK_DROP(tmp_8); SNK_GC();
+                                                py::format("when serializing ", tmp_11, " object"));
+                                                SNK_DROP(tmp_11); SNK_GC();
                                         // L326: raise
                                         py::raise(exc);  SNK_PASS(); SNK_GC();
-                                    } SNK_END_GUARD  SNK_DROP(tmp_7); SNK_PASS();
+                                    } SNK_END_GUARD  SNK_DROP(tmp_10); SNK_PASS();
                                     unmark(markerid);  SNK_CHECK(327);
                                 }
                             }
@@ -751,12 +763,12 @@ bool JSONEncoder_iterencode::body_1(str& out)
             }
             chunk = _dyn_chunk_178_8;
             // L179: yield chunk
-            tmp_3 = py::dyn::to_str(chunk);
+            tmp_2 = py::dyn::to_str(chunk);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_3;
+            out = tmp_2;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -783,23 +795,12 @@ bool JSONEncoder_iterencode::snk_h_step(str& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L168: """Encode the given object and yield each string
-        //       representation as available.
-        //
-        //       For example::
-        //
-        //           for chunk in JSONEncoder().iterencode(bigobject):
-        //               mysocket.write(chunk)
-        //
-        //       Snakehead: the whole object is encoded when the first chunk is taken.
-        //       """
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        chunk = tmp_1;
+        chunk = py::dyn::unbound();
         // L178: for chunk in self._snk_chunks(o):
         _snk_chunks_1 = self->_snk_chunks(o);  SNK_GC(); SNK_LEAVE_PASS();
-        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_snk_chunks_1}));
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {_snk_chunks_1}));
                 SNK_GC(); SNK_LEAVE_PASS();
-        generator_1 = tmp_2;
+        generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -850,8 +851,8 @@ void JSONEncoder::init_(bool skipkeys, bool ensure_ascii, bool check_circular, b
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any item_separator = py::dyn::unbound();  SNK_CHECK(57);
-    Any key_separator = py::dyn::unbound();  SNK_CHECK(57);
+    Any item_separator = py::dyn::unbound();
+    Any key_separator = py::dyn::unbound();
             SNK_ROOTS(this, indent, separators, default_, item_separator, key_separator,
                     (std::pair<Any, Any>) values_1);
 
@@ -929,7 +930,7 @@ Any JSONEncoder::_snk_plain(Any o)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any option = py::dyn::unbound();  SNK_CHECK(144);
+    Any option = py::dyn::unbound();
             SNK_ROOTS(this, o, option, (py::shadow::ErasedWide) held, (Any) _dyn_option_145_8,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_option_148_8,
                     (Any) _snk_indent_text_1, (Any) tmp_6, (Optional<str>) tmp_7, (str) tmp_8,
@@ -988,8 +989,7 @@ str JSONEncoder::encode(Any o)
     SNK_LIB_DEF_RECURSIVE(str);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any text = py::dyn::unbound();  SNK_CHECK(155);
-            SNK_ROOTS(this, o, text, (Any) snk_u, (Any) _snk_chunks_1);
+    Any text = py::dyn::unbound();  SNK_ROOTS(this, o, text, (Any) snk_u, (Any) _snk_chunks_1);
     text = _snk_plain(o);  SNK_KEEP(text); SNK_CHECK_GC(162);
     if (text.is_none()) {
         // L164: text = ''.join(self._snk_chunks(o))
@@ -1020,8 +1020,7 @@ Any JSONEncoder::_snk_chunks(Any o)
 
     static constinit const py::dyn::Site site_value_1{"value"};
     static constinit const py::dyn::Site site_out_1{"out"};
-    Any writer = py::dyn::unbound();  SNK_CHECK(182);
-            SNK_ROOTS(this, o, writer, (Writer_*) _writer_1);
+    Any writer = py::dyn::unbound();  SNK_ROOTS(this, o, writer, (Writer_*) _writer_1);
     // L182: writer = _Writer(self)
     Writer_* _writer_1 = py::init_rooted(py::make<Writer_>(), py::box(this));
             SNK_KEEP(_writer_1); SNK_CHECK_GC(182);
@@ -1040,7 +1039,7 @@ Any JSONEncoder::_snk_chunks(Any o)
 void snk_h_top()
 {
     ::snk::json::_encode::snk_h_init();
-    encoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    encoder::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/json/encoder.py's top): it runs once, at the first
@@ -1108,10 +1107,9 @@ void JSONEncoder_iterencode::trace_fields(py::Tracer& t) const
     py::trace(t, this->_one_shot);
     py::trace(t, this->chunk);
     py::trace(t, this->_dyn_chunk_178_8);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_snk_chunks_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

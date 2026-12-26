@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -25,20 +26,20 @@ export namespace snk::dyn_list_filled {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    std::int64_t n{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self):
     SNK_SMALL void init_();
 
     // L8: def next(self):
-    SNK_SMALL Any next();
+    SNK_SMALL Int next();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any c{};
-inline list<Any> xs = list<Any>::of_object(nullptr);
+inline Counter* c{};
+inline list<Counter*> xs = list<Counter*>::of_object(nullptr);
 inline Any n{};
 inline bool snk_h_set_n{};
 
@@ -63,12 +64,15 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L0: class Counter:
+// L28: c = Counter() print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0) xs = [c] * 3
+//         xs[1].n = 9 print([x.n for x in xs], xs[0] is xs[2]) for n in (2, -1, True, "a", 1.5,
+//         None, 2**61, 2**70):
 void snk_h_start();
 
 // the names of class Counter for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Counter_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Counter*>(o)->n; }),
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<Counter*>(o)->n)); }, nullptr,
+        true},
 };
 inline const py::dyn::Method snk_dyn_Counter_methods_[] = {
     {"__init__", nullptr, 0,
@@ -76,7 +80,7 @@ inline const py::dyn::Method snk_dyn_Counter_methods_[] = {
         return Any(); }},
     {"next", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Counter*>(o)->next(); }},
+         return py::box(static_cast<Counter*>(o)->next()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, snk_dyn_Counter_fields_, 1,
         snk_dyn_Counter_methods_, 2, nullptr, 0,

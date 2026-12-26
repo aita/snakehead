@@ -83,6 +83,10 @@ inline Any snk_u_Zudyncls_EZd_A{};
 inline Any snk_u_Zudyncls_IZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_IZd_B{};
 inline Any x{};
+inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_EZd_A{};
+inline bool snk_h_set_Zudyncls_IZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_IZd_B{};
 
 // L8: def f(x):
 SNK_SMALL Any f(J* x);

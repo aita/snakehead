@@ -30,8 +30,7 @@ Any bisect_right(Any a, Any x, Any lo, Any hi, Any key)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any mid = py::dyn::unbound();  SNK_CHECK(30);
-            SNK_ROOTS(a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_9);
+    Any mid = py::dyn::unbound();  SNK_ROOTS(a, x, lo, hi, key, mid, (Any) tmp_5, (Any) tmp_9);
     // L42: if lo < 0:
     //          raise ValueError('lo must be non-negative')
 

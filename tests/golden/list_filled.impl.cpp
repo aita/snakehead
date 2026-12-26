@@ -30,8 +30,8 @@ SNK_SMALL void Counter::init_()
 // L7: def next(self) -> int:
 SNK_SMALL Int Counter::next()
 {
-    this->n += 1;
-    return this->n;
+    this->n = py::counted(this->n, 1, "Counter.n");
+    return py::small(this->n);
 }
 
 // L12: def rows(c: Counter, k: int) -> list[int]:
@@ -60,11 +60,13 @@ void shared(Counter* c)
             (list<str>) names);
 
     list<Counter*> xs = list<Counter*>::filled(3, c);  SNK_KEEP(xs); SNK_GC();
-    xs.unchecked(0)->n += 10;
+    // L22: xs[0].n += 10
+    Counter* target_1 = xs.unchecked(0);
+    target_1->n = py::counted(target_1->n, 10, "Counter.n");
     // L23: print([y.n for y in xs], xs[0] is xs[2])
     list<Int> comp;  SNK_KEEP(comp);
     for (Counter* y : xs) {  SNK_KEEP(y); SNK_GC_POLL(23);
-        comp.append(y->n);
+        comp.append(py::small(y->n));
     }
     py::print(comp, py::same_object(xs.unchecked(0), xs.unchecked(2)));
             SNK_DROP(comp, xs); SNK_CHECK_GC(23);

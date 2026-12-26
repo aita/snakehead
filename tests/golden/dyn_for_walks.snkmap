@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file dyn_for_walks.cppm dyn_for_walks.py
 28 4 class Steps:
 47 21 class Items:
-72 28 def gen(n):
-104 94 def yields(v):
+75 28 def gen(n):
+106 94 def yields(v):
 152 100 def lazily(v):
+g 245
+246 100 def lazily(v):
 g 248
 249 100 def lazily(v):
 g 251
 252 100 def lazily(v):
-g 254
-255 100 def lazily(v):
-g 271
-272 100 def lazily(v):
+g 268
+269 100 def lazily(v):
 file dyn_for_walks.impl.cpp dyn_for_walks.py
 27 5 def __init__(self, n):
 29 6 self.n = n
@@ -33,102 +33,102 @@ f 43 65 12 __next__
 77 24 raise IndexError(i)
 80 25 return i * i
 f 69 82 22 __getitem__
-99 29 for i in range(n):
-125 30 yield i
-133 31 return
-c 88 139 28 gen
-175 95 for x in v:
-181 96 for y in v:
-c 169 207 94 yields
-223 97 yield x, y
-c 211 242 94 yields
-258 95 for x in v:
-c 246 297 94 yields
-341 101 for x in v:
-346 102 s = 0
-349 103 for y in v:
-363 104 s = s + y
-371 103 for y in v:
-377 105 yield x + s
-c 335 402 100 lazily
-420 101 for x in v:
-c 406 473 100 lazily
-507 34 def walk(v):
-513 35 out = []
-522 36 for x in v:
-526 37 out.append(x)
-529 39 out.append("end")
-530 40 return out
-f 508 531 34 walk
-534 43 def tries(v):
-538 44 try:
-540 45 print(walk(v))
-l 539 542
-544 47 print(type(e).__name__, e)
-l 543 546
-f 535 547 43 tries
-550 50 def grows(xs):
-557 51 n = 0
-568 52 for x in xs:
-572 53 n += 1
-575 54 if n < 5:
-577 55 xs.append(x)
-581 56 if n == 6:
-583 57 xs.clear()
-587 58 xs.append(1)
-588 59 return n, xs
-f 551 589 50 grows
-592 62 def shrinks(xs):
-598 63 seen = []
-606 64 for x in xs:
-610 65 seen.append(x)
-611 66 xs.pop(0)
-614 67 return seen, xs
-f 593 615 62 shrinks
-618 70 def changes(d):
-622 71 for k in d:
-631 72 d[k + 1] = 0
-f 619 636 70 changes
-639 75 def rebinds(v):
-643 76 for x in v:
-652 77 v = None
-653 78 print(x, v, end=" ")
-656 79 print()
-f 640 657 75 rebinds
-660 82 def left(v):
-664 83 for x in v:
-681 84 for y in v:
-695 85 if y == x:
-697 86 break
-702 84 for y in v:
-703 88 return "no"
-707 89 if x == 2:
-710 90 return x, y
-715 91 return None
-f 661 716 82 left
-719 0 
-742 108 kinds = [[1, 2, 3], (1, 2), "ab", b"ab", {1: 2}, {5}, {1: 2}.items(), range(3), gen(2), Steps(2), Steps(-1), Items(),
-763 109 iter([1, 2]), [], (), None, 5, reversed([1, 2]), enumerate("a"), [[1], (2,), None]]
-765 108 kinds = [[1, 2, 3], (1, 2), "ab", b"ab", {1: 2}, {5}, {1: 2}.items(), range(3), gen(2), Steps(2), Steps(-1), Items(),
-777 109 iter([1, 2]), [], (), None, 5, reversed([1, 2]), enumerate("a"), [[1], (2,), None]]
-782 110 for v in kinds:
-788 111 tries(v)
-790 110 for v in kinds:
-792 112 print(grows([1, 2]), shrinks([1, 2, 3, 4, 5]))
-803 113 for d in ({1: 1}, {1, 2}):
-814 114 try:
-815 115 changes(d)
-l 815 816
-818 117 print(type(e).__name__, e)
-l 817 821
-824 118 rebinds([1, 2])
-826 119 rebinds((3, 4))
-829 120 print(left([1, 2, 3]), left((4, 5)), left([]))
-839 121 print(list(yields([1, 2])), list(yields((3,))), list(lazily([1, 2])))
-860 122 it = iter([1, 2, 3, 4])
-867 123 for x in it:
-875 124 if x == 2:
-877 125 break
-882 126 print(walk(it))
-f 720 884 1 <module>
-888 0 
+97 29 for i in range(n):
+117 30 yield i
+125 31 return
+c 88 131 28 gen
+167 95 for x in v:
+173 96 for y in v:
+c 161 199 94 yields
+215 97 yield x, y
+c 203 234 94 yields
+247 95 for x in v:
+c 238 271 94 yields
+315 101 for x in v:
+320 102 s = 0
+323 103 for y in v:
+337 104 s = s + y
+345 103 for y in v:
+351 105 yield x + s
+c 309 376 100 lazily
+389 101 for x in v:
+c 380 414 100 lazily
+448 34 def walk(v):
+454 35 out = []
+462 36 for x in v:
+466 37 out.append(x)
+469 39 out.append("end")
+470 40 return out
+f 449 471 34 walk
+474 43 def tries(v):
+478 44 try:
+480 45 print(walk(v))
+l 479 482
+484 47 print(type(e).__name__, e)
+l 483 486
+f 475 487 43 tries
+490 50 def grows(xs):
+497 51 n = 0
+507 52 for x in xs:
+511 53 n += 1
+514 54 if n < 5:
+516 55 xs.append(x)
+520 56 if n == 6:
+522 57 xs.clear()
+526 58 xs.append(1)
+527 59 return n, xs
+f 491 528 50 grows
+531 62 def shrinks(xs):
+537 63 seen = []
+544 64 for x in xs:
+548 65 seen.append(x)
+549 66 xs.pop(0)
+552 67 return seen, xs
+f 532 553 62 shrinks
+556 70 def changes(d):
+560 71 for k in d:
+569 72 d[k + 1] = 0
+f 557 574 70 changes
+577 75 def rebinds(v):
+581 76 for x in v:
+590 77 v = None
+591 78 print(x, v, end=" ")
+594 79 print()
+f 578 595 75 rebinds
+598 82 def left(v):
+602 83 for x in v:
+618 84 for y in v:
+632 85 if y == x:
+634 86 break
+639 84 for y in v:
+640 88 return "no"
+644 89 if x == 2:
+646 90 return x, y
+650 91 return None
+f 599 651 82 left
+654 0 
+677 108 kinds = [[1, 2, 3], (1, 2), "ab", b"ab", {1: 2}, {5}, {1: 2}.items(), range(3), gen(2), Steps(2), Steps(-1), Items(),
+698 109 iter([1, 2]), [], (), None, 5, reversed([1, 2]), enumerate("a"), [[1], (2,), None]]
+700 108 kinds = [[1, 2, 3], (1, 2), "ab", b"ab", {1: 2}, {5}, {1: 2}.items(), range(3), gen(2), Steps(2), Steps(-1), Items(),
+712 109 iter([1, 2]), [], (), None, 5, reversed([1, 2]), enumerate("a"), [[1], (2,), None]]
+717 110 for v in kinds:
+725 111 tries(v)
+728 110 for v in kinds:
+730 112 print(grows([1, 2]), shrinks([1, 2, 3, 4, 5]))
+741 113 for d in ({1: 1}, {1, 2}):
+753 114 try:
+755 115 changes(d)
+l 754 757
+759 117 print(type(e).__name__, e)
+l 758 762
+765 118 rebinds([1, 2])
+767 119 rebinds((3, 4))
+770 120 print(left([1, 2, 3]), left((4, 5)), left([]))
+780 121 print(list(yields([1, 2])), list(yields((3,))), list(lazily([1, 2])))
+801 122 it = iter([1, 2, 3, 4])
+808 123 for x in it:
+817 124 if x == 2:
+820 125 break
+825 126 print(walk(it))
+f 655 827 1 <module>
+831 0 

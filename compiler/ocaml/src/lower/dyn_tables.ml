@@ -134,11 +134,12 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let n = Semantic.Names.cpp f.fname in
         (* one that may not be set yet has a bit, read before it and set with it (Lexpr.field_cpp): [written] is where *)
         let has, written = match bit_field c f.fname with
-          | Some (g, bit) when not (is_defaultable g f.fname) ->
+          | Some (g, bit) ->
             let order = match Semantic.Unset.order_index g f.fname with
               | Some i -> Printf.sprintf ", &%s::fields_order_, %d" cn i
               | None -> "" in
-            (Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit),
+            (* (one that has a class default is there where it is not set: its write is recorded, for vars()) *)
+            ((if is_defaultable g f.fname then None else Some (Printf.sprintf "snakehead::field_is_set(%s, &%s::fields_set_, %d)" cast cn bit)),
              Some (Printf.sprintf "%s, &%s::%s, &%s::fields_set_, %d%s" cast cn n cn bit order))
           | _ -> (None, None) in
         field_entry ?has ?written ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"o" ~boxed:c.value ~machine:(Semantic.Field_ranges.is_machine c f) f.fname f.fty (cast ^ "->" ^ n)) c.fields in
@@ -180,7 +181,22 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         let read = if k.kty = TInt then "snakehead::Int(" ^ read ^ ")" else read in
         Option.map (fun b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string k.kname) b)
           (box_text k.kty read)) c.classvars in
-    let attrs = props @ constants @ attrs in
+    (* the values of its body that are no constants of C++ (`kind = "box"`, Class_consts.moved), and what the class itself has of a
+       dataclass's defaults, for the modules that the program loads: an object finds its field first *)
+    let loaded = if purpose <> Dynamic_code || not !Dyn_conv.callables then [] else
+        let entry n t read = match Option.bind read (fun x -> box_text t (Printf.sprintf "%s(%s)" (cty t) x)) with
+          | Some b -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s; }, nullptr}," (c_string n) b
+          | None -> Printf.sprintf "    {%s, [](snakehead::Object*) -> snakehead::Any { return %s, snakehead::Any(); }, nullptr}," (c_string n)
+                      (not_yet (Printf.sprintf "reading '%s' of the class '%s'" n (Syntax.Nested.own_name c.cname))) in
+        List.map (fun (n, _) ->
+            let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
+            match getter with
+            | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
+            | _ -> entry n TNone None) c.moved
+        @ List.filter_map (fun (f : field) -> match f.fdefault with
+            | Some v when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
+            | _ -> None) c.dfields in
+    let attrs = props @ constants @ loaded @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
                                                && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
                                                && not (Hir.is_user_property me)
@@ -280,7 +296,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let makes = (not c.value || value_boxes c) && not c.cbuiltin && c.chost = None && c.tparams = [] && not (List.mem None cargs)
                 && not (purpose = Registered && (List.length cparams > max_params || Semantic.Stdmods.missing_abstract c <> None)) in
     let make =
-      if not makes then "nullptr"
+      if not makes || is_typeddict c then "nullptr"
       else
         let held, xs = Dyn_conv.held_args (List.filter_map Fun.id cargs) in
         let made =

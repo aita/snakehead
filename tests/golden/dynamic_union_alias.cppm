@@ -56,6 +56,7 @@ inline Any x{};
 inline Any FLAGS{};
 inline Any _dyn_x_6_0{};
 inline bool snk_h_set_Zudyn_x_6_0{};
+inline bool snk_h_set_x{};
 
 // L5: def f(x):
 Any f(Any x);

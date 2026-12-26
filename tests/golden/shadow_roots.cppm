@@ -13,6 +13,7 @@
 // its uses, so that a collection runs in between.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -36,7 +37,7 @@ struct Resource : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    Int closed{};
+    std::int64_t closed{};
 
     // L40: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(str name);

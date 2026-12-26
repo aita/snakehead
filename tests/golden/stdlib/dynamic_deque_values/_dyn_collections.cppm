@@ -41,7 +41,7 @@ void _move(Any a, Any b, Any n);
 
 export namespace snk::_dyn_collections {
 
-// L653: class deque:
+// L870: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -56,6 +56,9 @@ struct deque : Object {
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
+
+    // (object.__str__: its __repr__)
+    str str_();
 
     void init_(Any iterable = Any(), Any maxlen = Any());
 
@@ -136,11 +139,13 @@ struct deque : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
+
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
 
-// L625: def _deque_items(d, state):
+// L842: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -152,12 +157,11 @@ struct _deque_items final : Generator<Any, Any, Any> {
     Any state_;
     Any i;
     Any tmp_1;
-    Any tmp_2;
-    bool tmp_3;
-    Int tmp_4;
-    bool tmp_5;
+    bool tmp_2;
+    Int tmp_3;
+    bool tmp_4;
+    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
 
     _deque_items(Any d, Any state_);
 
@@ -174,7 +178,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L636: def _deque_items_reversed(d, state):
+// L853: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -185,13 +189,12 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
     Any d;
     Any state_;
     Any i;
-    Any tmp_1;
-    Int tmp_2;
-    Any tmp_3;
+    Int tmp_1;
+    Any tmp_2;
+    bool tmp_3;
     bool tmp_4;
-    bool tmp_5;
+    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
 
     _deque_items_reversed(Any d, Any state_);
 
@@ -211,23 +214,36 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
 // L97: def _new(cls, *args):
 Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L606: def _size(n):
+// L823: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L613: def _place(i):
+// L830: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L620: def _bad_index(i):
+// L837: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L647: def _move(a, b, n):
+// L864: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
+}
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
 
 // the names of class deque for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_deque_fields_[] = {

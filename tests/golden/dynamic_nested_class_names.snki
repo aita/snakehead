@@ -16,7 +16,7 @@ class Sub(Outer.Item): heap dataclass
   field z: int
   dataclass eq repr; init(k: int, n: int = 0, z: int = 5)
 def attempt(f: Callable[[], Any]) -> None: may raise KeyboardInterrupt, UnicodeEncodeError, ValueError, RecursionError; may allocate
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def main() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface bd2229ded9367e31b9c18c5ff9e5587c
+cpp-interface 56543b03d7e8884d31b1ab42fb6a09c2

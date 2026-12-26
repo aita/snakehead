@@ -19,6 +19,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 module _dyn_collections;
@@ -294,7 +295,8 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
     static constinit const py::dyn::Site site_pop_2{"pop"};
-            SNK_ROOTS(this, key, (Any) default_, (Any) snk_u, (Any) tmp_2);
+    static constinit const py::dyn::Site site_pop_3{"pop"};
+            SNK_ROOTS(this, key, (Any) default_, (Any) tmp_2, (Any) tmp_3);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_); SNK_GC();
     // L72: if default:
@@ -303,20 +305,21 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     if (tmp_1) {
         // L73: return self._snk_d.pop(key, default[0])
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 73);
-        Any snk_u = py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d");
-                SNK_KEEP(snk_u);
-        Any tmp_2 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
-        Any tmp_3 = py::dyn::callmethod(site_pop_1, snk_u, {key, tmp_2});
-                SNK_DROP(snk_u, tmp_2); SNK_CHECK(73);
-        return tmp_3;
+        Any tmp_2 = py::dyn::method_there(site_pop_1,
+                py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"));
+                SNK_KEEP(tmp_2); SNK_CHECK(73);
+        Any tmp_3 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
+        Any tmp_4 = py::dyn::callmethod(site_pop_2, tmp_2, {key, tmp_3});
+                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(73);
+        return tmp_4;
     }
             SNK_DROP(default_);
     // L74: return self._snk_d.pop(key)
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 74);
-    Any tmp_4 = py::dyn::callmethod(site_pop_2,
+    Any tmp_5 = py::dyn::callmethod(site_pop_3,
             py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {key});
             SNK_CHECK(74);
-    return tmp_4;
+    return tmp_5;
 }
 
 // L76: def popitem(self):
@@ -354,7 +357,7 @@ void DictBase::update(Any other, dict<str, Any> _dyn_kwds)
     SNK_ROOTS(this, other, (Any) kwds, (Any) key, (Any) _dyn_key_85_8, (Any) walked_1, (Any) tmp_2);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
-    Any key = py::dyn::unbound();  SNK_KEEP(key); SNK_CHECK(83);
+    Any key = py::dyn::unbound();  SNK_KEEP(key);
     if (!other.is_none()) {
         // L84: _fill(self._snk_d, other)
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 84);
@@ -387,7 +390,7 @@ void defaultdict::init_(Any default_factory, Any iterable, dict<str, Any> _dyn_k
             (Any) _dyn_key_120_8, (Any) walked_1, (Any) tmp_5);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
-    Any key = py::dyn::unbound();  SNK_KEEP(key); SNK_CHECK(113);
+    Any key = py::dyn::unbound();  SNK_KEEP(key);
     // L113: if default_factory is not None and not callable(default_factory):
     //           raise TypeError("first argument must be callable or None")
     if (!default_factory.is_none()) {
@@ -462,7 +465,7 @@ Any defaultdict::snk_u_ZuZumissing_Zu(Any key)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any value = py::dyn::unbound();  SNK_CHECK(127);  SNK_ROOTS(this, key, value);
+    Any value = py::dyn::unbound();  SNK_ROOTS(this, key, value);
     if (this->default_factory.is_none()) {
         // L128: raise KeyError(key)
         SNK_RAISE(py::exception_with<KeyError>(key), 128);
@@ -545,7 +548,7 @@ Any defaultdict::snk_u_ZuZuor_Zu(Any other)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_snk_d_1{"_snk_d"};
-    Any new_ = py::dyn::unbound();  SNK_CHECK(150);  SNK_ROOTS(this, other, new_, (Any) tmp_2);
+    Any new_ = py::dyn::unbound();  SNK_ROOTS(this, other, new_, (Any) tmp_2);
     // L150: if not isinstance(other, dict):
     //           return NotImplemented
     bool or_1 = py::any_is_dict(other);  SNK_GC();
@@ -575,8 +578,8 @@ Any defaultdict::snk_u_ZuZuror_Zu(Any other)
 
     static constinit const py::dyn::Site site_snk_d_1{"_snk_d"};
     static constinit const py::dyn::Site site_update_1{"update"};
-    Any new_ = py::dyn::unbound();  SNK_CHECK(157);
-            SNK_ROOTS(this, other, new_, (Any) tmp_2, (Any) tmp_3);
+    static constinit const py::dyn::Site site_update_2{"update"};
+    Any new_ = py::dyn::unbound();  SNK_ROOTS(this, other, new_, (Any) tmp_2, (Any) tmp_4);
     // L157: if not isinstance(other, dict):
     //           return NotImplemented
     bool or_1 = py::any_is_dict(other);  SNK_GC();
@@ -596,9 +599,10 @@ Any defaultdict::snk_u_ZuZuror_Zu(Any other)
             tuple_of<Any>{this->default_factory, other});
             SNK_KEEP(new_); SNK_DROP(other); SNK_CHECK_GC(159);
     // L160: new._snk_d.update(self._snk_d)
-    Any tmp_3 = py::dyn::getattr(site_snk_d_1, new_);  SNK_KEEP(tmp_3); SNK_CHECK(160);
+    Any tmp_3 = py::dyn::getattr(site_snk_d_1, new_);  SNK_CHECK(160);
+    Any tmp_4 = py::dyn::method_there(site_update_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(160);
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 160);
-    py::dyn::callmethod(site_update_1, tmp_3,
+    py::dyn::callmethod(site_update_2, tmp_4,
             {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d")});
             SNK_CHECK(160);
     return new_;
@@ -631,15 +635,17 @@ void _fill(Any d, Any other)
 
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
-            SNK_ROOTS(d, other, (DictBase*) tmp_1);
+    static constinit const py::dyn::Site site_update_3{"update"};
+            SNK_ROOTS(d, other, (Any) tmp_1, (DictBase*) tmp_2);
     if (py::any_is_object<DictBase>(other)) {
         // L92: d.update(other._snk_held())
-        DictBase* tmp_1 = py::unbox_object<DictBase>(other, nullptr);
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
-        Any _snk_held_1 = tmp_1->_snk_held();  SNK_DROP(tmp_1); SNK_CHECK(92);
-        py::dyn::callmethod(site_update_1, d, {_snk_held_1});  SNK_CHECK(92);
+        Any tmp_1 = py::dyn::method_there(site_update_1, d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
+        DictBase* tmp_2 = py::unbox_object<DictBase>(other, nullptr);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(92);
+        Any _snk_held_1 = tmp_2->_snk_held();  SNK_DROP(tmp_2); SNK_CHECK(92);
+        py::dyn::callmethod(site_update_2, tmp_1, {_snk_held_1});  SNK_DROP(tmp_1); SNK_CHECK(92);
     } else {
-        py::dyn::callmethod(site_update_2, d, {other});  SNK_CHECK_GC(94);
+        py::dyn::callmethod(site_update_3, d, {other});  SNK_CHECK_GC(94);
     }
             SNK_DROP(d, other); SNK_GC();
 }
@@ -657,6 +663,40 @@ Any _new(Any cls, tuple_of<Any> _dyn_args)
     Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {cls, tmp_1, tmp_2});
             SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, args, cls, tmp_1, tmp_2); SNK_CHECK_GC(99);
     return tmp_3;
+}
+
+}  // namespace snk::_dyn_collections
+
+namespace snk::_dyn_collections {
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other =
+            py::stored_global<Any>(py::dyn::unbound());
+
+    _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other =
+            py::stored_global<Any>(py::box(std::tuple<>{}));
+}
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

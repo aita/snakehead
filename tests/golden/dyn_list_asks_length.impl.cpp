@@ -92,7 +92,7 @@ Any f(Any x, Int k)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
-    Any ys = py::dyn::unbound();  SNK_CHECK(34);
+    Any ys = py::dyn::unbound();
             SNK_ROOTS(x, k, ys, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) b, (Any) unpacked47_8, (std::pair<Any, Any>) items47_8, (Any) a,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_12,

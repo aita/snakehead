@@ -94,29 +94,21 @@ bool gen::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L29: for i in range(n):
-        //          yield i
-        tmp_1 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 29);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        i = tmp_1;
+        i = py::dyn::unbound();
         _dyn_i_29_4_from_1 = Int(0);
-        tmp_2 = py::box(py::dyn::index_value(n));  SNK_GC();
+        tmp_1 = py::box(py::dyn::index_value(n));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 29);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_3 = py::dyn::to_int(tmp_2);
+        tmp_2 = py::dyn::to_int(tmp_1);
         if (py::raised()) {
             py::tb_here(&fn_, 29);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        _dyn_i_29_4_to_1 = tmp_3;
+        _dyn_i_29_4_to_1 = tmp_2;
         _dyn_i_29_4_range_1 = py::RangeLoop<true>(_dyn_i_29_4_from_1, _dyn_i_29_4_to_1, 1);
                 SNK_GC();
         for (; _dyn_i_29_4_range_1.next(_dyn_i_29_4); ) {  SNK_GC(); SNK_LEAVE_POLL();
@@ -178,13 +170,13 @@ bool yields::body_1(Any& out)
             }
             x = _dyn_x_95_4;
             // L96: for y in v:
-            tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {v}));
+            tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {v}));
             if (py::raised()) {
                 py::tb_here(&fn_, 96);
                 tstate_1 = 0;
                 return false;
             }
-            generator_2 = tmp_4;
+            generator_2 = tmp_2;
         case 1:;
             if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 1;
@@ -252,34 +244,16 @@ bool yields::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        x = py::dyn::unbound();
+        y = py::dyn::unbound();
         // L95: for x in v:
-        //          for y in v:
-        //              yield x, y
-        tmp_1 = py::dyn::unbound();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {v}));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 95);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        x = tmp_1;
-        // L95: for x in v:
-        //          for y in v:
-        //              yield x, y
-        tmp_2 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 95);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        y = tmp_2;
-        // L95: for x in v:
-        tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {v}));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 95);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        generator_1 = tmp_3;
+        generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -360,13 +334,13 @@ bool lazily::body_1(Any& out)
                 }
                 y = _dyn_y_103_8;
                 // L104: s = s + y
-                tmp_6 = py::dyn::add(s, y);
+                tmp_3 = py::dyn::add(s, y);
                 if (py::raised()) {
                     py::tb_here(&fn_, 104);
                     tstate_1 = 0;
                     return false;
                 }
-                s = tmp_6;
+                s = tmp_3;
             }
             if (py::raised()) {
                 py::tb_here(&fn_, 103);
@@ -374,13 +348,13 @@ bool lazily::body_1(Any& out)
                 return false;
             }
             // L105: yield x + s
-            tmp_7 = py::dyn::add(x, s);
+            tmp_4 = py::dyn::add(x, s);
             if (py::raised()) {
                 py::tb_here(&fn_, 105);
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_7;
+            out = tmp_4;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -412,50 +386,17 @@ bool lazily::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        x = py::dyn::unbound();
+        s = py::dyn::unbound();
+        y = py::dyn::unbound();
         // L101: for x in v:
-        //           s = 0
-        //           for y in v:
-        //               s = s + y
-        //           yield x + s
-        tmp_1 = py::dyn::unbound();
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {v}));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 101);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        x = tmp_1;
-        // L101: for x in v:
-        //           s = 0
-        //           for y in v:
-        //               s = s + y
-        //           yield x + s
-        tmp_2 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 101);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        s = tmp_2;
-        // L101: for x in v:
-        //           s = 0
-        //           for y in v:
-        //               s = s + y
-        //           yield x + s
-        tmp_3 = py::dyn::unbound();
-        if (py::raised()) {
-            py::tb_here(&fn_, 101);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        y = tmp_3;
-        // L101: for x in v:
-        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {v}));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 101);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        generator_1 = tmp_4;
+        generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -510,9 +451,8 @@ Any walk(Any v)
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(35);
-    Any x = py::dyn::unbound();  SNK_CHECK(35);
-            SNK_ROOTS(v, out_, x, (Any) _dyn_x_36_4, (Any) walked_1);
+    Any out_ = py::dyn::unbound();
+    Any x = py::dyn::unbound();  SNK_ROOTS(v, out_, x, (Any) _dyn_x_36_4, (Any) walked_1);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_x_36_4;  SNK_KEEP(_dyn_x_36_4);
     // L36: for x in v:
@@ -554,9 +494,8 @@ Any grows(Any xs)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any n = py::dyn::unbound();  SNK_CHECK(51);
-    Any x = py::dyn::unbound();  SNK_CHECK(51);
-            SNK_ROOTS(xs, n, x, (Any) _dyn_x_52_4, (Any) walked_1);
+    Any n = py::dyn::unbound();
+    Any x = py::dyn::unbound();  SNK_ROOTS(xs, n, x, (Any) _dyn_x_52_4, (Any) walked_1);
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     Any _dyn_x_52_4;  SNK_KEEP(_dyn_x_52_4);
     // L52: for x in xs:
@@ -595,9 +534,8 @@ Any shrinks(Any xs)
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
-    Any seen = py::dyn::unbound();  SNK_CHECK(63);
-    Any x = py::dyn::unbound();  SNK_CHECK(63);
-            SNK_ROOTS(xs, seen, x, (Any) _dyn_x_64_4, (Any) walked_1);
+    Any seen = py::dyn::unbound();
+    Any x = py::dyn::unbound();  SNK_ROOTS(xs, seen, x, (Any) _dyn_x_64_4, (Any) walked_1);
     seen = py::box(list<Any>());  SNK_KEEP(seen); SNK_GC();
     Any _dyn_x_64_4;  SNK_KEEP(_dyn_x_64_4);
     // L64: for x in xs:
@@ -619,7 +557,7 @@ void changes(Any d)
 {
     SNK_DEF("changes", 70, void);
 
-    Any k = py::dyn::unbound();  SNK_CHECK(71);
+    Any k = py::dyn::unbound();
     Any _dyn_k_71_4;  SNK_ROOTS(d, k, _dyn_k_71_4, (Any) walked_1, (Any) snk_u);
     // L71: for k in d:
     //          d[k + 1] = 0
@@ -640,7 +578,7 @@ void rebinds(Any v)
 {
     SNK_DEF("rebinds", 75, void);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(76);
+    Any x = py::dyn::unbound();
     Any _dyn_x_76_4;  SNK_ROOTS(v, x, _dyn_x_76_4, (Any) walked_1);
     // L76: for x in v:
     //          v = None
@@ -661,11 +599,10 @@ Any left(Any v)
 {
     SNK_DEF("left", 82, Any);
 
-    Any x = py::dyn::unbound();  SNK_CHECK(83);
-    Any y = py::dyn::unbound();  SNK_CHECK(83);
+    Any x = py::dyn::unbound();
+    Any y = py::dyn::unbound();
     Any _dyn_x_83_4;
-            SNK_ROOTS(v, x, y, _dyn_x_83_4, (Any) walked_1, (Any) _dyn_y_84_8, (Any) walked_2,
-                    (Any) tmp_5);
+            SNK_ROOTS(v, x, y, _dyn_x_83_4, (Any) walked_1, (Any) _dyn_y_84_8, (Any) walked_2);
     // L83: for x in v:
     //          for y in v:
     //              if y == x:
@@ -706,9 +643,7 @@ Any left(Any v)
         //          return x, y
         bool tmp_4 = py::dyn::eq(x, py::box(Int(2)));  SNK_CHECK(89);
         if (tmp_4) {
-            // L90: return x, y
-            Any tmp_5 = py::dyn::bound(y, "y");  SNK_KEEP(tmp_5); SNK_CHECK(90);
-            return py::box(std::pair<Any, Any>{x, tmp_5});
+            return py::box(std::pair<Any, Any>{x, y});
         }
     }
             SNK_DROP(_dyn_x_83_4, v, walked_1, x, y); SNK_CHECK_GC(83);
@@ -721,6 +656,11 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_items_1{"items"};
+    dyn_for_walks::kinds = py::stored_global<Any>(py::dyn::unbound());
+    dyn_for_walks::v = py::stored_global<Any>(py::dyn::unbound());
+    dyn_for_walks::d = py::stored_global<Any>(py::dyn::unbound());
+    dyn_for_walks::it = py::stored_global<Any>(py::dyn::unbound());
+    dyn_for_walks::x = py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
@@ -728,17 +668,12 @@ void snk_h_top()
                     (Any) held112_2, (Any) tmp_22, (Any) tmp_23, (py::shadow::ErasedWide) held,
                     (Any) _dyn_d_113_0_item_1, (str) print_arg0, (Any) held120, (Any) held120_2,
                     (Any) held120_3, (Any) held121, (Any) held121_2, (Any) held121_3, (Any) tmp_24,
-                    (Any) walked_2);
-    dyn_for_walks::kinds = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_for_walks::v = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_for_walks::d = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_for_walks::it = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_for_walks::x = py::stored_global<Any>(Any());  SNK_GC();
-
+                    (Any) walked_2, (Any) x_1);
     // L108: kinds = [[1, 2, 3], (1, 2), "ab", b"ab", {1: 2}, {5}, {1: 2}.items(), range(3), gen(2),
     //         Steps(2), Steps(-1), Items(),
     //                iter([1, 2]), [], (), None, 5, reversed([1, 2]), enumerate("a"), [[1], (2,),
     //         None]]
+
     Any tmp_1 = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
@@ -785,7 +720,10 @@ void snk_h_top()
         dyn_for_walks::snk_h_set_Zudyn_v_110_0 = true;
         Any _dyn_v_110_0_1 = dyn_for_walks::_dyn_v_110_0;
         dyn_for_walks::v = py::stored_global<Any>(_dyn_v_110_0_1);
-        dyn_for_walks::tries(dyn_for_walks::v);  SNK_CHECK(111);
+        dyn_for_walks::snk_h_set_v = true;
+        // L111: tries(v)
+        Any v_1 = dyn_for_walks::v;
+        dyn_for_walks::tries(v_1);  SNK_CHECK(111);
     }
             SNK_CHECK_GC(110);
     // L112: print(grows([1, 2]), shrinks([1, 2, 3, 4, 5]))
@@ -811,8 +749,11 @@ void snk_h_top()
             dyn_for_walks::snk_h_set_Zudyn_d_113_0 = true;
             Any _dyn_d_113_0_1 = dyn_for_walks::_dyn_d_113_0;
             dyn_for_walks::d = py::stored_global<Any>(_dyn_d_113_0_1);
+            dyn_for_walks::snk_h_set_d = true;
             SNK_TRY {
-                dyn_for_walks::changes(dyn_for_walks::d);  SNK_CHECK(115);
+                // L115: changes(d)
+                Any d_1 = dyn_for_walks::d;
+                dyn_for_walks::changes(d_1);  SNK_CHECK(115);
             } SNK_EXCEPT_OF(Exception, (RuntimeError, TypeError), e) {
                 // L117: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
@@ -870,9 +811,11 @@ void snk_h_top()
         dyn_for_walks::snk_h_set_Zudyn_x_123_0 = true;
         Any _dyn_x_123_0_1 = dyn_for_walks::_dyn_x_123_0;
         dyn_for_walks::x = py::stored_global<Any>(_dyn_x_123_0_1);
+        dyn_for_walks::snk_h_set_x = true;
         // L124: if x == 2:
         //           break
-        bool tmp_26 = py::dyn::eq(dyn_for_walks::x, py::box(Int(2)));  SNK_CHECK(124);
+        Any x_1 = dyn_for_walks::x;  SNK_KEEP(x_1);
+        bool tmp_26 = py::dyn::eq(x_1, py::box(Int(2)));  SNK_DROP(x_1); SNK_CHECK(124);
         if (tmp_26) {
             break;
         }
@@ -934,10 +877,9 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->i);
     py::trace(t, this->_dyn_i_29_4);
-    py::trace(t, this->tmp_1);
     py::trace(t, this->_dyn_i_29_4_from_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
     py::trace(t, this->_dyn_i_29_4_to_1);
     py::trace(t, this->_dyn_i_29_4_range_1);
 }
@@ -954,8 +896,6 @@ void yields::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_y_96_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -979,13 +919,10 @@ void lazily::trace_fields(py::Tracer& t) const
     py::trace(t, this->_dyn_x_101_4);
     py::trace(t, this->_dyn_y_103_8);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->walked_1);
     py::trace(t, this->at_1);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

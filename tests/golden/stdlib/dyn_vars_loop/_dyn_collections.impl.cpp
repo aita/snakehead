@@ -18,7 +18,9 @@
 //         is stdlib/collections.py's.
 module;
 
+#include <cstddef>
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 module _dyn_collections;
@@ -37,7 +39,7 @@ void DictBase::init_()
 
     // L20: self._snk_d = {}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0) =
+    py::set_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, &DictBase::fields_order_, 0) =
             py::stored<Any>(this, tmp_1);
 }
 
@@ -293,7 +295,8 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_pop_1{"pop"};
-            SNK_ROOTS(this, key, _dyn_default, (Any) default_, (Any) attribute_of_3, (Any) tmp_2);
+    static constinit const py::dyn::Site site_pop_2{"pop"};
+            SNK_ROOTS(this, key, (Any) default_, (Any) attribute_of_3, (Any) tmp_2);
 
     Any default_ = py::box(_dyn_default);  SNK_KEEP(default_); SNK_GC();
     // L72: if default:
@@ -302,18 +305,18 @@ Any DictBase::pop(Any key, tuple_of<Any> _dyn_default)
     if (tmp_1) {
         // L73: return self._snk_d.pop(key, default[0])
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 73);
-        Any attribute_of_3 = py::dyn::run(py::dyn::Op(49), "method_held",
-                {py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"),
-                py::box(str("pop"))});  SNK_KEEP(attribute_of_3); SNK_CHECK_GC(73);
+        Any attribute_of_3 = py::dyn::method_held(site_pop_1,
+                py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"));
+                SNK_KEEP(attribute_of_3); SNK_CHECK(73);
         Any tmp_2 = py::dyn::getitem(default_, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(73);
         Any attribute_value_3 = py::dyn::call(attribute_of_3, {key, tmp_2});
                 SNK_DROP(attribute_of_3, tmp_2); SNK_CHECK(73);
         return attribute_value_3;
     }
-            SNK_DROP(_dyn_default, default_);
+            SNK_DROP(default_);
     // L74: return self._snk_d.pop(key)
     SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 74);
-    Any tmp_3 = py::dyn::callmethod(site_pop_1,
+    Any tmp_3 = py::dyn::callmethod(site_pop_2,
             py::get_field(this, &DictBase::_snk_d, &DictBase::fields_set_, 0, "_snk_d"), {key});
             SNK_CHECK(74);
     return tmp_3;
@@ -354,7 +357,7 @@ void DictBase::update(Any other, dict<str, Any> _dyn_kwds)
     SNK_ROOTS(this, other, (Any) kwds, (Any) key, (Any) _dyn_key_85_8, (Any) walked_1, (Any) tmp_2);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds); SNK_GC();
-    Any key = py::dyn::unbound();  SNK_KEEP(key); SNK_CHECK(83);
+    Any key = py::dyn::unbound();  SNK_KEEP(key);
     if (!other.is_none()) {
         // L84: _fill(self._snk_d, other)
         SNK_REQUIRE(py::field_set_ok(this, &DictBase::fields_set_, 0, "_snk_d"), 84);
@@ -390,11 +393,12 @@ void _fill(Any d, Any other)
     SNK_LIB_DEF_RECURSIVE(void);
 
     static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS(d, other, (Any) attribute_of_2, (DictBase*) tmp_1);
     if (py::any_is_object<DictBase>(other)) {
         // L92: d.update(other._snk_held())
-        Any attribute_of_2 = py::dyn::run(py::dyn::Op(49), "method_held",
-                {d, py::box(str("update"))});  SNK_KEEP(attribute_of_2); SNK_CHECK_GC(92);
+        Any attribute_of_2 = py::dyn::method_held(site_update_1, d);
+                SNK_KEEP(attribute_of_2); SNK_CHECK_GC(92);
         // L92: d.update(other._snk_held())
         DictBase* tmp_1 = py::unbox_object<DictBase>(other, nullptr);
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
@@ -402,9 +406,43 @@ void _fill(Any d, Any other)
         Any attribute_value_2 = py::dyn::call(attribute_of_2, {_snk_held_1});
                 SNK_DROP(attribute_of_2); SNK_CHECK(92);
     } else {
-        py::dyn::callmethod(site_update_1, d, {other});  SNK_CHECK_GC(94);
+        py::dyn::callmethod(site_update_2, d, {other});  SNK_CHECK_GC(94);
     }
             SNK_DROP(d, other); SNK_GC();
+}
+
+}  // namespace snk::_dyn_collections
+
+namespace snk::_dyn_collections {
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top()
+{
+    _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other =
+            py::stored_global<Any>(py::dyn::unbound());
+
+    _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other =
+            py::stored_global<Any>(py::box(std::tuple<>{}));
+}
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init()
+{
+    static bool done = false;
+    if (done) {
+        return;
+    }
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
+    snk_h_top();
+    if (py::raised()) {
+        done = false;
+    }
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -418,7 +456,8 @@ void DictBase::trace_fields(py::Tracer& t) const
 const py::GcType DictBase::gc_type{sizeof(DictBase), &py::trace_object<DictBase>, nullptr, false, 0,
         &DictBase::descriptor};
 const py::Descriptor DictBase::descriptor{"collections.DictBase", nullptr, &DictBase::gc_type,
-        "collections", py::type_id("collections", "DictBase"), py::Kind::Class, 0,
-        py::object_offset_of<DictBase>};
+        "collections", py::type_id("collections", "DictBase"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<DictBase>, 0, nullptr,
+        &DictBase_table_};
 
 }  // namespace snk::_dyn_collections

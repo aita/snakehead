@@ -210,6 +210,11 @@ std::int64_t big_to_i64(bigint::word w)
     fatal(Fatal::value, "an int past 64 bits was read as a machine integer");
 }
 
+void counted_out(const char* field)
+{
+    fatal(Fatal::value, (std::string("the field ") + field + " only counts, and passed 62 bits (docs/differences.md)").c_str());
+}
+
 bool big_to_float(bigint::word w, double& out)
 {
     if (bigint::fits_double(w, out)) [[likely]]

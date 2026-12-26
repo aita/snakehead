@@ -106,7 +106,7 @@ void ZstdFile::init_(
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any kind = py::dyn::unbound();  SNK_CHECK(71);
+    Any kind = py::dyn::unbound();
             SNK_ROOTS(this, file, mode, level, options, zstd_dict, kind,
                     (::snk::_zstd::ZstdCompressor*) compressor, (str) tmp_5, (Any) tmp_6,
                     (str) tmp_7, (::snk::io::BinaryBase_*) underlying_1, (Any) snk_u, (Any) snk_u_1,
@@ -225,7 +225,7 @@ bytes ZstdFile::_snk_rest()
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_CHECK(118);
+    Any c = py::dyn::unbound();
             SNK_ROOTS(this, c, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (bytes) tmp_4);
     c = py::box(this->_compressor);  SNK_KEEP(c); SNK_GC();
     // L119: return b"" if c is None or c.last_mode == 2 else c.flush(2)
@@ -292,7 +292,7 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_CHECK(129);
+    Any c = py::dyn::unbound();
             SNK_ROOTS(this, mode, c, (Any) tmp_1, (::snk::io::BinaryBase_*) self_1, (Any) tmp_3,
                     (bytes) tmp_4);
     c = py::box(this->_compressor);  SNK_KEEP(c); SNK_GC();
@@ -351,8 +351,8 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
 {
     SNK_LIB_DEF_RECURSIVE(std::variant<::snk::io::TextIOWrapper*, ZstdFile*>);
 
-    Any text = py::dyn::unbound();  SNK_CHECK(166);
-    Any binary = py::dyn::unbound();  SNK_CHECK(166);
+    Any text = py::dyn::unbound();
+    Any binary = py::dyn::unbound();
     // L194: text = check_text(mode, encoding, errors, newline, '"')
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
             "\"");  SNK_CHECK(194);
@@ -399,7 +399,7 @@ void snk_h_top()
 
     ::snk::_zstd::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/compression/zstd.py's top): it runs once, at the first

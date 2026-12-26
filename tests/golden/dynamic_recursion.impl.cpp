@@ -38,7 +38,8 @@ Any Node::down(Any to)
     SNK_DEF_RECURSIVE("down", 28, Any);
 
     static constinit const py::dyn::Site site_up_1{"up"};
-            SNK_ROOTS(this, to, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    static constinit const py::dyn::Site site_up_2{"up"};
+            SNK_ROOTS(this, to, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L29: if self.n == 0:
     //          return 0
     bool tmp_1 = py::dyn::eq(this->n, py::box(Int(0)));  SNK_CHECK_GC(29);
@@ -46,14 +47,15 @@ Any Node::down(Any to)
         return py::box(Int(0));
     }
     // L31: return to.up(Node(self.n - 1)) + 1
-    Any tmp_2 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::is_exactly_plainly<Node>(to)
-            ? py::dyn::as_a<Node>(to)->up(py::box(py::init(py::make<Node>(), tmp_2)))
-            : py::dyn::callmethod(site_up_1, to, {py::box(py::init(py::make<Node>(), tmp_2))});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_2, to); SNK_CHECK_GC(31);
-    Any tmp_4 = py::dyn::add(tmp_3, py::box(Int(1)));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(31);
-    return tmp_4;
+    Any tmp_2 = py::dyn::method_there(site_up_1, to);  SNK_KEEP(tmp_2); SNK_DROP(to); SNK_CHECK(31);
+    Any tmp_3 = py::dyn::sub(this->n, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+    Any tmp_4 = py::dyn::is_exactly_plainly<Node>(tmp_2)
+            ? py::dyn::as_a<Node>(tmp_2)->up(py::box(py::init(py::make<Node>(), tmp_3)))
+            : py::dyn::callmethod(site_up_2, tmp_2, {py::box(py::init(py::make<Node>(), tmp_3))});
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(31);
+    Any tmp_5 = py::dyn::add(tmp_4, py::box(Int(1)));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(31);
+    return tmp_5;
 }
 
 // L33: def up(self, to):
@@ -181,7 +183,7 @@ void Set::snk_h_set_p(Any v)
     SNK_DEF_RECURSIVE("p", 88, void);
 
     static constinit const py::dyn::Site site_p_1{"p"};
-    Any y = py::dyn::unbound();  SNK_CHECK(89);  SNK_ROOTS(this, v, y, (Any) tmp_2, (Set*) set_1);
+    Any y = py::dyn::unbound();  SNK_ROOTS(this, v, y, (Any) tmp_2, (Set*) set_1);
     // L89: if self.n > 0:
     //          y = [Set(self.n - 1)][0]
     //          y.p = v
@@ -237,7 +239,7 @@ void Set::snk_h_set_r(Any v)
 
     static constinit const py::dyn::Site site_r_1{"r"};
     static constinit const py::dyn::Site site_r_2{"r"};
-    Any y = py::dyn::unbound();  SNK_CHECK(108);
+    Any y = py::dyn::unbound();
             SNK_ROOTS(this, y, (Any) tmp_2, (Set*) set_1, (Any) aug_item110_12);
     // L108: if self.n > 0:
     //           y = [Set(self.n - 1)][0]
@@ -726,45 +728,39 @@ void main()
     static constinit const py::dyn::Site site_r_1{"r"};
             SNK_ROOTS(fs, b, high, (py::stack<InList>) inlist_obj, (py::stack<InList>) inlist_obj_1,
                     (py::stack<InTuple>) intuple_obj, (py::stack<InTuple>) intuple_obj_1,
-                    (py::stack<Sorted>) sorted_obj, (py::stack<Sorted>) sorted_obj_1, (Any) tmp_1,
-                    (Any) a, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) held162,
-                    (Any) held162_2, (Any) held164, (Any) held164_2, (Any) held164_3,
-                    (Any) held164_5, (Int) held165, (Any) held165_2, (Int) held165_3, (Set*) set_1,
-                    (InList*) part_ordered, (InList*) part_ordered_with, (Set*) set_2);
+                    (py::stack<Sorted>) sorted_obj, (py::stack<Sorted>) sorted_obj_1, (Any) a,
+                    (Any) tmp_1, (Any) tmp_2, (Any) held162, (Any) held162_2, (Any) held164,
+                    (Any) held164_2, (Any) held164_3, (Any) held164_5, (Int) held165,
+                    (Any) held165_2, (Int) held165_3, (Set*) set_1, (InList*) part_ordered,
+                    (InList*) part_ordered_with, (Set*) set_2);
     py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
     py::stack<InList> inlist_obj_1;  SNK_KEEP(inlist_obj_1);
     py::stack<InTuple> intuple_obj;  SNK_KEEP(intuple_obj);
     py::stack<InTuple> intuple_obj_1;  SNK_KEEP(intuple_obj_1);
     py::stack<Sorted> sorted_obj;  SNK_KEEP(sorted_obj);
     py::stack<Sorted> sorted_obj_1;  SNK_KEEP(sorted_obj_1);
+    fs->value = py::stored<Any>(fs, py::dyn::unbound());
+    Any a = py::dyn::unbound();  SNK_KEEP(a);
+    b->value = py::stored<Any>(b, py::dyn::unbound());
+    high->value = py::stored<Any>(high, py::dyn::unbound());
     // L161: fs = [even, odd]
-    Any tmp_1 = py::dyn::unbound();  SNK_KEEP(tmp_1); SNK_CHECK(161);
-    fs->value = py::stored<Any>(fs, tmp_1);  SNK_CHECK(161);
-    Any a = py::dyn::unbound();  SNK_KEEP(a); SNK_CHECK(161);
-    // L161: fs = [even, odd]
-    Any tmp_2 = py::dyn::unbound();  SNK_KEEP(tmp_2); SNK_CHECK(161);
-    b->value = py::stored<Any>(b, tmp_2);  SNK_CHECK(161);
-    // L161: fs = [even, odd]
-    Any tmp_3 = py::dyn::unbound();  SNK_KEEP(tmp_3); SNK_CHECK(161);
-    high->value = py::stored<Any>(high, tmp_3);  SNK_CHECK(161);
-    // L161: fs = [even, odd]
-    Any tmp_4 =
+    Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_recursion::even>,
             fn<Any(Any, Any)>>(dynamic_recursion::even,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"fs", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"even", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_4); SNK_CHECK_GC(161);
-    Any tmp_5 =
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(161);
+    Any tmp_2 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_recursion::odd>,
             fn<Any(Any, Any)>>(dynamic_recursion::odd,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"fs", 0, false}, {"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"odd", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(161);
-    fs->value = py::stored<Any>(fs, py::box(list<Any>{tmp_4, tmp_5}));  SNK_GC();
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(161);
+    fs->value = py::stored<Any>(fs, py::box(list<Any>{tmp_1, tmp_2}));  SNK_GC();
     // L162: print(pick(fs, 10), pick(fs, 101))
     Any held162 = dynamic_recursion::pick(fs->value, py::box(Int(10)));
             SNK_KEEP(held162); SNK_CHECK_GC(162);
@@ -788,7 +784,7 @@ void main()
             {py::dyn::from_generator(py::make<dynamic_recursion::walk>(py::box(Int(5))))});
             SNK_KEEP(held165_2);
             SNK_DROP(held162, held162_2, held164, held164_2, held164_3, held164_5, tmp_1, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(165);
+            SNK_CHECK_GC(165);
     Any make_1 = dynamic_recursion::make(list<const py::Descriptor*>{&Made::descriptor}, 7);
             SNK_CHECK(165);
     Int held165_3 = py::dyn::len(make_1);  SNK_KEEP(held165_3); SNK_CHECK(165);

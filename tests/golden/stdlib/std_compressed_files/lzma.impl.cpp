@@ -296,8 +296,8 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
 {
     SNK_LIB_DEF_RECURSIVE(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
 
-    Any text = py::dyn::unbound();  SNK_CHECK(177);
-    Any file = py::dyn::unbound();  SNK_CHECK(177);
+    Any text = py::dyn::unbound();
+    Any file = py::dyn::unbound();
     // L199: text = check_text(mode, encoding, errors, newline, "'")
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
             "'");  SNK_CHECK(199);
@@ -345,7 +345,7 @@ void snk_h_top()
 
     ::snk::_lzma::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    lzma::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/lzma.py's top): it runs once, at the first import of

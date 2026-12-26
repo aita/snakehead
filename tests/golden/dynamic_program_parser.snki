@@ -20,4 +20,4 @@ class Parser: heap
 def Lexer___iter__(self: Lexer) -> Iterator[Token]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
-cpp-interface ab8e33e91fe70490bfb4f9f0264ac030
+cpp-interface 780f9fc6765f686728e40723999882bb

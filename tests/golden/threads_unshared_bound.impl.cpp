@@ -28,7 +28,7 @@ constexpr const char* snk_file_ = "threads_unshared_bound.py";
 // L7: def __init__(self) -> None:
 SNK_SMALL void Held::init_()
 {
-    py::store(this, this->n, 0);
+    py::store(this->n, 0);
 }
 
 // L12: def __init__(self) -> None:
@@ -42,8 +42,9 @@ SNK_SMALL void Bound::init_()
 // L15: def go(self) -> None:
 SNK_SMALL void Bound::go()
 {
-    py::store(py::load(this->held)->n,
-            py::stored<Int>(py::load(this->held), py::load(py::load(this->held)->n) + 1));
+    // L16: self.held.n += 1
+    Held* target_1 = py::load(this->held);
+    py::store(target_1->n, py::counted(py::load(target_1->n), 1, "Held.n"));
 }
 
 // L20: def __init__(self, n: int) -> None:
@@ -57,7 +58,7 @@ void main()
 {
     SNK_DEF("main", 24, void);
     SNK_ROOTS((Bound*) b, (fn<void()>) _call0_1, (::snk::threading::Thread*) t, (list<Own*>) comp,
-            (list<Own*>) own, (Int) snk_u, (Int) sum_of_comp, (Own*) o);
+            (list<Own*>) own, (Int) sum_of_comp, (Own*) o);
 
     Bound* b = py::init_rooted(py::make<Bound>());  SNK_KEEP(b); SNK_CHECK_GC(25);
     // L26: t = Thread(target=b.go)
@@ -76,7 +77,7 @@ void main()
     }
     list<Own*> own = comp;  SNK_KEEP(own); SNK_DROP(comp);
     // L30: print(b.held.n, sum(o.n for o in own))
-    Int snk_u = py::load(py::load(b->held)->n);  SNK_KEEP(snk_u); SNK_DROP(b);
+    std::int64_t snk_u = py::load(py::load(b->held)->n);  SNK_DROP(b);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     const bool own_own_1 = own.unshared();
     for (Own* o : own.each_asked(own_own_1)) {  SNK_KEEP(o); SNK_POLL(30);

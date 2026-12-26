@@ -19,6 +19,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_collections;
@@ -158,6 +159,8 @@ struct defaultdict : DictBase {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
+
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
@@ -172,6 +175,19 @@ Any _new(Any cls, tuple_of<Any> _dyn_args);
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
+}
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
 
 // the names of class DictBase for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_DictBase_fields_[] = {

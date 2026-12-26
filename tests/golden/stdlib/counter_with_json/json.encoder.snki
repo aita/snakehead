@@ -33,4 +33,4 @@ class _Writer: heap
   def value(o: Any, level: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt, BaseException; may allocate; escapes o, level
 def JSONEncoder_iterencode(self: JSONEncoder, o: Any, _one_shot: bool) -> Iterator[str]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes self, o, _one_shot
 def $init() -> None: noalloc
-cpp-interface 5238bb5467ce9f47a9b3624b3a21a1b1
+cpp-interface 1c737ffe15f79a511130e93458eebe34

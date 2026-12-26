@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_class_lambdas {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_class_lambdas
 
@@ -75,9 +75,6 @@ struct R : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
-
-    // L42: def __radd__(self, o):
-    SNK_SMALL Any snk_u_ZuZuradd_Zu(Any o);
 
     // L45: def __contains__(self, o):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any o);
@@ -143,7 +140,7 @@ struct P : Object {
     virtual Any x(Any a);
 
     // L95: def y(self):
-    SNK_SMALL Any y();
+    SNK_SMALL str y();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -232,30 +229,33 @@ inline Any snk_u_Zudyncls_QZd_ZuZuenter_Zu{};
 inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu{};
 inline Any snk_u_Zudyncls_QZd_ZuZureversed_Zu{};
 inline Any snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu{};
-inline Any q{};
 inline Any snk_u_Zudyncls_SZd_x{};
 inline Any snk_u_Zudyncls_TZd_x{};
 inline Any snk_u_Zudyncls_TZd_y{};
 inline Any snk_u_Zudyncls_VZd_x{};
-inline Any s{};
-inline Any _dyn_o_37_0{};
+inline L* _dyn_o_37_0{};
 inline bool snk_h_set_Zudyn_o_37_0{};
-inline Any _dyn_q_87_0{};
-inline bool snk_h_set_Zudyn_q_87_0{};
-inline Any _dyn_s_121_0{};
-inline bool snk_h_set_Zudyn_s_121_0{};
+inline bool snk_h_set_o{};
+inline Q* q{};
+inline bool snk_h_set_q{};
+inline bool snk_h_set_Zudyncls_SZd_x{};
+inline bool snk_h_set_Zudyncls_TZd_x{};
+inline bool snk_h_set_Zudyncls_TZd_y{};
+inline bool snk_h_set_Zudyncls_VZd_x{};
+inline P* s{};
+inline bool snk_h_set_s{};
 
 // L20: def f(o):
 Any f(Any o);
 
 // L65: def g(q):
-Any g(Any q);
+list<Any> g(Any q);
 
 // L103: def other(self, a):
 SNK_SMALL Any other(Any self, Any a);
 
 // L125: def k(o):
-SNK_SMALL Any k(Any o);
+Any k(P* o);
 
 // L7: lambda self, o:
 struct lambda_closure_0 {
@@ -491,15 +491,13 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZuenter_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_ZuZureversed_Zu);
     py::trace(tracer, snk_u_Zudyncls_QZd_Zusnk_special_ZuZureversed_Zu);
-    py::trace(tracer, q);
     py::trace(tracer, snk_u_Zudyncls_SZd_x);
     py::trace(tracer, snk_u_Zudyncls_TZd_x);
     py::trace(tracer, snk_u_Zudyncls_TZd_y);
     py::trace(tracer, snk_u_Zudyncls_VZd_x);
-    py::trace(tracer, s);
     py::trace(tracer, _dyn_o_37_0);
-    py::trace(tracer, _dyn_q_87_0);
-    py::trace(tracer, _dyn_s_121_0);
+    py::trace(tracer, q);
+    py::trace(tracer, s);
 }
 
 // dynamic_class_lambdas.py's top, which the initialisation runs.
@@ -698,16 +696,12 @@ inline const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
 
 // the names of class R for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_R_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_R_methods_[] = {
-    {"__radd__", snk_dyn_R_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<R*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
-    {"__contains__", snk_dyn_R_params1_, 1,
+    {"__contains__", snk_dyn_R_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<R*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
 };
-inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 2,
+inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
@@ -935,7 +929,8 @@ inline const py::dyn::Method snk_dyn_P_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P*>(o)->P::x(a[0]);
         }},
     {"y", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P*>(o)->y(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->y()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 2,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,

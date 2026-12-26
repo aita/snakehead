@@ -50,7 +50,7 @@ SNK_SMALL list<str> Resource::enter_()
 //         TracebackType | None) -> None:
 SNK_SMALL bool Resource::exit_(BaseException*)
 {
-    this->closed += 1;
+    this->closed = py::counted(this->closed, 1, "Resource.closed");
     return false;
 }
 

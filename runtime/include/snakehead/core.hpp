@@ -263,6 +263,9 @@ inline constexpr std::uint64_t lent_type = 0x6c656e74;
 inline constexpr std::uint64_t copy_type = 0x636f7079;
 // ... and of the VM's own types of a list or a dict that another function traces (runtime/vm/vm.cpp)
 inline constexpr std::uint64_t variant_type = 0x76617269;
+// ... and of the box of a value class's value in an Any, a copy each time (any.hpp, ValueBox)
+inline constexpr std::uint64_t value_type = 0x76616c75;
+constexpr snakehead::gc::Type with_id(snakehead::gc::Type t, std::uint64_t id) { return t.id = id, t; }
 }  // namespace detail
 
 // The descriptor of an object: behind its type's extension pointer. Every RTTI read of an

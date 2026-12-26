@@ -43,6 +43,7 @@ struct W : Object {
 };
 
 inline Any g{};
+inline bool snk_h_set_g{};
 inline Any x{};
 inline bool snk_h_set_x{};
 
@@ -56,7 +57,6 @@ struct gen final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Any x;
     Any tmp_1;
-    Any tmp_2;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* held_1 = nullptr;

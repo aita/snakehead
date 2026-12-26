@@ -1,0 +1,80 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 104 def repr_(obj, /):
+32 105 return repr(obj)
+file dynamic_early_reads.cppm dynamic_early_reads.py
+25 14 class K:
+61 33 tried(lambda: GIVEN)
+68 35 tried(lambda a: a + a, k)
+75 45 tried(lambda a: a + a, k)
+g 112
+113 45 tried(lambda a: a + a, k)
+g 116
+117 45 tried(lambda a: a + a, k)
+g 119
+120 45 tried(lambda a: a + a, k)
+file dynamic_early_reads.impl.cpp dynamic_early_reads.py
+24 15 def __init__(self, x):
+26 16 self.x = x
+30 18 def __add__(self, o):
+35 19 return ADDED
+f 31 38 18 __add__
+41 21 def __repr__(self):
+47 22 return "K" + str(SHOWN)
+f 42 51 21 __repr__
+54 6 def apply(f, *a):
+61 7 return f(*a)
+f 55 66 6 apply
+69 10 def g():
+74 11 return LATER
+f 70 77 10 g
+80 25 def tried(f, *a):
+86 26 try:
+88 27 print(apply(f, *a))
+g 94
+95 27 print(apply(f, *a))
+l 87 104
+105 29 print("NameError", e)
+l 105 106
+f 81 107 25 tried
+109 33 tried(lambda: GIVEN)
+f 110 117 33 <lambda>
+119 35 tried(lambda a: a + a, k)
+f 120 126 35 <lambda>
+128 45 tried(lambda a: a + a, k)
+f 129 135 45 <lambda>
+138 0 
+147 32 tried(g)
+g 151
+152 32 tried(g)
+155 33 tried(lambda: GIVEN)
+g 158
+159 33 tried(lambda: GIVEN)
+161 34 k = K(1)
+163 35 tried(lambda a: a + a, k)
+g 167
+168 35 tried(lambda a: a + a, k)
+172 36 tried(repr, k)
+g 178
+179 36 tried(repr, k)
+183 37 fs = {"g": g}
+g 188
+189 37 fs = {"g": g}
+194 38 tried(fs["g"])
+198 39 tried(getattr(k, "__add__"), 1)
+202 40 LATER = 1
+204 41 ADDED = 3
+206 42 SHOWN = 4
+208 43 GIVEN = 6
+211 44 tried(g)
+g 215
+216 44 tried(g)
+219 45 tried(lambda a: a + a, k)
+g 223
+224 45 tried(lambda a: a + a, k)
+228 46 tried(repr, k)
+g 234
+235 46 tried(repr, k)
+f 139 239 1 <module>
+243 0 

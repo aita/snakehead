@@ -185,33 +185,33 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 67 24 raise TypeError("the text of a dataclasses.Field is not supported by Snakehead yet")
 76 27 def _names(obj):
 80 28 """The names of the fields of an object of a dataclass, or None"""
-84 29 if isinstance(obj, type):
-88 30 return None
-90 31 found = _dataclass_fields(obj)
-93 32 return None if found is None else found[::2]
-110 41 def fields(class_or_instance):
-114 42 """Return a tuple describing the fields of this dataclass.
-119 47 found = _dataclass_fields(class_or_instance)
-121 48 if found is None:
-123 49 raise TypeError("must be called with a dataclass type or instance")
-128 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-171 132 def replace(obj, /, **changes):
-187 133 """Return a new object replacing specified fields with new values.
-190 137 if _names(obj) is None:
-193 138 raise TypeError("replace() should be called on dataclass instances")
-208 139 for f in fields(obj):
-220 140 if not f.init:
-228 142 if f.name in changes:
-236 143 raise TypeError(f"field {f.name} is declared with "
-246 146 continue
-250 147 if f.name not in changes:
-256 148 changes[f.name] = getattr(obj, f.name)
-268 149 return type(obj)(**changes)
-280 12 import copy
-285 0 
-289 80 def asdict(obj, *, dict_factory=dict):
-295 119 def astuple(obj, *, tuple_factory=tuple):
-302 12 import copy
+83 29 if isinstance(obj, type):
+87 30 return None
+89 31 found = _dataclass_fields(obj)
+92 32 return None if found is None else found[::2]
+109 41 def fields(class_or_instance):
+113 42 """Return a tuple describing the fields of this dataclass.
+118 47 found = _dataclass_fields(class_or_instance)
+120 48 if found is None:
+122 49 raise TypeError("must be called with a dataclass type or instance")
+127 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
+170 132 def replace(obj, /, **changes):
+186 133 """Return a new object replacing specified fields with new values.
+189 137 if _names(obj) is None:
+192 138 raise TypeError("replace() should be called on dataclass instances")
+207 139 for f in fields(obj):
+219 140 if not f.init:
+227 142 if f.name in changes:
+235 143 raise TypeError(f"field {f.name} is declared with "
+245 146 continue
+249 147 if f.name not in changes:
+255 148 changes[f.name] = getattr(obj, f.name)
+267 149 return type(obj)(**changes)
+279 12 import copy
+284 0 
+290 80 def asdict(obj, *, dict_factory=dict):
+296 119 def astuple(obj, *, tuple_factory=tuple):
+303 12 import copy
 file dynamic_class_called.cppm dynamic_class_called.py
 32 19 class N:
 46 32 class K:
@@ -225,36 +225,36 @@ file dynamic_class_called.cppm dynamic_class_called.py
 163 93 class Bare:
 175 99 class Quiet(Exception):
 186 105 class Stored:
-g 237
-238 105 class Stored:
-g 240
-241 105 class Stored:
-g 258
-259 105 class Stored:
-g 278
-279 105 class Stored:
-g 304
-305 105 class Stored:
-g 334
-335 105 class Stored:
-g 362
-363 105 class Stored:
-g 365
-366 105 class Stored:
-g 395
-396 105 class Stored:
-g 398
-399 105 class Stored:
-g 418
-419 105 class Stored:
-g 435
-436 105 class Stored:
-g 464
-465 105 class Stored:
-g 467
-468 105 class Stored:
-g 470
-471 105 class Stored:
+g 238
+239 105 class Stored:
+g 241
+242 105 class Stored:
+g 260
+261 105 class Stored:
+g 280
+281 105 class Stored:
+g 308
+309 105 class Stored:
+g 338
+339 105 class Stored:
+g 366
+367 105 class Stored:
+g 369
+370 105 class Stored:
+g 399
+400 105 class Stored:
+g 402
+403 105 class Stored:
+g 422
+423 105 class Stored:
+g 439
+440 105 class Stored:
+g 468
+469 105 class Stored:
+g 471
+472 105 class Stored:
+g 474
+475 105 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
 33 33 def __init__(self, x):
 38 34 if x is not None:
@@ -282,94 +282,92 @@ f 76 85 54 __init__
 102 68 self.c = [self.a]
 f 97 103 66 __post_init__
 113 71 Pair = namedtuple("Pair", "a b")
-f 114 129 71 _make
-f 133 145 71 __repr__
-148 75 def __init__(self, x):
-152 76 churn(5)
-153 77 self.x = [x]
-f 149 154 75 __init__
-157 79 def __deepcopy__(self, memo):
-161 80 churn(5)
-167 81 made = type(self)(copy.deepcopy(self.x, memo))
-181 82 churn(5)
-182 83 return made
-f 158 183 79 __deepcopy__
-186 88 def __init__(self, x):
-190 89 self.x = [x]
-191 90 churn(50)
-f 187 192 88 __init__
-195 94 def __init__(self, x):
-199 95 if x is not None:
-200 96 churn(x)
-f 196 203 94 __init__
-206 100 def __init__(self, what):
-211 101 super().__init__(what + "?")
-214 102 churn(20)
-f 207 215 100 __init__
-218 106 def __init__(self, x):
-222 107 self.x = [x]
-223 108 churn(5)
-f 219 224 106 __init__
-227 110 def __copy__(self):
-234 111 return type(self)(self.x)
-f 228 248 110 __copy__
-251 113 def __deepcopy__(self, memo):
-259 114 return type(self)(copy.deepcopy(self.x, memo))
-f 252 273 113 __deepcopy__
-276 20 def __init__(self, n):
-278 21 self.n = n
-282 23 def m(self):
-286 24 if self.n == 0:
-292 25 return 1
-295 26 x = [N(self.n - 1)][0]
+f 114 128 71 _make
+f 132 144 71 __repr__
+147 75 def __init__(self, x):
+151 76 churn(5)
+152 77 self.x = [x]
+f 148 153 75 __init__
+156 79 def __deepcopy__(self, memo):
+162 80 churn(5)
+165 81 made = type(self)(copy.deepcopy(self.x, memo))
+179 82 churn(5)
+180 83 return made
+f 157 181 79 __deepcopy__
+184 88 def __init__(self, x):
+188 89 self.x = [x]
+189 90 churn(50)
+f 185 190 88 __init__
+193 94 def __init__(self, x):
+197 95 if x is not None:
+198 96 churn(x)
+f 194 201 94 __init__
+204 100 def __init__(self, what):
+209 101 super().__init__(what + "?")
+212 102 churn(20)
+f 205 213 100 __init__
+216 106 def __init__(self, x):
+220 107 self.x = [x]
+221 108 churn(5)
+f 217 222 106 __init__
+225 110 def __copy__(self):
+232 111 return type(self)(self.x)
+f 226 245 110 __copy__
+248 113 def __deepcopy__(self, memo):
+256 114 return type(self)(copy.deepcopy(self.x, memo))
+f 249 269 113 __deepcopy__
+272 20 def __init__(self, n):
+274 21 self.n = n
+278 23 def m(self):
+289 24 if self.n == 0:
+291 25 return 1
+294 26 x = [N(self.n - 1)][0]
 298 27 type(K0)(x)
-302 28 type(K0)(x)
-305 29 return 1
-f 283 306 23 m
-309 11 def churn(n):
-313 12 t = 0
-321 13 for i in range(n):
-340 14 t += len([i, str(i)])
-352 13 for i in range(n):
-354 14 t += len([i, str(i)])
-362 15 gc.collect()
-363 16 return t
-f 310 364 11 churn
-367 120 def main():
-384 121 print(type(K0)([N(9)][0]).x.n)
-413 122 for make in [Late, Below, Copied, First, Stored]:
-419 123 made = make(7)
-420 124 churn(20)
-422 125 print(type(made).__name__, made.x)
-428 126 late = [Late][0](1, 2, 3, key=[4])
-433 127 print(late.x)
-435 128 try:
-437 129 raise [Failed][0]("no")
-l 436 444
-446 131 print(e, e.what, e.args)
-l 445 451
-452 132 bare = [Bare][0](30)
-454 133 other = [str(i) for i in range(200)]
-460 134 print(type(bare).__name__, len(other), isinstance(bare, Bare))
-464 135 try:
-466 136 raise [Quiet][0]("no")
-l 465 473
-475 138 print(e, e.args)
-l 474 479
-481 139 s = Stored("s")
-485 140 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
-494 141 pair = [Pair][0]([1], str(2))
-497 142 churn(20)
-499 143 print(pair, pair._replace(b=[3]))
-508 144 d = Data("d")
-516 145 print(replace(Data("d"), a=["e"]).c, copy.copy(d).b, copy.deepcopy(d).c)
-539 146 print(copy.deepcopy(Copied("z")).x)
-f 368 546 120 main
-549 5 import copy
-554 0 
-556 8 from dataclasses import dataclass, field, replace
-558 71 Pair = namedtuple("Pair", "a b")
-563 117 K0 = K(None)
-566 149 main()
-f 550 567 1 <module>
-571 5 import copy
+315 28 type(K0)(x)
+331 29 return 1
+f 279 332 23 m
+335 11 def churn(n):
+339 12 t = 0
+342 13 for i in range(n):
+360 14 t += len([i, str(i)])
+377 15 gc.collect()
+378 16 return t
+f 336 379 11 churn
+382 120 def main():
+419 121 print(type(K0)([N(9)][0]).x.n)
+440 122 for make in [Late, Below, Copied, First, Stored]:
+445 123 made = make(7)
+446 124 churn(20)
+448 125 print(type(made).__name__, made.x)
+455 126 late = [Late][0](1, 2, 3, key=[4])
+460 127 print(late.x)
+462 128 try:
+465 129 raise [Failed][0]("no")
+l 463 482
+484 131 print(e, e.what, e.args)
+l 483 489
+492 132 bare = [Bare][0](30)
+506 133 other = [str(i) for i in range(200)]
+511 134 print(type(bare).__name__, len(other), isinstance(bare, Bare))
+512 135 try:
+515 136 raise [Quiet][0]("no")
+l 513 532
+534 138 print(e, e.args)
+l 533 538
+539 139 s = Stored("s")
+542 140 print(copy.copy(s).x, copy.deepcopy(s).x, copy.copy([Stored][0](1)).x)
+566 141 pair = [Pair][0]([1], str(2))
+585 142 churn(20)
+587 143 print(pair, pair._replace(b=[3]))
+591 144 d = Data("d")
+597 145 print(replace(Data("d"), a=["e"]).c, copy.copy(d).b, copy.deepcopy(d).c)
+620 146 print(copy.deepcopy(Copied("z")).x)
+f 383 627 120 main
+630 5 import copy
+635 0 
+637 8 from dataclasses import dataclass, field, replace
+639 71 Pair = namedtuple("Pair", "a b")
+644 117 K0 = K(None)
+649 149 main()
+f 631 650 1 <module>
+654 5 import copy

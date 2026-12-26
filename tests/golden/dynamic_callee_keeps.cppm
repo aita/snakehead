@@ -40,13 +40,13 @@ struct Node : Object {
     list<Any> items{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any name);
+    SNK_SMALL void init_(str name);
 
     SNK_SMALL Any alone();
 
     Any swap(Any other);
 
-    Any many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
+    list<Any> many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
 
     SNK_SMALL list<Any> defaulted(Any a, Any b = Any(), Any c = py::box(str("c")));
 
@@ -92,7 +92,7 @@ struct run_closure_0 {
 };
 
 // L55: def closure(name):
-Any closure(Any name);
+Any closure(str name);
 
 // L70: def run(*args, **kw):
 struct run_closure_1 {
@@ -103,7 +103,7 @@ struct run_closure_1 {
 };
 
 // L67: def keeper(name):
-Any keeper(Any name);
+Any keeper(str name);
 
 // L95: def run(holder, x):
 struct run_closure_2 {
@@ -128,7 +128,7 @@ struct run_closure_3 {
 };
 
 // L110: def raises(name):
-Any raises(Any name);
+Any raises(str name);
 
 // L159: lambda n:
 struct lambda_closure_4 {
@@ -189,8 +189,9 @@ inline const py::dyn::Param snk_dyn_Node_params4_[] =
 inline const py::dyn::Param snk_dyn_Node_params5_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_Node_methods_[] = {
     {"__init__", snk_dyn_Node_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Node*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Node*>(o)->init_(a0_); return Any(); }},
     {"alone", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Node*>(o)->alone();
         }},
@@ -202,7 +203,7 @@ inline const py::dyn::Method snk_dyn_Node_methods_[] = {
          const auto a1_ = py::dyn::to_tuple(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("z"))) : a[2]);
         const auto a3_ = py::dyn::to_dict(a[3]); if (py::raised()) return Any();
-        return static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_); }},
+        return py::box(static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_)); }},
     {"defaulted", snk_dyn_Node_params4_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
@@ -217,8 +218,9 @@ inline const py::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
         snk_dyn_Node_methods_, 6, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },
         "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 

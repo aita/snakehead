@@ -21,7 +21,7 @@ f 32 46 10 __eq__
 49 13 def __hash__(self):
 51 14 return self.n
 55 0 
-72 17 nodes = [Node(1) for _ in range(50)]
+66 17 nodes = [Node(1) for _ in range(50)]
 86 18 d = {Same(i): i for i in range(60)}
 98 19 s = set(d)
 102 20 print(sum(1 for x in nodes if x in d), sum(1 for x in nodes if x in s), len(d))

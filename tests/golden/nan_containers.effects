@@ -74,7 +74,7 @@ Counter.__iadd__: may raise RuntimeError, IndexError, KeyError; may allocate: li
 Counter.__isub__: may raise RuntimeError, IndexError, KeyError; may allocate: line 989 makes an int that has no range (`$aug_item989_12` has no range), which may be a big int, which allocates
 Counter.__ior__: may raise RuntimeError, IndexError, KeyError; may allocate: line 996 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
 Counter.__iand__: may raise RuntimeError, IndexError, KeyError; may allocate: line 1003 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
-Counter_elements: noraise; may allocate: line 829 is a generator, whose call allocates its frame
+Counter_elements: may raise RuntimeError; may allocate: line 829 is a generator, whose call allocates its frame
 lambda (line 824): noraise; noalloc
 [nan_containers.py]
 _decorated_half: noraise; may allocate: line 24 appends to a list, which can allocate

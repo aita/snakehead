@@ -7,7 +7,7 @@ file gc.impl.cpp ../../stdlib/gc.py
 51 60 raise ValueError("invalid generation")
 54 61 _collect()
 file released_operand_collected.cppm released_operand_collected.py
-25 6 class Calls:
+26 6 class Calls:
 file released_operand_collected.impl.cpp released_operand_collected.py
 25 7 def __init__(self) -> None:
 27 8 self.n = 0

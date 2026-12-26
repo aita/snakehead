@@ -8,6 +8,7 @@
 // asdict(), astuple(), fields(), replace() and is_dataclass() of objects of no known type.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -118,7 +119,7 @@ inline std::pair<Any, Any> as_tuple_(const P* o) { return {o->u, o->v}; }
 struct Plain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    std::int64_t v{};
     Any dyn_attrs_{};
 
     // L26: def __init__(self):
@@ -128,12 +129,13 @@ struct Plain : Object {
 };
 
 inline Any snk_u_Zudyncls_PZd_Zufields{};
-inline Any l{};
 inline Any b{};
 inline Any d{};
 inline Any o{};
+inline list<Any> l = list<Any>::of_object(nullptr);
 inline Any _dyn_o_34_0{};
 inline bool snk_h_set_Zudyn_o_34_0{};
+inline bool snk_h_set_o{};
 inline Any _dyn_o_35_0{};
 inline bool snk_h_set_Zudyn_o_35_0{};
 
@@ -150,10 +152,10 @@ Any r(Any o, dict<str, Any> _dyn_k);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_PZd_Zufields);
-    py::trace(tracer, l);
     py::trace(tracer, b);
     py::trace(tracer, d);
     py::trace(tracer, o);
+    py::trace(tracer, l);
     py::trace(tracer, _dyn_o_34_0);
     py::trace(tracer, _dyn_o_35_0);
 }
@@ -313,7 +315,7 @@ inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Plain_fields_[] = {
-    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Plain*>(o)->v; }),
+    {"v", [](Object* o) -> Any { return py::box(Int(static_cast<Plain*>(o)->v)); }, nullptr, true},
 };
 inline const py::dyn::Method snk_dyn_Plain_methods_[] = {
     {"__init__", nullptr, 0,

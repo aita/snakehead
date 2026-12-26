@@ -52,47 +52,52 @@ Any Lexer::run()
 
     static constinit const py::dyn::Site site_finditer_1{"finditer"};
     static constinit const py::dyn::Site site_finditer_2{"finditer"};
+    static constinit const py::dyn::Site site_finditer_3{"finditer"};
+    static constinit const py::dyn::Site site_finditer_4{"finditer"};
     static constinit const py::dyn::Site site_group_1{"group"};
+    static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_group_2{"group"};
     static constinit const py::dyn::Site site_group_3{"group"};
     static constinit const py::dyn::Site site_start_1{"start"};
-    static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(14);
-    Any m = py::dyn::unbound();  SNK_CHECK(14);
-            SNK_ROOTS(this, out_, m, (Any) _dyn_m_15_8, (Any) tmp_3, (Any) walked_1,
-                    (::snk::_dyn_collections::deque*) self_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) popleft_1);
+    static constinit const py::dyn::Site site_append_2{"append"};
+    Any out_ = py::dyn::unbound();
+    Any m = py::dyn::unbound();
+            SNK_ROOTS(this, out_, m, (Any) _dyn_m_15_8, (Any) tmp_4, (Any) tmp_5, (Any) walked_1,
+                    (::snk::_dyn_collections::deque*) self_1, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) popleft_1);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_m_15_8;  SNK_KEEP(_dyn_m_15_8);
     // L15: for m in self.rx.finditer(self.text):
     //          self.m = m
     //          self.q.append(m.group())
     //          out.append((m.group(1), m.group(2), m.start()))
-    Any tmp_3 = py::dyn::callmethod(site_finditer_2, this->rx, {this->text});
-            SNK_KEEP(tmp_3); SNK_CHECK(15);
-    Any walked_1 = py::dyn::walked(tmp_3);  SNK_KEEP(walked_1); SNK_CHECK_GC(15);
+    Any tmp_4 = py::dyn::method_there(site_finditer_3, this->rx);  SNK_KEEP(tmp_4); SNK_CHECK(15);
+    Any tmp_5 = py::dyn::callmethod(site_finditer_4, tmp_4, {this->text});
+            SNK_KEEP(tmp_5); SNK_CHECK(15);
+    Any walked_1 = py::dyn::walked(tmp_5);  SNK_KEEP(walked_1); SNK_CHECK_GC(15);
     std::int64_t at_1 = 0;
     while (py::dyn::walk(walked_1, at_1, _dyn_m_15_8)) {  SNK_KEEP(_dyn_m_15_8); SNK_GC_POLL(15);
         m = _dyn_m_15_8;  SNK_KEEP(m);
         this->m = py::stored<Any>(this, m);
         // L17: self.q.append(m.group())
         ::snk::_dyn_collections::deque* self_1 = this->q;  SNK_KEEP(self_1);
-        Any tmp_4 = py::dyn::callmethod(site_group_1, m, {});  SNK_KEEP(tmp_4); SNK_CHECK(17);
-        self_1->append(tmp_4);  SNK_CHECK(17);
+        Any tmp_6 = py::dyn::callmethod(site_group_1, m, {});  SNK_KEEP(tmp_6); SNK_CHECK(17);
+        self_1->append(tmp_6);  SNK_CHECK(17);
         // L18: out.append((m.group(1), m.group(2), m.start()))
-        Any tmp_5 = py::dyn::callmethod(site_group_2, m, {py::box(Int(1))});
-                SNK_KEEP(tmp_5); SNK_CHECK(18);
-        Any tmp_6 = py::dyn::callmethod(site_group_3, m, {py::box(Int(2))});
-                SNK_KEEP(tmp_6); SNK_CHECK(18);
-        Any tmp_7 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_7); SNK_CHECK(18);
-        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(out_)
-                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(out_)->append(
-                py::box(std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7})) , Any())
-                : py::dyn::callmethod(site_append_1, out_,
-                {py::box(std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7})}));
-                SNK_DROP(self_1, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK(18);
+        Any tmp_7 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_7); SNK_CHECK(18);
+        Any tmp_8 = py::dyn::callmethod(site_group_2, m, {py::box(Int(1))});
+                SNK_KEEP(tmp_8); SNK_CHECK(18);
+        Any tmp_9 = py::dyn::callmethod(site_group_3, m, {py::box(Int(2))});
+                SNK_KEEP(tmp_9); SNK_CHECK(18);
+        Any tmp_10 = py::dyn::callmethod(site_start_1, m, {});  SNK_KEEP(tmp_10); SNK_CHECK(18);
+        static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(tmp_7)
+                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(tmp_7)->append(
+                py::box(std::tuple<Any, Any, Any>{tmp_8, tmp_9, tmp_10})) , Any())
+                : py::dyn::callmethod(site_append_2, tmp_7,
+                {py::box(std::tuple<Any, Any, Any>{tmp_8, tmp_9, tmp_10})}));
+                SNK_DROP(self_1, tmp_10, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(18);
     }
-            SNK_DROP(_dyn_m_15_8, m, tmp_3, walked_1); SNK_CHECK_GC(15);
+            SNK_DROP(_dyn_m_15_8, m, tmp_4, tmp_5, walked_1); SNK_CHECK_GC(15);
     // L19: while self.q:
     //          print(self.q.popleft(), len(self.q))
     while (true) {  SNK_GC();
@@ -101,9 +106,9 @@ Any Lexer::run()
             break;  SNK_POLL(19);
         // L20: print(self.q.popleft(), len(self.q))
         Any popleft_1 = this->q->popleft();  SNK_KEEP(popleft_1); SNK_CHECK(20);
-        Any tmp_8 = py::box(this->q);  SNK_CHECK(20);
-        Int tmp_9 = py::dyn::len(tmp_8);  SNK_CHECK(20);
-        py::print(popleft_1, tmp_9);  SNK_DROP(popleft_1); SNK_CHECK(20);
+        Any tmp_11 = py::box(this->q);  SNK_CHECK(20);
+        Int tmp_12 = py::dyn::len(tmp_11);  SNK_CHECK(20);
+        py::print(popleft_1, tmp_12);  SNK_DROP(popleft_1); SNK_CHECK(20);
     }
     return out_;
 }
@@ -113,21 +118,34 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
+    static constinit const py::dyn::Site site_run_1{"run"};
+    static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_group_1{"group"};
+    static constinit const py::dyn::Site site_m_2{"m"};
     static constinit const py::dyn::Site site_span_1{"span"};
-            SNK_ROOTS((Lexer*) lexer_1, (Any) held23, (Any) held23_2, (Any) held23_3);
+            SNK_ROOTS((Lexer*) lexer_1, (Any) held23, (Any) tmp_1, (Any) held23_2, (Any) held23_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
+    ::snk::_dyn_collections::snk_h_init();
+    dynamic_re_lexer::l = py::stored_global<Any>(py::dyn::unbound());
     // L22: l = Lexer("ab 12 c")
     Lexer* lexer_1 = py::init_rooted(py::make<Lexer>(), py::box(str("ab 12 c")), Any());
             SNK_KEEP(lexer_1); SNK_CHECK_GC(22);
-    dynamic_re_lexer::l = py::stored_global<Lexer*>(lexer_1);  SNK_DROP(lexer_1); SNK_CHECK(22);
+    dynamic_re_lexer::l = py::stored_global<Any>(py::box(lexer_1));  SNK_DROP(lexer_1); SNK_GC();
     // L23: print(l.run(), l.m.group(0), l.m.span())
-    Any held23 = dynamic_re_lexer::l->run();  SNK_KEEP(held23); SNK_CHECK(23);
-    Any held23_2 = py::dyn::callmethod(site_group_1, dynamic_re_lexer::l->m, {py::box(Int(0))});
-            SNK_KEEP(held23_2); SNK_CHECK_GC(23);
-    Any held23_3 = py::dyn::callmethod(site_span_1, dynamic_re_lexer::l->m, {});
-            SNK_KEEP(held23_3); SNK_CHECK(23);
+    Any held23 = py::dyn::is_exactly_plainly<Lexer>(dynamic_re_lexer::l)
+            ? py::dyn::as_a<Lexer>(dynamic_re_lexer::l)->run()
+            : py::dyn::callmethod(site_run_1, dynamic_re_lexer::l, {});
+            SNK_KEEP(held23); SNK_CHECK(23);
+    Any tmp_1 = py::dyn::is_exactly<Lexer>(dynamic_re_lexer::l)
+            ? py::dyn::as_a<Lexer>(dynamic_re_lexer::l)->m
+            : py::dyn::getattr(site_m_1, dynamic_re_lexer::l);  SNK_KEEP(tmp_1); SNK_CHECK(23);
+    Any held23_2 = py::dyn::callmethod(site_group_1, tmp_1, {py::box(Int(0))});
+            SNK_KEEP(held23_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_2 = py::dyn::is_exactly<Lexer>(dynamic_re_lexer::l)
+            ? py::dyn::as_a<Lexer>(dynamic_re_lexer::l)->m
+            : py::dyn::getattr(site_m_2, dynamic_re_lexer::l);  SNK_CHECK(23);
+    Any held23_3 = py::dyn::callmethod(site_span_1, tmp_2, {});  SNK_KEEP(held23_3); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2, held23_3);
             SNK_DROP(held23_2, held23_3, held23); SNK_CHECK_GC(23);
 }

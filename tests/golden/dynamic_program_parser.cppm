@@ -98,6 +98,7 @@ struct Lexer_ZuZuiter_Zu final : Generator<Token*, py::NoneType, py::NoneType> {
     void close_dropped() override { py::close_generator(this); }
     static inline constinit const py::dyn::Site site_RX_1{"RX"};
     static inline constinit const py::dyn::Site site_finditer_1{"finditer"};
+    static inline constinit const py::dyn::Site site_finditer_2{"finditer"};
     static inline constinit const py::dyn::Site site_lastgroup_1{"lastgroup"};
     static inline constinit const py::dyn::Site site_lastgroup_2{"lastgroup"};
     static inline constinit const py::dyn::Site site_group_1{"group"};
@@ -106,12 +107,13 @@ struct Lexer_ZuZuiter_Zu final : Generator<Token*, py::NoneType, py::NoneType> {
     Any m;
     Any tmp_1;
     Any tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
-    Any tmp_4;
-    bool tmp_5;
-    Any tmp_6;
+    Any tmp_3;
+    Iterator<Any>* tmp_4 = nullptr;
+    Any tmp_5;
+    bool tmp_6;
     Any tmp_7;
     Any tmp_8;
+    Any tmp_9;
     Token* token_1 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;

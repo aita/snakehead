@@ -19,7 +19,7 @@ f 37 46 12 __repr__
 64 21 print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
 f 50 82 18 show
 85 0 
-95 4 g = None
+92 4 g = None
 96 5 seen = []
 98 24 g = A(1)
 101 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):

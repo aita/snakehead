@@ -78,17 +78,11 @@ struct B : Object {
 inline std::uint64_t hash_key(B* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(B* a, B* b) { return py::py_eq(a, b); }
 
-inline Any b{};
+inline B* b{};
 inline Any n{};
 inline Any g{};
-inline Any _dyn_n_80_0{};
-inline Any _dyn_g_80_0{};
-inline bool snk_h_set_Zudyn_n_80_0{};
-inline bool snk_h_set_Zudyn_g_80_0{};
-inline Any _dyn_n_81_0{};
-inline Any _dyn_g_81_0{};
-inline bool snk_h_set_Zudyn_n_81_0{};
-inline bool snk_h_set_Zudyn_g_81_0{};
+inline bool snk_h_set_n{};
+inline bool snk_h_set_g{};
 
 // L18: def t(name, g, *a):
 void t(Any name, Any g, tuple_of<Any> _dyn_a);
@@ -198,10 +192,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, b);
     py::trace(tracer, n);
     py::trace(tracer, g);
-    py::trace(tracer, _dyn_n_80_0);
-    py::trace(tracer, _dyn_g_80_0);
-    py::trace(tracer, _dyn_n_81_0);
-    py::trace(tracer, _dyn_g_81_0);
 }
 
 // dynamic_raising_operations.py's top, which the initialisation runs.
@@ -211,8 +201,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """What a special method raises leaves the statement it is in, wherever the runtime calls
-//         it.""" class B:
+// L22: b = B() def a1(x):
 void snk_h_start();
 
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)

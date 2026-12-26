@@ -33,8 +33,7 @@ void Hist::init_(Any n)
     SNK_DEF_RECURSIVE("__init__", 25, void);  SNK_ROOTS(this, n);
 
     ::snk::_dyn_collections::deque::init_(py::box(list<Any>()), n);  SNK_DROP(n); SNK_CHECK_GC(25);
-    py::set_field(this, &Hist::k, &Hist::fields_set_, 0) = py::stored<Any>(this, py::box(Int(0)));
-            SNK_GC();
+    py::set_field(this, &Hist::k, &Hist::fields_set_, 0) = 0;
 }
 
 // L26: def append(self, x):
@@ -44,13 +43,10 @@ void Hist::append(Any x)
 
     // L26: self.k += 1; super().append(x)
     SNK_REQUIRE(py::field_set_ok(this, &Hist::fields_set_, 0, "k"), 26);
-    Any aug_item26_25 = py::get_field(this, &Hist::k, &Hist::fields_set_, 0, "k");
-            SNK_ROOTS(this, x, aug_item26_25);
-    aug_item26_25 = py::dyn::iadd(aug_item26_25, py::box(Int(1)));
-            SNK_KEEP(aug_item26_25); SNK_CHECK_GC(26);
-    py::set_field(this, &Hist::k, &Hist::fields_set_, 0) = py::stored<Any>(this, aug_item26_25);
-            SNK_DROP(aug_item26_25);
-    ::snk::_dyn_collections::deque::append(x);  SNK_CHECK(26);
+    py::get_field(this, &Hist::k, &Hist::fields_set_, 0, "k") =
+            py::counted(py::get_field(this, &Hist::k, &Hist::fields_set_, 0, "k"), 1, "Hist.k");
+            SNK_ROOTS(this);
+    ::snk::_dyn_collections::deque::append(x);  SNK_CHECK_GC(26);
 }
 
 // L6: def show(f, *a):
@@ -61,7 +57,7 @@ void show(Any f, tuple_of<Any> _dyn_a)
             (str) tmp_5);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(7);
+    Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L7: r = f(*a)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
@@ -98,29 +94,25 @@ void mut()
     SNK_DEF_RECURSIVE("mut", 14, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any x = py::dyn::unbound();  SNK_CHECK(15);
-    Any _dyn_x_15_4;  SNK_ROOTS(x, _dyn_x_15_4, (Any) walked_1);
+    Any x;  SNK_ROOTS(x, (Any) walked_1);
     // L15: for x in d: d.append(x)
     Any walked_1 = py::dyn::walked(dynamic_deque_values::d);  SNK_KEEP(walked_1); SNK_CHECK_GC(15);
     std::int64_t at_1 = 0;
-    while (py::dyn::walk(walked_1, at_1, _dyn_x_15_4)) {  SNK_KEEP(_dyn_x_15_4); SNK_GC_POLL(15);
-        x = _dyn_x_15_4;  SNK_KEEP(x);
+    while (py::dyn::walk(walked_1, at_1, x)) {  SNK_KEEP(x); SNK_GC_POLL(15);
         static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(
                 dynamic_deque_values::d)
                 ? (py::dyn::as_a<::snk::_dyn_collections::deque>(dynamic_deque_values::d)->append(
                 x) , Any()) : py::dyn::callmethod(site_append_1, dynamic_deque_values::d, {x}));
                 SNK_KEEP(x); SNK_CHECK(15);
     }
-            SNK_DROP(_dyn_x_15_4, walked_1, x); SNK_CHECK_GC(15);
+            SNK_DROP(walked_1, x); SNK_CHECK_GC(15);
 }
 
 // L19: def m(x):
 Any m(Any x)
 {
-    SNK_DEF_RECURSIVE("m", 19, Any);
+    SNK_DEF_RECURSIVE("m", 19, Any);  SNK_ROOTS(x, (Any) a, (Any) b);
 
-    Any a = py::dyn::unbound();  SNK_CHECK(20);
-    Any b = py::dyn::unbound();  SNK_CHECK(20);  SNK_ROOTS(x, a, b);
     // L21: [a, b]
     bool or_1 = py::any_is_list(x);  SNK_GC();
     if (!or_1) {
@@ -141,8 +133,8 @@ Any m(Any x)
         and_1 = tmp_3 == 2;
     }
     if (and_1) {
-        a = py::dyn::getitem(x, py::box(Int(0)));  SNK_KEEP(a); SNK_CHECK_GC(21);
-        b = py::dyn::getitem(x, py::box(Int(1)));  SNK_KEEP(b); SNK_CHECK_GC(21);
+        Any a = py::dyn::getitem(x, py::box(Int(0)));  SNK_KEEP(a); SNK_CHECK_GC(21);
+        Any b = py::dyn::getitem(x, py::box(Int(1)));  SNK_KEEP(b); SNK_CHECK_GC(21);
         return py::box(std::pair<Any, Any>{a, b});
     } else {
         return py::box(str("no"));
@@ -456,222 +448,211 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_k_1{"k"};
-    static constinit const py::dyn::Site site_maxlen_1{"maxlen"};
-    static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS_GROUPS(((::snk::_dyn_collections::deque*) deque_1, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8,
                     (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
-                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) unpacked17_0,
-                    (std::pair<Any, Any>) items17_0, (Any) held18, (Any) held18_2, (Any) held18_3,
-                    (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_27, (Any) held18_4,
-                    (::snk::_dyn_collections::deque*) deque_3, (Any) tmp_28, (Any) held18_5,
+                    (Any) tmp_24, (Any) tmp_25, (Any) unpacked17_0, (std::pair<Any, Any>) items17_0,
+                    (Any) a_1, (Any) held18, (Any) held18_2, (Any) held18_3,
+                    (::snk::_dyn_collections::deque*) deque_2, (Any) tmp_26, (Any) held18_4,
+                    (::snk::_dyn_collections::deque*) deque_3, (Any) tmp_27, (Any) held18_5,
                     (list<str>) comp, (Any) elt, (::snk::_dyn_collections::deque*) deque_5,
-                    (Any) tmp_31, (Any) walked_1, (str) held18_6,
-                    (::snk::_dyn_collections::deque*) deque_6, (Any) tmp_33, (Any) held18_7,
-                    (::snk::_dyn_collections::deque*) deque_7, (Any) tmp_34, (Any) held18_8,
-                    (Any) held18_9, (::snk::_dyn_collections::deque*) deque_8, (Any) tmp_35,
-                    (Any) held23, (Any) held23_2, (Hist*) hist_1, (Any) tmp_36, (Int) _dyn_i_28_0_1,
-                    (Any) held29, (Any) held29_2, (Any) held29_4, (Any) copy_1, (Any) deepcopy_1,
-                    (Int) tmp_37), ((Int) tmp_38, (Any) tmp_39, (Any) tmp_41, (Any) held33,
-                    (Any) held33_2, (::snk::_dyn_collections::deque*) deque_9, (Any) tmp_43,
-                    (Any) held33_3, (Any) tmp_44, (Any) tmp_45, (Any) held33_4, (Any) tmp_46,
-                    (Any) tmp_47, (Any) held33_5, (Any) tmp_48, (Any) tmp_49, (Any) held33_6));
-    dynamic_deque_values::ds = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::d = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::a = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::b = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::h = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::i = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::c = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_deque_values::e = py::stored_global<Any>(Any());  SNK_GC();
+                    (Any) tmp_30, (Any) walked_1, (str) held18_6,
+                    (::snk::_dyn_collections::deque*) deque_6, (Any) tmp_32, (Any) held18_7,
+                    (::snk::_dyn_collections::deque*) deque_7, (Any) tmp_33, (Any) held18_8,
+                    (Any) held18_9, (::snk::_dyn_collections::deque*) deque_8, (Any) tmp_34,
+                    (Any) held23, (Any) held23_2, (Hist*) hist_1, (Int) i_1, (Hist*) print_arg0,
+                    (Any) print_arg3, (Any) copy_1, (Any) deepcopy_1, (Int) tmp_35, (Int) tmp_36,
+                    (Any) e_1), ((Any) tmp_37, (Any) e_2, (Any) tmp_39, (Any) held33, (Any) tmp_41,
+                    (::snk::_dyn_collections::deque*) deque_9, (Any) tmp_42, (Any) held33_3,
+                    (Any) tmp_43, (Any) tmp_44, (Any) held33_4, (Any) tmp_45, (Any) tmp_46,
+                    (Any) held33_5, (Any) tmp_47, (Any) tmp_48, (Any) held33_6));
+    ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     // L4: ds = [deque([1, 2, 3]), None, "a"]
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}), Any());
             SNK_KEEP(deque_1); SNK_CHECK_GC(4);
     Any tmp_1 = py::box(deque_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    dynamic_deque_values::ds = py::stored_global<Any>(
-            py::box(list<Any>{tmp_1, Any(), py::box(str("a"))}));  SNK_GC();
-    // L5: d = ds[0]
-    Any tmp_2 = py::dyn::getitem(dynamic_deque_values::ds, py::box(Int(0)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-    dynamic_deque_values::d = py::stored_global<Any>(tmp_2);  SNK_CHECK(5);
+    dynamic_deque_values::ds = py::stored_global<list<Any>>(
+            list<Any>{tmp_1, Any(), py::box(str("a"))});  SNK_GC();
+    dynamic_deque_values::d = py::stored_global<Any>(dynamic_deque_values::ds.unchecked(0));
     // L10: show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2
     //         * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d
     //         != deque([1, 2, 3]))
-    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+    Any tmp_2 = py::dyn::function(fn<Any()>(lambda_closure_0{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+    dynamic_deque_values::show(tmp_2, tuple_of<Any>());  SNK_CHECK_GC(10);
+    Any tmp_3 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(10);
     dynamic_deque_values::show(tmp_3, tuple_of<Any>());  SNK_CHECK_GC(10);
-    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_1{}),
+    Any tmp_4 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
     dynamic_deque_values::show(tmp_4, tuple_of<Any>());  SNK_CHECK_GC(10);
-    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_2{}),
+    Any tmp_5 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
     dynamic_deque_values::show(tmp_5, tuple_of<Any>());  SNK_CHECK_GC(10);
-    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_3{}),
+    Any tmp_6 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(10);
     dynamic_deque_values::show(tmp_6, tuple_of<Any>());  SNK_CHECK_GC(10);
-    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_4{}),
+    Any tmp_7 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7); SNK_CHECK_GC(10);
     dynamic_deque_values::show(tmp_7, tuple_of<Any>());  SNK_CHECK_GC(10);
-    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_5{}),
+    Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_8); SNK_CHECK_GC(10);
     dynamic_deque_values::show(tmp_8, tuple_of<Any>());  SNK_CHECK_GC(10);
-    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_6{}),
+    // L11: show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5);
+    //         show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+    Any tmp_9 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(10);
-    dynamic_deque_values::show(tmp_9, tuple_of<Any>());  SNK_CHECK_GC(10);
-    // L11: show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5);
-    //         show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-    Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_7{}),
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(11);
+    dynamic_deque_values::show(tmp_9, tuple_of<Any>());  SNK_CHECK_GC(11);
+    Any tmp_10 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_10); SNK_CHECK_GC(11);
     dynamic_deque_values::show(tmp_10, tuple_of<Any>());  SNK_CHECK_GC(11);
-    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_8{}),
+    Any tmp_11 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_11); SNK_CHECK_GC(11);
     dynamic_deque_values::show(tmp_11, tuple_of<Any>());  SNK_CHECK_GC(11);
-    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_9{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(11);
-    dynamic_deque_values::show(tmp_12, tuple_of<Any>());  SNK_CHECK_GC(11);
     dynamic_deque_values::show(py::box(&::snk::_dyn_collections::deque::descriptor),
             tuple_of<Any>{py::box(Int(5))});  SNK_CHECK_GC(11);
     dynamic_deque_values::show(py::box(&::snk::_dyn_collections::deque::descriptor),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(Int(-1))});
             SNK_CHECK_GC(11);
-    Any tmp_13 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
+    Any tmp_12 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(11);
-    dynamic_deque_values::show(tmp_13, tuple_of<Any>());  SNK_CHECK_GC(11);
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(11);
+    dynamic_deque_values::show(tmp_12, tuple_of<Any>());  SNK_CHECK_GC(11);
     // L13: show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d);
     //         show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse()
     //         or d); show(lambda: d.rotate(-2) or d)
-    Any tmp_14 =
+    Any tmp_13 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_deque_values::ext>, fn<Any()>>(
             dynamic_deque_values::ext,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"ext", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(13);
+    dynamic_deque_values::show(tmp_13, tuple_of<Any>());  SNK_CHECK_GC(13);
+    Any tmp_14 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_14); SNK_CHECK_GC(13);
     dynamic_deque_values::show(tmp_14, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_11{}),
+    Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_15); SNK_CHECK_GC(13);
     dynamic_deque_values::show(tmp_15, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_12{}),
+    Any tmp_16 = py::dyn::function(fn<Any()>(lambda_closure_13{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_16); SNK_CHECK_GC(13);
     dynamic_deque_values::show(tmp_16, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_13{}),
+    Any tmp_17 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_17); SNK_CHECK_GC(13);
     dynamic_deque_values::show(tmp_17, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_14{}),
+    Any tmp_18 = py::dyn::function(fn<Any()>(lambda_closure_15{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_18); SNK_CHECK_GC(13);
     dynamic_deque_values::show(tmp_18, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_15{}),
+    Any tmp_19 = py::dyn::function(fn<Any()>(lambda_closure_16{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_19); SNK_CHECK_GC(13);
     dynamic_deque_values::show(tmp_19, tuple_of<Any>());  SNK_CHECK_GC(13);
-    Any tmp_20 = py::dyn::function(fn<Any()>(lambda_closure_16{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_20); SNK_CHECK_GC(13);
-    dynamic_deque_values::show(tmp_20, tuple_of<Any>());  SNK_CHECK_GC(13);
     // L16: show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda:
     //         d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d),
     //         bool(deque())))
-    Any tmp_21 =
+    Any tmp_20 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_deque_values::mut>, fn<void()>>(
             dynamic_deque_values::mut,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"mut", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(16);
+    dynamic_deque_values::show(tmp_20, tuple_of<Any>());  SNK_CHECK_GC(16);
+    Any tmp_21 = py::dyn::function(fn<Any()>(lambda_closure_17{}),
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_21); SNK_CHECK_GC(16);
     dynamic_deque_values::show(tmp_21, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_22 = py::dyn::function(fn<Any()>(lambda_closure_17{}),
+    Any tmp_22 = py::dyn::function(fn<Any()>(lambda_closure_18{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_22); SNK_CHECK_GC(16);
     dynamic_deque_values::show(tmp_22, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_23 = py::dyn::function(fn<Any()>(lambda_closure_18{}),
+    Any tmp_23 = py::dyn::function(fn<Any()>(lambda_closure_19{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_23); SNK_CHECK_GC(16);
     dynamic_deque_values::show(tmp_23, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_24 = py::dyn::function(fn<Any()>(lambda_closure_19{}),
+    Any tmp_24 = py::dyn::function(fn<Any()>(lambda_closure_20{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_24); SNK_CHECK_GC(16);
     dynamic_deque_values::show(tmp_24, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_25 = py::dyn::function(fn<Any()>(lambda_closure_20{}),
+    Any tmp_25 = py::dyn::function(fn<Any()>(lambda_closure_21{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_25); SNK_CHECK_GC(16);
     dynamic_deque_values::show(tmp_25, tuple_of<Any>());  SNK_CHECK_GC(16);
-    Any tmp_26 = py::dyn::function(fn<Any()>(lambda_closure_21{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
-            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(16);
-    dynamic_deque_values::show(tmp_26, tuple_of<Any>());  SNK_CHECK_GC(16);
     Any unpacked17_0 = dynamic_deque_values::d;  SNK_KEEP(unpacked17_0);
     std::pair<Any, Any> items17_0 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked17_0}));
             SNK_KEEP(items17_0); SNK_CHECK_GC(17);
     dynamic_deque_values::a = py::stored_global<Any>(std::get<0>(items17_0));  SNK_GC();
+    dynamic_deque_values::snk_h_set_a = true;
     dynamic_deque_values::b = py::stored_global<Any>(std::get<1>(items17_0));  SNK_GC();
     // L18: print(a, b, [*d], max(deque([3, 1])), sorted(deque("cab")), "".join(deque("xy")),
     //         dict(deque([(1, 2)])), set(deque([1])), tuple(d))
-    Any held18 = dynamic_deque_values::a;  SNK_KEEP(held18);
+    Any a_1 = dynamic_deque_values::a;  SNK_KEEP(a_1);
+    Any held18 = a_1;  SNK_KEEP(held18);
     Any held18_2 = dynamic_deque_values::b;  SNK_KEEP(held18_2);
     Any held18_3 = py::dyn::run(py::dyn::Op(49), "list*1", {dynamic_deque_values::d});
             SNK_KEEP(held18_3); SNK_CHECK_GC(18);
@@ -679,26 +660,26 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(Int(3)), py::box(Int(1))}), Any());
             SNK_KEEP(deque_2); SNK_CHECK_GC(18);
-    Any tmp_27 = py::box(deque_2);  SNK_KEEP(tmp_27); SNK_CHECK_GC(18);
-    Any held18_4 = py::dyn::run(py::dyn::Op(49), "max", {tmp_27});
+    Any tmp_26 = py::box(deque_2);  SNK_KEEP(tmp_26); SNK_CHECK_GC(18);
+    Any held18_4 = py::dyn::run(py::dyn::Op(49), "max", {tmp_26});
             SNK_KEEP(held18_4); SNK_CHECK_GC(18);
     ::snk::_dyn_collections::deque* deque_3 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), py::box(str("cab")), Any());
             SNK_KEEP(deque_3); SNK_CHECK_GC(18);
-    Any tmp_28 = py::box(deque_3);  SNK_KEEP(tmp_28); SNK_CHECK_GC(18);
-    Any held18_5 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_28});
+    Any tmp_27 = py::box(deque_3);  SNK_KEEP(tmp_27); SNK_CHECK_GC(18);
+    Any held18_5 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_27});
             SNK_KEEP(held18_5); SNK_CHECK_GC(18);
     list<str> comp;  SNK_KEEP(comp);
     Any elt;  SNK_KEEP(elt);
     ::snk::_dyn_collections::deque* deque_5 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), py::box(str("xy")), Any());
             SNK_KEEP(deque_5); SNK_CHECK_GC(18);
-    Any tmp_31 = py::box(deque_5);  SNK_KEEP(tmp_31); SNK_CHECK_GC(18);
-    Any walked_1 = py::dyn::walked(tmp_31);  SNK_KEEP(walked_1); SNK_CHECK_GC(18);
+    Any tmp_30 = py::box(deque_5);  SNK_KEEP(tmp_30); SNK_CHECK_GC(18);
+    Any walked_1 = py::dyn::walked(tmp_30);  SNK_KEEP(walked_1); SNK_CHECK_GC(18);
     std::int64_t at_1 = 0;
     while (py::dyn::walk(walked_1, at_1, elt)) {  SNK_KEEP(elt); SNK_GC_POLL(18);
-        str tmp_32 = py::dyn::to_str(elt);  SNK_CHECK(18);
-        comp.append(tmp_32);
+        str tmp_31 = py::dyn::to_str(elt);  SNK_CHECK(18);
+        comp.append(tmp_31);
     }
             SNK_KEEP(elt); SNK_CHECK_GC(18);
     str held18_6 = str("").join(comp);  SNK_KEEP(held18_6); SNK_GC();
@@ -706,14 +687,14 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})}),
             Any());  SNK_KEEP(deque_6); SNK_CHECK_GC(18);
-    Any tmp_33 = py::box(deque_6);  SNK_KEEP(tmp_33); SNK_CHECK_GC(18);
-    Any held18_7 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_33});
+    Any tmp_32 = py::box(deque_6);  SNK_KEEP(tmp_32); SNK_CHECK_GC(18);
+    Any held18_7 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_32});
             SNK_KEEP(held18_7); SNK_CHECK_GC(18);
     ::snk::_dyn_collections::deque* deque_7 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(Int(1))}), Any());  SNK_KEEP(deque_7); SNK_CHECK_GC(18);
-    Any tmp_34 = py::box(deque_7);  SNK_KEEP(tmp_34); SNK_CHECK_GC(18);
-    Any held18_8 = py::dyn::run(py::dyn::Op(49), "set", {tmp_34});
+    Any tmp_33 = py::box(deque_7);  SNK_KEEP(tmp_33); SNK_CHECK_GC(18);
+    Any held18_8 = py::dyn::run(py::dyn::Op(49), "set", {tmp_33});
             SNK_KEEP(held18_8); SNK_CHECK_GC(18);
     Any held18_9 = py::dyn::run(py::dyn::Op(49), "tuple", {dynamic_deque_values::d});
             SNK_KEEP(held18_9); SNK_CHECK_GC(18);
@@ -724,61 +705,57 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), Any());
             SNK_KEEP(deque_8); SNK_CHECK_GC(23);
-    Any tmp_35 = py::box(deque_8);  SNK_KEEP(tmp_35); SNK_CHECK_GC(23);
-    Any held23 = dynamic_deque_values::m(tmp_35);  SNK_KEEP(held23); SNK_CHECK(23);
+    Any tmp_34 = py::box(deque_8);  SNK_KEEP(tmp_34); SNK_CHECK_GC(23);
+    Any held23 = dynamic_deque_values::m(tmp_34);  SNK_KEEP(held23); SNK_CHECK(23);
     Any held23_2 = dynamic_deque_values::m(dynamic_deque_values::d);
             SNK_KEEP(held23_2); SNK_CHECK(23);
     py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L27: h = Hist(2)
     Hist* hist_1 = py::init_rooted(py::make<Hist>(), py::box(Int(2)));
             SNK_KEEP(hist_1); SNK_CHECK_GC(27);
-    Any tmp_36 = py::box(hist_1);  SNK_KEEP(tmp_36); SNK_CHECK_GC(27);
-    dynamic_deque_values::h = py::stored_global<Any>(tmp_36);  SNK_CHECK(27);
-    for (std::int64_t _dyn_i_28_0_i_1 = 0; _dyn_i_28_0_i_1 < 4; _dyn_i_28_0_i_1++) {  SNK_GC();
-        dynamic_deque_values::_dyn_i_28_0 = _dyn_i_28_0_i_1;
-        dynamic_deque_values::snk_h_set_Zudyn_i_28_0 = true;
-        // L28: i
-        Int _dyn_i_28_0_1 = dynamic_deque_values::_dyn_i_28_0;  SNK_KEEP(_dyn_i_28_0_1);
-        dynamic_deque_values::i = py::stored_global<Any>(py::box(_dyn_i_28_0_1));
-        static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(
-                dynamic_deque_values::h)
-                ? (py::dyn::as_a<::snk::_dyn_collections::deque>(dynamic_deque_values::h)->append(
-                dynamic_deque_values::i) , Any())
-                : py::dyn::callmethod(site_append_1, dynamic_deque_values::h,
-                {dynamic_deque_values::i}));  SNK_CHECK(28);
+    dynamic_deque_values::h = py::stored_global<Hist*>(hist_1);  SNK_CHECK(27);
+    for (std::int64_t i_i_1 = 0; i_i_1 < 4; ) {  SNK_GC_POLL(28);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 4, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
+            dynamic_deque_values::i = i_i_1;
+            dynamic_deque_values::snk_h_set_i = true;
+            // L28: h.append(i)
+            Int i_1 = dynamic_deque_values::i;  SNK_KEEP(i_1);
+            dynamic_deque_values::h->append(py::box(i_1));  SNK_CHECK(28);
+        }
     }
     // L29: print(h, h.k, isinstance(h, deque), h.maxlen)
-    Any held29 = dynamic_deque_values::h;  SNK_KEEP(held29);
-    Any held29_2 = py::dyn::getattr(site_k_1, dynamic_deque_values::h);
-            SNK_KEEP(held29_2); SNK_CHECK(29);
-    bool held29_3 = py::any_is_object<::snk::_dyn_collections::deque>(dynamic_deque_values::h);
-            SNK_GC();
-    Any held29_4 = py::dyn::getattr(site_maxlen_1, dynamic_deque_values::h);
-            SNK_KEEP(held29_4); SNK_CHECK(29);
-    py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
+    Hist* print_arg0 = dynamic_deque_values::h;  SNK_KEEP(print_arg0);
+    // L29: print(h, h.k, isinstance(h, deque), h.maxlen)
+    SNK_REQUIRE(py::field_set_ok(dynamic_deque_values::h, &Hist::fields_set_, 0, "k"), 29);
+    std::int64_t print_arg1 = py::get_field(dynamic_deque_values::h, &Hist::k, &Hist::fields_set_,
+            0, "k");
+    Any print_arg3 = dynamic_deque_values::h->maxlen();  SNK_KEEP(print_arg3);
+    py::print_in_turn(py::text_of(print_arg0), print_arg1, true, print_arg3);  SNK_CHECK_GC(29);
     ::snk::copy::snk_h_init();
     // L31: c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
     Any copy_1 = ::snk::copy::copy(dynamic_deque_values::d);  SNK_KEEP(copy_1); SNK_CHECK(31);
     dynamic_deque_values::c = py::stored_global<Any>(copy_1);  SNK_CHECK(31);
     static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_collections::deque>(dynamic_deque_values::c)
             ? (py::dyn::as_a<::snk::_dyn_collections::deque>(dynamic_deque_values::c)->append(
-            py::box(Int(1))) , Any()) : py::dyn::callmethod(site_append_2, dynamic_deque_values::c,
+            py::box(Int(1))) , Any()) : py::dyn::callmethod(site_append_1, dynamic_deque_values::c,
             {py::box(Int(1))}));  SNK_CHECK_GC(31);
-    Any deepcopy_1 = ::snk::copy::deepcopy(dynamic_deque_values::ds, Any());
+    Any deepcopy_1 = ::snk::copy::deepcopy(py::box(dynamic_deque_values::ds), Any());
             SNK_KEEP(deepcopy_1); SNK_CHECK_GC(31);
     dynamic_deque_values::e = py::stored_global<Any>(deepcopy_1);  SNK_CHECK(31);
+    dynamic_deque_values::snk_h_set_e = true;
     // L32: print(len(c) - len(d), e[0] == d, e[0] is d)
-    Int tmp_37 = py::dyn::len(dynamic_deque_values::c);  SNK_KEEP(tmp_37); SNK_CHECK(32);
-    Int tmp_38 = py::dyn::len(dynamic_deque_values::d);  SNK_KEEP(tmp_38); SNK_CHECK(32);
-    Any tmp_39 = py::dyn::getitem(dynamic_deque_values::e, py::box(Int(0)));
-            SNK_KEEP(tmp_39); SNK_CHECK_GC(32);
-    bool tmp_40 = py::dyn::eq(tmp_39, dynamic_deque_values::d);  SNK_CHECK(32);
-    Any tmp_41 = py::dyn::getitem(dynamic_deque_values::e, py::box(Int(0)));
-            SNK_KEEP(tmp_41); SNK_CHECK_GC(32);
-    bool tmp_42 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_41, dynamic_deque_values::d}));
+    Int tmp_35 = py::dyn::len(dynamic_deque_values::c);  SNK_KEEP(tmp_35); SNK_CHECK(32);
+    Int tmp_36 = py::dyn::len(dynamic_deque_values::d);  SNK_KEEP(tmp_36); SNK_CHECK(32);
+    Any e_1 = dynamic_deque_values::e;  SNK_KEEP(e_1);
+    Any tmp_37 = py::dyn::getitem(e_1, py::box(Int(0)));  SNK_KEEP(tmp_37); SNK_CHECK_GC(32);
+    bool tmp_38 = py::dyn::eq(tmp_37, dynamic_deque_values::d);  SNK_CHECK(32);
+    Any e_2 = dynamic_deque_values::e;  SNK_KEEP(e_2);
+    Any tmp_39 = py::dyn::getitem(e_2, py::box(Int(0)));  SNK_KEEP(tmp_39); SNK_CHECK_GC(32);
+    bool tmp_40 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_39, dynamic_deque_values::d}));
             SNK_CHECK_GC(32);
-    py::print(tmp_37 - tmp_38, tmp_40, tmp_42);  SNK_CHECK_GC(32);
+    py::print(tmp_35 - tmp_36, tmp_38, tmp_40);  SNK_CHECK_GC(32);
     py::dyn::run(py::dyn::Op(46), "", {dynamic_deque_values::d, py::box(Int(0))});
             SNK_CHECK_GC(33);
     py::dyn::run(py::dyn::Op(46), "", {dynamic_deque_values::d, py::box(Int(-1))});
@@ -788,44 +765,46 @@ void snk_h_top()
     // L33: print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0],
     //         list(enumerate(d))[0])
     Any held33 = dynamic_deque_values::d;  SNK_KEEP(held33);
-    Any held33_2 = py::dyn::run(py::dyn::Op(49), "any", {dynamic_deque_values::d});
-            SNK_KEEP(held33_2); SNK_CHECK_GC(33);
+    Any tmp_41 = py::dyn::run(py::dyn::Op(49), "any", {dynamic_deque_values::d});
+            SNK_KEEP(tmp_41); SNK_CHECK_GC(33);
+    bool held33_2 = py::dyn::to_bool(tmp_41);  SNK_CHECK(33);
     ::snk::_dyn_collections::deque* deque_9 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), Any());
             SNK_KEEP(deque_9); SNK_CHECK_GC(33);
-    Any tmp_43 = py::box(deque_9);  SNK_KEEP(tmp_43); SNK_CHECK_GC(33);
-    Any held33_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_43});
+    Any tmp_42 = py::box(deque_9);  SNK_KEEP(tmp_42); SNK_CHECK_GC(33);
+    Any held33_3 = py::dyn::run(py::dyn::Op(49), "sum", {tmp_42});
             SNK_KEEP(held33_3); SNK_CHECK_GC(33);
-    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_43); SNK_CHECK_GC(33);
+    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "map", {tmp_43, dynamic_deque_values::d});
             SNK_KEEP(tmp_44); SNK_CHECK_GC(33);
-    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "map", {tmp_44, dynamic_deque_values::d});
-            SNK_KEEP(tmp_45); SNK_CHECK_GC(33);
-    Any held33_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_45});
+    Any held33_4 = py::dyn::run(py::dyn::Op(49), "list", {tmp_44});
             SNK_KEEP(held33_4); SNK_CHECK_GC(33);
-    Any tmp_46 = py::dyn::run(py::dyn::Op(49), "zip",
+    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "zip",
             {dynamic_deque_values::d, dynamic_deque_values::d});
+            SNK_KEEP(tmp_45); SNK_CHECK_GC(33);
+    Any tmp_46 = py::dyn::run(py::dyn::Op(49), "list", {tmp_45});
             SNK_KEEP(tmp_46); SNK_CHECK_GC(33);
-    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "list", {tmp_46});
+    Any held33_5 = py::dyn::getitem(tmp_46, py::box(Int(0)));  SNK_KEEP(held33_5); SNK_CHECK_GC(33);
+    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "enumerate", {dynamic_deque_values::d});
             SNK_KEEP(tmp_47); SNK_CHECK_GC(33);
-    Any held33_5 = py::dyn::getitem(tmp_47, py::box(Int(0)));  SNK_KEEP(held33_5); SNK_CHECK_GC(33);
-    Any tmp_48 = py::dyn::run(py::dyn::Op(49), "enumerate", {dynamic_deque_values::d});
-            SNK_KEEP(tmp_48); SNK_CHECK_GC(33);
-    Any tmp_49 = py::dyn::run(py::dyn::Op(49), "list", {tmp_48});
-            SNK_KEEP(tmp_49);
-            SNK_DROP(copy_1, deepcopy_1, deque_1, deque_2, deque_3, deque_5, deque_6, deque_7);
-            SNK_DROP(deque_8, deque_9, hist_1, comp, elt, held18_8, held18_9, held18_3);
-            SNK_DROP(held18_4, held18_5, held18_6, held18, held18_7, held18_2, held23_2, held23);
-            SNK_DROP(held29_4, held29, held29_2, items17_0, unpacked17_0, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
-            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26);
-            SNK_DROP(tmp_27, tmp_28, tmp_3, tmp_31, tmp_33, tmp_34, tmp_35, tmp_36);
-            SNK_DROP(tmp_39, tmp_4, tmp_41, tmp_43, tmp_44, tmp_45, tmp_46, tmp_47);
-            SNK_DROP(tmp_48, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, walked_1); SNK_CHECK_GC(33);
-    Any held33_6 = py::dyn::getitem(tmp_49, py::box(Int(0)));
-            SNK_KEEP(held33_6); SNK_DROP(tmp_49); SNK_CHECK_GC(33);
+    Any tmp_48 = py::dyn::run(py::dyn::Op(49), "list", {tmp_47});
+            SNK_KEEP(tmp_48);
+            SNK_DROP(a_1, copy_1, deepcopy_1, deque_1, deque_2, deque_3, deque_5, deque_6);
+            SNK_DROP(deque_7, deque_8, deque_9, e_1, e_2, hist_1, comp, elt);
+            SNK_DROP(held18_8, held18_9, held18_3, held18_4, held18_5, held18_6, held18, held18_7);
+            SNK_DROP(held18_2, held23_2, held23, items17_0, print_arg0, print_arg3, unpacked17_0);
+            SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
+            SNK_DROP(tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23);
+            SNK_DROP(tmp_24, tmp_25, tmp_26, tmp_27, tmp_3, tmp_30, tmp_32, tmp_33);
+            SNK_DROP(tmp_34, tmp_37, tmp_39, tmp_4, tmp_41, tmp_42, tmp_43, tmp_44);
+            SNK_DROP(tmp_45, tmp_46, tmp_47, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_DROP(walked_1);
+            SNK_CHECK_GC(33);
+    Any held33_6 = py::dyn::getitem(tmp_48, py::box(Int(0)));
+            SNK_KEEP(held33_6); SNK_DROP(tmp_48); SNK_CHECK_GC(33);
     py::print_in_turn(held33, held33_2, held33_3, held33_4, held33_5, held33_6);
-            SNK_DROP(held33_6, held33, held33_2, held33_3, held33_4, held33_5); SNK_CHECK_GC(33);
+            SNK_DROP(held33_6, held33, held33_3, held33_4, held33_5); SNK_CHECK_GC(33);
 }
 
 // The module's initialisation (dynamic_deque_values.py's top): it runs once, at the first import of

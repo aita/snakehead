@@ -35,9 +35,9 @@ Any reduce(Any function, Any iterable, Any initial)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any it = py::dyn::unbound();  SNK_CHECK(17);
-    Any value = py::dyn::unbound();  SNK_CHECK(17);
-    Any element = py::dyn::unbound();  SNK_CHECK(17);
+    Any it = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    Any element = py::dyn::unbound();
             SNK_ROOTS(function, iterable, initial, it, value, element, (Any) tmp_1, (Any) tmp_3,
                     (Any) _dyn_element_28_4, (Any) walked_1);
     // L16: _missing
@@ -101,13 +101,14 @@ Any reduce(Any function, Any iterable, Any initial)
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
+    SNK_LIB_FRAME(void);
 
-    _dyn_functools::_missing = py::stored_global<Any>(Any());
-    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(Any());
-    _dyn_functools::_kwd_mark = py::stored_global<Any>(Any());
-
+    _dyn_functools::_missing = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::snk_u_Zudyndef_reduceZd_initial = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_functools::_kwd_mark = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Any) tmp_1, (Any) tmp_2);
     // L13: _missing = object()
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_KEEP(tmp_1); SNK_CHECK(13);
     _dyn_functools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
 

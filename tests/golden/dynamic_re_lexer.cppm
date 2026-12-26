@@ -45,7 +45,7 @@ struct Lexer : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Lexer* l{};
+inline Any l{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

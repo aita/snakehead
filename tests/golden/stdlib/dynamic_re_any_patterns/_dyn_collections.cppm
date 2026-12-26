@@ -131,7 +131,7 @@ struct DictBase : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L280: class Counter(DictBase):
+// L392: class Counter(DictBase):
 // Dict subclass for counting hashable items.  Sometimes called a bag
 // or multiset.  Elements are stored as dictionary keys and their counts
 // are stored as dictionary values.
@@ -198,7 +198,7 @@ struct Counter : DictBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L653: class deque:
+// L870: class deque:
 // A list-like sequence optimized for data accesses near its endpoints.
 struct deque : Object {
     static const py::GcType gc_type;
@@ -294,11 +294,13 @@ struct deque : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
+
 }  // namespace snk::_dyn_collections
 
 namespace snk::_dyn_collections {
 
-// L625: def _deque_items(d, state):
+// L842: def _deque_items(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -310,12 +312,11 @@ struct _deque_items final : Generator<Any, Any, Any> {
     Any state_;
     Any i;
     Any tmp_1;
-    Any tmp_2;
-    bool tmp_3;
-    Int tmp_4;
-    bool tmp_5;
+    bool tmp_2;
+    Int tmp_3;
+    bool tmp_4;
+    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
 
     _deque_items(Any d, Any state_);
 
@@ -332,7 +333,7 @@ struct _deque_items final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L636: def _deque_items_reversed(d, state):
+// L853: def _deque_items_reversed(d, state):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _deque_items_reversed final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -343,13 +344,12 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
     Any d;
     Any state_;
     Any i;
-    Any tmp_1;
-    Int tmp_2;
-    Any tmp_3;
+    Int tmp_1;
+    Any tmp_2;
+    bool tmp_3;
     bool tmp_4;
-    bool tmp_5;
+    Any tmp_5;
     Any tmp_6;
-    Any tmp_7;
 
     _deque_items_reversed(Any d, Any state_);
 
@@ -370,7 +370,7 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
 
 export namespace snk::_dyn_collections {
 
-// L313: def elements(self):
+// L425: def elements(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Counter_elements final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -383,28 +383,25 @@ struct Counter_elements final : Generator<Any, Any, Any> {
     Any elem;
     Any count;
     Any _;
-    Any snk_h_item315_12;
-    Any _dyn_elem_315_8;
-    Any _dyn_count_315_8;
-    Int snk_u_Zudyn_ZuZu316_12;
+    Any snk_h_item427_12;
+    Any _dyn_elem_427_8;
+    Any _dyn_count_427_8;
+    Int snk_u_Zudyn_ZuZu428_12;
     Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Iterator<Any>* tmp_5 = nullptr;
+    Iterator<Any>* tmp_2 = nullptr;
     std::pair<Any, Any> values_1;
-    Int snk_u_Zudyn_ZuZu316_12_from_1;
-    Any tmp_6;
-    Int tmp_7;
-    Int snk_u_Zudyn_ZuZu316_12_to_1;
-    py::RangeLoop<true> snk_u_Zudyn_ZuZu316_12_range_1;
+    Int snk_u_Zudyn_ZuZu428_12_from_1;
+    Any tmp_3;
+    Int tmp_4;
+    Int snk_u_Zudyn_ZuZu428_12_to_1;
+    py::RangeLoop<true> snk_u_Zudyn_ZuZu428_12_range_1;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
     explicit Counter_elements(Counter* self);
 
-    // L315: for: the body, to its next yield (false when it ends)
+    // L427: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -434,26 +431,39 @@ void _fill(Any d, Any other);
 // L97: def _new(cls, *args):
 Any _new(Any cls, tuple_of<Any> _dyn_args);
 
-// L276: def _count_of(item):
+// L388: def _count_of(item):
 Any _count_of(Any item);
 
-// L606: def _size(n):
+// L823: def _size(n):
 // n, which a C integer holds (a Py_ssize_t)
 Any _size(Any n);
 
-// L613: def _place(i):
+// L830: def _place(i):
 // i, an index of a deque
 Any _place(Any i);
 
-// L620: def _bad_index(i):
+// L837: def _bad_index(i):
 Any _bad_index(Any i);
 
-// L647: def _move(a, b, n):
+// L864: def _move(a, b, n):
 void _move(Any a, Any b, Any n);
 
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
+}
+
+// ../../stdlib/_dyn_collections.py's top, which the initialisation runs.
+void snk_h_top();
+
+// The module's initialisation (../../stdlib/_dyn_collections.py's top): it runs once, at the first
+//         import of the module (again after one that raised).
+void snk_h_init();
 
 // the names of class DictBase for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_DictBase_fields_[] = {

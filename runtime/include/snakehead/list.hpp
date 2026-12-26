@@ -1163,6 +1163,8 @@ public:
         {
             // (the scratch is this thread's: the list's lock covers both ends of the swap)
             const LockedWrite hold(o_);
+            if (o_->items.empty())   // (no key to ask; the list may be empty because another thread sorts it)
+                return nullptr;
             snakehead::gc::before_move(o_);
             items.swap(o_->items);
         }

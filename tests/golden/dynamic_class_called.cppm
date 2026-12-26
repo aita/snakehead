@@ -20,13 +20,13 @@ import snakehead;
 namespace snk::dynamic_class_called {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Object, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_class_called
 
 export namespace snk::dynamic_class_called {
 
-Any churn(Any n);
+Int churn(Any n);
 
 // L19: class N:
 struct N : Object {
@@ -37,7 +37,7 @@ struct N : Object {
 
     SNK_SMALL void init_(Any n);
 
-    Any m();
+    Int m();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,7 +72,7 @@ struct Late : Object {
 struct Below : Late {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any y{};
+    str y{};
 
     // L47: def __init__(self, x):
     void init_(Any x);
@@ -141,7 +141,7 @@ struct Copied : Object {
     void init_(Any x);
 
     // L79: def __deepcopy__(self, memo):
-    Any snk_u_ZuZudeepcopy_Zu(Any memo);
+    Copied* snk_u_ZuZudeepcopy_Zu(Any memo);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -193,19 +193,20 @@ struct Stored : Object {
     void init_(Any x);
 
     // L110: def __copy__(self):
-    Any snk_u_ZuZucopy_Zu();
+    Stored* snk_u_ZuZucopy_Zu();
 
     // L113: def __deepcopy__(self, memo):
-    Any snk_u_ZuZudeepcopy_Zu(Any memo);
+    Stored* snk_u_ZuZudeepcopy_Zu(Any memo);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 inline Any snk_u_Zudyncls_PairZd_Zufields{};
-inline Any K0{};
+inline K* K0{};
+inline bool snk_h_set_K0{};
 
 // L11: def churn(n):
-Any churn(Any n);
+Int churn(Any n);
 
 // L120: def main():
 void main();
@@ -237,7 +238,8 @@ inline const py::dyn::Method snk_dyn_N_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<N*>(o)->init_(a[0]);
         return Any(); }},
     {"m", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<N*>(o)->m(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<N*>(o)->m()); }},
 };
 inline const py::dyn::Param snk_dyn_N_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1,
@@ -296,7 +298,9 @@ inline const bool snk_dyn_Late_registered_ = py::dyn::register_class(&snk_dyn_La
 
 // the names of class Below for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Below_fields_[] = {
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<Below*>(o)->y; }),
+    {"y", [](Object* o) -> Any { return py::box(static_cast<Below*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Below*>(o)->y = py::stored<str>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Below_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_Below_methods_[] = {
@@ -396,7 +400,7 @@ inline const py::dyn::Method snk_dyn_Copied_methods_[] = {
         return Any(); }},
     {"__deepcopy__", snk_dyn_Copied_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Copied*>(o)->snk_u_ZuZudeepcopy_Zu(a[0]); }},
+         return py::box(static_cast<Copied*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
 };
 inline const py::dyn::Param snk_dyn_Copied_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Copied_{&Copied::descriptor, snk_dyn_Copied_fields_, 1,
@@ -465,10 +469,10 @@ inline const py::dyn::Method snk_dyn_Stored_methods_[] = {
         return Any(); }},
     {"__copy__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Stored*>(o)->snk_u_ZuZucopy_Zu(); }},
+         return py::box(static_cast<Stored*>(o)->snk_u_ZuZucopy_Zu()); }},
     {"__deepcopy__", snk_dyn_Stored_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Stored*>(o)->snk_u_ZuZudeepcopy_Zu(a[0]); }},
+         return py::box(static_cast<Stored*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
 };
 inline const py::dyn::Param snk_dyn_Stored_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Stored_{&Stored::descriptor, snk_dyn_Stored_fields_, 1,

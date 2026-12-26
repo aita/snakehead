@@ -53,10 +53,10 @@ Random._sample_indices: may raise ValueError, ZeroDivisionError, OverflowError, 
 Random._weighted: may raise OverflowError, IndexError, ValueError, TypeError; may allocate: line 332 allocates a list
 Random.choice: may raise IndexError, OverflowError, ValueError; may allocate: line 366 calls Random._index_below, which calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 194)
 Random.shuffle: may raise OverflowError, ValueError, IndexError; may allocate: line 372 calls Random._randbelow, which calls Random.getrandbits, which makes an int that has no range (`shift` has no range), which may be a big int, which allocates (line 194)
-Random.sample: may raise ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 377 allocates a list
-Random.choices: may raise ValueError, OverflowError, IndexError, TypeError; may allocate: line 383 allocates a list
+Random.sample: may raise RuntimeError, ValueError, ZeroDivisionError, OverflowError, IndexError; may allocate: line 377 allocates a list
+Random.choices: may raise RuntimeError, ValueError, OverflowError, IndexError, TypeError; may allocate: line 383 allocates a list
 Random._choice_of_range: may raise ValueError, ZeroDivisionError, IndexError, OverflowError; may allocate: line 389 calls _range_length, which makes an int that has no range (`stop` is a parameter of plain int), which may be a big int, which allocates (line 99)
-Random._choices_of_range: may raise ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError; may allocate: line 393 allocates a list
+Random._choices_of_range: may raise RuntimeError, ValueError, ZeroDivisionError, OverflowError, IndexError, TypeError; may allocate: line 393 allocates a list
 Random.uniform: may raise IndexError; may allocate: line 401 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.triangular: may raise IndexError, ZeroDivisionError, ValueError, OverflowError; may allocate: line 405 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
 Random.normalvariate: may raise ZeroDivisionError, ValueError, OverflowError, IndexError; may allocate: line 422 calls Random.random, which calls _Shared._next, which makes an int that has no range (`_word()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 619)
@@ -110,7 +110,7 @@ Counter.__iadd__: may raise RuntimeError, IndexError, KeyError; may allocate: li
 Counter.__isub__: may raise RuntimeError, IndexError, KeyError; may allocate: line 989 makes an int that has no range (`$aug_item989_12` has no range), which may be a big int, which allocates
 Counter.__ior__: may raise RuntimeError, IndexError, KeyError; may allocate: line 996 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
 Counter.__iand__: may raise RuntimeError, IndexError, KeyError; may allocate: line 1003 calls Counter.__setitem__, which stores into a dict, which can allocate (line 809)
-Counter_elements: noraise; may allocate: line 829 is a generator, whose call allocates its frame
+Counter_elements: may raise RuntimeError; may allocate: line 829 is a generator, whose call allocates its frame
 lambda (line 824): noraise; noalloc
 [../../stdlib/time.py]
 time: noraise; noalloc

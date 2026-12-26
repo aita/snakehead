@@ -120,7 +120,7 @@ void Connection::init_(str database, double timeout, Optional<str> isolation_lev
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(788);
+    Any reply = py::dyn::unbound();
             SNK_ROOTS(this, database, cached_statements, reply, (Optional<str>) _level_of_1,
                     (Any) tmp_1);
     // L788: self._snk_level: str | None = _level_of(isolation_level)
@@ -189,9 +189,9 @@ Statement_* Connection::_snk_statement_of(str sql)
 {
     SNK_LIB_DEF_RECURSIVE(Statement_*);
 
-    Any kept = py::dyn::unbound();  SNK_CHECK(812);
-    Any reply = py::dyn::unbound();  SNK_CHECK(812);
-    Any flags = py::dyn::unbound();  SNK_CHECK(812);
+    Any kept = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
+    Any flags = py::dyn::unbound();
             SNK_ROOTS(this, sql, kept, reply, flags, (Statement_*) tmp_1, (bytes) tmp_2,
                     (Int) tmp_3, (Int) tmp_4, (Int) tmp_5, (Any) tmp_7, (Int) tmp_8,
                     (Statement_*) _statement_1);
@@ -246,7 +246,7 @@ void Connection::_snk_give_back(Statement_* statement)
 {
     SNK_LIB_FRAME(void);
 
-    Any oldest = py::dyn::unbound();  SNK_CHECK(828);
+    Any oldest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, statement, oldest, (py::shadow::ErasedWide) held,
                     (str) _dyn_oldest_834_16, (dict<str, Any>) snk_u, (str) tmp_2);
     py::sqlite3::reset(py::load(statement->handle));  SNK_CHECK(830);
@@ -285,7 +285,7 @@ void Connection::snk_h_set_isolation_level(Optional<str> level)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any new_ = py::dyn::unbound();  SNK_CHECK(846);
+    Any new_ = py::dyn::unbound();
             SNK_ROOTS(this, level, new_, (Optional<str>) _level_of_1, (Any) tmp_1,
                     (Optional<str>) tmp_2);
     // L846: new = _level_of(level)
@@ -357,8 +357,7 @@ Cursor* Connection::cursor()
     SNK_LIB_DEF_RECURSIVE(Cursor*);
 
     static constinit const py::dyn::Site site_row_factory_1{"row_factory"};
-    Any cursor = py::dyn::unbound();  SNK_CHECK(874);
-            SNK_ROOTS(this, cursor, (Cursor*) cursor_1, (Cursor*) tmp_1);
+    Any cursor = py::dyn::unbound();  SNK_ROOTS(this, cursor, (Cursor*) cursor_1, (Cursor*) tmp_1);
     _snk_check_thread();  SNK_CHECK_GC(875);
     _snk_check_open();  SNK_CHECK(876);
     // L877: cursor = Cursor(self)
@@ -489,7 +488,7 @@ Int Connection::setlimit(Int category, Int limit)
 {
     SNK_LIB_FRAME(Int);
 
-    Any old = py::dyn::unbound();  SNK_CHECK(938);
+    Any old = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, category, limit, old, (Int) value_1);
     _snk_check_thread();  SNK_CHECK(950);
     _snk_check_open();  SNK_CHECK(951);
@@ -595,14 +594,11 @@ bool Row_ZuZuiter_Zu::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        value = py::dyn::unbound();
         // L480: for value in self._snk_data:
-        //           yield value
-        tmp_1 = py::dyn::unbound();  SNK_LEAVE_PASS();
-        value = tmp_1;
-        // L480: for value in self._snk_data:
-        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::load(self->_snk_data)}));
+        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::load(self->_snk_data)}));
                 SNK_GC(); SNK_LEAVE_PASS();
-        generator_1 = tmp_2;
+        generator_1 = tmp_1;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -776,8 +772,8 @@ Any Row::snk_u_ZuZugetitem_Zu(Any key)
 
     static constinit const py::dyn::Site site_isascii_1{"isascii"};
     static constinit const py::dyn::Site site_lower_1{"lower"};
-    Any i = py::dyn::unbound();  SNK_CHECK(484);
-    Any name = py::dyn::unbound();  SNK_CHECK(484);
+    Any i = py::dyn::unbound();
+    Any name = py::dyn::unbound();
             SNK_ROOTS(this, key, i, name, (Int) tmp_1, (Int) tmp_3, (py::shadow::ErasedWide) held,
                     (str) _dyn_name_490_12, (str) tmp_9, (Any) tmp_10, (str) tmp_11, (str) value_1,
                     (str) tmp_14);
@@ -946,8 +942,8 @@ void Cursor::_snk_drop()
 {
     SNK_LIB_FRAME(void);
 
-    Any handle = py::dyn::unbound();  SNK_CHECK(533);
-    Any statement = py::dyn::unbound();  SNK_CHECK(533);
+    Any handle = py::dyn::unbound();
+    Any statement = py::dyn::unbound();
     if (py::load(this->_snk_statement) == none) {
         return;
     }
@@ -978,8 +974,8 @@ void Cursor::_snk_lock()
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any handle = py::dyn::unbound();  SNK_CHECK(546);
-    Any locked = py::dyn::unbound();  SNK_CHECK(546);
+    Any handle = py::dyn::unbound();
+    Any locked = py::dyn::unbound();
     handle = py::load(py::load(this->connection)->_snk_handle);  SNK_ROOTS(this, handle, locked);
     py::sqlite3::hold(handle);  SNK_CHECK_GC(548);
     locked = py::box(py::load(this->_snk_locked));  SNK_KEEP(locked); SNK_GC();
@@ -1000,7 +996,7 @@ void Cursor::_snk_bind_one(Statement_* statement, Int position, Any value)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any trouble = py::dyn::unbound();  SNK_CHECK(556);
+    Any trouble = py::dyn::unbound();
             SNK_ROOTS(this, statement, position, value, trouble, (Int) tmp_1, (Any) tmp_4,
                     (Int) tmp_6, (str) tmp_7, (str) value_1, (str) tmp_10);
     // L556: trouble = _bind(statement.handle, position, value)
@@ -1067,11 +1063,11 @@ void Cursor::_snk_bind_all(Statement_* statement, Any parameters)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any needed = py::dyn::unbound();  SNK_CHECK(570);
-    Any i = py::dyn::unbound();  SNK_CHECK(570);
-    Any name = py::dyn::unbound();  SNK_CHECK(570);
-    Any supplied = py::dyn::unbound();  SNK_CHECK(570);
-    Any value = py::dyn::unbound();  SNK_CHECK(570);
+    Any needed = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any name = py::dyn::unbound();
+    Any supplied = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS(this, statement, parameters, needed, i, name, supplied, value,
                     (py::shadow::ErasedWide) held, (str) _dyn_name_573_12, (str) tmp_3, (Any) tmp_4,
                     (Any) tmp_6, (str) tmp_7, (Int) tmp_8, (Int) tmp_12, (str) tmp_14, (str) tmp_15,
@@ -1287,14 +1283,14 @@ void Cursor::_snk_run_locked(str sql, Any sets, bool many)
     static constinit const py::dyn::Site site_snk_handle_2{"_snk_handle"};
     static constinit const py::dyn::Site site_handle_9{"handle"};
     static constinit const py::dyn::Site site_snk_handle_3{"_snk_handle"};
-    Any connection = py::dyn::unbound();  SNK_CHECK(608);
-    Any statement = py::dyn::unbound();  SNK_CHECK(608);
-    Any level = py::dyn::unbound();  SNK_CHECK(608);
-    Any row = py::dyn::unbound();  SNK_CHECK(608);
-    Any parameters = py::dyn::unbound();  SNK_CHECK(608);
-    Any status = py::dyn::unbound();  SNK_CHECK(608);
-    Any reply = py::dyn::unbound();  SNK_CHECK(608);
-    Any columns = py::dyn::unbound();  SNK_CHECK(608);
+    Any connection = py::dyn::unbound();
+    Any statement = py::dyn::unbound();
+    Any level = py::dyn::unbound();
+    Any row = py::dyn::unbound();
+    Any parameters = py::dyn::unbound();
+    Any status = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
+    Any columns = py::dyn::unbound();
             SNK_ROOTS(this, sql, sets, connection, statement, level, row, parameters, status, reply,
                     columns, (Any) tmp_1, (Statement_*) tmp_2, (Any) tmp_3, (Any) tmp_5,
                     (Any) tmp_7, (Any) tmp_12, (Any) tmp_13, (Any) _dyn_parameters_623_12,
@@ -1593,8 +1589,8 @@ Cursor* Cursor::executescript(str sql_script)
     static constinit const py::dyn::Site site_snk_handle_2{"_snk_handle"};
     static constinit const py::dyn::Site site_snk_handle_3{"_snk_handle"};
     static constinit const py::dyn::Site site_snk_handle_4{"_snk_handle"};
-    Any connection = py::dyn::unbound();  SNK_CHECK(665);
-    Any reply = py::dyn::unbound();  SNK_CHECK(665);
+    Any connection = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, sql_script, connection, reply, (Int) tmp_2, (Int) tmp_4,
                     (Any) tmp_9, (bytes) tmp_10);
     _snk_check();  SNK_CHECK(666);
@@ -1654,11 +1650,11 @@ Optional<tuple_of<Any>> Cursor::_snk_raw()
 
     static constinit const py::dyn::Site site_handle_1{"handle"};
     static constinit const py::dyn::Site site_is_dml_1{"is_dml"};
-    Any statement = py::dyn::unbound();  SNK_CHECK(682);
-    Any handle = py::dyn::unbound();  SNK_CHECK(682);
-    Any text = py::dyn::unbound();  SNK_CHECK(682);
-    Any status = py::dyn::unbound();  SNK_CHECK(682);
-    Any reply = py::dyn::unbound();  SNK_CHECK(682);
+    Any statement = py::dyn::unbound();
+    Any handle = py::dyn::unbound();
+    Any text = py::dyn::unbound();
+    Any status = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS(this, statement, handle, text, status, reply, (Any) row, (str) tmp_1,
                     (str) tmp_3, (Int) tmp_4, (Int) tmp_9, (Any) tmp_10,
                     (Optional<tuple_of<Any>>) tmp_11);
@@ -1738,7 +1734,7 @@ Any Cursor::_snk_given(tuple_of<Any> row)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
 
-    Any factory = py::dyn::unbound();  SNK_CHECK(707);
+    Any factory = py::dyn::unbound();
     factory = py::load(this->row_factory);
     // L709: return row if factory is None else factory(self, row)
     Any value_1;  SNK_ROOTS(this, row, factory, value_1, (Any) tmp_1);
@@ -1777,7 +1773,7 @@ list<Any> Cursor::fetchmany(Optional<Int> size)
 {
     SNK_LIB_FRAME(list<Any>);
 
-    Any left = py::dyn::unbound();  SNK_CHECK(717);
+    Any left = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, size, left, (list<Any>) rows,
                     (Optional<tuple_of<Any>>) row);
     left = py::box(size == none ? py::load(this->arraysize) : *size);
@@ -2167,7 +2163,7 @@ Error* _error_of(Int code, str message)
 {
     SNK_LIB_DEF_RECURSIVE(Error*);
 
-    Any primary = py::dyn::unbound();  SNK_CHECK(409);  SNK_ROOTS(code, message, primary);
+    Any primary = py::dyn::unbound();  SNK_ROOTS(code, message, primary);
     primary = py::box(Int(static_cast<std::int64_t>(code.low_bits() & 255ULL)));
             SNK_KEEP(primary); SNK_GC();
     // L410: if primary in [SQLITE_INTERNAL, SQLITE_NOTFOUND]:
@@ -2232,8 +2228,8 @@ void _check(Any reply)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any failure = py::dyn::unbound();  SNK_CHECK(426);
-    Any code = py::dyn::unbound();  SNK_CHECK(426);
+    Any failure = py::dyn::unbound();
+    Any code = py::dyn::unbound();
             SNK_ROOTS(reply, failure, code, (Int) tmp_1, (Int) tmp_4, (Int) tmp_5, (str) tmp_6,
                     (Error*) e, (Int) tmp_8);
     // L427: failure = _failure(reply)
@@ -2309,7 +2305,7 @@ void _run_sql(Any connection, str sql)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(449);  SNK_ROOTS(connection, sql, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS(connection, sql, reply);
     reply = py::sqlite3::exec(connection, sql);  SNK_KEEP(reply); SNK_CHECK_GC(450);
     // L451: if _waits_for_dropped(reply):
     //           reply = _exec(connection, sql)
@@ -2326,7 +2322,7 @@ Optional<str> _level_of(Optional<str> level)
 {
     SNK_LIB_DEF_RECURSIVE(Optional<str>);
 
-    Any upper = py::dyn::unbound();  SNK_CHECK(775);
+    Any upper = py::dyn::unbound();
     if (level == none) {
         return Optional<str>{py::nothing};
     }
@@ -2395,9 +2391,9 @@ SNK_SMALL bool complete_statement(str statement)
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), (list<Any>) comp, (list<str>) tmp_1, (str) x, (Int) tmp_2);
 
-    py::store_global(sqlite3::snk_u_ZuZuall_Zu, py::stored_global<Any>(Any()));
+    py::store_global(sqlite3::snk_u_ZuZuall_Zu, py::stored_global<Any>(py::dyn::unbound()));
+            SNK_ROOTS_IN(py::ctx(), (list<Any>) comp, (list<str>) tmp_1, (str) x, (Int) tmp_2);
     py::store_global(sqlite3::sqlite_version, py::stored_global<str>(py::sqlite3::version()));
     // L326: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in
     //         sqlite_version.split(".")])
@@ -2748,7 +2744,6 @@ void Row_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
     py::trace(t, this->value);
     py::trace(t, this->_dyn_value_480_8);
     py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

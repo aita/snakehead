@@ -97,7 +97,7 @@ void attrgetter::init_(Any attr, tuple_of<Any> _dyn_attrs)
             (Any) walked_1);
 
     Any attrs = py::box(_dyn_attrs);  SNK_KEEP(attrs);
-    Any name = py::dyn::unbound();  SNK_KEEP(name); SNK_CHECK(327);
+    Any name = py::dyn::unbound();  SNK_KEEP(name);
     // L327: self._snk_attrs = (attr,) + attrs
     Any tmp_1 = py::dyn::add(py::box(std::tuple<Any>{attr}), attrs);
             SNK_DROP(attr, attrs); SNK_CHECK(327);
@@ -211,53 +211,58 @@ str methodcaller::repr_()
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_extend_1{"extend"};
+    static constinit const py::dyn::Site site_extend_2{"extend"};
+    static constinit const py::dyn::Site site_extend_3{"extend"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
-    static constinit const py::dyn::Site site_extend_2{"extend"};
+    static constinit const py::dyn::Site site_extend_4{"extend"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    Any args = py::dyn::unbound();  SNK_CHECK(360);
-            SNK_ROOTS(this, args, (str) tmp_1, (list<Any>) comp, (Any) a, (Any) walked_1,
-                    (str) tmp_3, (list<Any>) comp_2, (Any) item362_38, (Any) tmp_6, (Any) walked_2,
-                    (py::shadow::ErasedWide) held, (str) tmp_7, (str) tmp_8, (str) tmp_9);
+    Any args = py::dyn::unbound();
+            SNK_ROOTS(this, args, (str) tmp_1, (Any) tmp_2, (list<Any>) comp, (Any) a,
+                    (Any) walked_1, (str) tmp_4, (Any) tmp_5, (list<Any>) comp_2, (Any) item362_38,
+                    (Any) tmp_8, (Any) walked_2, (py::shadow::ErasedWide) held, (str) tmp_9,
+                    (str) tmp_10, (str) tmp_11);
     // L360: args = [repr(self._snk_name)]
     str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->_snk_name}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(360);
     args = py::box(list<Any>{py::box(tmp_1)});  SNK_KEEP(args); SNK_GC();
     // L361: args.extend([repr(a) for a in self._snk_args])
+    Any tmp_2 = py::dyn::method_there(site_extend_1, args);  SNK_KEEP(tmp_2); SNK_CHECK(361);
     list<Any> comp;  SNK_KEEP(comp);
     Any a;  SNK_KEEP(a);
     Any walked_1 = py::dyn::walked(this->_snk_args);  SNK_KEEP(walked_1); SNK_CHECK_GC(361);
     std::int64_t at_1 = 0;
     while (py::dyn::walk(walked_1, at_1, a)) {  SNK_KEEP(a); SNK_GC_POLL(361);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));
-                SNK_KEEP(tmp_3); SNK_CHECK(361);
-        comp.append(py::box(tmp_3));  SNK_DROP(tmp_3); SNK_CHECK(361);
+        str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {a}));
+                SNK_KEEP(tmp_4); SNK_CHECK(361);
+        comp.append(py::box(tmp_4));  SNK_DROP(tmp_4); SNK_CHECK(361);
     }
             SNK_KEEP(a); SNK_CHECK_GC(361);
-    py::dyn::callmethod(site_extend_1, args, {py::box(comp)});  SNK_CHECK_GC(361);
+    py::dyn::callmethod(site_extend_2, tmp_2, {py::box(comp)});  SNK_CHECK_GC(361);
     // L362: args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
+    Any tmp_5 = py::dyn::method_there(site_extend_3, args);  SNK_KEEP(tmp_5); SNK_CHECK(362);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any item362_38;  SNK_KEEP(item362_38);
-    Any tmp_6 = py::dyn::callmethod(site_items_2, this->_snk_kwargs, {});
-            SNK_KEEP(tmp_6); SNK_CHECK(362);
-    Any walked_2 = py::dyn::walked(tmp_6);  SNK_KEEP(walked_2); SNK_CHECK_GC(362);
+    Any tmp_8 = py::dyn::callmethod(site_items_2, this->_snk_kwargs, {});
+            SNK_KEEP(tmp_8); SNK_CHECK(362);
+    Any walked_2 = py::dyn::walked(tmp_8);  SNK_KEEP(walked_2); SNK_CHECK_GC(362);
     std::int64_t at_2 = 0;
     while (py::dyn::walk(walked_2, at_2, item362_38)) {  SNK_KEEP(item362_38); SNK_GC_POLL(362);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item362_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(362);
-        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
-                SNK_KEEP(tmp_7); SNK_CHECK(362);
-        str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
-                SNK_KEEP(tmp_8); SNK_CHECK(362);
-        comp_2.append(py::box(py::format(tmp_7, "=", tmp_8)));
-                SNK_DROP(tmp_7, tmp_8); SNK_CHECK(362);
+        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {k}));
+                SNK_KEEP(tmp_9); SNK_CHECK(362);
+        str tmp_10 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {v}));
+                SNK_KEEP(tmp_10); SNK_CHECK(362);
+        comp_2.append(py::box(py::format(tmp_9, "=", tmp_10)));
+                SNK_DROP(tmp_10, tmp_9); SNK_CHECK(362);
     }
             SNK_KEEP(item362_38); SNK_CHECK_GC(362);
-    py::dyn::callmethod(site_extend_2, args, {py::box(comp_2)});  SNK_CHECK_GC(362);
+    py::dyn::callmethod(site_extend_4, tmp_5, {py::box(comp_2)});  SNK_CHECK_GC(362);
     // L363: return f"operator.methodcaller({', '.join(args)})"
-    str tmp_9 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(363);
-    return py::format("operator.methodcaller(", tmp_9, ")");
+    str tmp_11 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str(", ")), {args}));
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(363);
+    return py::format("operator.methodcaller(", tmp_11, ")");
 }
 
 // L24: def eq(a, b, /):
@@ -489,8 +494,8 @@ Any countOf(Any a, Any b)
 {
     SNK_LIB_FRAME(Any);
 
-    Any count = py::dyn::unbound();  SNK_CHECK(181);
-    Any i = py::dyn::unbound();  SNK_CHECK(181);
+    Any count = py::dyn::unbound();
+    Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), a, b, count, i, (Any) _dyn_i_183_4, (Any) walked_1);
     count = py::box(Int(0));  SNK_KEEP(count);
     Any _dyn_i_183_4;  SNK_KEEP(_dyn_i_183_4);
@@ -522,8 +527,8 @@ Any indexOf(Any a, Any b)
 {
     SNK_LIB_FRAME(Any);
 
-    Any i = py::dyn::unbound();  SNK_CHECK(190);
-    Any j = py::dyn::unbound();  SNK_CHECK(190);
+    Any i = py::dyn::unbound();
+    Any j = py::dyn::unbound();
     Int count191_16 = 0;
     Any counted191_16;
             SNK_ROOTS_IN(py::ctx(), a, b, i, j, count191_16, counted191_16, (Any) walked_1,
@@ -630,7 +635,7 @@ Any _resolve(Any obj, Any attr)
 
     static constinit const py::dyn::Site site_split_1{"split"};
     static constinit const py::dyn::Site site_split_2{"split"};
-    Any name = py::dyn::unbound();  SNK_CHECK(312);
+    Any name = py::dyn::unbound();
     Any _dyn_name_312_4;  SNK_ROOTS(obj, attr, name, _dyn_name_312_4, (Any) tmp_3, (Any) walked_1);
     // L312: for name in attr.split("."):
     //           obj = getattr(obj, name)

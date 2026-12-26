@@ -46,14 +46,12 @@ Any Money::snk_u_ZuZusub_Zu(Any o)
 }
 
 // L17: def __mul__(self, *o):
-SNK_SMALL Any Money::operator*(tuple_of<Any> _dyn_o)
+SNK_SMALL std::tuple<str, Int, Any> Money::operator*(tuple_of<Any> _dyn_o)
 {
-    SNK_DEF("__mul__", 17, Any);
+    SNK_DEF("__mul__", 17, std::tuple<str, Int, Any>);
 
-    py::Unrooted unrooted_;
-
-    Any o = py::box(_dyn_o);  SNK_GC_WITH(this, o);
-    return py::box(std::tuple<Any, Any, Any>{py::box(str("mul")), py::box(this->n), o});
+    Any o = py::box(_dyn_o);
+    return {"mul", this->n, o};
 }
 
 // L20: def __truediv__(self, o, *rest, **named):
@@ -193,7 +191,7 @@ void main()
     static constinit const py::dyn::Site site_add_1{"__add__"};
     static constinit const py::dyn::Site site_add_2{"__add__"};
     static constinit const py::dyn::Site site_sub_1{"__sub__"};
-    Any o = py::dyn::unbound();  SNK_CHECK(41);
+    Any o = py::dyn::unbound();
             SNK_ROOTS(o, (py::shadow::ErasedWide) held, (Money*) _dyn_o_41_4, (Any) held42,
                     (Any) held42_2, (Any) held42_3, (Any) held42_4, (Any) held43, (Any) held43_2,
                     (Any) held43_3, (Any) held43_4, (Any) held43_5, (py::shadow::ErasedWide) held_2,

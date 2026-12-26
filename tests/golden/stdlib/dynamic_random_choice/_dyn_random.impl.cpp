@@ -38,7 +38,7 @@ Any choice(Any seq)
 {
     SNK_LIB_FRAME(Any);
 
-    Any n = py::dyn::unbound();  SNK_CHECK(17);  SNK_ROOTS_IN(py::ctx(), seq, n, (Int) randrange_1);
+    Any n = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), seq, n, (Int) randrange_1);
     // L18: n = len(seq)
     Int tmp_1 = py::dyn::len(seq);  SNK_CHECK(18);
     n = py::box(tmp_1);  SNK_KEEP(n);
@@ -64,13 +64,13 @@ Any sample(Any population, Any k)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
-    Any n = py::dyn::unbound();  SNK_CHECK(25);
-    Any result = py::dyn::unbound();  SNK_CHECK(25);
-    Any setsize = py::dyn::unbound();  SNK_CHECK(25);
-    Any pool = py::dyn::unbound();  SNK_CHECK(25);
-    Any i = py::dyn::unbound();  SNK_CHECK(25);
-    Any j = py::dyn::unbound();  SNK_CHECK(25);
-    Any selected = py::dyn::unbound();  SNK_CHECK(25);
+    Any n = py::dyn::unbound();
+    Any result = py::dyn::unbound();
+    Any setsize = py::dyn::unbound();
+    Any pool = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any j = py::dyn::unbound();
+    Any selected = py::dyn::unbound();
             SNK_ROOTS(population, k, n, result, setsize, pool, i, j, selected, (Any) tmp_4,
                     (Int) tmp_6, (Any) overload_arg0, (Int) tmp_10, (Int) ceil_1, (Int) ipow_1,
                     (Int) _dyn_i_39_8_from_1, (Any) tmp_13, (Int) _dyn_i_39_8_to_1,
@@ -285,10 +285,10 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
     SNK_LIB_DEF_RECURSIVE(Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any n = py::dyn::unbound();  SNK_CHECK(55);
-    Any total = py::dyn::unbound();  SNK_CHECK(55);
-    Any w = py::dyn::unbound();  SNK_CHECK(55);
-    Any hi = py::dyn::unbound();  SNK_CHECK(55);
+    Any n = py::dyn::unbound();
+    Any total = py::dyn::unbound();
+    Any w = py::dyn::unbound();
+    Any hi = py::dyn::unbound();
             SNK_ROOTS(population, weights, cum_weights, k, n, total, w, hi, (Int) tmp_1,
                     (list<Any>) comp, (Int) i_from_1, (Any) tmp_2, (Int) tmp_3, (Int) i_to_1,
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_4, (Any) tmp_7,

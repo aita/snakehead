@@ -32,7 +32,7 @@ SNK_SMALL Int Calls::same(Int v)
 {
     SNK_DEF("same", 10, Int);
 
-    this->n += 1;  SNK_ROOTS(v);
+    this->n = py::counted(this->n, 1, "Calls.n");  SNK_ROOTS(v);
     ::snk::gc::collect(2);  SNK_CHECK_GC(12);
     return v;
 }

@@ -30,16 +30,16 @@ l 104 106
 107 28 except TypeError as e:
 110 29 print(e)
 l 108 112
-115 28 except TypeError as e:
-l 113 117
-l 107 118
-119 30 try:
-121 31 notes(ValueError())[0].x
-l 120 126
-127 32 except AttributeError as e:
-130 33 print(e)
-l 128 132
-135 32 except AttributeError as e:
-l 133 137
-l 127 138
-f 39 139 19 main
+113 28 except TypeError as e:
+l 113 114
+l 107 115
+116 30 try:
+118 31 notes(ValueError())[0].x
+l 117 123
+124 32 except AttributeError as e:
+127 33 print(e)
+l 125 129
+130 32 except AttributeError as e:
+l 130 131
+l 124 132
+f 39 133 19 main

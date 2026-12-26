@@ -8,6 +8,7 @@
 // functools.cached_property in dynamic code.
 module;
 
+#include <cstddef>
 #include <cstdint>
 #include "snakehead/check.hpp"
 
@@ -31,16 +32,15 @@ void A::init_(Any x)
 }
 
 // L12: def v(self):
-Any A::_snk_compute_v()
+list<Any> A::_snk_compute_v()
 {
-    SNK_DEF_RECURSIVE("_snk_compute_v", 12, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF_RECURSIVE("_snk_compute_v", 12, list<Any>);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L13: A.n += 1; return [self.x, A.n]
     Any tmp_1 = py::dyn::iadd(dynamic_cached_property::snk_u_Zudyncls_AZd_n, py::box(Int(1)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-    dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(13);
-    return py::box(list<Any>{this->x, dynamic_cached_property::snk_u_Zudyncls_AZd_n});
+    dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(tmp_1);  SNK_CHECK(13);
+    return list<Any>{this->x, dynamic_cached_property::snk_u_Zudyncls_AZd_n};
 }
 
 // L11: functools.cached_property def v(self):
@@ -50,16 +50,17 @@ Any A::v()
 
     static constinit const py::dyn::Site site_snk_cached_v_1{"_snk_cached_v"};
     static constinit const py::dyn::Site site_snk_cached_v_2{"_snk_cached_v"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) _snk_compute_v_1, (Any) tmp_3);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) snk_u, (Any) tmp_3);
     // L11: functools.cached_property
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {py::box(this), py::box(str("_snk_cached_v"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(11);
     if (!tmp_2) {
         // L11: functools.cached_property
-        Any _snk_compute_v_1 = _snk_compute_v();  SNK_KEEP(_snk_compute_v_1); SNK_CHECK(11);
-        py::dyn::setattr(site_snk_cached_v_1, py::box(this), _snk_compute_v_1);
-                SNK_DROP(_snk_compute_v_1); SNK_CHECK_GC(11);
+        list<Any> _snk_compute_v_1 = _snk_compute_v();  SNK_CHECK(11);
+        Any snk_u = py::box(_snk_compute_v_1);  SNK_KEEP(snk_u); SNK_GC();
+        py::dyn::setattr(site_snk_cached_v_1, py::box(this), snk_u);
+                SNK_DROP(snk_u); SNK_CHECK_GC(11);
     }
     // L11: functools.cached_property
     Any tmp_3 = py::dyn::getattr(site_snk_cached_v_2, py::box(this));
@@ -82,93 +83,73 @@ Any g(Any n)
 {
     SNK_DEF_RECURSIVE("g", 3, Any);
 
-    Any r = py::dyn::unbound();  SNK_CHECK(4);
-    Any i = py::dyn::unbound();  SNK_CHECK(4);
-            SNK_ROOTS(n, r, i, (Int) _dyn_i_5_4_from_1, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3,
-                    (Int) _dyn_i_5_4_to_1, (py::RangeLoop<true>) _dyn_i_5_4_range_1,
-                    (Int) _dyn_i_5_4_big_1);
-    r = py::box(Int(1));  SNK_KEEP(r); SNK_GC();
+    Int r = 1;
     // L5: for i in range(2, n + 1): r *= i
-    Int _dyn_i_5_4_from_1 = Int(2);  SNK_KEEP(_dyn_i_5_4_from_1);
-    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Any tmp_2 = py::box(py::dyn::index_value(tmp_1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(5);
-    Int _dyn_i_5_4_to_1 = tmp_3;  SNK_KEEP(_dyn_i_5_4_to_1);
-    std::int64_t _dyn_i_5_4_a_1 = 0;
-    std::int64_t _dyn_i_5_4_b_1 = 0;
-    bool _dyn_i_5_4_cut_1 = false;
-    py::range_bounds(_dyn_i_5_4_from_1, _dyn_i_5_4_to_1, 1, _dyn_i_5_4_a_1, _dyn_i_5_4_b_1, nullptr,
-            &_dyn_i_5_4_cut_1);  SNK_KEEP(_dyn_i_5_4_from_1, _dyn_i_5_4_to_1);
-    if (_dyn_i_5_4_cut_1) {
-        py::RangeLoop<true> _dyn_i_5_4_range_1 =
-                py::RangeLoop<true>(_dyn_i_5_4_from_1, _dyn_i_5_4_to_1, 1);
-                SNK_KEEP(_dyn_i_5_4_range_1); SNK_GC();
-        Int _dyn_i_5_4_big_1;  SNK_KEEP(_dyn_i_5_4_big_1);
-        for (; _dyn_i_5_4_range_1.next(_dyn_i_5_4_big_1); ) {
-                    SNK_KEEP(_dyn_i_5_4_big_1); SNK_KEEP_MOVED(_dyn_i_5_4_range_1); SNK_GC_POLL(5);
-            i = py::box(_dyn_i_5_4_big_1);  SNK_KEEP(i);
-            r = py::dyn::arith(py::dyn::Op(52), r, i);  SNK_KEEP(r); SNK_CHECK(5);
+    Int i_from_1 = Int(2);
+            SNK_ROOTS(n, r, i_from_1, (Any) tmp_1, (Any) tmp_2, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    Any tmp_1 = py::dyn::add(n, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(5);
+    Any tmp_2 = py::box(py::dyn::index_value(tmp_1));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(5);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(5);
+    Int i_to_1 = tmp_3;  SNK_KEEP(i_to_1);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
+    if (i_cut_1) {
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(5);
+            r *= i_big_1;  SNK_KEEP(r);
         }
                 SNK_GC();
     } else {
-        for (std::int64_t _dyn_i_5_4 = _dyn_i_5_4_a_1; _dyn_i_5_4 < _dyn_i_5_4_b_1; ) {
-                    SNK_GC_POLL(5);
-            const std::int64_t _dyn_i_5_4_end_1 =
-                    py::range_block_end(_dyn_i_5_4, _dyn_i_5_4_b_1, 1);
-            for (; _dyn_i_5_4 < _dyn_i_5_4_end_1; _dyn_i_5_4++) {  SNK_GC();
-                i = py::box(Int(_dyn_i_5_4));  SNK_KEEP(i);
-                r = py::dyn::arith(py::dyn::Op(52), r, i);  SNK_KEEP(r); SNK_CHECK(5);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(5);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
+            for (; i < i_end_1; i++) {
+                r *= i;  SNK_KEEP(r); SNK_GC_BIG(r);
             }
         }
     }
-    return r;
+    return py::box(r);
 }
 
 // dynamic_cached_property.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((Any) held14, (Any) v_1, (Any) v_2, (Any) held14_3, (Any) held14_4, (Any) held15,
+            (Any) object_dict_1, (Any) held15_2);
 
-    static constinit const py::dyn::Site site_v_1{"v"};
-    static constinit const py::dyn::Site site_v_2{"v"};
-    static constinit const py::dyn::Site site_v_3{"v"};
-    static constinit const py::dyn::Site site_v_4{"v"};
-    static constinit const py::dyn::Site site_v_5{"v"};
-    static constinit const py::dyn::Site site_v_6{"v"};
-    static constinit const py::dyn::Site site_v_7{"v"};
-            SNK_ROOTS((Any) held14, (Any) tmp_1, (Any) tmp_2, (Any) held14_3, (Any) held14_4,
-                    (Any) held15, (Any) object_dict_1, (Any) held15_2);
-    dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cached_property::a = py::stored_global<Any>(Any());  SNK_GC();
-    dynamic_cached_property::b = py::stored_global<Any>(Any());  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::dyn::unbound());
     dynamic_cached_property::snk_u_Zudyncls_AZd_n = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();
-    dynamic_cached_property::a = py::stored_global<Any>(
-            py::box(py::init(py::make<A>(), py::box(str("q")))));  SNK_GC();
+    dynamic_cached_property::a = py::stored_global<A*>(py::init(py::make<A>(), py::box(str("q"))));
+            SNK_GC();
     // L14: print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-    Any held14 = py::dyn::getattr(site_v_1, dynamic_cached_property::a);
-            SNK_KEEP(held14); SNK_CHECK(14);
-    Any tmp_1 = py::dyn::getattr(site_v_2, dynamic_cached_property::a);
-            SNK_KEEP(tmp_1); SNK_CHECK(14);
-    Any tmp_2 = py::dyn::getattr(site_v_3, dynamic_cached_property::a);
-            SNK_KEEP(tmp_2); SNK_CHECK(14);
-    bool held14_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_1, tmp_2}));
-            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(14);
-    Any held14_3 = py::dyn::getattr(site_v_4, dynamic_cached_property::a);
-            SNK_KEEP(held14_3); SNK_CHECK(14);
+    Any held14 = dynamic_cached_property::a->v();  SNK_KEEP(held14); SNK_CHECK(14);
+    Any v_1 = dynamic_cached_property::a->v();  SNK_KEEP(v_1); SNK_CHECK(14);
+    Any v_2 = dynamic_cached_property::a->v();  SNK_KEEP(v_2); SNK_CHECK(14);
+    bool held14_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v_1, v_2}));
+            SNK_DROP(v_1, v_2); SNK_CHECK_GC(14);
+    Any held14_3 = dynamic_cached_property::a->v();  SNK_KEEP(held14_3); SNK_CHECK(14);
     Any held14_4 = dynamic_cached_property::snk_u_Zudyncls_AZd_n;  SNK_KEEP(held14_4);
     py::print_in_turn(held14, held14_2, held14_3, held14_4);
             SNK_DROP(held14, held14_3, held14_4); SNK_CHECK_GC(14);
-    dynamic_cached_property::b = py::stored_global<Any>(
-            py::box(py::init(py::make<A>(), py::box(Int(2)))));  SNK_GC();
-    Any tmp_3 = py::dyn::getattr(site_v_5, dynamic_cached_property::b);  SNK_CHECK(14);
-    py::print(tmp_3);  SNK_CHECK_GC(14);
-    py::dyn::setattr(site_v_6, dynamic_cached_property::a, py::box(Int(5)));  SNK_CHECK_GC(15);
+    dynamic_cached_property::b = py::stored_global<A*>(py::init(py::make<A>(), py::box(Int(2))));
+            SNK_GC();
+    Any v_3 = dynamic_cached_property::b->v();  SNK_CHECK(14);
+    py::print(v_3);  SNK_CHECK_GC(14);
+    dynamic_cached_property::a->snk_h_set_v(py::box(Int(5)));  SNK_CHECK_GC(15);
     // L15: print(a.v, a.__dict__["v"])
-    Any held15 = py::dyn::getattr(site_v_7, dynamic_cached_property::a);
-            SNK_KEEP(held15); SNK_CHECK(15);
-    Any object_dict_1 = ::snk::_dyn_vars::object_dict(dynamic_cached_property::a);
-            SNK_KEEP(object_dict_1); SNK_CHECK(15);
+    Any held15 = dynamic_cached_property::a->v();  SNK_KEEP(held15); SNK_CHECK(15);
+    Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(dynamic_cached_property::a));
+            SNK_KEEP(object_dict_1); SNK_CHECK_GC(15);
     Any held15_2 = py::dyn::getitem(object_dict_1, py::box(str("v")));
             SNK_KEEP(held15_2); SNK_DROP(object_dict_1); SNK_CHECK_GC(15);
     py::print_in_turn(held15, held15_2);  SNK_DROP(held15, held15_2); SNK_CHECK_GC(15);
@@ -210,6 +191,10 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class,
+        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
+        &A_table_};
 
 }  // namespace snk::dynamic_cached_property

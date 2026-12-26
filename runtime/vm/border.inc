@@ -533,15 +533,15 @@ bool can_go(Word w)
         }
         if (!l && !d && !s && !set && !is_tuple_object(o)) {
             if (is_own_object(o) && script_class(x) == nullptr && !is_module_object(x))
-                return throw_text<TypeError>(std::string("a ") + any_type_name(x) + " of a loaded module does not go to the program yet"), false;
+                return throw_refused<TypeError>(std::string("a ") + any_type_name(x) + " of a loaded module does not go to the program yet"), false;
             continue;
         }
         if (!seen.insert(o).second)
             continue;
         for (const Holding* h = is_tuple_object(o) ? nullptr : Holding::innermost; h != nullptr; h = h->outer)
             if (h->o == o || h->o == nullptr)
-                return throw_text<TypeError>(std::string("a ") + any_type_name(x) + " cannot go from a loaded module to the program while "
-                                             + (h->o == o ? "an operation on it is under way" : "a key of a dict or a set is hashed or compared")), false;
+                return throw_refused<TypeError>(std::string("a ") + any_type_name(x) + " cannot go from a loaded module to the program while "
+                                                + (h->o == o ? "an operation on it is under way" : "a key of a dict or a set is hashed or compared")), false;
         if (l)
             for (const Word& e : static_cast<ListObject<Word>*>(o)->items)
                 on(e);
@@ -767,7 +767,7 @@ Any over(Word w, Crossing& c)
         return to_any(w);
     }
     if (is_own_object(o) || is_gen(w) || is_dyniter(w))
-        return throw_text<TypeError>(std::string("a ") + any_type_name(w) + " of a loaded module does not go to the program yet"), Any();
+        return throw_refused<TypeError>(std::string("a ") + any_type_name(w) + " of a loaded module does not go to the program yet"), Any();
     return to_any(w);   // (a str, bytes, an exception, whose args have the runtime's form always: argument_over)
 }
 Any over(Word w)
@@ -864,7 +864,7 @@ Word own_container(Word w)
         return wp(set_of(list_of_foreign(w)));
     return w;
 }
-bool foreign_list(Word w) { return foreign(w) && dview_kind(w.p) < 0 && (w.p->type == &ListObject<Any>::gc_type || snakehead::dyn::instance_of(to_any(w), snakehead::dyn::builtin_type("list"))); }
+bool foreign_list(Word w) { return foreign(w) && dview_kind(w.p) < 0 && (is_shared_list(w.p) || snakehead::dyn::instance_of(to_any(w), snakehead::dyn::builtin_type("list"))); }
 
 // An operation on an object of the program's: the runtime's
 constexpr std::size_t max_operands = 16;
@@ -886,12 +886,14 @@ Any eval_of(DOp op, std::string_view name, const Any* a, std::uint32_t n)
 Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
 {
     if (n > max_operands)
-        return throw_text<TypeError>("a call of the program's code from a loaded module takes at most 15 arguments yet"), Word();
+        return throw_refused<TypeError>("a call of the program's code from a loaded module takes at most 15 arguments yet"), Word();
     Any a[max_operands];
     for (std::uint32_t i = 0; i < n; i++)
         a[i] = over(x[i]);
     if (raised())
         return Word();
+    if (snakehead::dyn::watching_lists && op != DOp::Is && op != DOp::SetAttr) [[unlikely]]
+        snakehead::dyn::check_kept_in(a, n);
     const Left left;
     const Any r = eval_of(op, name, a, n);
     return raised() ? Word() : back(r);

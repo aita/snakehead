@@ -1665,6 +1665,7 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
             case 1:;  SNK_LEAVE_PASS();
             }
         }
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;

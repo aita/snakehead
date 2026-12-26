@@ -4496,14 +4496,14 @@ file json._scan.impl.cpp ../../stdlib/json/_scan.py
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
 90 284 class JSONDecoder:
-g 236
-237 284 class JSONDecoder:
-g 246
-247 284 class JSONDecoder:
-g 250
-251 284 class JSONDecoder:
-g 253
-254 284 class JSONDecoder:
+g 237
+238 284 class JSONDecoder:
+g 247
+248 284 class JSONDecoder:
+g 251
+252 284 class JSONDecoder:
+g 254
+255 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 37 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 42 41 lineno: int = doc[:pos].count("\n") + 1
@@ -4519,255 +4519,255 @@ file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 97 350 self.parse_float = parse_float or float
 107 351 self.parse_int = parse_int or int
 115 352 self.parse_constant = parse_constant or _CONSTANTS.__getitem__
-122 353 self.strict = strict
-123 354 self.object_pairs_hook = object_pairs_hook
-126 355 self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the keys)
-131 357 self._snk_plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
-153 359 def decode(self, s: str) -> Any:
-164 360 """Return the Python representation of ``s`` (a ``str`` instance
-174 364 if self._snk_plain:
-176 365 scanner = Scanner(s, self.strict)
-181 366 try:
-183 367 obj = scanner.value(scanner.space(0))
-l 182 188
-191 369 raise JSONDecodeError(e.msg or "Expecting value", s, scanner.place(e.pos)) from None
-l 189 204
-206 370 stop = scanner.space(scanner.end)
-213 371 if stop != scanner.size:
-219 372 raise JSONDecodeError("Extra data", s, scanner.place(stop))
-226 373 return obj
-229 374 obj, end = self.raw_decode(s, idx=_space(s, 0))
-237 375 end = _space(s, end)
-242 376 if end != len(s):
-245 377 raise JSONDecodeError("Extra data", s, end)
-251 378 return obj
-255 380 def scan_once(self, s, idx):
-265 381 if not self._snk_plain:
-273 382 return _scan_once(self, s, idx)
-279 383 if idx < 0:
-282 384 raise ValueError("idx cannot be negative")
-285 385 scanner = Scanner(s, self.strict)
-291 386 try:
-293 387 obj = scanner.value(scanner.byte_at(idx))
-l 292 296
-297 389 if not e.msg:
-299 390 raise StopIteration(scanner.place(e.pos)) from None
-304 391 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-l 297 313
-315 392 return obj, scanner.place(scanner.end)
-324 394 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
-328 395 """Decode a JSON document from ``s`` (a ``str`` beginning with
-332 403 try:
-334 404 obj, end = self.scan_once(s, idx)
-l 333 340
-342 406 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 341 347
-349 407 return obj, end
-358 60 def _space(s: str, end: int) -> int:
-362 62 size: int = len(s)
-363 63 if end > size:
-364 64 return size
-369 65 while end < size and s[end] in WHITESPACE_STR:
-381 66 end += 1
-383 67 return end
-391 70 def py_scanstring(s, end, strict=True):
-400 71 """Scan the string s for a JSON string. End is the index of the
-407 79 if end > sys.maxsize:
-411 80 raise OverflowError("Python int too large to convert to C ssize_t")
-416 81 if end < 0 or end > len(s):
-425 82 raise ValueError("end is out of bounds")
-428 83 scanner = Scanner(s, bool(strict))
-434 84 try:
-436 85 text = scanner.string(scanner.byte_at(end))
-l 435 439
-441 87 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-l 440 450
-452 88 return text, scanner.place(scanner.end)
-465 94 def JSONObject(decoder, s, end):
-473 95 object_hook = decoder.object_hook
-494 96 object_pairs_hook = decoder.object_pairs_hook
-498 97 _ws = WHITESPACE_STR
-499 98 pairs = []
-501 101 nextchar = s[end:end + 1]
-519 103 if nextchar != '"':
-524 104 if nextchar and nextchar in _ws:
-530 105 end = _space(s, end)
-535 106 nextchar = s[end:end + 1]
-551 108 if nextchar == '}':
-553 109 if object_pairs_hook is not None:
-554 110 result = object_pairs_hook(pairs)
-557 111 return result, end + 1
-561 112 pairs = {}
-563 113 if object_hook is not None:
-564 114 pairs = object_hook(pairs)
-568 115 return pairs, end + 1
-574 116 elif nextchar != '"':
-578 118 "Expecting property name enclosed in double quotes", s, end)
-579 117 raise JSONDecodeError(
-583 118 "Expecting property name enclosed in double quotes", s, end)
-585 117 raise JSONDecodeError(
-589 119 end += 1
-590 120 while True:
-592 121 key, end = scanstring(s, end, decoder.strict)
-607 124 if s[end:end + 1] != ':':
-612 125 end = _space(s, end)
-618 126 if s[end:end + 1] != ':':
-624 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-632 128 end += 1
-634 130 try:
-639 131 if s[end] in _ws:
-644 132 end += 1
-648 133 if s[end] in _ws:
-653 134 end = _space(s, end + 1)
-l 635 662
-l 663 663
-665 138 try:
-667 139 value, end = _scan_once(decoder, s, end)
-l 666 673
-675 141 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 674 682
-683 142 pairs.append((key, value))
-685 143 try:
-687 144 nextchar = s[end]
-692 145 if nextchar in _ws:
-696 146 end = _space(s, end + 1)
-702 147 nextchar = s[end]
-l 686 705
-706 149 nextchar = ''
-l 706 707
-708 150 end += 1
-714 152 if nextchar == '}':
-716 153 break
-720 154 elif nextchar != ',':
-723 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-732 156 comma_idx = end - 1
-734 157 end = _space(s, end)
-739 158 nextchar = s[end:end + 1]
-742 159 end += 1
-749 160 if nextchar != '"':
-754 161 if nextchar == '}':
-758 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-768 164 "Expecting property name enclosed in double quotes", s, end - 1)
-769 163 raise JSONDecodeError(
-774 164 "Expecting property name enclosed in double quotes", s, end - 1)
-775 163 raise JSONDecodeError(
-778 165 if object_pairs_hook is not None:
-779 166 result = object_pairs_hook(pairs)
-780 167 return result, end
-783 168 pairs = dict(pairs)
-785 169 if object_hook is not None:
-786 170 pairs = object_hook(pairs)
-789 171 return pairs, end
-793 174 def JSONArray(decoder, s, end):
-798 175 _ws = WHITESPACE_STR
-809 176 values = []
-811 177 nextchar = s[end:end + 1]
-816 178 if nextchar in _ws:
-820 179 end = _space(s, end + 1)
-826 180 nextchar = s[end:end + 1]
-832 182 if nextchar == ']':
-835 183 return values, end + 1
-838 184 while True:
-839 185 try:
-841 186 value, end = _scan_once(decoder, s, end)
-l 840 847
-849 188 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 848 856
-857 189 values.append(value)
-859 190 nextchar = s[end:end + 1]
-864 191 if nextchar in _ws:
-868 192 end = _space(s, end + 1)
-874 193 nextchar = s[end:end + 1]
-878 194 end += 1
-883 195 if nextchar == ']':
-885 196 break
-889 197 elif nextchar != ',':
-892 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-901 199 comma_idx = end - 1
-902 200 try:
-907 201 if s[end] in _ws:
-912 202 end += 1
-916 203 if s[end] in _ws:
-921 204 end = _space(s, end + 1)
-931 205 nextchar = s[end:end + 1]
-l 903 935
-l 936 936
-940 208 if nextchar == ']':
-944 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-955 211 return values, end
-959 214 def _number(s, idx):
-963 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-973 217 size = len(s)
-975 218 digits = "0123456789"
-976 219 pos = idx
-979 220 if s[pos:pos + 1] == "-":
-983 221 pos += 1
-987 222 if pos >= size or s[pos] not in digits:
-996 223 return None
-1003 224 if s[pos] == "0":
-1006 225 pos += 1
-1010 227 while pos < size and s[pos] in digits:
-1021 228 pos += 1
-1024 229 real = False
-1030 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1042 231 real = True
-1043 232 pos += 1
-1046 233 while pos < size and s[pos] in digits:
-1058 234 pos += 1
-1074 235 if pos < size and s[pos] in "eE":
-1079 236 at = pos + 1
-1082 237 if at < size and s[at] in "+-":
-1087 238 at += 1
-1096 239 if at < size and s[at] in digits:
-1102 240 real = True
-1105 241 while at < size and s[at] in digits:
-1117 242 at += 1
-1119 243 pos = at
-1127 244 return pos, real
-1131 247 def _scan_once(decoder, string, idx):
-1141 248 if idx < 0:
-1159 249 raise ValueError("idx cannot be negative")
-1162 250 nextchar = string[idx:idx + 1]
-1167 251 if not nextchar:
-1170 252 raise StopIteration(idx)
-1185 254 if nextchar == '"':
-1188 255 return scanstring(string, idx + 1, decoder.strict)
-1208 256 elif nextchar == '{':
-1211 257 return JSONObject(decoder, string, idx + 1)
-1224 258 elif nextchar == '[':
-1227 259 return JSONArray(decoder, string, idx + 1)
-1239 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1252 261 return None, idx + 4
-1261 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1274 263 return True, idx + 4
-1281 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1291 265 return False, idx + 5
-1303 267 m = _number(string, idx)
-1304 268 if m is not None:
-1306 269 end, real = m
-1310 270 text = string[idx:end]
-1313 271 if real:
-1316 272 return decoder.parse_float(text), end
-1321 273 return decoder.parse_int(text), end
-1333 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1345 275 return decoder.parse_constant('NaN'), idx + 3
-1356 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1369 277 return decoder.parse_constant('Infinity'), idx + 8
-1379 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1392 279 return decoder.parse_constant('-Infinity'), idx + 9
-1399 281 raise StopIteration(idx)
-1404 268 if m is not None:
-1412 19 from json._scan import ScanError, Scanner
-1417 0 
-1426 24 NaN = float("nan")
-1429 25 PosInf = float("inf")
-1432 26 NegInf = float("-inf")
-1440 51 _CONSTANTS = {
-1445 57 WHITESPACE_STR = ' \t\n\r'
-1448 91 scanstring = py_scanstring
-g 1455
-1456 91 scanstring = py_scanstring
-1463 19 from json._scan import ScanError, Scanner
+124 353 self.strict = strict
+125 354 self.object_pairs_hook = object_pairs_hook
+128 355 self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the keys)
+133 357 self._snk_plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
+155 359 def decode(self, s: str) -> Any:
+169 360 """Return the Python representation of ``s`` (a ``str`` instance
+180 364 if self._snk_plain:
+182 365 scanner = Scanner(s, self.strict)
+187 366 try:
+189 367 obj = scanner.value(scanner.space(0))
+l 188 196
+199 369 raise JSONDecodeError(e.msg or "Expecting value", s, scanner.place(e.pos)) from None
+l 197 214
+216 370 stop = scanner.space(scanner.end)
+225 371 if stop != scanner.size:
+231 372 raise JSONDecodeError("Extra data", s, scanner.place(stop))
+238 373 return obj
+241 374 obj, end = self.raw_decode(s, idx=_space(s, 0))
+249 375 end = _space(s, end)
+254 376 if end != len(s):
+257 377 raise JSONDecodeError("Extra data", s, end)
+263 378 return obj
+267 380 def scan_once(self, s, idx):
+281 381 if not self._snk_plain:
+289 382 return _scan_once(self, s, idx)
+295 383 if idx < 0:
+298 384 raise ValueError("idx cannot be negative")
+301 385 scanner = Scanner(s, self.strict)
+307 386 try:
+309 387 obj = scanner.value(scanner.byte_at(idx))
+l 308 314
+315 389 if not e.msg:
+317 390 raise StopIteration(scanner.place(e.pos)) from None
+324 391 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
+l 315 335
+337 392 return obj, scanner.place(scanner.end)
+347 394 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
+351 395 """Decode a JSON document from ``s`` (a ``str`` beginning with
+355 403 try:
+357 404 obj, end = self.scan_once(s, idx)
+l 356 363
+365 406 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 364 370
+372 407 return obj, end
+381 60 def _space(s: str, end: int) -> int:
+385 62 size: int = len(s)
+386 63 if end > size:
+387 64 return size
+392 65 while end < size and s[end] in WHITESPACE_STR:
+404 66 end += 1
+406 67 return end
+414 70 def py_scanstring(s, end, strict=True):
+426 71 """Scan the string s for a JSON string. End is the index of the
+434 79 if end > sys.maxsize:
+438 80 raise OverflowError("Python int too large to convert to C ssize_t")
+443 81 if end < 0 or end > len(s):
+452 82 raise ValueError("end is out of bounds")
+455 83 scanner = Scanner(s, bool(strict))
+461 84 try:
+463 85 text = scanner.string(scanner.byte_at(end))
+l 462 468
+470 87 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
+l 469 480
+482 88 return text, scanner.place(scanner.end)
+496 94 def JSONObject(decoder, s, end):
+504 95 object_hook = decoder.object_hook
+525 96 object_pairs_hook = decoder.object_pairs_hook
+529 97 _ws = WHITESPACE_STR
+530 98 pairs = []
+532 101 nextchar = s[end:end + 1]
+550 103 if nextchar != '"':
+555 104 if nextchar and nextchar in _ws:
+561 105 end = _space(s, end)
+566 106 nextchar = s[end:end + 1]
+582 108 if nextchar == '}':
+584 109 if object_pairs_hook is not None:
+585 110 result = object_pairs_hook(pairs)
+588 111 return result, end + 1
+592 112 pairs = {}
+594 113 if object_hook is not None:
+595 114 pairs = object_hook(pairs)
+599 115 return pairs, end + 1
+605 116 elif nextchar != '"':
+609 118 "Expecting property name enclosed in double quotes", s, end)
+610 117 raise JSONDecodeError(
+614 118 "Expecting property name enclosed in double quotes", s, end)
+616 117 raise JSONDecodeError(
+620 119 end += 1
+621 120 while True:
+623 121 key, end = scanstring(s, end, decoder.strict)
+638 124 if s[end:end + 1] != ':':
+643 125 end = _space(s, end)
+649 126 if s[end:end + 1] != ':':
+655 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+663 128 end += 1
+665 130 try:
+670 131 if s[end] in _ws:
+675 132 end += 1
+679 133 if s[end] in _ws:
+684 134 end = _space(s, end + 1)
+l 666 693
+l 694 694
+696 138 try:
+698 139 value, end = _scan_once(decoder, s, end)
+l 697 704
+706 141 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 705 713
+714 142 pairs.append((key, value))
+716 143 try:
+718 144 nextchar = s[end]
+723 145 if nextchar in _ws:
+727 146 end = _space(s, end + 1)
+733 147 nextchar = s[end]
+l 717 736
+737 149 nextchar = ''
+l 737 738
+739 150 end += 1
+745 152 if nextchar == '}':
+747 153 break
+751 154 elif nextchar != ',':
+754 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+763 156 comma_idx = end - 1
+765 157 end = _space(s, end)
+770 158 nextchar = s[end:end + 1]
+773 159 end += 1
+780 160 if nextchar != '"':
+785 161 if nextchar == '}':
+789 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+799 164 "Expecting property name enclosed in double quotes", s, end - 1)
+800 163 raise JSONDecodeError(
+805 164 "Expecting property name enclosed in double quotes", s, end - 1)
+806 163 raise JSONDecodeError(
+809 165 if object_pairs_hook is not None:
+810 166 result = object_pairs_hook(pairs)
+811 167 return result, end
+814 168 pairs = dict(pairs)
+816 169 if object_hook is not None:
+817 170 pairs = object_hook(pairs)
+820 171 return pairs, end
+824 174 def JSONArray(decoder, s, end):
+829 175 _ws = WHITESPACE_STR
+840 176 values = []
+842 177 nextchar = s[end:end + 1]
+847 178 if nextchar in _ws:
+851 179 end = _space(s, end + 1)
+857 180 nextchar = s[end:end + 1]
+863 182 if nextchar == ']':
+866 183 return values, end + 1
+869 184 while True:
+870 185 try:
+872 186 value, end = _scan_once(decoder, s, end)
+l 871 878
+880 188 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 879 887
+888 189 values.append(value)
+890 190 nextchar = s[end:end + 1]
+895 191 if nextchar in _ws:
+899 192 end = _space(s, end + 1)
+905 193 nextchar = s[end:end + 1]
+909 194 end += 1
+914 195 if nextchar == ']':
+916 196 break
+920 197 elif nextchar != ',':
+923 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+932 199 comma_idx = end - 1
+933 200 try:
+938 201 if s[end] in _ws:
+943 202 end += 1
+947 203 if s[end] in _ws:
+952 204 end = _space(s, end + 1)
+962 205 nextchar = s[end:end + 1]
+l 934 966
+l 967 967
+971 208 if nextchar == ']':
+975 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+986 211 return values, end
+990 214 def _number(s, idx):
+994 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+1004 217 size = len(s)
+1006 218 digits = "0123456789"
+1007 219 pos = idx
+1010 220 if s[pos:pos + 1] == "-":
+1014 221 pos += 1
+1018 222 if pos >= size or s[pos] not in digits:
+1027 223 return None
+1034 224 if s[pos] == "0":
+1037 225 pos += 1
+1041 227 while pos < size and s[pos] in digits:
+1052 228 pos += 1
+1055 229 real = False
+1061 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1073 231 real = True
+1074 232 pos += 1
+1077 233 while pos < size and s[pos] in digits:
+1089 234 pos += 1
+1105 235 if pos < size and s[pos] in "eE":
+1110 236 at = pos + 1
+1113 237 if at < size and s[at] in "+-":
+1118 238 at += 1
+1127 239 if at < size and s[at] in digits:
+1133 240 real = True
+1136 241 while at < size and s[at] in digits:
+1148 242 at += 1
+1150 243 pos = at
+1158 244 return pos, real
+1162 247 def _scan_once(decoder, string, idx):
+1172 248 if idx < 0:
+1190 249 raise ValueError("idx cannot be negative")
+1193 250 nextchar = string[idx:idx + 1]
+1198 251 if not nextchar:
+1201 252 raise StopIteration(idx)
+1216 254 if nextchar == '"':
+1219 255 return scanstring(string, idx + 1, decoder.strict)
+1239 256 elif nextchar == '{':
+1242 257 return JSONObject(decoder, string, idx + 1)
+1255 258 elif nextchar == '[':
+1258 259 return JSONArray(decoder, string, idx + 1)
+1270 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1283 261 return None, idx + 4
+1292 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1305 263 return True, idx + 4
+1312 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1322 265 return False, idx + 5
+1334 267 m = _number(string, idx)
+1335 268 if m is not None:
+1337 269 end, real = m
+1341 270 text = string[idx:end]
+1344 271 if real:
+1347 272 return decoder.parse_float(text), end
+1352 273 return decoder.parse_int(text), end
+1364 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1376 275 return decoder.parse_constant('NaN'), idx + 3
+1387 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1400 277 return decoder.parse_constant('Infinity'), idx + 8
+1410 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1423 279 return decoder.parse_constant('-Infinity'), idx + 9
+1430 281 raise StopIteration(idx)
+1435 268 if m is not None:
+1443 19 from json._scan import ScanError, Scanner
+1448 0 
+1458 24 NaN = float("nan")
+1461 25 PosInf = float("inf")
+1464 26 NegInf = float("-inf")
+1472 51 _CONSTANTS = {
+1479 57 WHITESPACE_STR = ' \t\n\r'
+1482 91 scanstring = py_scanstring
+g 1489
+1490 91 scanstring = py_scanstring
+1497 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -4938,36 +4938,36 @@ file json.encoder.cppm ../../stdlib/json/encoder.py
 67 25 class JSONEncoder:
 106 187 class _Writer:
 150 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 236
-237 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 252
-253 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 255
-256 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 258
-259 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 261
-262 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 264
-265 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 269
-270 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 318
-319 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 321
-322 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 324
-325 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 327
-328 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 330
-331 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 333
-334 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 336
-337 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 339
-340 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 235
+236 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 251
+252 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 254
+255 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 257
+258 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 260
+261 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 263
+264 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 268
+269 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 317
+318 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 320
+321 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 323
+324 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 326
+327 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 329
+330 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 332
+333 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 335
+336 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+g 338
+339 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 37 190 def __init__(self, encoder):
 43 191 self.encoder = encoder
@@ -4990,157 +4990,157 @@ file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 145 212 if self.markers is not None:
 146 213 del self.markers[markerid]
 151 215 def array(self, lst, level):
-162 216 out = self.out
-176 217 if not lst:
-178 218 out.append('[]')
-179 219 return
-181 220 markerid = self.mark(lst)
-182 221 out.append('[')
-183 222 separator = self.encoder.item_separator
-189 223 if self.indent is not None:
-191 224 newline_indent = '\n' + self.indent * (level + 1)
-197 225 separator = separator + newline_indent
-198 226 out.append(newline_indent)
-201 227 for i, value in enumerate(lst):
-222 228 if i:
-224 229 out.append(separator)
-226 230 try:
-228 231 self.value(value, level + 1)
-l 227 230
-232 233 exc.add_note(f'when serializing {type(lst).__name__} item {i}')
-239 234 raise
-l 231 240
-243 235 if self.indent is not None:
-245 236 out.append('\n' + self.indent * level)
-251 237 out.append(']')
-252 238 self.unmark(markerid)
-256 240 def object(self, dct, level):
-274 241 out = self.out
-291 242 if not dct:
-293 243 out.append('{}')
-294 244 return
-296 245 markerid = self.mark(dct)
-297 246 out.append('{')
-298 247 item_separator = self.encoder.item_separator
-304 248 newline_indent = None
-305 249 if self.indent is not None:
-307 250 newline_indent = '\n' + self.indent * (level + 1)
-313 251 item_separator = item_separator + newline_indent
-317 252 first = True
-322 253 if self.encoder.sort_keys:
-331 254 items = sorted(dct.items())
-335 256 items = dct.items()
-371 257 for key, value in items:
-378 258 if isinstance(key, str):
-379 262 elif isinstance(key, float):
-380 263 key = self.floatstr(key)
-395 264 elif key is True:
-398 265 key = 'true'
-411 266 elif key is False:
-414 267 key = 'false'
-415 268 elif key is None:
-416 269 key = 'null'
-417 270 elif isinstance(key, int):
-419 271 key = str(int(key))
-428 272 elif self.encoder.skipkeys:
-434 273 continue
-438 276 f'not {type(key).__name__}')
-441 275 raise TypeError(f'keys must be str, int, float, bool or None, '
-444 276 f'not {type(key).__name__}')
-456 277 if first:
-458 278 first = False
-459 279 if newline_indent is not None:
-460 280 out.append(newline_indent)
-463 282 out.append(item_separator)
-466 283 out.append(self.string(key))
-469 284 out.append(self.encoder.key_separator)
-476 285 try:
-478 286 self.value(value, level + 1)
-l 477 480
-482 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
-489 289 raise
-l 481 490
-495 290 if not first and newline_indent is not None:
-498 291 out.append('\n' + self.indent * level)
-504 292 out.append('}')
-505 293 self.unmark(markerid)
-509 295 def value(self, o, level):
-522 296 if isinstance(o, str):
-528 297 self.out.append(self.string(o))
-533 298 elif o is None:
-534 299 self.out.append('null')
-565 300 elif o is True:
-568 301 self.out.append('true')
-597 302 elif o is False:
-600 303 self.out.append('false')
-603 304 elif isinstance(o, int):
-605 308 self.out.append(str(int(o)))
-612 309 elif isinstance(o, float):
-614 311 self.out.append(self.floatstr(o))
-636 312 elif isinstance(o, (list, tuple)):
-644 313 self.array(o, level)
-661 314 elif isinstance(o, dict):
-669 315 self.object(o, level)
-671 317 markerid = self.mark(o)
-676 318 if self.encoder._snk_default is not None:
-682 319 newobj = self.encoder._snk_default(o)
-686 321 newobj = self.encoder.default(o)
-694 322 try:
-695 323 self.value(newobj, level)
-l 695 696
-699 325 exc.add_note(f'when serializing {type(o).__name__} object')
-706 326 raise
-l 697 707
-708 327 self.unmark(markerid)
-740 178 for chunk in self._snk_chunks(o):
-746 179 yield chunk
-788 168 """Encode the given object and yield each string
-791 178 for chunk in self._snk_chunks(o):
-840 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
-845 57 """Constructor for JSONEncoder, with sensible defaults.
-850 99 self.skipkeys = skipkeys
-851 100 self.ensure_ascii = ensure_ascii
-852 101 self.check_circular = check_circular
-853 102 self.allow_nan = allow_nan
-854 103 self.sort_keys = sort_keys
-855 104 self.indent = indent
-856 105 self.item_separator = ', '
-857 106 self.key_separator = ': '
-858 107 if separators is not None:
-860 108 item_separator, key_separator = separators
-864 109 self.item_separator = item_separator
-865 110 self.key_separator = key_separator
-867 111 elif indent is not None:
-868 112 self.item_separator = ','
-873 114 self._snk_default = default
-893 116 def default(self, o: Any) -> Any:
-899 135 raise TypeError(f'Object of type {type(o).__name__} '
-906 138 def _snk_indent_text(self):
-910 139 if self.indent is None or isinstance(self.indent, str):
-911 140 return self.indent
-914 141 return ' ' * self.indent
-919 143 def _snk_plain(self, o):
-923 144 """o's text where json._encode can make it, else None."""
-928 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
-935 146 if option is not True and option is not False:
-942 147 return None
-947 148 for option in (self.item_separator, self.key_separator):
-951 149 if not isinstance(option, str):
-952 150 return None
-959 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-968 152 self.item_separator, self.key_separator).encode(o)
-969 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-972 152 self.item_separator, self.key_separator).encode(o)
-973 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
-977 154 def encode(self, o: Any) -> str:
-982 155 """Return a JSON string representation of a Python data structure.
-984 162 text = self._snk_plain(o)
-985 163 if text is None:
-987 164 text = ''.join(self._snk_chunks(o))
-994 165 return text
-999 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-1005 181 def _snk_chunks(self, o):
-1011 182 writer = _Writer(self)
+163 216 out = self.out
+177 217 if not lst:
+179 218 out.append('[]')
+180 219 return
+182 220 markerid = self.mark(lst)
+183 221 out.append('[')
+184 222 separator = self.encoder.item_separator
+190 223 if self.indent is not None:
+192 224 newline_indent = '\n' + self.indent * (level + 1)
+198 225 separator = separator + newline_indent
+199 226 out.append(newline_indent)
+202 227 for i, value in enumerate(lst):
+223 228 if i:
+225 229 out.append(separator)
+227 230 try:
+229 231 self.value(value, level + 1)
+l 228 231
+233 233 exc.add_note(f'when serializing {type(lst).__name__} item {i}')
+240 234 raise
+l 232 241
+244 235 if self.indent is not None:
+246 236 out.append('\n' + self.indent * level)
+253 237 out.append(']')
+254 238 self.unmark(markerid)
+258 240 def object(self, dct, level):
+279 241 out = self.out
+296 242 if not dct:
+298 243 out.append('{}')
+299 244 return
+301 245 markerid = self.mark(dct)
+302 246 out.append('{')
+303 247 item_separator = self.encoder.item_separator
+309 248 newline_indent = None
+310 249 if self.indent is not None:
+312 250 newline_indent = '\n' + self.indent * (level + 1)
+318 251 item_separator = item_separator + newline_indent
+322 252 first = True
+327 253 if self.encoder.sort_keys:
+336 254 items = sorted(dct.items())
+340 256 items = dct.items()
+376 257 for key, value in items:
+383 258 if isinstance(key, str):
+384 262 elif isinstance(key, float):
+385 263 key = self.floatstr(key)
+400 264 elif key is True:
+403 265 key = 'true'
+416 266 elif key is False:
+419 267 key = 'false'
+420 268 elif key is None:
+421 269 key = 'null'
+422 270 elif isinstance(key, int):
+424 271 key = str(int(key))
+433 272 elif self.encoder.skipkeys:
+439 273 continue
+443 276 f'not {type(key).__name__}')
+446 275 raise TypeError(f'keys must be str, int, float, bool or None, '
+449 276 f'not {type(key).__name__}')
+461 277 if first:
+463 278 first = False
+464 279 if newline_indent is not None:
+465 280 out.append(newline_indent)
+468 282 out.append(item_separator)
+471 283 out.append(self.string(key))
+475 284 out.append(self.encoder.key_separator)
+483 285 try:
+485 286 self.value(value, level + 1)
+l 484 487
+489 288 exc.add_note(f'when serializing {type(dct).__name__} item {key!r}')
+496 289 raise
+l 488 497
+502 290 if not first and newline_indent is not None:
+505 291 out.append('\n' + self.indent * level)
+512 292 out.append('}')
+513 293 self.unmark(markerid)
+517 295 def value(self, o, level):
+533 296 if isinstance(o, str):
+539 297 self.out.append(self.string(o))
+544 298 elif o is None:
+545 299 self.out.append('null')
+576 300 elif o is True:
+579 301 self.out.append('true')
+608 302 elif o is False:
+611 303 self.out.append('false')
+614 304 elif isinstance(o, int):
+616 308 self.out.append(str(int(o)))
+623 309 elif isinstance(o, float):
+625 311 self.out.append(self.floatstr(o))
+648 312 elif isinstance(o, (list, tuple)):
+656 313 self.array(o, level)
+673 314 elif isinstance(o, dict):
+681 315 self.object(o, level)
+683 317 markerid = self.mark(o)
+688 318 if self.encoder._snk_default is not None:
+694 319 newobj = self.encoder._snk_default(o)
+698 321 newobj = self.encoder.default(o)
+706 322 try:
+707 323 self.value(newobj, level)
+l 707 708
+711 325 exc.add_note(f'when serializing {type(o).__name__} object')
+718 326 raise
+l 709 719
+720 327 self.unmark(markerid)
+752 178 for chunk in self._snk_chunks(o):
+758 179 yield chunk
+790 168 """Encode the given object and yield each string
+792 178 for chunk in self._snk_chunks(o):
+841 54 def __init__(self, *, skipkeys: bool = False, ensure_ascii: bool = True,
+846 57 """Constructor for JSONEncoder, with sensible defaults.
+851 99 self.skipkeys = skipkeys
+852 100 self.ensure_ascii = ensure_ascii
+853 101 self.check_circular = check_circular
+854 102 self.allow_nan = allow_nan
+855 103 self.sort_keys = sort_keys
+856 104 self.indent = indent
+857 105 self.item_separator = ', '
+858 106 self.key_separator = ': '
+859 107 if separators is not None:
+861 108 item_separator, key_separator = separators
+865 109 self.item_separator = item_separator
+866 110 self.key_separator = key_separator
+868 111 elif indent is not None:
+869 112 self.item_separator = ','
+874 114 self._snk_default = default
+894 116 def default(self, o: Any) -> Any:
+900 135 raise TypeError(f'Object of type {type(o).__name__} '
+907 138 def _snk_indent_text(self):
+911 139 if self.indent is None or isinstance(self.indent, str):
+912 140 return self.indent
+915 141 return ' ' * self.indent
+920 143 def _snk_plain(self, o):
+924 144 """o's text where json._encode can make it, else None."""
+929 145 for option in (self.ensure_ascii, self.allow_nan, self.sort_keys):
+936 146 if option is not True and option is not False:
+943 147 return None
+948 148 for option in (self.item_separator, self.key_separator):
+952 149 if not isinstance(option, str):
+953 150 return None
+960 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+969 152 self.item_separator, self.key_separator).encode(o)
+970 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+973 152 self.item_separator, self.key_separator).encode(o)
+974 151 return PlainEncoder(self.ensure_ascii, self.allow_nan, self.sort_keys, self._snk_indent_text(),
+978 154 def encode(self, o: Any) -> str:
+983 155 """Return a JSON string representation of a Python data structure.
+985 162 text = self._snk_plain(o)
+986 163 if text is None:
+988 164 text = ''.join(self._snk_chunks(o))
+995 165 return text
+1000 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
+1006 181 def _snk_chunks(self, o):
+1012 182 writer = _Writer(self)
 1017 183 writer.value(o, 0)
 1022 184 return writer.out
 1028 19 from json._encode import PlainEncoder, float_text
@@ -8764,40 +8764,40 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 31 21 self._snk_file = f
 32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
-43 25 """Construct and write a CSV record from an iterable of fields."""
-52 26 how = self._snk_dialect.quoting
-53 27 fields: list[str] = []
-60 28 if how == 0 or how == 1 or how == 3:
-75 30 for value in row:
-81 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-100 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
-110 33 quoted: list[bool] = []
-111 34 nulls: list[bool] = []
-127 35 for value in row:
-131 36 null = value is None
-133 37 text = "" if null else str(value)
-151 38 if how == 2:
-153 39 wrap = not isinstance(value, (int, float))
-161 40 elif how == 4:
-163 41 wrap = isinstance(value, str)
-169 42 elif how == 5:
-172 43 wrap = not null
-175 45 wrap = False
-180 46 fields.append(text)
-183 47 quoted.append(wrap)
-186 48 nulls.append(null)
-191 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
-203 51 def writerows(self, rows: list[list[str]]) -> None:
-208 52 """Write a list of rows of strs (a row of other values: writerow())."""
-213 53 write = self._snk_file.write
-214 54 dialect = self._snk_dialect
-215 55 for row in rows:
-218 56 write(join_strs(row, dialect))
-234 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-244 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-251 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-254 0 
-259 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+45 25 """Construct and write a CSV record from an iterable of fields."""
+55 26 how = self._snk_dialect.quoting
+56 27 fields: list[str] = []
+63 28 if how == 0 or how == 1 or how == 3:
+78 30 for value in row:
+84 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+103 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
+114 33 quoted: list[bool] = []
+115 34 nulls: list[bool] = []
+131 35 for value in row:
+135 36 null = value is None
+137 37 text = "" if null else str(value)
+155 38 if how == 2:
+157 39 wrap = not isinstance(value, (int, float))
+165 40 elif how == 4:
+167 41 wrap = isinstance(value, str)
+173 42 elif how == 5:
+176 43 wrap = not null
+179 45 wrap = False
+184 46 fields.append(text)
+187 47 quoted.append(wrap)
+190 48 nulls.append(null)
+195 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
+207 51 def writerows(self, rows: list[list[str]]) -> None:
+212 52 """Write a list of rows of strs (a row of other values: writerow())."""
+217 53 write = self._snk_file.write
+218 54 dialect = self._snk_dialect
+219 55 for row in rows:
+222 56 write(join_strs(row, dialect))
+238 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+248 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+255 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+258 0 
+263 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 43 20 import re
@@ -8988,451 +8988,452 @@ file configparser.impl.cpp ../../stdlib/configparser.py
 497 821 yield self.default_section
 501 822 for name in self._sections:
 507 823 yield name
-546 826 for name in self:
-549 827 yield name
-554 826 for name in self:
-589 830 for name in self:
-592 831 yield self[name]
-598 830 for name in self:
-623 362 def __init__(self, parser: "RawConfigParser", name: str) -> None:
-625 363 self._parser = parser
-626 364 self._name = name
-630 366 def __repr__(self) -> str:
-633 367 return f"<Section: {self._name}>"
-637 369 def __getitem__(self, key: str) -> str:
-643 370 if not self._parser.has_option(self._name, key):
-647 371 raise KeyError(key)
-650 372 return self._parser.get(self._name, key)
-660 374 def __setitem__(self, key: str, value: str) -> None:
-664 375 self._parser.set(self._name, key, value)
-669 377 def __delitem__(self, key: str) -> None:
-676 378 if not (self._parser.has_option(self._name, key) and self._parser.remove_option(self._name, key)):
-685 379 raise KeyError(key)
-690 381 def __contains__(self, key: str) -> bool:
-695 382 return self._parser.has_option(self._name, key)
-701 384 def _options(self) -> list[str]:
-705 385 if self._name != self._parser.default_section:
-707 386 return self._parser.options(self._name)
-710 387 return list(self._parser.defaults())
-714 389 def __len__(self) -> int:
-719 390 return len(self._options())
-724 392 def __iter__(self) -> Iterator[str]:
-730 396 def keys(self) -> Iterator[str]:
-736 400 def values(self) -> Iterator[str]:
-742 404 def items(self) -> Iterator[tuple[str, str]]:
-748 409 def parser(self) -> "RawConfigParser":
-750 410 return self._parser
-754 413 def name(self) -> str:
-756 414 return self._name
-762 423 def get(self, option: str, fallback: str | None = None, *, raw: bool = False,
-768 426 return self._parser.get(self._name, option, raw=raw, vars=vars, fallback=fallback)
-775 432 def getint(self, option: str, fallback: int | None = None, *, raw: bool = False,
-780 434 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
-782 435 if value is None:
-783 436 return fallback
-787 437 return int(value)
-793 444 def getfloat(self, option: str, fallback: float | None = None, *, raw: bool = False,
-798 446 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
-800 447 if value is None:
-801 448 return fallback
-804 449 return float(value)
-810 456 def getboolean(self, option: str, fallback: bool | None = None, *, raw: bool = False,
-815 458 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
-817 459 if value is None:
-818 460 return fallback
-821 461 return self._parser._convert_to_boolean(value)
-830 467 def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
-837 472 self.BOOLEAN_STATES: dict[str, bool] = {"1": True, "yes": True, "true": True, "on": True,
-856 474 self._sections: dict[str, dict[str, str | None]] = {}
-858 475 self._defaults: dict[str, str | None] = {}
-859 476 self._delimiters = [d for d in delimiters]
-864 477 delim = "=|:"
-865 478 if self._delimiters != ["=", ":"]:
-867 479 delim = "|".join([re.escape(d) for d in self._delimiters])
-875 480 self._optcre = re.compile(_option_pattern(delim, allow_no_value))
-881 481 self.SECTCRE = re.compile(_SECT, re.VERBOSE)
-886 482 patterns: list[str] = []
-888 483 for prefix in comment_prefixes:
-891 484 patterns.append(r"^(" + re.escape(prefix) + r").*")
-894 485 for prefix in inline_comment_prefixes:
-897 486 patterns.append(r"(^|\s)(" + re.escape(prefix) + r".*)")
-903 487 self._comments = re.compile("|".join(patterns))
-908 488 self._strict = strict
-909 489 self._allow_no_value = allow_no_value
-910 490 self._empty_lines_in_values = empty_lines_in_values
-911 491 self.default_section = default_section
-912 492 self._proxies: dict[str, SectionProxy] = {}
-913 493 self._interpolation = Interpolation()
-914 494 self._interpolation = self._chosen(interpolation)
-915 495 self._proxies[default_section] = SectionProxy(self, default_section)
-917 496 if defaults is not None:
-918 497 self._read_defaults(defaults)
-924 499 def optionxform(self, optionstr: str) -> str:
-928 501 return optionstr.lower()
-932 503 def _default_interpolation(self) -> Interpolation:
-934 504 return Interpolation()
-938 506 def _chosen(self, given: Interpolation | None) -> Interpolation:
-940 507 if given is None:
-941 508 return Interpolation()
-944 509 if isinstance(given, _Unset):
-945 510 return self._default_interpolation()
-947 511 return given
-951 513 def _read_defaults(self, defaults: dict[str, str]) -> None:
-958 514 for key, value in defaults.items():
-962 515 self._defaults[self.optionxform(key)] = value
-965 514 for key, value in defaults.items():
-969 517 def defaults(self) -> dict[str, str | None]:
-971 518 return self._defaults
-976 520 def sections(self) -> list[str]:
-980 522 return list(self._sections)
-985 524 def add_section(self, section: str) -> None:
-989 526 if section == self.default_section:
-991 527 raise ValueError(f"Invalid section name: {section!r}")
-994 528 if section in self._sections:
-996 529 raise DuplicateSectionError(section)
-1001 530 self._sections[section] = {}
-1002 531 self._proxies[section] = SectionProxy(self, section)
-1006 533 def has_section(self, section: str) -> bool:
-1008 534 return section in self._sections
-1013 536 def options(self, section: str) -> list[str]:
-1019 538 if section not in self._sections:
-1021 539 raise NoSectionError(section)
-1024 540 opts = dict(self._sections[section])
-1027 541 opts.update(self._defaults)
-1028 542 return list(opts)
-1033 544 def read(self, filenames: str | list[str], encoding: str | None = None) -> list[str]:
-1041 546 names = [filenames] if isinstance(filenames, str) else filenames
-1043 547 read_ok: list[str] = []
-1044 548 for filename in names:
-1046 549 try:
-1049 550 with open(filename, encoding=encoding) as fp:
-1062 551 self._read(list(fp), filename)
-l 1059 1072
-l 1047 1073
-1074 553 continue
-l 1074 1075
-1076 549 try:
-1078 554 read_ok.append(filename)
-1080 555 return read_ok
-1085 557 def read_file(self, f: TextIO | list[str], source: str | None = None) -> None:
-1090 559 lines: list[str] = []
-1093 560 if isinstance(f, list):
-1094 561 lines = f
-1097 563 lines = list(f)
-l 1102 1106
-l 1107 1108
-1111 564 self._read(lines, "<???>" if source is None else source)
-1116 566 def read_string(self, string: str, source: str = "<string>") -> None:
-1120 568 lines = [line + "\n" for line in string.split("\n")]
-1130 569 last = lines.pop()[:-1]
-1131 570 if last:
-1132 571 lines.append(last)
-1134 572 self._read(lines, source)
-1139 574 def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
-1143 576 sections_added: set[str] = set()
-1144 577 added: set[tuple[str, str]] = set()
-1149 578 for section, keys in dictionary.items():
-1153 579 try:
-1154 580 self.add_section(section)
-l 1154 1155
-1156 582 if self._strict and section in sections_added:
-1158 583 raise
-l 1156 1160
-1161 585 if self._strict and section in sections_added:
-1163 586 raise
-l 1161 1165
-1166 587 sections_added.add(section)
-1168 588 for name, value in keys.items():
-1172 589 key = self.optionxform(name)
-1173 590 if self._strict and (section, key) in added:
-1175 591 raise DuplicateOptionError(section, key, source)
-1181 592 added.add((section, key))
-1182 593 self.set(section, key, value)
-1186 588 for name, value in keys.items():
-1189 578 for section, keys in dictionary.items():
-1195 595 def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str | None]]":
-1199 597 found: dict[str, str | None] = {}
-1203 598 if section in self._sections:
-1205 599 found = self._sections[section]
-1208 600 elif section != self.default_section:
-1210 601 raise NoSectionError(section)
-1213 602 maps: list[dict[str, str | None]] = []
-1214 603 if vars is not None:
-1215 604 given: dict[str, str | None] = {}
-1217 605 for key, value in vars.items():
-1221 606 given[self.optionxform(key)] = value
-1224 605 for key, value in vars.items():
-1225 607 maps.append(given)
-1227 608 maps.append(found)
-1228 609 maps.append(self._defaults)
-1229 610 return maps
-1233 612 def _merged(self, section: str) -> "dict[str, str | None]":
-1238 613 merged = dict(self._defaults)
-1239 614 if section in self._sections:
-1241 615 merged.update(self._sections[section])
-1245 616 return merged
-1250 618 def _raw(self, section: str, option: str, fallback: str) -> str:
-1257 620 if section != self.default_section and section not in self._sections:
-1258 621 return fallback
-1260 622 name = self.optionxform(option)
-1265 623 for mapping in self._maps(section, None):
-1268 624 if name in mapping:
-1270 625 value = mapping[name]
-1273 626 return fallback if value is None else value
-1276 627 return fallback
-1282 637 def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1290 640 if section != self.default_section and section not in self._sections:
-1291 641 if fallback == _UNSET:
-1293 642 raise NoSectionError(section)
-1295 643 return fallback
-1297 644 maps = self._maps(section, vars)
-1299 645 name = self.optionxform(option)
-1300 646 for mapping in maps:
-1303 647 if name in mapping:
-1305 648 value = mapping[name]
-1308 649 if value is None:
-1310 650 raise TypeError(f"option {name!r} in section {section!r} has no value")
-1314 651 if raw:
-1315 652 return value
-1317 653 return self._interpolation.before_get(self, section, name, value, maps)
-1323 654 if fallback == _UNSET:
-1325 655 raise NoOptionError(name, section)
-1327 656 return fallback
-1332 666 def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1339 668 if fallback is not None and self._missing(section, option, vars):
-1342 669 return fallback
-1347 670 return int(self.get(section, option, raw=raw, vars=vars))
-1357 672 def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
-1363 673 if section != self.default_section and section not in self._sections:
-1364 674 return True
-1366 675 name = self.optionxform(option)
-1370 676 for mapping in self._maps(section, vars):
-1373 677 if name in mapping:
-1374 678 return False
-1377 679 return True
-1382 687 def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1389 689 if fallback is not None and self._missing(section, option, vars):
-1392 690 return fallback
-1396 691 return float(self.get(section, option, raw=raw, vars=vars))
-1407 699 def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
-1414 701 if fallback is not None and self._missing(section, option, vars):
-1417 702 return fallback
-1421 703 return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
-1433 705 def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) -> list[tuple[str, str]]:
-1441 707 if section != self.default_section and section not in self._sections:
-1443 708 raise NoSectionError(section)
-1445 709 d = self._merged(section)
-1446 710 orig_keys = list(d)
-1447 711 if vars is not None:
-1449 712 for key, value in vars.items():
-1453 713 d[self.optionxform(key)] = value
-1456 712 for key, value in vars.items():
-1458 714 pairs: list[tuple[str, str]] = []
-1459 715 for option in orig_keys:
-1461 716 found = d[option]
-1464 717 if found is None:
-1466 718 raise TypeError(f"option {option!r} in section {section!r} has no value")
-1470 719 if not raw:
-1471 720 found = self._interpolation.before_get(self, section, option, found, [d])
-1475 721 pairs.append((option, found))
-1477 722 return pairs
-1482 724 def popitem(self) -> tuple[str, SectionProxy]:
-1487 726 for key in self.sections():
-1490 727 value = self[key]
-1491 728 del self[key]
-1492 729 return (key, value)
-1496 730 raise KeyError()
-1501 732 def has_option(self, section: str | None, option: str) -> bool:
-1506 734 if section is None or not section or section == self.default_section:
-1507 735 return self.optionxform(option) in self._defaults
-1509 736 if section not in self._sections:
-1510 737 return False
-1512 738 name = self.optionxform(option)
-1514 739 return name in self._sections[section] or name in self._defaults
-1521 741 def set(self, section: str | None, option: str, value: str | None = None) -> None:
-1526 743 if value is not None and value:
-1527 744 value = self._interpolation.before_set(self, "" if section is None else section, option, value)
-1531 745 if section is None or not section or section == self.default_section:
-1532 746 self._defaults[self.optionxform(option)] = value
-1533 747 return
-1535 748 if section not in self._sections:
-1537 749 raise NoSectionError(section)
-1540 750 self._sections[section][self.optionxform(option)] = value
-1547 752 def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
-1552 754 d = self._delimiters[0]
-1557 755 if space_around_delimiters:
-1558 756 d = f" {d} "
-1560 757 if self._defaults:
-1561 758 self._write_section(fp, self.default_section, self._defaults, d)
-1564 759 for section, options in self._sections.items():
-1568 760 self._write_section(fp, section, options, d)
-1571 759 for section, options in self._sections.items():
-1576 762 def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]", delimiter: str) -> None:
-1583 763 fp.write(f"[{section_name}]\n")
-1585 764 for key, value in options.items():
-1589 765 self._validate_key_contents(key)
-1590 766 text = ""
-1591 767 if value is not None:
-1592 768 text = delimiter + self._interpolation.before_write(self, section_name, key, value).replace("\n", "\n\t")
-1594 769 elif not self._allow_no_value:
-1595 770 text = delimiter + "None"
-1597 771 fp.write(f"{key}{text}\n")
-1601 772 fp.write("\n")
-1606 774 def remove_option(self, section: str, option: str) -> bool:
-1610 776 sectdict = self._defaults
-1612 777 if section and section != self.default_section:
-1613 778 if section not in self._sections:
-1615 779 raise NoSectionError(section)
-1618 780 sectdict = self._sections[section]
-1623 781 name = self.optionxform(option)
-1624 782 existed = name in sectdict
-1625 783 if existed:
-1626 784 del sectdict[name]
-1628 785 return existed
-1633 787 def remove_section(self, section: str) -> bool:
-1637 789 existed = section in self._sections
-1638 790 if existed:
-1639 791 del self._sections[section]
-1640 792 del self._proxies[section]
-1642 793 return existed
-1646 795 def __getitem__(self, key: str) -> SectionProxy:
-1650 796 if key != self.default_section and not self.has_section(key):
-1652 797 raise KeyError(key)
-1655 798 return self._proxies[key]
-1661 800 def __setitem__(self, key: str, value: dict[str, str]) -> None:
-1666 801 if key == self.default_section:
-1667 802 self._defaults.clear()
-1668 803 elif key in self._sections:
-1670 804 self._sections[key].clear()
-1674 805 self.read_dict({key: value})
-1678 807 def __delitem__(self, key: str) -> None:
-1682 808 if key == self.default_section:
-1684 809 raise ValueError("Cannot remove the default section.")
-1687 810 if not self.has_section(key):
-1689 811 raise KeyError(key)
-1691 812 self.remove_section(key)
-1695 814 def __contains__(self, key: str) -> bool:
-1697 815 return key == self.default_section or self.has_section(key)
-1701 817 def __len__(self) -> int:
-1703 818 return len(self._sections) + 1  # the default section
-1707 820 def __iter__(self) -> Iterator[str]:
-1713 825 def keys(self) -> Iterator[str]:
-1719 829 def values(self) -> Iterator[SectionProxy]:
-1726 833 def _read(self, lines: list[str], fpname: str) -> None:
-1730 835 parsed: dict[str, dict[str, list[str]]] = {}  # the lines of each value read, to be joined
-1733 836 try:
-1734 837 errors = self._read_inner(lines, fpname, parsed)
-1736 838 if errors:
-1737 839 first = errors[0]
-1739 840 raise first.combine(errors[1:])
-l 1734 1744
-1745 842 self._join_multiline_values(parsed)
-l 1745 1746
-1751 844 def _read_inner(self, lines: list[str], fpname: str,
-1756 846 elements_added: set[tuple[str, str]] = set()
-1757 847 sections_added: set[str] = set()
-1758 848 errors: list[ParsingError] = []
-1759 849 sectname: str | None = None
-1760 850 optname = ""
-1761 851 indent_level = 0
-1762 852 lineno = 0
-1772 853 for line in lines:
-1773 854 lineno += 1
-1774 855 trimmed = line.strip()
-1776 856 clean = self._comments.sub("", trimmed).rstrip()
-1782 857 if not clean:
-1783 858 if self._empty_lines_in_values:
-1784 859 if trimmed == clean and sectname is not None and optname:
-1785 860 values = parsed.get(sectname)
-1786 861 if values is not None and optname in values:
-1788 862 values[optname].append("")  # newlines added at join
-1794 864 indent_level = _MAXSIZE
-1796 865 continue
-1799 866 first = _NONSPACE.search(line)
-1802 867 cur_indent = first.start() if first is not None else 0
-1811 868 if sectname is not None and optname and cur_indent > indent_level:
-1812 869 values = parsed.get(sectname)
-1813 870 if values is None or optname not in values:
-1815 871 raise MultilineContinuationError(fpname, lineno, line)
-1821 872 values[optname].append(clean)
-1824 873 continue
-1827 874 indent_level = cur_indent
-1828 875 header = self.SECTCRE.match(clean)
-1831 876 if header is None and sectname is None:
-1833 877 raise MissingSectionHeaderError(fpname, lineno, line)
-1838 878 if header is not None:
-1839 879 found = header.group("header")
-1842 880 sectname = "" if found is None else found
-1844 881 if sectname in self._sections:
-1845 882 if self._strict and sectname in sections_added:
-1847 883 raise DuplicateSectionError(sectname, fpname, lineno)
-1853 884 sections_added.add(sectname)
-1854 885 elif sectname != self.default_section:
-1855 886 self._sections[sectname] = {}
-1856 887 self._proxies[sectname] = SectionProxy(self, sectname)
-1857 888 sections_added.add(sectname)
-1859 889 optname = ""
-1860 890 continue
-1862 891 section = "" if sectname is None else sectname
-1863 892 mo = self._optcre.match(clean)
-1865 893 if mo is None:
-1867 894 errors.append(ParsingError(fpname, lineno, line))
-1871 895 continue
-1873 896 name = mo.group("option")
-1875 897 optval = mo.group("value")
-1877 898 if not name:
-1879 899 errors.append(ParsingError(fpname, lineno, line))
-1884 900 optname = self.optionxform("" if name is None else name.rstrip())
-1886 901 if self._strict and (section, optname) in elements_added:
-1888 902 raise DuplicateOptionError(section, optname, fpname, lineno)
-1894 903 elements_added.add((section, optname))
-1897 904 store = self._defaults if section == self.default_section else self._sections[section]
-1907 905 if optval is not None:
-1908 906 store[optname] = ""
-1909 907 if section not in parsed:
-1910 908 parsed[section] = {}
-1913 909 parsed[section][optname] = [optval.strip()]
-1918 911 store[optname] = None
-1921 912 if section in parsed and optname in parsed[section]:
-1926 913 del parsed[section][optname]
-1935 914 return errors
-1939 916 def _join_multiline_values(self, parsed: dict[str, dict[str, list[str]]]) -> None:
-1948 917 for section, options in parsed.items():
-1954 918 store = self._defaults if section == self.default_section else self._sections[section]
-1965 919 for name, lines in options.items():
-1969 920 value = "\n".join(lines).rstrip()
-1970 921 store[name] = self._interpolation.before_read(self, section, name, value)
-1977 917 for section, options in parsed.items():
-1982 923 def _convert_to_boolean(self, value: str) -> bool:
-1986 925 if value.lower() not in self.BOOLEAN_STATES:
-1988 926 raise ValueError("Not a boolean: " + value)
-1991 927 return self.BOOLEAN_STATES[value.lower()]
-1997 929 def _validate_key_contents(self, key: str) -> None:
-2004 930 if self.SECTCRE.match(key) is not None:
-2009 931 raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
-2013 932 for delim in self._delimiters:
-2014 933 if delim in key:
-2016 934 raise InvalidWriteError(f"Cannot write key {key}; contains delimiter {delim}")
-2027 349 def _option_pattern(delim: str, no_value: bool) -> str:
-2031 350 head = (r"(?P<option>(?:(?!" + delim + r")\S)*(?:\s+(?:(?!" + delim + r")\S)+)*)")
-2033 351 if no_value:
-2034 352 return head + r"\s*(?:(?P<vi>" + delim + r")\s*(?P<value>.*))?$"
-2036 353 return head + r"\s*(?P<vi>" + delim + r")\s*(?P<value>.*)$"
-2044 2 """configparser: INI files.
-2052 22 import re
-2054 32 DEFAULTSECT: str = "DEFAULT"
-2055 33 MAX_INTERPOLATION_DEPTH: int = 10
-2057 35 _UNSET: str = "\x00unset"  # an argument not given: no file has it
-2058 36 _MAXSIZE = 9223372036854775807
-2062 198 _PERCENT_KEY = re.compile(r"%\(([^)]+)\)s")
-2068 199 _DOLLAR_KEY = re.compile(r"\$\{([^}]+)\}")
-2074 337 _GIVEN_NONE = _Unset()
-2076 342 _SECT = r"""
-2081 356 _NONSPACE = re.compile(r"\S")
-2086 470 empty_lines_in_values: bool = True, default_section: str = DEFAULTSECT,
-2088 471 interpolation: Interpolation | None = _GIVEN_NONE) -> None:
-2090 638 fallback: str | None = _UNSET) -> str | None:
-2096 2 """configparser: INI files.
+512 822 for name in self._sections:
+547 826 for name in self:
+550 827 yield name
+555 826 for name in self:
+590 830 for name in self:
+593 831 yield self[name]
+599 830 for name in self:
+624 362 def __init__(self, parser: "RawConfigParser", name: str) -> None:
+626 363 self._parser = parser
+627 364 self._name = name
+631 366 def __repr__(self) -> str:
+634 367 return f"<Section: {self._name}>"
+638 369 def __getitem__(self, key: str) -> str:
+644 370 if not self._parser.has_option(self._name, key):
+648 371 raise KeyError(key)
+651 372 return self._parser.get(self._name, key)
+661 374 def __setitem__(self, key: str, value: str) -> None:
+665 375 self._parser.set(self._name, key, value)
+670 377 def __delitem__(self, key: str) -> None:
+677 378 if not (self._parser.has_option(self._name, key) and self._parser.remove_option(self._name, key)):
+686 379 raise KeyError(key)
+691 381 def __contains__(self, key: str) -> bool:
+696 382 return self._parser.has_option(self._name, key)
+702 384 def _options(self) -> list[str]:
+706 385 if self._name != self._parser.default_section:
+708 386 return self._parser.options(self._name)
+711 387 return list(self._parser.defaults())
+715 389 def __len__(self) -> int:
+720 390 return len(self._options())
+725 392 def __iter__(self) -> Iterator[str]:
+731 396 def keys(self) -> Iterator[str]:
+737 400 def values(self) -> Iterator[str]:
+743 404 def items(self) -> Iterator[tuple[str, str]]:
+749 409 def parser(self) -> "RawConfigParser":
+751 410 return self._parser
+755 413 def name(self) -> str:
+757 414 return self._name
+763 423 def get(self, option: str, fallback: str | None = None, *, raw: bool = False,
+769 426 return self._parser.get(self._name, option, raw=raw, vars=vars, fallback=fallback)
+776 432 def getint(self, option: str, fallback: int | None = None, *, raw: bool = False,
+781 434 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+783 435 if value is None:
+784 436 return fallback
+788 437 return int(value)
+794 444 def getfloat(self, option: str, fallback: float | None = None, *, raw: bool = False,
+799 446 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+801 447 if value is None:
+802 448 return fallback
+805 449 return float(value)
+811 456 def getboolean(self, option: str, fallback: bool | None = None, *, raw: bool = False,
+816 458 value = self._parser.get(self._name, option, raw=raw, vars=vars, fallback=None)
+818 459 if value is None:
+819 460 return fallback
+822 461 return self._parser._convert_to_boolean(value)
+831 467 def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
+838 472 self.BOOLEAN_STATES: dict[str, bool] = {"1": True, "yes": True, "true": True, "on": True,
+857 474 self._sections: dict[str, dict[str, str | None]] = {}
+859 475 self._defaults: dict[str, str | None] = {}
+860 476 self._delimiters = [d for d in delimiters]
+865 477 delim = "=|:"
+866 478 if self._delimiters != ["=", ":"]:
+868 479 delim = "|".join([re.escape(d) for d in self._delimiters])
+876 480 self._optcre = re.compile(_option_pattern(delim, allow_no_value))
+882 481 self.SECTCRE = re.compile(_SECT, re.VERBOSE)
+887 482 patterns: list[str] = []
+889 483 for prefix in comment_prefixes:
+892 484 patterns.append(r"^(" + re.escape(prefix) + r").*")
+895 485 for prefix in inline_comment_prefixes:
+898 486 patterns.append(r"(^|\s)(" + re.escape(prefix) + r".*)")
+904 487 self._comments = re.compile("|".join(patterns))
+909 488 self._strict = strict
+910 489 self._allow_no_value = allow_no_value
+911 490 self._empty_lines_in_values = empty_lines_in_values
+912 491 self.default_section = default_section
+913 492 self._proxies: dict[str, SectionProxy] = {}
+914 493 self._interpolation = Interpolation()
+915 494 self._interpolation = self._chosen(interpolation)
+916 495 self._proxies[default_section] = SectionProxy(self, default_section)
+918 496 if defaults is not None:
+919 497 self._read_defaults(defaults)
+925 499 def optionxform(self, optionstr: str) -> str:
+929 501 return optionstr.lower()
+933 503 def _default_interpolation(self) -> Interpolation:
+935 504 return Interpolation()
+939 506 def _chosen(self, given: Interpolation | None) -> Interpolation:
+941 507 if given is None:
+942 508 return Interpolation()
+945 509 if isinstance(given, _Unset):
+946 510 return self._default_interpolation()
+948 511 return given
+952 513 def _read_defaults(self, defaults: dict[str, str]) -> None:
+959 514 for key, value in defaults.items():
+963 515 self._defaults[self.optionxform(key)] = value
+966 514 for key, value in defaults.items():
+970 517 def defaults(self) -> dict[str, str | None]:
+972 518 return self._defaults
+977 520 def sections(self) -> list[str]:
+981 522 return list(self._sections)
+986 524 def add_section(self, section: str) -> None:
+990 526 if section == self.default_section:
+992 527 raise ValueError(f"Invalid section name: {section!r}")
+995 528 if section in self._sections:
+997 529 raise DuplicateSectionError(section)
+1002 530 self._sections[section] = {}
+1003 531 self._proxies[section] = SectionProxy(self, section)
+1007 533 def has_section(self, section: str) -> bool:
+1009 534 return section in self._sections
+1014 536 def options(self, section: str) -> list[str]:
+1020 538 if section not in self._sections:
+1022 539 raise NoSectionError(section)
+1025 540 opts = dict(self._sections[section])
+1028 541 opts.update(self._defaults)
+1029 542 return list(opts)
+1034 544 def read(self, filenames: str | list[str], encoding: str | None = None) -> list[str]:
+1042 546 names = [filenames] if isinstance(filenames, str) else filenames
+1044 547 read_ok: list[str] = []
+1045 548 for filename in names:
+1047 549 try:
+1050 550 with open(filename, encoding=encoding) as fp:
+1063 551 self._read(list(fp), filename)
+l 1060 1073
+l 1048 1074
+1075 553 continue
+l 1075 1076
+1077 549 try:
+1079 554 read_ok.append(filename)
+1081 555 return read_ok
+1086 557 def read_file(self, f: TextIO | list[str], source: str | None = None) -> None:
+1091 559 lines: list[str] = []
+1094 560 if isinstance(f, list):
+1095 561 lines = f
+1098 563 lines = list(f)
+l 1103 1107
+l 1108 1109
+1112 564 self._read(lines, "<???>" if source is None else source)
+1117 566 def read_string(self, string: str, source: str = "<string>") -> None:
+1121 568 lines = [line + "\n" for line in string.split("\n")]
+1131 569 last = lines.pop()[:-1]
+1132 570 if last:
+1133 571 lines.append(last)
+1135 572 self._read(lines, source)
+1140 574 def read_dict(self, dictionary: dict[str, dict[str, str]], source: str = "<dict>") -> None:
+1144 576 sections_added: set[str] = set()
+1145 577 added: set[tuple[str, str]] = set()
+1150 578 for section, keys in dictionary.items():
+1154 579 try:
+1155 580 self.add_section(section)
+l 1155 1156
+1157 582 if self._strict and section in sections_added:
+1159 583 raise
+l 1157 1161
+1162 585 if self._strict and section in sections_added:
+1164 586 raise
+l 1162 1166
+1167 587 sections_added.add(section)
+1169 588 for name, value in keys.items():
+1173 589 key = self.optionxform(name)
+1174 590 if self._strict and (section, key) in added:
+1176 591 raise DuplicateOptionError(section, key, source)
+1182 592 added.add((section, key))
+1183 593 self.set(section, key, value)
+1187 588 for name, value in keys.items():
+1190 578 for section, keys in dictionary.items():
+1196 595 def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str | None]]":
+1200 597 found: dict[str, str | None] = {}
+1204 598 if section in self._sections:
+1206 599 found = self._sections[section]
+1209 600 elif section != self.default_section:
+1211 601 raise NoSectionError(section)
+1214 602 maps: list[dict[str, str | None]] = []
+1215 603 if vars is not None:
+1216 604 given: dict[str, str | None] = {}
+1218 605 for key, value in vars.items():
+1222 606 given[self.optionxform(key)] = value
+1225 605 for key, value in vars.items():
+1226 607 maps.append(given)
+1228 608 maps.append(found)
+1229 609 maps.append(self._defaults)
+1230 610 return maps
+1234 612 def _merged(self, section: str) -> "dict[str, str | None]":
+1239 613 merged = dict(self._defaults)
+1240 614 if section in self._sections:
+1242 615 merged.update(self._sections[section])
+1246 616 return merged
+1251 618 def _raw(self, section: str, option: str, fallback: str) -> str:
+1258 620 if section != self.default_section and section not in self._sections:
+1259 621 return fallback
+1261 622 name = self.optionxform(option)
+1266 623 for mapping in self._maps(section, None):
+1269 624 if name in mapping:
+1271 625 value = mapping[name]
+1274 626 return fallback if value is None else value
+1277 627 return fallback
+1283 637 def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1291 640 if section != self.default_section and section not in self._sections:
+1292 641 if fallback == _UNSET:
+1294 642 raise NoSectionError(section)
+1296 643 return fallback
+1298 644 maps = self._maps(section, vars)
+1300 645 name = self.optionxform(option)
+1301 646 for mapping in maps:
+1304 647 if name in mapping:
+1306 648 value = mapping[name]
+1309 649 if value is None:
+1311 650 raise TypeError(f"option {name!r} in section {section!r} has no value")
+1315 651 if raw:
+1316 652 return value
+1318 653 return self._interpolation.before_get(self, section, name, value, maps)
+1324 654 if fallback == _UNSET:
+1326 655 raise NoOptionError(name, section)
+1328 656 return fallback
+1333 666 def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1340 668 if fallback is not None and self._missing(section, option, vars):
+1343 669 return fallback
+1348 670 return int(self.get(section, option, raw=raw, vars=vars))
+1358 672 def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
+1364 673 if section != self.default_section and section not in self._sections:
+1365 674 return True
+1367 675 name = self.optionxform(option)
+1371 676 for mapping in self._maps(section, vars):
+1374 677 if name in mapping:
+1375 678 return False
+1378 679 return True
+1383 687 def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1390 689 if fallback is not None and self._missing(section, option, vars):
+1393 690 return fallback
+1397 691 return float(self.get(section, option, raw=raw, vars=vars))
+1408 699 def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None = None,
+1415 701 if fallback is not None and self._missing(section, option, vars):
+1418 702 return fallback
+1422 703 return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
+1434 705 def items(self, section: str, raw: bool = False, vars: dict[str, str] | None = None) -> list[tuple[str, str]]:
+1442 707 if section != self.default_section and section not in self._sections:
+1444 708 raise NoSectionError(section)
+1446 709 d = self._merged(section)
+1447 710 orig_keys = list(d)
+1448 711 if vars is not None:
+1450 712 for key, value in vars.items():
+1454 713 d[self.optionxform(key)] = value
+1457 712 for key, value in vars.items():
+1459 714 pairs: list[tuple[str, str]] = []
+1460 715 for option in orig_keys:
+1462 716 found = d[option]
+1465 717 if found is None:
+1467 718 raise TypeError(f"option {option!r} in section {section!r} has no value")
+1471 719 if not raw:
+1472 720 found = self._interpolation.before_get(self, section, option, found, [d])
+1476 721 pairs.append((option, found))
+1478 722 return pairs
+1483 724 def popitem(self) -> tuple[str, SectionProxy]:
+1488 726 for key in self.sections():
+1491 727 value = self[key]
+1492 728 del self[key]
+1493 729 return (key, value)
+1497 730 raise KeyError()
+1502 732 def has_option(self, section: str | None, option: str) -> bool:
+1507 734 if section is None or not section or section == self.default_section:
+1508 735 return self.optionxform(option) in self._defaults
+1510 736 if section not in self._sections:
+1511 737 return False
+1513 738 name = self.optionxform(option)
+1515 739 return name in self._sections[section] or name in self._defaults
+1522 741 def set(self, section: str | None, option: str, value: str | None = None) -> None:
+1527 743 if value is not None and value:
+1528 744 value = self._interpolation.before_set(self, "" if section is None else section, option, value)
+1532 745 if section is None or not section or section == self.default_section:
+1533 746 self._defaults[self.optionxform(option)] = value
+1534 747 return
+1536 748 if section not in self._sections:
+1538 749 raise NoSectionError(section)
+1541 750 self._sections[section][self.optionxform(option)] = value
+1548 752 def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
+1553 754 d = self._delimiters[0]
+1558 755 if space_around_delimiters:
+1559 756 d = f" {d} "
+1561 757 if self._defaults:
+1562 758 self._write_section(fp, self.default_section, self._defaults, d)
+1565 759 for section, options in self._sections.items():
+1569 760 self._write_section(fp, section, options, d)
+1572 759 for section, options in self._sections.items():
+1577 762 def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]", delimiter: str) -> None:
+1584 763 fp.write(f"[{section_name}]\n")
+1586 764 for key, value in options.items():
+1590 765 self._validate_key_contents(key)
+1591 766 text = ""
+1592 767 if value is not None:
+1593 768 text = delimiter + self._interpolation.before_write(self, section_name, key, value).replace("\n", "\n\t")
+1595 769 elif not self._allow_no_value:
+1596 770 text = delimiter + "None"
+1598 771 fp.write(f"{key}{text}\n")
+1602 772 fp.write("\n")
+1607 774 def remove_option(self, section: str, option: str) -> bool:
+1611 776 sectdict = self._defaults
+1613 777 if section and section != self.default_section:
+1614 778 if section not in self._sections:
+1616 779 raise NoSectionError(section)
+1619 780 sectdict = self._sections[section]
+1624 781 name = self.optionxform(option)
+1625 782 existed = name in sectdict
+1626 783 if existed:
+1627 784 del sectdict[name]
+1629 785 return existed
+1634 787 def remove_section(self, section: str) -> bool:
+1638 789 existed = section in self._sections
+1639 790 if existed:
+1640 791 del self._sections[section]
+1641 792 del self._proxies[section]
+1643 793 return existed
+1647 795 def __getitem__(self, key: str) -> SectionProxy:
+1651 796 if key != self.default_section and not self.has_section(key):
+1653 797 raise KeyError(key)
+1656 798 return self._proxies[key]
+1662 800 def __setitem__(self, key: str, value: dict[str, str]) -> None:
+1667 801 if key == self.default_section:
+1668 802 self._defaults.clear()
+1669 803 elif key in self._sections:
+1671 804 self._sections[key].clear()
+1675 805 self.read_dict({key: value})
+1679 807 def __delitem__(self, key: str) -> None:
+1683 808 if key == self.default_section:
+1685 809 raise ValueError("Cannot remove the default section.")
+1688 810 if not self.has_section(key):
+1690 811 raise KeyError(key)
+1692 812 self.remove_section(key)
+1696 814 def __contains__(self, key: str) -> bool:
+1698 815 return key == self.default_section or self.has_section(key)
+1702 817 def __len__(self) -> int:
+1704 818 return len(self._sections) + 1  # the default section
+1708 820 def __iter__(self) -> Iterator[str]:
+1714 825 def keys(self) -> Iterator[str]:
+1720 829 def values(self) -> Iterator[SectionProxy]:
+1727 833 def _read(self, lines: list[str], fpname: str) -> None:
+1731 835 parsed: dict[str, dict[str, list[str]]] = {}  # the lines of each value read, to be joined
+1734 836 try:
+1735 837 errors = self._read_inner(lines, fpname, parsed)
+1737 838 if errors:
+1738 839 first = errors[0]
+1740 840 raise first.combine(errors[1:])
+l 1735 1745
+1746 842 self._join_multiline_values(parsed)
+l 1746 1747
+1752 844 def _read_inner(self, lines: list[str], fpname: str,
+1757 846 elements_added: set[tuple[str, str]] = set()
+1758 847 sections_added: set[str] = set()
+1759 848 errors: list[ParsingError] = []
+1760 849 sectname: str | None = None
+1761 850 optname = ""
+1762 851 indent_level = 0
+1763 852 lineno = 0
+1773 853 for line in lines:
+1774 854 lineno += 1
+1775 855 trimmed = line.strip()
+1777 856 clean = self._comments.sub("", trimmed).rstrip()
+1783 857 if not clean:
+1784 858 if self._empty_lines_in_values:
+1785 859 if trimmed == clean and sectname is not None and optname:
+1786 860 values = parsed.get(sectname)
+1787 861 if values is not None and optname in values:
+1789 862 values[optname].append("")  # newlines added at join
+1795 864 indent_level = _MAXSIZE
+1797 865 continue
+1800 866 first = _NONSPACE.search(line)
+1803 867 cur_indent = first.start() if first is not None else 0
+1812 868 if sectname is not None and optname and cur_indent > indent_level:
+1813 869 values = parsed.get(sectname)
+1814 870 if values is None or optname not in values:
+1816 871 raise MultilineContinuationError(fpname, lineno, line)
+1822 872 values[optname].append(clean)
+1825 873 continue
+1828 874 indent_level = cur_indent
+1829 875 header = self.SECTCRE.match(clean)
+1832 876 if header is None and sectname is None:
+1834 877 raise MissingSectionHeaderError(fpname, lineno, line)
+1839 878 if header is not None:
+1840 879 found = header.group("header")
+1843 880 sectname = "" if found is None else found
+1845 881 if sectname in self._sections:
+1846 882 if self._strict and sectname in sections_added:
+1848 883 raise DuplicateSectionError(sectname, fpname, lineno)
+1854 884 sections_added.add(sectname)
+1855 885 elif sectname != self.default_section:
+1856 886 self._sections[sectname] = {}
+1857 887 self._proxies[sectname] = SectionProxy(self, sectname)
+1858 888 sections_added.add(sectname)
+1860 889 optname = ""
+1861 890 continue
+1863 891 section = "" if sectname is None else sectname
+1864 892 mo = self._optcre.match(clean)
+1866 893 if mo is None:
+1868 894 errors.append(ParsingError(fpname, lineno, line))
+1872 895 continue
+1874 896 name = mo.group("option")
+1876 897 optval = mo.group("value")
+1878 898 if not name:
+1880 899 errors.append(ParsingError(fpname, lineno, line))
+1885 900 optname = self.optionxform("" if name is None else name.rstrip())
+1887 901 if self._strict and (section, optname) in elements_added:
+1889 902 raise DuplicateOptionError(section, optname, fpname, lineno)
+1895 903 elements_added.add((section, optname))
+1898 904 store = self._defaults if section == self.default_section else self._sections[section]
+1908 905 if optval is not None:
+1909 906 store[optname] = ""
+1910 907 if section not in parsed:
+1911 908 parsed[section] = {}
+1914 909 parsed[section][optname] = [optval.strip()]
+1919 911 store[optname] = None
+1922 912 if section in parsed and optname in parsed[section]:
+1927 913 del parsed[section][optname]
+1936 914 return errors
+1940 916 def _join_multiline_values(self, parsed: dict[str, dict[str, list[str]]]) -> None:
+1949 917 for section, options in parsed.items():
+1955 918 store = self._defaults if section == self.default_section else self._sections[section]
+1966 919 for name, lines in options.items():
+1970 920 value = "\n".join(lines).rstrip()
+1971 921 store[name] = self._interpolation.before_read(self, section, name, value)
+1978 917 for section, options in parsed.items():
+1983 923 def _convert_to_boolean(self, value: str) -> bool:
+1987 925 if value.lower() not in self.BOOLEAN_STATES:
+1989 926 raise ValueError("Not a boolean: " + value)
+1992 927 return self.BOOLEAN_STATES[value.lower()]
+1998 929 def _validate_key_contents(self, key: str) -> None:
+2005 930 if self.SECTCRE.match(key) is not None:
+2010 931 raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
+2014 932 for delim in self._delimiters:
+2015 933 if delim in key:
+2017 934 raise InvalidWriteError(f"Cannot write key {key}; contains delimiter {delim}")
+2028 349 def _option_pattern(delim: str, no_value: bool) -> str:
+2032 350 head = (r"(?P<option>(?:(?!" + delim + r")\S)*(?:\s+(?:(?!" + delim + r")\S)+)*)")
+2034 351 if no_value:
+2035 352 return head + r"\s*(?:(?P<vi>" + delim + r")\s*(?P<value>.*))?$"
+2037 353 return head + r"\s*(?P<vi>" + delim + r")\s*(?P<value>.*)$"
+2045 2 """configparser: INI files.
+2053 22 import re
+2055 32 DEFAULTSECT: str = "DEFAULT"
+2056 33 MAX_INTERPOLATION_DEPTH: int = 10
+2058 35 _UNSET: str = "\x00unset"  # an argument not given: no file has it
+2059 36 _MAXSIZE = 9223372036854775807
+2063 198 _PERCENT_KEY = re.compile(r"%\(([^)]+)\)s")
+2069 199 _DOLLAR_KEY = re.compile(r"\$\{([^}]+)\}")
+2075 337 _GIVEN_NONE = _Unset()
+2077 342 _SECT = r"""
+2082 356 _NONSPACE = re.compile(r"\S")
+2087 470 empty_lines_in_values: bool = True, default_section: str = DEFAULTSECT,
+2089 471 interpolation: Interpolation | None = _GIVEN_NONE) -> None:
+2091 638 fallback: str | None = _UNSET) -> str | None:
+2097 2 """configparser: INI files.
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 50 380 def _floor(x: float, /) -> int: ...
@@ -11205,22 +11206,20 @@ file logging.cppm ../../stdlib/logging/__init__.py
 132 172 class StreamHandler(Handler):
 146 190 class NullHandler(Handler):
 161 203 class Logger:
-g 353
-354 203 class Logger:
-g 358
-359 203 class Logger:
-g 389
-390 203 class Logger:
-g 400
-401 203 class Logger:
-g 406
-407 203 class Logger:
+g 356
+357 203 class Logger:
+g 361
+362 203 class Logger:
+g 392
+393 203 class Logger:
+g 403
+404 203 class Logger:
 g 409
 410 203 class Logger:
-g 448
-449 203 class Logger:
-g 453
-454 203 class Logger:
+g 412
+413 203 class Logger:
+g 451
+452 203 class Logger:
 g 456
 457 203 class Logger:
 g 459
@@ -11229,52 +11228,54 @@ g 462
 463 203 class Logger:
 g 465
 466 203 class Logger:
-g 491
-492 203 class Logger:
-g 496
-497 203 class Logger:
-g 516
-517 203 class Logger:
+g 468
+469 203 class Logger:
+g 494
+495 203 class Logger:
+g 499
+500 203 class Logger:
 g 519
 520 203 class Logger:
-g 576
-577 203 class Logger:
-g 582
-583 203 class Logger:
+g 522
+523 203 class Logger:
+g 579
+580 203 class Logger:
 g 585
 586 203 class Logger:
 g 588
 589 203 class Logger:
-g 592
-593 203 class Logger:
+g 591
+592 203 class Logger:
 g 595
 596 203 class Logger:
 g 598
 599 203 class Logger:
 g 601
 602 203 class Logger:
-g 605
-606 203 class Logger:
-g 609
-610 203 class Logger:
+g 604
+605 203 class Logger:
+g 608
+609 203 class Logger:
 g 612
 613 203 class Logger:
-g 617
-618 203 class Logger:
-g 622
-623 203 class Logger:
-g 627
-628 203 class Logger:
-g 632
-633 203 class Logger:
-g 637
-638 203 class Logger:
-g 642
-643 203 class Logger:
-g 647
-648 203 class Logger:
-g 652
-653 203 class Logger:
+g 615
+616 203 class Logger:
+g 620
+621 203 class Logger:
+g 625
+626 203 class Logger:
+g 630
+631 203 class Logger:
+g 635
+636 203 class Logger:
+g 640
+641 203 class Logger:
+g 645
+646 203 class Logger:
+g 650
+651 203 class Logger:
+g 655
+656 203 class Logger:
 file logging.impl.cpp ../../stdlib/logging/__init__.py
 45 74 def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:
 50 75 self.name = name
@@ -11351,212 +11352,212 @@ file logging.impl.cpp ../../stdlib/logging/__init__.py
 415 176 super().__init__()
 416 177 self.stream = stream
 420 179 def emit(self, record: Any) -> None:
-425 180 try:
+426 180 try:
 429 181 msg = self.format(record)
 431 182 if self.stream is None:
 432 183 print(msg, file=sys.stderr)
 435 185 self.stream.write(msg + "\n")
-l 428 439
-440 187 self.handleError(record, e)
-l 440 441
-445 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-449 207 self.name = name
-451 208 self.level = _checkLevel(level)
-453 209 self.parent: Any = None
-454 210 self.propagate = True
-455 211 self.handlers: list[Any] = []
-456 212 self.disabled = False
-460 214 def setLevel(self, level: Any) -> None:
-465 215 self.level = _checkLevel(level)
-470 217 def getEffectiveLevel(self) -> int:
-478 218 logger: Any = self
-479 219 while logger is not None:
-482 220 if logger.level:
-488 221 return logger.level
-494 222 logger = logger.parent
-497 223 return NOTSET
-501 225 def isEnabledFor(self, level: int) -> bool:
-507 226 if self.disabled or _disable[0] >= level:
-516 227 return False
-519 228 return level >= self.getEffectiveLevel()
-524 230 def addHandler(self, hdlr: Any) -> None:
-530 231 if hdlr not in self.handlers:
-534 232 self.handlers.append(hdlr)
-539 234 def removeHandler(self, hdlr: Any) -> None:
-547 235 if hdlr in self.handlers:
-551 236 self.handlers.remove(hdlr)
-556 238 def hasHandlers(self) -> bool:
-563 239 c: Any = self
-564 240 while c is not None:
-567 241 if c.handlers:
-571 242 return True
-575 243 if not c.propagate:
-579 244 break
-581 245 c = c.parent
-584 246 return False
-588 248 def getChild(self, suffix: str) -> Any:
-592 249 if self is not root:
-594 250 suffix = self.name + "." + suffix
-599 251 return getLogger(suffix)
-605 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
-609 254 exc_text = ""
-628 255 for key in kwargs:
-642 256 if key == "exc_info":
-648 257 if kwargs[key]:
-652 258 exc_text = traceback.format_exc().rstrip("\n")
-658 259 if exc_text == "NoneType: None":
-660 260 exc_text = ""
-669 261 elif key in ("extra", "stack_info", "stacklevel"):
-681 262 raise NotImplementedError("logging: " + key + "= is not supported")
-689 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
-701 265 record = LogRecord(self.name, level, msg, args, exc_text)
-706 266 self.handle(record)
-710 268 def handle(self, record: Any) -> None:
-725 269 if self.disabled:
-734 270 return
-736 271 c: Any = self
-737 272 found = 0
-738 273 while c is not None:
-744 274 for hdlr in c.handlers:
-751 275 found += 1
-754 276 if record.levelno >= hdlr.level:
-762 277 hdlr.handle(record)
-773 278 c = c.parent if c.propagate else None
-790 280 if found == 0 and record.levelno >= WARNING:
-800 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
-827 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-833 285 if self.isEnabledFor(DEBUG):
-835 286 self._log(DEBUG, msg, args, kwargs)
-841 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-847 290 if self.isEnabledFor(INFO):
-849 291 self._log(INFO, msg, args, kwargs)
-855 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-861 295 if self.isEnabledFor(WARNING):
-863 296 self._log(WARNING, msg, args, kwargs)
-868 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-874 299 self.warning(msg, *args, **kwargs)
-884 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-890 303 if self.isEnabledFor(ERROR):
-892 304 self._log(ERROR, msg, args, kwargs)
-898 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-903 308 if "exc_info" not in kwargs:
-904 309 kwargs["exc_info"] = True
-907 310 self.error(msg, *args, **kwargs)
-917 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-923 314 if self.isEnabledFor(CRITICAL):
-925 315 self._log(CRITICAL, msg, args, kwargs)
-930 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
-936 318 self.critical(msg, *args, **kwargs)
-945 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-949 321 if not isinstance(level, int):
-951 322 raise TypeError("level must be an integer")
-955 323 if self.isEnabledFor(level):
-957 324 self._log(level, msg, args, kwargs)
-963 46 def getLevelName(level: Any) -> Any:
-969 48 if level in _names:
-973 49 return _names[level]
-978 50 if level in _levels:
-982 51 return _levels[level]
-986 52 return "Level %s" % level
-992 55 def addLevelName(level: int, levelName: str) -> None:
-996 57 _names[level] = levelName
-997 58 _levels[levelName] = level
-1005 61 def _checkLevel(level: Any) -> int:
-1009 62 if isinstance(level, int):
-1011 63 return level
-1014 64 if isinstance(level, str):
-1017 65 if level not in _levels:
-1021 66 raise ValueError("Unknown level: %r" % level)
-1025 67 return _levels[level]
-1030 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
-1041 331 def getLogger(name: str | None = None) -> Logger:
-1056 332 """Return a logger with the specified name (the root logger without one)."""
-1064 333 if name is None or name == "" or name == root.name:
-1080 334 return root
-1083 335 if name in _loggers:
-1085 336 return _loggers[name]
-1092 337 logger = Logger(name)
-1096 338 _loggers[name] = logger
-1097 340 logger.parent = root
-1101 341 i = name.rfind(".")
-1108 342 while i > 0:
-1113 343 above = name[:i]
-1130 344 if above in _loggers:
-1133 345 logger.parent = _loggers[above]
-1141 346 break
-1144 347 i = name.rfind(".", 0, i)
-1148 348 prefix = name + "."
-1149 349 for other in _loggers:
-1154 350 child = _loggers[other]
-1161 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
-1180 352 child.parent = logger
-1191 353 return logger
-1197 356 def disable(level: int = CRITICAL) -> None:
-1201 358 _disable[0] = level
-1205 361 def basicConfig(**kwargs: Any) -> None:
-1216 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
-1227 364 if "force" in kwargs and kwargs["force"]:
-1233 365 root.handlers.clear()
-1239 366 for key in kwargs:
-1244 367 if key in ("filename", "filemode", "encoding", "errors"):
-1261 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
-1270 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
-1286 370 raise ValueError("Unrecognised argument(s): " + key)
-1300 371 if root.handlers:
-1305 372 return
-1307 373 if "handlers" in kwargs and "stream" in kwargs:
-1310 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
-1317 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
-1339 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
-1361 377 for h in handlers:
-1367 378 if h.formatter is None:
-1370 379 h.setFormatter(fmt)
-1375 380 root.addHandler(h)
-1381 381 if "level" in kwargs:
-1383 382 root.setLevel(kwargs["level"])
-1399 385 def _ready() -> Any:
-1406 387 if not root.handlers:
-1411 388 basicConfig()
-1413 389 return root
-1421 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
-1427 393 _ready().debug(msg, *args, **kwargs)
-1436 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
-1442 397 _ready().info(msg, *args, **kwargs)
-1451 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
-1457 401 _ready().warning(msg, *args, **kwargs)
-1466 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
-1472 405 _ready().warning(msg, *args, **kwargs)
-1481 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
-1487 409 _ready().error(msg, *args, **kwargs)
-1496 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
-1502 413 _ready().exception(msg, *args, **kwargs)
-1511 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
-1517 417 _ready().critical(msg, *args, **kwargs)
-1526 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
-1532 421 _ready().log(level, msg, *args, **kwargs)
-1541 19 import datetime
-1547 21 import traceback
-1548 0 
-1557 29 CRITICAL: int = 50
-1558 30 FATAL: int = 50
-1559 31 ERROR: int = 40
-1560 32 WARNING: int = 30
-1561 33 WARN: int = 30
-1562 34 INFO: int = 20
-1563 35 DEBUG: int = 10
-1564 36 NOTSET: int = 0
-1566 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
-1572 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
-1582 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
-1590 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
-1596 139 _defaultFormatter = Formatter()
-1601 145 def __init__(self, level: Any = NOTSET) -> None:
-1604 200 _disable = [0]
-1606 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
-1610 327 root = Logger("root", WARNING)
-1613 328 _loggers: dict[str, Any] = {}
-1615 356 def disable(level: int = CRITICAL) -> None:
-1620 19 import datetime
+l 428 440
+441 187 self.handleError(record, e)
+l 441 442
+446 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+450 207 self.name = name
+452 208 self.level = _checkLevel(level)
+454 209 self.parent: Any = None
+455 210 self.propagate = True
+456 211 self.handlers: list[Any] = []
+457 212 self.disabled = False
+461 214 def setLevel(self, level: Any) -> None:
+466 215 self.level = _checkLevel(level)
+471 217 def getEffectiveLevel(self) -> int:
+479 218 logger: Any = self
+480 219 while logger is not None:
+483 220 if logger.level:
+489 221 return logger.level
+495 222 logger = logger.parent
+498 223 return NOTSET
+502 225 def isEnabledFor(self, level: int) -> bool:
+508 226 if self.disabled or _disable[0] >= level:
+517 227 return False
+520 228 return level >= self.getEffectiveLevel()
+525 230 def addHandler(self, hdlr: Any) -> None:
+531 231 if hdlr not in self.handlers:
+535 232 self.handlers.append(hdlr)
+540 234 def removeHandler(self, hdlr: Any) -> None:
+548 235 if hdlr in self.handlers:
+552 236 self.handlers.remove(hdlr)
+557 238 def hasHandlers(self) -> bool:
+564 239 c: Any = self
+565 240 while c is not None:
+568 241 if c.handlers:
+572 242 return True
+576 243 if not c.propagate:
+580 244 break
+582 245 c = c.parent
+585 246 return False
+589 248 def getChild(self, suffix: str) -> Any:
+595 249 if self is not root:
+600 250 suffix = self.name + "." + suffix
+606 251 return getLogger(suffix)
+612 253 def _log(self, level: int, msg: Any, args: Any, kwargs: Any) -> None:
+616 254 exc_text = ""
+635 255 for key in kwargs:
+649 256 if key == "exc_info":
+655 257 if kwargs[key]:
+659 258 exc_text = traceback.format_exc().rstrip("\n")
+665 259 if exc_text == "NoneType: None":
+667 260 exc_text = ""
+676 261 elif key in ("extra", "stack_info", "stacklevel"):
+688 262 raise NotImplementedError("logging: " + key + "= is not supported")
+696 264 raise TypeError("Logger._log() got an unexpected keyword argument '" + key + "'")
+708 265 record = LogRecord(self.name, level, msg, args, exc_text)
+713 266 self.handle(record)
+717 268 def handle(self, record: Any) -> None:
+732 269 if self.disabled:
+741 270 return
+743 271 c: Any = self
+744 272 found = 0
+745 273 while c is not None:
+751 274 for hdlr in c.handlers:
+758 275 found += 1
+761 276 if record.levelno >= hdlr.level:
+769 277 hdlr.handle(record)
+780 278 c = c.parent if c.propagate else None
+797 280 if found == 0 and record.levelno >= WARNING:
+807 281 print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""), file=sys.stderr)
+834 283 def debug(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+840 285 if self.isEnabledFor(DEBUG):
+842 286 self._log(DEBUG, msg, args, kwargs)
+848 288 def info(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+854 290 if self.isEnabledFor(INFO):
+856 291 self._log(INFO, msg, args, kwargs)
+862 293 def warning(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+868 295 if self.isEnabledFor(WARNING):
+870 296 self._log(WARNING, msg, args, kwargs)
+875 298 def warn(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+882 299 self.warning(msg, *args, **kwargs)
+893 301 def error(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+899 303 if self.isEnabledFor(ERROR):
+901 304 self._log(ERROR, msg, args, kwargs)
+907 306 def exception(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+913 308 if "exc_info" not in kwargs:
+914 309 kwargs["exc_info"] = True
+917 310 self.error(msg, *args, **kwargs)
+928 312 def critical(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+934 314 if self.isEnabledFor(CRITICAL):
+936 315 self._log(CRITICAL, msg, args, kwargs)
+941 317 def fatal(self, msg: Any, *args: Any, **kwargs: Any) -> None:
+948 318 self.critical(msg, *args, **kwargs)
+958 320 def log(self, level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+962 321 if not isinstance(level, int):
+964 322 raise TypeError("level must be an integer")
+968 323 if self.isEnabledFor(level):
+970 324 self._log(level, msg, args, kwargs)
+976 46 def getLevelName(level: Any) -> Any:
+982 48 if level in _names:
+986 49 return _names[level]
+991 50 if level in _levels:
+995 51 return _levels[level]
+999 52 return "Level %s" % level
+1005 55 def addLevelName(level: int, levelName: str) -> None:
+1009 57 _names[level] = levelName
+1010 58 _levels[levelName] = level
+1018 61 def _checkLevel(level: Any) -> int:
+1022 62 if isinstance(level, int):
+1024 63 return level
+1027 64 if isinstance(level, str):
+1030 65 if level not in _levels:
+1034 66 raise ValueError("Unknown level: %r" % level)
+1038 67 return _levels[level]
+1043 68 raise TypeError("Level not an integer or a valid string: %r" % (level,))
+1054 331 def getLogger(name: str | None = None) -> Logger:
+1069 332 """Return a logger with the specified name (the root logger without one)."""
+1077 333 if name is None or name == "" or name == root.name:
+1095 334 return root
+1102 335 if name in _loggers:
+1106 336 return _loggers[name]
+1115 337 logger = Logger(name)
+1120 338 _loggers[name] = logger
+1124 340 logger.parent = root
+1130 341 i = name.rfind(".")
+1137 342 while i > 0:
+1142 343 above = name[:i]
+1159 344 if above in _loggers:
+1164 345 logger.parent = _loggers[above]
+1174 346 break
+1177 347 i = name.rfind(".", 0, i)
+1181 348 prefix = name + "."
+1187 349 for other in _loggers:
+1194 350 child = _loggers[other]
+1203 351 if other.startswith(prefix) and not child.parent.name.startswith(prefix) and child.parent.name != name:
+1222 352 child.parent = logger
+1233 353 return logger
+1239 356 def disable(level: int = CRITICAL) -> None:
+1243 358 _disable[0] = level
+1247 361 def basicConfig(**kwargs: Any) -> None:
+1259 362 """Do basic configuration of the root logger: level, format, datefmt, style, stream,
+1270 364 if "force" in kwargs and kwargs["force"]:
+1276 365 root.handlers.clear()
+1284 366 for key in kwargs:
+1289 367 if key in ("filename", "filemode", "encoding", "errors"):
+1306 368 raise NotImplementedError("logging: " + key + "= is not supported (no file handlers)")
+1315 369 if key not in ("force", "level", "format", "datefmt", "style", "stream", "handlers"):
+1331 370 raise ValueError("Unrecognised argument(s): " + key)
+1345 371 if root.handlers:
+1352 372 return
+1354 373 if "handlers" in kwargs and "stream" in kwargs:
+1357 374 raise ValueError("'stream' and 'filename' should not be specified together with 'handlers'")
+1364 375 handlers = kwargs["handlers"] if "handlers" in kwargs else [StreamHandler(kwargs["stream"] if "stream" in kwargs else None)]
+1386 376 fmt = Formatter(kwargs.get("format", BASIC_FORMAT), kwargs.get("datefmt", None), kwargs.get("style", "%"))
+1408 377 for h in handlers:
+1414 378 if h.formatter is None:
+1417 379 h.setFormatter(fmt)
+1423 380 root.addHandler(h)
+1431 381 if "level" in kwargs:
+1433 382 root.setLevel(kwargs["level"])
+1453 385 def _ready() -> Any:
+1460 387 if not root.handlers:
+1467 388 basicConfig()
+1470 389 return root
+1480 392 def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
+1488 393 _ready().debug(msg, *args, **kwargs)
+1498 396 def info(msg: Any, *args: Any, **kwargs: Any) -> None:
+1506 397 _ready().info(msg, *args, **kwargs)
+1516 400 def warning(msg: Any, *args: Any, **kwargs: Any) -> None:
+1524 401 _ready().warning(msg, *args, **kwargs)
+1534 404 def warn(msg: Any, *args: Any, **kwargs: Any) -> None:
+1542 405 _ready().warning(msg, *args, **kwargs)
+1552 408 def error(msg: Any, *args: Any, **kwargs: Any) -> None:
+1560 409 _ready().error(msg, *args, **kwargs)
+1570 412 def exception(msg: Any, *args: Any, **kwargs: Any) -> None:
+1578 413 _ready().exception(msg, *args, **kwargs)
+1588 416 def critical(msg: Any, *args: Any, **kwargs: Any) -> None:
+1596 417 _ready().critical(msg, *args, **kwargs)
+1606 420 def log(level: int, msg: Any, *args: Any, **kwargs: Any) -> None:
+1614 421 _ready().log(level, msg, *args, **kwargs)
+1624 19 import datetime
+1630 21 import traceback
+1631 0 
+1640 29 CRITICAL: int = 50
+1641 30 FATAL: int = 50
+1642 31 ERROR: int = 40
+1643 32 WARNING: int = 30
+1644 33 WARN: int = 30
+1645 34 INFO: int = 20
+1646 35 DEBUG: int = 10
+1647 36 NOTSET: int = 0
+1649 38 BASIC_FORMAT = "%(levelname)s:%(name)s:%(message)s"
+1655 40 _names = {CRITICAL: "CRITICAL", ERROR: "ERROR", WARNING: "WARNING", INFO: "INFO", DEBUG: "DEBUG",
+1665 42 _levels = {"CRITICAL": 50, "FATAL": 50, "ERROR": 40, "WARN": 30, "WARNING": 30, "INFO": 20, "DEBUG": 10,
+1673 97 _fields = ("name", "levelname", "levelno", "message", "asctime")
+1679 139 _defaultFormatter = Formatter()
+1684 145 def __init__(self, level: Any = NOTSET) -> None:
+1687 200 _disable = [0]
+1689 206 def __init__(self, name: str, level: Any = NOTSET) -> None:
+1693 327 root = Logger("root", WARNING)
+1698 328 _loggers: dict[str, Any] = {}
+1701 356 def disable(level: int = CRITICAL) -> None:
+1708 19 import datetime
 file struct_.cppm ../../stdlib/struct.py
 file struct_.impl.cpp ../../stdlib/struct.py
 54 115 _AS_INT = 0  # its __index__()
@@ -11638,62 +11639,62 @@ f 393 406 20 <lambda>
 f 409 420 21 <lambda>
 f 423 440 21 <lambda>
 443 5 def g(p):
-451 6 out = []
-473 7 def t(n, f):
-475 11 t("mk", lambda: os.makedirs(p))
-g 480
-481 11 t("mk", lambda: os.makedirs(p))
-484 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 489
-490 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-g 497
-498 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
-501 13 q = os.path.join(p, "a.txt")
-512 14 with open(q, "w") as f: f.write("k=1\n")
-l 525 529
-531 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 536
-537 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-g 544
-545 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
-548 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-g 553
-554 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
-557 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-g 562
-563 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
-567 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 572
-573 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-g 580
-581 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
-585 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 590
-591 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-g 598
-599 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
-604 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 609
-610 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 617
-618 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 625
-626 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-g 633
-634 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
-637 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 642
-643 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-g 650
-651 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
-658 22 return out
-f 444 659 5 g
-662 2 """Files and directories by paths of no known type."""
-673 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-684 0 
-685 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
-687 4 d = tempfile.mkdtemp()
-692 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
-724 24 os.rmdir(d)
-f 663 730 1 <module>
-734 2 """Files and directories by paths of no known type."""
+450 6 out = []
+469 7 def t(n, f):
+471 11 t("mk", lambda: os.makedirs(p))
+g 476
+477 11 t("mk", lambda: os.makedirs(p))
+480 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 485
+486 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+g 493
+494 12 t("isdir", lambda: os.path.isdir(p)); t("list", lambda: os.listdir(p))
+497 13 q = os.path.join(p, "a.txt")
+508 14 with open(q, "w") as f: f.write("k=1\n")
+l 521 525
+527 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 532
+533 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+g 540
+541 15 t("size", lambda: os.path.getsize(q)); t("glob", lambda: len(glob.glob(q)))
+544 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+g 549
+550 16 t("walk", lambda: [(len(a), b, c) for a, b, c in os.walk(p)])
+553 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+g 558
+559 17 t("copy", lambda: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt"))))
+563 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 568
+569 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+g 576
+577 18 t("stat", lambda: os.stat(p).st_size > 0); t("scandir", lambda: sorted(e.name for e in os.scandir(p)))
+581 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 586
+587 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+g 594
+595 19 t("rename", lambda: os.rename(q, os.path.join(p, "c.txt"))); t("rm", lambda: os.remove(os.path.join(p, "c.txt")))
+600 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 605
+606 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 613
+614 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 621
+622 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+g 629
+630 20 t("split", lambda: os.path.split(p)[1]); t("rel", lambda: os.path.relpath(p, d)); t("isabs", lambda: os.path.isabs(p)); t("norm", lambda: os.path.normpath(p) == str(p))
+633 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 638
+639 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+g 646
+647 21 t("rmtree", lambda: shutil.rmtree(p)); t("ex", lambda: os.path.exists(p))
+653 22 return out
+f 444 654 5 g
+657 2 """Files and directories by paths of no known type."""
+668 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+679 0 
+680 3 import os, pathlib, shutil, tempfile, glob, json, csv, configparser, logging, subprocess, sys, gzip, zlib, stat
+682 4 d = tempfile.mkdtemp()
+687 23 print(g(os.path.join(d, "x"))); print(g(pathlib.Path(d) / "y"))
+719 24 os.rmdir(d)
+f 658 725 1 <module>
+729 2 """Files and directories by paths of no known type."""

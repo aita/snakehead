@@ -11,4 +11,4 @@ def _decorated_sup() -> Generator[Any, Any, Any]: generator; may raise Recursion
 def R__contextmanager_hold(self: R) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, StopIteration, BaseException, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, StopIteration, BaseException, UnicodeEncodeError; may allocate
-cpp-interface 68cf4868a569c674122c942e5106707d
+cpp-interface 4e7d197a76f2c56a67ca4cebcb4a2a75

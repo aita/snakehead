@@ -62,10 +62,13 @@ inline Any it{};
 inline Any x{};
 inline Any _dyn_v_110_0{};
 inline bool snk_h_set_Zudyn_v_110_0{};
+inline bool snk_h_set_v{};
 inline Any _dyn_d_113_0{};
 inline bool snk_h_set_Zudyn_d_113_0{};
+inline bool snk_h_set_d{};
 inline Any _dyn_x_123_0{};
 inline bool snk_h_set_Zudyn_x_123_0{};
+inline bool snk_h_set_x{};
 
 // L28: def gen(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -77,10 +80,9 @@ struct gen final : Generator<Any, Any, Any> {
     Any n;
     Any i;
     Int _dyn_i_29_4;
-    Any tmp_1;
     Int _dyn_i_29_4_from_1;
-    Any tmp_2;
-    Int tmp_3;
+    Any tmp_1;
+    Int tmp_2;
     Int _dyn_i_29_4_to_1;
     py::RangeLoop<true> _dyn_i_29_4_range_1;
 
@@ -112,10 +114,8 @@ struct yields final : Generator<Any, Any, Any> {
     Any y;
     Any _dyn_x_95_4;
     Any _dyn_y_96_8;
-    Any tmp_1;
-    Any tmp_2;
-    Iterator<Any>* tmp_3 = nullptr;
-    Iterator<Any>* tmp_4 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
+    Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -161,14 +161,11 @@ struct lazily final : Generator<Any, Any, Any> {
     Any y;
     Any _dyn_x_101_4;
     Any _dyn_y_103_8;
-    Any tmp_1;
-    Any tmp_2;
-    Any tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
+    Iterator<Any>* tmp_1 = nullptr;
     Any walked_1;
     std::int64_t at_1;
-    Any tmp_6;
-    Any tmp_7;
+    Any tmp_3;
+    Any tmp_4;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

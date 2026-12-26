@@ -31,11 +31,11 @@ export namespace snk::dynamic_dataclass_eq {
 struct V : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
     Any dyn_attrs_{};
 
     // L7: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(Int x);
 
     // L8: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
@@ -116,11 +116,13 @@ inline Any snk_u_Zudyncls_NZd_Zufields{};
 inline Any ps{};
 inline Any _dyn_C_23_0{};
 inline bool snk_h_set_Zudyn_C_23_0{};
+inline bool snk_h_set_C{};
 inline V* v{};
+inline bool snk_h_set_v{};
 inline double nan{};
 
 // L18: def f(v, C):
-Any f(Any v, Any C);
+Any f(V* v, Any C);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -146,14 +148,17 @@ void snk_h_start();
 
 // the names of class V for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_V_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<V*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<V*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<V*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_V_methods_[] = {
     {"__init__", snk_dyn_V_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<V*>(o)->init_(a0_); return Any(); }},
     {"__eq__", snk_dyn_V_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<V*>(o)->eq_(a[0])); }},
@@ -165,8 +170,9 @@ inline const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
         snk_dyn_V_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
         "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module released_operand_collected;
@@ -25,7 +26,7 @@ export namespace snk::released_operand_collected {
 struct Calls : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    std::int64_t n{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

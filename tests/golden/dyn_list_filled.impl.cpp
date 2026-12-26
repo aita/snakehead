@@ -24,21 +24,14 @@ constexpr const char* snk_file_ = "dyn_list_filled.py";
 // L5: def __init__(self):
 SNK_SMALL void Counter::init_()
 {
-    SNK_DEF("__init__", 5, void);
-
-    this->n = py::stored<Any>(this, py::box(Int(0)));
+    this->n = 0;
 }
 
 // L8: def next(self):
-SNK_SMALL Any Counter::next()
+SNK_SMALL Int Counter::next()
 {
-    SNK_DEF("next", 8, Any);
-
-    Any aug_item9_8 = this->n;  SNK_ROOTS(this, aug_item9_8);
-    aug_item9_8 = py::dyn::iadd(aug_item9_8, py::box(Int(1)));
-            SNK_KEEP(aug_item9_8); SNK_CHECK_GC(9);
-    this->n = py::stored<Any>(this, aug_item9_8);
-    return this->n;
+    this->n = py::counted(this->n, 1, "Counter.n");
+    return py::small(this->n);
 }
 
 // L13: def table(n):
@@ -115,64 +108,42 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    static constinit const py::dyn::Site site_next_1{"next"};
-    static constinit const py::dyn::Site site_n_1{"n"};
-    static constinit const py::dyn::Site site_next_2{"next"};
-    static constinit const py::dyn::Site site_n_2{"n"};
-    static constinit const py::dyn::Site site_n_3{"n"};
-            SNK_ROOTS((Counter*) counter_1, (list<Any>) table_1, (Any) held29, (Any) snk_u,
-                    (Any) tmp_1, (Any) held29_2, (Any) tmp_2, (Any) snk_u_1, (Any) tmp_3,
-                    (Any) held29_3, (Any) held29_4, (list<Any>) comp, (py::shadow::ErasedWide) held,
-                    (Any) x, (Any) snk_u_2, (Any) item_1, (Any) item_2,
+    dyn_list_filled::c = py::stored_global<Counter*>(py::init(py::make<Counter>()));
+            SNK_ROOTS((list<Any>) table_1, (Any) held29, (Any) tmp_1, (list<Any>) value_1,
+                    (Any) held29_2, (list<Int>) tmp_2, (Int) next_2, (list<Int>) value_2,
+                    (list<Int>) held29_3, (Any) held29_4, (list<Any>) comp,
+                    (py::shadow::ErasedWide) held, (Counter*) x, (Any) snk_u,
                     (py::shadow::ErasedWide) held_2, (Any) n_item_1);
-    dyn_list_filled::c = py::stored_global<Any>(Any());  SNK_GC();
-
-    // L28: c = Counter()
-    Counter* counter_1 = py::init(py::make<Counter>());  SNK_KEEP(counter_1); SNK_CHECK(28);
-    dyn_list_filled::c = py::stored_global<Any>(py::box(counter_1));  SNK_GC();
     // L29: print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0)
-    list<Any> table_1 = dyn_list_filled::table(4);  SNK_KEEP(table_1); SNK_CHECK(29);
-    Any held29 = py::box(table_1);  SNK_KEEP(held29); SNK_GC();
-    Any snk_u = py::box(list<Any>{Any()});  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::is_exactly_plainly<Counter>(dyn_list_filled::c)
-            ? py::dyn::as_a<Counter>(dyn_list_filled::c)->next()
-            : py::dyn::callmethod(site_next_1, dyn_list_filled::c, {});
-            SNK_KEEP(tmp_1); SNK_CHECK(29);
-    Any held29_2 = py::dyn::mul(snk_u, tmp_1);  SNK_KEEP(held29_2); SNK_CHECK(29);
-    Any tmp_2 = py::dyn::is_exactly<Counter>(dyn_list_filled::c)
-            ? py::dyn::as_a<Counter>(dyn_list_filled::c)->n
-            : py::dyn::getattr(site_n_1, dyn_list_filled::c);  SNK_KEEP(tmp_2); SNK_CHECK(29);
-    Any snk_u_1 = py::box(list<Any>{tmp_2});  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_3 = py::dyn::is_exactly_plainly<Counter>(dyn_list_filled::c)
-            ? py::dyn::as_a<Counter>(dyn_list_filled::c)->next()
-            : py::dyn::callmethod(site_next_2, dyn_list_filled::c, {});
-            SNK_KEEP(tmp_3); SNK_CHECK(29);
-    Any held29_3 = py::dyn::mul(snk_u_1, tmp_3);  SNK_KEEP(held29_3); SNK_CHECK(29);
-    Any held29_4 = py::box(list<Any>::filled(0, dyn_list_filled::c));  SNK_KEEP(held29_4); SNK_GC();
-    py::print_in_turn(held29, held29_2, held29_3, held29_4);  SNK_CHECK_GC(29);
-    dyn_list_filled::xs = py::stored_global<list<Any>>(list<Any>::filled(3, dyn_list_filled::c));
-            SNK_GC();
-    py::dyn::setattr(site_n_2, dyn_list_filled::xs.unchecked(1), py::box(Int(9)));
-            SNK_CHECK_GC(31);
+    list<Any> table_1 = dyn_list_filled::table(4);  SNK_KEEP(table_1); SNK_CHECK_GC(29);
+    Any held29 = py::box(table_1);  SNK_KEEP(held29); SNK_DROP(table_1); SNK_GC();
+    Any tmp_1 = Any();  SNK_KEEP(tmp_1); SNK_GC();
+    Int next_1 = dyn_list_filled::c->next();
+    list<Any> value_1 = list<Any>::filled(next_1, tmp_1);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
+    Any held29_2 = py::box(value_1);  SNK_KEEP(held29_2); SNK_DROP(value_1); SNK_GC();
+    list<Int> tmp_2 = list<Int>{dyn_list_filled::c->n};  SNK_KEEP(tmp_2);
+    Int next_2 = dyn_list_filled::c->next();  SNK_KEEP(next_2);
+    list<Int> value_2 = tmp_2 * next_2;  SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_CHECK_GC(29);
+    list<Int> held29_3 = value_2;  SNK_KEEP(held29_3); SNK_DROP(value_2);
+    Any held29_4 = py::dyn::box_copy(list<Counter*>::filled(0, dyn_list_filled::c));
+            SNK_KEEP(held29_4); SNK_CHECK_GC(29);
+    py::print_in_turn(held29, held29_2, held29_3, held29_4);
+            SNK_DROP(held29_2, held29_3, held29_4, held29); SNK_CHECK_GC(29);
+    dyn_list_filled::xs = py::stored_global<list<Counter*>>(
+            list<Counter*>::filled(3, dyn_list_filled::c));  SNK_GC();
+    dyn_list_filled::xs.unchecked(1)->n = 9;
     // L32: print([x.n for x in xs], xs[0] is xs[2])
     list<Any> comp;  SNK_KEEP(comp);
     {
         auto&& held = dyn_list_filled::xs;  SNK_KEEP(held);
-        for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(32);
-            Any tmp_4 = py::dyn::is_exactly<Counter>(x) ? py::dyn::as_a<Counter>(x)->n
-                    : py::dyn::getattr(site_n_3, x);  SNK_CHECK(32);
-            comp.append(tmp_4);  SNK_CHECK(32);
+        for (Counter* x : held) {  SNK_KEEP(x); SNK_GC_POLL(32);
+            comp.append(py::box(Int(x->n)));  SNK_CHECK(32);
         }
     }
-    Any snk_u_2 = py::box(comp);  SNK_KEEP(snk_u_2); SNK_GC();
-    Any item_1{};
-    SNK_REQUIRE(dyn_list_filled::xs.item(0, item_1), 32);  SNK_KEEP(item_1);
-    Any item_2{};
-    SNK_REQUIRE(dyn_list_filled::xs.item(2, item_2), 32);  SNK_KEEP(item_2);
-    bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {item_1, item_2}));
-            SNK_DROP(counter_1, item_1, item_2, comp, held29_2, held29_3, held29_4, held29);
-            SNK_DROP(snk_u, snk_u_1, table_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(32);
-    py::print(snk_u_2, tmp_5);  SNK_DROP(snk_u_2); SNK_CHECK_GC(32);
+    Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_DROP(comp); SNK_GC();
+    py::print(snk_u, py::same_object(dyn_list_filled::xs.unchecked(0),
+            dyn_list_filled::xs.unchecked(2)));  SNK_DROP(snk_u); SNK_CHECK_GC(32);
     {
         auto&& held_2 = list<Any>{py::box(Int(2)), py::box(Int(-1)), py::box(true),
                 py::box(str("a")), py::box(1.5), Any(),
@@ -215,12 +186,14 @@ void snk_h_init()
     }
 }
 
-// L0: class Counter:
+// L28: c = Counter() print(table(4), [None] * c.next(), [c.n] * c.next(), [c] * 0) xs = [c] * 3
+//         xs[1].n = 9 print([x.n for x in xs], xs[0] is xs[2]) for n in (2, -1, True, "a", 1.5,
+//         None, 2**61, 2**70):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dyn_list_filled::snk_h_init();  SNK_CHECK(0);
+    dyn_list_filled::snk_h_init();  SNK_CHECK(28);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -248,7 +248,7 @@ class _GroupBy[T: Ordered]:
 
     def same_key(self) -> bool:
         """CPython's PyObject_RichCompareBool(tgtkey, currkey, Py_EQ): identity, then ==."""
-        return self.same or self.tgtkey[0] == self.currkey[0]
+        return self.same or self.tgtkey == self.currkey  # (of one item each: compared as a container does, a nan by its bits)
 
     def groups(self) -> Iterator[tuple[T, Iterator[T]]]:
         while True:

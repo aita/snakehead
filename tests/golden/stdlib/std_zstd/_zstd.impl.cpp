@@ -89,8 +89,7 @@ void ZstdDict::init_(bytes dict_content, bool is_raw)
 {
     SNK_LIB_FRAME(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(227);
-            SNK_ROOTS_IN(py::ctx(), this, dict_content, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, dict_content, reply);
     if (py::len(dict_content) < 8) {
         // L228: raise ValueError("Zstandard dictionary content too short (must have at least eight
         //         bytes)")
@@ -187,9 +186,9 @@ void ZstdCompressor::init_(Optional<Int> level, Optional<dict<Int, Int>> options
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(459);
-    Any lowest = py::dyn::unbound();  SNK_CHECK(459);
-    Any highest = py::dyn::unbound();  SNK_CHECK(459);
+    Any reply = py::dyn::unbound();
+    Any lowest = py::dyn::unbound();
+    Any highest = py::dyn::unbound();
             SNK_ROOTS(this, level, options, zstd_dict, reply, lowest, highest, (Any) tmp_1,
                     (std::pair<Int, Int>) _bounds_1, (std::pair<Any, Any>) values_1, (str) tmp_2,
                     (str) tmp_3, (Any) tmp_4);
@@ -246,8 +245,7 @@ SNK_SMALL bytes ZstdCompressor::_snk_run(bytes data, Int mode)
 {
     SNK_LIB_FRAME(bytes);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(476);
-            SNK_ROOTS_IN(py::ctx(), this, data, mode, reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, data, mode, reply);
     reply = py::zstd::compress(this->_snk_stream, data, mode);  SNK_KEEP(reply); SNK_CHECK(476);
     // L477: self.last_mode = mode if _failure(reply) == 0 else 2
     Int tmp_1 = py::zstd::failure(reply);  SNK_CHECK(477);
@@ -381,8 +379,7 @@ void ZstdDecompressor::init_(Any zstd_dict, Optional<dict<Int, Int>> options)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(548);
-            SNK_ROOTS(this, zstd_dict, options, reply, (Any) tmp_1);
+    Any reply = py::dyn::unbound();  SNK_ROOTS(this, zstd_dict, options, reply, (Any) tmp_1);
     reply = py::zstd::open(false);  SNK_KEEP(reply); SNK_GC();
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(549);
     // L550: self._snk_stream: Any = _made(reply)
@@ -406,12 +403,12 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
 
-    Any limit = py::dyn::unbound();  SNK_CHECK(561);
-    Any given = py::dyn::unbound();  SNK_CHECK(561);
-    Any reply = py::dyn::unbound();  SNK_CHECK(561);
-    Any out_ = py::dyn::unbound();  SNK_CHECK(561);
-    Any left = py::dyn::unbound();  SNK_CHECK(561);
-    Any rest = py::dyn::unbound();  SNK_CHECK(561);
+    Any limit = py::dyn::unbound();
+    Any given = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
+    Any out_ = py::dyn::unbound();
+    Any left = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
     // L584: limit = _c_size(max_length)
     Int _c_size_1 = _zstd::_c_size(max_length);  SNK_CHECK(584);
             SNK_ROOTS(this, data, max_length, limit, given, reply, out_, left, rest, (Any) snk_u,
@@ -667,7 +664,7 @@ void snk_u_Zuraise(Any reply)
 {
     SNK_LIB_FRAME(void);
 
-    Any failure = py::dyn::unbound();  SNK_CHECK(140);
+    Any failure = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), reply, failure, (str) tmp_3, (str) tmp_5);
     // L141: failure = _failure(reply)
     Int tmp_1 = py::zstd::failure(reply);  SNK_CHECK(141);
@@ -706,9 +703,8 @@ FrameInfo* get_frame_info(bytes frame_buffer)
 {
     SNK_LIB_FRAME(FrameInfo*);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(180);
-    Any size = py::dyn::unbound();  SNK_CHECK(180);
-            SNK_ROOTS_IN(py::ctx(), reply, size, (Optional<Int>) value_1);
+    Any reply = py::dyn::unbound();
+    Any size = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply, size, (Optional<Int>) value_1);
     reply = py::zstd::frame_info(frame_buffer);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(195);
     // L196: size = _message(reply)
@@ -732,7 +728,7 @@ SNK_SMALL Int get_frame_size(bytes frame_buffer)
 {
     SNK_LIB_FRAME(Int);
 
-    Any reply = py::dyn::unbound();  SNK_CHECK(201);  SNK_ROOTS_IN(py::ctx(), reply);
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply);
     reply = py::zstd::frame_size(frame_buffer);  SNK_KEEP(reply);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(208);
     // L209: return _left(reply)
@@ -750,17 +746,18 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     SNK_LIB_FRAME(std::pair<bytes, bytes>);
 
     static constinit const py::dyn::Site site_join_1{"join"};
-    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
     static constinit const py::dyn::Site site_join_2{"join"};
-    Any each = py::dyn::unbound();  SNK_CHECK(290);
-    Any chunks = py::dyn::unbound();  SNK_CHECK(290);
+    static constinit const py::dyn::Site site_to_bytes_1{"to_bytes"};
+    static constinit const py::dyn::Site site_join_3{"join"};
+    Any each = py::dyn::unbound();
+    Any chunks = py::dyn::unbound();
     list<Any> comp;
     bytes sample;
     // L291: [sample for sample in samples]
     Iterator<bytes>* generator_1 = samples;
             SNK_ROOTS_IN(py::ctx(), samples, empty, each, chunks, comp, sample, generator_1,
-                    (bytes) tmp_2, (Any) snk_u_1, (list<Any>) comp_2, (Any) sample_2,
-                    (Any) walked_1, (Any) snk_u);
+                    (bytes) tmp_2, (Any) tmp_3, (list<Any>) comp_2, (Any) sample_2, (Any) walked_1,
+                    (Any) snk_u);
     while (generator_1->next(sample)) {  SNK_KEEP(sample);
         comp.append(py::box(sample));  SNK_CHECK(291);
     }
@@ -778,24 +775,24 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
             SNK_DROP(empty);
     // L295: return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
     bytes tmp_2 = py::dyn::to_bytes(chunks);  SNK_KEEP(tmp_2); SNK_CHECK(295);
-    Any snk_u_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_1);
+    Any tmp_3 = py::dyn::method_there(site_join_2, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_3); SNK_CHECK(295);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
     Any walked_1 = py::dyn::walked(each);  SNK_KEEP(walked_1); SNK_CHECK(295);
     std::int64_t at_1 = 0;
     while (py::dyn::walk(walked_1, at_1, sample_2)) {  SNK_KEEP(sample_2);
-        Int tmp_4 = py::dyn::len(sample_2);  SNK_CHECK(295);
-        Any snk_u = py::box(tmp_4);  SNK_KEEP(snk_u);
-        Any tmp_5 = py::dyn::callmethod(site_to_bytes_1, snk_u,
+        Int tmp_5 = py::dyn::len(sample_2);  SNK_CHECK(295);
+        Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u);
+        Any tmp_6 = py::dyn::callmethod(site_to_bytes_1, snk_u,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_DROP(snk_u); SNK_CHECK(295);
-        comp_2.append(tmp_5);  SNK_CHECK(295);
+        comp_2.append(tmp_6);  SNK_CHECK(295);
     }
             SNK_DROP(sample_2, walked_1); SNK_CHECK(295);
-    Any snk_u_2 = py::box(comp_2);  SNK_DROP(comp_2);
-    Any tmp_6 = py::dyn::callmethod(site_join_2, snk_u_1, {snk_u_2});
-            SNK_DROP(snk_u_1); SNK_CHECK(295);
-    bytes tmp_7 = py::dyn::to_bytes(tmp_6);  SNK_CHECK(295);
-    return {tmp_2, tmp_7};
+    Any tmp_7 = py::dyn::callmethod(site_join_3, tmp_3, {py::box(comp_2)});
+            SNK_DROP(comp_2, tmp_3); SNK_CHECK(295);
+    bytes tmp_8 = py::dyn::to_bytes(tmp_7);  SNK_CHECK(295);
+    return {tmp_2, tmp_8};
 }
 
 }  // namespace snk::_zstd
@@ -807,9 +804,9 @@ ZstdDict* train_dict(Iterator<bytes>* samples, Int dict_size)
 {
     SNK_LIB_FRAME(ZstdDict*);
 
-    Any chunks = py::dyn::unbound();  SNK_CHECK(299);
-    Any sizes = py::dyn::unbound();  SNK_CHECK(299);
-    Any reply = py::dyn::unbound();  SNK_CHECK(299);
+    Any chunks = py::dyn::unbound();
+    Any sizes = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), samples, dict_size, chunks, sizes, reply,
                     (std::pair<bytes, bytes>) _samples_1, (Int) _c_size_1, (bytes) tmp_1,
                     (bytes) tmp_3);
@@ -846,9 +843,9 @@ ZstdDict* finalize_dict(ZstdDict* zstd_dict, Iterator<bytes>* samples, Int dict_
 {
     SNK_LIB_FRAME(ZstdDict*);
 
-    Any chunks = py::dyn::unbound();  SNK_CHECK(315);
-    Any sizes = py::dyn::unbound();  SNK_CHECK(315);
-    Any reply = py::dyn::unbound();  SNK_CHECK(315);
+    Any chunks = py::dyn::unbound();
+    Any sizes = py::dyn::unbound();
+    Any reply = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), zstd_dict, samples, dict_size, level, chunks, sizes, reply,
                     (std::pair<bytes, bytes>) _samples_1, (Int) _c_size_1, (bytes) snk_u,
                     (bytes) tmp_1, (bytes) tmp_3);
@@ -893,8 +890,7 @@ SNK_SMALL std::pair<Int, Int> _bounds(Int parameter, bool compressing)
 {
     SNK_LIB_FRAME(std::pair<Int, Int>);
 
-    Any lowest = py::dyn::unbound();  SNK_CHECK(408);
-            SNK_ROOTS_IN(py::ctx(), parameter, lowest, (Int) tmp_1);
+    Any lowest = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), parameter, lowest, (Int) tmp_1);
     lowest = py::zstd::bound(parameter, compressing, false);  SNK_KEEP(lowest);
     _zstd::snk_u_Zuraise(lowest);  SNK_CHECK(409);
     // L410: return _left(lowest), _left(_bound(parameter, compressing, True))
@@ -935,8 +931,8 @@ void _set_options(Any stream, dict<Int, Int> options)
 {
     SNK_LIB_FRAME(void);
 
-    Any key = py::dyn::unbound();  SNK_CHECK(426);
-    Any value = py::dyn::unbound();  SNK_CHECK(426);
+    Any key = py::dyn::unbound();
+    Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), stream, options, key, value, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L426: for key, value in options.items():
@@ -963,7 +959,7 @@ void _set_dict(Any stream, Any zstd_dict, Int how)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
-    Any given = py::dyn::unbound();  SNK_CHECK(431);
+    Any given = py::dyn::unbound();
     given = zstd_dict;
             SNK_ROOTS(stream, zstd_dict, how, given, (Int) tmp_2, (Any) tmp_3, (Any) tmp_5,
                     (ZstdDict*) tmp_6, (Any) tmp_7);
@@ -1018,7 +1014,7 @@ SNK_SMALL bytes compress(bytes data, Optional<Int> level, Optional<dict<Int, Int
 {
     SNK_LIB_FRAME(bytes);
 
-    Any comp = py::dyn::unbound();  SNK_CHECK(607);
+    Any comp = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), data, level, options, zstd_dict, comp,
                     (ZstdCompressor*) zstdcompressor_1);
     // L618: comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
@@ -1043,7 +1039,7 @@ bytes decompress(bytes data, Any zstd_dict, Optional<dict<Int, Int>> options)
     static constinit const py::dyn::Site site_decompress_1{"decompress"};
     static constinit const py::dyn::Site site_eof_1{"eof"};
     static constinit const py::dyn::Site site_unused_data_1{"unused_data"};
-    Any decomp = py::dyn::unbound();  SNK_CHECK(623);
+    Any decomp = py::dyn::unbound();
     list<bytes> results;  SNK_ROOTS_IN(py::ctx(), data, zstd_dict, options, decomp, results);
     while (true) {
         // L634: decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
@@ -1112,9 +1108,8 @@ std::pair<Int, Int> DecompressionParameter_bounds(DecompressionParameter self)
 // ../../stdlib/_zstd.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_ROOTS_IN(py::ctx(), (Int) tmp_1, (Int) tmp_2);
-
-    _zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(Any());
+    _zstd::snk_u_ZuZuall_Zu = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_IN(py::ctx(), (Int) tmp_1, (Int) tmp_2);
 
     _zstd::zstd_version = py::stored_global<str>(py::zstd::version());
 

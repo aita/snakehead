@@ -153,9 +153,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::copy::snk_h_init();
+    ::snk::copy::snk_h_init();  SNK_GC();
 
-    std_deepcopy_fields::main();  SNK_CHECK_GC(60);
+    std_deepcopy_fields::main();  SNK_CHECK(60);
 }
 
 // The module's initialisation (std_deepcopy_fields.py's top): it runs once, at the first import of

@@ -7,94 +7,94 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 51 129 if given is not None:
 52 130 it.send(given)  # (CPython's AttributeError)
 74 148 given = yield value
-99 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
-116 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
-128 127 for value in it:
-138 131 return None
-142 132 given = None
-143 133 thrown = None
-144 134 while True:
-145 135 try:
-146 136 if thrown is not None:
-147 137 if not hasattr(it, "throw"):
-159 138 raise thrown
-170 139 value = it.throw(thrown)
-177 140 elif given is None:
-178 141 value = next(it)
-186 143 value = it.send(given)
-l 146 194
-196 145 return stop.value
-l 195 198
-199 135 try:
-203 146 thrown = None
-206 147 try:
-215 150 if hasattr(it, "close"):
-219 151 it.close()
-222 152 raise
-226 147 try:
-230 154 thrown = e
-274 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
-283 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
-323 161 kwds = {}
-331 162 for part in keywords:
-342 163 for key in part:
-350 164 if key in kwds:
-355 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
-366 166 kwds[key] = part[key]
-372 167 values = list(defaults)
-374 168 have = [c == "1" for c in given]
-386 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-409 170 for i, value in zip(positional, args):
-418 171 values[i] = value
-419 172 have[i] = True
-430 173 if "*" in kinds:
-434 174 values[kinds.index("*")] = tuple(args[len(positional):])
-450 175 elif len(args) > len(positional):
-454 176 least = len([i for i in positional if given[i] == "0"]) + 1
-469 177 most = len(positional) + 1
-473 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-491 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-503 180 rest = {}
-516 181 for key in kwds:
-521 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-552 183 if at:
-556 184 if at[0] in positional[:len(args)]:
-566 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-576 186 values[at[0]] = kwds[key]
-580 187 have[at[0]] = True
-588 188 elif "K" in kinds:
-592 189 rest[key] = kwds[key]
-596 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-610 192 if "K" in kinds:
-614 193 values[kinds.index("K")] = rest
-619 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-628 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-666 196 if missing:
-670 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-702 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-721 199 return values
+97 125 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+107 126 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+119 127 for value in it:
+129 131 return None
+133 132 given = None
+134 133 thrown = None
+135 134 while True:
+136 135 try:
+137 136 if thrown is not None:
+138 137 if not hasattr(it, "throw"):
+150 138 raise thrown
+160 139 value = it.throw(thrown)
+167 140 elif given is None:
+168 141 value = next(it)
+176 143 value = it.send(given)
+l 137 184
+186 145 return stop.value
+l 185 188
+189 135 try:
+193 146 thrown = None
+196 147 try:
+205 150 if hasattr(it, "close"):
+209 151 it.close()
+212 152 raise
+216 147 try:
+220 154 thrown = e
+264 157 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+273 158 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+313 161 kwds = {}
+321 162 for part in keywords:
+332 163 for key in part:
+340 164 if key in kwds:
+345 165 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+356 166 kwds[key] = part[key]
+362 167 values = list(defaults)
+364 168 have = [c == "1" for c in given]
+376 169 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+399 170 for i, value in zip(positional, args):
+408 171 values[i] = value
+409 172 have[i] = True
+420 173 if "*" in kinds:
+424 174 values[kinds.index("*")] = tuple(args[len(positional):])
+440 175 elif len(args) > len(positional):
+444 176 least = len([i for i in positional if given[i] == "0"]) + 1
+459 177 most = len(positional) + 1
+463 178 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+481 179 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+493 180 rest = {}
+506 181 for key in kwds:
+511 182 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+542 183 if at:
+546 184 if at[0] in positional[:len(args)]:
+556 185 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+566 186 values[at[0]] = kwds[key]
+570 187 have[at[0]] = True
+578 188 elif "K" in kinds:
+582 189 rest[key] = kwds[key]
+586 191 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+600 192 if "K" in kinds:
+604 193 values[kinds.index("K")] = rest
+609 194 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+618 195 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+656 196 if missing:
+660 197 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+692 198 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+711 199 return values
 file dynamic_generator_kwargs.cppm dynamic_generator_kwargs.py
 30 5 class S:
 54 27 class T(S):
 68 6 def g(self, a, *xs, b=1, **kw):
 98 9 def h(self, **kw):
 124 13 def where(self, **kw):
-161 19 def s(**kw):
-186 23 def c(cls, *a, **kw):
-216 28 def g(self, a, *xs, **kw):
-273 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 311
-312 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 317
-318 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 321
-322 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 325
-326 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 329
-330 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 346
-347 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+160 19 def s(**kw):
+185 23 def c(cls, *a, **kw):
+215 28 def g(self, a, *xs, **kw):
+272 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 310
+311 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 316
+317 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 320
+321 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 324
+325 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 328
+329 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 345
+346 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
 file dynamic_generator_kwargs.impl.cpp dynamic_generator_kwargs.py
 26 6 def g(self, a, *xs, b=1, **kw):
 g 47
@@ -128,37 +128,37 @@ c 255 280 6 S_g
 328 11 yield kw
 c 310 341 9 S_h
 383 13 def where(self, **kw):
-387 14 for it in [1, 2, 3]:
-403 15 if all(it == v if not callable(v) else v(it) for v in kw.values()):
-l 406 464
-l 465 473
-476 16 yield it
-c 371 487 13 S_where
-526 19 def s(**kw):
-528 20 yield kw
-c 517 541 19 S_s
-585 23 def c(cls, *a, **kw):
-588 24 yield cls.__name__, a, kw
-c 576 607 23 S_c
-652 28 def g(self, a, *xs, **kw):
-655 29 yield a
-666 30 yield from super().g(a, *xs, x=1, **kw)
-c 643 787 28 T_g
-814 33 def go(o):
-824 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
-f 815 851 33 go
-853 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-f 854 860 38 <lambda>
-f 863 869 38 <lambda>
-872 0 
-882 37 s = S()
-885 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+384 14 for it in [1, 2, 3]:
+394 15 if all(it == v if not callable(v) else v(it) for v in kw.values()):
+l 397 455
+l 456 464
+467 16 yield it
+c 371 478 13 S_where
+517 19 def s(**kw):
+519 20 yield kw
+c 508 532 19 S_s
+576 23 def c(cls, *a, **kw):
+579 24 yield cls.__name__, a, kw
+c 567 598 23 S_c
+643 28 def g(self, a, *xs, **kw):
+646 29 yield a
+657 30 yield from super().g(a, *xs, x=1, **kw)
+c 634 778 28 T_g
+805 33 def go(o):
+816 34 print(list(o.g(1, 2, 3, b=4, c=5)), list(o.h(q=2)), [*o.g(*[1, 2], **{"b": 3, "u": 4})], list(o.g(1)))
+f 806 844 33 go
+846 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+f 847 853 38 <lambda>
+f 856 862 38 <lambda>
+865 0 
+876 37 s = S()
+879 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
+g 896
+897 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
 g 902
 903 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-g 908
-909 38 print(list(s.g(1, 2, 3, b=4, c=5)), list(s.h(q=1)), list(s.where(p=2)), list(s.where(p=lambda x: x > 1, q=lambda x: x < 3)))
-915 39 go(s)
-916 40 go(T())
-918 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
-f 873 938 1 <module>
-942 0 
+909 39 go(s)
+910 40 go(T())
+912 41 print(list(S.s(w=1)), list(S.c(1, w=2)), list(T.c(k=3)), next(s.where(p=9), "none"))
+f 866 932 1 <module>
+936 0 
