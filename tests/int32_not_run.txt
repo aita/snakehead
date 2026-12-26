@@ -175,6 +175,7 @@ vm_dynamic_index_loops: ints past 32 bits
 vm_dynamic_numbers: a float's ratio past 32 bits
 vm_dynamic_range_ends: ints past 32 bits
 vm_dynamic_set_constants: hash() is a 32-bit machine's, and an order or a comparison by it
+released_int_slots: ints past 32 bits
 vm_dynamic_sets: ints past 32 bits
 wrap_i64_big: ints past 32 bits
 fstring_counter_and_call: ints past 64 bits

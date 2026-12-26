@@ -243,6 +243,11 @@ void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)
 }
 
 #if SNAKEHEAD_BIGINT
+void trace_big(Tracer& t, const Int& v) noexcept
+{
+    t.tagged_edge_as(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v)), 3, 1, &bigint::Big::gc_type);
+}
+
 // A big integer nothing holds any more, given back to the collector at once (int.hpp drop()).
 void release_big(bigint::word w) noexcept { snakehead::gc::release(bigint::big_of(w)); }
 

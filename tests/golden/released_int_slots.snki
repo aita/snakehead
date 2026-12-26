@@ -1,0 +1,50 @@
+snakehead-interface 1
+module released_int_slots (released_int_slots.py)
+imports gc
+class A: heap
+  field v: int
+  def __init__(v: int) -> None: noalloc; escapes v
+  def m() -> int: virtual; noalloc; overridden in released_int_slots.B
+class B(A): heap
+  field b: int
+  field b2: int
+  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+  def m() -> int: virtual; may allocate; overridden in released_int_slots.C
+class C(B): heap
+  field c: int
+  field c2: int
+  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+  def m() -> int: virtual; may allocate; overridden in released_int_slots.D
+class D(C): heap
+  field d: int
+  field d2: int
+  def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
+  def m() -> int: may allocate
+class Keep: heap
+  field keep: list[A]
+  field many: bool
+  field t: list[A]
+  field n: int
+  def __init__(many: bool) -> None: may raise RecursionError; may allocate; escapes many
+  def f(v: int) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, ZeroDivisionError, IndexError; may allocate
+def products(a: int, k: Keep, rounds: int) -> int: may raise RecursionError, KeyboardInterrupt, ValueError, ZeroDivisionError, IndexError; may allocate
+class Five: heap
+  field a: int
+  field b: int
+  field c: int
+  field d: int
+  field e: int
+  def __init__(v: int) -> None: noalloc; escapes v
+class One: heap
+  field a: int
+  def __init__(v: int) -> None: noalloc; escapes v
+class Pages: heap
+  field pad: list[int]
+  field five: list[Five]
+  field one: list[One]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def f(v: int) -> int: may allocate
+  def heavy(q: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes q
+def paged(a: int, k: Pages) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise ZeroDivisionError, ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
+cpp-interface 6909b2dc307ff94afc0af310e62bb1dc
