@@ -455,7 +455,7 @@ and checked fs ?expected (e : A.expr) : expr =
    function that returns None, which gives the call itself. *)
 and none_of_call ?expected (x : expr) =
   match x.e with
-  | (Call _ | CallValue _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
+  | (Call _ | CallValue _ | Comp _) when x.ty = TNone && expected <> Some TNone && dynamic_now () ->
     let res = new_var (Hidden.none_result x.loc) TAny in
     mk (Comp ([ mk_stmt (ExprStmt x) x.loc; mk_stmt (Assign (res, to_any x.loc (mk None_ TNone x.loc))) x.loc ], res)) TAny x.loc
   | _ -> twinned ?expected x
