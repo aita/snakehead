@@ -3026,14 +3026,14 @@ and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
       | Some m when implicit_meth m ->
         (* an operator method whose types are inferred: its instance for the operand's type *)
         let b = unwiden b in
-        mk (Operator (sym, c, m, a, b)) (instantiate_method fs loc m [ b.ty ]) loc
+        mk (Call (Method m, [ a; b ], [ 0; 1 ])) (instantiate_method fs loc m [ b.ty ]) loc
       | Some m when method_overloads c m <> None ->
         method_overload_call fs loc c m (Option.get (method_overloads c m)) [ unwiden b ] [] (fun xs _ ->
-            mk (Operator (sym, c, m, a, List.hd xs)))
+            mk (Call (Method m, [ a; List.hd xs ], [ 0; 1 ])))
       | Some m ->
         let p = List.hd m.msig.params in
         let b = expect_ty loc ~target:(member_ty c p.pty) b in
-        mk (Operator (sym, c, m, a, b)) (member_ty c m.msig.ret) loc))
+        mk (Call (Method m, [ a; b ], [ 0; 1 ])) (member_ty c m.msig.ret) loc))
   | TClass c, _ when (match Dunders.binop op with Some n -> Dunders.find a.ty n <> None | None -> false) ->
     Dunders.check_reflected_first loc a.ty b.ty op;
     let n = Option.get (Dunders.binop op) in
