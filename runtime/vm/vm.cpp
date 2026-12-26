@@ -1531,8 +1531,10 @@ SNAKEHEAD_COLD void step_now()
         // At every safe point while little is live. Past that, at one in so many as there are 128 KB live: a chain of 50,000 objects built
         // one at a time would else be marked 50,000 times, which takes as long as its length squared. (the count is of safe points, not
         // of bytes allocated: a loop that allocates nothing is seen too; one more or fewer each time, not to fall in step with a loop)
+        // SNAKEHEAD_VM_GC_EVERY in the environment: at every one all the same.
+        static const bool all = std::getenv("SNAKEHEAD_VM_GC_EVERY") != nullptr;
         static std::uint64_t passed = 0, turn = 0;
-        const std::uint64_t every = 1 + (snakehead::gc::stats().live_bytes >> 17);
+        const std::uint64_t every = all ? 1 : 1 + (snakehead::gc::stats().live_bytes >> 17);
         if (every > 1 && ++passed < every + (turn & 1))
             return;
         passed = 0;

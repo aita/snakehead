@@ -255,7 +255,7 @@ on a Cortex-M3 it is 342 bytes smaller.
 
 ### Tests
 
-`build.py --gc incremental --gc-stress` has a whole collection at every safe point, or with `SNAKEHEAD_VM_GC_STEPS` set some small steps, and then **each mark is
+`build.py --gc incremental --gc-stress` has a whole collection at every safe point (with more than 128 KB live at one in so many, unless `SNAKEHEAD_VM_GC_EVERY` is set), or with `SNAKEHEAD_VM_GC_STEPS` set some small steps, and then **each mark is
 checked by a second one** from the roots alone, before anything is freed (the collector's test mode); freed cells are poisoned. `vm_test.py --gc
 checked` runs the VM's tests so.
 
