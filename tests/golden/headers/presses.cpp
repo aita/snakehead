@@ -718,7 +718,7 @@ void derived()
         auto&& held = list<Int>{2, 3, 1};  SNK_KEEP(held);
         for (Int n : held) {  SNK_KEEP(n); SNK_GC_POLL(135);
             // L135: [Combo(["down"] * n) for n in (2, 3, 1)]
-            list<str> value_1 = list<str>{"down"} * n;  SNK_CHECK(135);
+            list<str> value_1 = list<str>::filled("down", n);  SNK_CHECK(135);
             Combo* combo_1 = py::init(py::make<Combo>(), value_1);  SNK_CHECK(135);
             comp.append(combo_1);
         }

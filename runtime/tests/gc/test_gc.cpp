@@ -187,7 +187,8 @@ TEST(gc_allocates_zeroed_aligned_cells)
             zero = zero && static_cast<unsigned char *>(cells[i])[k] == 0;
         CHECK(zero);
         std::memset(cells[i], 0xab, sizes[i]);  /* dirty it: a reused cell must come back zeroed */
-        total += sizes[i];
+        /* (a small one counts as the cell it is given) */
+        total += sizes[i] > snakehead::gc::small_max ? sizes[i] : (sizes[i] + 15) / 16 * 16;
     }
     CHECK_EQ(snakehead::gc::allocated_bytes() - before, total);
     for (std::size_t i = 0; i < sizeof sizes / sizeof sizes[0]; ++i)
@@ -970,7 +971,8 @@ TEST(gc_step_wanted_paces_safe_points)
     while (!snakehead::gc::step_wanted())
         keep.node = make<Node>();
     const std::uint64_t until_due = snakehead::gc::allocated_bytes() - start;
-    CHECK(until_due >= (std::uint64_t{1} << 20) - 64 && until_due <= (std::uint64_t{1} << 20) + 64);
+    /* (to a few cells: a run of them is counted as it is taken) */
+    CHECK(until_due >= (std::uint64_t{1} << 20) - 8 * sizeof(Node) && until_due <= (std::uint64_t{1} << 20) + 8 * sizeof(Node));
     CHECK(snakehead::gc::collect_step() == Status::ok);
     CHECK(snakehead::gc::marking() || snakehead::gc::sweeping());
     CHECK(!snakehead::gc::step_wanted());
@@ -978,12 +980,12 @@ TEST(gc_step_wanted_paces_safe_points)
     while (!snakehead::gc::step_wanted())
         keep.node = make<Node>();
     const std::uint64_t until_step = snakehead::gc::allocated_bytes() - marked_at;
-    CHECK(until_step >= 64 * 1024 && until_step <= 64 * 1024 + 64);
+    CHECK(until_step >= 64 * 1024 - 8 * sizeof(Node) && until_step <= 64 * 1024 + 8 * sizeof(Node));
     finish_cycle();
 }
 
 /* A safe point that may take no step (a frame under way is not rooted) lowers the flag alone
- * (decline_step()): the step stays due, and the next allocation and the end of an unrooted frame ask for it
+ * (decline_step()): the step stays due, and one of the next few allocations and the end of an unrooted frame ask for it
  * again; request_mark() asks at once; the flag follows a switch of heaps. */
 TEST(gc_a_step_put_off_is_asked_for_again)
 {
@@ -994,7 +996,8 @@ TEST(gc_a_step_put_off_is_asked_for_again)
     for (int i = 0; i < 3; ++i) {
         snakehead::gc::decline_step();
         CHECK(!snakehead::gc::step_wanted() && snakehead::gc::step_due());
-        keep.node = make<Node>();
+        for (int n = 0; n < 8; ++n)
+            keep.node = make<Node>();
         CHECK(snakehead::gc::step_wanted());
         /* with no allocation between: as the unrooted frame ends */
         snakehead::gc::set_unrooted_frames(1);
@@ -1009,7 +1012,7 @@ TEST(gc_a_step_put_off_is_asked_for_again)
         while (!snakehead::gc::step_wanted())
             keep.node = make<Node>();
         const std::uint64_t n = snakehead::gc::allocated_bytes() - before;
-        CHECK(n >= 16 * 1024 && n <= 16 * 1024 + 64);
+        CHECK(n >= 16 * 1024 - 8 * sizeof(Node) && n <= 16 * 1024 + 8 * sizeof(Node));
     }
     CHECK(snakehead::gc::collect_step() == Status::ok);
     finish_cycle();

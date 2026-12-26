@@ -748,7 +748,7 @@ PurePath* PurePath::relative_to(
     }
             SNK_DROP(top);
     // L349: return self._of_parts("", "", [".."] * step + self._tail[len(above._tail):])
-    list<str> value_2 = list<str>{".."} * step;  SNK_KEEP(value_2); SNK_CHECK(349);
+    list<str> value_2 = list<str>::filled("..", step);  SNK_KEEP(value_2); SNK_CHECK(349);
     PurePath* _of_parts_1 = _of_parts("", "",
             value_2 + this->_tail.slice(py::len(above->_tail),
             py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_CHECK(349);

@@ -1186,6 +1186,18 @@ public:
             return unfilled<list>();
         return repeated(from, rounds, count);
     }
+    // [x] * n, with no list of the one element first
+    static SNAKEHEAD_INLINE list filled(const T& x, Int n)
+    {
+        std::int64_t times;
+        std::uint64_t count;
+        if (!checked_repeat(1, n, times, count)) [[unlikely]]
+            return unfilled<list>();
+        list out;
+        if (count != 0)
+            out.o_->items.assign(static_cast<std::size_t>(count), x);
+        return out;
+    }
 #if !defined(_MSC_VER) || defined(__clang__)
     friend list operator+(const list& a, const list& b) { return a.joined(b); }
     friend SNAKEHEAD_INLINE list operator*(const list& a, Int n) { return a.times(n); }

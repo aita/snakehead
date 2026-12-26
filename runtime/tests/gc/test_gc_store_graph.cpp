@@ -171,6 +171,8 @@ TEST(region_bound_object_held_by_another_region)
         for (int i = 0; i < 3; ++i) {
             CHECK(shared_cycle({a.get(), b.get()}));
             CHECK(a->collect() == Status::ok);
+            if (mutant != 0 && !intact(gen))
+                break;  /* (freed, and b still refers to it: no mark can go over it) */
         }
         CHECK_EQ(intact(gen), mutant == 0);
         if (mutant != 0) {

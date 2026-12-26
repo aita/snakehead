@@ -299,7 +299,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
     list<str> path_parts = comp_2;  SNK_KEEP(path_parts); SNK_DROP(comp_2);
     Int i = posixpath::_common(start_parts, path_parts);  SNK_KEEP(i);
     // L283: parts = [".."] * (len(start_parts) - i) + path_parts[i:]
-    list<str> value_2 = list<str>{".."} * (py::len(start_parts) - i);
+    list<str> value_2 = list<str>::filled("..", py::len(start_parts) - i);
             SNK_KEEP(value_2); SNK_DROP(start_parts); SNK_CHECK(283);
     list<str> parts = value_2 + path_parts.slice(i,
             py::int_constant<std::int64_t{9223372036854775807}>());

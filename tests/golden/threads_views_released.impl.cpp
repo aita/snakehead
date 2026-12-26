@@ -234,7 +234,7 @@ void mapped(Int rounds)
                     ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
                     SNK_KEEP(v); SNK_CHECK(38);
             ::snk::snakehead_memoryview::memoryview* w = v->cast("I");  SNK_KEEP(w); SNK_CHECK(39);
-            list<str> out_ = list<str>{""} * 3;  SNK_KEEP(out_);
+            list<str> out_ = list<str>::filled("", 3);  SNK_KEEP(out_);
             // L41: threads = [threading.Thread(target=items, args=(v, out, 0)),
             //         threading.Thread(target=items, args=(v, out, 1)),
             //                 threading.Thread(target=words, args=(v, w, out, 2))]
@@ -332,7 +332,7 @@ void mapped(Int rounds)
                         SNK_KEEP(v); SNK_CHECK(38);
                 ::snk::snakehead_memoryview::memoryview* w = v->cast("I");
                         SNK_KEEP(w); SNK_CHECK(39);
-                list<str> out_ = list<str>{""} * 3;  SNK_KEEP(out_);
+                list<str> out_ = list<str>::filled("", 3);  SNK_KEEP(out_);
                 // L41: threads = [threading.Thread(target=items, args=(v, out, 0)),
                 //         threading.Thread(target=items, args=(v, out, 1)),
                 //                 threading.Thread(target=words, args=(v, w, out, 2))]

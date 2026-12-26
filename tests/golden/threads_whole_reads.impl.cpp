@@ -45,7 +45,7 @@ void change(::snk::threading::Event* done)
     for (std::int64_t k = 0; k < 1500; ) {  SNK_GC_POLL(16);
         const std::int64_t k_end_1 = py::range_block_end(k, 1500, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            py::load_global(threads_whole_reads::ONES).extend(list<Int>{1} * 64);
+            py::load_global(threads_whole_reads::ONES).extend(list<Int>::filled(1, 64));
             py::load_global(threads_whole_reads::WORDS).extend(new_);
             py::load_global(threads_whole_reads::BYTES).extend(
                     list<bytes>{py::bytes_literal<"x">()} * 64);

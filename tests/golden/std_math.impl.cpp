@@ -342,8 +342,9 @@ void sums()
     list<double> empty;  SNK_ROOTS(empty, (list<double>) comp, (py::shadow::ErasedWide) held);
     // L63: print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50,
     //         -1.0, -1e50]))
-    double fsum_1 = ::snk::math::fsum(py::iter_list(list<double>{0.1} * 10));  SNK_CHECK_GC(63);
-    double snk_u = py::list_fsum(list<double>{0.1} * 10, 0.0);  SNK_GC();
+    double fsum_1 = ::snk::math::fsum(py::iter_list(list<double>::filled(0.1, 10)));
+            SNK_CHECK_GC(63);
+    double snk_u = py::list_fsum(list<double>::filled(0.1, 10), 0.0);  SNK_GC();
     double fsum_2 = ::snk::math::fsum(
             py::iter_list(list<double>{1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50}));
             SNK_CHECK_GC(63);

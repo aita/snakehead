@@ -187,37 +187,36 @@ template <> inline void change<Int>(Any l, Int n)
     static constinit const py::dyn::Site site_insert_5{"insert"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_pop_8{"pop"};
-            SNK_ROOTS(l, n, (list<Int>) tmp_1, (Any) tmp_2, (Int) tmp_3, (list<Int>) value_1,
-                    (Any) tmp_4, (Int) tmp_5, (Any) snk_u, (Any) tmp_6, (Any) held44,
-                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_47_12, (Any) tmp_7,
-                    (Iterator<Any>*) result_1, (Any) genexpr_47_12, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
+            SNK_ROOTS(l, n, (Any) tmp_1, (Int) tmp_2, (list<Int>) value_1, (Any) tmp_3, (Int) tmp_4,
+                    (Any) snk_u, (Any) tmp_5, (Any) held44, (Any) held44_2, (Any) held44_3,
+                    (Any) held44_4, (Any) held44_5, (Any) held44_6,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_47_12, (Any) tmp_6,
+                    (Iterator<Any>*) result_1, (Any) genexpr_47_12, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
     py::dyn::run(py::dyn::Op(45), "",
             {l, py::box(Int(1)), py::box(Int(3)), Any(), py::box(list<Any>{py::box(n)})});
             SNK_CHECK_GC(26);
     py::print(l);  SNK_CHECK_GC(27);
     // L28: l[::2] = [n] * len(l[::2])
-    list<Int> tmp_1 = list<Int>{n};  SNK_KEEP(tmp_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(2))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(28);
-    list<Int> value_1 = tmp_1 * tmp_3;  SNK_KEEP(value_1); SNK_CHECK_GC(28);
-    Any tmp_4 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-    py::dyn::run(py::dyn::Op(45), "", {l, Any(), Any(), py::box(Int(2)), tmp_4});  SNK_CHECK_GC(28);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(2))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(28);
+    list<Int> value_1 = list<Int>::filled(n, tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
+    Any tmp_3 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+    py::dyn::run(py::dyn::Op(45), "", {l, Any(), Any(), py::box(Int(2)), tmp_3});  SNK_CHECK_GC(28);
     py::print(l);  SNK_CHECK_GC(29);
     // L30: l[len(l) :] = l
-    Int tmp_5 = py::dyn::len(l);  SNK_KEEP(tmp_5); SNK_CHECK(30);
-    Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
+    Int tmp_4 = py::dyn::len(l);  SNK_KEEP(tmp_4); SNK_CHECK(30);
+    Any snk_u = py::box(tmp_4);  SNK_KEEP(snk_u); SNK_GC();
     py::dyn::run(py::dyn::Op(45), "", {l, snk_u, Any(), Any(), l});  SNK_CHECK_GC(30);
     py::print(l);  SNK_CHECK_GC(31);
     py::dyn::run(py::dyn::Op(45), "",
             {l, py::box(Int(0)), py::box(Int(0)), Any(),
             py::box(std::pair<Any, Any>{py::box(n), py::box(n)})});  SNK_CHECK_GC(32);
     // L33: l[-1:] = iter([n, n + 1])
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(n), py::box(n + 1)})});  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
-    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_6});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(n), py::box(n + 1)})});  SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
+    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_5});
             SNK_CHECK_GC(33);
     py::print(l);  SNK_CHECK_GC(34);
     py::dyn::run(py::dyn::Op(47), "", {l, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(35);
@@ -250,43 +249,43 @@ template <> inline void change<Int>(Any l, Int n)
             SNK_CHECK_GC(46);
     // L47: l.extend(x for x in [n])
     fn<Iterator<Any>*(Any)> _genexpr_47_12 = _genexpr_47_12_closure_0{};  SNK_KEEP(_genexpr_47_12);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(n)})});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(47);
-    Iterator<Any>* result_1 = _genexpr_47_12(tmp_7);  SNK_KEEP(result_1); SNK_CHECK_GC(47);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(n)})});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
+    Iterator<Any>* result_1 = _genexpr_47_12(tmp_6);  SNK_KEEP(result_1); SNK_CHECK_GC(47);
     Any genexpr_47_12 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_47_12); SNK_GC();
     py::dyn::callmethod(site_extend_3, l, {genexpr_47_12});  SNK_CHECK(47);
     // L48: l.extend({n: 1})
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(n), py::box(Int(1))});
-            SNK_KEEP(tmp_8);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(n), py::box(Int(1))});
+            SNK_KEEP(tmp_7);
             SNK_DROP(_genexpr_47_12, genexpr_47_12, result_1, held44, held44_2, held44_3, held44_4);
-            SNK_DROP(held44_5, held44_6, snk_u, tmp_1, tmp_2, tmp_4, tmp_6, tmp_7);
-            SNK_DROP(value_1); SNK_CHECK_GC(48);
-    py::dyn::callmethod(site_extend_4, l, {tmp_8});  SNK_DROP(tmp_8); SNK_CHECK(48);
+            SNK_DROP(held44_5, held44_6, snk_u, tmp_1, tmp_3, tmp_5, tmp_6, value_1);
+            SNK_CHECK_GC(48);
+    py::dyn::callmethod(site_extend_4, l, {tmp_7});  SNK_DROP(tmp_7); SNK_CHECK(48);
     l = py::dyn::iadd(l, l);  SNK_KEEP(l); SNK_CHECK(49);
     l = py::dyn::iadd(l, py::box(std::tuple<Any>{py::box(n)}));
             SNK_KEEP(l); SNK_DROP(n); SNK_CHECK_GC(50);
     py::print(l);  SNK_CHECK_GC(51);
     // L52: tries(l.pop, 99)
-    Any tmp_9 = py::dyn::getattr(site_pop_5, l);  SNK_KEEP(tmp_9); SNK_CHECK(52);
-    dynamic_typed_list_changes::tries(tmp_9, tuple_of<Any>{py::box(Int(99))});
-            SNK_DROP(tmp_9); SNK_CHECK_GC(52);
+    Any tmp_8 = py::dyn::getattr(site_pop_5, l);  SNK_KEEP(tmp_8); SNK_CHECK(52);
+    dynamic_typed_list_changes::tries(tmp_8, tuple_of<Any>{py::box(Int(99))});
+            SNK_DROP(tmp_8); SNK_CHECK_GC(52);
     // L53: tries(l.pop, -99)
-    Any tmp_10 = py::dyn::getattr(site_pop_6, l);  SNK_KEEP(tmp_10); SNK_CHECK(53);
-    dynamic_typed_list_changes::tries(tmp_10, tuple_of<Any>{py::box(Int(-99))});
-            SNK_DROP(tmp_10); SNK_CHECK_GC(53);
+    Any tmp_9 = py::dyn::getattr(site_pop_6, l);  SNK_KEEP(tmp_9); SNK_CHECK(53);
+    dynamic_typed_list_changes::tries(tmp_9, tuple_of<Any>{py::box(Int(-99))});
+            SNK_DROP(tmp_9); SNK_CHECK_GC(53);
     // L54: tries(l.pop, "a")
-    Any tmp_11 = py::dyn::getattr(site_pop_7, l);  SNK_KEEP(tmp_11); SNK_CHECK(54);
-    dynamic_typed_list_changes::tries(tmp_11, tuple_of<Any>{py::box(str("a"))});
-            SNK_DROP(tmp_11); SNK_CHECK_GC(54);
+    Any tmp_10 = py::dyn::getattr(site_pop_7, l);  SNK_KEEP(tmp_10); SNK_CHECK(54);
+    dynamic_typed_list_changes::tries(tmp_10, tuple_of<Any>{py::box(str("a"))});
+            SNK_DROP(tmp_10); SNK_CHECK_GC(54);
     // L55: tries(l.insert, None, 1)
-    Any tmp_12 = py::dyn::getattr(site_insert_5, l);  SNK_KEEP(tmp_12); SNK_CHECK(55);
-    dynamic_typed_list_changes::tries(tmp_12, tuple_of<Any>{Any(), py::box(Int(1))});
-            SNK_DROP(tmp_12); SNK_CHECK_GC(55);
+    Any tmp_11 = py::dyn::getattr(site_insert_5, l);  SNK_KEEP(tmp_11); SNK_CHECK(55);
+    dynamic_typed_list_changes::tries(tmp_11, tuple_of<Any>{Any(), py::box(Int(1))});
+            SNK_DROP(tmp_11); SNK_CHECK_GC(55);
     py::dyn::callmethod(site_clear_1, l, {});  SNK_CHECK(56);
     py::print(l);  SNK_CHECK_GC(57);
     // L58: tries(l.pop)
-    Any tmp_13 = py::dyn::getattr(site_pop_8, l);  SNK_KEEP(tmp_13); SNK_DROP(l); SNK_CHECK(58);
-    dynamic_typed_list_changes::tries(tmp_13, tuple_of<Any>());  SNK_DROP(tmp_13); SNK_CHECK_GC(58);
+    Any tmp_12 = py::dyn::getattr(site_pop_8, l);  SNK_KEEP(tmp_12); SNK_DROP(l); SNK_CHECK(58);
+    dynamic_typed_list_changes::tries(tmp_12, tuple_of<Any>());  SNK_DROP(tmp_12); SNK_CHECK_GC(58);
 }
 
 template <> inline void change<double>(Any l, double n)
@@ -311,37 +310,36 @@ template <> inline void change<double>(Any l, double n)
     static constinit const py::dyn::Site site_insert_5{"insert"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_pop_8{"pop"};
-            SNK_ROOTS(l, (list<double>) tmp_1, (Any) tmp_2, (Int) tmp_3, (list<double>) value_1,
-                    (Any) tmp_4, (Int) tmp_5, (Any) snk_u, (Any) tmp_6, (Any) held44,
-                    (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held44_5, (Any) held44_6,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_47_12, (Any) tmp_7,
-                    (Iterator<Any>*) result_1, (Any) genexpr_47_12, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13);
+            SNK_ROOTS(l, (Any) tmp_1, (Int) tmp_2, (list<double>) value_1, (Any) tmp_3, (Int) tmp_4,
+                    (Any) snk_u, (Any) tmp_5, (Any) held44, (Any) held44_2, (Any) held44_3,
+                    (Any) held44_4, (Any) held44_5, (Any) held44_6,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_47_12, (Any) tmp_6,
+                    (Iterator<Any>*) result_1, (Any) genexpr_47_12, (Any) tmp_7, (Any) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
     py::dyn::run(py::dyn::Op(45), "",
             {l, py::box(Int(1)), py::box(Int(3)), Any(), py::box(list<Any>{py::box(n)})});
             SNK_CHECK_GC(26);
     py::print(l);  SNK_CHECK_GC(27);
     // L28: l[::2] = [n] * len(l[::2])
-    list<double> tmp_1 = list<double>{n};  SNK_KEEP(tmp_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(2))});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-    Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(28);
-    list<double> value_1 = tmp_1 * tmp_3;  SNK_KEEP(value_1); SNK_CHECK_GC(28);
-    Any tmp_4 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-    py::dyn::run(py::dyn::Op(45), "", {l, Any(), Any(), py::box(Int(2)), tmp_4});  SNK_CHECK_GC(28);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(44), "", {l, Any(), Any(), py::box(Int(2))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    Int tmp_2 = py::dyn::len(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(28);
+    list<double> value_1 = list<double>::filled(n, tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(28);
+    Any tmp_3 = py::dyn::box_copy(value_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
+    py::dyn::run(py::dyn::Op(45), "", {l, Any(), Any(), py::box(Int(2)), tmp_3});  SNK_CHECK_GC(28);
     py::print(l);  SNK_CHECK_GC(29);
     // L30: l[len(l) :] = l
-    Int tmp_5 = py::dyn::len(l);  SNK_KEEP(tmp_5); SNK_CHECK(30);
-    Any snk_u = py::box(tmp_5);  SNK_KEEP(snk_u); SNK_GC();
+    Int tmp_4 = py::dyn::len(l);  SNK_KEEP(tmp_4); SNK_CHECK(30);
+    Any snk_u = py::box(tmp_4);  SNK_KEEP(snk_u); SNK_GC();
     py::dyn::run(py::dyn::Op(45), "", {l, snk_u, Any(), Any(), l});  SNK_CHECK_GC(30);
     py::print(l);  SNK_CHECK_GC(31);
     py::dyn::run(py::dyn::Op(45), "",
             {l, py::box(Int(0)), py::box(Int(0)), Any(),
             py::box(std::pair<Any, Any>{py::box(n), py::box(n)})});  SNK_CHECK_GC(32);
     // L33: l[-1:] = iter([n, n + 1])
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(n), py::box(n + 1.0)})});  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
-    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_6});
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "iter",
+            {py::box(list<Any>{py::box(n), py::box(n + 1.0)})});  SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
+    py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_5});
             SNK_CHECK_GC(33);
     py::print(l);  SNK_CHECK_GC(34);
     py::dyn::run(py::dyn::Op(47), "", {l, Any(), Any(), py::box(Int(2))});  SNK_CHECK_GC(35);
@@ -374,42 +372,42 @@ template <> inline void change<double>(Any l, double n)
             SNK_CHECK_GC(46);
     // L47: l.extend(x for x in [n])
     fn<Iterator<Any>*(Any)> _genexpr_47_12 = _genexpr_47_12_closure_1{};  SNK_KEEP(_genexpr_47_12);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(n)})});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(47);
-    Iterator<Any>* result_1 = _genexpr_47_12(tmp_7);  SNK_KEEP(result_1); SNK_CHECK_GC(47);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(n)})});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(47);
+    Iterator<Any>* result_1 = _genexpr_47_12(tmp_6);  SNK_KEEP(result_1); SNK_CHECK_GC(47);
     Any genexpr_47_12 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_47_12); SNK_GC();
     py::dyn::callmethod(site_extend_3, l, {genexpr_47_12});  SNK_CHECK(47);
     // L48: l.extend({n: 1})
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(n), py::box(Int(1))});
-            SNK_KEEP(tmp_8);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(n), py::box(Int(1))});
+            SNK_KEEP(tmp_7);
             SNK_DROP(_genexpr_47_12, genexpr_47_12, result_1, held44, held44_2, held44_3, held44_4);
-            SNK_DROP(held44_5, held44_6, snk_u, tmp_1, tmp_2, tmp_4, tmp_6, tmp_7);
-            SNK_DROP(value_1); SNK_CHECK_GC(48);
-    py::dyn::callmethod(site_extend_4, l, {tmp_8});  SNK_DROP(tmp_8); SNK_CHECK(48);
+            SNK_DROP(held44_5, held44_6, snk_u, tmp_1, tmp_3, tmp_5, tmp_6, value_1);
+            SNK_CHECK_GC(48);
+    py::dyn::callmethod(site_extend_4, l, {tmp_7});  SNK_DROP(tmp_7); SNK_CHECK(48);
     l = py::dyn::iadd(l, l);  SNK_KEEP(l); SNK_CHECK(49);
     l = py::dyn::iadd(l, py::box(std::tuple<Any>{py::box(n)}));  SNK_KEEP(l); SNK_CHECK_GC(50);
     py::print(l);  SNK_CHECK_GC(51);
     // L52: tries(l.pop, 99)
-    Any tmp_9 = py::dyn::getattr(site_pop_5, l);  SNK_KEEP(tmp_9); SNK_CHECK(52);
-    dynamic_typed_list_changes::tries(tmp_9, tuple_of<Any>{py::box(Int(99))});
-            SNK_DROP(tmp_9); SNK_CHECK_GC(52);
+    Any tmp_8 = py::dyn::getattr(site_pop_5, l);  SNK_KEEP(tmp_8); SNK_CHECK(52);
+    dynamic_typed_list_changes::tries(tmp_8, tuple_of<Any>{py::box(Int(99))});
+            SNK_DROP(tmp_8); SNK_CHECK_GC(52);
     // L53: tries(l.pop, -99)
-    Any tmp_10 = py::dyn::getattr(site_pop_6, l);  SNK_KEEP(tmp_10); SNK_CHECK(53);
-    dynamic_typed_list_changes::tries(tmp_10, tuple_of<Any>{py::box(Int(-99))});
-            SNK_DROP(tmp_10); SNK_CHECK_GC(53);
+    Any tmp_9 = py::dyn::getattr(site_pop_6, l);  SNK_KEEP(tmp_9); SNK_CHECK(53);
+    dynamic_typed_list_changes::tries(tmp_9, tuple_of<Any>{py::box(Int(-99))});
+            SNK_DROP(tmp_9); SNK_CHECK_GC(53);
     // L54: tries(l.pop, "a")
-    Any tmp_11 = py::dyn::getattr(site_pop_7, l);  SNK_KEEP(tmp_11); SNK_CHECK(54);
-    dynamic_typed_list_changes::tries(tmp_11, tuple_of<Any>{py::box(str("a"))});
-            SNK_DROP(tmp_11); SNK_CHECK_GC(54);
+    Any tmp_10 = py::dyn::getattr(site_pop_7, l);  SNK_KEEP(tmp_10); SNK_CHECK(54);
+    dynamic_typed_list_changes::tries(tmp_10, tuple_of<Any>{py::box(str("a"))});
+            SNK_DROP(tmp_10); SNK_CHECK_GC(54);
     // L55: tries(l.insert, None, 1)
-    Any tmp_12 = py::dyn::getattr(site_insert_5, l);  SNK_KEEP(tmp_12); SNK_CHECK(55);
-    dynamic_typed_list_changes::tries(tmp_12, tuple_of<Any>{Any(), py::box(Int(1))});
-            SNK_DROP(tmp_12); SNK_CHECK_GC(55);
+    Any tmp_11 = py::dyn::getattr(site_insert_5, l);  SNK_KEEP(tmp_11); SNK_CHECK(55);
+    dynamic_typed_list_changes::tries(tmp_11, tuple_of<Any>{Any(), py::box(Int(1))});
+            SNK_DROP(tmp_11); SNK_CHECK_GC(55);
     py::dyn::callmethod(site_clear_1, l, {});  SNK_CHECK(56);
     py::print(l);  SNK_CHECK_GC(57);
     // L58: tries(l.pop)
-    Any tmp_13 = py::dyn::getattr(site_pop_8, l);  SNK_KEEP(tmp_13); SNK_DROP(l); SNK_CHECK(58);
-    dynamic_typed_list_changes::tries(tmp_13, tuple_of<Any>());  SNK_DROP(tmp_13); SNK_CHECK_GC(58);
+    Any tmp_12 = py::dyn::getattr(site_pop_8, l);  SNK_KEEP(tmp_12); SNK_DROP(l); SNK_CHECK(58);
+    dynamic_typed_list_changes::tries(tmp_12, tuple_of<Any>());  SNK_DROP(tmp_12); SNK_CHECK_GC(58);
 }
 
 // L61: def steps(l):

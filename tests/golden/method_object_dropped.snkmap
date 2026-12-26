@@ -23,13 +23,13 @@ f 43 63 15 leave
 f 67 73 21 twice
 76 26 def grown(self, k: int) -> int:
 80 27 self.items = self.items + [k] * 3
-81 28 return len(self.items)
-f 77 82 26 grown
-85 31 def main() -> None:
-95 32 h = Holder()
-97 33 h.node = Node(h, "a")
-100 34 print(h.node.leave())
-104 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
-f 86 112 31 main
-115 38 main()
-f 116 120 1 <module>
+82 28 return len(self.items)
+f 77 83 26 grown
+86 31 def main() -> None:
+96 32 h = Holder()
+98 33 h.node = Node(h, "a")
+101 34 print(h.node.leave())
+105 35 print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
+f 87 113 31 main
+116 38 main()
+f 117 121 1 <module>

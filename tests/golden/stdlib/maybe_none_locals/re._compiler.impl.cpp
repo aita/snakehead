@@ -1246,10 +1246,12 @@ bool _simple(::snk::re::_parser::SubPattern* p)
 list<Int> _generate_overlap_table(list<Int> prefix)
 {
     SNK_LIB_FRAME(list<Int>);
+    SNK_ROOTS_IN(py::ctx(), prefix, (list<Int>) table, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     // L504: table = [0] * len(prefix)
-    list<Int> value_1 = list<Int>{0} * py::len(prefix);  SNK_CHECK(504);
-    list<Int> table = value_1;
+    list<Int> value_1 = list<Int>::filled(0, py::len(prefix));  SNK_CHECK(504);
+    list<Int> table = value_1;  SNK_KEEP(table);
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]
     //           while prefix[i] != prefix[idx]:
@@ -1259,16 +1261,18 @@ list<Int> _generate_overlap_table(list<Int> prefix)
     //               idx = table[idx - 1]
     //           else:
     //               table[i] = idx + 1
-    Int i_from_1 = Int(1);
-    Int i_to_1 = py::len(prefix);
+    Int i_from_1 = Int(1);  SNK_KEEP(i_from_1);
+    Int i_to_1 = py::len(prefix);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
+                SNK_KEEP(i_range_1);
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             Int idx = table.unchecked(i_big_1.value() - 1);
             bool broke507_8 = false;
             // L507: while prefix[i] != prefix[idx]:

@@ -221,7 +221,7 @@ bool pairs::snk_h_step(std::pair<str, list<Int>>& out)
             value_1 = py::format("p", i);  SNK_LEAVE_CHECK(35);
             name = value_1;
             // L36: yield (name, [i] * (i % 5 + 1))
-            value_2 = list<Int>{i} * ((i % 5).value() + 1);  SNK_LEAVE_CHECK(36);
+            value_2 = list<Int>::filled(i, (i % 5).value() + 1);  SNK_LEAVE_CHECK(36);
             out = std::pair<str, list<Int>>{name, value_2};  SNK_KEEP(out);
             state = 1;
             return true;

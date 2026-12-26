@@ -110,7 +110,7 @@ void lists()
     py::print(xs);  SNK_CHECK_GC(23);
     list<Int> ys = xs.copy();  SNK_KEEP(ys); SNK_GC();
     ys.sort(false);  SNK_GC();
-    py::print(xs, ys, py::sorted(xs, false), xs + list<Int>{1}, list<Int>{0} * 2);
+    py::print(xs, ys, py::sorted(xs, false), xs + list<Int>{1}, list<Int>::filled(0, 2));
             SNK_DROP(ys); SNK_CHECK_GC(26);
     xs += list<Int>{6};  SNK_KEEP(xs); SNK_GC();
     xs *= 2;  SNK_KEEP(xs); SNK_CHECK_GC(28);

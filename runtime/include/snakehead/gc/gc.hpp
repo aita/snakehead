@@ -192,6 +192,7 @@
 #endif
 
 #include <atomic>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -425,12 +426,12 @@ SNAKEHEAD_GC_INLINE std::size_t cell_index(const PageHeader *pg, std::size_t off
     return static_cast<std::size_t>((std::uint64_t{offset} * pg->inverse) >> 32);
 }
 
-/* One size class: the unused cells at the end of its current page, and the
- * cells the last sweep freed. */
+/* One size class: the free cells it hands out next, a bit each, of up to 64 side by side in one page, and where
+ * the cell of bit 0 is. They are counted as allocated and taken in the page's bitmap already (allocate_slow()
+ * does that for all of them at once), so that the allocator clears a bit and no more. */
 struct SizeClass {
-    char *cursor = nullptr;
-    char *limit = nullptr;
-    void *free = nullptr;
+    char *base = nullptr;
+    std::uint64_t cells = 0;
 };
 
 /* What the inline functions below read of a heap. */
@@ -442,6 +443,8 @@ struct State {
      * says by its sign that a step is due. */
     std::int64_t to_step = 0;
     std::uint64_t due_at = 0;
+    /* The bytes of the cells that the classes gave back (give_back_cells()): counted, never handed out. */
+    std::uint64_t given_back = 0;
     const Type *constructing = nullptr;
     std::uint32_t unrooted_frames = 0;
     /* The heap's id in the side table (0 until its first use). */
@@ -468,6 +471,14 @@ struct State {
 
 inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
 inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = static_cast<std::int64_t>(n - s.due_at); }
+/* What of it the classes hold and have not handed out. */
+inline std::uint64_t in_classes(const State &s) noexcept
+{
+    std::uint64_t n = 0;
+    for (std::size_t k = 0; k < size_classes; ++k)
+        n += static_cast<std::uint64_t>(std::popcount(s.classes[k].cells)) * (k + 1) * alignment;
+    return n;
+}
 
 inline std::atomic<bool> cut_wanted{false};  /* cut_steps() */
 
@@ -475,7 +486,8 @@ inline std::atomic<bool> cut_wanted{false};  /* cut_steps() */
 /* What a safe point tests (step_wanted()): a step of the thread's current heap may
  * be due. Raised by the allocation that makes one due and by set_step_at(), lowered by
  * settle_step() and decline_step(). A hint: raised for a heap whose step is not due it costs a
- * call, and while a step is due every allocation raises it. */
+ * call, and while a step is due every eighth small allocation of a class or so raises it (each time it
+ * takes free cells: allocate_slow()). */
 #if defined(SNAKEHEAD_THREADS)
 /* (A thread that asks all others to stop raises theirs, ask_to_stop(): so a safe point is one test. Who
  * lowers its own looks at the request after, and the one who asks writes that before the flags: one of
@@ -585,7 +597,6 @@ SNAKEHEAD_GC_INLINE void count_allocated(Heap &h, std::size_t bytes) noexcept
 }
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept;
-void taken_while_sweeping(Heap &h, PageHeader *page, std::size_t cell) noexcept;
 Status note_shifted(Heap &h, void *cell, std::size_t offset) noexcept;
 Status note_rescan(Heap &h, Object *o) noexcept;
 Status note_finalizable(Heap &h, Object *o) noexcept;
@@ -901,8 +912,8 @@ inline constinit thread_local std::uint64_t allocations = 0;
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
  * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
  * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
- * size the class is chosen at compile time, and the common case takes a freed
- * cell or bumps a pointer. The object built in it is then given to adopt(). */
+ * size the class is chosen at compile time, and the common case takes one of the
+ * free cells the class holds. The object built in it is then given to adopt(). */
 [[nodiscard]] SNAKEHEAD_GC_INLINE Status allocate(Heap &heap, std::size_t bytes, void **out) noexcept
 {
 #if defined(SNAKEHEAD_GC_STRESS)
@@ -922,24 +933,12 @@ inline constinit thread_local std::uint64_t allocations = 0;
         return detail::allocate_slow(heap, bytes, out);
     const std::size_t k = (bytes - 1) / alignment;
     const std::size_t cell = (k + 1) * alignment;
-    detail::SizeClass &h = s.classes[k];
-    void *p;
-    if (h.free != nullptr) {
-        p = h.free;
-        h.free = *static_cast<void **>(p);
-    } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
-        p = h.cursor;
-        h.cursor += cell;
-    } else {
+    detail::SizeClass &c = s.classes[k];
+    if (c.cells == 0) [[unlikely]]
         return detail::allocate_slow(heap, bytes, out);
-    }
-    detail::PageHeader *pg = detail::page_of(p);
-    const std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header) / cell;
-    pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
-    if (s.sweeping) [[unlikely]]
-        detail::taken_while_sweeping(heap, pg, i);
+    char *p = c.base + static_cast<std::size_t>(std::countr_zero(c.cells)) * cell;
+    c.cells &= c.cells - 1;
     std::memset(p, 0, bytes);
-    detail::count_allocated(heap, bytes);
     *out = p;
     return Status::ok;
 #endif
@@ -1210,8 +1209,8 @@ inline bool step_wanted() noexcept
 }
 
 /* The safe point that found step_wanted() takes no step: none is due, or a frame
- * under way is not rooted. The flag alone is lowered: a step that is due is asked for again by the next
- * allocation, and where the count of the unrooted frames is next written (set_unrooted_frames()). */
+ * under way is not rooted. The flag alone is lowered: a step that is due is asked for again within a few
+ * allocations, and where the count of the unrooted frames is next written (set_unrooted_frames()). */
 inline void decline_step() noexcept
 {
 #if !defined(SNAKEHEAD_GC_MINI)
@@ -1315,7 +1314,11 @@ inline bool sweeping() noexcept { return detail::current->state.sweeping; }
 Stats stats() noexcept;
 
 /* Bytes allocated so far (what paces the collector). */
-inline std::uint64_t allocated_bytes() noexcept { return detail::allocated(detail::current->state); }
+inline std::uint64_t allocated_bytes() noexcept
+{
+    const detail::State &s = detail::current->state;
+    return detail::allocated(s) - detail::in_classes(s) - s.given_back;
+}
 
 /* Bytes allocated since the last mark ended (what over_heap_limit() adds to
  * what was live then). */

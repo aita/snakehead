@@ -165,7 +165,7 @@ Any Keep::exit_(Any t, Any v, Any tb)
     }
             SNK_DROP(v); SNK_GC();
     // L139: return [0] * 3
-    Any tmp_3 = py::dyn::box_copy(list<Int>{0} * 3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
+    Any tmp_3 = py::dyn::box_copy(list<Int>::filled(0, 3));  SNK_KEEP(tmp_3); SNK_CHECK_GC(139);
     return tmp_3;
 }
 

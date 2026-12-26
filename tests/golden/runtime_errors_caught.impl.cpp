@@ -219,7 +219,7 @@ void main()
                     py::print(tmp_17);  SNK_CHECK(100);
                 } else if (k == 34) {
                     // L102: print([1] * big)
-                    list<Int> value_4 = list<Int>{1} * big;  SNK_CHECK(102);
+                    list<Int> value_4 = list<Int>::filled(1, big);  SNK_CHECK(102);
                     py::print(value_4);  SNK_CHECK(102);
                 } else if (k == 35) {
                     // L104: print("a".partition(""))

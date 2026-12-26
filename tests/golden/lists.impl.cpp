@@ -74,7 +74,7 @@ void main()
             py::max_of<double>(1.5, 2.5), py::min_of<str>("b", "a"));
             SNK_DROP(fs); SNK_CHECK_GC(32);
     py::print(py::list_sum(list<Int>{1, 2, 3}), py::list_sum(xs), list<Int>{1, 2} + list<Int>{3},
-            list<Int>{0} * 3, 2 * list<str>{"ab"}, list<Int>{1} * -1);
+            list<Int>::filled(0, 3), 2 * list<str>{"ab"}, list<Int>::filled(1, -1));
             SNK_DROP(xs); SNK_CHECK_GC(33);
     list<bool> flags{true, false, true};  SNK_KEEP(flags);
     flags.set_unchecked(1, true);

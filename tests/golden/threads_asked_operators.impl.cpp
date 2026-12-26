@@ -477,7 +477,7 @@ Int dict_in_place()
     SNK_ROOTS((list<Int>) xs, (dict<str, list<Int>>) d, (Int) bad, (Int) i_from_1, (Int) i_to_1,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    list<Int> xs = list<Int>{0} * 8;  SNK_KEEP(xs); SNK_GC();
+    list<Int> xs = list<Int>::filled(0, 8);  SNK_KEEP(xs); SNK_GC();
     dict<str, list<Int>> d = py::load_global(threads_asked_operators::SHARED);  SNK_KEEP(d);
     Int bad = 0;  SNK_KEEP(bad);
     // L108: for i in range(N):
@@ -541,7 +541,7 @@ Int dict_in_a_list()
             (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
             (dict<str, list<Int>>) old_2, (dict<str, list<Int>>) old_1);
 
-    list<Int> xs = list<Int>{0} * 8;  SNK_KEEP(xs); SNK_GC();
+    list<Int> xs = list<Int>::filled(0, 8);  SNK_KEEP(xs); SNK_GC();
     list<dict<str, list<Int>>> ds = py::load_global(threads_asked_operators::NESTED);  SNK_KEEP(ds);
     Int bad = 0;  SNK_KEEP(bad);
     const bool ds_own_1 = ds.unshared();
@@ -615,7 +615,7 @@ Int list_in_place()
     SNK_ROOTS((list<Int>) xs, (list<list<Int>>) ls, (Int) bad, (Int) i_from_1, (Int) i_to_1,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    list<Int> xs = list<Int>{0} * 8;  SNK_KEEP(xs); SNK_GC();
+    list<Int> xs = list<Int>::filled(0, 8);  SNK_KEEP(xs); SNK_GC();
     list<list<Int>> ls = py::load_global(threads_asked_operators::GIVEN);  SNK_KEEP(ls);
     Int bad = 0;  SNK_KEEP(bad);
     // L134: for i in range(N):
@@ -692,7 +692,7 @@ void main()
             {
                 auto held = list<str>{"eq", "hash", "repr"};  SNK_KEEP(held);
                 for (str how : held) {  SNK_KEEP(how); SNK_GC_POLL(147);
-                    list<Int> xs = list<Int>{0} * 8;  SNK_KEEP(xs);
+                    list<Int> xs = list<Int>::filled(0, 8);  SNK_KEEP(xs);
                     W* w = py::init(py::make<W>(), 1, xs, how);  SNK_KEEP(w);
                     list<W*> ws{py::init(py::make<W>(), 2, xs, how),
                             py::init(py::make<W>(), 3, xs, how)};  SNK_KEEP(ws);
@@ -701,7 +701,7 @@ void main()
                         Int contains_1 = threads_asked_operators::contains(xs, ws, w);
                                 SNK_CHECK(152);
                         py::print_with(" ", " ", contains_1);  SNK_CHECK(152);
-                        xs = list<Int>{0} * 8;  SNK_KEEP(xs);
+                        xs = list<Int>::filled(0, 8);  SNK_KEEP(xs);
                         // L154: print(index(xs, [W(2, xs, how)], W(1, xs, how)), end=" ")
                         Int index_1 = threads_asked_operators::index(xs,
                                 list<W*>{py::init(py::make<W>(), 2, xs, how)},
@@ -712,7 +712,7 @@ void main()
                         Int made_a_set_1 = threads_asked_operators::made_a_set(xs, ws);
                                 SNK_CHECK(156);
                         py::print_with(" ", " ", made_a_set_1);  SNK_CHECK(156);
-                        xs = list<Int>{0} * 8;  SNK_KEEP(xs);
+                        xs = list<Int>::filled(0, 8);  SNK_KEEP(xs);
                         W* quiet = py::init(py::make<W>(), 5, xs, "");
                         // L159: print(set_in_place(xs, {quiet}, {W(6, xs, "eq")}), end=" ")
                         set<W*> tmp_1 = set<W*>{quiet};  SNK_CHECK(159);

@@ -1311,7 +1311,7 @@ list<Int> _generate_overlap_table(list<Int> prefix)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     // L504: table = [0] * len(prefix)
-    list<Int> value_1 = list<Int>{0} * py::len(prefix);  SNK_CHECK(504);
+    list<Int> value_1 = list<Int>::filled(0, py::len(prefix));  SNK_CHECK(504);
     list<Int> table = value_1;  SNK_KEEP(table);
     const bool prefix_own_1 = prefix.unshared();
     const bool table_own_1 = table.unshared();

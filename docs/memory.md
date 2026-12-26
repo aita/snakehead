@@ -135,8 +135,13 @@ every heap class
 
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
-  (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 256 bytes) come from pages of a
+  (`make<T>` notes it). The sweep clears the bits of the unreached cells and lists the pages that have
+  free ones, without a write to a cell. A size class takes the free cells of up to 64 places of such a page at
+  a time (`take_cells`: their bits set in the page, their bytes counted for the pacing), and
+  the inline allocation takes one of them: a bit found and cleared, the cell zeroed. What the classes have not
+  handed out they give back as a mark ends, before the sweep reads the bitmaps. A page that is full but for a
+  quarter or less is taken last, and while a sweep is under way a class has a few pages swept before it takes a
+  new one. Large objects (over 256 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -927,15 +932,15 @@ instructions are callgrind's at depth 14, which repeat from run to run.
     used again is emptied (`unroot`). The peak halves. Marks do not get cheaper in total, as the
     pacing starts one for each live size allocated: less live, more of them.
   - *Sweeping.* A page the mark reached nothing in was freed cell by cell, a write to each. Now
-    it is set aside whole (`Records::vacant`), and the allocator bumps a pointer through it before
+    it is set aside whole (until 0.4, where no cell is written to), and the allocator bumps a pointer through it before
     it takes a new page: 48 M instructions of sweep to 13 M, 0.21 s to 0.03 s (some of that time
     is not saved but moves to the allocation, which now touches the cells first: over the whole
     program the times moved within the noise, -4% to +1%; instructions -3% on bintrees, -2.5% on
     interp, -1.3% on words).
   - *Marking.* The cell's index in its page is a multiplication by the inverse kept in the page's
     header, not a division: 4% of the marks' time (0.522 s to 0.499 s).
-- **The allocation path costs what it did under 0.1** (about 56 instructions an object, a few more while a
-  sweep is under way).
+- **The allocation path cost what it did under 0.1** (about 56 instructions an object, a few more while a
+  sweep is under way) until 0.4: "The allocation path", below.
 - **Rejected: prefetching the grey objects.** A queue of 8 objects between the grey stack and their
   tracing, each prefetched as it enters: marks 0.542 s to 0.693 s on bintrees (+28%), and no gain
   on words or interp. The stack visits a tree in the order it was allocated, which the
@@ -984,9 +989,21 @@ for a program that runs only under a host**, without frames or safe points: what
 a second kind of build, which would have to refuse a main entry, jobs and threads, and which a
 later release's steps inside long host calls would take away again.
 
-A vacant page may still wait to be taken when a later sweep starts, whose turn has not come to it:
-its first cell is then marked like any cell taken from such a page (the first version did not, and
-the sweep freed a live node; `gc_a_vacant_page_taken_before_the_next_sweep_reaches_it`).
+**The allocation path** (0.4): a small object took 54 instructions: a free list or a cursor, the page's bitmap with
+a division, a test for a sweep under way, the pacing counter, the zeroing. It takes about 14 with the free cells taken a word of the
+bitmap at a time (above), and 2 to 7% fewer instructions over whole programs (Havlak, CD, a tree of lists). Their times hardly follow:
+minimum of 5 runs, the mean of 8 paces of the collector (one pace alone moves with where in the program its marks fall),
+clang 18, release: the tree of lists 0.368 s to 0.351 s, Havlak 0.247 s to 0.241 s, CD the same, a linked list made
+and dropped 0.364 s to 0.360 s. What an object costs is the memory it is made in, which left the cache since the last cycle.
+
+- *Rejected: runs of cells side by side, zeroed as they are taken, and a cursor.* As fast as the bits where pages are empty (9%
+  faster for the linked list), but 4% slower than before on the tree of lists and 5% on Havlak without hints: free cells lie in runs of 6 to 15
+  between live ones, and each run costs a call and a branch no processor foresees.
+- **`[x] * n` makes one list**, not the list of `x` first (`list<T>::filled`), where nothing `n` does can change `x`: the tree of
+  lists from 0.351 s to 0.194 s.
+
+A page swept early, as its class takes it, is passed over when the sweep's turn comes to it, so that what was made in it since is not
+the sweep's to judge (`gc_a_vacant_page_taken_before_the_next_sweep_reaches_it`).
 
 ## Objects in their function's frame (escape analysis)
 

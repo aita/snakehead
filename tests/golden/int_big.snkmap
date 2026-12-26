@@ -44,58 +44,58 @@ file math.impl.cpp ../../stdlib/math.py
 211 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
 223 731 return a - 1 if a > n // a else a
 240 734 def comb(n: int, k: int, /) -> int:
-244 747 if n < 0:
-246 748 raise ValueError("n must be a non-negative integer")
-249 749 if k < 0:
-251 750 raise ValueError("k must be a non-negative integer")
-254 751 if k > n:
-255 752 return 0
-257 753 k = min(k, n - k)
-258 758 factors = [n - k + j for j in range(1, k + 1)]
-279 759 composite = [False] * (k + 1)
-281 760 first = n - k + 1
-301 761 for p in range(2, k + 1):
-311 762 if composite[p]:
-312 763 continue
-314 764 m = 2 * p
-315 765 while m <= k:
-316 766 composite[m] = True
-317 767 m += p
-319 768 e = 0
-320 769 q = k
-321 770 while q > 0:
-322 771 q //= p
-323 772 e += q
-325 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-328 774 while e > 0:
-332 775 while e > 0 and factors[j] % p == 0:
-341 776 factors[j] //= p
-343 777 e -= 1
-345 778 j += p
-350 762 if composite[p]:
-351 763 continue
-353 764 m = 2 * p
-354 765 while m <= k:
-355 766 composite[m] = True
-356 767 m += p
-358 768 e = 0
-359 769 q = k
-360 770 while q > 0:
-361 771 q //= p
-362 772 e += q
-364 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-365 774 while e > 0:
-369 775 while e > 0 and factors[j] % p == 0:
-378 776 factors[j] //= p
-380 777 e -= 1
-382 778 j += p
-386 779 r = 1
-387 780 for f in factors:
-388 781 r *= f
-390 782 return r
-394 46 inf: Final = float("inf")
-402 47 nan: Final = float("nan")
-408 46 inf: Final = float("inf")
+248 747 if n < 0:
+250 748 raise ValueError("n must be a non-negative integer")
+253 749 if k < 0:
+255 750 raise ValueError("k must be a non-negative integer")
+258 751 if k > n:
+259 752 return 0
+261 753 k = min(k, n - k)
+262 758 factors = [n - k + j for j in range(1, k + 1)]
+285 759 composite = [False] * (k + 1)
+287 760 first = n - k + 1
+307 761 for p in range(2, k + 1):
+319 762 if composite[p]:
+320 763 continue
+322 764 m = 2 * p
+323 765 while m <= k:
+324 766 composite[m] = True
+325 767 m += p
+327 768 e = 0
+328 769 q = k
+329 770 while q > 0:
+330 771 q //= p
+331 772 e += q
+333 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+336 774 while e > 0:
+340 775 while e > 0 and factors[j] % p == 0:
+349 776 factors[j] //= p
+351 777 e -= 1
+353 778 j += p
+358 762 if composite[p]:
+359 763 continue
+361 764 m = 2 * p
+362 765 while m <= k:
+363 766 composite[m] = True
+364 767 m += p
+366 768 e = 0
+367 769 q = k
+368 770 while q > 0:
+369 771 q //= p
+370 772 e += q
+372 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+373 774 while e > 0:
+377 775 while e > 0 and factors[j] % p == 0:
+386 776 factors[j] //= p
+388 777 e -= 1
+390 778 j += p
+394 779 r = 1
+395 780 for f in factors:
+396 781 r *= f
+398 782 return r
+402 46 inf: Final = float("inf")
+410 47 nan: Final = float("nan")
+416 46 inf: Final = float("inf")
 file int_big.cppm int_big.py
 0 181 main()
 45 16 class Limits:

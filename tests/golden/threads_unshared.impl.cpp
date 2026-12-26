@@ -424,7 +424,7 @@ void main()
         }
     }
     comp_4.sort(false);  SNK_GC();
-    py::print(comp_4, py::py_eq(out_, list<Int>{mine + 5} * 3));
+    py::print(comp_4, py::py_eq(out_, list<Int>::filled(mine + 5, 3)));
             SNK_DROP(out_, comp_4); SNK_CHECK_GC(207);
 }
 

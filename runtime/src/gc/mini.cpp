@@ -2145,7 +2145,6 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
 }
 
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept { return mini_allocate(h, bytes, out); }
-void taken_while_sweeping(Heap &, PageHeader *, std::size_t) noexcept {}
 
 Status note_shifted(Heap &, void *cell, std::size_t offset) noexcept
 {

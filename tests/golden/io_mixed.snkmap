@@ -1671,29 +1671,29 @@ l 6641 6644
 file binascii.cppm ../../stdlib/binascii.py
 file binascii.impl.cpp ../../stdlib/binascii.py
 36 34 def _values(alphabet: bytes) -> list[int]:
-38 36 table = [64] * 256
-41 37 for i in range(len(alphabet)):
-51 38 table[alphabet[i]] = i
-58 39 return table
-62 173 def _crc_table() -> list[int]:
-64 174 table: list[int] = []
-65 175 for n in range(256):
-66 176 c = n
-67 177 for k in range(8):
-68 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-72 179 table.append(c)
-74 180 return table
-83 186 def crc32(data: bytes, value: int = 0, /) -> int:
-87 188 crc = (value & 0xFFFFFFFF) ^ 0xFFFFFFFF
-92 189 for i in range(len(data)):
-103 190 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-120 191 return crc ^ 0xFFFFFFFF
-124 29 _HEX = b"0123456789abcdef"
-127 30 _HEX_UPPER = b"0123456789ABCDEF"
-128 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-133 42 _BASE64_VALUES = _values(_BASE64)
-137 183 _CRC = _crc_table()
-143 29 _HEX = b"0123456789abcdef"
+41 36 table = [64] * 256
+44 37 for i in range(len(alphabet)):
+56 38 table[alphabet[i]] = i
+63 39 return table
+67 173 def _crc_table() -> list[int]:
+69 174 table: list[int] = []
+70 175 for n in range(256):
+71 176 c = n
+72 177 for k in range(8):
+73 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+77 179 table.append(c)
+79 180 return table
+88 186 def crc32(data: bytes, value: int = 0, /) -> int:
+92 188 crc = (value & 0xFFFFFFFF) ^ 0xFFFFFFFF
+97 189 for i in range(len(data)):
+108 190 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+125 191 return crc ^ 0xFFFFFFFF
+129 29 _HEX = b"0123456789abcdef"
+132 30 _HEX_UPPER = b"0123456789ABCDEF"
+133 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+138 42 _BASE64_VALUES = _values(_BASE64)
+142 183 _CRC = _crc_table()
+148 29 _HEX = b"0123456789abcdef"
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py

@@ -1401,148 +1401,148 @@ file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 1227 491 return item.arg == 0 and _simple(item.get_sub())
 1235 492 return op == LITERAL or op == NOT_LITERAL or op == ANY or op == IN
 1246 495 def _generate_overlap_table(prefix: list[int]) -> list[int]:
-1251 504 table = [0] * len(prefix)
-1262 505 for i in range(1, len(prefix)):
-1272 506 idx = table[i - 1]
-1273 507 while prefix[i] != prefix[idx]:
-1287 508 if idx == 0:
-1288 509 table[i] = 0
-1289 510 break
-1293 511 idx = table[idx - 1]
-1297 507 while prefix[i] != prefix[idx]:
-1298 513 table[i] = idx + 1
-1303 506 idx = table[i - 1]
-1304 507 while prefix[i] != prefix[idx]:
-1318 508 if idx == 0:
-1319 509 table[i] = 0
-1320 510 break
-1324 511 idx = table[idx - 1]
-1328 507 while prefix[i] != prefix[idx]:
-1329 513 table[i] = idx + 1
-1333 514 return table
-1337 527 def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
-1343 529 r = _Prefix()
-1344 530 mode = _ignore_mode(flags)
-1345 531 for item in pattern.data:
-1349 532 if item.op == LITERAL:
-1350 533 if mode != CASED and _iscased(mode, item.arg):
-1351 534 break
-1354 535 r.prefix.append(item.arg)
-1355 536 elif item.op == SUBPATTERN:
-1356 537 flags1 = _combine_flags(flags, item.lo, item.hi)
-1357 538 if flags1 & SRE_FLAG_IGNORECASE != 0 and flags1 & SRE_FLAG_LOCALE != 0:
-1359 539 break
-1363 540 r1 = _get_literal_prefix(item.get_sub(), flags1)
-1366 541 if r.skip < 0:
-1367 542 if item.arg != 0:
-1368 543 r.skip = len(r.prefix)
-1369 544 elif r1.skip >= 0:
-1370 545 r.skip = len(r.prefix) + r1.skip
-1373 546 r.prefix.extend(r1.prefix)
-1374 547 if not r1.got_all:
-1375 548 break
-1380 550 break
-1385 531 for item in pattern.data:
-1386 552 r.got_all = True
-1388 553 return r
-1392 556 def _ignore_mode(flags: int) -> int:
-1394 558 if flags & SRE_FLAG_IGNORECASE == 0:
-1395 559 return CASED
-1397 560 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
-1402 563 def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-1411 564 while True:
-1412 565 if not pattern.data:
-1413 566 return None
-1415 567 first = pattern.data[0]
-1416 568 if first.op != SUBPATTERN:
-1417 569 break
-1419 570 flags = _combine_flags(flags, first.lo, first.hi)
-1420 571 pattern = first.get_sub()
-1421 572 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
-1423 573 return None
-1428 575 mode = _ignore_mode(flags)
-1429 576 if first.op == LITERAL:
-1430 577 if mode != CASED and _iscased(mode, first.arg):
-1431 578 return None
-1433 579 return [first]
-1437 580 elif first.op == BRANCH:
-1438 581 charset: list[Item] = []
-1447 582 for p in first.get_branches():
-1450 583 if not p.data:
-1451 584 return None
-1453 585 item = p.data[0]
-1454 586 if item.op == LITERAL and not (mode != CASED and _iscased(mode, item.arg)):
-1456 587 charset.append(item)
-1458 589 return None
-1461 590 return charset
-1462 591 elif first.op == IN:
-1463 592 members = first.get_items()
-1465 593 if mode != CASED:
-1466 594 for item in members:
-1468 595 if item.op == LITERAL:
-1469 596 if _iscased(mode, item.arg):
-1470 597 return None
-1472 598 elif item.op == RANGE:
-1473 599 if item.hi > 0xffff:
-1474 600 return None
-1476 601 if _range_iscased(mode, item.lo, item.hi):
-1477 602 return None
-1482 603 return members
-1485 604 return None
-1489 607 def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
-1498 611 lo, hi = pattern.getwidth()
-1500 612 if hi > MAXCODE:
-1501 613 hi = MAXCODE
-1503 614 if lo == 0:
-1504 615 code.extend([INFO, 4, 0, lo, hi])
-1505 616 return
-1507 618 found = _Prefix()
-1508 619 charset: list[Item] = []   # not used
-1509 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
-1511 622 found = _get_literal_prefix(pattern, flags)
-1512 624 if not found.prefix:
-1513 625 first = _get_charset_prefix(pattern, flags)
-1516 626 if first is not None and len(first) > 0:
-1518 627 charset, hascased = _optimize_charset(first, CASED)
-1522 628 assert not hascased
-1525 629 if _is_charset_all(charset):
-1526 630 charset = []
-1533 631 prefix = found.prefix
-1534 633 code.append(INFO)
-1535 634 skip = len(code)
-1536 635 code.append(0)
-1537 637 mask = 0
-1538 638 if prefix:
-1539 639 mask = SRE_INFO_PREFIX
-1540 640 if found.skip < 0 and found.got_all:
-1541 641 mask = mask | SRE_INFO_LITERAL
-1543 642 elif charset:
-1544 643 mask = mask | SRE_INFO_CHARSET
-1546 644 code.append(mask)
-1547 646 code.append(min(lo, MAXCODE))
-1548 647 code.append(hi)
-1549 649 if prefix:
-1550 650 code.append(len(prefix))   # length
-1551 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
-1552 652 code.extend(prefix)
-1554 654 code.extend(_generate_overlap_table(prefix))
-1557 655 elif charset:
-1558 656 _compile_charset(charset, flags, code)
-1560 657 code[skip] = len(code) - skip
-1569 660 def make_code(p: SubPattern, flags: int) -> list[int]:
-1573 662 flags = p.state.flags | flags
-1574 663 code: list[int] = []
-1576 666 _compile_info(code, p, flags)
-1578 669 _compile(code, p, flags)
-1580 671 code.append(SUCCESS)
-1582 673 return code
-1590 676 def _hex_code(code: list[int]) -> str:
-1593 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-1602 819 def _count(n: int) -> str:
-1607 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
-1622 823 def dis(code: list[int]) -> None:
-1627 824 _Dis(code).dis(0, len(code))
-1631 23 from ._casefix import EXTRA_CASES
+1253 504 table = [0] * len(prefix)
+1264 505 for i in range(1, len(prefix)):
+1276 506 idx = table[i - 1]
+1277 507 while prefix[i] != prefix[idx]:
+1291 508 if idx == 0:
+1292 509 table[i] = 0
+1293 510 break
+1297 511 idx = table[idx - 1]
+1301 507 while prefix[i] != prefix[idx]:
+1302 513 table[i] = idx + 1
+1307 506 idx = table[i - 1]
+1308 507 while prefix[i] != prefix[idx]:
+1322 508 if idx == 0:
+1323 509 table[i] = 0
+1324 510 break
+1328 511 idx = table[idx - 1]
+1332 507 while prefix[i] != prefix[idx]:
+1333 513 table[i] = idx + 1
+1337 514 return table
+1341 527 def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
+1347 529 r = _Prefix()
+1348 530 mode = _ignore_mode(flags)
+1349 531 for item in pattern.data:
+1353 532 if item.op == LITERAL:
+1354 533 if mode != CASED and _iscased(mode, item.arg):
+1355 534 break
+1358 535 r.prefix.append(item.arg)
+1359 536 elif item.op == SUBPATTERN:
+1360 537 flags1 = _combine_flags(flags, item.lo, item.hi)
+1361 538 if flags1 & SRE_FLAG_IGNORECASE != 0 and flags1 & SRE_FLAG_LOCALE != 0:
+1363 539 break
+1367 540 r1 = _get_literal_prefix(item.get_sub(), flags1)
+1370 541 if r.skip < 0:
+1371 542 if item.arg != 0:
+1372 543 r.skip = len(r.prefix)
+1373 544 elif r1.skip >= 0:
+1374 545 r.skip = len(r.prefix) + r1.skip
+1377 546 r.prefix.extend(r1.prefix)
+1378 547 if not r1.got_all:
+1379 548 break
+1384 550 break
+1389 531 for item in pattern.data:
+1390 552 r.got_all = True
+1392 553 return r
+1396 556 def _ignore_mode(flags: int) -> int:
+1398 558 if flags & SRE_FLAG_IGNORECASE == 0:
+1399 559 return CASED
+1401 560 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
+1406 563 def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
+1415 564 while True:
+1416 565 if not pattern.data:
+1417 566 return None
+1419 567 first = pattern.data[0]
+1420 568 if first.op != SUBPATTERN:
+1421 569 break
+1423 570 flags = _combine_flags(flags, first.lo, first.hi)
+1424 571 pattern = first.get_sub()
+1425 572 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
+1427 573 return None
+1432 575 mode = _ignore_mode(flags)
+1433 576 if first.op == LITERAL:
+1434 577 if mode != CASED and _iscased(mode, first.arg):
+1435 578 return None
+1437 579 return [first]
+1441 580 elif first.op == BRANCH:
+1442 581 charset: list[Item] = []
+1451 582 for p in first.get_branches():
+1454 583 if not p.data:
+1455 584 return None
+1457 585 item = p.data[0]
+1458 586 if item.op == LITERAL and not (mode != CASED and _iscased(mode, item.arg)):
+1460 587 charset.append(item)
+1462 589 return None
+1465 590 return charset
+1466 591 elif first.op == IN:
+1467 592 members = first.get_items()
+1469 593 if mode != CASED:
+1470 594 for item in members:
+1472 595 if item.op == LITERAL:
+1473 596 if _iscased(mode, item.arg):
+1474 597 return None
+1476 598 elif item.op == RANGE:
+1477 599 if item.hi > 0xffff:
+1478 600 return None
+1480 601 if _range_iscased(mode, item.lo, item.hi):
+1481 602 return None
+1486 603 return members
+1489 604 return None
+1493 607 def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
+1502 611 lo, hi = pattern.getwidth()
+1504 612 if hi > MAXCODE:
+1505 613 hi = MAXCODE
+1507 614 if lo == 0:
+1508 615 code.extend([INFO, 4, 0, lo, hi])
+1509 616 return
+1511 618 found = _Prefix()
+1512 619 charset: list[Item] = []   # not used
+1513 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
+1515 622 found = _get_literal_prefix(pattern, flags)
+1516 624 if not found.prefix:
+1517 625 first = _get_charset_prefix(pattern, flags)
+1520 626 if first is not None and len(first) > 0:
+1522 627 charset, hascased = _optimize_charset(first, CASED)
+1526 628 assert not hascased
+1529 629 if _is_charset_all(charset):
+1530 630 charset = []
+1537 631 prefix = found.prefix
+1538 633 code.append(INFO)
+1539 634 skip = len(code)
+1540 635 code.append(0)
+1541 637 mask = 0
+1542 638 if prefix:
+1543 639 mask = SRE_INFO_PREFIX
+1544 640 if found.skip < 0 and found.got_all:
+1545 641 mask = mask | SRE_INFO_LITERAL
+1547 642 elif charset:
+1548 643 mask = mask | SRE_INFO_CHARSET
+1550 644 code.append(mask)
+1551 646 code.append(min(lo, MAXCODE))
+1552 647 code.append(hi)
+1553 649 if prefix:
+1554 650 code.append(len(prefix))   # length
+1555 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
+1556 652 code.extend(prefix)
+1558 654 code.extend(_generate_overlap_table(prefix))
+1561 655 elif charset:
+1562 656 _compile_charset(charset, flags, code)
+1564 657 code[skip] = len(code) - skip
+1573 660 def make_code(p: SubPattern, flags: int) -> list[int]:
+1577 662 flags = p.state.flags | flags
+1578 663 code: list[int] = []
+1580 666 _compile_info(code, p, flags)
+1582 669 _compile(code, p, flags)
+1584 671 code.append(SUCCESS)
+1586 673 return code
+1594 676 def _hex_code(code: list[int]) -> str:
+1597 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
+1606 819 def _count(n: int) -> str:
+1611 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
+1626 823 def dis(code: list[int]) -> None:
+1631 824 _Dis(code).dis(0, len(code))
+1635 23 from ._casefix import EXTRA_CASES
 file re._engine.cppm ../../stdlib/re/_engine.py
 121 172 class _Node:
 148 332 class _Linker:

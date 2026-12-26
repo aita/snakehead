@@ -1,0 +1,61 @@
+snakehead-sourcemap 1
+file list_filled.cppm list_filled.py
+25 3 class Counter:
+46 31 def change() -> int:
+file list_filled.impl.cpp list_filled.py
+25 4 def __init__(self) -> None:
+27 5 self.n = 0
+31 7 def next(self) -> int:
+33 8 self.n += 1
+34 9 return self.n
+38 12 def rows(c: Counter, k: int) -> list[int]:
+42 13 x = 5
+44 14 out = [x] * c.next()
+48 15 x = 7
+50 16 out += [x] * k
+52 17 return out
+f 39 53 12 rows
+56 20 def shared(c: Counter) -> None:
+62 21 xs = [c] * 3
+63 22 xs[0].n += 10
+65 23 print([y.n for y in xs], xs[0] is xs[2])
+72 24 names = ["a"] * c.next()
+76 25 print(len(names), names[0], names[-1])
+f 57 80 20 shared
+82 31 def change() -> int:
+84 33 v += 100
+85 34 return 2
+89 28 def moved(c: Counter) -> None:
+94 29 v = 1
+96 31 def change() -> int:
+99 36 print([v] * change(), v)
+106 37 print(change() * [v], v)
+f 90 109 28 moved
+112 40 def large(n: int) -> None:
+117 41 try:
+119 42 print(len([0] * n))
+l 118 121
+123 44 print(type(e).__name__, e)
+l 122 127
+f 113 128 40 large
+131 47 def main() -> None:
+135 48 c = Counter()
+140 49 print(rows(c, 2), rows(c, -3), rows(c, 0))
+144 50 shared(c)
+145 51 moved(c)
+146 52 flags: list[bool] = [True] * 4
+147 53 halves: list[float] = [0.5] * 3
+148 54 none: int | None = None
+149 55 empty = [none] * 3
+150 56 empty[1] = 4
+151 57 print(flags, halves, empty, [1.0] * 1)
+153 58 grid = [[0] * 3 for _ in range(2)]
+158 59 grid[1][2] = 8
+159 60 print(grid)
+160 61 big = [2**70] * 2
+165 62 print(big)
+168 63 for n in (0, -1, 2**61, 2**63 + c.next()):
+176 64 large(n)
+f 132 179 47 main
+182 67 main()
+f 183 187 1 <module>

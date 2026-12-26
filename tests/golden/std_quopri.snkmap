@@ -2,108 +2,108 @@ snakehead-sourcemap 1
 file binascii.cppm ../../stdlib/binascii.py
 file binascii.impl.cpp ../../stdlib/binascii.py
 36 34 def _values(alphabet: bytes) -> list[int]:
-38 36 table = [64] * 256
-41 37 for i in range(len(alphabet)):
-51 38 table[alphabet[i]] = i
-58 39 return table
-62 173 def _crc_table() -> list[int]:
-64 174 table: list[int] = []
-65 175 for n in range(256):
-66 176 c = n
-67 177 for k in range(8):
-68 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-72 179 table.append(c)
-74 180 return table
-83 194 def a2b_qp(data: bytes, header: bool = False) -> bytes:
-87 196 out = bytearray()
-88 197 at = 0
-89 198 n = len(data)
-90 199 while at < n:
-91 200 c = data[at]
-92 201 if c == 61:  # =
-93 202 at += 1
-94 203 if at >= n:
-95 204 break
-97 205 c = data[at]
-98 206 if c == 10 or c == 13:  # a soft line break
-99 207 if c != 10:
-100 208 while at < n and data[at] != 10:
-101 209 at += 1
-104 210 if at < n:
-105 211 at += 1
-107 212 elif c == 61:  # (a broken case from a broken qp)
-108 213 out.append(61)
-109 214 at += 1
-110 215 elif at + 1 < n and _hex_value(c) >= 0 and _hex_value(data[at + 1]) >= 0:
-112 216 out.append(_hex_value(c) << 4 | _hex_value(data[at + 1]))
-114 217 at += 2
-116 219 out.append(61)
-118 220 elif header and c == 95:  # _
-119 221 out.append(32)
-120 222 at += 1
-122 224 out.append(c)
-123 225 at += 1
-127 226 return bytes(out)
-135 229 def _hex_value(c: int) -> int:
-137 230 if 48 <= c <= 57:
-138 231 return c - 48
-140 232 if 65 <= c <= 70:
-141 233 return c - 55
-143 234 if 97 <= c <= 102:
-144 235 return c - 87
-146 236 return -1
-151 242 def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header: bool) -> bool:
-156 243 c = data[at]
-159 244 n = len(data)
-160 245 return (c > 126 or c == 61 or (header and c == 95)
-162 246 or (c == 46 and linelen == 0 and (at + 1 == n or data[at + 1] == 10 or data[at + 1] == 13 or data[at + 1] == 0))
-169 252 def _quoted(out: bytearray, c: int) -> None:
-173 253 out.append(61)
-175 254 out.append(_HEX_UPPER[c >> 4])
-179 255 out.append(_HEX_UPPER[c & 15])
-186 258 def _soft_break(out: bytearray, crlf: bool) -> None:
-190 259 out.append(61)
-191 260 if crlf:
-192 261 out.append(13)
-194 262 out.append(10)
-204 265 def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False) -> bytes:
-208 267 n = len(data)
-210 268 first = data.find(b"\n")
-212 270 crlf = first > 0 and data[first - 1] == 13
-219 271 out = bytearray()
-220 272 at = 0
-221 273 linelen = 0
-222 274 while at < n:
-223 275 c = data[at]
-248 276 if _must_quote(data, at, linelen, quotetabs, istext, header):
-251 277 if linelen + 3 >= _MAXLINE:
-252 278 _soft_break(out, crlf)
-253 279 linelen = 0
-255 280 _quoted(out, c)
-256 281 at += 1
-257 282 linelen += 3
-258 283 elif istext and (c == 10 or (at + 1 < n and c == 13 and data[at + 1] == 10)):
-259 284 linelen = 0
-260 286 if len(out) and (out[-1] == 32 or out[-1] == 9):
-261 287 last = out.pop()
-262 288 _quoted(out, last)
-264 289 if crlf:
-265 290 out.append(13)
-267 291 out.append(10)
-268 292 at += 2 if c == 13 else 1
-270 294 if at + 1 != n and data[at + 1] != 10 and linelen + 1 >= _MAXLINE:
-271 295 _soft_break(out, crlf)
-272 296 linelen = 0
-274 297 linelen += 1
-275 298 out.append(95 if header and c == 32 else c)
-276 299 at += 1
-280 300 return bytes(out)
-284 29 _HEX = b"0123456789abcdef"
-287 30 _HEX_UPPER = b"0123456789ABCDEF"
-288 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-293 42 _BASE64_VALUES = _values(_BASE64)
-297 183 _CRC = _crc_table()
-303 29 _HEX = b"0123456789abcdef"
+41 36 table = [64] * 256
+44 37 for i in range(len(alphabet)):
+56 38 table[alphabet[i]] = i
+63 39 return table
+67 173 def _crc_table() -> list[int]:
+69 174 table: list[int] = []
+70 175 for n in range(256):
+71 176 c = n
+72 177 for k in range(8):
+73 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+77 179 table.append(c)
+79 180 return table
+88 194 def a2b_qp(data: bytes, header: bool = False) -> bytes:
+92 196 out = bytearray()
+93 197 at = 0
+94 198 n = len(data)
+95 199 while at < n:
+96 200 c = data[at]
+97 201 if c == 61:  # =
+98 202 at += 1
+99 203 if at >= n:
+100 204 break
+102 205 c = data[at]
+103 206 if c == 10 or c == 13:  # a soft line break
+104 207 if c != 10:
+105 208 while at < n and data[at] != 10:
+106 209 at += 1
+109 210 if at < n:
+110 211 at += 1
+112 212 elif c == 61:  # (a broken case from a broken qp)
+113 213 out.append(61)
+114 214 at += 1
+115 215 elif at + 1 < n and _hex_value(c) >= 0 and _hex_value(data[at + 1]) >= 0:
+117 216 out.append(_hex_value(c) << 4 | _hex_value(data[at + 1]))
+119 217 at += 2
+121 219 out.append(61)
+123 220 elif header and c == 95:  # _
+124 221 out.append(32)
+125 222 at += 1
+127 224 out.append(c)
+128 225 at += 1
+132 226 return bytes(out)
+140 229 def _hex_value(c: int) -> int:
+142 230 if 48 <= c <= 57:
+143 231 return c - 48
+145 232 if 65 <= c <= 70:
+146 233 return c - 55
+148 234 if 97 <= c <= 102:
+149 235 return c - 87
+151 236 return -1
+156 242 def _must_quote(data: bytes, at: int, linelen: int, quotetabs: bool, istext: bool, header: bool) -> bool:
+161 243 c = data[at]
+164 244 n = len(data)
+165 245 return (c > 126 or c == 61 or (header and c == 95)
+167 246 or (c == 46 and linelen == 0 and (at + 1 == n or data[at + 1] == 10 or data[at + 1] == 13 or data[at + 1] == 0))
+174 252 def _quoted(out: bytearray, c: int) -> None:
+178 253 out.append(61)
+180 254 out.append(_HEX_UPPER[c >> 4])
+184 255 out.append(_HEX_UPPER[c & 15])
+191 258 def _soft_break(out: bytearray, crlf: bool) -> None:
+195 259 out.append(61)
+196 260 if crlf:
+197 261 out.append(13)
+199 262 out.append(10)
+209 265 def b2a_qp(data: bytes, quotetabs: bool = False, istext: bool = True, header: bool = False) -> bytes:
+213 267 n = len(data)
+215 268 first = data.find(b"\n")
+217 270 crlf = first > 0 and data[first - 1] == 13
+224 271 out = bytearray()
+225 272 at = 0
+226 273 linelen = 0
+227 274 while at < n:
+228 275 c = data[at]
+253 276 if _must_quote(data, at, linelen, quotetabs, istext, header):
+256 277 if linelen + 3 >= _MAXLINE:
+257 278 _soft_break(out, crlf)
+258 279 linelen = 0
+260 280 _quoted(out, c)
+261 281 at += 1
+262 282 linelen += 3
+263 283 elif istext and (c == 10 or (at + 1 < n and c == 13 and data[at + 1] == 10)):
+264 284 linelen = 0
+265 286 if len(out) and (out[-1] == 32 or out[-1] == 9):
+266 287 last = out.pop()
+267 288 _quoted(out, last)
+269 289 if crlf:
+270 290 out.append(13)
+272 291 out.append(10)
+273 292 at += 2 if c == 13 else 1
+275 294 if at + 1 != n and data[at + 1] != 10 and linelen + 1 >= _MAXLINE:
+276 295 _soft_break(out, crlf)
+277 296 linelen = 0
+279 297 linelen += 1
+280 298 out.append(95 if header and c == 32 else c)
+281 299 at += 1
+285 300 return bytes(out)
+289 29 _HEX = b"0123456789abcdef"
+292 30 _HEX_UPPER = b"0123456789ABCDEF"
+293 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+298 42 _BASE64_VALUES = _values(_BASE64)
+302 183 _CRC = _crc_table()
+308 29 _HEX = b"0123456789abcdef"
 file quopri.cppm ../../stdlib/quopri.py
 file quopri.impl.cpp ../../stdlib/quopri.py
 33 18 def encodestring(s: bytes, quotetabs: bool = False, header: bool = False) -> bytes:

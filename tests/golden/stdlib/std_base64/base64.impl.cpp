@@ -264,7 +264,7 @@ bytes _b32decode(bytes alphabet, bytes s, bool casefold, bytes map01)
             (Int) k_from_2, (Int) k_to_2, (py::RangeLoop<true>) k_range_2, (Int) k_big_2, (Int) v,
             (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(-1, 256);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 32; i++) {
         // L94: rev[alphabet[i]] = i
@@ -658,7 +658,7 @@ bytes b85decode(bytes b)
             (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) v,
             (str) value_2, (str) value_3);
 
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(-1, 256);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 85; i++) {
         // L199: rev[_b85alphabet[i]] = i

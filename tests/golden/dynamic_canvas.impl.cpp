@@ -37,7 +37,8 @@ SNK_SMALL void Canvas::init_(Int w, Int h)
             SNK_KEEP(tmp_1); SNK_DROP(h); SNK_CHECK_GC(15);
     this->buf = py::stored<bytearray>(this, tmp_1);  SNK_DROP(tmp_1);
     // L16: self.depth = [0.0] * w
-    list<double> value_1 = list<double>{0.0} * w;  SNK_KEEP(value_1); SNK_DROP(w); SNK_CHECK_GC(16);
+    list<double> value_1 = list<double>::filled(0.0, w);
+            SNK_KEEP(value_1); SNK_DROP(w); SNK_CHECK_GC(16);
     this->depth = py::stored<list<double>>(this, value_1);
 }
 

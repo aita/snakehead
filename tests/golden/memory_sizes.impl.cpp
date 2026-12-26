@@ -33,7 +33,7 @@ SNK_SMALL Int small_repeats()
 {
     SNK_DEF("small_repeats", 10, Int);  SNK_ROOTS((list<double>) row);
 
-    list<double> row = list<double>{0.5} * 4;  SNK_KEEP(row); SNK_GC();
+    list<double> row = list<double>::filled(0.5, 4);  SNK_KEEP(row); SNK_GC();
     return py::small(py::len(row).value() + py::len(str("-") * 3).value() +
             py::len(2 * py::bytes_literal<"ab">()).value());
 }
@@ -59,7 +59,7 @@ void lists(Int n)
 
     SNK_TRY {
         // L22: print(len([0] * n))
-        list<Int> value_1 = list<Int>{0} * n;  SNK_KEEP(value_1); SNK_CHECK_GC(22);
+        list<Int> value_1 = list<Int>::filled(0, n);  SNK_KEEP(value_1); SNK_CHECK_GC(22);
         py::print(py::len(value_1));  SNK_DROP(value_1); SNK_GC();
     } SNK_EXCEPT(MemoryError, e) {
         memory_sizes::show("[0] * n", e);  SNK_CHECK_GC(24);
@@ -94,11 +94,11 @@ void lists(Int n)
     } SNK_EXCEPT(MemoryError, e) {
         memory_sizes::show("words * 2**61", e);  SNK_CHECK(43);
     } SNK_END_GUARD  SNK_DROP(words); SNK_PASS();
-    list<Int> empty = list<Int>{5} * 0;  SNK_KEEP(empty); SNK_GC();
+    list<Int> empty = list<Int>::filled(5, 0);  SNK_KEEP(empty); SNK_GC();
     // L45: print(len(empty * n), len([7] * -n))
     list<Int> value_5 = empty * n;  SNK_KEEP(value_5); SNK_DROP(empty); SNK_CHECK_GC(45);
     Int snk_u = py::len(value_5);  SNK_KEEP(snk_u); SNK_DROP(value_5);
-    list<Int> value_6 = list<Int>{7} * -n;  SNK_KEEP(value_6); SNK_DROP(n); SNK_CHECK_GC(45);
+    list<Int> value_6 = list<Int>::filled(7, -n);  SNK_KEEP(value_6); SNK_DROP(n); SNK_CHECK_GC(45);
     py::print(snk_u, py::len(value_6));  SNK_DROP(value_6); SNK_GC();
 }
 

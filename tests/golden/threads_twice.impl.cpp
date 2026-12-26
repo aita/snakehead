@@ -96,11 +96,11 @@ void change(Box* box)
         snk_u.extend(value_1);  SNK_DROP(snk_u);
         // L50: box.nums.extend([k % 100 + 1] * (k % 30))
         list<Int> snk_u_1 = py::load(box->nums);  SNK_KEEP(snk_u_1);
-        list<Int> value_2 = list<Int>{(k % 100).value() + 1} * (k % 30);  SNK_CHECK(50);
+        list<Int> value_2 = list<Int>::filled((k % 100).value() + 1, k % 30);  SNK_CHECK(50);
         snk_u_1.extend(value_2);  SNK_DROP(snk_u_1);
         // L51: box.floats.extend([1.0] * (k % 30))
         list<double> snk_u_2 = py::load(box->floats);  SNK_KEEP(snk_u_2);
-        list<double> value_3 = list<double>{1.0} * (k % 30);  SNK_CHECK(51);
+        list<double> value_3 = list<double>::filled(1.0, k % 30);  SNK_CHECK(51);
         snk_u_2.extend(value_3);  SNK_DROP(snk_u_2);
         if (k % 3 == 0) {
             py::load(box->words).clear();

@@ -1544,14 +1544,14 @@ Status allocate_shared(std::size_t bytes, void **out) noexcept
         const std::uint64_t stamp = g_shared_stamp.load(std::memory_order_acquire);
         if (r.shared_stamp != stamp) [[unlikely]] {
             for (std::size_t i = 0; i < size_classes; ++i) {
-                r.shared_classes[i] = detail::SizeClass{};
+                r.shared_classes[i] = {};
                 r.shared_held[i] = nullptr;
             }
             r.shared_stamp = stamp;
         }
         const std::size_t k = (bytes - 1) / alignment;
         const std::size_t cell = (k + 1) * alignment;
-        detail::SizeClass &c = r.shared_classes[k];
+        detail::SharedClass &c = r.shared_classes[k];
         if (c.free != nullptr) {
             p = c.free;
             c.free = *static_cast<void **>(p);

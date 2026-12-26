@@ -343,7 +343,7 @@ void main()
     Any held57_8 = xs;  SNK_KEEP(held57_8);
     bool held57_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(Int(2)), xs}));
             SNK_CHECK_GC(57);
-    Any held57_10 = py::dyn::add(py::box(list<Any>{py::box(Int(1))} * 3), xs);
+    Any held57_10 = py::dyn::add(py::box(list<Any>::filled(py::box(Int(1)), 3)), xs);
             SNK_KEEP(held57_10); SNK_CHECK_GC(57);
     py::print_with(" ", " ", held57, held57_2);  SNK_CHECK_GC(57);
     py::print_with(" ", " ", held57_3);  SNK_CHECK_GC(57);

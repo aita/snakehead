@@ -53,7 +53,7 @@ void add(Int n, Int k)
             SNK_REQUIRE(py::load_global(threads_array::floats).item(k, item_1), 13);
             SNK_REQUIRE(py::load_global(threads_array::floats).put(k, item_1 + 1.0), 13);
             if (i_big_1 % 10 == 9) {
-                py::array_extend(py::load_global(threads_array::shared), list<Int>{k} * 3);
+                py::array_extend(py::load_global(threads_array::shared), list<Int>::filled(k, 3));
                         SNK_CHECK(15);
                 // L16: shared.extend(array("I", [k]))
                 py::array<Int> tmp_1 = py::array_of_list<Int, 'I'>(list<Int>{k});  SNK_CHECK(16);
@@ -72,8 +72,8 @@ void add(Int n, Int k)
                 SNK_REQUIRE(py::load_global(threads_array::floats).item(k, item_2), 13);
                 SNK_REQUIRE(py::load_global(threads_array::floats).put(k, item_2 + 1.0), 13);
                 if (Int(i) % 10 == 9) {
-                    py::array_extend(py::load_global(threads_array::shared), list<Int>{k} * 3);
-                            SNK_CHECK(15);
+                    py::array_extend(py::load_global(threads_array::shared),
+                            list<Int>::filled(k, 3));  SNK_CHECK(15);
                     // L16: shared.extend(array("I", [k]))
                     py::array<Int> tmp_2 = py::array_of_list<Int, 'I'>(list<Int>{k});
                             SNK_CHECK(16);
@@ -258,7 +258,7 @@ void snk_h_top()
     py::store_global(threads_array::shared,
             py::stored_global<py::array<Int>>(py::array_new<Int, 'I'>()));  SNK_GC();
     // L5: floats = array("d", [0.0] * 8)
-    py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0} * 8);
+    py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>::filled(0.0, 8));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     py::store_global(threads_array::floats, py::stored_global<py::array<double>>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(5);

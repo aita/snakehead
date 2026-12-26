@@ -75,9 +75,10 @@ Int Node::twice()
 // L26: def grown(self, k: int) -> int:
 SNK_SMALL Int Node::grown(Int k)
 {
-    SNK_DEF("grown", 26, Int);
+    SNK_DEF("grown", 26, Int);  SNK_ROOTS(this, k);
 
-    this->items = py::stored<list<Int>>(this, this->items + list<Int>{k} * 3);  SNK_GC_WITH(this);
+    this->items = py::stored<list<Int>>(this, this->items + list<Int>::filled(k, 3));
+            SNK_DROP(k); SNK_GC();
     return py::len(this->items);
 }
 

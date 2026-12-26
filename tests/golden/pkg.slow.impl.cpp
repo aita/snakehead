@@ -21,10 +21,10 @@ constexpr const char* snk_file_ = "pkg/slow.py";
 // L1: def fill(n: int) -> list[int]:
 SNK_SMALL list<Int> fill(Int n)
 {
-    SNK_DEF("fill", 1, list<Int>);
+    SNK_DEF("fill", 1, list<Int>);  SNK_ROOTS((list<Int>) value_1);
 
     // L2: return [n] * n
-    list<Int> value_1 = list<Int>{n} * n;  SNK_CHECK(2); SNK_GC_WITH(value_1);
+    list<Int> value_1 = list<Int>::filled(n, n);  SNK_KEEP(value_1); SNK_CHECK_GC(2);
     return value_1;
 }
 

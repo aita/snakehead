@@ -2243,50 +2243,50 @@ l 6908 6911
 file binascii.cppm ../../stdlib/binascii.py
 file binascii.impl.cpp ../../stdlib/binascii.py
 36 34 def _values(alphabet: bytes) -> list[int]:
-38 36 table = [64] * 256
-41 37 for i in range(len(alphabet)):
-51 38 table[alphabet[i]] = i
-58 39 return table
-67 45 def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
-72 47 out = bytearray()
-73 48 n = len(data)
-74 49 group = 0
-75 50 mark = 0
-76 51 if sep:
-77 52 if len(sep) != 1:
-79 53 raise ValueError("sep must be length 1.")
-82 54 mark = ord(sep)
-84 55 if mark > 127:
-86 56 raise ValueError("sep must be ASCII.")
-88 57 group = abs(bytes_per_sep)
-91 58 for i in range(n):
-92 60 if group and i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
-94 61 out.append(mark)
-96 62 b = data[i]
-98 63 out.append(_HEX[b >> 4])
-102 64 out.append(_HEX[b & 15])
-107 65 return bytes(out)
-112 68 def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
-117 70 return b2a_hex(data, sep, bytes_per_sep)
-126 173 def _crc_table() -> list[int]:
-128 174 table: list[int] = []
-129 175 for n in range(256):
-130 176 c = n
-131 177 for k in range(8):
-132 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-136 179 table.append(c)
-138 180 return table
-147 186 def crc32(data: bytes, value: int = 0, /) -> int:
-151 188 crc = (value & 0xFFFFFFFF) ^ 0xFFFFFFFF
-156 189 for i in range(len(data)):
-167 190 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-184 191 return crc ^ 0xFFFFFFFF
-188 29 _HEX = b"0123456789abcdef"
-191 30 _HEX_UPPER = b"0123456789ABCDEF"
-192 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-197 42 _BASE64_VALUES = _values(_BASE64)
-201 183 _CRC = _crc_table()
-207 29 _HEX = b"0123456789abcdef"
+41 36 table = [64] * 256
+44 37 for i in range(len(alphabet)):
+56 38 table[alphabet[i]] = i
+63 39 return table
+72 45 def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+77 47 out = bytearray()
+78 48 n = len(data)
+79 49 group = 0
+80 50 mark = 0
+81 51 if sep:
+82 52 if len(sep) != 1:
+84 53 raise ValueError("sep must be length 1.")
+87 54 mark = ord(sep)
+89 55 if mark > 127:
+91 56 raise ValueError("sep must be ASCII.")
+93 57 group = abs(bytes_per_sep)
+96 58 for i in range(n):
+97 60 if group and i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
+99 61 out.append(mark)
+101 62 b = data[i]
+103 63 out.append(_HEX[b >> 4])
+107 64 out.append(_HEX[b & 15])
+112 65 return bytes(out)
+117 68 def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+122 70 return b2a_hex(data, sep, bytes_per_sep)
+131 173 def _crc_table() -> list[int]:
+133 174 table: list[int] = []
+134 175 for n in range(256):
+135 176 c = n
+136 177 for k in range(8):
+137 178 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+141 179 table.append(c)
+143 180 return table
+152 186 def crc32(data: bytes, value: int = 0, /) -> int:
+156 188 crc = (value & 0xFFFFFFFF) ^ 0xFFFFFFFF
+161 189 for i in range(len(data)):
+172 190 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+189 191 return crc ^ 0xFFFFFFFF
+193 29 _HEX = b"0123456789abcdef"
+196 30 _HEX_UPPER = b"0123456789ABCDEF"
+197 31 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+202 42 _BASE64_VALUES = _values(_BASE64)
+206 183 _CRC = _crc_table()
+212 29 _HEX = b"0123456789abcdef"
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
 file hashlib.impl.cpp ../../stdlib/hashlib.py

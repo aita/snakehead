@@ -1382,6 +1382,10 @@ Int isqrt(Int n)
 Int comb(Int n, Int k)
 {
     SNK_LIB_FRAME(Int);
+    SNK_ROOTS_IN(py::ctx(), n, k, (list<Int>) comp, (Int) j_from_1, (Int) j_to_1,
+            (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (list<Int>) factors,
+            (list<bool>) composite, (Int) first, (Int) e, (Int) p_from_1, (Int) p_to_1,
+            (py::RangeLoop<true>) p_range_1, (Int) p_big_1);
 
     if (n < 0) {
         // L748: raise ValueError("n must be a non-negative integer")
@@ -1396,19 +1400,21 @@ Int comb(Int n, Int k)
     if (k > n) {
         return 0;
     }
-    k = py::min_of<Int>(k, n - k);
-    list<Int> comp;
+    k = py::min_of<Int>(k, n - k);  SNK_KEEP(k);
+    list<Int> comp;  SNK_KEEP(comp);
     // L758: [n - k + j for j in range(1, k + 1)]
-    Int j_from_1 = Int(1);
-    Int j_to_1 = k + 1;
+    Int j_from_1 = Int(1);  SNK_KEEP(j_from_1);
+    Int j_to_1 = k + 1;  SNK_KEEP(j_to_1);
     std::int64_t j_a_1 = 0;
     std::int64_t j_b_1 = 0;
     bool j_cut_1 = false;
     py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+            SNK_KEEP(j_from_1, j_to_1);
     if (j_cut_1) {
         py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-        Int j_big_1;
-        for (; j_range_1.next(j_big_1); ) {
+                SNK_KEEP(j_range_1);
+        Int j_big_1;  SNK_KEEP(j_big_1);
+        for (; j_range_1.next(j_big_1); ) {  SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1);
             comp.append(py::own::add<1>(n - k, j_big_1));
         }
     } else {
@@ -1416,12 +1422,12 @@ Int comb(Int n, Int k)
             comp.append(py::own::add<1>(n - k, py::small(j_2)));
         }
     }
-    list<Int> factors = comp;
+    list<Int> factors = comp;  SNK_KEEP(factors); SNK_DROP(comp);
     // L759: composite = [False] * (k + 1)
-    list<bool> value_1 = list<bool>{false} * (k + 1);  SNK_CHECK(759);
-    list<bool> composite = value_1;
-    Int first = py::own::add<1>(n - k, Int(1));
-    Int e;
+    list<bool> value_1 = list<bool>::filled(false, k + 1);  SNK_CHECK(759);
+    list<bool> composite = value_1;  SNK_KEEP(composite);
+    Int first = py::own::add<1>(n - k, Int(1));  SNK_KEEP(first); SNK_DROP(n);
+    Int e;  SNK_KEEP(e);
     // L761: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
@@ -1440,16 +1446,18 @@ Int comb(Int n, Int k)
     //                   factors[j] //= p
     //                   e -= 1
     //               j += p
-    Int p_from_1 = Int(2);
-    Int p_to_1 = k + 1;
+    Int p_from_1 = Int(2);  SNK_KEEP(p_from_1);
+    Int p_to_1 = k + 1;  SNK_KEEP(p_to_1);
     std::int64_t p_a_1 = 0;
     std::int64_t p_b_1 = 0;
     bool p_cut_1 = false;
     py::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr, &p_cut_1);
+            SNK_KEEP(p_from_1, p_to_1);
     if (p_cut_1) {
         py::RangeLoop<true> p_range_1 = py::RangeLoop<true>(p_from_1, p_to_1, 1);
-        Int p_big_1;
-        for (; p_range_1.next(p_big_1); ) {
+                SNK_KEEP(p_range_1);
+        Int p_big_1;  SNK_KEEP(p_big_1);
+        for (; p_range_1.next(p_big_1); ) {  SNK_KEEP(p_big_1); SNK_KEEP_MOVED(p_range_1);
             if (composite.unchecked(p_big_1.value())) {
                 continue;
             }
@@ -1458,11 +1466,11 @@ Int comb(Int n, Int k)
                 composite.set_unchecked(m, true);
                 m += p_big_1.value();
             }
-            py::replace(e, Int(0));
+            py::replace(e, Int(0));  SNK_KEEP(e);
             Int q = k;
             while (q > 0) {
                 q = py::floordiv(q, Int(p_big_1));
-                e = py::own::add<1>(e, q);
+                e = py::own::add<1>(e, q);  SNK_KEEP(e);
             }
             Int j =
                     py::small(py::mod64(p_big_1.value() - (first % p_big_1).value(),
@@ -1482,7 +1490,7 @@ Int comb(Int n, Int k)
                         break;
                     factors.set_unchecked(j.value(),
                             py::floordiv(factors.unchecked(j.value()), Int(p_big_1)));
-                    e = py::own::sub<1>(e, Int(1));
+                    e = py::own::sub<1>(e, Int(1));  SNK_KEEP(e);
                 }
                 j += p_big_1;
             }
@@ -1497,11 +1505,11 @@ Int comb(Int n, Int k)
                 composite.set_unchecked(m, true);
                 m += p;
             }
-            py::replace(e, Int(0));
+            py::replace(e, Int(0));  SNK_KEEP(e);
             Int q = k;
             while (q > 0) {
                 q = py::floordiv(q, Int(p));
-                e = py::own::add<1>(e, q);
+                e = py::own::add<1>(e, q);  SNK_KEEP(e);
             }
             Int j = py::small(py::mod64(p - (first % py::small(p)).value(), p));
             while (e > 0) {
@@ -1519,7 +1527,7 @@ Int comb(Int n, Int k)
                         break;
                     factors.set_unchecked(j.value(),
                             py::floordiv(factors.unchecked(j.value()), Int(p)));
-                    e = py::own::sub<1>(e, Int(1));
+                    e = py::own::sub<1>(e, Int(1));  SNK_KEEP(e);
                 }
                 j += p;
             }

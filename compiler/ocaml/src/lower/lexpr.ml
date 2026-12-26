@@ -337,6 +337,13 @@ and read_only (y : expr) =
   | Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> a.ty = TInt && positive_constant b && read_only a
   | _ -> false
 
+(* An expression with no effect and no error whose value nothing evaluated after it can change; as a value of
+   unknown type too. *)
+let rec unchanging (x : expr) =
+  match x.e with
+  | Call (Builtin { bk = AnyBox; _ }, [ y ], _) | Widen y -> unchanging y
+  | _ -> An.expr_level x = An.Pure && An.stable x && not (Semantic.Effects.expr_fails x)
+
 (* ... whose value is an int, where more than one operation gains by it *)
 let wide_tree place (x : expr) =
   wide_step place x && match x.e with Arith (_, a, b) -> wide_step place a || wide_step place b | _ -> false
@@ -1563,6 +1570,11 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ (x, _); (y, _) ] -> (x, y) | _ -> assert false in
     (pre, C.Call (C.Id "snakehead::tuple_concat", [ ca; cb ]), KNone)
+  | Arith (Syntax.Ast.Mult, { e = ListLit [ x ]; ty = TList _ as list; _ }, n) when n.ty = TInt && unchanging x ->
+    (* [None] * n, of an element that n's evaluation cannot change: the one list, no display first *)
+    let pre, xs = seq_k fx sx [ (x, "", false); (n, "", false) ] in
+    let (cx, _), (cn, _) = match xs with [ x; n ] -> (x, n) | _ -> assert false in
+    (pre, C.Call (C.Id (cty list ^ "::filled"), [ cx; cn ]), KNone)
   | Arith _ when low_mask fx.place e <> None ->
     (* only the low 64 bits are read: no intermediate is made, whatever its size *)
     let module B = Syntax.Bigint in

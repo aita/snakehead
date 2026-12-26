@@ -267,7 +267,7 @@ void main()
             (Int) i_by_2);
 
     // L52: xs = [0] * (2 + len(sys.argv))
-    list<Int> value_1 = list<Int>{0} * (2 + py::len(py::sys::argv).value());
+    list<Int> value_1 = list<Int>::filled(0, 2 + py::len(py::sys::argv).value());
             SNK_KEEP(value_1); SNK_CHECK_GC(52);
     list<Int> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
     list<Int> big;  SNK_KEEP(big);

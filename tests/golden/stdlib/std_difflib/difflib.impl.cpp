@@ -8693,26 +8693,25 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
     Any i = py::dyn::unbound();  SNK_CHECK(1956);
     Any flag = py::dyn::unbound();  SNK_CHECK(1956);
             SNK_ROOTS_IN(py::ctx(), this, fromlist, tolist, flaglist, context, numlines, toprefix,
-                    next_id, next_href, num_chg, in_change, last, i, flag, (Any) tmp_1,
-                    (list<Any>) tmp_2, (Int) tmp_3, (list<Any>) value_1, (list<Any>) tmp_4,
-                    (Int) tmp_5, (list<Any>) value_2, (std::pair<Any, Any>) values_1,
-                    (Int) count1966_22, (Any) counted1966_22, (Iterator<Any>*) tmp_6,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_17);
+                    next_id, next_href, num_chg, in_change, last, i, flag, (Any) tmp_1, (Any) tmp_2,
+                    (Int) tmp_3, (list<Any>) value_1, (Any) tmp_4, (Int) tmp_5, (list<Any>) value_2,
+                    (std::pair<Any, Any>) values_1, (Int) count1966_22, (Any) counted1966_22,
+                    (Iterator<Any>*) tmp_6, (Iterator<Any>*) generator_1,
+                    (py::shadow::ErasedWide) held, (Any) tmp_9, (Any) tmp_10, (Any) tmp_17);
     // L1959: toprefix = self._prefix[1]
 
     Any tmp_1 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(1959);
     toprefix = py::dyn::getitem(tmp_1, py::box(Int(1)));  SNK_KEEP(toprefix); SNK_CHECK(1959);
 
     // L1962: next_id = ['']*len(flaglist)
-    list<Any> tmp_2 = list<Any>{py::box(str(""))};  SNK_KEEP(tmp_2);
+    Any tmp_2 = py::box(str(""));  SNK_KEEP(tmp_2);
     Int tmp_3 = py::dyn::len(flaglist);  SNK_KEEP(tmp_3); SNK_CHECK(1962);
-    list<Any> value_1 = tmp_2 * tmp_3;  SNK_KEEP(value_1); SNK_CHECK(1962);
+    list<Any> value_1 = list<Any>::filled(tmp_2, tmp_3);  SNK_KEEP(value_1); SNK_CHECK(1962);
     next_id = py::box(value_1);  SNK_KEEP(next_id);
     // L1963: next_href = ['']*len(flaglist)
-    list<Any> tmp_4 = list<Any>{py::box(str(""))};  SNK_KEEP(tmp_4);
+    Any tmp_4 = py::box(str(""));  SNK_KEEP(tmp_4);
     Int tmp_5 = py::dyn::len(flaglist);  SNK_KEEP(tmp_5); SNK_CHECK(1963);
-    list<Any> value_2 = tmp_4 * tmp_5;  SNK_KEEP(value_2); SNK_CHECK(1963);
+    list<Any> value_2 = list<Any>::filled(tmp_4, tmp_5);  SNK_KEEP(value_2); SNK_CHECK(1963);
     next_href = py::box(value_2);  SNK_KEEP(next_href);
     // L1964: num_chg, in_change = 0, False
     std::pair<Any, Any> values_1 = std::pair<Any, Any>{py::box(Int(0)), py::box(false)};

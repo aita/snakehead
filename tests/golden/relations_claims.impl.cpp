@@ -30,10 +30,10 @@ constexpr const char* snk_file_ = "relations_claims.py";
 // L77: def __init__(self, size: int) -> None:
 SNK_SMALL void Ring::init_(Int size)
 {
-    SNK_DEF("__init__", 77, void);
+    SNK_DEF("__init__", 77, void);  SNK_ROOTS(this, (list<Int>) value_1);
 
     // L78: self.items = [0] * size
-    list<Int> value_1 = list<Int>{0} * size;  SNK_CHECK(78); SNK_GC_WITH(this, value_1);
+    list<Int> value_1 = list<Int>::filled(0, size);  SNK_KEEP(value_1); SNK_CHECK_GC(78);
     this->items = py::stored<list<Int>>(this, value_1);
     this->at = 0;
 }
