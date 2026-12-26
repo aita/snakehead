@@ -673,7 +673,7 @@ inline const py::dyn::ClassTable snk_dyn_DictBase_{&DictBase::descriptor, snk_dy
         1, snk_dyn_DictBase_methods_, 20, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<DictBase*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<DictBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<DictBase>()))); },
         "DictBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<DictBase>};
 inline const bool snk_dyn_DictBase_registered_ = py::dyn::register_class(&snk_dyn_DictBase_);
 
@@ -733,8 +733,8 @@ inline const py::dyn::ClassTable snk_dyn_defaultdict_{&defaultdict::descriptor,
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<defaultdict>(), a0_, a1_, a2_))); }, "defaultdict.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<defaultdict>};
+        py::init_rooted(py::make<defaultdict>(), a0_, a1_, a2_))); }, "defaultdict.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<defaultdict>};
 inline const bool snk_dyn_defaultdict_registered_ = py::dyn::register_class(&snk_dyn_defaultdict_);
 
 // the names of class _View for dynamic code (snakehead::dyn::ClassTable)
@@ -767,7 +767,7 @@ inline const py::dyn::ClassTable snk_dyn_View_p_{&View_::descriptor, snk_dyn_Vie
         [](Object* o) -> Any* { return &static_cast<View_*>(o)->dyn_attrs_; }, snk_dyn_View_p_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<View_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<View_>(), a[0]))); },
         "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<View_>};
 inline const bool snk_dyn_View_p_registered_ = py::dyn::register_class(&snk_dyn_View_p_);
 
@@ -834,7 +834,7 @@ inline const py::dyn::Param snk_dyn_SetView_p_init_[] = {{"mapping", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_SetView_p_{&SetView_::descriptor, nullptr, 0,
         snk_dyn_SetView_p_methods_, 14, nullptr, 0, nullptr, snk_dyn_SetView_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<SetView_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<SetView_>(), a[0]))); },
         "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<SetView_>};
 inline const bool snk_dyn_SetView_p_registered_ = py::dyn::register_class(&snk_dyn_SetView_p_);
 
@@ -855,8 +855,8 @@ inline const py::dyn::Param snk_dyn_odict_keys_init_[] = {{"mapping", 0, false}}
 inline const py::dyn::ClassTable snk_dyn_odict_keys_{&odict_keys::descriptor, nullptr, 0,
         snk_dyn_odict_keys_methods_, 3, nullptr, 0, nullptr, snk_dyn_odict_keys_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<odict_keys>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_keys>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<odict_keys>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_keys>};
 inline const bool snk_dyn_odict_keys_registered_ = py::dyn::register_class(&snk_dyn_odict_keys_);
 
 // the names of class odict_items for dynamic code (snakehead::dyn::ClassTable)
@@ -864,8 +864,8 @@ inline const py::dyn::Param snk_dyn_odict_items_init_[] = {{"mapping", 0, false}
 inline const py::dyn::ClassTable snk_dyn_odict_items_{&odict_items::descriptor, nullptr, 0, nullptr,
         0, nullptr, 0, nullptr, snk_dyn_odict_items_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<odict_items>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_items>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<odict_items>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_items>};
 inline const bool snk_dyn_odict_items_registered_ = py::dyn::register_class(&snk_dyn_odict_items_);
 
 // the names of class odict_values for dynamic code (snakehead::dyn::ClassTable)
@@ -885,8 +885,9 @@ inline const py::dyn::Param snk_dyn_odict_values_init_[] = {{"mapping", 0, false
 inline const py::dyn::ClassTable snk_dyn_odict_values_{&odict_values::descriptor, nullptr, 0,
         snk_dyn_odict_values_methods_, 3, nullptr, 0, nullptr, snk_dyn_odict_values_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<odict_values>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<odict_values>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<odict_values>(), a[0]))); }, "_View.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<odict_values>};
 inline const bool snk_dyn_odict_values_registered_ =
         py::dyn::register_class(&snk_dyn_odict_values_);
 
@@ -971,8 +972,9 @@ inline const py::dyn::ClassTable snk_dyn_OrderedDict_{&OrderedDict::descriptor,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<OrderedDict>(), a0_, a1_))); },
-        "OrderedDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<OrderedDict>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<OrderedDict>(), a0_, a1_))); }, "OrderedDict.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<OrderedDict>};
 inline const bool snk_dyn_OrderedDict_registered_ = py::dyn::register_class(&snk_dyn_OrderedDict_);
 
 // the names of class KeysView for dynamic code (snakehead::dyn::ClassTable)
@@ -986,7 +988,7 @@ inline const py::dyn::Param snk_dyn_KeysView_init_[] = {{"mapping", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_KeysView_{&KeysView::descriptor, nullptr, 0,
         snk_dyn_KeysView_methods_, 1, nullptr, 0, nullptr, snk_dyn_KeysView_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<KeysView>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<KeysView>(), a[0]))); },
         "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<KeysView>};
 inline const bool snk_dyn_KeysView_registered_ = py::dyn::register_class(&snk_dyn_KeysView_);
 
@@ -1004,8 +1006,8 @@ inline const py::dyn::Param snk_dyn_ItemsView_init_[] = {{"mapping", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_ItemsView_{&ItemsView::descriptor, nullptr, 0,
         snk_dyn_ItemsView_methods_, 2, nullptr, 0, nullptr, snk_dyn_ItemsView_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<ItemsView>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ItemsView>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<ItemsView>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ItemsView>};
 inline const bool snk_dyn_ItemsView_registered_ = py::dyn::register_class(&snk_dyn_ItemsView_);
 
 // the names of class ValuesView for dynamic code (snakehead::dyn::ClassTable)
@@ -1022,8 +1024,8 @@ inline const py::dyn::Param snk_dyn_ValuesView_init_[] = {{"mapping", 0, false}}
 inline const py::dyn::ClassTable snk_dyn_ValuesView_{&ValuesView::descriptor, nullptr, 0,
         snk_dyn_ValuesView_methods_, 2, nullptr, 0, nullptr, snk_dyn_ValuesView_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<ValuesView>(), a[0]))); },
-        "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ValuesView>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<ValuesView>(), a[0])));
+        }, "_View.__init__", 0, nullptr, 0, &py::dyn::clone_object<ValuesView>};
 inline const bool snk_dyn_ValuesView_registered_ = py::dyn::register_class(&snk_dyn_ValuesView_);
 
 // the names of class ChainMap for dynamic code (snakehead::dyn::ClassTable)
@@ -1159,7 +1161,7 @@ inline const py::dyn::ClassTable snk_dyn_ChainMap_{&ChainMap::descriptor, snk_dy
         snk_dyn_ChainMap_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<ChainMap>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<ChainMap>(), a0_))); },
         "ChainMap.__init__", 0, nullptr, 0, &py::dyn::clone_object<ChainMap>};
 inline const bool snk_dyn_ChainMap_registered_ = py::dyn::register_class(&snk_dyn_ChainMap_);
 

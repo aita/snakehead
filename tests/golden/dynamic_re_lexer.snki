@@ -11,4 +11,4 @@ class Lexer: heap
   def run() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, Exception, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate
-cpp-interface c5cc391e1dfcc01d3f63298c3be56abd
+cpp-interface e30dc74a46b613352a1588bc2fe7c6f0

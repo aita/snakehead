@@ -1,243 +1,221 @@
 snakehead-sourcemap 1
 file dict_changed_by_runtime.cppm dict_changed_by_runtime.py
-20 16 class Writer:
-53 10 def grower(d: dict[int, str]) -> Generator[int, None, None]:
-154 190 def f(i: int) -> int:
+28 16 class Writer:
+61 10 def grower(d: dict[int, str]) -> Generator[int, None, None]:
+150 190 def f(i: int) -> int:
 file dict_changed_by_runtime.impl.cpp dict_changed_by_runtime.py
-g 18
-g 24
-30 17 def __init__(self, d: dict[int, str]) -> None:
-32 18 self.d = d
-36 20 def __repr__(self) -> str:
-44 21 grow(self.d)
-47 22 return "Writer"
-f 37 48 20 __repr__
-51 24 def __eq__(self, o: object) -> bool:
-60 25 grow(self.d)
-64 26 return self is o
-f 52 67 24 __eq__
-70 28 def __hash__(self) -> int:
-78 29 grow(self.d)
-81 30 return 1
-f 71 82 28 __hash__
-85 32 def __len__(self) -> int:
-92 33 grow(self.d)
-95 34 return 1
-f 86 96 32 __len__
-126 11 grow(d)
-135 12 yield 1
-146 13 yield 2
-c 114 159 10 grower
-198 6 def grow(d: dict[int, str]) -> None:
-203 7 d[len(d) + 1000] = "new"
-f 199 204 6 grow
-207 37 def by_next(d: dict[int, str], g: Generator[int, None, None]) -> None:
-213 38 t = 0
-218 39 for k in d:
-222 40 t += next(g, 0)
-229 39 for k in d:
-230 41 print("after next", t)
-f 209 234 37 by_next
-237 44 def by_send(d: dict[int, str], g: Generator[int, None, None]) -> None:
-243 45 t = 0
-248 46 for k in d:
-252 47 t += g.send(None)
-259 46 for k in d:
-260 48 print("after send", t)
-f 239 264 44 by_send
-267 51 def by_sum(d: dict[int, str], g: Generator[int, None, None]) -> None:
-273 52 t = 0
-280 53 for k in d:
-284 54 t += sum(g)
-305 53 for k in d:
-306 55 print("after sum", t)
-f 269 310 51 by_sum
-313 58 def by_list(d: dict[int, str], g: Generator[int, None, None]) -> None:
-319 59 t = 0
-326 60 for k in d:
-330 61 t += len(list(g))
-351 60 for k in d:
-352 62 print("after list", t)
-f 315 356 58 by_list
-359 65 def by_any(d: dict[int, str], g: Generator[int, None, None]) -> None:
-365 66 t = 0
-370 67 for k in d:
-374 68 t += any(i > 5 for i in g)
-396 67 for k in d:
-397 69 print("after any", t)
-f 361 399 65 by_any
-402 72 def by_in(d: dict[int, str], g: Generator[int, None, None]) -> None:
-408 73 t = 0
-414 74 for k in d:
-418 75 t += 7 in set(g)
-440 74 for k in d:
-441 76 print("after in_", t)
-f 404 443 72 by_in
-446 79 def by_join(d: dict[int, str], g: Generator[int, None, None]) -> None:
-452 80 t = 0
-459 81 for k in d:
-463 82 t += len(",".join(str(i) for i in g))
-490 81 for k in d:
-491 83 print("after join", t)
-f 448 495 79 by_join
-498 86 def by_extend(d: dict[int, str], g: Generator[int, None, None]) -> None:
-504 87 t = 0
-505 88 xs: list[int] = []
-512 89 for k in d:
-516 90 xs.extend(list(g))
-539 89 for k in d:
-540 91 print("after extend", t)
-f 500 542 86 by_extend
-545 94 def by_max(d: dict[int, str], g: Generator[int, None, None]) -> None:
-551 95 t = 0
-558 96 for k in d:
-562 97 t += max(g)
-593 96 for k in d:
-594 98 print("after max_", t)
-f 547 598 94 by_max
-601 101 def by_unpack(d: dict[int, str], g: Generator[int, None, None]) -> None:
-607 102 t = 0
-615 103 for k in d:
-619 104 a, b = g
-654 105 t += a + b
-658 103 for k in d:
-659 106 print("after unpack", t)
-f 603 663 101 by_unpack
-666 109 def by_sorted(d: dict[int, str], g: Generator[int, None, None]) -> None:
-672 110 t = 0
-679 111 for k in d:
-683 112 t += len(sorted(g))
-705 111 for k in d:
-706 113 print("after sorted_", t)
-f 668 710 109 by_sorted
-713 116 def by_text(d: dict[int, str], w: Writer) -> None:
-718 117 t = 0
-723 118 for k in d:
-727 119 t += len(str(w))
-733 118 for k in d:
-734 120 print("after text", t)
-f 714 738 116 by_text
-741 123 def by_shown(d: dict[int, str], w: Writer) -> None:
-746 124 t = 0
-751 125 for k in d:
-755 126 t += len(f"{w}")
-764 125 for k in d:
-765 127 print("after shown", t)
-f 742 769 123 by_shown
-772 130 def by_shown_list(d: dict[int, str], w: Writer) -> None:
-777 131 t = 0
-782 132 for k in d:
-786 133 t += len(repr([w]))
-792 132 for k in d:
-793 134 print("after shown_list", t)
-f 773 797 130 by_shown_list
-800 137 def by_equal(d: dict[int, str], w: Writer, other: Writer) -> None:
-805 138 t = 0
-810 139 for k in d:
-814 140 t += w == other
-822 139 for k in d:
-823 141 print("after equal", t)
-f 801 825 137 by_equal
-828 144 def by_listed(d: dict[int, str], w: Writer, other: Writer) -> None:
-833 145 t = 0
-838 146 for k in d:
-842 147 t += other in [w]
-850 146 for k in d:
-851 148 print("after listed", t)
-f 829 853 144 by_listed
-856 151 def by_keyed(d: dict[int, str], w: Writer) -> None:
-861 152 t = 0
-866 153 for k in d:
-870 154 t += len({w: 1})
-879 153 for k in d:
-880 155 print("after keyed", t)
-f 857 884 151 by_keyed
-887 158 def by_length(d: dict[int, str], w: Writer) -> None:
-892 159 t = 0
-897 160 for k in d:
-901 161 t += len(w)
-909 160 for k in d:
-910 162 print("after length", t)
-f 888 914 158 by_length
-917 165 def by_truth(d: dict[int, str], w: Writer) -> None:
-922 166 t = 0
-926 167 for k in d:
-931 168 if w:
-936 169 t += 1
-941 167 for k in d:
-942 170 print("after truth", t)
-f 918 944 165 by_truth
-947 173 def by_called(d: dict[int, str], f: Callable[[int], int]) -> None:
-953 174 t = 0
-958 175 for k in d:
-962 176 t += min([2, 1], key=f)
-969 175 for k in d:
-970 177 print("after called", t)
-f 949 974 173 by_called
-977 180 def by_mapped(d: dict[int, str], f: Callable[[int], int]) -> None:
-983 181 t = 0
-989 182 for k in d:
-993 183 t += len(list(map(f, [1])))
-1018 182 for k in d:
-1019 184 print("after mapped", t)
-f 979 1023 180 by_mapped
-1025 190 def f(i: int) -> int:
-1032 191 grow(d)
-1035 192 return i
-f 1026 1036 190 f
-1044 187 def main() -> None:
-1049 188 d = {1: "a", 2: "b"}
-1051 190 def f(i: int) -> int:
-1052 194 w = Writer(d)
-1058 195 other = Writer({})
-1062 196 for i in range(21):
-1068 197 try:
-1071 198 if i == 0:
-1072 199 by_next(d, grower(d))
-1075 200 elif i == 1:
-1076 201 by_send(d, grower(d))
-1079 202 elif i == 2:
-1080 203 by_sum(d, grower(d))
-1083 204 elif i == 3:
-1084 205 by_list(d, grower(d))
-1087 206 elif i == 4:
-1088 207 by_any(d, grower(d))
-1091 208 elif i == 5:
-1092 209 by_in(d, grower(d))
-1095 210 elif i == 6:
-1096 211 by_join(d, grower(d))
-1099 212 elif i == 7:
-1100 213 by_extend(d, grower(d))
-1103 214 elif i == 8:
-1104 215 by_max(d, grower(d))
-1107 216 elif i == 9:
-1108 217 by_unpack(d, grower(d))
-1111 218 elif i == 10:
-1112 219 by_sorted(d, grower(d))
-1115 220 elif i == 11:
-1116 221 by_text(d, w)
-1118 222 elif i == 12:
-1119 223 by_shown(d, w)
-1121 224 elif i == 13:
-1122 225 by_shown_list(d, w)
-1124 226 elif i == 14:
-1125 227 by_equal(d, w, other)
-1127 228 elif i == 15:
-1128 229 by_listed(d, w, other)
-1130 230 elif i == 16:
-1131 231 by_keyed(d, w)
-1133 232 elif i == 17:
-1134 233 by_length(d, w)
-1136 234 elif i == 18:
-1137 235 by_truth(d, w)
-1139 236 elif i == 19:
-1140 237 by_called(d, f)
-1142 238 elif i == 20:
-1143 239 by_mapped(d, f)
-l 1069 1146
-1150 241 print(i, e)
-l 1147 1154
-1155 197 try:
-f 1045 1158 187 main
-1161 244 main()
-f 1162 1169 1 <module>
+g 25
+g 31
+37 17 def __init__(self, d: dict[int, str]) -> None:
+39 18 self.d = d
+43 20 def __repr__(self) -> str:
+48 21 grow(self.d)
+49 22 return "Writer"
+f 44 50 20 __repr__
+53 24 def __eq__(self, o: object) -> bool:
+58 25 grow(self.d)
+60 26 return self is o
+f 54 62 24 __eq__
+65 28 def __hash__(self) -> int:
+70 29 grow(self.d)
+71 30 return 1
+f 66 72 28 __hash__
+75 32 def __len__(self) -> int:
+79 33 grow(self.d)
+80 34 return 1
+f 76 81 32 __len__
+96 11 grow(d)
+103 12 yield 1
+113 13 yield 2
+c 87 125 10 grower
+152 6 def grow(d: dict[int, str]) -> None:
+156 7 d[len(d) + 1000] = "new"
+f 153 157 6 grow
+160 37 def by_next(d: dict[int, str], g: Generator[int, None, None]) -> None:
+164 38 t = 0
+165 39 for k in d:
+167 40 t += next(g, 0)
+171 41 print("after next", t)
+f 161 172 37 by_next
+175 44 def by_send(d: dict[int, str], g: Generator[int, None, None]) -> None:
+179 45 t = 0
+180 46 for k in d:
+182 47 t += g.send(None)
+186 48 print("after send", t)
+f 176 187 44 by_send
+190 51 def by_sum(d: dict[int, str], g: Generator[int, None, None]) -> None:
+194 52 t = 0
+197 53 for k in d:
+199 54 t += sum(g)
+209 55 print("after sum", t)
+f 191 210 51 by_sum
+213 58 def by_list(d: dict[int, str], g: Generator[int, None, None]) -> None:
+217 59 t = 0
+220 60 for k in d:
+222 61 t += len(list(g))
+232 62 print("after list", t)
+f 214 233 58 by_list
+236 65 def by_any(d: dict[int, str], g: Generator[int, None, None]) -> None:
+240 66 t = 0
+242 67 for k in d:
+244 68 t += any(i > 5 for i in g)
+257 69 print("after any", t)
+f 237 258 65 by_any
+261 72 def by_in(d: dict[int, str], g: Generator[int, None, None]) -> None:
+265 73 t = 0
+268 74 for k in d:
+270 75 t += 7 in set(g)
+280 76 print("after in_", t)
+f 262 281 72 by_in
+284 79 def by_join(d: dict[int, str], g: Generator[int, None, None]) -> None:
+288 80 t = 0
+291 81 for k in d:
+293 82 t += len(",".join(str(i) for i in g))
+304 83 print("after join", t)
+f 285 305 79 by_join
+308 86 def by_extend(d: dict[int, str], g: Generator[int, None, None]) -> None:
+312 87 t = 0
+313 88 xs: list[int] = []
+316 89 for k in d:
+318 90 xs.extend(list(g))
+328 91 print("after extend", t)
+f 309 329 86 by_extend
+332 94 def by_max(d: dict[int, str], g: Generator[int, None, None]) -> None:
+336 95 t = 0
+339 96 for k in d:
+341 97 t += max(g)
+360 98 print("after max_", t)
+f 333 361 94 by_max
+364 101 def by_unpack(d: dict[int, str], g: Generator[int, None, None]) -> None:
+368 102 t = 0
+372 103 for k in d:
+373 104 a, b = g
+400 105 t += a + b
+403 106 print("after unpack", t)
+f 365 404 101 by_unpack
+407 109 def by_sorted(d: dict[int, str], g: Generator[int, None, None]) -> None:
+411 110 t = 0
+414 111 for k in d:
+416 112 t += len(sorted(g))
+427 113 print("after sorted_", t)
+f 408 428 109 by_sorted
+431 116 def by_text(d: dict[int, str], w: Writer) -> None:
+435 117 t = 0
+436 118 for k in d:
+438 119 t += len(str(w))
+442 120 print("after text", t)
+f 432 443 116 by_text
+446 123 def by_shown(d: dict[int, str], w: Writer) -> None:
+450 124 t = 0
+451 125 for k in d:
+453 126 t += len(f"{w}")
+457 127 print("after shown", t)
+f 447 458 123 by_shown
+461 130 def by_shown_list(d: dict[int, str], w: Writer) -> None:
+465 131 t = 0
+466 132 for k in d:
+468 133 t += len(repr([w]))
+472 134 print("after shown_list", t)
+f 462 473 130 by_shown_list
+476 137 def by_equal(d: dict[int, str], w: Writer, other: Writer) -> None:
+480 138 t = 0
+481 139 for k in d:
+483 140 t += w == other
+487 141 print("after equal", t)
+f 477 488 137 by_equal
+491 144 def by_listed(d: dict[int, str], w: Writer, other: Writer) -> None:
+495 145 t = 0
+496 146 for k in d:
+498 147 t += other in [w]
+502 148 print("after listed", t)
+f 492 503 144 by_listed
+506 151 def by_keyed(d: dict[int, str], w: Writer) -> None:
+510 152 t = 0
+511 153 for k in d:
+513 154 t += len({w: 1})
+518 155 print("after keyed", t)
+f 507 519 151 by_keyed
+522 158 def by_length(d: dict[int, str], w: Writer) -> None:
+526 159 t = 0
+527 160 for k in d:
+529 161 t += len(w)
+534 162 print("after length", t)
+f 523 535 158 by_length
+538 165 def by_truth(d: dict[int, str], w: Writer) -> None:
+542 166 t = 0
+543 167 for k in d:
+546 168 if w:
+549 169 t += 1
+553 170 print("after truth", t)
+f 539 554 165 by_truth
+557 173 def by_called(d: dict[int, str], f: Callable[[int], int]) -> None:
+561 174 t = 0
+562 175 for k in d:
+564 176 t += min([2, 1], key=f)
+568 177 print("after called", t)
+f 558 569 173 by_called
+572 180 def by_mapped(d: dict[int, str], f: Callable[[int], int]) -> None:
+576 181 t = 0
+577 182 for k in d:
+579 183 t += len(list(map(f, [1])))
+590 184 print("after mapped", t)
+f 573 591 180 by_mapped
+593 190 def f(i: int) -> int:
+597 191 grow(d)
+598 192 return i
+f 594 599 190 f
+602 187 def main() -> None:
+606 188 d = {1: "a", 2: "b"}
+608 190 def f(i: int) -> int:
+610 194 w = Writer(d)
+611 195 other = Writer({})
+612 196 for i in range(21):
+615 197 try:
+616 198 if i == 0:
+617 199 by_next(d, grower(d))
+619 200 elif i == 1:
+620 201 by_send(d, grower(d))
+622 202 elif i == 2:
+623 203 by_sum(d, grower(d))
+625 204 elif i == 3:
+626 205 by_list(d, grower(d))
+628 206 elif i == 4:
+629 207 by_any(d, grower(d))
+631 208 elif i == 5:
+632 209 by_in(d, grower(d))
+634 210 elif i == 6:
+635 211 by_join(d, grower(d))
+637 212 elif i == 7:
+638 213 by_extend(d, grower(d))
+640 214 elif i == 8:
+641 215 by_max(d, grower(d))
+643 216 elif i == 9:
+644 217 by_unpack(d, grower(d))
+646 218 elif i == 10:
+647 219 by_sorted(d, grower(d))
+649 220 elif i == 11:
+650 221 by_text(d, w)
+651 222 elif i == 12:
+652 223 by_shown(d, w)
+653 224 elif i == 13:
+654 225 by_shown_list(d, w)
+655 226 elif i == 14:
+656 227 by_equal(d, w, other)
+657 228 elif i == 15:
+658 229 by_listed(d, w, other)
+659 230 elif i == 16:
+660 231 by_keyed(d, w)
+661 232 elif i == 17:
+662 233 by_length(d, w)
+663 234 elif i == 18:
+664 235 by_truth(d, w)
+665 236 elif i == 19:
+666 237 by_called(d, f)
+667 238 elif i == 20:
+668 239 by_mapped(d, f)
+l 616 670
+671 241 print(i, e)
+l 671 672
+f 603 675 187 main
+678 244 main()
+f 679 683 1 <module>

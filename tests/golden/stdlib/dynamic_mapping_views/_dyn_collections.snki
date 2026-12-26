@@ -129,4 +129,4 @@ class ChainMap: heap
   def __ror__(other: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes other
   def $new_0_ChainMap_1($maker_arg0: Any) -> ChainMap: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes $maker_arg0; overridden in dynamic_mapping_views.Sub
 def $init() -> None: may allocate
-cpp-interface 92e17cbfd3e42c19505f1c32950a7388
+cpp-interface 74ec2c5ff5bae2ce1293f571fd6239f6

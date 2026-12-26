@@ -394,10 +394,10 @@ file dynamic_bare_hints.cppm dynamic_bare_hints.py
 80 34 class Shape:
 g 162
 163 34 class Shape:
-g 216
-217 34 class Shape:
-g 219
-220 34 class Shape:
+g 217
+218 34 class Shape:
+g 220
+221 34 class Shape:
 file dynamic_bare_hints.impl.cpp dynamic_bare_hints.py
 27 15 def __init__(self, items: list) -> None:
 31 16 self.items = items

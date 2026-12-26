@@ -75,7 +75,7 @@ inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 2
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<A>(), a[0], a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0], a1_))); },
         "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
 inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
@@ -86,7 +86,7 @@ inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, nullptr,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<B>(), a[0], a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>(), a[0], a1_))); },
         "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<B>};
 inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 

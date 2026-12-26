@@ -201,7 +201,7 @@ inline const py::dyn::ClassTable snk_dynp_writer_{&_writer::descriptor, snk_dynp
         [](Object* o) -> Any* { return &static_cast<_writer*>(o)->dyn_attrs_; },
         snk_dynp_writer_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<_writer>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<_writer>(), a[0]))); },
         "_writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<_writer>};
 inline const bool snk_dynp_writer_registered_ = py::dyn::register_class(&snk_dynp_writer_);
 
@@ -314,8 +314,9 @@ inline const py::dyn::ClassTable snk_dyn_DictReader_{&DictReader::descriptor,
         ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
         : py::dyn::to_union<Optional<bool>>(a[12], "bool | None")); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<DictReader>(), a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
-        a11_, a12_))); }, "DictReader.__init__", 0, nullptr, 0, &py::dyn::clone_object<DictReader>};
+        py::init_rooted(py::make<DictReader>(), a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_,
+        a10_, a11_, a12_))); }, "DictReader.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DictReader>};
 inline const bool snk_dyn_DictReader_registered_ = py::dyn::register_class(&snk_dyn_DictReader_);
 
 // the names of class DictWriter for dynamic code (snakehead::dyn::ClassTable)
@@ -426,8 +427,9 @@ inline const py::dyn::ClassTable snk_dyn_DictWriter_{&DictWriter::descriptor,
         ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
         : py::dyn::to_union<Optional<bool>>(a[12], "bool | None")); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<DictWriter>(), a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
-        a11_, a12_))); }, "DictWriter.__init__", 0, nullptr, 0, &py::dyn::clone_object<DictWriter>};
+        py::init_rooted(py::make<DictWriter>(), a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_,
+        a10_, a11_, a12_))); }, "DictWriter.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DictWriter>};
 inline const bool snk_dyn_DictWriter_registered_ = py::dyn::register_class(&snk_dyn_DictWriter_);
 
 }  // namespace snk::_dyn_csv

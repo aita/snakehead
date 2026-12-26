@@ -73,10 +73,10 @@ struct Shop : Object {
 inline Any DICT{};
 
 // L38: def result(f, *args):
-Any result(Any f, tuple_of<Any> _dyn_args);
+str result(Any f, tuple_of<Any> _dyn_args);
 
 // L46: def both(name, typed, plain, ops):
-void both(Any name, Any typed, Any plain, Any ops);
+void both(str name, Any typed, Any plain, Any ops);
 
 // L53: def loop(d):
 Any loop(Any d);
@@ -110,7 +110,7 @@ struct lambda_closure_91 {
 // L143: lambda:
 struct lambda_closure_92 {
     py::Cell<Any>* shop;
-    py::Cell<Any>* each;
+    Any each;
     py::Cell<Any>* s;
     Any operator()();
 
@@ -792,7 +792,7 @@ inline const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_f
         snk_dyn_Item_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Item>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_, a1_))); },
         "Item.__init__", 131, snk_dyn_Item_data_, 2, &py::dyn::clone_object<Item>};
 inline const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
 
@@ -885,8 +885,8 @@ inline const py::dyn::ClassTable snk_dyn_Shop_{&Shop::descriptor, snk_dyn_Shop_f
         snk_dyn_Shop_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Shop*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Shop>()))); }, "Shop.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Shop>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shop>()))); },
+        "Shop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shop>};
 inline const bool snk_dyn_Shop_registered_ = py::dyn::register_class(&snk_dyn_Shop_);
 
 }  // namespace snk::dyn_typed_dict_reads

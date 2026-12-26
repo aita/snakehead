@@ -266,7 +266,7 @@ inline const py::dyn::Param snk_dyn_Hist_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Hist_{&Hist::descriptor, snk_dyn_Hist_fields_, 1,
         snk_dyn_Hist_methods_, 2, nullptr, 0, nullptr, snk_dyn_Hist_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Hist>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hist>(), a[0]))); },
         "Hist.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hist>};
 inline const bool snk_dyn_Hist_registered_ = py::dyn::register_class(&snk_dyn_Hist_);
 

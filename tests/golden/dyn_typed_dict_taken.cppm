@@ -128,7 +128,7 @@ inline const py::dyn::ClassTable snk_dyn_Names_{&Names::descriptor, snk_dyn_Name
         [](const Any& x) -> Int { return py::dyn::to_int(x); });
         const auto a1_ = py::dyn::to_set_by<set<Int>, Int>(a[1], "set[int]", py::dyn::Given::Keep,
         [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Names>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Names>(), a0_, a1_))); },
         "Names.__init__", 0, nullptr, 0, &py::dyn::clone_object<Names>};
 inline const bool snk_dyn_Names_registered_ = py::dyn::register_class(&snk_dyn_Names_);
 

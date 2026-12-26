@@ -356,7 +356,7 @@ list<str> names_b(B* o)
             out_.append(k);
         }
     }
-    SNK_CHECK(170);
+            SNK_CHECK(170);
     return out_;
 }
 

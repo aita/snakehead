@@ -1,6 +1,6 @@
 keep: noraise; may allocate: line 7 stores into a dict, which can allocate
 grow: noraise; may allocate: line 11 adds to a set, which can allocate
-show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, RuntimeError, NotImplementedError; may allocate: line 15 allocates a list
 main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 calls main, which runs a dynamic operation, which may do anything (line 25)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 60 calls $init, which calls main, which runs a dynamic operation, which may do anything (line 25)

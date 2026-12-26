@@ -172,8 +172,8 @@ inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<V>(), a0_))); }, "V.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a0_))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
@@ -189,7 +189,7 @@ inline const py::dyn::DataField snk_dyn_P_data_[] = {
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
         "P.__init__", 167, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
@@ -207,7 +207,7 @@ inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
         snk_dyn_Q_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a[0], a[1]))); },
         "Q.__init__", 131, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
@@ -234,8 +234,8 @@ inline const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, snk_dyn_L_fields_, 1
         [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, snk_dyn_L_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<L>(), a0_))); }, "L.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<L>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<L>(), a0_))); },
+        "L.__init__", 0, nullptr, 0, &py::dyn::clone_object<L>};
 inline const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
 
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
@@ -262,7 +262,7 @@ inline const py::dyn::DataField snk_dyn_N_data_[] = {
 inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2,
         snk_dyn_N_methods_, 1, snk_dyn_N_attrs_, 1, nullptr, snk_dyn_N_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<N>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a[0], a[1]))); },
         "N.__new__", 51, snk_dyn_N_data_, 2, &py::dyn::clone_object<N>};
 inline const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 

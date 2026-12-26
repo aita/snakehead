@@ -567,6 +567,7 @@ template <class K> bool Counter_elements<K>::snk_h_step(K& out)
             case 1:;  SNK_LEAVE_PASS();
             }
         }
+                SNK_LEAVE_PASS();
     }
     state = -1;
     return false;
@@ -1896,6 +1897,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
             }
         }
     }
+            SNK_CHECK(975);
     for (K elem : comp) {  SNK_KEEP(elem);
         this->_d.erase(elem);  SNK_CHECK(976);
     }

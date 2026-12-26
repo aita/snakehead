@@ -43,7 +43,7 @@ template <> inline Any Box::pick<Int>(Int x, bool bind)
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_CHECK(25);  SNK_ROOTS(x, result, y);
+    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
     if (bind) {
         y = py::box(list<Any>{py::box(x)});  SNK_KEEP(y); SNK_GC();
     }
@@ -68,7 +68,7 @@ template <> inline Any Box::pick<str>(str x, bool bind)
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_CHECK(25);  SNK_ROOTS(x, result, y);
+    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
     if (bind) {
         y = py::box(list<Any>{py::box(x)});  SNK_KEEP(y); SNK_GC();
     }
@@ -95,7 +95,7 @@ template <> inline Any maybe<Int>(Int x, bool bind)
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_CHECK(6);  SNK_ROOTS(x, result, y, (str) tmp_2);
+    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_2);
     if (bind) {
         y = py::box(x);  SNK_KEEP(y); SNK_GC();
     }
@@ -123,7 +123,7 @@ template <> inline Any maybe<str>(str x, bool bind)
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_CHECK(6);  SNK_ROOTS(x, result, y, (str) tmp_2);
+    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_2);
     if (bind) {
         y = py::box(x);  SNK_KEEP(y); SNK_GC();
     }
@@ -153,7 +153,7 @@ template <> inline Any last<Int>(list<Int> xs)
 
     Any result = {};
     bool returning = false;
-    Any found = py::dyn::unbound();  SNK_CHECK(15);  SNK_ROOTS(xs, result, found, (Int) x);
+    Any found = py::dyn::unbound();  SNK_ROOTS(xs, result, found, (Int) x);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
         found = py::box(x);  SNK_KEEP(found);
     }
@@ -179,7 +179,7 @@ template <> inline Any last<str>(list<str> xs)
 
     Any result = {};
     bool returning = false;
-    Any found = py::dyn::unbound();  SNK_CHECK(15);  SNK_ROOTS(xs, result, found, (str) x);
+    Any found = py::dyn::unbound();  SNK_ROOTS(xs, result, found, (str) x);
     for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
         found = py::box(x);  SNK_KEEP(found);
     }

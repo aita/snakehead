@@ -6,9 +6,7 @@
 // does not read like the Python.
 module;
 
-#include <string>
 #include <string_view>
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -22,8 +20,8 @@ import tempfile;
 namespace snk::dynamic_path_open {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::FileNotFoundError, py::Int, py::Iterator, py::Optional,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::FileNotFoundError, py::Iterator, py::Optional, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_path_open.py";
 
@@ -58,6 +56,8 @@ void go(Any p)
     static constinit const py::dyn::Site site_exit_12{"__exit__"};
     static constinit const py::dyn::Site site_unlink_1{"unlink"};
     static constinit const py::dyn::Site site_open_5{"open"};
+    static constinit const py::dyn::Site site_errno_1{"errno"};
+    static constinit const py::dyn::Site site_strerror_1{"strerror"};
             SNK_ROOTS(p, (Any) _dyn_with_mgr_8_9, (Any) _dyn_with_got_8_9, (Any) f, (Any) tmp_1,
                     (Any) tmp_2, (Any) _dyn_with_mgr_10_9, (Any) _dyn_with_got_10_9,
                     (list<Any>) comp, (Any) line_2, (Iterator<Any>*) tmp_4,
@@ -65,8 +65,7 @@ void go(Any p)
                     (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_2, (Any) _dyn_with_mgr_16_9,
                     (Any) _dyn_with_got_16_9, (Any) tmp_10, (Any) tmp_11,
                     (py::shadow::ErasedWide) held, (str) mode, (Any) _dyn_with_mgr_19_13,
-                    (Any) _dyn_with_got_19_13, (Any) tmp_14, (Optional<Int>) tmp_17,
-                    (Optional<str>) tmp_18);
+                    (Any) _dyn_with_got_19_13, (Any) tmp_14, (Any) held25, (Any) held25_2);
     Any _dyn_with_mgr_8_9 = py::dyn::callmethod(site_open_1, p, {py::box(str("w"))});
             SNK_KEEP(_dyn_with_mgr_8_9); SNK_CHECK_GC(8);
     Any _dyn_with_got_8_9 = py::dyn::callmethod(site_enter_1, _dyn_with_mgr_8_9, {});
@@ -230,10 +229,11 @@ void go(Any p)
         py::dyn::callmethod(site_open_5, p, {});  SNK_CHECK(23);
     } SNK_EXCEPT(FileNotFoundError, e) {
         // L25: print(e.errno, e.strerror)
-        Optional<Int> tmp_17 = py::os_error_errno(e);  SNK_KEEP(tmp_17); SNK_CHECK_GC(25);
-        Optional<str> tmp_18 = py::os_error_strerror(e);  SNK_KEEP(tmp_18); SNK_CHECK_GC(25);
-        py::print(dynamic_path_open::union_text_(tmp_17), dynamic_path_open::union_text_(tmp_18));
-                SNK_DROP(tmp_17, tmp_18); SNK_CHECK_GC(25);
+        Any held25 = py::dyn::getattr(site_errno_1, py::box(e));
+                SNK_KEEP(held25); SNK_CHECK_GC(25);
+        Any held25_2 = py::dyn::getattr(site_strerror_1, py::box(e));
+                SNK_KEEP(held25_2); SNK_CHECK_GC(25);
+        py::print_in_turn(held25, held25_2);  SNK_DROP(held25, held25_2); SNK_CHECK_GC(25);
     } SNK_END_TRY
 }
 

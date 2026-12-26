@@ -111,8 +111,8 @@ inline const py::dyn::ClassTable snk_dyn_Hits_{&Hits::descriptor, snk_dyn_Hits_f
         snk_dyn_Hits_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Hits*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Hits>()))); }, "Hits.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Hits>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hits>()))); },
+        "Hits.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hits>};
 inline const bool snk_dyn_Hits_registered_ = py::dyn::register_class(&snk_dyn_Hits_);
 
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
@@ -136,7 +136,7 @@ inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Row>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>(), a0_))); },
         "Row.__init__", 131, snk_dyn_Row_data_, 1, &py::dyn::clone_object<Row>};
 inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 

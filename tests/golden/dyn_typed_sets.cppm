@@ -706,8 +706,8 @@ inline const py::dyn::ClassTable snk_dyn_Shop_{&Shop::descriptor, snk_dyn_Shop_f
         snk_dyn_Shop_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Shop*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Shop>()))); }, "Shop.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Shop>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shop>()))); },
+        "Shop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shop>};
 inline const bool snk_dyn_Shop_registered_ = py::dyn::register_class(&snk_dyn_Shop_);
 
 }  // namespace snk::dyn_typed_sets

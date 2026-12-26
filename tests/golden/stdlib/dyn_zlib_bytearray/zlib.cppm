@@ -274,8 +274,8 @@ inline const py::dyn::Param snk_dyn_Compress_p_init_[] = {{"stream", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Compress_p_{&Compress_::descriptor, nullptr, 0,
         snk_dyn_Compress_p_methods_, 6, nullptr, 0, nullptr, snk_dyn_Compress_p_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Compress_>(), a[0]))); },
-        "_Compress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Compress_>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Compress_>(), a[0])));
+        }, "_Compress.__init__", 0, nullptr, 0, &py::dyn::clone_object<Compress_>};
 inline const bool snk_dyn_Compress_p_registered_ = py::dyn::register_class(&snk_dyn_Compress_p_);
 
 }  // namespace snk::zlib

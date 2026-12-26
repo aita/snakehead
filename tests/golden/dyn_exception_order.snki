@@ -11,4 +11,4 @@ class End(StopIteration): heap
 def noted() -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Os, Below, End; may allocate
 def $init() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Os, Below, End, KeyboardInterrupt; may allocate
 def $start() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Os, Below, End, KeyboardInterrupt; may allocate
-cpp-interface f71e4e23a7d03cd484bef07e75a20be7
+cpp-interface 6c1c412007b0f0db455c642205d174a0

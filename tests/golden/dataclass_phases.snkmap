@@ -1,63 +1,61 @@
 snakehead-sourcemap 1
 file dataclass_phases.cppm dataclass_phases.py
 0 87 main()
-23 9 class BadValue(Exception):
-36 16 class Meter:
-60 28 class Gauge(Meter):
-76 33 class Dial(Meter):
-94 40 class Panel(Gauge):
-107 47 class Box:
-124 55 class Spot:
+31 9 class BadValue(Exception):
+44 16 class Meter:
+68 28 class Gauge(Meter):
+84 33 class Dial(Meter):
+102 40 class Panel(Gauge):
+115 47 class Box:
+132 55 class Spot:
 file dataclass_phases.impl.cpp dataclass_phases.py
 0 87 main()
-23 10 def __init__(self, what: str) -> None:
-28 11 super().__init__()
-29 12 self.what = what
-f 24 30 10 __init__
-g 57
-g 64
-70 21 def __post_init__(self) -> None:
-75 22 if self.value < 0:
-77 23 raise BadValue(self.name + " is negative")
-82 24 self.history.append(self.value)
-f 71 83 21 __post_init__
-g 110
-g 142
-149 36 def __post_init__(self) -> None:
-154 37 self.history.append(float(self.ticks))
-f 150 158 36 __post_init__
-175 41 def __init__(self, name: str, value: float) -> None:
-183 42 self.label = name.upper()
-185 43 super().__init__(name, value, "A")
-f 176 190 41 __init__
-g 207
-g 213
-g 229
-g 235
-251 61 def make(name: str, value: float) -> None:
-260 62 try:
-263 63 g = Gauge(name, value)
-268 64 print(g, g.history)
-l 261 275
-278 66 print("error:", e.what)
-l 276 281
-282 62 try:
-f 252 283 61 make
-286 69 def main() -> None:
-299 70 make("v", 1.5)
-302 71 make("w", -1.0)
-304 72 d = Dial("d", -5.0, 3)
-309 73 print(d, d.history)
-316 74 try:
-319 75 p = Panel("p", 2.0)
-324 76 print(p, p.label, p.history)
-332 77 Panel("q", -2.0)
-l 317 335
-338 79 print("error:", e.what)
-l 336 341
-342 74 try:
-343 80 b = Box(2, h=3)
-345 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
-350 82 s = Spot(1, 2)
-352 83 print(s, s.z, s == Spot(1, 2))
-f 287 357 69 main
+29 10 def __init__(self, what: str) -> None:
+33 11 super().__init__()
+34 12 self.what = what
+f 30 35 10 __init__
+g 47
+g 54
+60 21 def __post_init__(self) -> None:
+64 22 if self.value < 0:
+66 23 raise BadValue(self.name + " is negative")
+70 24 self.history.append(self.value)
+f 61 71 21 __post_init__
+g 84
+g 101
+108 36 def __post_init__(self) -> None:
+113 37 self.history.append(float(self.ticks))
+f 109 117 36 __post_init__
+120 41 def __init__(self, name: str, value: float) -> None:
+124 42 self.label = name.upper()
+125 43 super().__init__(name, value, "A")
+f 121 126 41 __init__
+g 129
+g 135
+g 141
+g 147
+153 61 def make(name: str, value: float) -> None:
+159 62 try:
+160 63 g = Gauge(name, value)
+163 64 print(g, g.history)
+l 160 165
+166 66 print("error:", e.what)
+l 166 167
+f 154 168 61 make
+171 69 def main() -> None:
+181 70 make("v", 1.5)
+182 71 make("w", -1.0)
+183 72 d = Dial("d", -5.0, 3)
+185 73 print(d, d.history)
+187 74 try:
+188 75 p = Panel("p", 2.0)
+190 76 print(p, p.label, p.history)
+194 77 Panel("q", -2.0)
+l 188 195
+196 79 print("error:", e.what)
+l 196 197
+198 80 b = Box(2, h=3)
+199 81 print(b, Box(1, h=2, depth=5), b == Box(2, h=3, depth=1))
+200 82 s = Spot(1, 2)
+201 83 print(s, s.z, s == Spot(1, 2))
+f 172 202 69 main

@@ -84,7 +84,7 @@ Any result(Any f, tuple_of<Any> _dyn_args)
                     (Any) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
-    Any x = py::dyn::unbound();  SNK_KEEP(x); SNK_CHECK(28);
+    Any x = py::dyn::unbound();  SNK_KEEP(x);
     SNK_TRY {
         // L29: x = f(*args)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
@@ -121,10 +121,10 @@ void both(Any name, Any typed, Any plain, Any ops)
 {
     SNK_DEF("both", 35, void);
 
-    Any op = py::dyn::unbound();  SNK_CHECK(36);
-    Any f = py::dyn::unbound();  SNK_CHECK(36);
-    Any one = py::dyn::unbound();  SNK_CHECK(36);
-    Any two = py::dyn::unbound();  SNK_CHECK(36);
+    Any op = py::dyn::unbound();
+    Any f = py::dyn::unbound();
+    Any one = py::dyn::unbound();
+    Any two = py::dyn::unbound();
     Any item36_8;
             SNK_ROOTS(name, typed, plain, ops, op, f, one, two, item36_8, (Iterator<Any>*) tmp_1,
                     (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) value_1,
@@ -166,8 +166,8 @@ Any loop(Any d)
     SNK_DEF("loop", 42, Any);
 
     static constinit const py::dyn::Site site_append_1{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(43);
-    Any k = py::dyn::unbound();  SNK_CHECK(43);
+    Any out_ = py::dyn::unbound();
+    Any k = py::dyn::unbound();
             SNK_ROOTS(d, out_, k, (Any) _dyn_k_44_4, (Iterator<Any>*) tmp_1,
                     (Iterator<Any>*) generator_1);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
@@ -190,8 +190,8 @@ SNK_SMALL Any unpacked(Any d)
 {
     SNK_DEF("unpacked", 49, Any);
 
-    Any first = py::dyn::unbound();  SNK_CHECK(50);
-    Any rest = py::dyn::unbound();  SNK_CHECK(50);
+    Any first = py::dyn::unbound();
+    Any rest = py::dyn::unbound();
     Any unpacked50_4 = d;  SNK_ROOTS(d, first, rest, unpacked50_4, (std::pair<Any, Any>) items50_4);
     std::pair<Any, Any> items50_4 = py::dyn::as_pair(
             py::dyn::run(py::dyn::Op(48), "1*0", {unpacked50_4}));
@@ -225,7 +225,7 @@ void grow(set<Int> s, Int n)
 {
     SNK_DEF("grow", 63, void);
 
-    Any i = py::dyn::unbound();  SNK_CHECK(64);
+    Any i = py::dyn::unbound();
     // L64: for i in range(n):
     //          s.add(i * 7)
     Int _dyn_i_64_4_from_1 = Int(0);
@@ -327,15 +327,15 @@ void main()
     static constinit const py::dyn::Site site_places_2{"places"};
     static constinit const py::dyn::Site site_seen_3{"seen"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
-    Any shop = py::dyn::unbound();  SNK_CHECK(95);
-    Any op = py::dyn::unbound();  SNK_CHECK(95);
-    Any f = py::dyn::unbound();  SNK_CHECK(95);
-    Any own = py::dyn::unbound();  SNK_CHECK(95);
-    Any held = py::dyn::unbound();  SNK_CHECK(95);
-    Any one = py::dyn::unbound();  SNK_CHECK(95);
-    Any two = py::dyn::unbound();  SNK_CHECK(95);
-    Any s = py::dyn::unbound();  SNK_CHECK(95);
-    Any places = py::dyn::unbound();  SNK_CHECK(95);
+    Any shop = py::dyn::unbound();
+    Any op = py::dyn::unbound();
+    Any f = py::dyn::unbound();
+    Any own = py::dyn::unbound();
+    Any held = py::dyn::unbound();
+    Any one = py::dyn::unbound();
+    Any two = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any places = py::dyn::unbound();
             SNK_ROOTS_GROUPS((shop, op, f, own, held, one, two, s, places, (Shop*) shop_1,
                     (Any) name, (Any) tmp_1, (Any) tmp_2, (Any) name_1, (Any) tmp_3, (Any) tmp_4,
                     (Any) name_2, (Any) tmp_5, (Any) tmp_6, (Any) name_3, (Any) tmp_7, (Any) tmp_8,
@@ -849,13 +849,15 @@ Any lambda_closure_25::operator()(Any s)
     SNK_DEF("<lambda>", 77, Any);
 
     static constinit const py::dyn::Site site_union_1{"union"};
-            SNK_ROOTS(s, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_union_2{"union"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
     // L77: s.union([7], {8})
+    Any tmp_1 = py::dyn::method_there(site_union_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
     Any snk_u = py::box(list<Any>{py::box(Int(7))});  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(8))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-    Any tmp_2 = py::dyn::callmethod(site_union_1, s, {snk_u, tmp_1});  SNK_CHECK(77);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(8))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(77);
+    Any tmp_3 = py::dyn::callmethod(site_union_2, tmp_1, {snk_u, tmp_2});  SNK_CHECK(77);
+    return tmp_3;
 }
 
 Any lambda_closure_26::operator()(Any s)
@@ -913,25 +915,30 @@ Any lambda_closure_30::operator()(Any s)
     SNK_DEF("<lambda>", 78, Any);
 
     static constinit const py::dyn::Site site_isdisjoint_1{"isdisjoint"};
-            SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_isdisjoint_2{"isdisjoint"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L78: s.isdisjoint({1})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
-    Any tmp_2 = py::dyn::callmethod(site_isdisjoint_1, s, {tmp_1});  SNK_CHECK(78);
-    return tmp_2;
+    Any tmp_1 = py::dyn::method_there(site_isdisjoint_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(78);
+    Any tmp_3 = py::dyn::callmethod(site_isdisjoint_2, tmp_1, {tmp_2});  SNK_CHECK(78);
+    return tmp_3;
 }
 
 Any lambda_closure_31::operator()(Any s)
 {
     SNK_DEF("<lambda>", 79, Any);
 
-    static constinit const py::dyn::Site site_issubset_1{"issubset"};  SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_issubset_1{"issubset"};
+    static constinit const py::dyn::Site site_issubset_2{"issubset"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L79: s.issubset({1, 5, 9, 33, 2})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+    Any tmp_1 = py::dyn::method_there(site_issubset_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(Int(1)), py::box(Int(5)), py::box(Int(9)), py::box(Int(33)), py::box(Int(2))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    Any tmp_2 = py::dyn::callmethod(site_issubset_1, s, {tmp_1});  SNK_CHECK(79);
-    return tmp_2;
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(79);
+    Any tmp_3 = py::dyn::callmethod(site_issubset_2, tmp_1, {tmp_2});  SNK_CHECK(79);
+    return tmp_3;
 }
 
 Any lambda_closure_32::operator()(Any s)
@@ -939,12 +946,14 @@ Any lambda_closure_32::operator()(Any s)
     SNK_DEF("<lambda>", 79, Any);
 
     static constinit const py::dyn::Site site_issuperset_1{"issuperset"};
-            SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_issuperset_2{"issuperset"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L79: s.issuperset({1})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    Any tmp_2 = py::dyn::callmethod(site_issuperset_1, s, {tmp_1});  SNK_CHECK(79);
-    return tmp_2;
+    Any tmp_1 = py::dyn::method_there(site_issuperset_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(79);
+    Any tmp_3 = py::dyn::callmethod(site_issuperset_2, tmp_1, {tmp_2});  SNK_CHECK(79);
+    return tmp_3;
 }
 
 Any lambda_closure_33::operator()(Any s)
@@ -1271,12 +1280,15 @@ Any lambda_closure_62::operator()(Any s)
     SNK_DEF("<lambda>", 86, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
+    static constinit const py::dyn::Site site_add_2{"add"};
     // L86: [s.add(i * 5) for i in range(30)]
-    list<Any> comp;  SNK_ROOTS(s, comp);
+    list<Any> comp;  SNK_ROOTS(s, comp, (Any) tmp_1);
     for (std::int64_t i = 0; i < 30; i++) {  SNK_GC();
         // L86: [s.add(i * 5) for i in range(30)]
-        Any tmp_1 = py::dyn::callmethod(site_add_1, s, {py::box(Int(i * 5))});  SNK_CHECK(86);
-        comp.append(tmp_1);  SNK_CHECK(86);
+        Any tmp_1 = py::dyn::method_there(site_add_1, s);  SNK_KEEP(tmp_1); SNK_CHECK(86);
+        Any tmp_2 = py::dyn::callmethod(site_add_2, tmp_1, {py::box(Int(i * 5))});
+                SNK_DROP(tmp_1); SNK_CHECK(86);
+        comp.append(tmp_2);  SNK_CHECK(86);
     }
             SNK_DROP(s);
     return py::box(comp);
@@ -1363,25 +1375,30 @@ Any lambda_closure_70::operator()(Any s)
     SNK_DEF("<lambda>", 88, Any);
 
     static constinit const py::dyn::Site site_update_1{"update"};
-            SNK_ROOTS(s, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_update_2{"update"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) snk_u, (Any) tmp_2);
     // L88: s.update([1, 2], {40, 50})
+    Any tmp_1 = py::dyn::method_there(site_update_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
     Any snk_u = py::box(list<Any>{py::box(Int(1)), py::box(Int(2))});  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(40)), py::box(Int(50))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
-    Any tmp_2 = py::dyn::callmethod(site_update_1, s, {snk_u, tmp_1});  SNK_CHECK(88);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(40)), py::box(Int(50))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(88);
+    Any tmp_3 = py::dyn::callmethod(site_update_2, tmp_1, {snk_u, tmp_2});  SNK_CHECK(88);
+    return tmp_3;
 }
 
 Any lambda_closure_71::operator()(Any s)
 {
     SNK_DEF("<lambda>", 88, Any);
 
-    static constinit const py::dyn::Site site_update_1{"update"};  SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L88: s.update(range(3))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
-    Any tmp_2 = py::dyn::callmethod(site_update_1, s, {tmp_1});  SNK_CHECK(88);
-    return tmp_2;
+    Any tmp_1 = py::dyn::method_there(site_update_1, s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(3))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(88);
+    Any tmp_3 = py::dyn::callmethod(site_update_2, tmp_1, {tmp_2});  SNK_CHECK(88);
+    return tmp_3;
 }
 
 Any lambda_closure_72::operator()(Any s)
@@ -1400,13 +1417,16 @@ Any lambda_closure_73::operator()(Any s)
     SNK_DEF("<lambda>", 89, Any);
 
     static constinit const py::dyn::Site site_intersection_update_1{"intersection_update"};
-            SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_intersection_update_2{"intersection_update"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L89: s.intersection_update({1, 5, 6})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(Int(1)), py::box(Int(5)), py::box(Int(6))});
+    Any tmp_1 = py::dyn::method_there(site_intersection_update_1, s);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
-    Any tmp_2 = py::dyn::callmethod(site_intersection_update_1, s, {tmp_1});  SNK_CHECK(89);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            {py::box(Int(1)), py::box(Int(5)), py::box(Int(6))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(89);
+    Any tmp_3 = py::dyn::callmethod(site_intersection_update_2, tmp_1, {tmp_2});  SNK_CHECK(89);
+    return tmp_3;
 }
 
 Any lambda_closure_74::operator()(Any s)
@@ -1414,13 +1434,16 @@ Any lambda_closure_74::operator()(Any s)
     SNK_DEF("<lambda>", 89, Any);
 
     static constinit const py::dyn::Site site_difference_update_1{"difference_update"};
-            SNK_ROOTS(s, (Any) tmp_1);
+    static constinit const py::dyn::Site site_difference_update_2{"difference_update"};
+            SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L89: s.difference_update({1, 5, 6})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(Int(1)), py::box(Int(5)), py::box(Int(6))});
+    Any tmp_1 = py::dyn::method_there(site_difference_update_1, s);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
-    Any tmp_2 = py::dyn::callmethod(site_difference_update_1, s, {tmp_1});  SNK_CHECK(89);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            {py::box(Int(1)), py::box(Int(5)), py::box(Int(6))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(89);
+    Any tmp_3 = py::dyn::callmethod(site_difference_update_2, tmp_1, {tmp_2});  SNK_CHECK(89);
+    return tmp_3;
 }
 
 Any lambda_closure_75::operator()(Any s)
@@ -1428,13 +1451,18 @@ Any lambda_closure_75::operator()(Any s)
     SNK_DEF("<lambda>", 89, Any);
 
     static constinit const py::dyn::Site site_symmetric_difference_update_1{
-            "symmetric_difference_update"};  SNK_ROOTS(s, (Any) tmp_1);
+            "symmetric_difference_update"};
+    static constinit const py::dyn::Site site_symmetric_difference_update_2{
+            "symmetric_difference_update"};  SNK_ROOTS(s, (Any) tmp_1, (Any) tmp_2);
     // L89: s.symmetric_difference_update({1, 5, 6})
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(Int(1)), py::box(Int(5)), py::box(Int(6))});
+    Any tmp_1 = py::dyn::method_there(site_symmetric_difference_update_1, s);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(89);
-    Any tmp_2 = py::dyn::callmethod(site_symmetric_difference_update_1, s, {tmp_1});  SNK_CHECK(89);
-    return tmp_2;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+            {py::box(Int(1)), py::box(Int(5)), py::box(Int(6))});
+            SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(89);
+    Any tmp_3 = py::dyn::callmethod(site_symmetric_difference_update_2, tmp_1, {tmp_2});
+            SNK_CHECK(89);
+    return tmp_3;
 }
 
 Any lambda_closure_76::operator()(Any s)
@@ -1462,58 +1490,55 @@ Any lambda_closure_76::operator()(Any s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+            (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
+            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+            (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
+            (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+            (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
+            (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42,
+            (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48,
+            (Any) tmp_49, (Any) tmp_50, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53, (Any) tmp_54,
+            (Any) tmp_55, (Any) tmp_56, (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60,
+            (Any) tmp_61, (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
+            ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69, (Any) tmp_70,
+            (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74, (Any) tmp_75, (Any) tmp_76,
+            (Any) tmp_77, (Any) tmp_78, (Any) tmp_79, (Any) tmp_80, (Any) tmp_81, (Any) tmp_82,
+            (Any) tmp_83, (Any) tmp_84, (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88,
+            (Any) tmp_89, (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93, (Any) tmp_94,
+            (Any) tmp_95, (Any) tmp_96, (Any) tmp_97, (Any) tmp_98, (Any) tmp_99, (Any) tmp_100,
+            (Any) tmp_101, (Any) tmp_102, (Any) tmp_103, (Any) tmp_104, (Any) tmp_105,
+            (Any) tmp_106, (Any) tmp_107, (Any) tmp_108, (Any) tmp_109, (Any) tmp_110,
+            (Any) tmp_111, (Any) tmp_112, (Any) tmp_113, (Any) tmp_114, (Any) tmp_115,
+            (Any) tmp_116, (Any) tmp_117, (Any) tmp_118, (Any) tmp_119, (Any) tmp_120,
+            (Any) tmp_121, (Any) tmp_122, (Any) tmp_123, (Any) tmp_124, (Any) tmp_125,
+            (Any) tmp_126, (Any) tmp_127, (Any) tmp_128),
+            ((Any) tmp_129, (Any) tmp_130, (Any) tmp_131, (Any) tmp_132, (Any) tmp_133,
+            (Any) tmp_134, (Any) tmp_135, (Any) tmp_136, (Any) tmp_137, (Any) tmp_138,
+            (Any) tmp_139, (Any) tmp_140, (Any) tmp_141, (Any) tmp_142, (Any) tmp_143,
+            (Any) tmp_144, (Any) tmp_145, (Any) tmp_146, (Any) tmp_147, (Any) tmp_148,
+            (Any) tmp_149, (Any) tmp_150, (Any) tmp_151, (Any) tmp_152, (Any) tmp_153,
+            (Any) tmp_154, (Any) tmp_155, (Any) tmp_156, (Any) tmp_157, (Any) tmp_158,
+            (Any) tmp_159, (Any) tmp_160, (Any) tmp_161, (Any) tmp_162, (Any) tmp_163,
+            (Any) tmp_164, (Any) tmp_165, (Any) tmp_166, (Any) tmp_167, (Any) tmp_168,
+            (Any) tmp_169, (Any) tmp_170, (Any) tmp_171, (Any) tmp_172, (Any) tmp_173,
+            (Any) tmp_174, (Any) tmp_175, (Any) tmp_176, (Any) tmp_177, (Any) tmp_178,
+            (Any) tmp_179, (Any) tmp_180, (Any) tmp_181, (Any) tmp_182, (Any) tmp_183,
+            (Any) tmp_184, (Any) tmp_185, (Any) tmp_186, (Any) tmp_187, (Any) tmp_188,
+            (Any) tmp_189, (Any) tmp_190, (Any) tmp_191, (Any) tmp_192),
+            ((Any) tmp_193, (Any) tmp_194, (Any) tmp_195, (Any) tmp_196, (Any) tmp_197,
+            (Any) tmp_198, (Any) tmp_199, (Any) tmp_200, (Any) tmp_201, (Any) tmp_202,
+            (Any) tmp_203, (Any) tmp_204, (Any) tmp_205, (Any) tmp_206, (Any) tmp_207,
+            (Any) tmp_208, (Any) tmp_209, (Any) tmp_210, (Any) tmp_211, (Any) tmp_212,
+            (Any) tmp_213, (Any) tmp_214, (Any) tmp_215, (Any) tmp_216, (Any) tmp_217,
+            (Any) tmp_218, (Any) tmp_219, (Any) tmp_220, (Any) tmp_221, (Any) tmp_222,
+            (Any) tmp_223, (Any) tmp_224, (Any) tmp_225, (Any) tmp_226, (Any) tmp_227,
+            (Any) tmp_228, (Any) tmp_229, (Any) tmp_230, (Any) tmp_231, (Any) tmp_232,
+            (Any) tmp_233, (Any) tmp_234, (Any) tmp_235, (Any) tmp_236, (Any) tmp_237));
 
-    ::snk::copy::snk_h_init();
-            SNK_ROOTS_GROUPS(((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
-                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
-                    (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
-                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-                    (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
-                    (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46,
-                    (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_50, (Any) tmp_51,
-                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
-                    (Any) tmp_57, (Any) tmp_58, (Any) tmp_59, (Any) tmp_60, (Any) tmp_61,
-                    (Any) tmp_62, (Any) tmp_63, (Any) tmp_64),
-                    ((Any) tmp_65, (Any) tmp_66, (Any) tmp_67, (Any) tmp_68, (Any) tmp_69,
-                    (Any) tmp_70, (Any) tmp_71, (Any) tmp_72, (Any) tmp_73, (Any) tmp_74,
-                    (Any) tmp_75, (Any) tmp_76, (Any) tmp_77, (Any) tmp_78, (Any) tmp_79,
-                    (Any) tmp_80, (Any) tmp_81, (Any) tmp_82, (Any) tmp_83, (Any) tmp_84,
-                    (Any) tmp_85, (Any) tmp_86, (Any) tmp_87, (Any) tmp_88, (Any) tmp_89,
-                    (Any) tmp_90, (Any) tmp_91, (Any) tmp_92, (Any) tmp_93, (Any) tmp_94,
-                    (Any) tmp_95, (Any) tmp_96, (Any) tmp_97, (Any) tmp_98, (Any) tmp_99,
-                    (Any) tmp_100, (Any) tmp_101, (Any) tmp_102, (Any) tmp_103, (Any) tmp_104,
-                    (Any) tmp_105, (Any) tmp_106, (Any) tmp_107, (Any) tmp_108, (Any) tmp_109,
-                    (Any) tmp_110, (Any) tmp_111, (Any) tmp_112, (Any) tmp_113, (Any) tmp_114,
-                    (Any) tmp_115, (Any) tmp_116, (Any) tmp_117, (Any) tmp_118, (Any) tmp_119,
-                    (Any) tmp_120, (Any) tmp_121, (Any) tmp_122, (Any) tmp_123, (Any) tmp_124,
-                    (Any) tmp_125, (Any) tmp_126, (Any) tmp_127, (Any) tmp_128),
-                    ((Any) tmp_129, (Any) tmp_130, (Any) tmp_131, (Any) tmp_132, (Any) tmp_133,
-                    (Any) tmp_134, (Any) tmp_135, (Any) tmp_136, (Any) tmp_137, (Any) tmp_138,
-                    (Any) tmp_139, (Any) tmp_140, (Any) tmp_141, (Any) tmp_142, (Any) tmp_143,
-                    (Any) tmp_144, (Any) tmp_145, (Any) tmp_146, (Any) tmp_147, (Any) tmp_148,
-                    (Any) tmp_149, (Any) tmp_150, (Any) tmp_151, (Any) tmp_152, (Any) tmp_153,
-                    (Any) tmp_154, (Any) tmp_155, (Any) tmp_156, (Any) tmp_157, (Any) tmp_158,
-                    (Any) tmp_159, (Any) tmp_160, (Any) tmp_161, (Any) tmp_162, (Any) tmp_163,
-                    (Any) tmp_164, (Any) tmp_165, (Any) tmp_166, (Any) tmp_167, (Any) tmp_168,
-                    (Any) tmp_169, (Any) tmp_170, (Any) tmp_171, (Any) tmp_172, (Any) tmp_173,
-                    (Any) tmp_174, (Any) tmp_175, (Any) tmp_176, (Any) tmp_177, (Any) tmp_178,
-                    (Any) tmp_179, (Any) tmp_180, (Any) tmp_181, (Any) tmp_182, (Any) tmp_183,
-                    (Any) tmp_184, (Any) tmp_185, (Any) tmp_186, (Any) tmp_187, (Any) tmp_188,
-                    (Any) tmp_189, (Any) tmp_190, (Any) tmp_191, (Any) tmp_192),
-                    ((Any) tmp_193, (Any) tmp_194, (Any) tmp_195, (Any) tmp_196, (Any) tmp_197,
-                    (Any) tmp_198, (Any) tmp_199, (Any) tmp_200, (Any) tmp_201, (Any) tmp_202,
-                    (Any) tmp_203, (Any) tmp_204, (Any) tmp_205, (Any) tmp_206, (Any) tmp_207,
-                    (Any) tmp_208, (Any) tmp_209, (Any) tmp_210, (Any) tmp_211, (Any) tmp_212,
-                    (Any) tmp_213, (Any) tmp_214, (Any) tmp_215, (Any) tmp_216, (Any) tmp_217,
-                    (Any) tmp_218, (Any) tmp_219, (Any) tmp_220, (Any) tmp_221, (Any) tmp_222,
-                    (Any) tmp_223, (Any) tmp_224, (Any) tmp_225, (Any) tmp_226, (Any) tmp_227,
-                    (Any) tmp_228, (Any) tmp_229, (Any) tmp_230, (Any) tmp_231, (Any) tmp_232,
-                    (Any) tmp_233, (Any) tmp_234, (Any) tmp_235, (Any) tmp_236, (Any) tmp_237));
-    dyn_typed_sets::SET = py::stored_global<Any>(Any());  SNK_GC();
-    dyn_typed_sets::NUMS = py::stored_global<Any>(Any());  SNK_GC();
+    ::snk::copy::snk_h_init();  SNK_GC();
+    dyn_typed_sets::SET = py::stored_global<Any>(py::dyn::unbound());
+    dyn_typed_sets::NUMS = py::stored_global<Any>(py::dyn::unbound());
 
     // L72: SET = [
     //          ("len", lambda s: len(s)), ("bool", lambda s: bool(s)), ("repr", lambda s: repr(s)),

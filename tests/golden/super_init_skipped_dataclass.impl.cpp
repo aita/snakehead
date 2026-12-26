@@ -94,7 +94,7 @@ list<str> names(Pair* p)
             out_.append(k);
         }
     }
-    SNK_CHECK(28);
+            SNK_CHECK(28);
     return out_;
 }
 

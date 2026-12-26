@@ -44,10 +44,11 @@ void show(Any it)
 
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
-    Any out_ = py::dyn::unbound();  SNK_CHECK(15);
-    Any x = py::dyn::unbound();  SNK_CHECK(15);
+    static constinit const py::dyn::Site site_append_3{"append"};
+    Any out_ = py::dyn::unbound();
+    Any x = py::dyn::unbound();
             SNK_ROOTS(it, out_, x, (Any) _dyn_x_17_8, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (str) tmp_2);
+                    (Iterator<Any>*) generator_1, (Any) tmp_2, (str) tmp_3);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     SNK_TRY {
         Any _dyn_x_17_8;  SNK_KEEP(_dyn_x_17_8);
@@ -63,9 +64,10 @@ void show(Any it)
                 SNK_DROP(_dyn_x_17_8, generator_1); SNK_CHECK(17);
     } SNK_EXCEPT(RuntimeError, e) {
         // L20: out.append(str(e))
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-        py::dyn::callmethod(site_append_2, out_, {py::box(tmp_2)});
-                SNK_DROP(tmp_2); SNK_CHECK_GC(20);
+        Any tmp_2 = py::dyn::method_there(site_append_2, out_);  SNK_KEEP(tmp_2); SNK_CHECK(20);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+        py::dyn::callmethod(site_append_3, tmp_2, {py::box(tmp_3)});
+                SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(20);
     } SNK_END_GUARD  SNK_DROP(it, x); SNK_PASS();
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(21);
 }
@@ -78,10 +80,10 @@ void main()
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_values_1{"values"};
     static constinit const py::dyn::Site site_clear_1{"clear"};
-    Any d = py::dyn::unbound();  SNK_CHECK(25);
-    Any e = py::dyn::unbound();  SNK_CHECK(25);
-    Any s = py::dyn::unbound();  SNK_CHECK(25);
-    Any t = py::dyn::unbound();  SNK_CHECK(25);
+    Any d = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any t = py::dyn::unbound();
             SNK_ROOTS(d, e, s, t, (Any) it, (Any) tmp_1, (dict<str, Int>) tmp_2,
                     (dict<str, Int>) tmp_3, (Any) tmp_4, (set<Int>) tmp_5, (set<Int>) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) k,

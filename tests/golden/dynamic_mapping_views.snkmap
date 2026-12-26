@@ -124,102 +124,102 @@ g 878
 879 628 def _values_of(mapping):
 g 881
 882 628 def _values_of(mapping):
-g 912
-913 628 def _values_of(mapping):
-g 917
-918 628 def _values_of(mapping):
-g 922
-923 628 def _values_of(mapping):
-g 925
-926 628 def _values_of(mapping):
-g 928
-929 628 def _values_of(mapping):
-g 931
-932 628 def _values_of(mapping):
-g 934
-935 628 def _values_of(mapping):
-g 937
-938 628 def _values_of(mapping):
-g 941
-942 628 def _values_of(mapping):
-g 946
-947 628 def _values_of(mapping):
-g 951
-952 628 def _values_of(mapping):
-g 954
-955 628 def _values_of(mapping):
-g 957
-958 628 def _values_of(mapping):
-g 960
-961 628 def _values_of(mapping):
-g 963
-964 628 def _values_of(mapping):
-g 982
-983 628 def _values_of(mapping):
-g 997
-998 628 def _values_of(mapping):
-g 1000
-1001 628 def _values_of(mapping):
-g 1015
-1016 628 def _values_of(mapping):
-g 1018
-1019 628 def _values_of(mapping):
-g 1056
-1057 628 def _values_of(mapping):
-g 1060
-1061 628 def _values_of(mapping):
-g 1063
-1064 628 def _values_of(mapping):
-g 1066
-1067 628 def _values_of(mapping):
-g 1070
-1071 628 def _values_of(mapping):
-g 1073
-1074 628 def _values_of(mapping):
-g 1076
-1077 628 def _values_of(mapping):
-g 1079
-1080 628 def _values_of(mapping):
-g 1082
-1083 628 def _values_of(mapping):
-g 1085
-1086 628 def _values_of(mapping):
-g 1088
-1089 628 def _values_of(mapping):
-g 1091
-1092 628 def _values_of(mapping):
-g 1094
-1095 628 def _values_of(mapping):
-g 1097
-1098 628 def _values_of(mapping):
-g 1100
-1101 628 def _values_of(mapping):
-g 1105
-1106 628 def _values_of(mapping):
-g 1110
-1111 628 def _values_of(mapping):
-g 1113
-1114 628 def _values_of(mapping):
-g 1116
-1117 628 def _values_of(mapping):
-g 1119
-1120 628 def _values_of(mapping):
-g 1122
-1123 628 def _values_of(mapping):
-g 1125
-1126 628 def _values_of(mapping):
-g 1129
-1130 628 def _values_of(mapping):
-g 1132
-1133 628 def _values_of(mapping):
-g 1136
-1137 628 def _values_of(mapping):
-g 1142
-1143 628 def _values_of(mapping):
-g 1145
-1146 628 def _values_of(mapping):
-g 1148
-1149 628 def _values_of(mapping):
+g 913
+914 628 def _values_of(mapping):
+g 918
+919 628 def _values_of(mapping):
+g 923
+924 628 def _values_of(mapping):
+g 926
+927 628 def _values_of(mapping):
+g 929
+930 628 def _values_of(mapping):
+g 932
+933 628 def _values_of(mapping):
+g 935
+936 628 def _values_of(mapping):
+g 938
+939 628 def _values_of(mapping):
+g 942
+943 628 def _values_of(mapping):
+g 947
+948 628 def _values_of(mapping):
+g 952
+953 628 def _values_of(mapping):
+g 955
+956 628 def _values_of(mapping):
+g 958
+959 628 def _values_of(mapping):
+g 961
+962 628 def _values_of(mapping):
+g 964
+965 628 def _values_of(mapping):
+g 984
+985 628 def _values_of(mapping):
+g 999
+1000 628 def _values_of(mapping):
+g 1002
+1003 628 def _values_of(mapping):
+g 1017
+1018 628 def _values_of(mapping):
+g 1020
+1021 628 def _values_of(mapping):
+g 1058
+1059 628 def _values_of(mapping):
+g 1062
+1063 628 def _values_of(mapping):
+g 1065
+1066 628 def _values_of(mapping):
+g 1068
+1069 628 def _values_of(mapping):
+g 1072
+1073 628 def _values_of(mapping):
+g 1075
+1076 628 def _values_of(mapping):
+g 1078
+1079 628 def _values_of(mapping):
+g 1081
+1082 628 def _values_of(mapping):
+g 1084
+1085 628 def _values_of(mapping):
+g 1087
+1088 628 def _values_of(mapping):
+g 1090
+1091 628 def _values_of(mapping):
+g 1093
+1094 628 def _values_of(mapping):
+g 1096
+1097 628 def _values_of(mapping):
+g 1099
+1100 628 def _values_of(mapping):
+g 1102
+1103 628 def _values_of(mapping):
+g 1107
+1108 628 def _values_of(mapping):
+g 1112
+1113 628 def _values_of(mapping):
+g 1115
+1116 628 def _values_of(mapping):
+g 1118
+1119 628 def _values_of(mapping):
+g 1121
+1122 628 def _values_of(mapping):
+g 1124
+1125 628 def _values_of(mapping):
+g 1127
+1128 628 def _values_of(mapping):
+g 1131
+1132 628 def _values_of(mapping):
+g 1134
+1135 628 def _values_of(mapping):
+g 1138
+1139 628 def _values_of(mapping):
+g 1144
+1145 628 def _values_of(mapping):
+g 1147
+1148 628 def _values_of(mapping):
+g 1150
+1151 628 def _values_of(mapping):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 37 19 def __init__(self):
 42 20 self._snk_d = {}
@@ -579,42 +579,42 @@ l 2391 2393
 2400 791 def update(self, other=(), /, **kwds):
 2413 792 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
 2417 791 def update(self, other=(), /, **kwds):
-2429 793 if hasattr(other, "keys"):
-2436 794 for key in other.keys():
-2445 795 self[key] = other[key]
-2453 797 for key, value in other:
-2461 798 self[key] = value
-2468 799 for key, value in kwds.items():
-2479 800 self[key] = value
-2485 802 def __ior__(self, other):
-2492 803 self.maps[0].update(other)
-2495 804 return self
-2500 806 def __or__(self, other):
-2506 807 if not isinstance(other, (dict, ChainMap)):
-2518 808 return NotImplemented
-2521 809 m = self.copy()
-2523 810 m.maps[0].update(other)
-2527 811 return m
-2531 813 def __ror__(self, other):
-2536 814 if not isinstance(other, (dict, ChainMap)):
-2552 815 return NotImplemented
-2555 816 m = dict(other)
-2559 817 for child in reversed(self.maps):
-2566 818 m.update(child)
-2571 819 return type(self)(m)
-2590 741 def fromkeys(cls, iterable, value=None, /):
-2608 89 def _fill(d, other):
-2616 91 if isinstance(other, DictBase):
-2618 92 d.update(other._snk_held())
-2623 94 d.update(other)
-2628 97 def _new(cls, *args):
-2635 99 return cls(*args)
-2642 186 def _is_set(x):
-2646 187 name = type(x).__name__
-2653 188 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
-2686 0 
-2691 791 def update(self, other=(), /, **kwds):
-2697 0 
+2427 793 if hasattr(other, "keys"):
+2434 794 for key in other.keys():
+2443 795 self[key] = other[key]
+2451 797 for key, value in other:
+2459 798 self[key] = value
+2466 799 for key, value in kwds.items():
+2477 800 self[key] = value
+2483 802 def __ior__(self, other):
+2490 803 self.maps[0].update(other)
+2493 804 return self
+2498 806 def __or__(self, other):
+2504 807 if not isinstance(other, (dict, ChainMap)):
+2516 808 return NotImplemented
+2519 809 m = self.copy()
+2521 810 m.maps[0].update(other)
+2525 811 return m
+2529 813 def __ror__(self, other):
+2534 814 if not isinstance(other, (dict, ChainMap)):
+2550 815 return NotImplemented
+2553 816 m = dict(other)
+2557 817 for child in reversed(self.maps):
+2564 818 m.update(child)
+2569 819 return type(self)(m)
+2588 741 def fromkeys(cls, iterable, value=None, /):
+2606 89 def _fill(d, other):
+2614 91 if isinstance(other, DictBase):
+2616 92 d.update(other._snk_held())
+2621 94 d.update(other)
+2626 97 def _new(cls, *args):
+2633 99 return cls(*args)
+2640 186 def _is_set(x):
+2644 187 name = type(x).__name__
+2651 188 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
+2684 0 
+2689 791 def update(self, other=(), /, **kwds):
+2695 0 
 file dynamic_mapping_views.cppm dynamic_mapping_views.py
 31 30 class Sub(ChainMap):
 g 88

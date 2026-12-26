@@ -61,10 +61,10 @@ void Body::step()
     SNK_DEF("step", 28, void);
 
     Vec aug_item29_8 = this->pos;
-    aug_item29_8 = aug_item29_8 + this->vel * 2.0;
+    aug_item29_8 = aug_item29_8.operator+(this->vel.operator*(2.0));
     this->pos = aug_item29_8;
     Vec aug_item30_8 = this->vel;
-    aug_item30_8 = aug_item30_8 * 0.5;
+    aug_item30_8 = aug_item30_8.operator*(0.5);
     this->vel = aug_item30_8;
 }
 
@@ -72,16 +72,15 @@ void Body::step()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Body>) body_obj, (Vec) a, (Vec) same, (Body*) b, (list<Vec>) vs,
-            (Vec) aug_item45_4);
+    SNK_ROOTS((py::stack<Body>) body_obj, (Vec) a, (Body*) b, (Vec) aug_item45_4);
 
     py::stack<Body> body_obj;  SNK_KEEP(body_obj);
     Vec a{1.0, 2.0};  SNK_KEEP(a);
-    Vec same = a;  SNK_KEEP(same);
-    a = a + Vec{3.0, 4.0};  SNK_KEEP(a); SNK_GC();
-    a = a - Vec{0.5, 0.5};  SNK_KEEP(a); SNK_GC();
-    a = a * 2.0;  SNK_KEEP(a); SNK_GC();
-    py::print(a, same);  SNK_DROP(a, same); SNK_CHECK_GC(39);
+    Vec same = a;
+    a = a.operator+(Vec{3.0, 4.0});  SNK_KEEP(a);
+    a = a.operator-(Vec{0.5, 0.5});  SNK_KEEP(a);
+    a = a.operator*(2.0);  SNK_KEEP(a);
+    py::print(a, same);  SNK_DROP(a); SNK_CHECK_GC(39);
     Body* b = py::init(body_obj.make());  SNK_KEEP(b); SNK_GC();
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
@@ -90,11 +89,11 @@ void main()
         }
     }
     py::print(b->pos, b->vel);  SNK_DROP(b); SNK_CHECK_GC(43);
-    list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};  SNK_KEEP(vs);
+    list<Vec> vs{Vec{1.0, 1.0}, Vec{2.0, 2.0}};
     Vec aug_item45_4 = vs.unchecked(1);  SNK_KEEP(aug_item45_4);
-    aug_item45_4 = aug_item45_4 + vs.unchecked(0);  SNK_KEEP(aug_item45_4); SNK_GC();
+    aug_item45_4 = aug_item45_4.operator+(vs.unchecked(0));  SNK_KEEP(aug_item45_4);
     vs.set_unchecked(1, aug_item45_4);  SNK_DROP(aug_item45_4);
-    py::print(vs);  SNK_DROP(vs); SNK_CHECK_GC(46);
+    py::print(vs);  SNK_CHECK_GC(46);
     py::print(static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL)),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),

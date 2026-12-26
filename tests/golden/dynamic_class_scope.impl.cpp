@@ -39,12 +39,10 @@ Any lambda_closure_2::operator()(Any x)
     SNK_DEF_RECURSIVE("<lambda>", 15, Any);
 
     // L15: x
-    fn<Any(Any)> tmp_1 = lambda_closure_1{};  SNK_ROOTS(x, tmp_1, (Any) tmp_2, (Any) result_1);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, tmp_2}));
-            SNK_DROP(tmp_2); SNK_CHECK_GC(15);
-    Any tmp_4 = tmp_3 ? _dyn_default_15_8_0 : x;  SNK_DROP(x);
-    Any result_1 = tmp_1(tmp_4);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    fn<Any(Any)> tmp_1 = lambda_closure_1{};  SNK_ROOTS(x, tmp_1, (Any) result_1);
+    bool tmp_2 = py::dyn::is_omitted(x);  SNK_CHECK_GC(15);
+    Any tmp_3 = tmp_2 ? _dyn_default_15_8_0 : x;  SNK_DROP(x);
+    Any result_1 = tmp_1(tmp_3);  SNK_KEEP(result_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     return result_1;
 }
 

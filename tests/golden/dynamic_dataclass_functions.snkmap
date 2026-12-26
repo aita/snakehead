@@ -118,36 +118,36 @@ g 683
 684 270 class OrderedDict(DictBase):
 g 686
 687 270 class OrderedDict(DictBase):
-g 717
-718 270 class OrderedDict(DictBase):
-g 722
-723 270 class OrderedDict(DictBase):
-g 727
-728 270 class OrderedDict(DictBase):
-g 730
-731 270 class OrderedDict(DictBase):
-g 733
-734 270 class OrderedDict(DictBase):
-g 736
-737 270 class OrderedDict(DictBase):
-g 739
-740 270 class OrderedDict(DictBase):
-g 742
-743 270 class OrderedDict(DictBase):
-g 746
-747 270 class OrderedDict(DictBase):
-g 751
-752 270 class OrderedDict(DictBase):
-g 756
-757 270 class OrderedDict(DictBase):
-g 759
-760 270 class OrderedDict(DictBase):
-g 762
-763 270 class OrderedDict(DictBase):
-g 765
-766 270 class OrderedDict(DictBase):
-g 768
-769 270 class OrderedDict(DictBase):
+g 718
+719 270 class OrderedDict(DictBase):
+g 723
+724 270 class OrderedDict(DictBase):
+g 728
+729 270 class OrderedDict(DictBase):
+g 731
+732 270 class OrderedDict(DictBase):
+g 734
+735 270 class OrderedDict(DictBase):
+g 737
+738 270 class OrderedDict(DictBase):
+g 740
+741 270 class OrderedDict(DictBase):
+g 743
+744 270 class OrderedDict(DictBase):
+g 747
+748 270 class OrderedDict(DictBase):
+g 752
+753 270 class OrderedDict(DictBase):
+g 757
+758 270 class OrderedDict(DictBase):
+g 760
+761 270 class OrderedDict(DictBase):
+g 763
+764 270 class OrderedDict(DictBase):
+g 766
+767 270 class OrderedDict(DictBase):
+g 769
+770 270 class OrderedDict(DictBase):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 37 19 def __init__(self):
 42 20 self._snk_d = {}
@@ -564,36 +564,36 @@ l 911 915
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
-g 196
-197 56 class Scanner:
-g 200
-201 56 class Scanner:
-g 204
-205 56 class Scanner:
-g 208
-209 56 class Scanner:
-g 213
-214 56 class Scanner:
-g 217
-218 56 class Scanner:
-g 222
-223 56 class Scanner:
-g 226
-227 56 class Scanner:
-g 230
-231 56 class Scanner:
-g 234
-235 56 class Scanner:
-g 239
-240 56 class Scanner:
-g 244
-245 56 class Scanner:
-g 249
-250 56 class Scanner:
-g 253
-254 56 class Scanner:
-g 257
-258 56 class Scanner:
+g 197
+198 56 class Scanner:
+g 201
+202 56 class Scanner:
+g 205
+206 56 class Scanner:
+g 209
+210 56 class Scanner:
+g 214
+215 56 class Scanner:
+g 218
+219 56 class Scanner:
+g 223
+224 56 class Scanner:
+g 227
+228 56 class Scanner:
+g 231
+232 56 class Scanner:
+g 235
+236 56 class Scanner:
+g 240
+241 56 class Scanner:
+g 245
+246 56 class Scanner:
+g 250
+251 56 class Scanner:
+g 254
+255 56 class Scanner:
+g 258
+259 56 class Scanner:
 file json._scan.impl.cpp ../../stdlib/json/_scan.py
 39 40 def __init__(self, msg: str, pos: int) -> None:
 43 41 super().__init__(msg)
@@ -1611,52 +1611,52 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 442 76 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
 467 77 return copy.deepcopy(obj)
 484 80 def asdict(obj, *, dict_factory=dict):
-499 89 if _names(obj) is None:
-502 90 raise TypeError("asdict() should be called on dataclass instances")
-507 91 return _asdict_inner(obj, dict_factory)
-516 94 def _astuple_inner(obj, tuple_factory):
-524 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
-566 96 return obj
-568 97 names = _names(obj)
-569 98 if names is not None:
-572 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
-591 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
-600 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
-625 102 if isinstance(obj, list):
-626 103 return [_astuple_inner(v, tuple_factory) for v in obj]
-641 104 if isinstance(obj, tuple):
-646 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
-673 106 if isinstance(obj, dict):
-686 107 if hasattr(obj, "default_factory"):
-691 108 result = type(obj)(obj.default_factory)
-699 109 for k, v in obj.items():
-710 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
-718 111 return result
-723 112 if type(obj) is dict:
-729 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
-752 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
-777 116 return copy.deepcopy(obj)
-793 119 def astuple(obj, *, tuple_factory=tuple):
-808 127 if _names(obj) is None:
-811 128 raise TypeError("astuple() should be called on dataclass instances")
-816 129 return _astuple_inner(obj, tuple_factory)
-821 132 def replace(obj, /, **changes):
-838 133 """Return a new object replacing specified fields with new values.
-841 137 if _names(obj) is None:
-844 138 raise TypeError("replace() should be called on dataclass instances")
-858 139 for f in fields(obj):
-871 140 if not f.init:
-879 142 if f.name in changes:
-887 143 raise TypeError(f"field {f.name} is declared with "
-897 146 continue
-901 147 if f.name not in changes:
-907 148 changes[f.name] = getattr(obj, f.name)
-919 149 return type(obj)(**changes)
-928 12 import copy
-933 0 
-939 80 def asdict(obj, *, dict_factory=dict):
-945 119 def astuple(obj, *, tuple_factory=tuple):
-952 12 import copy
+497 89 if _names(obj) is None:
+500 90 raise TypeError("asdict() should be called on dataclass instances")
+505 91 return _asdict_inner(obj, dict_factory)
+514 94 def _astuple_inner(obj, tuple_factory):
+522 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+564 96 return obj
+566 97 names = _names(obj)
+567 98 if names is not None:
+570 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
+589 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
+598 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
+623 102 if isinstance(obj, list):
+624 103 return [_astuple_inner(v, tuple_factory) for v in obj]
+639 104 if isinstance(obj, tuple):
+644 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
+671 106 if isinstance(obj, dict):
+684 107 if hasattr(obj, "default_factory"):
+689 108 result = type(obj)(obj.default_factory)
+697 109 for k, v in obj.items():
+708 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
+716 111 return result
+721 112 if type(obj) is dict:
+727 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
+750 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
+775 116 return copy.deepcopy(obj)
+791 119 def astuple(obj, *, tuple_factory=tuple):
+804 127 if _names(obj) is None:
+807 128 raise TypeError("astuple() should be called on dataclass instances")
+812 129 return _astuple_inner(obj, tuple_factory)
+817 132 def replace(obj, /, **changes):
+834 133 """Return a new object replacing specified fields with new values.
+837 137 if _names(obj) is None:
+840 138 raise TypeError("replace() should be called on dataclass instances")
+854 139 for f in fields(obj):
+867 140 if not f.init:
+875 142 if f.name in changes:
+883 143 raise TypeError(f"field {f.name} is declared with "
+893 146 continue
+897 147 if f.name not in changes:
+903 148 changes[f.name] = getattr(obj, f.name)
+915 149 return type(obj)(**changes)
+924 12 import copy
+929 0 
+935 80 def asdict(obj, *, dict_factory=dict):
+941 119 def astuple(obj, *, tuple_factory=tuple):
+948 12 import copy
 file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 31 6 class A:
 47 11 class B:
@@ -1690,29 +1690,29 @@ g 186
 187 37 def r(o, **k): return replace(o, **k)
 f 174 194 37 r
 197 3 import dataclasses, collections, copy, json
-241 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
-242 0 
-247 24 P = collections.namedtuple("P", "u v")
-251 31 l = [1, {"k": A(2)}]
-261 32 b = B(A(1, "q"), l)
-269 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
-280 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
-329 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 361
-362 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 376
-377 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-g 392
-393 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
-406 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-g 412
-413 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
-482 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 493
-494 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-g 505
-506 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
-526 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
-547 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
-f 198 581 1 <module>
-585 3 import dataclasses, collections, copy, json
+240 4 from dataclasses import dataclass, field, asdict, replace, astuple, fields, is_dataclass
+241 0 
+246 24 P = collections.namedtuple("P", "u v")
+250 31 l = [1, {"k": A(2)}]
+260 32 b = B(A(1, "q"), l)
+268 33 d = dump(b); print(d); d[0]["n"].append(9); print(l)
+279 34 for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1, collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
+328 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 360
+361 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 375
+376 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+g 391
+392 35 for o in [1, "a", None, Plain(), P(1, 2), A, [A(1)], int]: print(is_dataclass(o), e(asdict, o), e(astuple, o), e(replace, o))
+405 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+g 411
+412 36 print(e(fields, 3), [f.name for f in fields(A)], [(f.name, f.init, f.repr, f.compare, f.kw_only) for f in fields(B)], [(f.name, f.init) for f in fields(Q())])
+481 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 492
+493 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+g 504
+505 38 print(r(b, k=1), r(F(1), p="z"), e(r, Q(), m=1), e(r, F(1), nope=1), r(C(1), y=2), type(r(C(1))).__name__)
+525 39 print(asdict(b, dict_factory=collections.OrderedDict), astuple(F(1), tuple_factory=list), json.dumps(asdict(F([1, "x"]))))
+543 40 print(dataclasses.asdict(A(1)), dataclasses.is_dataclass(b), asdict(C(1)) == asdict(A(1)))
+f 198 574 1 <module>
+578 3 import dataclasses, collections, copy, json

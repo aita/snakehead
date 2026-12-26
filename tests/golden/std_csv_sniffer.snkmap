@@ -100,26 +100,24 @@ g 673
 674 363 class Tokenizer:
 g 678
 679 363 class Tokenizer:
-g 681
-682 363 class Tokenizer:
-g 685
-686 363 class Tokenizer:
+g 682
+683 363 class Tokenizer:
+g 686
+687 363 class Tokenizer:
 g 689
 690 363 class Tokenizer:
 g 692
 693 363 class Tokenizer:
-g 695
-696 363 class Tokenizer:
-g 700
-701 363 class Tokenizer:
+g 697
+698 363 class Tokenizer:
+g 702
+703 363 class Tokenizer:
 g 705
 706 363 class Tokenizer:
-g 708
-709 363 class Tokenizer:
-g 712
-713 363 class Tokenizer:
-g 718
-719 363 class Tokenizer:
+g 709
+710 363 class Tokenizer:
+g 715
+716 363 class Tokenizer:
 file re._parser.impl.cpp ../../stdlib/re/_parser.py
 43 247 def __init__(self, state: State, data: list[Item]) -> None:
 45 248 self.state = state
@@ -1631,18 +1629,18 @@ g 683
 684 832 class State:
 g 740
 741 832 class State:
-g 781
-782 832 class State:
-g 839
-840 832 class State:
-g 912
-913 832 class State:
-g 915
-916 832 class State:
-g 918
-919 832 class State:
-g 921
-922 832 class State:
+g 782
+783 832 class State:
+g 840
+841 832 class State:
+g 913
+914 832 class State:
+g 916
+917 832 class State:
+g 919
+920 832 class State:
+g 922
+923 832 class State:
 file re._engine.impl.cpp ../../stdlib/re/_engine.py
 47 173 def __init__(self, op: i64) -> None:
 49 174 self.op: i64 = op
@@ -3410,6 +3408,14 @@ file io.cppm ../../stdlib/io.py
 1477 1725 def __next__(self) -> str:
 1503 2144 def __iter__(self) -> Iterator[str]:
 1531 2164 def __next__(self) -> str:
+g 1656
+1657 2164 def __next__(self) -> str:
+g 1659
+1660 2164 def __next__(self) -> str:
+g 1662
+1663 2164 def __next__(self) -> str:
+g 1665
+1666 2164 def __next__(self) -> str:
 g 1668
 1669 2164 def __next__(self) -> str:
 g 1671
@@ -3420,196 +3426,198 @@ g 1677
 1678 2164 def __next__(self) -> str:
 g 1680
 1681 2164 def __next__(self) -> str:
-g 1683
-1684 2164 def __next__(self) -> str:
 g 1686
 1687 2164 def __next__(self) -> str:
 g 1689
 1690 2164 def __next__(self) -> str:
-g 1692
-1693 2164 def __next__(self) -> str:
 g 1695
 1696 2164 def __next__(self) -> str:
-g 1698
-1699 2164 def __next__(self) -> str:
-g 1701
-1702 2164 def __next__(self) -> str:
-g 1707
-1708 2164 def __next__(self) -> str:
-g 1710
-1711 2164 def __next__(self) -> str:
-g 1716
-1717 2164 def __next__(self) -> str:
-g 1744
-1745 2164 def __next__(self) -> str:
-g 1750
-1751 2164 def __next__(self) -> str:
-g 1754
-1755 2164 def __next__(self) -> str:
-g 1760
-1761 2164 def __next__(self) -> str:
+g 1723
+1724 2164 def __next__(self) -> str:
+g 1729
+1730 2164 def __next__(self) -> str:
+g 1733
+1734 2164 def __next__(self) -> str:
+g 1739
+1740 2164 def __next__(self) -> str:
+g 1746
+1747 2164 def __next__(self) -> str:
+g 1749
+1750 2164 def __next__(self) -> str:
+g 1752
+1753 2164 def __next__(self) -> str:
+g 1755
+1756 2164 def __next__(self) -> str:
+g 1758
+1759 2164 def __next__(self) -> str:
+g 1761
+1762 2164 def __next__(self) -> str:
 g 1767
 1768 2164 def __next__(self) -> str:
-g 1770
-1771 2164 def __next__(self) -> str:
 g 1773
 1774 2164 def __next__(self) -> str:
-g 1776
-1777 2164 def __next__(self) -> str:
-g 1779
-1780 2164 def __next__(self) -> str:
-g 1782
-1783 2164 def __next__(self) -> str:
-g 1788
-1789 2164 def __next__(self) -> str:
-g 1794
-1795 2164 def __next__(self) -> str:
-g 1801
-1802 2164 def __next__(self) -> str:
-g 1806
-1807 2164 def __next__(self) -> str:
-g 1820
-1821 2164 def __next__(self) -> str:
-g 1837
-1838 2164 def __next__(self) -> str:
-g 1843
-1844 2164 def __next__(self) -> str:
-g 1847
-1848 2164 def __next__(self) -> str:
-g 1851
-1852 2164 def __next__(self) -> str:
-g 1905
-1906 2164 def __next__(self) -> str:
-g 1914
-1915 2164 def __next__(self) -> str:
-g 1917
-1918 2164 def __next__(self) -> str:
+g 1780
+1781 2164 def __next__(self) -> str:
+g 1785
+1786 2164 def __next__(self) -> str:
+g 1799
+1800 2164 def __next__(self) -> str:
+g 1815
+1816 2164 def __next__(self) -> str:
+g 1821
+1822 2164 def __next__(self) -> str:
+g 1825
+1826 2164 def __next__(self) -> str:
+g 1853
+1854 2164 def __next__(self) -> str:
+g 1862
+1863 2164 def __next__(self) -> str:
+g 1865
+1866 2164 def __next__(self) -> str:
+g 1868
+1869 2164 def __next__(self) -> str:
+g 1871
+1872 2164 def __next__(self) -> str:
+g 1874
+1875 2164 def __next__(self) -> str:
+g 1877
+1878 2164 def __next__(self) -> str:
+g 1880
+1881 2164 def __next__(self) -> str:
+g 1883
+1884 2164 def __next__(self) -> str:
+g 1886
+1887 2164 def __next__(self) -> str:
+g 1889
+1890 2164 def __next__(self) -> str:
+g 1894
+1895 2164 def __next__(self) -> str:
+g 1897
+1898 2164 def __next__(self) -> str:
+g 1903
+1904 2164 def __next__(self) -> str:
+g 1909
+1910 2164 def __next__(self) -> str:
+g 1912
+1913 2164 def __next__(self) -> str:
+g 1916
+1917 2164 def __next__(self) -> str:
 g 1920
 1921 2164 def __next__(self) -> str:
-g 1923
-1924 2164 def __next__(self) -> str:
-g 1926
-1927 2164 def __next__(self) -> str:
-g 1929
-1930 2164 def __next__(self) -> str:
-g 1932
-1933 2164 def __next__(self) -> str:
-g 1935
-1936 2164 def __next__(self) -> str:
-g 1938
-1939 2164 def __next__(self) -> str:
-g 1941
-1942 2164 def __next__(self) -> str:
-g 1944
-1945 2164 def __next__(self) -> str:
-g 1949
-1950 2164 def __next__(self) -> str:
-g 1952
-1953 2164 def __next__(self) -> str:
 g 1958
 1959 2164 def __next__(self) -> str:
-g 1962
-1963 2164 def __next__(self) -> str:
+g 1963
+1964 2164 def __next__(self) -> str:
 g 1966
 1967 2164 def __next__(self) -> str:
-g 1970
-1971 2164 def __next__(self) -> str:
-g 1974
-1975 2164 def __next__(self) -> str:
-g 1980
-1981 2164 def __next__(self) -> str:
-g 1983
-1984 2164 def __next__(self) -> str:
-g 1986
-1987 2164 def __next__(self) -> str:
-g 1990
-1991 2164 def __next__(self) -> str:
-g 1994
-1995 2164 def __next__(self) -> str:
-g 1997
-1998 2164 def __next__(self) -> str:
-g 2001
-2002 2164 def __next__(self) -> str:
-g 2005
-2006 2164 def __next__(self) -> str:
-g 2008
-2009 2164 def __next__(self) -> str:
-g 2012
-2013 2164 def __next__(self) -> str:
-g 2064
-2065 2164 def __next__(self) -> str:
-g 2069
-2070 2164 def __next__(self) -> str:
-g 2073
-2074 2164 def __next__(self) -> str:
-g 2076
-2077 2164 def __next__(self) -> str:
+g 1969
+1970 2164 def __next__(self) -> str:
+g 1972
+1973 2164 def __next__(self) -> str:
+g 1975
+1976 2164 def __next__(self) -> str:
+g 1978
+1979 2164 def __next__(self) -> str:
+g 1981
+1982 2164 def __next__(self) -> str:
+g 1984
+1985 2164 def __next__(self) -> str:
+g 2023
+2024 2164 def __next__(self) -> str:
+g 2029
+2030 2164 def __next__(self) -> str:
+g 2033
+2034 2164 def __next__(self) -> str:
+g 2038
+2039 2164 def __next__(self) -> str:
+g 2045
+2046 2164 def __next__(self) -> str:
+g 2049
+2050 2164 def __next__(self) -> str:
+g 2052
+2053 2164 def __next__(self) -> str:
+g 2055
+2056 2164 def __next__(self) -> str:
+g 2058
+2059 2164 def __next__(self) -> str:
+g 2061
+2062 2164 def __next__(self) -> str:
+g 2067
+2068 2164 def __next__(self) -> str:
+g 2072
+2073 2164 def __next__(self) -> str:
 g 2079
 2080 2164 def __next__(self) -> str:
-g 2082
-2083 2164 def __next__(self) -> str:
-g 2085
-2086 2164 def __next__(self) -> str:
-g 2088
-2089 2164 def __next__(self) -> str:
-g 2091
-2092 2164 def __next__(self) -> str:
-g 2094
-2095 2164 def __next__(self) -> str:
-g 2097
-2098 2164 def __next__(self) -> str:
-g 2101
-2102 2164 def __next__(self) -> str:
-g 2104
-2105 2164 def __next__(self) -> str:
-g 2108
-2109 2164 def __next__(self) -> str:
-g 2146
-2147 2164 def __next__(self) -> str:
+g 2084
+2085 2164 def __next__(self) -> str:
+g 2132
+2133 2164 def __next__(self) -> str:
+g 2149
+2150 2164 def __next__(self) -> str:
 g 2152
 2153 2164 def __next__(self) -> str:
-g 2156
-2157 2164 def __next__(self) -> str:
-g 2161
-2162 2164 def __next__(self) -> str:
-g 2168
-2169 2164 def __next__(self) -> str:
-g 2172
-2173 2164 def __next__(self) -> str:
-g 2175
-2176 2164 def __next__(self) -> str:
-g 2178
-2179 2164 def __next__(self) -> str:
-g 2181
-2182 2164 def __next__(self) -> str:
-g 2184
-2185 2164 def __next__(self) -> str:
-g 2190
-2191 2164 def __next__(self) -> str:
-g 2195
-2196 2164 def __next__(self) -> str:
+g 2155
+2156 2164 def __next__(self) -> str:
+g 2164
+2165 2164 def __next__(self) -> str:
+g 2167
+2168 2164 def __next__(self) -> str:
+g 2170
+2171 2164 def __next__(self) -> str:
+g 2173
+2174 2164 def __next__(self) -> str:
+g 2176
+2177 2164 def __next__(self) -> str:
+g 2179
+2180 2164 def __next__(self) -> str:
+g 2182
+2183 2164 def __next__(self) -> str:
+g 2185
+2186 2164 def __next__(self) -> str:
+g 2191
+2192 2164 def __next__(self) -> str:
+g 2196
+2197 2164 def __next__(self) -> str:
+g 2199
+2200 2164 def __next__(self) -> str:
 g 2202
 2203 2164 def __next__(self) -> str:
-g 2207
-2208 2164 def __next__(self) -> str:
-g 2318
-2319 2164 def __next__(self) -> str:
-g 2335
-2336 2164 def __next__(self) -> str:
-g 2338
-2339 2164 def __next__(self) -> str:
-g 2341
-2342 2164 def __next__(self) -> str:
-g 2344
-2345 2164 def __next__(self) -> str:
-g 2353
-2354 2164 def __next__(self) -> str:
-g 2356
-2357 2164 def __next__(self) -> str:
-g 2359
-2360 2164 def __next__(self) -> str:
-g 2362
-2363 2164 def __next__(self) -> str:
+g 2206
+2207 2164 def __next__(self) -> str:
+g 2209
+2210 2164 def __next__(self) -> str:
+g 2215
+2216 2164 def __next__(self) -> str:
+g 2221
+2222 2164 def __next__(self) -> str:
+g 2275
+2276 2164 def __next__(self) -> str:
+g 2284
+2285 2164 def __next__(self) -> str:
+g 2287
+2288 2164 def __next__(self) -> str:
+g 2290
+2291 2164 def __next__(self) -> str:
+g 2293
+2294 2164 def __next__(self) -> str:
+g 2296
+2297 2164 def __next__(self) -> str:
+g 2299
+2300 2164 def __next__(self) -> str:
+g 2302
+2303 2164 def __next__(self) -> str:
+g 2308
+2309 2164 def __next__(self) -> str:
+g 2313
+2314 2164 def __next__(self) -> str:
+g 2317
+2318 2164 def __next__(self) -> str:
+g 2320
+2321 2164 def __next__(self) -> str:
+g 2326
+2327 2164 def __next__(self) -> str:
+g 2361
+2362 2164 def __next__(self) -> str:
 g 2365
 2366 2164 def __next__(self) -> str:
 g 2368
@@ -3618,84 +3626,8 @@ g 2371
 2372 2164 def __next__(self) -> str:
 g 2374
 2375 2164 def __next__(self) -> str:
-g 2379
-2380 2164 def __next__(self) -> str:
-g 2382
-2383 2164 def __next__(self) -> str:
-g 2385
-2386 2164 def __next__(self) -> str:
-g 2391
-2392 2164 def __next__(self) -> str:
-g 2396
-2397 2164 def __next__(self) -> str:
-g 2400
-2401 2164 def __next__(self) -> str:
-g 2405
-2406 2164 def __next__(self) -> str:
-g 2409
-2410 2164 def __next__(self) -> str:
-g 2412
-2413 2164 def __next__(self) -> str:
-g 2415
-2416 2164 def __next__(self) -> str:
-g 2418
-2419 2164 def __next__(self) -> str:
-g 2422
-2423 2164 def __next__(self) -> str:
-g 2425
-2426 2164 def __next__(self) -> str:
-g 2429
-2430 2164 def __next__(self) -> str:
-g 2432
-2433 2164 def __next__(self) -> str:
-g 2438
-2439 2164 def __next__(self) -> str:
-g 2443
-2444 2164 def __next__(self) -> str:
-g 2449
-2450 2164 def __next__(self) -> str:
-g 2536
-2537 2164 def __next__(self) -> str:
-g 2545
-2546 2164 def __next__(self) -> str:
-g 2548
-2549 2164 def __next__(self) -> str:
-g 2551
-2552 2164 def __next__(self) -> str:
-g 2554
-2555 2164 def __next__(self) -> str:
-g 2557
-2558 2164 def __next__(self) -> str:
-g 2560
-2561 2164 def __next__(self) -> str:
-g 2563
-2564 2164 def __next__(self) -> str:
-g 2566
-2567 2164 def __next__(self) -> str:
-g 2569
-2570 2164 def __next__(self) -> str:
-g 2575
-2576 2164 def __next__(self) -> str:
-g 2580
-2581 2164 def __next__(self) -> str:
-g 2584
-2585 2164 def __next__(self) -> str:
-g 2587
-2588 2164 def __next__(self) -> str:
-g 2593
-2594 2164 def __next__(self) -> str:
-g 2633
-2634 2164 def __next__(self) -> str:
-g 2637
-2638 2164 def __next__(self) -> str:
-g 2640
-2641 2164 def __next__(self) -> str:
-g 2643
-2644 2164 def __next__(self) -> str:
-g 2646
-2647 2164 def __next__(self) -> str:
-g 2650
-2651 2164 def __next__(self) -> str:
+g 2378
+2379 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1600 101 def __init__(self) -> None:
 1602 102 self._closed = False
@@ -5078,196 +5010,194 @@ file csv._core.impl.cpp ../../stdlib/csv/_core.py
 1229 32 delimiter: str = ""
 file csv._writer.cppm ../../stdlib/csv/_writer.py
 34 17 class Writer:
-g 95
-96 17 class Writer:
-g 99
-100 17 class Writer:
-g 102
-103 17 class Writer:
+g 96
+97 17 class Writer:
+g 100
+101 17 class Writer:
+g 103
+104 17 class Writer:
 file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 29 20 def __init__(self, f: Any, dialect: Dialect) -> None:
-31 21 self._file = f
-32 22 self._dialect = dialect
+31 21 self._snk_file = f
+32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
-43 25 """Construct and write a CSV record from an iterable of fields."""
-53 26 how = self._dialect.quoting
-54 27 fields: list[str] = []
-61 28 if how == 0 or how == 1 or how == 3:
-76 30 for value in row:
-83 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-102 32 return self._file.write(join_strs(fields, self._dialect))
-112 33 quoted: list[bool] = []
-113 34 nulls: list[bool] = []
-129 35 for value in row:
-134 36 null = value is None
-136 37 text = "" if null else str(value)
-154 38 if how == 2:
-156 39 wrap = not isinstance(value, (int, float))
-164 40 elif how == 4:
-166 41 wrap = isinstance(value, str)
-172 42 elif how == 5:
-175 43 wrap = not null
-178 45 wrap = False
-183 46 fields.append(text)
-186 47 quoted.append(wrap)
-189 48 nulls.append(null)
-194 49 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-205 51 def writerows(self, rows: list[list[str]]) -> None:
-210 52 """Write a list of rows of strs (a row of other values: writerow())."""
-215 53 write = self._file.write
-216 54 dialect = self._dialect
-217 55 for row in rows:
-220 56 write(join_strs(row, dialect))
-236 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-246 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-253 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-256 0 
-261 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+45 25 """Construct and write a CSV record from an iterable of fields."""
+56 26 how = self._snk_dialect.quoting
+57 27 fields: list[str] = []
+64 28 if how == 0 or how == 1 or how == 3:
+79 30 for value in row:
+86 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
+105 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
+116 33 quoted: list[bool] = []
+117 34 nulls: list[bool] = []
+133 35 for value in row:
+138 36 null = value is None
+140 37 text = "" if null else str(value)
+158 38 if how == 2:
+160 39 wrap = not isinstance(value, (int, float))
+168 40 elif how == 4:
+170 41 wrap = isinstance(value, str)
+176 42 elif how == 5:
+179 43 wrap = not null
+182 45 wrap = False
+187 46 fields.append(text)
+190 47 quoted.append(wrap)
+193 48 nulls.append(null)
+198 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
+210 51 def writerows(self, rows: list[list[str]]) -> None:
+215 52 """Write a list of rows of strs (a row of other values: writerow())."""
+220 53 write = self._snk_file.write
+221 54 dialect = self._snk_dialect
+222 55 for row in rows:
+225 56 write(join_strs(row, dialect))
+241 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+251 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+258 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+261 0 
+266 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
-157 45 class _Parser:
-185 210 class Reader:
-206 263 class DictReader:
-241 319 class DictWriter:
-273 370 def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
-277 371 for d in rowdicts:
-278 372 self.writerow(d)
-288 375 class Sniffer:
-318 222 def __next__(self) -> list[str]:
-344 288 def __next__(self) -> dict[str, str]:
-373 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-380 344 if self.extrasaction == "raise":
-381 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-388 346 if wrong:
-390 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-397 348 how = self._dialect.quoting
-408 349 fields: list[str] = []
-409 350 quoted: list[bool] = []
-410 351 nulls: list[bool] = []
-411 352 for name in self.fieldnames:
-412 353 is_str = True
-413 354 text = self.restval
-414 355 if name in rowdict:
-416 356 value = rowdict[name]
-419 357 text = str(value)
-420 358 is_str = _is_str(value)
-423 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-424 360 wrap = True
-425 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-426 362 wrap = is_str
-428 364 wrap = False
-430 365 fields.append(text)
-431 366 quoted.append(wrap)
-432 367 nulls.append(False)
-436 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-442 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-449 344 if self.extrasaction == "raise":
-450 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-457 346 if wrong:
-459 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-466 348 how = self._dialect.quoting
-477 349 fields: list[str] = []
-478 350 quoted: list[bool] = []
-479 351 nulls: list[bool] = []
-480 352 for name in self.fieldnames:
-481 353 is_str = True
-482 354 text = self.restval
-483 355 if name in rowdict:
-485 356 value = rowdict[name]
-488 357 text = str(value)
-489 358 is_str = _is_str(value)
-492 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-493 360 wrap = True
-494 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-495 362 wrap = is_str
-497 364 wrap = False
-499 365 fields.append(text)
-500 366 quoted.append(wrap)
-501 367 nulls.append(False)
-505 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-511 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-518 344 if self.extrasaction == "raise":
-519 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-526 346 if wrong:
-528 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-535 348 how = self._dialect.quoting
-546 349 fields: list[str] = []
-547 350 quoted: list[bool] = []
-548 351 nulls: list[bool] = []
-549 352 for name in self.fieldnames:
-550 353 is_str = True
-551 354 text = self.restval
-552 355 if name in rowdict:
-554 356 value = rowdict[name]
-557 357 text = str(value)
-558 358 is_str = _is_str(value)
-561 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-562 360 wrap = True
-563 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-564 362 wrap = is_str
-566 364 wrap = False
-568 365 fields.append(text)
-569 366 quoted.append(wrap)
-570 367 nulls.append(False)
-574 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-580 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-587 344 if self.extrasaction == "raise":
-588 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-595 346 if wrong:
-597 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-604 348 how = self._dialect.quoting
-615 349 fields: list[str] = []
-616 350 quoted: list[bool] = []
-617 351 nulls: list[bool] = []
-618 352 for name in self.fieldnames:
-619 353 is_str = True
-620 354 text = self.restval
-621 355 if name in rowdict:
-623 356 value = rowdict[name]
-626 357 text = str(value)
-627 358 is_str = _is_str(value)
-630 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-631 360 wrap = True
-632 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-633 362 wrap = is_str
-635 364 wrap = False
-637 365 fields.append(text)
-638 366 quoted.append(wrap)
-639 367 nulls.append(False)
-643 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+160 45 class _Parser:
+188 210 class Reader:
+209 263 class DictReader:
+244 319 class DictWriter:
+276 370 def writerows[V: (str, int, float, bool)](self, rowdicts: list[dict[str, V]]) -> None:
+280 371 for d in rowdicts:
+281 372 self.writerow(d)
+291 375 class Sniffer:
+321 222 def __next__(self) -> list[str]:
+347 288 def __next__(self) -> dict[str, str]:
+376 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+383 344 if self.extrasaction == "raise":
+384 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+391 346 if wrong:
+393 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+400 348 how = self._dialect.quoting
+411 349 fields: list[str] = []
+412 350 quoted: list[bool] = []
+413 351 nulls: list[bool] = []
+414 352 for name in self.fieldnames:
+415 353 is_str = True
+416 354 text = self.restval
+417 355 if name in rowdict:
+419 356 value = rowdict[name]
+422 357 text = str(value)
+423 358 is_str = _is_str(value)
+426 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+427 360 wrap = True
+428 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+429 362 wrap = is_str
+431 364 wrap = False
+433 365 fields.append(text)
+434 366 quoted.append(wrap)
+435 367 nulls.append(False)
+439 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+445 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+452 344 if self.extrasaction == "raise":
+453 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+460 346 if wrong:
+462 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+469 348 how = self._dialect.quoting
+480 349 fields: list[str] = []
+481 350 quoted: list[bool] = []
+482 351 nulls: list[bool] = []
+483 352 for name in self.fieldnames:
+484 353 is_str = True
+485 354 text = self.restval
+486 355 if name in rowdict:
+488 356 value = rowdict[name]
+491 357 text = str(value)
+492 358 is_str = _is_str(value)
+495 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+496 360 wrap = True
+497 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+498 362 wrap = is_str
+500 364 wrap = False
+502 365 fields.append(text)
+503 366 quoted.append(wrap)
+504 367 nulls.append(False)
+508 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+514 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+521 344 if self.extrasaction == "raise":
+522 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+529 346 if wrong:
+531 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+538 348 how = self._dialect.quoting
+549 349 fields: list[str] = []
+550 350 quoted: list[bool] = []
+551 351 nulls: list[bool] = []
+552 352 for name in self.fieldnames:
+553 353 is_str = True
+554 354 text = self.restval
+555 355 if name in rowdict:
+557 356 value = rowdict[name]
+560 357 text = str(value)
+561 358 is_str = _is_str(value)
+564 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+565 360 wrap = True
+566 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+567 362 wrap = is_str
+569 364 wrap = False
+571 365 fields.append(text)
+572 366 quoted.append(wrap)
+573 367 nulls.append(False)
+577 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+583 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+590 344 if self.extrasaction == "raise":
+591 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+598 346 if wrong:
+600 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+607 348 how = self._dialect.quoting
+618 349 fields: list[str] = []
+619 350 quoted: list[bool] = []
+620 351 nulls: list[bool] = []
+621 352 for name in self.fieldnames:
+622 353 is_str = True
+623 354 text = self.restval
+624 355 if name in rowdict:
+626 356 value = rowdict[name]
+629 357 text = str(value)
+630 358 is_str = _is_str(value)
+633 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+634 360 wrap = True
+635 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+636 362 wrap = is_str
+638 364 wrap = False
+640 365 fields.append(text)
+641 366 quoted.append(wrap)
+642 367 nulls.append(False)
+646 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 749
+750 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 753
+754 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 g 756
 757 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 760
-761 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 763
-764 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 767
-768 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 770
-771 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 809
-810 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 812
-813 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 815
-816 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 859
-860 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 862
-863 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 865
-866 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 922
-923 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 959
-960 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 962
-963 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 969
-970 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 975
-976 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 981
-982 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 759
+760 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 790
+791 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 793
+794 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 796
+797 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 840
+841 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 843
+844 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 846
+847 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 894
+895 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 931
+932 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 934
+935 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 941
+942 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 947
+948 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 953
+954 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 54 322 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 64 327 self.fieldnames = list(fieldnames)

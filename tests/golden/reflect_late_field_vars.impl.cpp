@@ -79,7 +79,7 @@ void Child::announce()
             py::print(k);  SNK_CHECK(27);
         }
     }
-    SNK_CHECK(26);
+            SNK_CHECK(26);
 }
 
 // L30: def main() -> None:
@@ -101,7 +101,7 @@ void main()
             py::print(k);  SNK_CHECK(34);
         }
     }
-    SNK_CHECK(33);
+            SNK_CHECK(33);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -483,14 +483,12 @@ namespace snk::_dyn_dataclasses {
 // tuples, lists, and dicts. Other objects are copied with 'copy.deepcopy()'.
 Any asdict(Any obj, Any dict_factory)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj, dict_factory, (Any) tmp_1, (Any) _names_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj, dict_factory, (Any) _names_1);
 
     // L80: dict
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(80);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {dict_factory, tmp_1}));
-            SNK_CHECK(80);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(dict_factory);  SNK_CHECK(80);
+    if (tmp_1) {
         dict_factory = _dyn_dataclasses::snk_u_Zudyndef_asdictZd_dict_factory;
                 SNK_KEEP(dict_factory);
     }
@@ -502,7 +500,7 @@ Any asdict(Any obj, Any dict_factory)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("asdict() should be called on dataclass instances"))), 90);
     }
-            SNK_DROP(_names_1, tmp_1);
+            SNK_DROP(_names_1);
     // L91: return _asdict_inner(obj, dict_factory)
     Any _asdict_inner_1 = _dyn_dataclasses::_asdict_inner(obj, dict_factory);  SNK_CHECK(91);
     return _asdict_inner_1;
@@ -792,14 +790,12 @@ namespace snk::_dyn_dataclasses {
 // tuples, lists, and dicts. Other objects are copied with 'copy.deepcopy()'.
 Any astuple(Any obj, Any tuple_factory)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj, tuple_factory, (Any) tmp_1, (Any) _names_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), obj, tuple_factory, (Any) _names_1);
 
     // L119: tuple
 
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(119);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tuple_factory, tmp_1}));
-            SNK_CHECK(119);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(tuple_factory);  SNK_CHECK(119);
+    if (tmp_1) {
         tuple_factory = _dyn_dataclasses::snk_u_Zudyndef_astupleZd_tuple_factory;
                 SNK_KEEP(tuple_factory);
     }
@@ -811,7 +807,7 @@ Any astuple(Any obj, Any tuple_factory)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("astuple() should be called on dataclass instances"))), 128);
     }
-            SNK_DROP(_names_1, tmp_1);
+            SNK_DROP(_names_1);
     // L129: return _astuple_inner(obj, tuple_factory)
     Any _astuple_inner_1 = _dyn_dataclasses::_astuple_inner(obj, tuple_factory);  SNK_CHECK(129);
     return _astuple_inner_1;

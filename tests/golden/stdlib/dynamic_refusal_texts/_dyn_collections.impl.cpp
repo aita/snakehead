@@ -2307,20 +2307,18 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     static constinit const py::dyn::Site site_keys_1{"keys"};
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS_IN(py::ctx(), this, other, _dyn_kwds, (Any) kwds, (Any) key, (Any) value,
-                    (Any) tmp_1, (Any) tmp_3, (Any) _dyn_key_794_12, (Any) tmp_5,
-                    (Iterator<Any>*) generator_1, (Any) item797_16, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held, (Any) item799_12, (Any) tmp_9,
-                    (Iterator<Any>*) generator_3, (py::shadow::ErasedWide) held_2);
+                    (Any) tmp_2, (Any) _dyn_key_794_12, (Any) tmp_4, (Iterator<Any>*) generator_1,
+                    (Any) item797_16, (Iterator<Any>*) generator_2, (py::shadow::ErasedWide) held,
+                    (Any) item799_12, (Any) tmp_8, (Iterator<Any>*) generator_3,
+                    (py::shadow::ErasedWide) held_2);
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     Any key = py::dyn::unbound();  SNK_KEEP(key);
     Any value = py::dyn::unbound();  SNK_KEEP(value);
 
     // L791: ()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "omitted", {});  SNK_KEEP(tmp_1); SNK_CHECK(791);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {other, tmp_1}));
-            SNK_CHECK(791);
-    if (tmp_2) {
+    bool tmp_1 = py::dyn::is_omitted(other);  SNK_CHECK(791);
+    if (tmp_1) {
         other = _dyn_collections::snk_u_Zudyndef_ChainMapZd_updateZd_other;  SNK_KEEP(other);
     }
     // L793: if hasattr(other, "keys"):
@@ -2329,34 +2327,34 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     //       else:
     //           for key, value in other:
     //               self[key] = value
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {other, py::box(str("keys"))});
-            SNK_KEEP(tmp_3); SNK_CHECK(793);
-    bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(793);
-    if (tmp_4) {
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {other, py::box(str("keys"))});
+            SNK_KEEP(tmp_2); SNK_CHECK(793);
+    bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(793);
+    if (tmp_3) {
         Any _dyn_key_794_12;  SNK_KEEP(_dyn_key_794_12);
         // L794: for key in other.keys():
         //           self[key] = other[key]
-        Any tmp_5 = py::dyn::is_exactly_plainly<ChainMap>(other)
+        Any tmp_4 = py::dyn::is_exactly_plainly<ChainMap>(other)
                 ? py::dyn::as_a<ChainMap>(other)->keys() : py::dyn::is_a_plainly<DictBase>(other)
                 ? py::dyn::as_a<DictBase>(other)->keys()
-                : py::dyn::callmethod(site_keys_1, other, {});  SNK_KEEP(tmp_5); SNK_CHECK(794);
-        Iterator<Any>* tmp_6 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(794);
-        Iterator<Any>* generator_1 = tmp_6;  SNK_KEEP(generator_1);
+                : py::dyn::callmethod(site_keys_1, other, {});  SNK_KEEP(tmp_4); SNK_CHECK(794);
+        Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
+                SNK_DROP(tmp_4); SNK_CHECK(794);
+        Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
         while (generator_1->next(_dyn_key_794_12)) {  SNK_KEEP(_dyn_key_794_12);
             key = _dyn_key_794_12;  SNK_KEEP(key);
             // L795: self[key] = other[key]
-            Any tmp_7 = py::dyn::getitem(other, key);  SNK_CHECK(795);
-            snk_u_ZuZusetitem_Zu(key, tmp_7);  SNK_CHECK(795);
+            Any tmp_6 = py::dyn::getitem(other, key);  SNK_CHECK(795);
+            snk_u_ZuZusetitem_Zu(key, tmp_6);  SNK_CHECK(795);
         }
                 SNK_DROP(_dyn_key_794_12, generator_1); SNK_CHECK(794);
     } else {
         Any item797_16;  SNK_KEEP(item797_16);
         // L797: for key, value in other:
         //           self[key] = value
-        Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {other}));
+        Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {other}));
                 SNK_CHECK(797);
-        Iterator<Any>* generator_2 = tmp_8;  SNK_KEEP(generator_2);
+        Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
         while (generator_2->next(item797_16)) {  SNK_KEEP(item797_16);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item797_16, 2));  SNK_KEEP(held);
             auto& [_dyn_key_797_12, _dyn_value_797_12] = held;  SNK_CHECK(797);
@@ -2369,12 +2367,12 @@ void ChainMap::update(Any other, dict<str, Any> _dyn_kwds)
     Any item799_12;  SNK_KEEP(item799_12);
     // L799: for key, value in kwds.items():
     //           self[key] = value
-    Any tmp_9 = py::dyn::is_exactly_plainly<ChainMap>(kwds) ? py::dyn::as_a<ChainMap>(kwds)->items()
+    Any tmp_8 = py::dyn::is_exactly_plainly<ChainMap>(kwds) ? py::dyn::as_a<ChainMap>(kwds)->items()
             : py::dyn::is_a_plainly<DictBase>(kwds) ? py::dyn::as_a<DictBase>(kwds)->items()
-            : py::dyn::callmethod(site_items_1, kwds, {});  SNK_KEEP(tmp_9); SNK_CHECK(799);
-    Iterator<Any>* tmp_10 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_9}));
-            SNK_DROP(_dyn_kwds, kwds, other, tmp_1, tmp_3, tmp_9); SNK_CHECK(799);
-    Iterator<Any>* generator_3 = tmp_10;  SNK_KEEP(generator_3);
+            : py::dyn::callmethod(site_items_1, kwds, {});  SNK_KEEP(tmp_8); SNK_CHECK(799);
+    Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
+            SNK_DROP(_dyn_kwds, kwds, other, tmp_2, tmp_8); SNK_CHECK(799);
+    Iterator<Any>* generator_3 = tmp_9;  SNK_KEEP(generator_3);
     while (generator_3->next(item799_12)) {  SNK_KEEP(item799_12);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item799_12, 2));  SNK_KEEP(held_2);
         auto& [_dyn_key_799_8, _dyn_value_799_8] = held_2;  SNK_CHECK(799);

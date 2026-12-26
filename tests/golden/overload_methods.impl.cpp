@@ -316,12 +316,12 @@ void snk_h_top()
     py::print(py::text_of(print_arg0_5), py::text_of(print_arg1_5), print_arg2_3);
             SNK_DROP(print_arg0_5, print_arg1_5); SNK_CHECK_GC(107);
     // L108: print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
-    Vec tmp_6 = py::overload_member<0>(Vec{1.0, 2.0} *
-            std::variant<Vec, double>{std::in_place_index<1>, 2.0}, "Vec.__mul__", "Vec",
-            "Vec|float");  SNK_KEEP(tmp_6); SNK_CHECK_GC(108);
-    double tmp_7 = py::overload_member<1>(Vec{1.0, 2.0} *
-            std::variant<Vec, double>{std::in_place_index<0>, Vec{3.0, 4.0}}, "Vec.__mul__",
-            "float", "Vec|float");  SNK_CHECK_GC(108);
+    Vec tmp_6 = py::overload_member<0>(
+            Vec{1.0, 2.0}.operator*(std::variant<Vec, double>{std::in_place_index<1>, 2.0}),
+            "Vec.__mul__", "Vec", "Vec|float");  SNK_KEEP(tmp_6); SNK_CHECK_GC(108);
+    double tmp_7 = py::overload_member<1>(
+            Vec{1.0, 2.0}.operator*(std::variant<Vec, double>{std::in_place_index<0>,
+            Vec{3.0, 4.0}}), "Vec.__mul__", "float", "Vec|float");  SNK_CHECK_GC(108);
     py::print(tmp_6, tmp_7);  SNK_DROP(tmp_6); SNK_CHECK_GC(108);
     overload_methods::shelf = py::stored_global<Shelf<str>*>(
             py::init(py::make<Shelf<str>>(), list<str>{"p", "q", "r"}));

@@ -132,158 +132,158 @@ g 1012
 1013 424 def elements(self):
 g 1015
 1016 424 def elements(self):
-g 1046
-1047 424 def elements(self):
-g 1051
-1052 424 def elements(self):
-g 1056
-1057 424 def elements(self):
-g 1059
-1060 424 def elements(self):
-g 1062
-1063 424 def elements(self):
-g 1065
-1066 424 def elements(self):
-g 1068
-1069 424 def elements(self):
-g 1071
-1072 424 def elements(self):
-g 1075
-1076 424 def elements(self):
-g 1080
-1081 424 def elements(self):
-g 1085
-1086 424 def elements(self):
-g 1088
-1089 424 def elements(self):
-g 1091
-1092 424 def elements(self):
-g 1094
-1095 424 def elements(self):
-g 1097
-1098 424 def elements(self):
-g 1138
-1139 424 def elements(self):
-g 1143
-1144 424 def elements(self):
-g 1146
-1147 424 def elements(self):
-g 1149
-1150 424 def elements(self):
-g 1152
-1153 424 def elements(self):
-g 1155
-1156 424 def elements(self):
-g 1159
-1160 424 def elements(self):
-g 1162
-1163 424 def elements(self):
-g 1167
-1168 424 def elements(self):
-g 1172
-1173 424 def elements(self):
-g 1175
-1176 424 def elements(self):
-g 1178
-1179 424 def elements(self):
-g 1181
-1182 424 def elements(self):
-g 1184
-1185 424 def elements(self):
-g 1187
-1188 424 def elements(self):
-g 1190
-1191 424 def elements(self):
-g 1193
-1194 424 def elements(self):
-g 1196
-1197 424 def elements(self):
-g 1199
-1200 424 def elements(self):
-g 1202
-1203 424 def elements(self):
-g 1205
-1206 424 def elements(self):
-g 1208
-1209 424 def elements(self):
-g 1211
-1212 424 def elements(self):
-g 1214
-1215 424 def elements(self):
-g 1217
-1218 424 def elements(self):
-g 1220
-1221 424 def elements(self):
-g 1223
-1224 424 def elements(self):
-g 1226
-1227 424 def elements(self):
-g 1244
-1245 424 def elements(self):
-g 1259
-1260 424 def elements(self):
-g 1262
-1263 424 def elements(self):
-g 1277
-1278 424 def elements(self):
-g 1280
-1281 424 def elements(self):
-g 1318
-1319 424 def elements(self):
-g 1322
-1323 424 def elements(self):
-g 1325
-1326 424 def elements(self):
-g 1328
-1329 424 def elements(self):
-g 1332
-1333 424 def elements(self):
-g 1335
-1336 424 def elements(self):
-g 1338
-1339 424 def elements(self):
-g 1341
-1342 424 def elements(self):
-g 1344
-1345 424 def elements(self):
-g 1347
-1348 424 def elements(self):
-g 1350
-1351 424 def elements(self):
-g 1353
-1354 424 def elements(self):
-g 1356
-1357 424 def elements(self):
-g 1359
-1360 424 def elements(self):
-g 1362
-1363 424 def elements(self):
-g 1367
-1368 424 def elements(self):
-g 1372
-1373 424 def elements(self):
-g 1375
-1376 424 def elements(self):
-g 1378
-1379 424 def elements(self):
-g 1381
-1382 424 def elements(self):
-g 1384
-1385 424 def elements(self):
-g 1387
-1388 424 def elements(self):
-g 1391
-1392 424 def elements(self):
-g 1394
-1395 424 def elements(self):
-g 1398
-1399 424 def elements(self):
-g 1404
-1405 424 def elements(self):
-g 1407
-1408 424 def elements(self):
-g 1410
-1411 424 def elements(self):
+g 1047
+1048 424 def elements(self):
+g 1052
+1053 424 def elements(self):
+g 1057
+1058 424 def elements(self):
+g 1060
+1061 424 def elements(self):
+g 1063
+1064 424 def elements(self):
+g 1066
+1067 424 def elements(self):
+g 1069
+1070 424 def elements(self):
+g 1072
+1073 424 def elements(self):
+g 1076
+1077 424 def elements(self):
+g 1081
+1082 424 def elements(self):
+g 1086
+1087 424 def elements(self):
+g 1089
+1090 424 def elements(self):
+g 1092
+1093 424 def elements(self):
+g 1095
+1096 424 def elements(self):
+g 1098
+1099 424 def elements(self):
+g 1140
+1141 424 def elements(self):
+g 1145
+1146 424 def elements(self):
+g 1148
+1149 424 def elements(self):
+g 1151
+1152 424 def elements(self):
+g 1154
+1155 424 def elements(self):
+g 1157
+1158 424 def elements(self):
+g 1161
+1162 424 def elements(self):
+g 1164
+1165 424 def elements(self):
+g 1169
+1170 424 def elements(self):
+g 1174
+1175 424 def elements(self):
+g 1177
+1178 424 def elements(self):
+g 1180
+1181 424 def elements(self):
+g 1183
+1184 424 def elements(self):
+g 1186
+1187 424 def elements(self):
+g 1189
+1190 424 def elements(self):
+g 1192
+1193 424 def elements(self):
+g 1195
+1196 424 def elements(self):
+g 1198
+1199 424 def elements(self):
+g 1201
+1202 424 def elements(self):
+g 1204
+1205 424 def elements(self):
+g 1207
+1208 424 def elements(self):
+g 1210
+1211 424 def elements(self):
+g 1213
+1214 424 def elements(self):
+g 1216
+1217 424 def elements(self):
+g 1219
+1220 424 def elements(self):
+g 1222
+1223 424 def elements(self):
+g 1225
+1226 424 def elements(self):
+g 1228
+1229 424 def elements(self):
+g 1246
+1247 424 def elements(self):
+g 1261
+1262 424 def elements(self):
+g 1264
+1265 424 def elements(self):
+g 1279
+1280 424 def elements(self):
+g 1282
+1283 424 def elements(self):
+g 1320
+1321 424 def elements(self):
+g 1324
+1325 424 def elements(self):
+g 1327
+1328 424 def elements(self):
+g 1330
+1331 424 def elements(self):
+g 1334
+1335 424 def elements(self):
+g 1337
+1338 424 def elements(self):
+g 1340
+1341 424 def elements(self):
+g 1343
+1344 424 def elements(self):
+g 1346
+1347 424 def elements(self):
+g 1349
+1350 424 def elements(self):
+g 1352
+1353 424 def elements(self):
+g 1355
+1356 424 def elements(self):
+g 1358
+1359 424 def elements(self):
+g 1361
+1362 424 def elements(self):
+g 1364
+1365 424 def elements(self):
+g 1369
+1370 424 def elements(self):
+g 1374
+1375 424 def elements(self):
+g 1377
+1378 424 def elements(self):
+g 1380
+1381 424 def elements(self):
+g 1383
+1384 424 def elements(self):
+g 1386
+1387 424 def elements(self):
+g 1389
+1390 424 def elements(self):
+g 1393
+1394 424 def elements(self):
+g 1396
+1397 424 def elements(self):
+g 1400
+1401 424 def elements(self):
+g 1406
+1407 424 def elements(self):
+g 1409
+1410 424 def elements(self):
+g 1412
+1413 424 def elements(self):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 37 19 def __init__(self):
 42 20 self._snk_d = {}
@@ -827,44 +827,44 @@ l 3784 3786
 3793 791 def update(self, other=(), /, **kwds):
 3806 792 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
 3810 791 def update(self, other=(), /, **kwds):
-3822 793 if hasattr(other, "keys"):
-3829 794 for key in other.keys():
-3839 795 self[key] = other[key]
-3847 797 for key, value in other:
-3855 798 self[key] = value
-3862 799 for key, value in kwds.items():
-3873 800 self[key] = value
-3879 802 def __ior__(self, other):
-3886 803 self.maps[0].update(other)
-3889 804 return self
-3894 806 def __or__(self, other):
-3900 807 if not isinstance(other, (dict, ChainMap)):
-3912 808 return NotImplemented
-3915 809 m = self.copy()
-3917 810 m.maps[0].update(other)
-3921 811 return m
-3925 813 def __ror__(self, other):
-3930 814 if not isinstance(other, (dict, ChainMap)):
-3946 815 return NotImplemented
-3949 816 m = dict(other)
-3953 817 for child in reversed(self.maps):
-3960 818 m.update(child)
-3965 819 return type(self)(m)
-3984 741 def fromkeys(cls, iterable, value=None, /):
-4002 89 def _fill(d, other):
-4010 91 if isinstance(other, DictBase):
-4012 92 d.update(other._snk_held())
-4017 94 d.update(other)
-4022 97 def _new(cls, *args):
-4029 99 return cls(*args)
-4036 186 def _is_set(x):
-4040 187 name = type(x).__name__
-4047 188 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
-4076 387 def _count_of(item):
-4081 388 return item[1]
-4090 0 
-4095 791 def update(self, other=(), /, **kwds):
-4101 0 
+3820 793 if hasattr(other, "keys"):
+3827 794 for key in other.keys():
+3837 795 self[key] = other[key]
+3845 797 for key, value in other:
+3853 798 self[key] = value
+3860 799 for key, value in kwds.items():
+3871 800 self[key] = value
+3877 802 def __ior__(self, other):
+3884 803 self.maps[0].update(other)
+3887 804 return self
+3892 806 def __or__(self, other):
+3898 807 if not isinstance(other, (dict, ChainMap)):
+3910 808 return NotImplemented
+3913 809 m = self.copy()
+3915 810 m.maps[0].update(other)
+3919 811 return m
+3923 813 def __ror__(self, other):
+3928 814 if not isinstance(other, (dict, ChainMap)):
+3944 815 return NotImplemented
+3947 816 m = dict(other)
+3951 817 for child in reversed(self.maps):
+3958 818 m.update(child)
+3963 819 return type(self)(m)
+3982 741 def fromkeys(cls, iterable, value=None, /):
+4000 89 def _fill(d, other):
+4008 91 if isinstance(other, DictBase):
+4010 92 d.update(other._snk_held())
+4015 94 d.update(other)
+4020 97 def _new(cls, *args):
+4027 99 return cls(*args)
+4034 186 def _is_set(x):
+4038 187 name = type(x).__name__
+4045 188 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
+4074 387 def _count_of(item):
+4079 388 return item[1]
+4088 0 
+4093 791 def update(self, other=(), /, **kwds):
+4099 0 
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 34 12 def _no_list(what, x):
@@ -960,24 +960,24 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 170 16 def reduce(function, iterable, initial=_missing, /):
 174 17 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
 181 16 def reduce(function, iterable, initial=_missing, /):
-187 18 try:
-189 19 it = iter(iterable)
-l 188 191
-193 21 raise TypeError("reduce() arg 2 must support iteration") from None
-l 192 196
-203 22 if initial is _missing:
-207 23 value = next(it, _missing)
-211 24 if value is _missing:
-216 25 raise TypeError("reduce() of empty iterable with no initial value")
-220 27 value = initial
-225 28 for element in it:
-230 29 value = function(value, element)
-233 30 return value
-237 0 
-247 13 _missing = object()
-250 16 def reduce(function, iterable, initial=_missing, /):
-254 33 _kwd_mark = (object(),)
-261 0 
+185 18 try:
+187 19 it = iter(iterable)
+l 186 189
+191 21 raise TypeError("reduce() arg 2 must support iteration") from None
+l 190 194
+201 22 if initial is _missing:
+205 23 value = next(it, _missing)
+209 24 if value is _missing:
+214 25 raise TypeError("reduce() of empty iterable with no initial value")
+218 27 value = initial
+223 28 for element in it:
+228 29 value = function(value, element)
+231 30 return value
+235 0 
+245 13 _missing = object()
+248 16 def reduce(function, iterable, initial=_missing, /):
+252 33 _kwd_mark = (object(),)
+259 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
@@ -1021,14 +1021,14 @@ f 186 219 17 path
 f 231 244 26 _make
 f 249 260 26 __repr__
 263 3 import collections, heapq, functools, operator
-289 0 
-295 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
-307 22 print(g.dijkstra("a")[0], g.path("a", "d"))
-319 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
-360 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-g 366
-367 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-396 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
-413 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 264 438 1 <module>
-442 3 import collections, heapq, functools, operator
+288 0 
+294 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
+306 22 print(g.dijkstra("a")[0], g.path("a", "d"))
+318 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
+359 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+g 365
+366 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+392 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
+409 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 264 434 1 <module>
+438 3 import collections, heapq, functools, operator

@@ -473,8 +473,9 @@ inline const py::dyn::ClassTable snk_dyn_mappingproxy_{&mappingproxy::descriptor
         [](Object* o) -> Any* { return &static_cast<mappingproxy*>(o)->dyn_attrs_; },
         snk_dyn_mappingproxy_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<mappingproxy>(), a[0]))); },
-        "mappingproxy.__init__", 0, nullptr, 0, &py::dyn::clone_object<mappingproxy>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<mappingproxy>(), a[0]))); }, "mappingproxy.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<mappingproxy>};
 inline const bool snk_dyn_mappingproxy_registered_ =
         py::dyn::register_class(&snk_dyn_mappingproxy_);
 
@@ -575,8 +576,8 @@ inline const py::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Matc
         const auto a3_ = py::dyn::to_object<::snk::re::Match<bytes>>(a[3], true);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Match>(), a[0], a[1], a2_, a3_))); }, "Match.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Match>};
+        py::init_rooted(py::make<Match>(), a[0], a[1], a2_, a3_))); }, "Match.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<Match>};
 inline const bool snk_dyn_Match_registered_ = py::dyn::register_class(&snk_dyn_Match_);
 
 // the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
@@ -713,8 +714,8 @@ inline const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, snk_dyn_
          const auto a0_ = py::dyn::to_object<::snk::re::Pattern<str>>(a[0], true);
         const auto a1_ = py::dyn::to_object<::snk::re::Pattern<bytes>>(a[1], true);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Pattern>(), a0_, a1_))); },
-        "Pattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pattern>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Pattern>(), a0_, a1_)));
+        }, "Pattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<Pattern>};
 inline const bool snk_dyn_Pattern_registered_ = py::dyn::register_class(&snk_dyn_Pattern_);
 
 }  // namespace snk::_dyn_re

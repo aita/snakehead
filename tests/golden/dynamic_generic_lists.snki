@@ -9,4 +9,4 @@ class D: heap
   def mix() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $init() -> None: may raise ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, RecursionError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError; may allocate
-cpp-interface 35754f6d31fe824ad690fb9b3309d2ea
+cpp-interface ab009dd73df20af4f19766ad10607264

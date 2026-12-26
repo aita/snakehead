@@ -156,7 +156,7 @@ inline const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, snk_dyn_Belo
         nullptr, 0, nullptr, 0, nullptr, snk_dyn_Below_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Below>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a0_))); },
         "Below.__init__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
 inline const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 
@@ -170,7 +170,7 @@ inline const py::dyn::ClassTable snk_dyn_End_{&End::descriptor, snk_dyn_End_fiel
         snk_dyn_End_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<End>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<End>(), a0_))); },
         "End.__init__", 0, nullptr, 0, &py::dyn::clone_object<End>};
 inline const bool snk_dyn_End_registered_ = py::dyn::register_class(&snk_dyn_End_);
 

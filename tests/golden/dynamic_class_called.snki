@@ -1,11 +1,11 @@
 snakehead-interface 1
 module dynamic_class_called (dynamic_class_called.py)
 imports copy gc
-def churn(n: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes n
+def churn(n: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes n
 class N: heap
   field n: Any
   def __init__(n: Any) -> None: noalloc; escapes n
-  def m() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate
+  def m() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate
 class K: heap
   field x: Any
   def __init__(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet; may allocate; escapes x
@@ -13,7 +13,7 @@ class Late: heap
   field x: Any
   def __init__(x: Any, _dyn_more: tuple[Any, ...], key: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes x, _dyn_more, key
 class Below(Late): heap
-  field y: Any
+  field y: str
   def __init__(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes x
 class Failed(Exception): heap
   field what: Any
@@ -27,7 +27,7 @@ class Pair: heap dataclass frozen
 class Copied: heap
   field x: Any
   def __init__(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes x
-  def __deepcopy__(memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes memo
+  def __deepcopy__(memo: Any) -> Copied: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes memo
 class First: heap
   field x: Any
   def __init__(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes x
@@ -38,9 +38,9 @@ class Quiet(Exception): heap
 class Stored: heap
   field x: Any
   def __init__(x: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes x
-  def __copy__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
-  def __deepcopy__(memo: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes memo
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, UnicodeEncodeError, KeyboardInterrupt; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 17aa3af3ae1771167ca97620f93c9a8c
+  def __copy__() -> Stored: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
+  def __deepcopy__(memo: Any) -> Stored: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate; escapes memo
+def main() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
+def $init() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
+def $start() -> None: may raise UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, Failed, Quiet, KeyboardInterrupt; may allocate
+cpp-interface 69c54a4aa2dcc427e6ca469bc73e9cc4

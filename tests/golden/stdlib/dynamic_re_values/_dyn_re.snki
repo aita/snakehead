@@ -78,4 +78,4 @@ def split(pattern: Any, string: Any, maxsplit: Any, flags: int) -> Any: may rais
 def findall(pattern: Any, string: Any, flags: int) -> Any: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate; escapes pattern, string, flags
 def escape(pattern: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, UnicodeEncodeError; may allocate; escapes pattern
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
-cpp-interface e576bb347f096df5f42f4ddca2e2238b
+cpp-interface 61b98a7cf4e91ac405fa0a33ff0f7fb6

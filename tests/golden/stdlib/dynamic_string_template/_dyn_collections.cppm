@@ -282,7 +282,7 @@ inline const py::dyn::ClassTable snk_dyn_DictBase_{&DictBase::descriptor, snk_dy
         1, snk_dyn_DictBase_methods_, 20, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<DictBase*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<DictBase>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<DictBase>()))); },
         "DictBase.__init__", 0, nullptr, 0, &py::dyn::clone_object<DictBase>};
 inline const bool snk_dyn_DictBase_registered_ = py::dyn::register_class(&snk_dyn_DictBase_);
 
@@ -342,8 +342,8 @@ inline const py::dyn::ClassTable snk_dyn_defaultdict_{&defaultdict::descriptor,
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = py::dyn::to_dict(a[2]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<defaultdict>(), a0_, a1_, a2_))); }, "defaultdict.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<defaultdict>};
+        py::init_rooted(py::make<defaultdict>(), a0_, a1_, a2_))); }, "defaultdict.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<defaultdict>};
 inline const bool snk_dyn_defaultdict_registered_ = py::dyn::register_class(&snk_dyn_defaultdict_);
 
 }  // namespace snk::_dyn_collections

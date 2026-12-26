@@ -72,4 +72,4 @@ class Pattern: heap
   def __repr__() -> str: may raise AttributeError, ValueError, RecursionError, KeyboardInterrupt, TypeError, RuntimeError; may allocate
 def compile(pattern: Any, flags: int) -> Any: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError; may allocate; escapes pattern, flags
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate
-cpp-interface df0edc05e190191d305c9e25d2e8cb7d
+cpp-interface fb4c189dbdfc5b6d23ed5a9bf0020857

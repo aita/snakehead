@@ -391,7 +391,7 @@ inline const py::dyn::ClassTable snk_dyn_WithInit_{&WithInit::descriptor, snk_dy
         [](Object* o) -> Any* { return &static_cast<WithInit*>(o)->dyn_attrs_; },
         snk_dyn_WithInit_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<WithInit>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<WithInit>(), a[0]))); },
         "WithInit.__init__", 0, nullptr, 0, &py::dyn::clone_object<WithInit>};
 inline const bool snk_dyn_WithInit_registered_ = py::dyn::register_class(&snk_dyn_WithInit_);
 
@@ -400,7 +400,7 @@ inline const py::dyn::Param snk_dyn_Below_init_[] = {{"code", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, nullptr, 0, nullptr,
         0, nullptr, snk_dyn_Below_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Below>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0]))); },
         "WithInit.__init__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
 inline const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 
@@ -467,7 +467,7 @@ inline const py::dyn::ClassTable snk_dyn_Held_{&Held::descriptor, nullptr, 0, nu
         0, [](Object* o) -> Any* { return &static_cast<Held*>(o)->dyn_attrs_; }, snk_dyn_Held_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Held>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Held>(), a[0]))); },
         "Held.__init__", 0, nullptr, 0, &py::dyn::clone_object<Held>};
 inline const bool snk_dyn_Held_registered_ = py::dyn::register_class(&snk_dyn_Held_);
 
@@ -477,7 +477,7 @@ inline const py::dyn::ClassTable snk_dyn_Partly_{&Partly::descriptor, nullptr, 0
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Partly*>(o)->dyn_attrs_; },
         snk_dyn_Partly_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Partly>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Partly>(), a[0]))); },
         "Partly.__init__", 0, nullptr, 0, &py::dyn::clone_object<Partly>};
 inline const bool snk_dyn_Partly_registered_ = py::dyn::register_class(&snk_dyn_Partly_);
 
@@ -490,7 +490,7 @@ inline const py::dyn::ClassTable snk_dyn_Ended2_{&Ended2::descriptor, snk_dyn_En
         nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Ended2*>(o)->dyn_attrs_;
         }, snk_dyn_Ended2_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Ended2>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ended2>(), a[0]))); },
         "Ended2.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ended2>};
 inline const bool snk_dyn_Ended2_registered_ = py::dyn::register_class(&snk_dyn_Ended2_);
 

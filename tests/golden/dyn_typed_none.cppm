@@ -1360,7 +1360,7 @@ inline const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, snk_dyn_An
         snk_dyn_Animal_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Animal>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Animal>(), a0_))); },
         "Animal.__init__", 0, nullptr, 0, &py::dyn::clone_object<Animal>};
 inline const bool snk_dyn_Animal_registered_ = py::dyn::register_class(&snk_dyn_Animal_);
 
@@ -1534,8 +1534,8 @@ inline const py::dyn::ClassTable snk_dyn_Zoo_{&Zoo::descriptor, snk_dyn_Zoo_fiel
         snk_dyn_Zoo_methods_, 8, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Zoo*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Zoo>()))); }, "Zoo.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Zoo>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Zoo>()))); },
+        "Zoo.__init__", 0, nullptr, 0, &py::dyn::clone_object<Zoo>};
 inline const bool snk_dyn_Zoo_registered_ = py::dyn::register_class(&snk_dyn_Zoo_);
 
 }  // namespace snk::dyn_typed_none

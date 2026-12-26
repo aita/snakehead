@@ -1,6 +1,6 @@
 Either.__init__: noraise; noalloc
 Tried.__init__: noraise; may allocate: line 20 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Below.__init__: noraise; noalloc
-names: may raise TypeError, OverflowError; may allocate: line 38 allocates a list
-$init: may raise TypeError, OverflowError; may allocate: line 41 allocates a Either object (it escapes: passed to names, which keeps it at line 41)
-$start: may raise TypeError, OverflowError; may allocate: line 41 calls $init, which allocates a Either object (it escapes: passed to names, which keeps it at line 41) (line 41)
+names: may raise RuntimeError, TypeError, OverflowError; may allocate: line 38 allocates a list
+$init: may raise RuntimeError, TypeError, OverflowError; may allocate: line 41 allocates a Either object (it escapes: passed to names, which keeps it at line 41)
+$start: may raise RuntimeError, TypeError, OverflowError; may allocate: line 41 calls $init, which allocates a Either object (it escapes: passed to names, which keeps it at line 41) (line 41)

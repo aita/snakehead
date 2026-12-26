@@ -131,8 +131,8 @@ inline const py::dyn::Param snk_dyn_Color_init_[] =
 inline const py::dyn::ClassTable snk_dyn_Color_{&Color::descriptor, nullptr, 0, nullptr, 0,
         snk_dyn_Color_attrs_, 3, nullptr, snk_dyn_Color_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Color>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Color>(), a[0], a[1])));
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Color>};
 inline const bool snk_dyn_Color_registered_ = py::dyn::register_class(&snk_dyn_Color_);
 
 // the names of class Level for dynamic code (snakehead::dyn::ClassTable)
@@ -152,8 +152,8 @@ inline const py::dyn::Param snk_dyn_Level_init_[] =
 inline const py::dyn::ClassTable snk_dyn_Level_{&Level::descriptor, nullptr, 0, nullptr, 0,
         snk_dyn_Level_attrs_, 2, nullptr, snk_dyn_Level_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Level>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Level>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Level>(), a[0], a[1])));
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Level>};
 inline const bool snk_dyn_Level_registered_ = py::dyn::register_class(&snk_dyn_Level_);
 
 // the names of class Kind for dynamic code (snakehead::dyn::ClassTable)
@@ -173,8 +173,8 @@ inline const py::dyn::Param snk_dyn_Kind_init_[] =
 inline const py::dyn::ClassTable snk_dyn_Kind_{&Kind::descriptor, nullptr, 0, nullptr, 0,
         snk_dyn_Kind_attrs_, 2, nullptr, snk_dyn_Kind_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Kind>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Kind>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Kind>(), a[0], a[1])));
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Kind>};
 inline const bool snk_dyn_Kind_registered_ = py::dyn::register_class(&snk_dyn_Kind_);
 
 // the names of class Own for dynamic code (snakehead::dyn::ClassTable)
@@ -202,8 +202,8 @@ inline const py::dyn::Param snk_dyn_Own_init_[] =
 inline const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 2,
         snk_dyn_Own_attrs_, 2, nullptr, snk_dyn_Own_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Own>(), a[0], a[1]))); },
-        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Own>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Own>(), a[0], a[1])));
+        }, "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<Own>};
 inline const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_log_enums

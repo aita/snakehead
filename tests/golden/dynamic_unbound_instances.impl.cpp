@@ -27,7 +27,7 @@ str alone(bool bind)
 
     str result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_CHECK(34);  SNK_ROOTS(result, y);
+    Any y = py::dyn::unbound();  SNK_ROOTS(result, y);
     if (bind) {
         y = py::box(Int(1));  SNK_KEEP(y); SNK_GC();
     }
