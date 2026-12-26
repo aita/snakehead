@@ -394,10 +394,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- **A method by the name of a private method that only Snakehead's own standard library has** (`_index_below` in a class
-  deriving from `random.Random`): it would replace that one, where CPython has nothing to replace. It is an error that says so;
-  give the method another name. A private method that CPython's class has too (`_randbelow`) is overridden as in CPython. The compiler
-  could give the program's method another name in the C++ itself, in a program with such a pair of names: not done.
+- **A method or a field by the name of a private one that only Snakehead's own standard library has** (`_index_below` or
+  `self._index` in a class deriving from `random.Random`): it would replace that one, where CPython has nothing to replace. It is an
+  error that says so; give yours another name. One that CPython's class has too (`_randbelow`) is overridden as in CPython. In
+  dynamic code a store in an object whose class is not known (`x._index = 3`) is an error too where a class of the program,
+  defined before it, derives from such a class; `setattr()` of such an object is not seen.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
