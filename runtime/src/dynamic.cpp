@@ -8538,7 +8538,11 @@ Any getitem_other(Any a, Any key)
 {
     if (two_small(key, key)) [[likely]] {
         const std::int64_t i = key.int_value().value();
-        if (a.type() == &BytesObject::descriptor) {
+        if (a.type() == &tuple_type) {
+            const auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
+            if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
+                return items[static_cast<std::size_t>(i)];
+        } else if (a.type() == &BytesObject::descriptor) {
             const auto* const b = static_cast<const BytesObject*>(a.object_unchecked());
             if (b != nullptr && static_cast<std::uint64_t>(i) < b->size) [[likely]]   // (null: an empty one)
                 return Any::of_int(Int(static_cast<std::int64_t>(b->data()[i])));
