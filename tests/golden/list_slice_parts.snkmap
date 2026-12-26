@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file list_slice_parts.cppm list_slice_parts.py
+30 6 class Node:
+file list_slice_parts.impl.cpp list_slice_parts.py
+29 7 def __init__(self, n: int) -> None:
+31 8 self.n = n
+35 11 def turned(xs: list[int], k: int) -> list[int]:
+39 12 xs[: k + 1] = xs[k::-1]
+40 13 return xs
+f 36 41 11 turned
+44 16 def parts(xs: list[int], ys: list[int], a: int, b: int, c: int, d: int) -> list[int]:
+48 17 xs[a:b] = ys[c:d]
+49 18 xs[a:b] = ys[d:c:-1]
+50 19 xs[b:a] = ys[c:d:2]
+51 20 ys[a:b] = xs[c:d]
+52 21 ys[c:] = ys[:d]
+53 22 return xs + ys
+f 45 54 16 parts
+57 25 def nodes(xs: list[Node], k: int) -> list[int]:
+61 26 xs[:k] = xs[k - 1 :: -1]
+62 27 xs[1:3] = [Node(100), Node(200)][0:2]
+65 28 kept = xs[0]
+68 29 xs[0:2] = xs[1:3]
+69 30 for i in range(300):
+72 31 xs[k:] = xs[:k]
+73 32 xs[-1:] = [Node(i)][:]
+79 33 return [x.n for x in xs] + [kept.n]
+f 58 85 25 nodes
+88 36 def main() -> None:
+100 37 print(turned([1, 2, 3, 4, 5], 2), turned([1, 2, 3], 9), turned([1, 2, 3], -1), turned([], 0))
+112 38 print(turned(list(range(40)), 31)[:5], turned(list(range(40)), 32)[:5], turned(list(range(40)), 39)[-3:])
+136 39 print(turned([2**70, 1, -(2**65), 4], 2))
+147 40 for a, b, c, d in [(0, 3, 1, 4), (1, 3, 0, 5), (-2, 9, -3, 9), (3, 1, 1, 3), (0, 0, 0, 0), (0, 2, 2, 0)]:
+158 41 print(parts([1, 2, 3, 4, 5, 6], [10, 20, 30, 40, 50], a, b, c, d))
+164 42 print(nodes([Node(i) for i in range(8)], 4))
+173 43 words = ["a" + str(i) for i in range(6)]
+178 44 words[:3] = words[2::-1]
+179 45 words[1:4] = words[3:6]
+180 46 print(words)
+181 47 try:
+182 48 step = len(words) - len(words)
+183 49 words[:2] = words[::step]
+l 182 184
+186 51 print(e)
+l 185 188
+f 89 189 36 main
+192 54 main()
+f 193 197 1 <module>
