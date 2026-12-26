@@ -2979,14 +2979,18 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
+    Typed_loops.dropped := false;
     match load_program_once ~again ~project source with
+    | _ when !Typed_loops.dropped -> go again
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
     | exception Class_consts.Load_again -> go true
+    (* (every copy with an error goes at once) *)
+    | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> (Typed_loops.refuse l && (loop_refused l m; true)) || any) false !Anys.failures -> go again
     | exception Syntax.Diag.Error (l, m) when Typed_loops.refuse l -> loop_refused l m; go again
-    | exception Anys.Widened when List.exists (fun (_, l, m, _) -> Typed_loops.refuse l && (loop_refused l m; true)) !Anys.failures -> go again
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when !Typed_loops.dropped -> go again
     | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception Pools.Load_again -> forget_sources (); go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)

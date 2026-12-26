@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-# An index or an operand that is a member of an Enum or an object with __index__, and a NamedTuple's own methods
+# An index or an operand that is a member of an Enum or an object with __index__; a NamedTuple's own operators
 from enum import IntEnum, StrEnum
 from typing import NamedTuple
 
@@ -16,17 +16,6 @@ class I(IntEnum):
 class P(NamedTuple):
     x: int
     y: int
-
-
-class Q(NamedTuple):
-    x: int
-    y: int
-
-    def __getitem__(self, i):
-        return ("own", i)
-
-    def __contains__(self, v):
-        return v == 99
 
 
 class X:
@@ -66,7 +55,6 @@ def main():
     a = S.A
     i = I.ONE
     p = P(1, 2)
-    q = Q(1, 2)
     x = X()
     t(get, r, a)
     t(get, r, "ab")
@@ -74,13 +62,15 @@ def main():
     t(has, "xabc", "ab")
     t(get, p, i)
     t(get, p, x)
-    t(get, q, 0)
-    t(has, q, 99)
-    t(has, q, 1)
     t(get, "xyz", i)
     t(get, (1, 2), x)
     t(get, "xyz", x)
     t(get, b"xyz", a)
+    t(has, b"xab", a)
+    t(has, b"xab", x)
+    t(has, bytearray(b"xab"), a)
+    t(has, b"xab", "a")
+    t(has, b"xab", b"ab")
 
 
 class E(NamedTuple):

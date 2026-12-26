@@ -10557,7 +10557,16 @@ and mixed_literal fs (value : A.expr) ~(stmt : A.loc) ~target : expr option =
     | _ -> None)
   | _ -> None
 
-and check_stmt fs (st : A.stmt) : stmt list = Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+and check_stmt fs (st : A.stmt) : stmt list =
+  match Typed_loops.choice st with
+  | Some loop when Typed_loops.is_refused loop -> check_stmt fs loop
+  | Some loop ->
+    (try Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
+     with Syntax.Diag.Error (l, m) when A.in_loop_copy l ->
+       if Typed_loops.refuse l && !Dynamic.why then prerr_endline (Printf.sprintf "line %d: this loop is written once, for: %s" l.line m);
+       Typed_loops.dropped := true;
+       check_stmt fs loop)
+  | None -> Crossing.ask fs (Stmt st) (fun () -> check_unit fs st)
 
 and check_unit fs (st : A.stmt) : stmt list =
   (* a unit for Literal fields' narrowings (Narrow.code_ran): a simple statement, or a compound

@@ -333,21 +333,20 @@ let rec gives_value (body : A.stmt list) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
-(* What the module's top binds, and whether the module speaks of bytes at all (Typed_loops) *)
+(* What the module binds at any depth, an enclosing function's names too, and whether it speaks of bytes at all (Typed_loops) *)
 let module_binds : (string, unit) Hashtbl.t Lazy.t ref = ref (lazy (Hashtbl.create 1))
 let speaks_of_bytes = ref false
 let note_module (m : A.module_) =
   module_binds := lazy (
-    let t = Ast_walk.assigned_names m.body in
-    List.iter (fun (s : A.stmt) ->
-        Option.iter (fun n -> Hashtbl.replace t n ()) (Ast_walk.def_name s);
-        List.iter (fun n -> Hashtbl.replace t n ()) (Ast_walk.import_names s)) m.body;
+    let t = Hashtbl.create 64 in
+    List.iter (Typed_loops.bound_names t) m.body;
     t);
-  let found = ref false in
-  let look (e : A.expr) = (match e.desc with
+  let found = ref false and nodes = ref 0 in
+  let look (e : A.expr) = incr nodes; (match e.desc with
       | A.Name ("bytes" | "bytearray") | A.Constant (A.Bytes _) -> found := true
       | _ -> ()); e in
   if !Typed_loops.enabled then List.iter (fun s -> ignore (Ctxmgr.map_stmt look s)) m.body;
+  Typed_loops.start_module !nodes;
   speaks_of_bytes := !found
 
 let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =

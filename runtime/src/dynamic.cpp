@@ -4148,14 +4148,16 @@ bool contains_any(const Any& c, const Any& x)
     bool in = false;
     if (Any members, m; enum_members(c, members))
         return enum_find(members, x, m);
-    Any item = is_bytes_like(c) ? indexed(x) : x;
+    Any item = x;
+    if (is_bytes_like(c)) {   // (an error names what was given)
+        if (const Any at = indexed(x); raised() || is_intlike(at))
+            item = at;
+    }
     if (c.kind() == Kind::Str && x.kind() != Kind::Str)
         (void)enum_prim(x, true, item);   // (a StrEnum's member is a str)
     if (raised() || contains(c, item, in))
         return in && !raised();
     if (is_seq(c)) {
-        if (Any r; namedtuple_table(c) != nullptr && dunder(c, "__contains__"_site, &x, 1, r))
-            return !raised() && truth_value(r);
         for (const Any& v : list_of(c).stable())
             if (item_equal(v, x) || raised())
                 return !raised();
@@ -7058,8 +7060,6 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return r;
         }
         if (is_seq(x[0])) {
-            if (namedtuple_table(x[0]) != nullptr && dunder(x[0], "__getitem__"_site, x + 1, 1, r))   // its class's own
-                return r;
             if (is_field_list(x[0])) {
                 const FieldList* const f = field_list(x[0]);
                 const std::int64_t at = index_in(x[1], seq_size(x[0]), "list");

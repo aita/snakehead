@@ -2764,7 +2764,11 @@ void dyn_setitem(Word v, Word key, Word x);
 bool dyn_contains(Word c, Word x)
 {
     SNAKEHEAD_VM_DEFER(foreign(c), defer_truth(DOp::Contains, {x, c}))
-    Word item = is_bytes_w(c) ? indexed(x) : x;
+    Word item = x;
+    if (is_bytes_w(c)) {   // (an error names what was given)
+        if (const Word at = indexed(x); raised() || any_kind(at) == A_INT || any_kind(at) == A_BOOL)
+            item = at;
+    }
     if (any_kind(c) == A_OBJ && c.p->type == &StrObject::gc_type)
         (void)enum_prim(x, true, &item);   // (a StrEnum's member is a str)
     if (raised())
@@ -2785,8 +2789,6 @@ bool dyn_contains(Word c, Word x)
         }
         return snakehead::dyn::range_holds(any_kind(x) == A_INT ? any_Int(x) : Int(index_of(x)), r->index, r->step, range_len(r));
     }
-    if (Word out; is_namedtuple_w(c) && dunder(c, "__contains__", &x, 1, &out))   // its class's own
-        return !raised() && any_truth(out);
     c = as_tuple_w(c);
     if (raised())
         return false;
@@ -2941,11 +2943,8 @@ Word dyn_getitem(Word v, Word key)
             return throw_text<IndexError>("range object index out of range"), Word();
         return box_int(value);
     }
-    if (Word out; of_program && is_namedtuple_w(v)) {
-        if (dunder(v, "__getitem__", &key, 1, &out))   // its class's own
-            return out;
+    if (of_program && is_namedtuple_w(v))
         as_index();
-    }
     v = as_tuple_w(v);
     if (raised())
         return Word();
