@@ -12,6 +12,10 @@
    method is called on is known only once types are: Check calls the method as written where it is of no type that
    has the copy, and where dynamic code may, the program is loaded again without copies of it ([general]).
 
+   A constant may be what a branch of the function is not for: `if callable(key): return key(o)` with "x" for key. The
+   branch does not run, and does not pass the check. A copy with an error in a statement that reads the parameter is
+   left out in the next load, and its calls call the function as it is written ([failed]).
+
    The names of a module's imports are known only once all are loaded, and the copies have to be there before that:
    [find] notes what to copy, and the program is loaded again, where [module_] makes the copies. *)
 module A = Syntax.Ast
@@ -23,7 +27,7 @@ let in_all = 64
 let rounds = 4   (* (a copy's own calls may pass the constant on) *)
 let first = A.first_constant_copy
 
-type copy = { k : int; name : string; values : (string * A.expr) list;
+type copy = { k : int; name : string; values : (string * A.expr) list; of_ : A.funcdef;
               reads : bool  (** getattr() is the builtin there: getattr(o, "x") is o.x *) }
 
 let plain_name x =
@@ -41,13 +45,15 @@ type call = { called : string;  (** the function's own name, the last of m.f *)
 let calls : (string * A.loc, call) Hashtbl.t = Hashtbl.create 16
 let imports : (string * string, string) Hashtbl.t = Hashtbl.create 8
 let general : (string, unit) Hashtbl.t = Hashtbl.create 4
+let barred : (string * A.loc, (string * A.expr) list) Hashtbl.t = Hashtbl.create 4   (* the copies that did not pass, by their constants *)
+let met : (string * A.loc * string, unit) Hashtbl.t = Hashtbl.create 4   (* the errors of copies in the loads before *)
 let round = ref 0
 let made = ref 0
 
 let off = ref false   (* the hints found are written into the source, which has one def (snakehead annotate). Lifetime: the process *)
 let forgotten = ref false   (* some copies were left out again since the last load *)
 
-let reset () = Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; forgotten := false
+let reset () = Hashtbl.reset copies; Hashtbl.reset calls; Hashtbl.reset imports; round := 0; made := 0; Hashtbl.reset general; Hashtbl.reset barred; Hashtbl.reset met; forgotten := false
 
 let written n = match O.variant_of n with Some (k, name) when k >= first -> Some name | _ -> None
 let is_copy n = written n <> None
@@ -59,6 +65,54 @@ let keep_general n =
   Hashtbl.filter_map_inplace (fun _ cs -> if List.exists (fun c -> of_n c.name) cs then None else Some cs) copies;
   Hashtbl.filter_map_inplace (fun _ c -> if of_n c.copy then None else Some c) calls;
   forgotten := true
+
+let rec inside (e : A.expr) = e :: List.concat_map inside (W.children e)
+
+(* What an error that the constant makes does not speak of: a name whose type is not found yet, or an Any *)
+let of_types m =
+  let has part = let n = String.length part in
+    let rec go i = i + n <= String.length m && (String.sub m i n = part || go (i + 1)) in go 0 in
+  List.exists has [ "Any"; "not known yet"; "cannot infer"; "is never called"; "called by nothing"; "add a hint"; "add hints" ]
+
+
+(* An error at [l] of [file]: the copy that it is of, if it is of its constant. One that speaks of types is
+   left to the other names of the function first: it counts where it is there [again] in a later load *)
+let of_constant ~again file (l : A.loc) msg =
+  let k = A.constant_copy l in
+  if k = 0 then None
+  else begin
+    let l' = A.written l in
+    let at (x : A.loc) = (x.line, x.col) in
+    let within (s : A.stmt) = at s.sloc <= at l' && at l' <= (s.sloc.end_line, s.sloc.end_col) in
+    let rec holds c (s : A.stmt) =
+      within s && (List.exists (fun e -> List.exists (fun (e : A.expr) -> match e.desc with A.Name n -> List.mem_assoc n c.values | _ -> false) (inside e)) (W.own_exprs s)
+                   || List.exists (List.exists (holds c)) (W.blocks s)
+                   || (match s.s with A.FunctionDef f -> List.exists (holds c) f.body | _ -> false)) in
+    let found = Hashtbl.fold (fun ((f, (def : A.loc)) as key) cs acc ->
+        if f <> file || at def > at l' || (def.end_line, def.end_col) < at l' then acc
+        else match List.find_opt (fun c -> A.constant_copy (A.copied c.k def) = k) cs with Some c -> Some (key, c) | None -> acc) copies None in
+    match found with
+    | Some (key, c) when (again || not (of_types msg)) && (again || List.exists (holds c) c.of_.body) -> found
+    | _ -> None
+  end
+let () = Anys.of_copy := (fun file l msg -> of_constant ~again:false file l msg <> None)
+
+(* ... which the next load is without then *)
+let failed ~again file l msg = match of_constant ~again file l msg with
+    | Some (key, c) ->
+      Hashtbl.add barred key c.values;
+      Hashtbl.replace copies key (List.filter (fun d -> d != c) (Hashtbl.find copies key));
+      Hashtbl.filter_map_inplace (fun _ d -> if d.copy = c.name then None else Some d) calls;
+      Hashtbl.filter_map_inplace (fun _ n -> if n = c.name then None else Some n) imports;
+      forgotten := true; true
+    | None -> false
+
+(* The errors of a load: those of copies are dealt with here. Whether any was *)
+let failures (all : (string * A.loc * string) list) =
+  List.fold_left (fun any (file, l, msg) ->
+      let was = Hashtbl.mem met (file, l, msg) in
+      if A.constant_copy l <> 0 then Hashtbl.replace met (file, l, msg) ();
+      failed ~again:was file l msg || any) false all
 
 (* A module's tree with its copies, each beside its function, and the calls and the imports of them *)
 let module_ ~file (m : A.module_) : A.module_ =
@@ -120,7 +174,6 @@ type unit_in = {
 
 type fn = { u : unit_in; cls : string option; f : A.funcdef; sloc : A.loc; needs : string list }
 
-let rec inside (e : A.expr) = e :: List.concat_map inside (W.children e)
 let rec exprs (s : A.stmt) =
   W.own_exprs s @ List.concat_map (List.concat_map exprs) (W.blocks s)
   @ (match s.s with A.FunctionDef f -> List.concat_map exprs f.body | A.Delete ts -> ts | _ -> [])
@@ -408,12 +461,13 @@ let find (units : unit_in list) : bool =
     let copy_for fn values =
       let key = (fn.u.file, fn.sloc) in
       let have = Option.value (Hashtbl.find_opt copies key) ~default:[] in
+      if List.exists (same values) (Hashtbl.find_all barred key) then None else
       match List.find_opt (fun c -> same c.values values) have with
       | Some c -> Some c.name
       | None when List.length have >= most || !made >= in_all -> None
       | None ->
-        let k = first + (A.constant_copies_apart * List.length have) in
-        let c = { k; name = O.variant k fn.f.fname; values; reads = builtin_getattr fn.u fn.f } in
+        let k = List.fold_left (fun k c -> max k (c.k + A.constant_copies_apart)) first have in
+        let c = { k; name = O.variant k fn.f.fname; values; of_ = fn.f; reads = builtin_getattr fn.u fn.f } in
         incr made;
         Hashtbl.replace copies key (have @ [ c ]);
         Some c.name in

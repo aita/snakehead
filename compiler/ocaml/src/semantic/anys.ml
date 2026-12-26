@@ -52,6 +52,8 @@ let unreached f =
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
 type blamed = Param_at of string * A.loc | Attr of string
 let suspect : blamed option ref = ref None
+(* (of a copy of a function for a constant, which the next load is without: Const_params, sets it) *)
+let of_copy : (string -> A.loc -> string -> bool) ref = ref (fun _ _ _ -> false)
 let cascade = "it depends on a statement that failed"
 let failures : (string * A.loc * string * blamed option) list ref = ref []
 (* A function whose hints have several forms (Infer), and whose body the checker rejects in the first: whether the
@@ -211,7 +213,10 @@ let is_field x =
 (* The functions of the trees *)
 type fn = { path : string; f : A.funcdef; sloc : A.loc; cls : string option }
 
+let known_functions : (A.module_ list * fn list) ref = ref ([], [])   (* of which trees *)
 let functions () =
+  let now = Hashtbl.fold (fun _ (_, m) acc -> m :: acc) trees [] in
+  if List.compare_lengths now (fst !known_functions) = 0 && List.for_all2 ( == ) now (fst !known_functions) then snd !known_functions else
   let out = ref [] in
   Hashtbl.iter (fun path (_, (m : A.module_)) ->
       let rec stmt cls (s : A.stmt) =
@@ -220,6 +225,7 @@ let functions () =
         | A.ClassDef c -> List.iter (stmt (Some c.cname)) c.cbody
         | _ -> List.iter (List.iter (stmt cls)) (W.blocks s) in
       List.iter (stmt None) m.body) trees;
+  known_functions := (now, !out);
   !out
 
 let is_static (f : A.funcdef) = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators
@@ -695,7 +701,7 @@ let first failures =
    the module's or another function's names are left to add, or the error may have another cause. [again]:
    the statement failed once more, and what was added for it does not count. *)
 let in_run ~again file (l : A.loc) msg =
-  if caused msg || !forms_moved then None else begin
+  if caused msg || !forms_moved || !of_copy file l msg then None else begin
     let blamed = !suspect in
     running := true; fresh_only := again; step := [];
     if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s" file l.line ((A.written l).col + 1) msg;

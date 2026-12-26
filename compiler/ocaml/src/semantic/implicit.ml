@@ -233,6 +233,20 @@ let unsettled () =
       | _ -> acc) placeholders None in
   Option.map snd first
 
+(* ... of each function: what one waits for is seldom another's, and a program has many *)
+let unsettled_each () =
+  let number n = Option.value (int_of_string_opt (String.sub n 2 (String.length n - 2))) ~default:max_int in
+  (* ("param@m.f#1:y", "local@m.f(int)@4:8:xs#elt") *)
+  let owner k = match String.split_on_char '@' k with
+    | _ :: f :: _ -> List.hd (String.split_on_char '(' (List.hd (String.split_on_char '#' f)))
+    | _ -> k in
+  let firsts = Hashtbl.create 16 in
+  Hashtbl.iter (fun n p -> match p with
+      | PPartial (k, _) when not (Hashtbl.mem partial_res k) && String.length n > 2 ->
+        (match Hashtbl.find_opt firsts (owner k) with Some (m, _) when m <= number n -> () | _ -> Hashtbl.replace firsts (owner k) (number n, k))
+      | _ -> ()) placeholders;
+  Hashtbl.fold (fun _ (_, k) acc -> k :: acc) firsts []
+
 let note_called k =
   Hashtbl.replace called k ();
   match !frames with f :: _ -> f.fcalled <- k :: f.fcalled | [] -> ()

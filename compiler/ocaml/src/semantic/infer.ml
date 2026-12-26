@@ -1004,7 +1004,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
           match !Implicit.swallowed with
           (* with a dynamic module: Any, and what waited for it is looked at in another run *)
           | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
-            Implicit.set_partial (Option.get (Implicit.unsettled ())) "Any";
+            List.iter (fun k -> Implicit.set_partial k "Any") (Implicit.unsettled_each ());
             loop (n + 1) reuse
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())

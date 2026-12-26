@@ -10852,7 +10852,9 @@ and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (a
            let j = match recorded with Some r -> Implicit.join r t | None -> Implicit.join TNone t in
            match j with
            | Some j when (match recorded with Some r -> not (equal_ty r j) | None -> true) ->
-             Implicit.set_partial k (ty_name j); raise Implicit.Restart
+             Implicit.set_partial k (ty_name j);
+             (* (with a dynamic module the run goes on, to settle others too) *)
+             if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled) else raise Implicit.Restart
            | Some _ -> ()
            | None -> error loc "cannot infer one type for parameter %s of %s: %s and %s; add a hint" p.pname name
                        (ty_name (Option.value recorded ~default:TNone)) (ty_name t))

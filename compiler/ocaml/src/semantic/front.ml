@@ -2300,6 +2300,8 @@ let cycle_guards st (cycles : unit_ list list) (checked : (unit_ * module_) list
             List.iter (fun n -> add n s.sloc.line) (List.concat_map W.walrus_in (W.own_exprs s));
             match s.s with
             | A.Assign (ts, _) -> List.iter (fun n -> add n s.sloc.line) (List.concat_map W.target_names ts)
+            (* (the line of ours that says that a variable of dynamic code is unbound binds nothing) *)
+            | A.AnnAssign (_, _, Some { desc = A.Name v; _ }, _) when v = Dynamic.unbound_name -> ()
             | A.AnnAssign ({ desc = A.Name n; _ }, _, Some _, _) -> add n s.sloc.line
             | _ -> ()) u.parsed.body;
         Hashtbl.replace assigned_at u.cname t;
@@ -3157,6 +3159,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
        | Syntax.Diag.Error (l, m) -> Anys.fail !Syntax.Diag.file l m
        | Failure m -> Anys.fail "" A.no_loc m
        | _ -> ());
+      if Const_params.failures (List.map (fun (f, l, m, _) -> (f, l, m)) !Anys.failures) then begin
+        Const_params.forgotten := false; last_reach := None; last_unreached := None;
+        go true
+      end else
       let failures = Anys.first (List.rev !Anys.failures) in
       if !Dynamic.why then
         List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%d %s:%d:%d: Anys, for: %s" !runs f l.line (l.col + 1) m)) failures;

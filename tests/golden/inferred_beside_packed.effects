@@ -1,4 +1,0 @@
-f: noraise; may allocate: line 4 makes an int that has no range (`sum(xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-main: noraise; may allocate: line 6 allocates the tuple of *args
-$init: noraise; may allocate: line 7 calls main, which allocates the tuple of *args (line 6)
-$start: noraise; may allocate: line 7 calls $init, which calls main, which allocates the tuple of *args (line 6)
