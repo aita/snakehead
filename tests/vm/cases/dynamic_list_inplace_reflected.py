@@ -62,12 +62,38 @@ class Held:
         self.ints = [1, 2]
 
 
-for b in [Both(), Declines(), Raises(), Index(), Neither(), 2, True, -1, 1.5, "s", None]:
-    for make in (lambda: [2], lambda: [], lambda: ["a", None], lambda: Held().ints, lambda: (1, 2), lambda: "xy", lambda: bytearray(b"z")):
+for b in [
+    Both(),
+    Declines(),
+    Raises(),
+    Index(),
+    Neither(),
+    2,
+    True,
+    -1,
+    1.5,
+    "s",
+    None,
+]:
+    for make in (
+        lambda: [2],
+        lambda: [],
+        lambda: ["a", None],
+        lambda: Held().ints,
+        lambda: (1, 2),
+        lambda: "xy",
+        lambda: bytearray(b"z"),
+    ):
         for f in (times, plus):
             x = make()
             try:
                 r = f(x, b)
-                print(type(b).__name__, f.__name__, r, x, r is x and isinstance(x, (list, bytearray)))
+                print(
+                    type(b).__name__,
+                    f.__name__,
+                    r,
+                    x,
+                    r is x and isinstance(x, (list, bytearray)),
+                )
             except (TypeError, ValueError) as e:
                 print(type(b).__name__, f.__name__, type(e).__name__, e, x)
