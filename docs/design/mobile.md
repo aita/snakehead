@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a proposal, nothing of it is built** (2026-12-26). Marks: **run** was run, on this machine or GitHub's (section 9); **read** is from the
-linked document; *est.* is a guess. All that is recommended is **[Proposed]**.
+**Status: the order is decided, nothing of it is built** (2026-12-26). Marks: **run** was run, on this machine or GitHub's (section 9); **read** is from the
+linked document; *est.* is a guess. What is recommended is **[Proposed]**, but for section 8's **[Decided]**.
 
 **In short.** The runtime is nearly there: with a wrapper around clang and no change to the runtime, programs of the corpus print what CPython prints
 on arm64 Linux, in Android's emulator, on a Mac and in the iOS simulator (**run**). Missing are a library as a kind of build, a target in
@@ -124,13 +124,13 @@ With files and threads *est.* 0.6 to 1 MB; with the VM about 3 MB more. hello ta
 
 **Shared**, done once in 1 to 3: arm64, 16 KiB pages, output, directories, exports, status. Android comes before iOS as its emulator runs on every Linux runner and needs no Mac.
 
-## 8. To decide
+## 8. Decided, and open
 
-1. The library before the whole app, with a C interface that the compiler writes (section 1).
-2. Android before iOS; API 29 and iOS 16 the lowest.
-3. Steps 1 and 2 in 0.5, the rest in 0.6; or 3 in 0.5 as well.
-4. Whether macOS becomes a supported system with step 2.
-5. Who has an Android phone, an iPhone, a Mac and an Apple developer account, or whether iOS is called "simulator only" at first.
+1. **[Decided]** (2026-12-26) The library before the whole app, with a C interface that the compiler writes (section 1).
+2. **[Decided]** (2026-12-26) Android before iOS; API 29 and iOS 16 the lowest.
+3. **[Decided]** (2026-12-26) Prepared in 0.5 (steps 1 and 2), supported in 0.6 (steps 4 to 6); step 3 comes between them, in 0.5 if there is room.
+4. **[Open]** Whether macOS becomes a supported system with step 2.
+5. **[Open]** Which devices there are to test on (an Android phone, an iPhone, a Mac, an Apple developer account). Until there is one, iOS is "simulator only".
 
 ## 9. What was run
 
