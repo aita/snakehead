@@ -964,7 +964,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Dyn_protocols.module_ ~md:u.cname ast else ast in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
-      let ast = if marked then Anys.with_type_imports u.path ast else ast in
+      let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
       let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
@@ -995,7 +995,9 @@ and load_unit ?(again = false) st (u : unit_) =
           if not whole then Hashtbl.replace Types.mixed_mods u.cname ();
           Dynamic.own_kinds := if Stdmods.in_dir u.path then [ "Enum" ] else Dynamic.enum_kinds;
           Dynamic.module_ ~path:u.path ~known:(if forced then !Dynamic.known else [])
-            ~note:(fun tree -> if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))
+            ~note:(fun tree ->
+                if not (Stdmods.in_dir u.path) then Hashtbl.replace Dropped_hints.trees u.path (u.display, tree);
+                if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))
             (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
         end
         else
@@ -3169,7 +3171,7 @@ let judged_ignores (p : program) =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Check.same_name := None;
+  Anys.reset (); Dropped_hints.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Check.same_name := None;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
@@ -3178,6 +3180,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Syntax.Own_member.names;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
+  let drop_hint by ((file, (l : A.loc), m, _) as f) =
+    let any = by f in
+    if any && !Dynamic.why then prerr_endline (Printf.sprintf "%d %s:%d:%d: a hint dropped, for: %s" !runs file l.line (l.col + 1) m);
+    any in
   let rec go again =
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
@@ -3214,6 +3220,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         go true
       end else
       let failures = Anys.first (List.rev !Anys.failures) in
+      if List.fold_left (fun any f ->
+          drop_hint Dropped_hints.unmade f || (Dropped_hints.end_without f && drop_hint Dropped_hints.proved_wrong f) || any) false failures then go false else begin
       if !Dynamic.why then
         List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%d %s:%d:%d: Anys, for: %s" !runs f l.line (l.col + 1) m)) failures;
       (* (all of them at once: an Any of one reaches the others) *)
@@ -3223,9 +3231,21 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
-      if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
+      if not (ordinary || widened) || !runs > 200 then begin
+        if not (List.exists (drop_hint Dropped_hints.proved_wrong) failures) then ignore (Anys.all_of_them "(no name to add)")
+      end;
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
-      go false in
+      go false
+      end
+    (* (with every name an Any, a hint that cannot be made or is wrong is left: without it types are looked for again) *)
+    | exception (Syntax.Diag.Error (l, m) as e) when not !Types.typed_rules && Hashtbl.length Anys.whole > 0 ->
+      let f = (!Syntax.Diag.file, l, m, None) in
+      if drop_hint Dropped_hints.unmade f || drop_hint Dropped_hints.proved_wrong f then begin
+        let paths = Hashtbl.fold (fun p () acc -> p :: acc) Anys.whole [] in
+        Anys.reset_names ();
+        List.iter (fun p -> if not (Stdmods.in_dir p) then Hashtbl.replace Anys.some p ()) paths;
+        go false
+      end else raise e in
   (* the functions without hints that nothing calls (D7) *)
   let never_called () =
     let file = !Syntax.Diag.file in
@@ -3258,7 +3278,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
-    Anys.reset ();
+    Anys.reset (); Dropped_hints.reset ();
     Types.typed_rules := true;
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
     (match go false with
