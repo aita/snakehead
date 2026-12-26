@@ -1151,6 +1151,9 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   | Some (TClass _ | TOptional _ as e) when not (equal_ty b.ty o.ty) && assignable ~target:e b.ty && assignable ~target:e o.ty ->
     (* `Sub() if c else Base()` where a Base is expected: both as the class expected *)
     mk (IfExp (t, expect_ty b.loc ~target:e b, expect_ty o.loc ~target:e o)) e loc
+  | Some (TClass p as e) when is_protocol p && not (equal_ty b.ty o.ty) ->
+    (* `A() if c else B()` where a Protocol is expected: each a value of it *)
+    mk (IfExp (t, expect_ty b.loc ~target:e b, expect_ty o.loc ~target:e o)) e loc
   | _ when fixed_int_of b <> None || fixed_int_of o <> None ->
     (* `u8(250) if c else u8(1)` is a u8, as CPython keeps either object; a fixed-width branch
        beside another type would be read as an int where CPython keeps the object *)
@@ -1186,6 +1189,10 @@ and check_ifexp fs ?expected loc (t : A.expr) (b : A.expr) (o : A.expr) =
   | _ when dynamic_now () && not (equal_ty b.ty o.ty) && dyn_boxable [ b; o ] ->
     (* dynamic code: `x if c else 0` with branches of different types is an Any *)
     mk (IfExp (t, to_any b.loc b, to_any o.loc o)) TAny loc
+  | _ when not (equal_ty b.ty o.ty) && (match protocol_of b.ty, protocol_of o.ty with Some p, Some q -> p == q | _ -> false) ->
+    (* two parameters of one Protocol, each an object of a class of its own: a value of the Protocol *)
+    let p = TClass (Option.get (protocol_of b.ty)) in
+    mk (IfExp (t, expect_ty b.loc ~target:p b, expect_ty o.loc ~target:p o)) p loc
   | _ ->
     let ty =
       if equal_ty b.ty o.ty then b.ty
@@ -9180,7 +9187,7 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
     | TClass g when g.origin = None && g.tparams == tps -> TClass (instantiate g (List.map (fun (_, m) -> TVar m) fresh))
     | t -> map_ty rename t in
   let bound : (string * ty) list ref = ref [] in
-  let bounds = type_param_bounds (home_env fs home) tps in
+  let bounds = type_param_bounds ?home (home_env fs home) tps in
   (* a constrained type parameter given a bool and an int (or an int and a float) takes their
      join where it meets the constraints, as mypy solves it: and_(True, 1) is an int *)
   let tower = function TBool -> Some 0 | TInt -> Some 1 | TFloat -> Some 2 | _ -> None in
@@ -9463,7 +9470,7 @@ and generic_ref fs loc (fn : func) pts r =
       ~leaf:(fun p t -> if not (equal_ty p t) then mismatch ()) in
   List.iter2 (fun p t -> unify p.pty t) fn.fsig.params pts;
   let tys = List.map (fun n -> match Hashtbl.find_opt bound n with Some t -> t | None -> mismatch ()) names in
-  let bounds = type_param_bounds (home_env fs (Some fn.fmod)) fn.fast.type_params in
+  let bounds = type_param_bounds ~home:fn.fmod (home_env fs (Some fn.fmod)) fn.fast.type_params in
   List.iter2 (fun n t ->
       match List.assoc_opt n bounds with
       | Some b when not (satisfies t b) -> error loc "%s would be %s, which does not meet its bound or constraints" n (ty_name t)

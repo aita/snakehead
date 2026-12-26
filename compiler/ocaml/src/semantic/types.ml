@@ -142,14 +142,18 @@ let protocol_instances : protocol_instance list ref = ref []
 let protocols_ready : (string * string, unit) Hashtbl.t = Hashtbl.create 8   (* those whose members are known *)
 let instance_of_protocol (c : cls) = List.find_opt (fun i -> i.pcls == c) !protocol_instances
 
-let rec protocol_instance loc (g : cls) (args : ty list) : cls =
+let rec protocol_instance ?(written = []) loc (g : cls) (args : ty list) : cls =
   match List.find_opt (fun i -> i.pgeneric == g && List.for_all2 equal_ty i.pargs args) !protocol_instances with
   | Some i -> i.pcls
   | None ->
     let rec classes t = (match t with TClass c when not c.cbuiltin -> [ (generic_of c).cmod ] | TEnum en -> [ en.emod ] | _ -> []) @ parts t
     and parts t = let r = ref [] in ignore (map_ty (fun u -> r := !r @ classes u; u) t); !r in
     let own = List.for_all (fun m -> m = g.cmod || m = "") (List.concat_map classes args) in
-    let cname = Printf.sprintf "%s[%s]" g.cname (String.concat ", " (List.map ty_name args)) in
+    (* (an argument written `object`, an Any here, is shown as written) *)
+    let names = List.mapi (fun i t -> match List.nth_opt written i with
+        | Some { A.desc = A.Name "object"; _ } when t = TAny -> "object"
+        | _ -> ty_name t) args in
+    let cname = Printf.sprintf "%s[%s]" g.cname (String.concat ", " names) in
     let cmod = if own then g.cmod else !cur_mod in
     (match List.find_opt (fun i -> i.pcls.cname = cname && i.pcls.cmod = cmod) !protocol_instances with
      | Some _ -> Syntax.Diag.error loc "%s of two classes of one name is not supported yet: import one of them by another name, and derive a class from it" cname
@@ -705,7 +709,7 @@ let rec ann_ty menv (e : A.expr) : ty =
       List.iter2 (fun (a : A.expr) t ->
           if has_type_var t && not inside then
             error a.loc "%s[%s], a Protocol given a type parameter of a function or a class, is not supported yet: give it a type" n (ty_name t)) args tys;
-      TClass (if inside && List.for_all2 (fun (p : A.type_param) t -> equal_ty t (TVar p.tname)) g.tparams tys && (match fctx.cls with Some c -> c == g | None -> false) then g else protocol_instance e.loc g tys)
+      TClass (if inside && List.for_all2 (fun (p : A.type_param) t -> equal_ty t (TVar p.tname)) g.tparams tys && (match fctx.cls with Some c -> c == g | None -> false) then g else protocol_instance ~written:args e.loc g tys)
     end else
     (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
@@ -895,7 +899,14 @@ and literal_ann menv loc (args : A.expr list) =
 
 (* The bounds and constraints of type parameters: `T: Shape` (a class, or int, float, str,
    bool) and `T: (int, str)`. *)
-and type_param_bounds menv (tps : A.type_param list) =
+and type_param_bounds ?home menv (tps : A.type_param list) =
+  match home with
+  (* (another module's: its hints are read as there, where a class is no Any that dynamic code has) *)
+  | Some m when m <> !cur_mod ->
+    let was = !cur_mod in
+    cur_mod := m;
+    Fun.protect ~finally:(fun () -> cur_mod := was) (fun () -> type_param_bounds menv tps)
+  | _ ->
   let plain (b : A.expr) =
     let t = ann_ty menv b in
     if has_type_var t then error b.loc "a bound that names a type parameter is not supported yet";

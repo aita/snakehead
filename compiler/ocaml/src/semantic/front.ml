@@ -3073,6 +3073,11 @@ let judged_ignores (p : program) =
             if i.own && known then Some (file, i) else None)
           (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
 
+(* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
+let reset_generic_tables () =
+  Types.protocol_instances := []; Decl.named_protocols := []; Hashtbl.reset Types.protocols_ready;
+  Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -3203,6 +3208,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset W.top_uses;
   Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars;
+  reset_generic_tables ();
   Hashtbl.reset pattern_fields;
   Hashtbl.reset Context.erased;
   Hashtbl.reset Context.mod_inits;
@@ -3341,7 +3347,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Narrow.always_so := []; Types.protocol_instances := []; Decl.named_protocols := []; Hashtbl.reset Types.protocols_ready; Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+      Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
