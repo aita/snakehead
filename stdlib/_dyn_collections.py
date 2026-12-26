@@ -17,79 +17,79 @@ class DictBase:
     """What a dict subclass has of dict: the methods, on the dict held."""
 
     def __init__(self):
-        self._d = {}
+        self._snk_d = {}
 
-    def _held(self):
-        return self._d
+    def _snk_held(self):
+        return self._snk_d
 
     def __len__(self):
-        return len(self._d)
+        return len(self._snk_d)
 
     def __iter__(self):
-        return iter(self._d)
+        return iter(self._snk_d)
 
     def __reversed__(self):
-        return reversed(self._d)
+        return reversed(self._snk_d)
 
     def __contains__(self, key):
-        return key in self._d
+        return key in self._snk_d
 
     def __getitem__(self, key):
-        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 
     def __missing__(self, key) -> object:   # (a subclass may give any value)
         raise KeyError(key)
 
     def __setitem__(self, key, value):
-        self._d[key] = value
+        self._snk_d[key] = value
 
     def __delitem__(self, key):
-        del self._d[key]
+        del self._snk_d[key]
 
     def __eq__(self, other):
         if isinstance(other, DictBase):
-            return self._d == other._held()
+            return self._snk_d == other._snk_held()
         if isinstance(other, dict):
-            return self._d == other
+            return self._snk_d == other
         return NotImplemented
 
     def keys(self):
-        return self._d.keys()
+        return self._snk_d.keys()
 
     def values(self):
-        return self._d.values()
+        return self._snk_d.values()
 
     def items(self):
-        return self._d.items()
+        return self._snk_d.items()
 
     def get(self, key, default=None):
-        return self._d.get(key, default)
+        return self._snk_d.get(key, default)
 
     def setdefault(self, key, default=None):
-        return self._d.setdefault(key, default)
+        return self._snk_d.setdefault(key, default)
 
     def pop(self, key, *default):
         if default:
-            return self._d.pop(key, default[0])
-        return self._d.pop(key)
+            return self._snk_d.pop(key, default[0])
+        return self._snk_d.pop(key)
 
     def popitem(self):
-        return self._d.popitem()
+        return self._snk_d.popitem()
 
     def clear(self):
-        self._d.clear()
+        self._snk_d.clear()
 
     def update(self, other=None, /, **kwds):
         if other is not None:
-            _fill(self._d, other)
+            _fill(self._snk_d, other)
         for key in kwds:
-            self._d[key] = kwds[key]
+            self._snk_d[key] = kwds[key]
 
 
 def _fill(d, other):
     """dict.update()'s part for its positional argument: a mapping, or (key, value) pairs"""
     if isinstance(other, DictBase):
-        d.update(other._held())
+        d.update(other._snk_held())
     else:
         d.update(other)
 
@@ -112,32 +112,32 @@ class defaultdict(DictBase):
     def __init__(self, default_factory=None, iterable=None, /, **kwds):
         if default_factory is not None and not callable(default_factory):
             raise TypeError("first argument must be callable or None")
-        self._d = {}
+        self._snk_d = {}
         self.default_factory = default_factory
-        self._in_repr = False
+        self._snk_in_repr = False
         if iterable is not None:
-            _fill(self._d, iterable)
+            _fill(self._snk_d, iterable)
         for key in kwds:
-            self._d[key] = kwds[key]
+            self._snk_d[key] = kwds[key]
 
     def __getitem__(self, key):
-        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 
     def __missing__(self, key):
         if self.default_factory is None:
             raise KeyError(key)
         value = self.default_factory()
-        self._d[key] = value
+        self._snk_d[key] = value
         return value
 
     def __repr__(self):
-        if self._in_repr:   # it holds itself
+        if self._snk_in_repr:   # it holds itself
             return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-        self._in_repr = True
+        self._snk_in_repr = True
         try:
-            return f"{type(self).__name__}({self.default_factory!r}, {self._d!r})"
+            return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
         finally:
-            self._in_repr = False
+            self._snk_in_repr = False
 
     def copy(self):
         """D.copy() -> a shallow copy of D."""
@@ -150,18 +150,18 @@ class defaultdict(DictBase):
         if not isinstance(other, dict):
             return NotImplemented
         new = self.copy()
-        _fill(new._d, other)
+        _fill(new._snk_d, other)
         return new
 
     def __ror__(self, other):
         if not isinstance(other, dict):
             return NotImplemented
         new = _new(type(self), self.default_factory, other)
-        new._d.update(self._d)
+        new._snk_d.update(self._snk_d)
         return new
 
     def __ior__(self, other):
-        _fill(self._d, other)
+        _fill(self._snk_d, other)
         return self
 
 
@@ -169,19 +169,19 @@ class _View:
     """What keys(), values() and items() of a ChainMap or an OrderedDict give: a live view of it."""
 
     def __init__(self, mapping):
-        self._mapping = mapping
+        self._snk_mapping = mapping
 
     def __len__(self):
-        return len(self._mapping)
+        return len(self._snk_mapping)
 
     def __repr__(self):
-        return f"{type(self).__name__}({self._mapping!r})"
+        return f"{type(self).__name__}({self._snk_mapping!r})"
 
     def __contains__(self, item) -> bool:
         raise NotImplementedError
 
     def __iter__(self):
-        return iter(self._mapping)
+        return iter(self._snk_mapping)
 
 
 def _is_set(x):
@@ -244,13 +244,13 @@ class odict_keys(_SetView):
     """What an OrderedDict's keys() gives; its _mapping is the held dict's keys()."""
 
     def __contains__(self, item) -> bool:
-        return item in self._mapping
+        return item in self._snk_mapping
 
     def __reversed__(self):
-        return reversed(self._mapping)
+        return reversed(self._snk_mapping)
 
     def __repr__(self):
-        return f"{type(self).__name__}({list(self._mapping)!r})"
+        return f"{type(self).__name__}({list(self._snk_mapping)!r})"
 
 
 class odict_items(odict_keys):
@@ -259,30 +259,30 @@ class odict_items(odict_keys):
 
 class odict_values(_View):
     def __contains__(self, item) -> bool:
-        return item in self._mapping
+        return item in self._snk_mapping
 
     def __reversed__(self):
-        return reversed(self._mapping)
+        return reversed(self._snk_mapping)
 
     def __repr__(self):
-        return f"odict_values({list(self._mapping)!r})"
+        return f"odict_values({list(self._snk_mapping)!r})"
 
 
 class OrderedDict(DictBase):
     "Dictionary that remembers insertion order"
 
     def __init__(self, other=None, /, **kwds):
-        self._d = {}
-        self._in_repr = False
+        self._snk_d = {}
+        self._snk_in_repr = False
         self.update(other, **kwds)
 
     def update(self, other=None, /, **kwds):
         """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
         if type(self) is OrderedDict:
             if other is not None:
-                _fill(self._d, other)
+                _fill(self._snk_d, other)
             for key in kwds:
-                self._d[key] = kwds[key]
+                self._snk_d[key] = kwds[key]
             return
         if isinstance(other, dict):
             for key in other:
@@ -294,30 +294,30 @@ class OrderedDict(DictBase):
             self[key] = kwds[key]
 
     def keys(self):
-        return odict_keys(self._d.keys())
+        return odict_keys(self._snk_d.keys())
 
     def values(self):
-        return odict_values(self._d.values())
+        return odict_values(self._snk_d.values())
 
     def items(self):
-        return odict_items(self._d.items())
+        return odict_items(self._snk_d.items())
 
     def __repr__(self):
-        if self._in_repr:   # it holds itself
+        if self._snk_in_repr:   # it holds itself
             return "..."
-        self._in_repr = True
+        self._snk_in_repr = True
         try:
-            return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
+            return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
         finally:
-            self._in_repr = False
+            self._snk_in_repr = False
 
     def __eq__(self, other):
         if isinstance(other, OrderedDict):
-            return self._d == other._held() and list(self._d) == list(other._held())
+            return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
         if isinstance(other, DictBase):
-            return self._d == other._held()
+            return self._snk_d == other._snk_held()
         if isinstance(other, dict):
-            return self._d == other
+            return self._snk_d == other
         return NotImplemented
 
     def popitem(self, last=True):
@@ -325,19 +325,19 @@ class OrderedDict(DictBase):
 
         Pairs are returned in LIFO order if last is true or FIFO order if false.
         """
-        if not self._d:
+        if not self._snk_d:
             raise KeyError("dictionary is empty")
         if last:
-            return self._d.popitem()
-        key = next(iter(self._d))
-        return (key, self._d.pop(key))
+            return self._snk_d.popitem()
+        key = next(iter(self._snk_d))
+        return (key, self._snk_d.pop(key))
 
     def setdefault(self, key, default=None):
         """Insert key with a value of default if key is not in the dictionary.
 
         Return the value for key if key is in the dictionary, else default.
         """
-        if key in self._d:
+        if key in self._snk_d:
             return self[key]
         self[key] = default
         return default
@@ -347,14 +347,14 @@ class OrderedDict(DictBase):
 
         Raise KeyError if the element does not exist.
         """
-        value = self._d.pop(key)
+        value = self._snk_d.pop(key)
         if last:
-            self._d[key] = value
+            self._snk_d[key] = value
         else:
-            rest = list(self._d.items())
-            self._d.clear()
-            self._d[key] = value
-            self._d.update(rest)
+            rest = list(self._snk_d.items())
+            self._snk_d.clear()
+            self._snk_d[key] = value
+            self._snk_d.update(rest)
 
     def copy(self):
         """od.copy() -> a shallow copy of od"""
@@ -396,11 +396,11 @@ class Counter(DictBase):
     """
 
     def __init__(self, iterable=None, /, **kwds):
-        self._d = {}
+        self._snk_d = {}
         self.update(iterable, **kwds)
 
     def __getitem__(self, key):
-        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 
     def __missing__(self, key) -> object:
         "The count of elements not in the Counter is zero."
@@ -408,32 +408,32 @@ class Counter(DictBase):
 
     def __delitem__(self, elem):
         "Like dict.__delitem__() but does not raise KeyError for missing values."
-        if elem in self._d:
-            del self._d[elem]
+        if elem in self._snk_d:
+            del self._snk_d[elem]
 
     def total(self):
         "Sum of the counts"
-        return sum(self._d.values())
+        return sum(self._snk_d.values())
 
     def most_common(self, n=None):
         """List the n most common elements and their counts from the most
         common to the least.  If n is None, then list all element counts.
         """
-        items = sorted(self._d.items(), key=_count_of, reverse=True)
+        items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
         return items if n is None else items[:max(n, 0)]
 
     def elements(self):
         """Iterator over elements repeating each as many times as its count."""
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             for _ in range(count):
                 yield elem
 
     def update(self, iterable=None, /, **kwds):
         """Like dict.update() but add counts instead of replacing them."""
-        counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+        counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
         if iterable is not None:
-            if isinstance(iterable, dict) and not self._d:
-                _fill(self._d, iterable)   # (values that are no numbers too)
+            if isinstance(iterable, dict) and not self._snk_d:
+                _fill(self._snk_d, iterable)   # (values that are no numbers too)
             elif isinstance(iterable, dict):
                 for elem, count in iterable.items():
                     counts[elem] = count + counts.get(elem, 0)
@@ -448,7 +448,7 @@ class Counter(DictBase):
         Counts can be reduced below zero.  Both the inputs and outputs are
         allowed to contain zero and negative counts.
         """
-        counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+        counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
         if iterable is not None:
             if isinstance(iterable, dict):
                 for elem, count in iterable.items():
@@ -467,12 +467,12 @@ class Counter(DictBase):
         return self.copy()
 
     def __repr__(self):
-        if not self._d:
+        if not self._snk_d:
             return f"{type(self).__name__}()"
         try:
             d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
         except TypeError:
-            d = self._d                    # handle case where values are not orderable
+            d = self._snk_d                    # handle case where values are not orderable
         return f"{type(self).__name__}({d!r})"
 
     def __eq__(self, other):
@@ -480,7 +480,7 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
         for c in (self, other):
-            for e in c._d:
+            for e in c._snk_d:
                 if self[e] != other[e]:
                     return False
         return True
@@ -490,7 +490,7 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         for c in (self, other):
-            for e in c._d:
+            for e in c._snk_d:
                 if self[e] > other[e]:
                     return False
         return True
@@ -518,12 +518,12 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             newcount = count + other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._held().items():
-            if elem not in self._d and count > 0:
+        for elem, count in other._snk_held().items():
+            if elem not in self._snk_d and count > 0:
                 result[elem] = count
         return result
 
@@ -532,12 +532,12 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             newcount = count - other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._held().items():
-            if elem not in self._d and count < 0:
+        for elem, count in other._snk_held().items():
+            if elem not in self._snk_d and count < 0:
                 result[elem] = 0 - count
         return result
 
@@ -546,13 +546,13 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             other_count = other[elem]
             newcount = other_count if count < other_count else count
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._held().items():
-            if elem not in self._d and count > 0:
+        for elem, count in other._snk_held().items():
+            if elem not in self._snk_d and count > 0:
                 result[elem] = count
         return result
 
@@ -561,7 +561,7 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             other_count = other[elem]
             newcount = count if count < other_count else other_count
             if newcount > 0:
@@ -571,7 +571,7 @@ class Counter(DictBase):
     def __pos__(self):
         "Adds an empty counter, effectively stripping negative and zero counts"
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             if count > 0:
                 result[elem] = count
         return result
@@ -581,15 +581,15 @@ class Counter(DictBase):
         and flips the sign on negative counts.
         """
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             if count < 0:
                 result[elem] = 0 - count
         return result
 
     def _keep_positive(self):
         """Internal method to strip elements with a negative or zero count"""
-        for elem in [e for e, count in self._d.items() if not count > 0]:
-            del self._d[elem]
+        for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+            del self._snk_d[elem]
         return self
 
     def __iadd__(self, other):
@@ -614,7 +614,7 @@ class Counter(DictBase):
 
     def __iand__(self, other):
         "Inplace intersection is the minimum of corresponding counts."
-        for elem, count in list(self._d.items()):
+        for elem, count in list(self._snk_d.items()):
             other_count = other[elem]
             if other_count < count:
                 self[elem] = other_count
@@ -633,32 +633,32 @@ def _values_of(mapping):
 
 class KeysView(_SetView):
     def __contains__(self, key):
-        return key in self._mapping
+        return key in self._snk_mapping
 
 
 class ItemsView(_SetView):
     def __contains__(self, item):
         key, value = item
         try:
-            v = self._mapping[key]
+            v = self._snk_mapping[key]
         except KeyError:
             return False
         return v is value or v == value
 
     def __iter__(self):
-        return _items_of(self._mapping)
+        return _items_of(self._snk_mapping)
 
 
 class ValuesView(_View):
     def __contains__(self, value):
-        for key in self._mapping:
-            v = self._mapping[key]
+        for key in self._snk_mapping:
+            v = self._snk_mapping[key]
             if v is value or v == value:
                 return True
         return False
 
     def __iter__(self):
-        return _values_of(self._mapping)
+        return _values_of(self._snk_mapping)
 
 
 class ChainMap:
@@ -687,7 +687,7 @@ class ChainMap:
     def get(self, key, default=None):
         return self[key] if key in self else default
 
-    def _merged(self):
+    def _snk_merged(self):
         d = {}
         for mapping in reversed(self.maps):
             for key in mapping:
@@ -695,10 +695,10 @@ class ChainMap:
         return d
 
     def __len__(self):
-        return len(self._merged())
+        return len(self._snk_merged())
 
     def __iter__(self):
-        return iter(self._merged())
+        return iter(self._snk_merged())
 
     def __contains__(self, key):
         for mapping in self.maps:
@@ -842,7 +842,7 @@ def _bad_index(i):
 def _deque_items(d, state):
     i = 0
     while True:
-        if d._state != state:
+        if d._snk_state != state:
             raise RuntimeError("deque mutated during iteration")
         if i >= len(d):
             return
@@ -853,7 +853,7 @@ def _deque_items(d, state):
 def _deque_items_reversed(d, state):
     i = len(d)
     while True:
-        if d._state != state:
+        if d._snk_state != state:
             raise RuntimeError("deque mutated during iteration")
         if i == 0:
             return
@@ -882,159 +882,159 @@ class deque:
                 raise TypeError("an integer is required")
             if _size(maxlen) < 0:
                 raise ValueError("maxlen must be non-negative")
-        self._left = []
-        self._right = []
-        self._limit: int = -1 if maxlen is None else maxlen
-        self._state: int = 0
-        self._in_repr = False
+        self._snk_left = []
+        self._snk_right = []
+        self._snk_limit: int = -1 if maxlen is None else maxlen
+        self._snk_state: int = 0
+        self._snk_in_repr = False
         if iterable is not None:
             self.extend(iterable)
 
     @property
     def maxlen(self):
         """maximum size of a deque or None if unbounded"""
-        return None if self._limit < 0 else self._limit
+        return None if self._snk_limit < 0 else self._snk_limit
 
-    def _fill_left(self):
+    def _snk_fill_left(self):
         """Move the first half of _right (one item at least) to _left, which is empty."""
-        n = (len(self._right) + 1) // 2
+        n = (len(self._snk_right) + 1) // 2
         for i in range(n - 1, -1, -1):
-            self._left.append(self._right[i])
-        del self._right[:n]
+            self._snk_left.append(self._snk_right[i])
+        del self._snk_right[:n]
 
-    def _fill_right(self):
+    def _snk_fill_right(self):
         """Move the last half of _left (one item at least) to _right, which is empty."""
-        n = (len(self._left) + 1) // 2
+        n = (len(self._snk_left) + 1) // 2
         for i in range(n - 1, -1, -1):
-            self._right.append(self._left[i])
-        del self._left[:n]
+            self._snk_right.append(self._snk_left[i])
+        del self._snk_left[:n]
 
     def append(self, x, /):
         """Add an element to the right side of the deque."""
-        self._right.append(x)
-        self._state += 1
-        if self._limit >= 0 and len(self) > self._limit:
+        self._snk_right.append(x)
+        self._snk_state += 1
+        if self._snk_limit >= 0 and len(self) > self._snk_limit:
             self.popleft()
 
     def appendleft(self, x, /):
         """Add an element to the left side of the deque."""
-        self._left.append(x)
-        self._state += 1
-        if self._limit >= 0 and len(self) > self._limit:
+        self._snk_left.append(x)
+        self._snk_state += 1
+        if self._snk_limit >= 0 and len(self) > self._snk_limit:
             self.pop()
 
     def pop(self):
         """Remove and return the rightmost element."""
-        if not self._right:
-            if not self._left:
+        if not self._snk_right:
+            if not self._snk_left:
                 raise IndexError("pop from an empty deque")
-            self._fill_right()
-        self._state += 1
-        return self._right.pop()
+            self._snk_fill_right()
+        self._snk_state += 1
+        return self._snk_right.pop()
 
     def popleft(self):
         """Remove and return the leftmost element."""
-        if not self._left:
-            if not self._right:
+        if not self._snk_left:
+            if not self._snk_right:
                 raise IndexError("pop from an empty deque")
-            self._fill_left()
-        self._state += 1
-        return self._left.pop()
+            self._snk_fill_left()
+        self._snk_state += 1
+        return self._snk_left.pop()
 
     def extend(self, iterable, /):
         """Extend the right side of the deque with elements from the iterable."""
-        for x in self._items() if iterable is self else iterable:
+        for x in self._snk_items() if iterable is self else iterable:
             self.append(x)
 
     def extendleft(self, iterable, /):
         """Extend the left side of the deque with elements from the iterable."""
-        for x in self._items() if iterable is self else iterable:
+        for x in self._snk_items() if iterable is self else iterable:
             self.appendleft(x)
 
-    def _items(self):
-        items = self._left[::-1]
-        items.extend(self._right)
+    def _snk_items(self):
+        items = self._snk_left[::-1]
+        items.extend(self._snk_right)
         return items
 
     def __len__(self):
-        return len(self._left) + len(self._right)
+        return len(self._snk_left) + len(self._snk_right)
 
     def __iter__(self):
-        return _deque_items(self, self._state)
+        return _deque_items(self, self._snk_state)
 
     def __reversed__(self):
         """Return a reverse iterator over the deque."""
-        return _deque_items_reversed(self, self._state)
+        return _deque_items_reversed(self, self._snk_state)
 
     def __getitem__(self, i, /):
-        n = len(self._left)
+        n = len(self._snk_left)
         i = _place(i)
         if i < 0:
-            i += n + len(self._right)
-        if i < 0 or i >= n + len(self._right):
+            i += n + len(self._snk_right)
+        if i < 0 or i >= n + len(self._snk_right):
             raise _bad_index(i)
         if i < n:
-            return self._left[n - 1 - i]
-        return self._right[i - n]
+            return self._snk_left[n - 1 - i]
+        return self._snk_right[i - n]
 
     def __setitem__(self, i, x, /):
-        n = len(self._left)
+        n = len(self._snk_left)
         i = _place(i)
         if i < 0:
-            i += n + len(self._right)
-        if i < 0 or i >= n + len(self._right):
+            i += n + len(self._snk_right)
+        if i < 0 or i >= n + len(self._snk_right):
             raise _bad_index(i)
         if i < n:
-            self._left[n - 1 - i] = x
+            self._snk_left[n - 1 - i] = x
         else:
-            self._right[i - n] = x
+            self._snk_right[i - n] = x
 
     def __delitem__(self, i, /):
-        n = len(self._left)
+        n = len(self._snk_left)
         i = _place(i)
         if i < 0:
-            i += n + len(self._right)
-        if i < 0 or i >= n + len(self._right):
+            i += n + len(self._snk_right)
+        if i < 0 or i >= n + len(self._snk_right):
             raise _bad_index(i)
         if i < n:
-            del self._left[n - 1 - i]
+            del self._snk_left[n - 1 - i]
         else:
-            del self._right[i - n]
-        self._state += 1
+            del self._snk_right[i - n]
+        self._snk_state += 1
 
     def __contains__(self, x, /):
-        state = self._state
+        state = self._snk_state
         for i in range(len(self)):
             item = (self[i],)
             found = x in item
-            if self._state != state:
+            if self._snk_state != state:
                 raise RuntimeError("deque mutated during iteration")
             if found:
                 return True
         return False
 
     def __repr__(self):
-        if self._in_repr:   # it holds itself, as an item whose repr shows it
+        if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
             return "[...]"
-        self._in_repr = True
+        self._snk_in_repr = True
         try:
-            if self._limit < 0:
-                return f"{type(self).__name__}({self._items()!r})"
-            return f"{type(self).__name__}({self._items()!r}, maxlen={self._limit})"
+            if self._snk_limit < 0:
+                return f"{type(self).__name__}({self._snk_items()!r})"
+            return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
         finally:
-            self._in_repr = False
+            self._snk_in_repr = False
 
     def clear(self):
         """Remove all elements from the deque."""
         if len(self) == 0:
             return
-        self._left.clear()
-        self._right.clear()
-        self._state += 1
+        self._snk_left.clear()
+        self._snk_right.clear()
+        self._snk_state += 1
 
     def copy(self):
         """Return a shallow copy of a deque."""
-        return _new(type(self), self._items(), self.maxlen)
+        return _new(type(self), self._snk_items(), self.maxlen)
 
     def __copy__(self):
         """Return a shallow copy of a deque."""
@@ -1042,7 +1042,7 @@ class deque:
 
     def reverse(self):
         """Reverse *IN PLACE*."""
-        self._left, self._right = self._right, self._left
+        self._snk_left, self._snk_right = self._snk_right, self._snk_left
 
     def rotate(self, n=1, /):
         """Rotate the deque n steps to the right.  If n is negative, rotates left."""
@@ -1056,44 +1056,44 @@ class deque:
             n = size - n
         while n > 0:   # as many items at a time as one end's list has
             if right:
-                if not self._right:
-                    self._fill_right()
-                k = min(n, len(self._right))
-                _move(self._right, self._left, k)
+                if not self._snk_right:
+                    self._snk_fill_right()
+                k = min(n, len(self._snk_right))
+                _move(self._snk_right, self._snk_left, k)
             else:
-                if not self._left:
-                    self._fill_left()
-                k = min(n, len(self._left))
-                _move(self._left, self._right, k)
+                if not self._snk_left:
+                    self._snk_fill_left()
+                k = min(n, len(self._snk_left))
+                _move(self._snk_left, self._snk_right, k)
             n -= k
-        self._state += 1
+        self._snk_state += 1
 
     def insert(self, i, x, /):
         """Insert value before index."""
         _size(i)
-        n = len(self._left)
-        size = n + len(self._right)
-        if size == self._limit:
+        n = len(self._snk_left)
+        size = n + len(self._snk_right)
+        if size == self._snk_limit:
             raise IndexError("deque already at its maximum size")
         if i < 0:
             i = max(i + size, 0)
         elif i > size:
             i = size
         if i <= n:
-            self._left.insert(n - i, x)
+            self._snk_left.insert(n - i, x)
         else:
-            self._right.insert(i - n, x)
-        self._state += 1
+            self._snk_right.insert(i - n, x)
+        self._snk_state += 1
 
     def count(self, x, /):
         """Return number of occurrences of value."""
-        state = self._state
+        state = self._snk_state
         n = 0
         for i in range(len(self)):
             item = (self[i],)
             if x in item:
                 n += 1
-            if self._state != state:
+            if self._snk_state != state:
                 raise RuntimeError("deque mutated during iteration")
         return n
 
@@ -1108,11 +1108,11 @@ class deque:
         end = size if stop is None else stop
         if end < 0:
             end += size
-        state = self._state
+        state = self._snk_state
         for i in range(start, min(end, size)):
             item = (self[i],)
             found = x in item
-            if self._state != state:
+            if self._snk_state != state:
                 raise RuntimeError("deque mutated during iteration")
             if found:
                 return i
@@ -1120,11 +1120,11 @@ class deque:
 
     def remove(self, value, /):
         """Remove first occurrence of value."""
-        state = self._state
+        state = self._snk_state
         for i in range(len(self)):
             item = (self[i],)
             found = value in item
-            if self._state != state:
+            if self._snk_state != state:
                 raise IndexError("deque mutated during iteration")
             if found:
                 del self[i]
@@ -1139,7 +1139,7 @@ class deque:
         if not isinstance(value, deque):
             raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
         d = self.copy()
-        for x in value._items():
+        for x in value._snk_items():
             d.append(x)
         return d
 
@@ -1155,7 +1155,7 @@ class deque:
         if value <= 0:
             self.clear()
             return self
-        items = self._items()
+        items = self._snk_items()
         for _ in range(value - 1):
             for x in items:
                 self.append(x)
@@ -1164,16 +1164,16 @@ class deque:
     def __eq__(self, other):
         if not isinstance(other, deque):
             return NotImplemented
-        return self._items() == other._items()
+        return self._snk_items() == other._snk_items()
 
     def __lt__(self, other):
-        return self._items() < other._items() if isinstance(other, deque) else NotImplemented
+        return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
 
     def __le__(self, other):
-        return self._items() <= other._items() if isinstance(other, deque) else NotImplemented
+        return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
 
     def __gt__(self, other):
-        return self._items() > other._items() if isinstance(other, deque) else NotImplemented
+        return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
 
     def __ge__(self, other):
-        return self._items() >= other._items() if isinstance(other, deque) else NotImplemented
+        return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented

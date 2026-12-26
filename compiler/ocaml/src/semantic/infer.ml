@@ -1207,7 +1207,7 @@ let signature_text (ff : fn_fill) (fm : form) =
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
   let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
-  Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  Syntax.Own_member.written @@ Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =
@@ -1216,8 +1216,8 @@ let report (r : result) =
       | [] -> []
       | fm :: _ ->
         let own = if fm.params <> [] || fm.ret <> None || fm.tparams <> [] then [ (ff.fu.display, ff.fstmt.sloc.line, signature_text ff fm) ] else [] in
-        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, tg ^ ": " ^ t)) (target_at ff.fdef.body l)) fm.locals) r.fns
-              @ List.map (fun v -> (v.vu.display, v.vloc.line, v.vtarget ^ ": " ^ v.vhint)) r.vars in
+        own @ List.filter_map (fun (l, t) -> Option.map (fun tg -> (ff.fu.display, l.A.line, Syntax.Own_member.written (tg ^ ": " ^ t))) (target_at ff.fdef.body l)) fm.locals) r.fns
+              @ List.map (fun v -> (v.vu.display, v.vloc.line, Syntax.Own_member.written (v.vtarget ^ ": " ^ v.vhint))) r.vars in
   let order d = match List.find_index (fun (u : unit_in) -> u.display = d) r.units with Some i -> i | None -> 0 in
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines

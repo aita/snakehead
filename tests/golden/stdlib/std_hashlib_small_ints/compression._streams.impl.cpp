@@ -504,17 +504,17 @@ void CompressedFile::init_(::snk::io::BinaryBase_* fp, bool owned)
     ::snk::io::IOBase::init_();
     this->_fp = fp;
     this->_owned = owned;
-    this->_reader = nullptr;
+    this->_snk_reader = nullptr;
     this->_written = 0;
     this->_wrote = false;
     this->_finisher = py::stored<Iterator<py::NoneType>*>(this, nullptr);
 }
 
-// L247: def _finish_when_dropped(self) -> None:
+// L247: def _snk_finish_when_dropped(self) -> None:
 // what the __init__() of a file to write ends with: one let go of without a close() is closed by
 //         the collection
 // that finds it, or at the program's end, so that the end of its stream is written
-void CompressedFile::_finish_when_dropped()
+void CompressedFile::_snk_finish_when_dropped()
 {
     SNK_LIB_FRAME(void);
 
@@ -526,9 +526,9 @@ void CompressedFile::_finish_when_dropped()
     py::next_or_stop(py::not_none(this->_finisher));  SNK_CHECK(251);
 }
 
-// L253: def _abandon(self) -> None:
+// L253: def _snk_abandon(self) -> None:
 // closed, with nothing more written: what __init__() does before it raises
-void CompressedFile::_abandon()
+void CompressedFile::_snk_abandon()
 {
     SNK_LIB_FRAME(void);
 
@@ -538,8 +538,8 @@ void CompressedFile::_abandon()
     }
 }
 
-// L261: def _packed(self, data: bytes) -> bytes:
-bytes CompressedFile::_packed(bytes data)
+// L261: def _snk_packed(self, data: bytes) -> bytes:
+bytes CompressedFile::_snk_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
@@ -547,9 +547,9 @@ bytes CompressedFile::_packed(bytes data)
     SNK_RAISE(py::exception_with<NotImplementedError>(), 262);
 }
 
-// L264: def _rest(self) -> bytes:
+// L264: def _snk_rest(self) -> bytes:
 // the end of the stream
-bytes CompressedFile::_rest()
+bytes CompressedFile::_snk_rest()
 {
     SNK_LIB_FRAME(bytes);
 
@@ -569,13 +569,13 @@ void CompressedFile::_check_not_closed()
     }
 }
 
-// L272: def _reading(self) -> DecompressReader:
-DecompressReader* CompressedFile::_reading()
+// L272: def _snk_reading(self) -> DecompressReader:
+DecompressReader* CompressedFile::_snk_reading()
 {
     SNK_LIB_FRAME(DecompressReader*);
 
     _check_not_closed();  SNK_CHECK(273);
-    DecompressReader* reader = this->_reader;
+    DecompressReader* reader = this->_snk_reader;
     if (reader == none) {
         // L276: raise io.UnsupportedOperation("File not open for reading")
         SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
@@ -598,17 +598,17 @@ void CompressedFile::close()
     }
     this->_closed = true;
     this->_finisher = py::stored<Iterator<py::NoneType>*>(this, nullptr);
-    this->_wrote = this->_reader == none;
-            SNK_ROOTS(this, (::snk::io::BinaryBase_*) self_1, (bytes) _rest_1);
+    this->_wrote = this->_snk_reader == none;
+            SNK_ROOTS(this, (::snk::io::BinaryBase_*) self_1, (bytes) _snk_rest_1);
     SNK_TRY {
-        if (this->_reader == none) {
-            // L292: self._fp.write(self._rest())
+        if (this->_snk_reader == none) {
+            // L292: self._fp.write(self._snk_rest())
             ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
-            bytes _rest_1 = _rest();  SNK_KEEP(_rest_1); SNK_CHECK_GC(292);
-            self_1->write(_rest_1);  SNK_CHECK(292);
+            bytes _snk_rest_1 = _snk_rest();  SNK_KEEP(_snk_rest_1); SNK_CHECK_GC(292);
+            self_1->write(_snk_rest_1);  SNK_CHECK(292);
         }
     } SNK_FINALLY {
-        this->_reader = nullptr;
+        this->_snk_reader = nullptr;
         if (this->_owned) {
             this->_fp->close();  SNK_CHECK_GC(296);
         }
@@ -640,7 +640,7 @@ str CompressedFile::name()
 // L309: def mode(self) -> str:
 str CompressedFile::mode()
 {
-    return this->_wrote || this->_reader == none && !this->_closed ? str("wb") : str("rb");
+    return this->_wrote || this->_snk_reader == none && !this->_closed ? str("wb") : str("rb");
 }
 
 // L312: def fileno(self) -> int:
@@ -667,9 +667,9 @@ bool CompressedFile::seekable()
     if (!readable_1) {
         return false;
     }
-    // L321: return self._reading().seekable()
-    DecompressReader* _reading_1 = _reading();  SNK_CHECK(321);  SNK_ROOTS(_reading_1);
-    bool seekable_1 = _reading_1->seekable();  SNK_DROP(_reading_1); SNK_CHECK_GC(321);
+    // L321: return self._snk_reading().seekable()
+    DecompressReader* _snk_reading_1 = _snk_reading();  SNK_CHECK(321);  SNK_ROOTS(_snk_reading_1);
+    bool seekable_1 = _snk_reading_1->seekable();  SNK_DROP(_snk_reading_1); SNK_CHECK_GC(321);
     return seekable_1;
 }
 
@@ -680,7 +680,7 @@ bool CompressedFile::readable()
     SNK_LIB_FRAME(bool);
 
     _check_not_closed();  SNK_CHECK(325);
-    return this->_reader != none;
+    return this->_snk_reader != none;
 }
 
 // L328: def writable(self) -> bool:
@@ -690,7 +690,7 @@ bool CompressedFile::writable()
     SNK_LIB_FRAME(bool);
 
     _check_not_closed();  SNK_CHECK(330);
-    return this->_reader == none;
+    return this->_snk_reader == none;
 }
 
 // L333: def peek(self, size: int = -1, /) -> bytes:
@@ -702,10 +702,10 @@ bytes CompressedFile::peek(Int size)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L339: return self._reading().peek()
-    DecompressReader* _reading_1 = _reading();  SNK_CHECK(339);
-            SNK_ROOTS_IN(py::ctx(), _reading_1);
-    bytes peek_1 = _reading_1->peek();  SNK_CHECK(339);
+    // L339: return self._snk_reading().peek()
+    DecompressReader* _snk_reading_1 = _snk_reading();  SNK_CHECK(339);
+            SNK_ROOTS_IN(py::ctx(), _snk_reading_1);
+    bytes peek_1 = _snk_reading_1->peek();  SNK_CHECK(339);
     return peek_1;
 }
 
@@ -718,11 +718,11 @@ bytes CompressedFile::read(Optional<Int> size)
 {
     SNK_LIB_DEF_RECURSIVE(bytes);
 
-    // L347: return self._reading().read(-1 if size is None else size)
-    DecompressReader* _reading_1 = _reading();  SNK_CHECK(347);
-            SNK_ROOTS(size, _reading_1, (bytes) read_1);
-    bytes read_1 = _reading_1->read(size == none ? Int(-1) : *size);
-            SNK_KEEP(read_1); SNK_DROP(_reading_1, size); SNK_CHECK_GC(347);
+    // L347: return self._snk_reading().read(-1 if size is None else size)
+    DecompressReader* _snk_reading_1 = _snk_reading();  SNK_CHECK(347);
+            SNK_ROOTS(size, _snk_reading_1, (bytes) read_1);
+    bytes read_1 = _snk_reading_1->read(size == none ? Int(-1) : *size);
+            SNK_KEEP(read_1); SNK_DROP(_snk_reading_1, size); SNK_CHECK_GC(347);
     return read_1;
 }
 
@@ -736,7 +736,8 @@ bytes CompressedFile::read1(Optional<Int> size)
 {
     SNK_LIB_FRAME(bytes);
 
-    DecompressReader* reader = _reading();  SNK_CHECK(356);  SNK_ROOTS_IN(py::ctx(), size, reader);
+    DecompressReader* reader = _snk_reading();  SNK_CHECK(356);
+            SNK_ROOTS_IN(py::ctx(), size, reader);
     // L357: return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
     bytes read1_1 = reader->read1(size == none || *size < 0 ? Int(::snk::io::DEFAULT_BUFFER_SIZE)
             : *size);  SNK_CHECK(357);
@@ -753,10 +754,10 @@ bytes CompressedFile::readline(Optional<Int> size)
 {
     SNK_LIB_FRAME(bytes);
 
-    // L366: return self._reading().readline(-1 if size is None else size)
-    DecompressReader* _reading_1 = _reading();  SNK_CHECK(366);
-            SNK_ROOTS_IN(py::ctx(), size, _reading_1);
-    bytes readline_1 = _reading_1->readline(size == none ? Int(-1) : *size);  SNK_CHECK(366);
+    // L366: return self._snk_reading().readline(-1 if size is None else size)
+    DecompressReader* _snk_reading_1 = _snk_reading();  SNK_CHECK(366);
+            SNK_ROOTS_IN(py::ctx(), size, _snk_reading_1);
+    bytes readline_1 = _snk_reading_1->readline(size == none ? Int(-1) : *size);  SNK_CHECK(366);
     return readline_1;
 }
 
@@ -772,16 +773,16 @@ Int CompressedFile::write(bytes data)
     SNK_LIB_DEF_RECURSIVE(Int);
 
     _check_not_closed();  SNK_CHECK(376);
-            SNK_ROOTS(this, data, (::snk::io::BinaryBase_*) self_1, (bytes) _packed_1);
-    if (this->_reader != none) {
+            SNK_ROOTS(this, data, (::snk::io::BinaryBase_*) self_1, (bytes) _snk_packed_1);
+    if (this->_snk_reader != none) {
         // L378: raise io.UnsupportedOperation("File not open for writing")
         SNK_RAISE(py::exception_with<::snk::io::UnsupportedOperation>(
                 py::box(str("File not open for writing"))), 378);
     }
-    // L379: self._fp.write(self._packed(data))
+    // L379: self._fp.write(self._snk_packed(data))
     ::snk::io::BinaryBase_* self_1 = this->_fp;  SNK_KEEP(self_1);
-    bytes _packed_1 = _packed(data);  SNK_KEEP(_packed_1); SNK_CHECK_GC(379);
-    self_1->write(_packed_1);  SNK_CHECK(379);
+    bytes _snk_packed_1 = _snk_packed(data);  SNK_KEEP(_snk_packed_1); SNK_CHECK_GC(379);
+    self_1->write(_snk_packed_1);  SNK_CHECK(379);
     this->_written += py::len(data);
     return py::len(data);
 }
@@ -813,7 +814,7 @@ Int CompressedFile::seek(Int offset, Int whence)
     SNK_LIB_DEF_RECURSIVE(Int);
 
     _check_not_closed();  SNK_CHECK(401);
-    DecompressReader* reader = this->_reader;  SNK_ROOTS(offset, whence, reader);
+    DecompressReader* reader = this->_snk_reader;  SNK_ROOTS(offset, whence, reader);
     if (reader == none) {
         // L404: raise io.UnsupportedOperation("Seeking is only supported on files open for
         //         reading")
@@ -842,7 +843,7 @@ Int CompressedFile::tell()
     SNK_LIB_FRAME(Int);
 
     _check_not_closed();  SNK_CHECK(411);
-    DecompressReader* reader = this->_reader;
+    DecompressReader* reader = this->_snk_reader;
     return reader == none ? this->_written : reader->tell();
 }
 
@@ -1002,7 +1003,7 @@ void CompressedFile::trace_fields(py::Tracer& t) const
     ::snk::io::BufferedIOBase::trace_fields(t);
     py::trace(t, this->_fp);
     py::trace(t, this->_owned);
-    py::trace(t, this->_reader);
+    py::trace(t, this->_snk_reader);
     py::trace(t, this->_written);
     py::trace(t, this->_wrote);
     py::trace(t, this->_finisher);

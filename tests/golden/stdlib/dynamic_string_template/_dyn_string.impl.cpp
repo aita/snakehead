@@ -32,10 +32,10 @@ namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::KeyError, py::TypeError, py::ValueError, py::dict,
         py::list, py::str;
 
-Template_Zupieces::Template_Zupieces(Template* self) : self(self) {}
+Template_Zusnk_pieces::Template_Zusnk_pieces(Template* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Template_Zupieces::snk_h_step(Any& out)
+bool Template_Zusnk_pieces::snk_h_step(Any& out)
 {
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -251,14 +251,14 @@ bool Template_Zupieces::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Template_Zupieces::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool Template_Zusnk_pieces::snk_h_next(Any& out)
 {
     py::resuming(this);
     return py::suspending(this, snk_h_step(out));
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Template_Zupieces::next(Any& out)
+bool Template_Zusnk_pieces::next(Any& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -285,10 +285,10 @@ void Template::init_(Any template_)
             py::stored<Any>(this, template_);
 }
 
-// L31: def _pieces(self):
-Generator<Any, Any, Any>* Template::_pieces()
+// L31: def _snk_pieces(self):
+Generator<Any, Any, Any>* Template::_snk_pieces()
 {
-    return py::make<_dyn_string::Template_Zupieces>(this);
+    return py::make<_dyn_string::Template_Zusnk_pieces>(this);
 }
 
 // L65: def _invalid(self, i):
@@ -350,7 +350,7 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     static constinit const py::dyn::Site site_join_1{"join"};
             SNK_ROOTS_IN(py::ctx(), this, mapping, _dyn_kws, (Any) kws, (Any) out_, (Any) text,
                     (Any) name, (Any) valid, (Any) tmp_1, (Any) item77_12,
-                    (_dyn_string::Template_Zupieces*) Template_pieces_1,
+                    (_dyn_string::Template_Zusnk_pieces*) Template_snk_pieces_1,
                     (std::tuple<Any, Any, Any>) held, (Any) tmp_5, (str) tmp_6, (Any) tmp_7,
                     (str) tmp_8);
 
@@ -373,9 +373,9 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
     }
     out_ = py::box(list<Any>());  SNK_KEEP(out_);
     Any item77_12;  SNK_KEEP(item77_12);
-    _dyn_string::Template_Zupieces* Template_pieces_1 =
-            py::make<_dyn_string::Template_Zupieces>(this);  SNK_KEEP(Template_pieces_1);
-    while (Template_pieces_1->snk_h_next(item77_12)) {  SNK_KEEP(item77_12);
+    _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
+            py::make<_dyn_string::Template_Zusnk_pieces>(this);  SNK_KEEP(Template_snk_pieces_1);
+    while (Template_snk_pieces_1->snk_h_next(item77_12)) {  SNK_KEEP(item77_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item77_12, 3));
@@ -416,7 +416,7 @@ Any Template::substitute(Any mapping, dict<str, Any> _dyn_kws)
             }
         }
     }
-            SNK_DROP(Template_pieces_1, _dyn_kws, kws, mapping, name, item77_12, text, tmp_1);
+            SNK_DROP(Template_snk_pieces_1, _dyn_kws, kws, mapping, name, item77_12, text, tmp_1);
             SNK_DROP(valid); SNK_CHECK(77);
     // L86: return "".join(out)
     str tmp_9 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
@@ -437,7 +437,7 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     static constinit const py::dyn::Site site_join_1{"join"};
             SNK_ROOTS_IN(py::ctx(), this, mapping, _dyn_kws, (Any) kws, (Any) out_, (Any) text,
                     (Any) name, (Any) valid, (Any) tmp_1, (Any) item90_12,
-                    (_dyn_string::Template_Zupieces*) Template_pieces_1,
+                    (_dyn_string::Template_Zusnk_pieces*) Template_snk_pieces_1,
                     (std::tuple<Any, Any, Any>) held, (Any) tmp_5, (str) tmp_6, (Any) tmp_7,
                     (str) tmp_8);
 
@@ -461,9 +461,9 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
     }
     out_ = py::box(list<Any>());  SNK_KEEP(out_);
     Any item90_12;  SNK_KEEP(item90_12);
-    _dyn_string::Template_Zupieces* Template_pieces_1 =
-            py::make<_dyn_string::Template_Zupieces>(this);  SNK_KEEP(Template_pieces_1);
-    while (Template_pieces_1->snk_h_next(item90_12)) {  SNK_KEEP(item90_12);
+    _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
+            py::make<_dyn_string::Template_Zusnk_pieces>(this);  SNK_KEEP(Template_snk_pieces_1);
+    while (Template_snk_pieces_1->snk_h_next(item90_12)) {  SNK_KEEP(item90_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item90_12, 3));
@@ -519,7 +519,7 @@ Any Template::safe_substitute(Any mapping, dict<str, Any> _dyn_kws)
             }
         }
     }
-            SNK_DROP(Template_pieces_1, _dyn_kws, kws, mapping, name, item90_12, text, tmp_1);
+            SNK_DROP(Template_snk_pieces_1, _dyn_kws, kws, mapping, name, item90_12, text, tmp_1);
             SNK_DROP(valid); SNK_CHECK(90);
     // L102: return "".join(out)
     str tmp_9 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {out_}));
@@ -536,11 +536,11 @@ Any Template::is_valid()
     _ = py::dyn::unbound();
     Any valid = py::dyn::unbound();
     Any item105_12;
-    _dyn_string::Template_Zupieces* Template_pieces_1 =
-            py::make<_dyn_string::Template_Zupieces>(this);
-            SNK_ROOTS_IN(py::ctx(), this, _, valid, item105_12, Template_pieces_1,
+    _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
+            py::make<_dyn_string::Template_Zusnk_pieces>(this);
+            SNK_ROOTS_IN(py::ctx(), this, _, valid, item105_12, Template_snk_pieces_1,
                     (std::tuple<Any, Any, Any>) held);
-    while (Template_pieces_1->snk_h_next(item105_12)) {  SNK_KEEP(item105_12);
+    while (Template_snk_pieces_1->snk_h_next(item105_12)) {  SNK_KEEP(item105_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item105_12, 3));
@@ -556,7 +556,7 @@ Any Template::is_valid()
             return py::box(false);
         }
     }
-            SNK_DROP(Template_pieces_1, _, item105_12, valid); SNK_CHECK(105);
+            SNK_DROP(Template_snk_pieces_1, _, item105_12, valid); SNK_CHECK(105);
     return py::box(true);
 }
 
@@ -571,13 +571,13 @@ Any Template::get_identifiers()
     Any name = py::dyn::unbound();
     _ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, ids, _, name, (Any) item112_12,
-                    (_dyn_string::Template_Zupieces*) Template_pieces_1,
+                    (_dyn_string::Template_Zusnk_pieces*) Template_snk_pieces_1,
                     (std::tuple<Any, Any, Any>) held);
     ids = py::box(list<Any>());  SNK_KEEP(ids);
     Any item112_12;  SNK_KEEP(item112_12);
-    _dyn_string::Template_Zupieces* Template_pieces_1 =
-            py::make<_dyn_string::Template_Zupieces>(this);  SNK_KEEP(Template_pieces_1);
-    while (Template_pieces_1->snk_h_next(item112_12)) {  SNK_KEEP(item112_12);
+    _dyn_string::Template_Zusnk_pieces* Template_snk_pieces_1 =
+            py::make<_dyn_string::Template_Zusnk_pieces>(this);  SNK_KEEP(Template_snk_pieces_1);
+    while (Template_snk_pieces_1->snk_h_next(item112_12)) {  SNK_KEEP(item112_12);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
                 py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(item112_12, 3));
@@ -713,7 +713,7 @@ const py::GcType Template::gc_type{sizeof(Template), &py::trace_object<Template>
 const py::Descriptor Template::descriptor{"string.Template", nullptr, &Template::gc_type, "string",
         py::type_id("string", "Template"), py::Kind::Class, 0, py::object_offset_of<Template>};
 
-void Template_Zupieces::trace_fields(py::Tracer& t) const
+void Template_Zusnk_pieces::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
@@ -768,6 +768,6 @@ void Template_Zupieces::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_35);
 }
 
-SNK_GENERATOR_TABLES(Template_Zupieces, "Template__pieces");
+SNK_GENERATOR_TABLES(Template_Zusnk_pieces, "Template__snk_pieces");
 
 }  // namespace snk::_dyn_string

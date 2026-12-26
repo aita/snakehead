@@ -205,6 +205,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   mypy takes `cur` as a Node and Snakehead still as the optional
   (`tests/rejects/narrowed_by_assignment_shared.py`). Test it (`if cur is not None:`) or use a local.
   A local that no function shares is narrowed as in mypy (SPEC.md 4.3).
+- A function whose result is a `TypeIs[T]` is not believed alone (SPEC.md 4.3, row 12a). In typed code a call that narrows its argument
+  tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
+  function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
+  long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
 - A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
   and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
@@ -473,7 +477,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
   `print(xs)`). Binding it, passing it on as an `Any`, putting it in a list or a dict, `is None`, `isinstance()`, a class pattern
   and `snakehead.types.narrow(T, x)` are not. The checker makes each operation on an `Any` a node of its own, so the
-  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()` or a pattern tested on
+  program that was checked says where they are, and nothing is checked twice. A name that `isinstance()`, a function of a `TypeIs[T]` or a pattern tested on
   every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
   operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
   by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`
@@ -522,12 +526,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
 
 ## Not yet
 
-- **A field by the name of a private field, or a method or a property by the name of any private member, that only Snakehead's own
-  standard library has** (`self._index` or `_index_below` in a class deriving from `random.Random`): it would replace that one, where
-  CPython has nothing to replace. It is an error that says so; give yours another name. A field that a method stores by the name of a private method works.
-  One that CPython's class has too (`_randbelow`) is overridden as in CPython. In dynamic code a store in an object whose class is not known (`x._index = 3`) is an
-  error too where a class of the program, defined before it, derives from such a class, whatever `x` is; `setattr()` of such an
-  object is not seen.
+- **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
+  the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
+  a method by the name of a base class's field, and in typed code a field by the name of a base class's method. Each is an
+  error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
+  read-only property too, where CPython has the field. A private member that only Snakehead's own standard library has is no such name ([classes.md](classes.md)).
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
@@ -654,7 +657,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   dataclass. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
-  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property in a Protocol, and
+  property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property's setter in a Protocol, and
   `setattr()` with a computed name of a property with a setter. A class's
   attributes are assigned only through the class that binds them (`C.count += 1`; not `B.count = v`
   below it or `cls.count = v`), or on an object (`self.count = v`, a value of its own), not both ways, and are not bound
