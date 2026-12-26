@@ -1,4 +1,4 @@
-# error: 8:5: RED is a value of the class Color (line 6) and a method of it (line 8): not supported (rename one)
+# error: 8:5: RED is a value of the class Color (line 6) and a method of it (line 8): not supported yet, give one of them another name
 from enum import Enum
 
 

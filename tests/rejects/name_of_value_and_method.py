@@ -1,4 +1,4 @@
-# error: 6:5: x is a value of the class A (line 4) and a method of it (line 6): not supported (rename one)
+# error: 6:5: x is a value of the class A (line 4) and a method of it (line 6): not supported yet, give one of them another name
 # mypy: no-redef; CPython keeps the later
 class A:
     x: int = 1

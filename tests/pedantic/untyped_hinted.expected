@@ -10,6 +10,8 @@ tests/pedantic/untyped_hinted.py:46:12: error: unchecked Any: an Any value must 
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:50:9: error: unchecked Any: an Any value must be narrowed before reading its attribute real [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
+tests/pedantic/untyped_hinted.py:54:1: error: no type found: nothing calls uncalled, so its parameters have no type [untyped]
+  hint: write its hints, or remove it
 tests/pedantic/untyped_hinted.py:66:11: error: unchecked Any: an Any value must be narrowed before indexing it [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:71:11: error: unchecked Any: an Any value must be narrowed before calling its method area [unchecked-any]
@@ -29,6 +31,8 @@ tests/pedantic/untyped_hinted.py:95:15: error: unchecked Any: an Any value must 
 exit 1
 
 $ --pedantic --untyped-warnings=warn
+tests/pedantic/untyped_hinted.py:54:1: warning: no type found: nothing calls uncalled, so its parameters have no type [untyped]
+  hint: write its hints, or remove it
 tests/pedantic/untyped_hinted.py:17:40: error: unchecked Any: an Any value must be narrowed before arithmetic [unchecked-any]
   hint: test isinstance(x, T) first, or read it as one: narrow(T, x) of snakehead.types
 tests/pedantic/untyped_hinted.py:42:12: error: unchecked Any: an Any value must be narrowed before calling it [unchecked-any]
@@ -56,4 +60,6 @@ tests/pedantic/untyped_hinted.py:95:15: error: unchecked Any: an Any value must 
 exit 1
 
 $ --pedantic --unchecked-any-warnings=off
-exit 0
+tests/pedantic/untyped_hinted.py:54:1: error: no type found: nothing calls uncalled, so its parameters have no type [untyped]
+  hint: write its hints, or remove it
+exit 1

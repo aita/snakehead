@@ -190,4 +190,4 @@ let add_warnings ~reported (p : program) =
       | _ -> ()) p.modules;
   Syntax.Diag.file := file
 
-let warn ~reported p = if Syntax.Diag.mode_of Syntax.Diag.Unchecked_any <> Off then add_warnings ~reported p
+let warn ~reported p = if Syntax.Diag.anywhere Syntax.Diag.Unchecked_any then add_warnings ~reported p

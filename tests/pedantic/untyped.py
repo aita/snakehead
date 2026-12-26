@@ -55,6 +55,10 @@ def uncalled(q):
     return r
 
 
+def uncalled_too():
+    return 1
+
+
 def main():
     # pick's result is of two types, and what it is given to follows from it
     v = pick(3)

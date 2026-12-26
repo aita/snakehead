@@ -42,9 +42,11 @@ let rec within line (body : Ast.stmt list) =
      | Ast.ClassDef c -> (match within line c.cbody with None -> header c.cbody | found -> found)
      | _ -> List.find_map (within line) (Ast_walk.blocks s))
 
-(* Notes the ignores of a module, [file] as errors name it, for Diag. [own]: the program's module, not one of
+(* Notes a module, [file] as errors name it, and its ignores for Diag. [own]: the program's module, not one of
    stdlib/ or an installed package: a tag that there is not is an error in it. *)
 let note ~file ~own src =
+  if not own then Hashtbl.remove Diag.own file
+  else if not (Hashtbl.mem Diag.own file) then Hashtbl.replace Diag.own file { Diag.modes = []; pedantic = None };
   let found = if not (contains src marker) then [] else
       let tree, _, comments = Parse.module_with_trivia src in
       List.concat_map (fun (c : Lexer.comment) ->

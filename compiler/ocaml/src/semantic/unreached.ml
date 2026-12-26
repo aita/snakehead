@@ -140,6 +140,17 @@ let find (units : unit_in list) : (string * A.loc, unit) Hashtbl.t =
   with Open -> out
 
 (* [ast] of [path] without those functions that lack a hint: one with all of them has nothing to look for *)
+(* The functions that [without] leaves out of a module's tree, with their names *)
+let left_out found path (ast : A.module_) =
+  let rec stmts cls body = List.concat_map (stmt cls) body
+  and stmt cls (s : A.stmt) = match s.s with
+    | A.FunctionDef f when Hashtbl.mem found (path, s.sloc) && unhinted ~is_method:(cls <> None) f ->
+      [ (s.sloc, match cls with Some c -> c ^ "." ^ f.fname | None -> f.fname) ]
+    | A.ClassDef c -> stmts (Some c.cname) c.cbody
+    | A.FunctionDef _ -> []
+    | _ -> List.concat_map (stmts cls) (W.blocks s) in
+  stmts None ast.body
+
 let without found path (ast : A.module_) : A.module_ =
   if Hashtbl.length found = 0 then ast
   else begin

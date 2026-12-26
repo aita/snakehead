@@ -1,4 +1,4 @@
-# error: 9:5: x is a field of the class A (line 7) and a method of it (line 9): not supported (rename one)
+# error: 9:5: x is a field of the class A (line 7) and a method of it (line 9): not supported yet, give one of them another name
 from dataclasses import dataclass
 
 

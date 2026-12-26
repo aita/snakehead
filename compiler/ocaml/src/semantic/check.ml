@@ -15172,14 +15172,14 @@ let one_name (cls : cls) =
       | Some o when o == cls ->
         Option.iter (fun (f : field) ->
             error (if f.floc.line > m.mloc.line then f.floc else m.mloc)
-              "%s is a field of the class %s (line %d) and a %s of it (line %d): not supported (rename one)" m.mname cls.cname f.floc.line what m.mloc.line) (List.find_opt (fun (f : field) -> f.fname = m.mname) (cls.dfields @ cls.fields))
+              "%s is a field of the class %s (line %d) and a %s of it (line %d): not supported yet, give one of them another name" m.mname cls.cname f.floc.line what m.mloc.line) (List.find_opt (fun (f : field) -> f.fname = m.mname) (cls.dfields @ cls.fields))
       | Some o ->
         (* the base's code, and any that has the object as a base's, reads the field *)
         let line = match List.find_opt (fun (f : field) -> f.fname = m.mname) (o.dfields @ o.fields) with
           | Some f when o.cmod = cls.cmod -> Printf.sprintf " (line %d)" f.floc.line
           | _ -> "" in
         error m.mloc "the %s %s of %s has the name of a field of its base class %s%s: not supported yet (%s)" what m.mname cls.cname o.cname line
-          (if what = "property" then Printf.sprintf "make it a property of %s too" o.cname else "rename one")) cls.methods
+          (if what = "property" then Printf.sprintf "make it a property of %s too" o.cname else "give one of them another name")) cls.methods
 
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the

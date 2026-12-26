@@ -220,7 +220,9 @@ such code asks for, so nothing is said by default. For a program that means to h
   that left it open (what `check --dynamic --show-inferred` knows). One report for a cause, with the number
   of names that follow from it, not one for each name.
 - **What is not:** an `Any` that the program wrote itself (its declaration is fine, D8 stays "not now"; its use is 2.8's), the modules of `stdlib/` and installed
-  packages, and a function that nothing calls (`never-called` has it).
+  packages.
+- **A function without hints that nothing calls** has one report, at its `def` ("nothing calls f, so its parameters have no
+  type"): else `--pedantic` would pass code whose types nobody knows. `never-called` is for typed code.
 - **The escape** (R1): a hint, `x: Any` too, or `# snakehead: ignore[untyped]` on the line.
 - In typed code nothing changes: a name whose type is not found is an error there without any option.
 - R3 holds: the option changes no generated code and no inference.
@@ -338,6 +340,8 @@ same tag, as "functions nothing calls".
   each operation, which `tests/pedantic_test.py` holds against typed code's errors. Where a program is refused typed code names the first
   operation of `config["port"] + 1`; so does this.
 - `narrow(T, x)` takes a class by its name; `narrow(list[int], x)` is refused.
+- The options raise a tag in the program's own modules only. In installed packages and `stdlib/` it keeps its default, whatever
+  `--pedantic` or its own option says, but that an option may turn it off there too.
 - An ignore is judged (C8) only where its tag is not off and its code was checked, in the program's own modules.
 
 ## 5. Decisions

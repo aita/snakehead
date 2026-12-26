@@ -83,13 +83,29 @@ type settings = { mutable modes : (tag * mode) list; mutable pedantic : bool opt
 let command = { modes = []; pedantic = None }
 let project = { modes = []; pedantic = None }
 
-let mode_of tag =
-  match List.assoc_opt tag command.modes, List.assoc_opt tag project.modes with
-  | Some m, _ | None, Some m -> m
-  | None, None ->
+(* A module of the program's own has a place of its own between the two ([own], by the file as errors name it: noted as
+   the module is parsed). In any other, one of stdlib/ or of an installed package, a tag keeps its default: no option
+   raises it there, as the code is not the program's to mend; one that turns it off does so there too. *)
+let own : (string, settings) Hashtbl.t = Hashtbl.create 8
+
+let mode_by levels tag =
+  match List.find_map (fun s -> List.assoc_opt tag s.modes) levels with
+  | Some m -> m
+  | None ->
     let k = kind_of tag in
-    let pedantic = match command.pedantic with Some p -> p | None -> project.pedantic = Some true in
-    if k.pedantic && pedantic then As_error else k.default
+    if k.pedantic && List.find_map (fun s -> s.pedantic) levels = Some true then As_error else k.default
+
+(* The mode for the program: of what no module says otherwise *)
+let mode_of tag = mode_by [ command; project ] tag
+
+let mode_in file tag =
+  match Hashtbl.find_opt own file with
+  | Some module_ -> mode_by [ command; module_; project ] tag
+  | None when file = "" -> mode_of tag
+  | None -> if mode_of tag = Off then Off else (kind_of tag).default
+
+(* Whether any module of the program has the tag *)
+let anywhere tag = mode_of tag <> Off || Hashtbl.fold (fun file _ found -> found || mode_in file tag <> Off) own false
 
 let mode_named = function "error" -> Some As_error | "warn" -> Some Warn | "off" -> Some Off | _ -> None
 let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
@@ -126,7 +142,7 @@ let reset_warnings () = warnings := []
 (* [what] differs from CPython at [loc], of the file being checked; [hint] says what to write. *)
 let warn ?once tag loc ~hint fmt =
   Printf.ksprintf (fun what ->
-      if mode_of tag <> Off then begin
+      if mode_in !file tag <> Off then begin
         let w = { wfile = !file; wloc = loc; wtag = tag; what = show_names what; hint; once } in
         if not (List.mem w !warnings) then warnings := w :: !warnings
       end) fmt
@@ -169,11 +185,11 @@ let unused_ignores judged ws =
   let find judged ws =
     let used = List.concat_map (fun w -> List.map (fun i -> (w.wfile, i)) (ignored_by w)) ws in
     List.filter_map (fun (file, i) ->
-        if mode_of i.itag = Off || List.mem (file, i) used then None
+        if mode_in file Unused_ignore = Off || mode_in file i.itag = Off || List.mem (file, i) used then None
         else Some { wfile = file; wloc = i.at; wtag = Unused_ignore; once = None;
                     what = Printf.sprintf "no %s warning is given on this line" (tag_name i.itag);
                     hint = "take the tag out of the comment, or put the comment on the line that the warning names" }) judged in
-  if mode_of Unused_ignore = Off then []
+  if not (anywhere Unused_ignore) then []
   else begin
     let own, others = List.partition (fun (_, i) -> i.itag = Unused_ignore) judged in
     let found = find others ws in
@@ -214,8 +230,8 @@ let print_warning w =
 let flush_warnings ?(judged = []) ~default () =
   let ws = take_warnings ~judged ~default in
   warned := ws <> [];
-  let errors = List.filter (fun w -> mode_of w.wtag = As_error) ws in
-  List.iter (fun w -> if mode_of w.wtag = Warn then print_warning w) ws;
+  let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
+  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w) ws;
   match List.rev errors with
   | [] -> ()
   | first :: earlier ->
@@ -231,7 +247,7 @@ let warn_before_error ~default f =
   let saved = !file in
   warnings := [];
   f ();
-  List.iter (fun w -> if mode_of w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
+  List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
     (take_warnings ~judged:[] ~default);
   file := saved
 

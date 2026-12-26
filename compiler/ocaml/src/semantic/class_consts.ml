@@ -359,7 +359,7 @@ let one_meaning (m : A.module_) =
           | A.FunctionDef f ->
             let both kind (l : A.loc) =
               let property = List.exists (fun (d : A.expr) -> match d.desc with A.Name "property" -> true | _ -> false) f.decorators in
-              Syntax.Diag.error (if l.line > s.sloc.line then l else s.sloc) "%s is a %s of the class %s (line %d) and a %s of it (line %d): not supported (rename one)"
+              Syntax.Diag.error (if l.line > s.sloc.line then l else s.sloc) "%s is a %s of the class %s (line %d) and a %s of it (line %d): not supported yet, give one of them another name"
                 f.fname kind c.cname l.line (if property then "property" else "method") s.sloc.line in
             Option.iter (both "value") (List.assoc_opt f.fname values);
             (* (a decorator may make a property, or another thing that takes an assignment) *)

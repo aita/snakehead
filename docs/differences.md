@@ -409,8 +409,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   with the number of the others. A cause is the error that the checker had for the names' types; what an
   operation gives (`json.loads(s)`), or the items of a display; a call that the compiler does not see; a name that may be
   unbound; an attribute whose name is computed. A name whose value is another's has that one's cause. Not reported: what
-  follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; a
-  function that nothing calls; the result of a lambda, which has no name; `stdlib/` and installed packages.
+  follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; the result of a
+  lambda, which has no name; `stdlib/` and installed packages. A function without hints that nothing calls has one report,
+  at its `def`, as its types would be anyone's guess.
 - `unchecked-any` (`compiler/ocaml/src/semantic/unchecked.ml`): typed code's rule for an `Any` (types.md, "Any") in dynamic code. An
   attribute, a call, an index, an operator, a comparison, a loop, a condition, printing, and a place where another type is
   expected are reported where the value is an `Any`; so is what looks at the items of a container of them (`sorted(xs)`,
@@ -431,7 +432,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
   undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
   wherever either is given; an option wins over the project file's word on the same thing. What is said is all
-  that these options change: neither the types found nor the generated C++ depends on them.
+  that these options change: neither the types found nor the generated C++ depends on them. They raise a tag in the
+  program's own modules only: in `stdlib/` and in installed packages (`site-packages`, `dist-packages`) a tag keeps its default,
+  or is off where an option turns it off.
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.
 - A probe whose code is not compiled gives none (`Diag.quietly`).
@@ -461,6 +464,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   options of single tags, and that the C++ is the same.
 
 ## Not yet
+
+- **An object's own field by the name of a method** (`self.run = self.quick` in a class with a `def run`), ordinary in Python, where
+  the field hides the method for that object. So are a class's value and a method of one name (CPython keeps the later),
+  and a method by the name of a base class's field. Each is an error with both lines; give one of the two another name.
 
 - An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
   members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in

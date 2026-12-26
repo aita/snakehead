@@ -637,6 +637,7 @@ let pool_errors : (string, A.loc * string) Hashtbl.t = Hashtbl.create 2
    takes it, as a name's hint changes nothing of it *)
 let last_reach : (string, string list) Hashtbl.t option ref = ref None
 let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* (unreached_functions) *)
+let unreached_now : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* those of this load *)
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -3076,7 +3077,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
   let rec go again =
-    Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
+    Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
     match load_program_once ~again ~project source with
@@ -3117,7 +3118,14 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Syntax.Diag.file := file in
   let finish p =
     never_called ();
-    let reported = Untyped.warn p in
+    let left_out = !Infer.dynamic_notes @ (match !unreached_now with
+        | None -> []
+        | Some found -> List.concat_map (fun (m : module_) ->
+            match Hashtbl.find_opt Log_calls.places m.mod_name, Hashtbl.find_opt mod_files m.mod_name with
+            | Some (_, _, path), Some display when Project.own_module path ->
+              List.map (fun (loc, name) -> (display, loc, name)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
+            | _ -> []) p.modules) in
+    let reported = Untyped.warn ~left_out p in
     Unchecked.warn ~reported p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
@@ -3263,11 +3271,13 @@ and load_program_once ~again ~project source : program =
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
       last_reach := (if !Anys.trial then Some names else None);
       reached in
+  unreached_now := None;
   if Hashtbl.length Types.mixed_mods > 0 then begin
     let found = match !last_unreached with
       | Some found when !Anys.trial -> found
       | _ -> unreached_functions ~project st root reached in
     last_unreached := (if !Anys.trial then Some found else None);
+    unreached_now := Some found;
     let without = Unreached.without found in
     List.iter (fun (u : unit_) -> if Hashtbl.mem Types.mixed_mods u.cname then u.ast <- without u.path u.ast) st.order;
     Anys.map_trees without

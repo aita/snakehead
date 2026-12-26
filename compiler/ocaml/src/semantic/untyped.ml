@@ -128,7 +128,8 @@ let short_error msg =
       let rec at i = if i + n > String.length msg then msg else if String.sub msg i n = advice then String.sub msg 0 i else at (i + 1) in
       at 0) msg [ "; add a hint"; "; add hints"; ": add a hint" ]
 
-let add_warnings (p : program) =
+(* [left_out]: the functions of dynamic modules that nothing calls and that are not compiled: file, place, name *)
+let add_warnings ~left_out (p : program) =
   let own = sources p in
   let given, places, hints, functions = read_trees (List.map snd own) in
   (* the functions by the names that calls have for them: a class's __init__ by the class's *)
@@ -168,7 +169,7 @@ let add_warnings (p : program) =
       List.iter (stmt None []) src.tree.body) own;
   let function_at path l = List.find_opt (fun ((_, fn) : source * Anys.fn) -> fn.path = path && Anys.at fn.sloc = l) functions in
   let mem r = Hashtbl.mem Anys.reached r in
-  (* a function that nothing calls, not even an operation on an Any: `never-called` has it *)
+  (* a function that nothing calls, not even an operation on an Any: one report for it *)
   let uncalled path l = match function_at path l with
     | None -> false
     | Some (_, fn) ->
@@ -349,9 +350,22 @@ let add_warnings (p : program) =
         (if f.n.ty = TAny then "is an Any" else "holds Anys")
         (if more = 0 then "" else Printf.sprintf ", and %d more name%s with it" more (if more = 1 then "" else "s"))
         (why f c)) (List.rev !order);
+  (* the functions that nothing calls: their types would be anyone's guess *)
+  let kept = List.filter_map (fun ((src : source), (fn : Anys.fn)) ->
+      if uncalled src.path (Anys.at fn.sloc) && Anys.params fn <> [] then
+        Some (src.display, fn.sloc, match fn.cls with Some c -> c ^ "." ^ fn.f.fname | None -> fn.f.fname)
+      else None) functions in
+  List.iter (fun (display, loc, name) ->
+      Syntax.Diag.file := display;
+      Syntax.Diag.warn Syntax.Diag.Untyped loc ~hint:"write its hints, or remove it" "nothing calls %s, so %s" name
+        (match List.find_opt (fun ((src : source), (fn : Anys.fn)) -> src.display = display && fn.sloc = loc) functions with
+         | Some (_, fn) when Anys.params fn = [] -> "its result has no type"
+         | _ -> "its parameters have no type"))
+    (List.sort_uniq compare (left_out @ kept));
   Syntax.Diag.file := file;
   (* whether the value of the expression at a place comes from one of the names reported, or is what such a report names *)
   fun display (l : A.loc) ->
+    Syntax.Diag.mode_in display Syntax.Diag.Untyped <> Off && begin
     Hashtbl.fold (fun c _ found -> found || match c with Value (file, at, _, _) -> file = display && at = l | _ -> false) groups false
     || match List.find_opt (fun src -> src.display = display) (List.map snd own) with
     | None -> false
@@ -380,6 +394,7 @@ let add_warnings (p : program) =
         match List.find_opt (fun (e : A.expr) -> e.loc = l) all with
         | Some e -> from 0 e
         | None -> false
+    end
 
 (* What it gives says of a place whether the Any there was reported *)
-let warn p = if Syntax.Diag.mode_of Syntax.Diag.Untyped <> Off then add_warnings p else fun _ _ -> false
+let warn ~left_out p = if Syntax.Diag.anywhere Syntax.Diag.Untyped then add_warnings ~left_out p else fun _ _ -> false
