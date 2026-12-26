@@ -67,6 +67,7 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     std::variant<double, Int> v{};
     std::variant<double, Int> w{};
+    Any dyn_attrs_{};
 
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int> v,
@@ -466,7 +467,8 @@ inline const py::dyn::DataField snk_dyn_Box_data_[] = {
     {"w", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_Box_init_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
+        snk_dyn_Box_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
         const auto a1_ = (py::dyn::missing(a[1])

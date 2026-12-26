@@ -4486,7 +4486,7 @@ let compile_dc_init file (c : cls) =
 let rec carries_attrs (c : cls) =
   let rec plain (c : cls) = match c.base with None -> true | Some b -> not b.cbuiltin && plain b in
   (match c.base with Some b when not b.cbuiltin -> carries_attrs b | _ -> false)
-  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && not (generic_of c).dataclass)
+  || (Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && plain c && (let g = generic_of c in not (g.dataclass && (g.frozen || g.dslots))))
 
 (* A tag or a metadata value (N5) in the image: 0, then its constant (1 + its index; 0 for None)
    and its type; or 1, a value struct's classref, its type and its fields' values in order *)

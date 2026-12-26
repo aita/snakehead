@@ -404,6 +404,7 @@ SNK_CLASS_TABLES(Never, "Never", "__main__");
 void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(D, "D", "__main__");

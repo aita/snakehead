@@ -32,8 +32,8 @@ let reached (c : cls) = Hashtbl.length Semantic.Types.dynamic_mods > 0 && not c.
                         && c.origin = None && (c.ckind = CKPlain || c.ckind = CKNamedTuple)
 
 (* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
-   of a chain of plain classes (no dataclass, no exception), as Vmgen.carries_attrs. *)
-let carries_extras (c : cls) = dynamic c && c.base = None && not c.dataclass && c.tparams = []
+   of a chain of plain classes (no exception, no dataclass that is frozen or has slots), as Vmgen.carries_attrs. *)
+let carries_extras (c : cls) = dynamic c && c.base = None && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = []
 
 let box_text = Dyn_conv.box_text
 let lent_text = Dyn_conv.lent_text

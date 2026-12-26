@@ -926,6 +926,7 @@ void Rec::trace_fields(py::Tracer& t) const
     py::trace(t, this->buf);
     py::trace(t, this->opt);
     py::trace(t, this->n);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Rec, "Rec", "__main__");

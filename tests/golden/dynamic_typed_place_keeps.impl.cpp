@@ -181,6 +181,7 @@ SNK_CLASS_TABLES(N, "N", "__main__");
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->o);
+    py::trace(t, this->dyn_attrs_);
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");

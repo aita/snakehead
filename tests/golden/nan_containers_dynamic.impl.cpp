@@ -380,7 +380,7 @@ void snk_h_top()
             fn<double(double)>>(nan_containers_dynamic::_decorated_half,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"_decorated_half", ps, 1}; return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"half", ps, 1}; return &info; }(),
             [](const fn<double(double)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
             return py::box(f(a0_)); })});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
@@ -392,7 +392,7 @@ void snk_h_top()
             fn<Int(double, Int)>>(nan_containers_dynamic::_decorated_pair,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}, {"n", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"_decorated_pair", ps, 2}; return &info; }(),
+            static constexpr py::dyn::FuncInfo info{"pair", ps, 2}; return &info; }(),
             [](const fn<Int(double, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_float(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
             if (py::raised()) return Any(); return py::box(f(a0_, a1_)); }));
@@ -446,10 +446,9 @@ const py::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
 void Box::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->w);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
-const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+SNK_CLASS_TABLES(Box, "Box", "__main__");
 
 }  // namespace snk::nan_containers_dynamic
