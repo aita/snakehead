@@ -1200,6 +1200,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   (* (a tuple's order is C++'s: nothing would ask the method) *)
   if is_namedtuple cls && List.mem f.fname Types.order_methods then
     error s.sloc "a NamedTuple's own %s is not supported yet: it is ordered as the tuple it is" f.fname;
+  if is_namedtuple cls && List.mem f.fname [ "__len__"; "__iter__"; "__bool__"; "__getitem__"; "__contains__" ] then
+    error s.sloc "a NamedTuple's own %s is not supported yet: its length, items and truth are the tuple's it is" f.fname;
   if cls.ckind = CKProtocol then begin
     (* a Protocol's method: a signature, its body `...` (or a docstring) *)
     if String.length f.fname > 1 && String.sub f.fname 0 2 = "__" && f.fname <> "__fspath__" then error s.sloc "a Protocol's %s is not supported yet (plain methods are)" f.fname;
@@ -1635,6 +1637,61 @@ let with_no_hash (cls : cls) (c : A.classdef) =
     | _ -> c)
   | _ -> c
 
+(* What [x], a method, a field or an attribute of the class [cls] in a program, would replace: a private method or field that a
+   standard module's class has here and CPython's has not (Private_names). CPython's class has no such name, so there both work;
+   here ours would run or read the program's. A field of the program by the name of a method of ours is a second member, and both work. *)
+let private_clash loc (what : [ `Field | `Method ]) (cls : cls) x =
+  let std (c : cls) = Stdmods.is_std_module (generic_of c).cmod in
+  if W.is_private x && not (Stdmods.in_std_module ()) then
+    match List.find_opt std (cls :: strict_ancestors cls) with
+    (* (a file of stdlib/ may be the program itself, by a path from the current directory) *)
+    | Some first when not (Stdmods.in_dir (Filename.concat (Sys.getcwd ()) !Syntax.Diag.file)) ->
+      let g = generic_of first in
+      let has names = List.mem x (String.split_on_char ' ' names) in
+      Option.iter (fun (methods, fields) ->
+          let kind = if what <> `Field && has methods then Some "method" else if has fields then Some "field" else None in
+          Option.iter (fun kind ->
+              error loc "%s%s of %s has the name of a private %s of Snakehead's own %s.%s, which it would replace: not supported yet, give it another name"
+                (if what = `Field then "the field " else "") x cls.cname kind (Syntax.Twins.python_name g.cmod)
+                (match given_name g with Some (n, _) -> n | None -> g.cname)) kind)
+        (List.assoc_opt (g.cmod, g.cname) Private_names.names)
+    | _ -> ()
+
+(* The same for what the class statement [c] of [cls] gives it: its methods, its body's names, and what its methods store in their
+   own object *)
+let private_clashes (cls : cls) (c : A.classdef) =
+  if cls.base <> None then begin
+    let rec store self (t : A.expr) = match t.desc with
+      | A.Attribute ({ desc = A.Name n; _ }, x) when Some n = self -> private_clash t.loc `Field cls x
+      | A.Tuple ts | A.List ts -> List.iter (store self) ts
+      | A.Starred t -> store self t
+      | _ -> () in
+    let rec inside self (s : A.stmt) =
+      (match s.s with
+       | A.Assign (ts, _) -> List.iter (store self) ts
+       | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> store self t
+       | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter (store self) it.optional_vars) items
+       | A.FunctionDef f when not (List.exists (fun (a : A.arg) -> Some a.name = self) (f.fargs.posonlyargs @ f.fargs.args @ f.fargs.kwonlyargs)) ->
+         List.iter (inside self) f.body
+       | _ -> ());
+      List.iter (List.iter (inside self)) (W.blocks s) in
+    let rec bound (t : A.expr) = match t.desc with
+      | A.Name x -> private_clash t.loc `Field cls x
+      | A.Tuple ts | A.List ts -> List.iter bound ts
+      | _ -> () in
+    List.iter (fun (s : A.stmt) ->
+        match s.s with
+        | A.FunctionDef f ->
+          if Syntax.Ctxmgr.source_name f.fname s.sloc.line = None then private_clash s.sloc `Method cls f.fname;
+          (match f.fargs.posonlyargs @ f.fargs.args with
+           | first :: _ -> List.iter (inside (Some first.name)) f.body
+           | [] -> ())
+        | A.Assign (ts, _) -> List.iter bound ts
+        | A.AnnAssign (t, _, _, _) -> bound t
+        | _ -> ()) c.cbody;
+    Hashtbl.iter (fun (file, k, x) loc -> if file = !Syntax.Diag.file && k = cls.cname then private_clash loc `Field cls x) Dynamic.attr_places
+  end
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1644,6 +1701,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
+  private_clashes cls c;
   let c = with_no_hash cls c in
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
@@ -2347,6 +2405,8 @@ let add_default_trampolines classes =
                  calls were checked without a trampoline *)
               let rec root (x : meth) = match script_base x with Some y -> root y | None -> x in
               let r = root m in
+              (* (a family that is called by name has no trampolines: nor are the calls through [bm] for its default) *)
+              if by_name r && not (same_defaults bm m) && loosely bm m then note_loose bm;
               if r.mcls.cmod <> cls.cmod && not (same_defaults bm m) then
                 error m.mloc "%s overrides %s.%s with different default argument values, %s being defined in another module: not supported by Snakehead yet (CPython uses the override's default; define the override in %s's module, or give it the same defaults)"
                   (shown_own m.mname) bm.mcls.cname (shown_own m.mname) r.mcls.cname r.mcls.cname
@@ -2600,7 +2660,8 @@ let add_makers menv classes =
       end) classes
 
 (* A frozen dataclass whose objects may be held by value. Not a class of a dynamic module, whose
-   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox) *)
+   names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox)
+   Nor one whose own __eq__ may answer False of an object and itself (Own_eq). *)
 let may_be_value (c : cls) = c.frozen && c.base = None && not (Hashtbl.mem dynamic_mods c.cmod)
 
 (* Value structs, decided first from the field annotations alone, before class_members types
@@ -2618,25 +2679,25 @@ let early_value_structs menv classes =
         Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []) @@ fun () ->
         (cls, List.filter_map (fun (s : A.stmt) ->
              match s.s with
-             | A.AnnAssign ({ desc = A.Name _; _ }, ann, _, _)
+             | A.AnnAssign ({ desc = A.Name n; _ }, ann, _, _)
                when wrapped_ann menv "ClassVar" ann = None && wrapped_ann menv "InitVar" ann = None
                     && (match ann.desc with A.Name "KW_ONLY" -> false | _ -> true) ->
-               Some (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny)   (* class_members reports it *)
+               Some (n, (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny))   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter (fun (cls, _) -> cls.value <- may_be_value cls) fields;
+  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c tys) fields classes;
   let changed = ref true in
   while !changed do
     changed := false;
     List.iter (fun (cls, tys) ->
-        if cls.value && not (List.for_all is_value_ty tys) then (cls.value <- false; changed := true)) fields
+        if cls.value && not (List.for_all (fun (_, t) -> is_value_ty t) tys) then (cls.value <- false; changed := true)) fields
   done
 
 (* Value structs: frozen dataclasses of value fields (a fixed point: a field of another such
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, _, _) -> cls.value <- may_be_value cls) classes;
+  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->

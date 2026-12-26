@@ -10,16 +10,16 @@ l 29 33
 l 34 35
 36 12 try:
 37 13 x[1:2] = [1]
-l 37 40
-41 15 print("store:", e)
-l 41 42
-43 16 try:
-44 17 del x[1:2]
-l 44 46
-47 19 print("del:", e)
-l 47 48
-f 25 49 7 each
-52 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
-90 23 each(v)
-f 53 94 1 <module>
-98 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+l 37 39
+40 15 print("store:", e)
+l 40 41
+42 16 try:
+43 17 del x[1:2]
+l 43 45
+46 19 print("del:", e)
+l 46 47
+f 25 48 7 each
+51 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+89 23 each(v)
+f 52 93 1 <module>
+97 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:

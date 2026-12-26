@@ -71,7 +71,7 @@ bool Sub::eq_(Num* other)
 {
     SNK_DEF_RECURSIVE("__eq__", 21, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(other);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, other);
     py::print_with(" ", " ", "Sub.eq");  SNK_GC();
     // L25: return super().__eq__(other)
     bool _eq_1 = Num::eq_(other);  SNK_CHECK(25);
@@ -81,7 +81,7 @@ bool Sub::eq_(Num* other)
 // L21: def __eq__(self, other: object) -> bool:
 SNK_SMALL Optional<bool> Sub::snk_h_eq_object(Any other)
 {
-    SNK_DEF("__eq__", 21, Optional<bool>);  SNK_ROOTS(other, (str) tmp_1);
+    SNK_DEF("__eq__", 21, Optional<bool>);  SNK_ROOTS(this, other, (str) tmp_1);
 
     py::print_with(" ", " ", "Sub.eq");  SNK_GC();
     if (py::any_is_str(other)) {

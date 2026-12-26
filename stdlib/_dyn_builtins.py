@@ -122,7 +122,13 @@ def sum_(iterable, /, start=0):
 
 
 def delegate_(it):
-    """`yield from` an iterator with a send(), a throw() or a close() that is no generator of dynamic code, as PEP 380 has it."""
+    """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+    if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+        for value in it:
+            given = yield value
+            if given is not None:
+                it.send(given)  # (CPython's AttributeError)
+        return None
     given = None
     thrown = None
     while True:

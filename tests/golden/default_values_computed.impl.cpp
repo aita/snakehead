@@ -92,7 +92,7 @@ list<str> C::snk_h_dflt_m(Int mask, Int x, list<str> names)
 // L62: def m(self, x: int = noisy(3), names: list[str] = ["second"]) -> list[str]:
 list<str> D::m(Int x, list<str> names)
 {
-    SNK_DEF("m", 62, list<str>);  SNK_ROOTS((list<str>) m_1, (list<str>) m_2);
+    SNK_DEF("m", 62, list<str>);  SNK_ROOTS(this, (list<str>) m_1, (list<str>) m_2);
 
     // L63: return super().m(x, names) + super().m()
     list<str> m_1 = C::m(x, names);  SNK_KEEP(m_1); SNK_CHECK_GC(63);

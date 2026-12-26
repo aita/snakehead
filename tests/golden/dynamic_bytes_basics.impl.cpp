@@ -64,14 +64,12 @@ void snk_h_top()
     // L6: print(name[0], name[1:3], len(name), name[-1], name[::-1])
     Any held6 = py::dyn::getitem(dynamic_bytes_basics::name, py::box(Int(0)));
             SNK_KEEP(held6); SNK_CHECK_GC(6);
-    Any held6_2 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_bytes_basics::name, py::box(Int(1)), py::box(Int(3)), Any()});
-            SNK_KEEP(held6_2); SNK_CHECK_GC(6);
+    Any held6_2 = py::dyn::getslice(dynamic_bytes_basics::name, py::box(Int(1)), py::box(Int(3)),
+            Any());  SNK_KEEP(held6_2); SNK_CHECK_GC(6);
     Int held6_3 = py::dyn::len(dynamic_bytes_basics::name);  SNK_KEEP(held6_3); SNK_CHECK(6);
     Any held6_4 = py::dyn::getitem(dynamic_bytes_basics::name, py::box(Int(-1)));
             SNK_KEEP(held6_4); SNK_CHECK_GC(6);
-    Any held6_5 = py::dyn::run(py::dyn::Op(44), "",
-            {dynamic_bytes_basics::name, Any(), Any(), py::box(Int(-1))});
+    Any held6_5 = py::dyn::getslice(dynamic_bytes_basics::name, Any(), Any(), py::box(Int(-1)));
             SNK_KEEP(held6_5); SNK_CHECK_GC(6);
     py::print_in_turn(held6, held6_2, held6_3, held6_4, held6_5);  SNK_CHECK_GC(6);
     // L7: d = {name: 1, b"x": 2}
@@ -95,9 +93,8 @@ void snk_h_top()
             py::box(bytearray::of_view(py::bytes_literal<"hello">())));  SNK_GC();
     py::dyn::setitem(dynamic_bytes_basics::ba, py::box(Int(0)), py::box(Int(72)));
             SNK_CHECK_GC(10);
-    py::dyn::run(py::dyn::Op(45), "",
-            {dynamic_bytes_basics::ba, py::box(Int(1)), py::box(Int(3)), Any(),
-            py::box(py::bytes_literal<"EYA">())});  SNK_CHECK_GC(11);
+    py::dyn::setslice(dynamic_bytes_basics::ba, py::box(Int(1)), py::box(Int(3)), Any(),
+            py::box(py::bytes_literal<"EYA">()));  SNK_CHECK_GC(11);
     py::dyn::callmethod(site_append_1, dynamic_bytes_basics::ba, {py::box(Int(33))});
             SNK_CHECK_GC(12);
     // L13: ba += b"??"

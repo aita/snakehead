@@ -97,7 +97,7 @@ bool Bag::snk_h_ov1_has_all(tuple_of<Int> xs)
 // L88: def add_all(self, xs: Iterable[int]) -> "Bag":
 SNK_SMALL Bag* Loud::add_all(list<Int> xs)
 {
-    SNK_DEF("add_all", 88, Bag*);  SNK_ROOTS(xs);
+    SNK_DEF("add_all", 88, Bag*);  SNK_ROOTS(this, xs);
 
     py::print("adding");  SNK_GC();
     // L90: return super().add_all(xs)
@@ -108,7 +108,7 @@ SNK_SMALL Bag* Loud::add_all(list<Int> xs)
 // L88: def add_all(self, xs: Iterable[int]) -> "Bag":
 SNK_SMALL Bag* Loud::snk_h_ov1_add_all(tuple_of<Int> xs)
 {
-    SNK_DEF("add_all", 88, Bag*);  SNK_ROOTS(xs);
+    SNK_DEF("add_all", 88, Bag*);  SNK_ROOTS(this, xs);
 
     py::print("adding");  SNK_GC();
     // L90: return super().add_all(xs)
@@ -119,7 +119,7 @@ SNK_SMALL Bag* Loud::snk_h_ov1_add_all(tuple_of<Int> xs)
 // L88: def add_all(self, xs: Iterable[int]) -> "Bag":
 SNK_SMALL Bag* Loud::snk_h_ov2_add_all(Iterator<Int>* xs)
 {
-    SNK_DEF("add_all", 88, Bag*);  SNK_ROOTS(xs);
+    SNK_DEF("add_all", 88, Bag*);  SNK_ROOTS(this, xs);
 
     py::print("adding");  SNK_GC();
     // L90: return super().add_all(xs)

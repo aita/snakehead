@@ -173,7 +173,7 @@ SNK_SMALL bool snk_u_CircleZpCenter::far_()
 // L111: def __init__(self) -> None:
 SNK_SMALL void Circle::init_()
 {
-    SNK_DEF("__init__", 111, void);
+    SNK_DEF("__init__", 111, void);  SNK_ROOTS(this);
 
     Shape::init_(snk_u_ShapeZpKind::ROUND, py::init_rooted(py::make<snk_u_CircleZpCenter>(), 9));
             SNK_CHECK_GC(112);

@@ -1,3 +1,4 @@
+type parameters: 1 instance of generic code, 0 operations on their values
 int ranges: 4 functions verified (0 locals with a range, 10 expressions)
 plus: accepted, raise set verified, frame placement verified
 last[str]: accepted, raise set verified, frame placement verified

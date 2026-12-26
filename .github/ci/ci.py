@@ -102,7 +102,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
-    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "cycles_test",
+    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "source_options_test", "cycles_test",
     "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test", "readability_test")]
 
 JOBS = [
@@ -116,6 +116,7 @@ JOBS = [
         py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
+        py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
@@ -123,6 +124,8 @@ JOBS = [
         py("tests/hir_json_test.py"),
         py("tests/marker_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
+        py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
+        py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs"),
         py("tests/cpython_lib_test.py"),

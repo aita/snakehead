@@ -188,11 +188,17 @@ struct HoldGenerator {
 void seed(Int seed_value)
 {
     // CPython: the absolute value, of any size, split into 32-bit words, least significant first.
-    Int a = seed_value < Int(0) ? -seed_value : seed_value;
     std::vector<std::uint32_t> key;
 #if SNAKEHEAD_INT_BITS == 32
-    key.push_back(static_cast<std::uint32_t>(a.value()));
+    key.push_back(seed_value.value() < 0 ? 0U - static_cast<std::uint32_t>(seed_value.value()) : static_cast<std::uint32_t>(seed_value.value()));
+#elif !SNAKEHEAD_BIGINT   // (that of the smallest int is no int of 64 bits)
+    std::uint64_t a = seed_value.value() < 0 ? 0U - static_cast<std::uint64_t>(seed_value.value()) : static_cast<std::uint64_t>(seed_value.value());
+    do {
+        key.push_back(static_cast<std::uint32_t>(a));
+        a >>= 32;
+    } while (a != 0);
 #else
+    Int a = seed_value < Int(0) ? -seed_value : seed_value;
     do {
         key.push_back(static_cast<std::uint32_t>((a & Int(0xffffffffLL)).value()));
         a = rshift(a, Int(32));

@@ -21,6 +21,18 @@ type key =
 
 let names : (key, unit) Hashtbl.t = Hashtbl.create 64
 
+(* What dynamic operations reached in the last run without the compiler seeing which: attributes read,
+   set or called of an Any, functions made into Anys (their names) *)
+type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string | Everything
+
+(* Why a name is in the set, for the reports (Untyped): the error it was added for, with its file; that no call of
+   its function is seen; that it may be unbound (start); what a dynamic operation reached; or that it takes the
+   value of another name of the set *)
+type cause = Stopped of string * A.loc * string | No_call_seen | Unbound | By of reach | Follows of key
+let causes : (key, cause) Hashtbl.t = Hashtbl.create 64
+let cause : cause ref = ref Unbound   (* of the names added now *)
+let whole_for = ref ""   (* why every name is an Any (all_of_them) *)
+
 (* the modules taken with exceptions, and those with every name an Any, by path *)
 let some : (string, unit) Hashtbl.t = Hashtbl.create 4
 let whole : (string, unit) Hashtbl.t = Hashtbl.create 4
@@ -37,9 +49,6 @@ let trees : (string, string * A.module_) Hashtbl.t = Hashtbl.create 4
 type bound = Name_of of string * string | Module of string
 let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 
-(* What dynamic operations reached in the last run without the compiler seeing which: attributes read,
-   set or called of an Any, functions made into Anys (their names) *)
-type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string | Everything
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
 
 (* [f ()], a question about an expression that the program does not evaluate there: it reaches nothing *)
@@ -136,7 +145,7 @@ let coarse = ref false
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 let flow_of = ref (-1)   (* of how many trees find_flow knows the flow *)
-let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
+let reset_names () = flow_of := -1; trial := false; coarse := false; Hashtbl.reset bound_names; List.iter Hashtbl.reset [ some; whole; started ]; Hashtbl.reset names; Hashtbl.reset causes; whole_for := ""; Hashtbl.reset trees; Hashtbl.reset bound; Hashtbl.reset reached; failures := []
 
 (* A class that a type of a marked module names and that the module does not import (a parameter whose
    objects another module makes): imported for its types alone, by a name of ours, as `if TYPE_CHECKING:`
@@ -255,14 +264,15 @@ let goes_to : (key -> key list) ref = ref (fun _ -> [])
    or some were new in this load *)
 let add ks =
   let fresh = List.sort_uniq compare (List.filter (fun k -> not (Hashtbl.mem names k)) ks) in
-  let rec put k =
+  let rec put cause k =
     if not (Hashtbl.mem names k) then begin
+      Hashtbl.replace causes k cause;
       if why then put_now := k :: !put_now;
       Hashtbl.replace names k (); Hashtbl.replace added k ();
-      List.iter put (!goes_to k)
+      List.iter (put (Follows k)) (!goes_to k)
     end in
   let put_now_before = !put_now in
-  List.iter put fresh;
+  List.iter (put !cause) fresh;
   if why && !put_now != put_now_before then begin
     if !because <> "" then prerr_endline !because;
     because := "";
@@ -528,6 +538,7 @@ let everything path = Hashtbl.replace whole path ()
 (* ... of all the program's modules taken with exceptions: what they share must be the same in each *)
 let all_of_them for_ =
   if why then prerr_endline ("every name an Any, for: " ^ for_);
+  if !whole_for = "" then whole_for := for_;
   Hashtbl.iter (fun path () -> everything path) some; true
 
 (* The error at [l] in [file], of text [msg], stopped the checker: names are added to the set, the first of
@@ -536,6 +547,7 @@ let all_of_them for_ =
    function; the module's. An error deeper in the statement is about an operand: those come first. False
    where the place is of no module of the second kind. *)
 let rec widen (file, (l : A.loc), (msg : string), blamed) =
+  cause := Stopped (file, A.written l, msg);
   let of_blamed = match blamed with
     | None -> []
     | Some (Attr f) -> [ Field f ]
@@ -619,6 +631,7 @@ let unseen file (l : A.loc) =
   match List.find_opt (fun fn -> at fn.sloc = at l && (match Hashtbl.find_opt trees fn.path with Some (d, _) -> d = file | None -> false)) (functions ()) with
   | Some fn ->
     if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s is called by nothing seen" file l.line (l.col + 1) fn.f.fname;
+    cause := No_call_seen;
     ignore (add (params fn @ result fn)); because := ""; true
   | None -> false
 
@@ -669,6 +682,7 @@ let start path =
       Hashtbl.fold (fun n () acc -> if Hashtbl.mem bound n || List.mem n inner then key n :: acc else acc) clauses []
       @ (if captured_too then Hashtbl.fold (fun n () acc -> if List.mem n inner && not (plainly n) then key n :: acc else acc) bound [] else []) in
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
+    cause := Unbound;
     add (scope (fun n -> Global (path, n)) ~captured_too:false m.body
          @ List.concat_map (fun fn -> scope (fun n -> Local (path, at fn.sloc, n)) ~captured_too:true fn.f.body) fns)
 
@@ -710,6 +724,7 @@ let close () =
     let methods n = List.filter (fun fn -> fn.cls <> None && fn.f.fname = n) all in
     let given fns = List.concat_map params fns in
     Hashtbl.fold (fun r () acc ->
+        cause := By r;
         (match r with
          | Read n | Called n -> add (given (methods n))   (* (a method read may be called) *)
          | Set n -> add [ Field n ]

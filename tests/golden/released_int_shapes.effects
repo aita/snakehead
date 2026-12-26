@@ -1,0 +1,26 @@
+[../../stdlib/gc.py]
+_collect: noraise; noalloc
+collect: may raise ValueError; noalloc
+[released_int_shapes.py]
+f: may raise ValueError; may allocate: line 9 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+boom: may raise ValueError; noalloc
+fs: may raise ValueError; may allocate: line 21 allocates a str
+anyf: may raise ValueError; noalloc
+gen: may raise TypeError, ValueError; may allocate: line 29 is a generator, whose call allocates its frame
+cmp: may raise ValueError; may allocate: line 38 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+excl: may raise ValueError; may allocate: line 42 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+handler: may raise ValueError; may allocate: line 56 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+mixed: may raise ValueError; may allocate: line 62 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+low: may raise ValueError; may allocate: line 66 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+fl: may raise OverflowError, ZeroDivisionError, ValueError; may allocate: line 70 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+loop: may raise ValueError; may allocate: line 75 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates
+grow: may raise ValueError; may allocate: line 88 allocates a str
+pairs: may raise ValueError; may allocate: line 97 allocates a list
+lam: may raise ValueError; may allocate: line 101 makes a function value, which allocates
+par: may raise ValueError; may allocate: line 108 calls f, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 9)
+pair: may raise ValueError; may allocate: line 115 calls f, which makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates (line 9)
+alone: may raise ValueError; may allocate: line 122 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+halves: may raise ZeroDivisionError, ValueError; may allocate: line 134 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+raised: may raise ValueError; may allocate: line 144 makes an int that has no range (`a` has no range), which may be a big int, which allocates
+main: may raise StopIteration, ValueError, TypeError, OverflowError, ZeroDivisionError; may allocate: line 153 creates a generator, which allocates its frame
+lambda (line 101): may raise ValueError; may allocate: line 101 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

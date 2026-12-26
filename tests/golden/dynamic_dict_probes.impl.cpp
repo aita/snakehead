@@ -22,20 +22,16 @@ using py::Any, py::Int, py::list;
 constexpr const char* snk_file_ = "dynamic_dict_probes.py";
 
 // L4: def __init__(self, x, h):
-void K::init_(Any x, Any h)
+void K::init_(Int x, Int h)
 {
-    this->x = py::stored<Any>(this, x);
-    this->h = py::stored<Any>(this, h);
+    this->x = py::stored<Int>(this, x);
+    this->h = py::stored<Int>(this, h);
 }
 
 // L8: def __hash__(self):
 Int K::hash_()
 {
-    SNK_DEF("__hash__", 8, Int);
-
-    // L9: return self.h
-    Int tmp_1 = py::dyn::to_int(this->h);  SNK_CHECK(9);
-    return tmp_1;
+    return this->h;
 }
 
 // L11: def __eq__(self, o):
@@ -43,21 +39,18 @@ bool K::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_append_1{"append"};
-            SNK_ROOTS(this, o, (Any) tmp_1, (K*) tmp_2, (Any) snk_u, (K*) tmp_4);
+    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Int) tmp_1, (K*) tmp_2, (Int) tmp_4, (K*) tmp_5);
     if (py::any_is_object<K>(o)) {
         // L13: LOG.append(self.x * 100 + o.x)
-        Any tmp_1 = py::dyn::mul(this->x, py::box(Int(100)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        Int tmp_1 = this->x * 100;  SNK_KEEP(tmp_1);
         K* tmp_2 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
-        Any tmp_3 = py::dyn::add(tmp_1, tmp_2->x);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(13);
-        py::dyn::callmethod(site_append_1, dynamic_dict_probes::LOG, {tmp_3});  SNK_CHECK(13);
+        Int tmp_3 = tmp_2->x;  SNK_DROP(tmp_2);
+        dynamic_dict_probes::LOG.append(py::own::add<1>(tmp_1, tmp_3));
         // L14: return self.x == o.x
-        Any snk_u = this->x;  SNK_KEEP(snk_u);
-        K* tmp_4 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
-        Any snk_u_1 = tmp_4->x;  SNK_DROP(tmp_4);
-        bool tmp_5 = py::dyn::eq(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(14);
-        return tmp_5;
+        Int tmp_4 = this->x;  SNK_KEEP(tmp_4);
+        K* tmp_5 = py::unbox_object<K>(o, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
+        Int tmp_6 = tmp_5->x;  SNK_DROP(tmp_5);
+        return tmp_4 == tmp_6;
     }
             SNK_DROP(o); SNK_GC();
     return false;
@@ -68,101 +61,87 @@ void main()
 {
     SNK_DEF("main", 21, void);
 
-    static constinit const py::dyn::Site site_clear_1{"clear"};
-    static constinit const py::dyn::Site site_clear_2{"clear"};
     static constinit const py::dyn::Site site_update_1{"update"};
-    static constinit const py::dyn::Site site_clear_3{"clear"};
-    Any d = py::dyn::unbound();  SNK_CHECK(22);
     Any d2 = py::dyn::unbound();  SNK_CHECK(22);
-            SNK_ROOTS(d, d2, (Any) tmp_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
+            SNK_ROOTS(d2, (Any) tmp_1, (Any) snk_u, (Any) snk_u_1, (Any) tmp_2, (Any) snk_u_2,
                     (Any) snk_u_3, (Any) tmp_3, (Any) snk_u_4, (Any) snk_u_5, (Any) tmp_4,
                     (Any) snk_u_6, (Any) snk_u_7, (Any) tmp_5, (Any) snk_u_8, (Any) snk_u_9,
                     (Any) tmp_6, (Any) snk_u_10, (Any) snk_u_11, (Any) tmp_7, (Any) snk_u_12,
-                    (Any) snk_u_13, (Any) tmp_8, (Any) snk_u_14, (Any) tmp_9, (Any) snk_u_15,
-                    (Any) snk_u_16, (Any) tmp_10, (Any) snk_u_17, (Any) tmp_11, (list<Any>) comp,
-                    (Any) tmp_12, (Any) tmp_13);
+                    (Any) d, (Any) snk_u_13, (Any) tmp_8, (Any) snk_u_14, (Any) tmp_9,
+                    (Any) snk_u_15, (Any) snk_u_16, (Any) tmp_10, (Any) snk_u_17, (Any) tmp_11,
+                    (Any) comp, (Any) tmp_12, (Any) snk_u_18);
     // L22: d = {(K(1, 1), 1): 1, (K(2, 1), 1): 1, (K(3, 1), 1): 1, (K(4, 1), 1): 1, (K(5, 1), 1):
     //         1, (K(6, 1), 1): 1, (K(7, 1), 1): 1}
-    Any tmp_1 = py::box(py::init(py::make<K>(), py::box(Int(1)), py::box(Int(1))));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
+    Any tmp_1 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     Any snk_u = py::box(std::pair<Any, Any>{tmp_1, py::box(Int(1))});  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_2 = py::box(py::init(py::make<K>(), py::box(Int(2)), py::box(Int(1))));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
+    Any tmp_2 = py::box(py::init(py::make<K>(), 2, 1));  SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
     Any snk_u_2 = py::box(std::pair<Any, Any>{tmp_2, py::box(Int(1))});
             SNK_KEEP(snk_u_2); SNK_GC();
     Any snk_u_3 = py::box(Int(1));  SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_3 = py::box(py::init(py::make<K>(), py::box(Int(3)), py::box(Int(1))));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
+    Any tmp_3 = py::box(py::init(py::make<K>(), 3, 1));  SNK_KEEP(tmp_3); SNK_CHECK_GC(22);
     Any snk_u_4 = py::box(std::pair<Any, Any>{tmp_3, py::box(Int(1))});
             SNK_KEEP(snk_u_4); SNK_GC();
     Any snk_u_5 = py::box(Int(1));  SNK_KEEP(snk_u_5); SNK_GC();
-    Any tmp_4 = py::box(py::init(py::make<K>(), py::box(Int(4)), py::box(Int(1))));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
+    Any tmp_4 = py::box(py::init(py::make<K>(), 4, 1));  SNK_KEEP(tmp_4); SNK_CHECK_GC(22);
     Any snk_u_6 = py::box(std::pair<Any, Any>{tmp_4, py::box(Int(1))});
             SNK_KEEP(snk_u_6); SNK_GC();
     Any snk_u_7 = py::box(Int(1));  SNK_KEEP(snk_u_7); SNK_GC();
-    Any tmp_5 = py::box(py::init(py::make<K>(), py::box(Int(5)), py::box(Int(1))));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
+    Any tmp_5 = py::box(py::init(py::make<K>(), 5, 1));  SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
     Any snk_u_8 = py::box(std::pair<Any, Any>{tmp_5, py::box(Int(1))});
             SNK_KEEP(snk_u_8); SNK_GC();
     Any snk_u_9 = py::box(Int(1));  SNK_KEEP(snk_u_9); SNK_GC();
-    Any tmp_6 = py::box(py::init(py::make<K>(), py::box(Int(6)), py::box(Int(1))));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
+    Any tmp_6 = py::box(py::init(py::make<K>(), 6, 1));  SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
     Any snk_u_10 = py::box(std::pair<Any, Any>{tmp_6, py::box(Int(1))});
             SNK_KEEP(snk_u_10); SNK_GC();
     Any snk_u_11 = py::box(Int(1));  SNK_KEEP(snk_u_11); SNK_GC();
-    Any tmp_7 = py::box(py::init(py::make<K>(), py::box(Int(7)), py::box(Int(1))));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(22);
+    Any tmp_7 = py::box(py::init(py::make<K>(), 7, 1));  SNK_KEEP(tmp_7); SNK_CHECK_GC(22);
     Any snk_u_12 = py::box(std::pair<Any, Any>{tmp_7, py::box(Int(1))});
             SNK_KEEP(snk_u_12); SNK_GC();
-    d = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9,
             snk_u_10, snk_u_11, snk_u_12, py::box(Int(1))});  SNK_KEEP(d); SNK_CHECK_GC(22);
     py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(23);
-    py::dyn::callmethod(site_clear_1, dynamic_dict_probes::LOG, {});  SNK_CHECK(24);
+    dynamic_dict_probes::LOG.clear();  SNK_GC();
     // L25: d[(K(11, 1), 1)] = 3
     Any snk_u_13 = py::box(Int(3));  SNK_KEEP(snk_u_13); SNK_GC();
-    Any tmp_8 = py::box(py::init(py::make<K>(), py::box(Int(11)), py::box(Int(1))));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(25);
+    Any tmp_8 = py::box(py::init(py::make<K>(), 11, 1));  SNK_KEEP(tmp_8); SNK_CHECK_GC(25);
     Any snk_u_14 = py::box(std::pair<Any, Any>{tmp_8, py::box(Int(1))});
             SNK_KEEP(snk_u_14); SNK_GC();
     py::dyn::setitem(d, snk_u_14, snk_u_13);  SNK_CHECK(25);
     py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(26);
-    py::dyn::callmethod(site_clear_2, dynamic_dict_probes::LOG, {});  SNK_CHECK(27);
+    dynamic_dict_probes::LOG.clear();  SNK_GC();
     // L28: d.update({(K(1, 1), 1): 1, (K(2, 1), 1): 1})
-    Any tmp_9 = py::box(py::init(py::make<K>(), py::box(Int(1)), py::box(Int(1))));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(28);
+    Any tmp_9 = py::box(py::init(py::make<K>(), 1, 1));  SNK_KEEP(tmp_9); SNK_CHECK_GC(28);
     Any snk_u_15 = py::box(std::pair<Any, Any>{tmp_9, py::box(Int(1))});
             SNK_KEEP(snk_u_15); SNK_GC();
     Any snk_u_16 = py::box(Int(1));  SNK_KEEP(snk_u_16); SNK_GC();
-    Any tmp_10 = py::box(py::init(py::make<K>(), py::box(Int(2)), py::box(Int(1))));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
+    Any tmp_10 = py::box(py::init(py::make<K>(), 2, 1));  SNK_KEEP(tmp_10); SNK_CHECK_GC(28);
     Any snk_u_17 = py::box(std::pair<Any, Any>{tmp_10, py::box(Int(1))});
             SNK_KEEP(snk_u_17); SNK_GC();
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {snk_u_15, snk_u_16, snk_u_17, py::box(Int(1))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
     py::dyn::callmethod(site_update_1, d, {tmp_11});  SNK_CHECK(28);
     py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(29);
-    py::dyn::callmethod(site_clear_3, dynamic_dict_probes::LOG, {});  SNK_CHECK(30);
-    // L31: d2 = {(K(i, 1), 1): i for i in range(9)}
-    list<Any> comp;  SNK_KEEP(comp);
+    dynamic_dict_probes::LOG.clear();  SNK_GC();
+    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
+            SNK_KEEP(comp);
+            SNK_DROP(d, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
+            SNK_DROP(snk_u_15, snk_u_16, snk_u_17, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
+            SNK_DROP(snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Any tmp_12 = py::box(py::init(py::make<K>(), py::box(Int(i)), py::box(Int(1))));
+            // L31: {(K(i, 1), 1): i for i in range(9)}
+            Any tmp_12 = py::box(py::init(py::make<K>(), py::small(i), 1));
                     SNK_KEEP(tmp_12); SNK_CHECK(31);
-            Any tmp_13 = py::box(std::pair<Any, Any>{tmp_12, py::box(Int(1))});
-                    SNK_KEEP(tmp_13); SNK_DROP(tmp_12);
-            comp.append(py::box(std::pair<Any, Any>{tmp_13, py::box(Int(i))}));
-                    SNK_DROP(tmp_13); SNK_CHECK(31);
+            Any snk_u_18 = py::box(std::pair<Any, Any>{tmp_12, py::box(Int(1))});
+                    SNK_KEEP(snk_u_18); SNK_DROP(tmp_12);
+            py::dyn::setitem(comp, snk_u_18, py::box(Int(i)));  SNK_DROP(snk_u_18); SNK_CHECK(31);
         }
     }
-    d2 = py::dyn::run(py::dyn::Op(49), "dict", {py::box(comp)});
-            SNK_DROP(d, d2, comp, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12);
-            SNK_DROP(snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_2, snk_u_3, snk_u_4);
-            SNK_DROP(snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
+    d2 = comp;  SNK_DROP(d2, comp);
     py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(32);
 }
 
@@ -171,9 +150,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dict_probes::LOG = py::stored_global<Any>(Any());  SNK_GC();
-
-    dynamic_dict_probes::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_dict_probes::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
 
     dynamic_dict_probes::main();  SNK_CHECK(35);
 }
@@ -198,12 +175,12 @@ void snk_h_init()
     }
 }
 
-// L0: class K:
+// L18: LOG = [] def main():
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_dict_probes::snk_h_init();  SNK_CHECK(0);
+    dynamic_dict_probes::snk_h_init();  SNK_CHECK(18);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
