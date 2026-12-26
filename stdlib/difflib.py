@@ -399,10 +399,10 @@ class SequenceMatcher:
         # Windiff ends up at the same place as diff, but by pairing up
         # the unique 'b's and then matching the first two 'a's.
 
-        i, j, k = self._longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b) if bhi is None else bhi)
+        i, j, k = self._snk_longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b) if bhi is None else bhi)
         return Match(i, j, k)
 
-    def _longest(self, alo, ahi, blo, bhi):
+    def _snk_longest(self, alo, ahi, blo, bhi):
         "find_longest_match() as a tuple"
         a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
         besti, bestj, bestsize = alo, blo, 0
@@ -491,7 +491,7 @@ class SequenceMatcher:
         matching_blocks = []
         while queue:
             alo, ahi, blo, bhi = queue.pop()
-            i, j, k = x = self._longest(alo, ahi, blo, bhi)
+            i, j, k = x = self._snk_longest(alo, ahi, blo, bhi)
             # a[alo:i] vs b[blo:j] unknown
             # a[i:i+k] same as b[j:j+k]
             # a[i+k:ahi] vs b[j+k:bhi] unknown
@@ -558,9 +558,9 @@ class SequenceMatcher:
          insert a[6:6] () b[5:6] (f)
         """
 
-        return self._opcodes()
+        return self._snk_opcodes()
 
-    def _opcodes(self):
+    def _snk_opcodes(self):
         if self.opcodes is not None:
             return self.opcodes
         i = j = 0
@@ -612,7 +612,7 @@ class SequenceMatcher:
           ('equal', 35, 38, 31, 34)]]
         """
 
-        codes = self._opcodes()
+        codes = self._snk_opcodes()
         if not codes:
             codes = [("equal", 0, 1, 0, 1)]
         # Fixup leading and trailing groups if they show no changes.
@@ -898,7 +898,7 @@ class Differ:
         """
 
         cruncher = SequenceMatcher(self.linejunk, a, b)
-        for tag, alo, ahi, blo, bhi in cruncher._opcodes():
+        for tag, alo, ahi, blo, bhi in cruncher._snk_opcodes():
             if tag == 'replace':
                 g = self._fancy_replace(a, alo, ahi, b, blo, bhi)
             elif tag == 'delete':
@@ -998,7 +998,7 @@ class Differ:
                 # pump out a '-', '?', '+', '?' quad for the synched lines
                 atags = btags = ""
                 cruncher.set_seqs(aelt, belt)
-                for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
+                for tag, ai1, ai2, bj1, bj2 in cruncher._snk_opcodes():
                     la, lb = ai2 - ai1, bj2 - bj1
                     if tag == 'replace':
                         atags += '^' * la

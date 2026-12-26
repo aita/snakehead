@@ -15,76 +15,76 @@ class DictBase:
     """What a dict subclass has of dict: the methods, on the dict held."""
 
     def __init__(self):
-        self._d = {}
+        self._snk_d = {}
 
     def __len__(self):
-        return len(self._d)
+        return len(self._snk_d)
 
     def __iter__(self):
-        return iter(self._d)
+        return iter(self._snk_d)
 
     def __reversed__(self):
-        return reversed(self._d)
+        return reversed(self._snk_d)
 
     def __contains__(self, key):
-        return key in self._d
+        return key in self._snk_d
 
     def __getitem__(self, key):
-        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 
     def __missing__(self, key) -> object:   # (a subclass may give any value)
         raise KeyError(key)
 
     def __setitem__(self, key, value):
-        self._d[key] = value
+        self._snk_d[key] = value
 
     def __delitem__(self, key):
-        del self._d[key]
+        del self._snk_d[key]
 
     def __eq__(self, other):
         if isinstance(other, DictBase):
-            return self._d == other._d
+            return self._snk_d == other._snk_d
         if isinstance(other, dict):
-            return self._d == other
+            return self._snk_d == other
         return NotImplemented
 
     def keys(self):
-        return self._d.keys()
+        return self._snk_d.keys()
 
     def values(self):
-        return self._d.values()
+        return self._snk_d.values()
 
     def items(self):
-        return self._d.items()
+        return self._snk_d.items()
 
     def get(self, key, default=None):
-        return self._d.get(key, default)
+        return self._snk_d.get(key, default)
 
     def setdefault(self, key, default=None):
-        return self._d.setdefault(key, default)
+        return self._snk_d.setdefault(key, default)
 
     def pop(self, key, *default):
         if default:
-            return self._d.pop(key, default[0])
-        return self._d.pop(key)
+            return self._snk_d.pop(key, default[0])
+        return self._snk_d.pop(key)
 
     def popitem(self):
-        return self._d.popitem()
+        return self._snk_d.popitem()
 
     def clear(self):
-        self._d.clear()
+        self._snk_d.clear()
 
     def update(self, other=None, /, **kwds):
         if other is not None:
-            _fill(self._d, other)
+            _fill(self._snk_d, other)
         for key in kwds:
-            self._d[key] = kwds[key]
+            self._snk_d[key] = kwds[key]
 
 
 def _fill(d, other):
     """dict.update()'s part for its positional argument: a mapping, or (key, value) pairs"""
     if isinstance(other, DictBase):
-        d.update(other._d)
+        d.update(other._snk_d)
     else:
         d.update(other)
 
@@ -107,32 +107,32 @@ class defaultdict(DictBase):
     def __init__(self, default_factory=None, iterable=None, /, **kwds):
         if default_factory is not None and not callable(default_factory):
             raise TypeError("first argument must be callable or None")
-        self._d = {}
+        self._snk_d = {}
         self.default_factory = default_factory
-        self._in_repr = False
+        self._snk_in_repr = False
         if iterable is not None:
-            _fill(self._d, iterable)
+            _fill(self._snk_d, iterable)
         for key in kwds:
-            self._d[key] = kwds[key]
+            self._snk_d[key] = kwds[key]
 
     def __getitem__(self, key):
-        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 
     def __missing__(self, key):
         if self.default_factory is None:
             raise KeyError(key)
         value = self.default_factory()
-        self._d[key] = value
+        self._snk_d[key] = value
         return value
 
     def __repr__(self):
-        if self._in_repr:   # it holds itself
+        if self._snk_in_repr:   # it holds itself
             return f"{type(self).__name__}({self.default_factory!r}, {{...}})"
-        self._in_repr = True
+        self._snk_in_repr = True
         try:
-            return f"{type(self).__name__}({self.default_factory!r}, {self._d!r})"
+            return f"{type(self).__name__}({self.default_factory!r}, {self._snk_d!r})"
         finally:
-            self._in_repr = False
+            self._snk_in_repr = False
 
     def copy(self):
         """D.copy() -> a shallow copy of D."""
@@ -145,18 +145,18 @@ class defaultdict(DictBase):
         if not isinstance(other, dict):
             return NotImplemented
         new = self.copy()
-        _fill(new._d, other)
+        _fill(new._snk_d, other)
         return new
 
     def __ror__(self, other):
         if not isinstance(other, dict):
             return NotImplemented
         new = _new(type(self), self.default_factory, other)
-        new._d.update(self._d)
+        new._snk_d.update(self._snk_d)
         return new
 
     def __ior__(self, other):
-        _fill(self._d, other)
+        _fill(self._snk_d, other)
         return self
 
 
@@ -164,16 +164,16 @@ class OrderedDict(DictBase):
     "Dictionary that remembers insertion order"
 
     def __init__(self, other=None, /, **kwds):
-        self._d = {}
+        self._snk_d = {}
         self.update(other, **kwds)
 
     def update(self, other=None, /, **kwds):
         """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
         if type(self) is OrderedDict:
             if other is not None:
-                _fill(self._d, other)
+                _fill(self._snk_d, other)
             for key in kwds:
-                self._d[key] = kwds[key]
+                self._snk_d[key] = kwds[key]
             return
         if isinstance(other, dict):
             for key in other:
@@ -185,15 +185,15 @@ class OrderedDict(DictBase):
             self[key] = kwds[key]
 
     def __repr__(self):
-        return f"{type(self).__name__}({self._d!r})" if self._d else f"{type(self).__name__}()"
+        return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
 
     def __eq__(self, other):
         if isinstance(other, OrderedDict):
-            return self._d == other._d and list(self._d) == list(other._d)
+            return self._snk_d == other._snk_d and list(self._snk_d) == list(other._snk_d)
         if isinstance(other, DictBase):
-            return self._d == other._d
+            return self._snk_d == other._snk_d
         if isinstance(other, dict):
-            return self._d == other
+            return self._snk_d == other
         return NotImplemented
 
     def popitem(self, last=True):
@@ -201,19 +201,19 @@ class OrderedDict(DictBase):
 
         Pairs are returned in LIFO order if last is true or FIFO order if false.
         """
-        if not self._d:
+        if not self._snk_d:
             raise KeyError("dictionary is empty")
         if last:
-            return self._d.popitem()
-        key = next(iter(self._d))
-        return (key, self._d.pop(key))
+            return self._snk_d.popitem()
+        key = next(iter(self._snk_d))
+        return (key, self._snk_d.pop(key))
 
     def setdefault(self, key, default=None):
         """Insert key with a value of default if key is not in the dictionary.
 
         Return the value for key if key is in the dictionary, else default.
         """
-        if key in self._d:
+        if key in self._snk_d:
             return self[key]
         self[key] = default
         return default
@@ -223,14 +223,14 @@ class OrderedDict(DictBase):
 
         Raise KeyError if the element does not exist.
         """
-        value = self._d.pop(key)
+        value = self._snk_d.pop(key)
         if last:
-            self._d[key] = value
+            self._snk_d[key] = value
         else:
-            rest = list(self._d.items())
-            self._d.clear()
-            self._d[key] = value
-            self._d.update(rest)
+            rest = list(self._snk_d.items())
+            self._snk_d.clear()
+            self._snk_d[key] = value
+            self._snk_d.update(rest)
 
     def copy(self):
         """od.copy() -> a shallow copy of od"""
@@ -272,11 +272,11 @@ class Counter(DictBase):
     """
 
     def __init__(self, iterable=None, /, **kwds):
-        self._d = {}
+        self._snk_d = {}
         self.update(iterable, **kwds)
 
     def __getitem__(self, key):
-        return self._d[key] if key in self._d else getattr(self, "__missing__")(key)
+        return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
 
     def __missing__(self, key) -> object:
         "The count of elements not in the Counter is zero."
@@ -284,32 +284,32 @@ class Counter(DictBase):
 
     def __delitem__(self, elem):
         "Like dict.__delitem__() but does not raise KeyError for missing values."
-        if elem in self._d:
-            del self._d[elem]
+        if elem in self._snk_d:
+            del self._snk_d[elem]
 
     def total(self):
         "Sum of the counts"
-        return sum(self._d.values())
+        return sum(self._snk_d.values())
 
     def most_common(self, n=None):
         """List the n most common elements and their counts from the most
         common to the least.  If n is None, then list all element counts.
         """
-        items = sorted(self._d.items(), key=_count_of, reverse=True)
+        items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
         return items if n is None else items[:max(n, 0)]
 
     def elements(self):
         """Iterator over elements repeating each as many times as its count."""
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             for _ in range(count):
                 yield elem
 
     def update(self, iterable=None, /, **kwds):
         """Like dict.update() but add counts instead of replacing them."""
-        counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+        counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
         if iterable is not None:
-            if isinstance(iterable, dict) and not self._d:
-                _fill(self._d, iterable)   # (values that are no numbers too)
+            if isinstance(iterable, dict) and not self._snk_d:
+                _fill(self._snk_d, iterable)   # (values that are no numbers too)
             elif isinstance(iterable, dict):
                 for elem, count in iterable.items():
                     counts[elem] = count + counts.get(elem, 0)
@@ -324,7 +324,7 @@ class Counter(DictBase):
         Counts can be reduced below zero.  Both the inputs and outputs are
         allowed to contain zero and negative counts.
         """
-        counts = self._d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
+        counts = self._snk_d if type(self) is Counter else self   # (a subclass may have a __setitem__ of its own)
         if iterable is not None:
             if isinstance(iterable, dict):
                 for elem, count in iterable.items():
@@ -343,12 +343,12 @@ class Counter(DictBase):
         return self.copy()
 
     def __repr__(self):
-        if not self._d:
+        if not self._snk_d:
             return f"{type(self).__name__}()"
         try:
             d = dict(self.most_common())   # dict() preserves the ordering returned by most_common()
         except TypeError:
-            d = self._d                    # handle case where values are not orderable
+            d = self._snk_d                    # handle case where values are not orderable
         return f"{type(self).__name__}({d!r})"
 
     def __eq__(self, other):
@@ -356,7 +356,7 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return DictBase.__eq__(self, other)   # (as the dict they both are, which == then asks)
         for c in (self, other):
-            for e in c._d:
+            for e in c._snk_d:
                 if self[e] != other[e]:
                     return False
         return True
@@ -366,7 +366,7 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         for c in (self, other):
-            for e in c._d:
+            for e in c._snk_d:
                 if self[e] > other[e]:
                     return False
         return True
@@ -394,12 +394,12 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             newcount = count + other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._d.items():
-            if elem not in self._d and count > 0:
+        for elem, count in other._snk_d.items():
+            if elem not in self._snk_d and count > 0:
                 result[elem] = count
         return result
 
@@ -408,12 +408,12 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             newcount = count - other[elem]
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._d.items():
-            if elem not in self._d and count < 0:
+        for elem, count in other._snk_d.items():
+            if elem not in self._snk_d and count < 0:
                 result[elem] = 0 - count
         return result
 
@@ -422,13 +422,13 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             other_count = other[elem]
             newcount = other_count if count < other_count else count
             if newcount > 0:
                 result[elem] = newcount
-        for elem, count in other._d.items():
-            if elem not in self._d and count > 0:
+        for elem, count in other._snk_d.items():
+            if elem not in self._snk_d and count > 0:
                 result[elem] = count
         return result
 
@@ -437,7 +437,7 @@ class Counter(DictBase):
         if not isinstance(other, Counter):
             return NotImplemented
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             other_count = other[elem]
             newcount = count if count < other_count else other_count
             if newcount > 0:
@@ -447,7 +447,7 @@ class Counter(DictBase):
     def __pos__(self):
         "Adds an empty counter, effectively stripping negative and zero counts"
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             if count > 0:
                 result[elem] = count
         return result
@@ -457,15 +457,15 @@ class Counter(DictBase):
         and flips the sign on negative counts.
         """
         result = Counter()
-        for elem, count in self._d.items():
+        for elem, count in self._snk_d.items():
             if count < 0:
                 result[elem] = 0 - count
         return result
 
     def _keep_positive(self):
         """Internal method to strip elements with a negative or zero count"""
-        for elem in [e for e, count in self._d.items() if not count > 0]:
-            del self._d[elem]
+        for elem in [e for e, count in self._snk_d.items() if not count > 0]:
+            del self._snk_d[elem]
         return self
 
     def __iadd__(self, other):
@@ -490,7 +490,7 @@ class Counter(DictBase):
 
     def __iand__(self, other):
         "Inplace intersection is the minimum of corresponding counts."
-        for elem, count in list(self._d.items()):
+        for elem, count in list(self._snk_d.items()):
             other_count = other[elem]
             if other_count < count:
                 self[elem] = other_count
@@ -518,7 +518,7 @@ class ChainMap:
     def get(self, key, default=None):
         return self[key] if key in self else default
 
-    def _merged(self):
+    def _snk_merged(self):
         d = {}
         for mapping in reversed(self.maps):
             for key in mapping:
@@ -526,10 +526,10 @@ class ChainMap:
         return d
 
     def __len__(self):
-        return len(self._merged())
+        return len(self._snk_merged())
 
     def __iter__(self):
-        return iter(self._merged())
+        return iter(self._snk_merged())
 
     def __contains__(self, key):
         for mapping in self.maps:
@@ -541,13 +541,13 @@ class ChainMap:
         return any([len(m) > 0 for m in self.maps])
 
     def keys(self):
-        return self._merged().keys()
+        return self._snk_merged().keys()
 
     def values(self):
-        return [self[key] for key in self._merged()]
+        return [self[key] for key in self._snk_merged()]
 
     def items(self):
-        return [(key, self[key]) for key in self._merged()]
+        return [(key, self[key]) for key in self._snk_merged()]
 
     def __repr__(self):
         return "ChainMap(" + ", ".join([repr(m) for m in self.maps]) + ")"

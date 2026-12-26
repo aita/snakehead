@@ -242,13 +242,13 @@ struct SequenceMatcher : Object {
     Match* find_longest_match(Int alo = 0, Optional<Int> ahi = Optional<Int>{py::nothing},
             Int blo = 0, Optional<Int> bhi = Optional<Int>{py::nothing});
 
-    Any _longest(Any alo, Any ahi, Any blo, Any bhi);
+    Any _snk_longest(Any alo, Any ahi, Any blo, Any bhi);
 
     list<Match*> get_matching_blocks();
 
     SNK_SMALL list<std::tuple<str, Int, Int, Int, Int>> get_opcodes();
 
-    Any _opcodes();
+    Any _snk_opcodes();
 
     SNK_SMALL Iterator<Any>* get_grouped_opcodes(Int n = 3);
 
@@ -481,7 +481,7 @@ struct SequenceMatcher_get_grouped_opcodes final : Generator<Any, py::NoneType, 
     Any tmp_6;
     Any tmp_7;
     Any tmp_8;
-    Any _opcodes_1;
+    Any _snk_opcodes_1;
     bool tmp_9;
     Any tmp_10;
     Any tmp_11;
@@ -1491,7 +1491,7 @@ struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     static inline constinit const py::dyn::Site site_set_seq2_1{"set_seq2"};
     static inline constinit const py::dyn::Site site_set_seq1_1{"set_seq1"};
     static inline constinit const py::dyn::Site site_set_seqs_1{"set_seqs"};
-    static inline constinit const py::dyn::Site site_opcodes_1{"_opcodes"};
+    static inline constinit const py::dyn::Site site_snk_opcodes_1{"_snk_opcodes"};
     Differ* self = nullptr;
     Any a;
     Any alo;
@@ -1652,7 +1652,7 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_opcodes_1{"_opcodes"};
+    static inline constinit const py::dyn::Site site_snk_opcodes_1{"_snk_opcodes"};
     Differ* self = nullptr;
     Any a;
     Any b;
@@ -2056,9 +2056,9 @@ inline const py::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
         : py::dyn::to_union<Optional<Int>>(a[3], "int | None")); if (py::raised()) return Any();
         return py::box(static_cast<SequenceMatcher*>(o)->find_longest_match(a0_, a1_, a2_, a3_));
         }},
-    {"_longest", snk_dyn_SequenceMatcher_params6_, 4,
+    {"_snk_longest", snk_dyn_SequenceMatcher_params6_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<SequenceMatcher*>(o)->_longest(a[0], a[1], a[2], a[3]); }},
+         return static_cast<SequenceMatcher*>(o)->_snk_longest(a[0], a[1], a[2], a[3]); }},
     {"get_matching_blocks", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::box_list(static_cast<SequenceMatcher*>(o)->get_matching_blocks(),
@@ -2067,9 +2067,9 @@ inline const py::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::box_list(static_cast<SequenceMatcher*>(o)->get_opcodes(),
         "list[tuple[str, int, int, int, int]]"); }},
-    {"_opcodes", nullptr, 0,
+    {"_snk_opcodes", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<SequenceMatcher*>(o)->_opcodes(); }},
+         return static_cast<SequenceMatcher*>(o)->_snk_opcodes(); }},
     {"get_grouped_opcodes", snk_dyn_SequenceMatcher_params10_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(3) : py::dyn::to_int(a[0]));

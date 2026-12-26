@@ -252,7 +252,7 @@ namespace snk::calendar {
 struct Names_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _names{};
+    Any _snk_names{};
     Any dyn_attrs_{};
 
     // L114: def __init__(self, names):
@@ -293,7 +293,7 @@ struct Calendar : Object {
 
     SNK_SMALL Iterator<::snk::datetime::snk_h_type_date*>* itermonthdates(Int year, Int month);
 
-    Any _weeks_of_dates(Any year, Any month);
+    Any _snk_weeks_of_dates(Any year, Any month);
 
     SNK_SMALL Iterator<Any>* itermonthdays(Int year, Int month);
 
@@ -1071,8 +1071,8 @@ inline const bool snk_dyn_IllegalWeekdayError_registered_ =
 
 // the names of class _Names for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Names_p_fields_[] = {
-    py::dyn::any_field("_names", [](Object* o) -> Any* { return &static_cast<Names_*>(o)->_names;
-        }),
+    py::dyn::any_field("_snk_names",
+        [](Object* o) -> Any* { return &static_cast<Names_*>(o)->_snk_names; }),
 };
 inline const py::dyn::Param snk_dyn_Names_p_params0_[] = {{"names", 0, false}};
 inline const py::dyn::Param snk_dyn_Names_p_params1_[] = {{"i", 0, false}};
@@ -1144,9 +1144,9 @@ inline const py::dyn::Method snk_dyn_Calendar_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
         return py::dyn::from_iterator(static_cast<Calendar*>(o)->itermonthdates(a0_, a1_)); }},
-    {"_weeks_of_dates", snk_dyn_Calendar_params5_, 2,
+    {"_snk_weeks_of_dates", snk_dyn_Calendar_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Calendar*>(o)->_weeks_of_dates(a[0], a[1]); }},
+         return static_cast<Calendar*>(o)->_snk_weeks_of_dates(a[0], a[1]); }},
     {"itermonthdays", snk_dyn_Calendar_params6_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);

@@ -36,17 +36,17 @@ def _finishing(file: CompressedFile) -> Iterator[None]: generator; may raise Not
 class CompressedFile(io.BufferedIOBase): heap
   field _fp: _BinaryBase
   field _owned: bool
-  field _reader: DecompressReader | None
+  field _snk_reader: DecompressReader | None
   field _written: int
   field _wrote: bool
   field _finisher: Iterator[None] | None
   def __init__(fp: _BinaryBase, owned: bool) -> None: noalloc; escapes fp, owned
-  def _finish_when_dropped() -> None: may raise TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _lzma.LZMAError, BaseException, UnicodeEncodeError, StopIteration; may allocate; escapes self
-  def _abandon() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, NotImplementedError, io.UnsupportedOperation, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError; may allocate
-  def _packed(data: bytes) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in lzma.LZMAFile
-  def _rest() -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in lzma.LZMAFile
+  def _snk_finish_when_dropped() -> None: may raise TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _lzma.LZMAError, BaseException, UnicodeEncodeError, StopIteration; may allocate; escapes self
+  def _snk_abandon() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, NotImplementedError, io.UnsupportedOperation, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError; may allocate
+  def _snk_packed(data: bytes) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in lzma.LZMAFile
+  def _snk_rest() -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in lzma.LZMAFile
   def _check_not_closed() -> None: may raise ValueError; noalloc
-  def _reading() -> DecompressReader: may raise ValueError, io.UnsupportedOperation; noalloc
+  def _snk_reading() -> DecompressReader: may raise ValueError, io.UnsupportedOperation; noalloc
   def close() -> None: may raise NotImplementedError, AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _lzma.LZMAError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt, BaseException; may allocate
   def name() -> str: may raise ValueError, TypeError, AttributeError; noalloc
   def mode() -> str: noalloc
@@ -63,4 +63,4 @@ class CompressedFile(io.BufferedIOBase): heap
   def seek(offset: int, whence: int) -> int: may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _lzma.LZMAError, BaseException, UnicodeEncodeError; may allocate; escapes offset
   def tell() -> int: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface 33d0c2db2878d2cab0cc77e3d70b4f66
+cpp-interface 52d290dc1daef79607cf59afa280269d

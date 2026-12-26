@@ -48,11 +48,11 @@ class _lru_cache_wrapper:
     def __init__(self, function, maxsize, typed):
         self.__wrapped__ = function
         self.__name__ = function.__name__
-        self._maxsize = maxsize
-        self._typed = typed
-        self._results = {}
-        self._hits = 0
-        self._misses = 0
+        self._snk_maxsize = maxsize
+        self._snk_typed = typed
+        self._snk_results = {}
+        self._snk_hits = 0
+        self._snk_misses = 0
 
     def __call__(self, *args, **kwds):
         # (_make_key: a call's arguments one after the other, a mark before those by keyword)
@@ -61,42 +61,42 @@ class _lru_cache_wrapper:
             key = key + _kwd_mark
             for item in kwds.items():
                 key = key + item
-        if self._typed:
+        if self._snk_typed:
             key = key + tuple([type(a) for a in args])
             if kwds:
                 key = key + tuple([type(v) for v in kwds.values()])
         elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
             key = key[0]
-        results = self._results
+        results = self._snk_results
         result = results.get(key, _missing)
         if result is not _missing:
-            self._hits += 1
-            if self._maxsize is not None:   # the last used is the last in the dict
+            self._snk_hits += 1
+            if self._snk_maxsize is not None:   # the last used is the last in the dict
                 del results[key]
                 results[key] = result
             return result
-        self._misses += 1
+        self._snk_misses += 1
         result = self.__wrapped__(*args, **kwds)
-        if self._maxsize is None:
+        if self._snk_maxsize is None:
             results[key] = result
-        elif self._maxsize > 0:
-            if key not in results and len(results) >= self._maxsize:
+        elif self._snk_maxsize > 0:
+            if key not in results and len(results) >= self._snk_maxsize:
                 del results[next(iter(results))]
             results[key] = result
         return result
 
     def cache_info(self):
         """Report cache statistics"""
-        return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
+        return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize, len(self._snk_results))
 
     def cache_clear(self):
         """Clear the cache and cache statistics"""
-        self._results.clear()
-        self._hits = 0
-        self._misses = 0
+        self._snk_results.clear()
+        self._snk_hits = 0
+        self._snk_misses = 0
 
     def cache_parameters(self):
-        return {"maxsize": self._maxsize, "typed": self._typed}
+        return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
 
 
 def lru_cache(maxsize=128, typed=False):
@@ -155,23 +155,23 @@ class partial:
 
 class _Key:
     def __init__(self, compare, obj):
-        self._compare = compare
+        self._snk_compare = compare
         self.obj = obj
 
     def __lt__(self, other):
-        return self._compare(self.obj, other.obj) < 0
+        return self._snk_compare(self.obj, other.obj) < 0
 
     def __gt__(self, other):
-        return self._compare(self.obj, other.obj) > 0
+        return self._snk_compare(self.obj, other.obj) > 0
 
     def __eq__(self, other):
-        return self._compare(self.obj, other.obj) == 0
+        return self._snk_compare(self.obj, other.obj) == 0
 
     def __le__(self, other):
-        return self._compare(self.obj, other.obj) <= 0
+        return self._snk_compare(self.obj, other.obj) <= 0
 
     def __ge__(self, other):
-        return self._compare(self.obj, other.obj) >= 0
+        return self._snk_compare(self.obj, other.obj) >= 0
 
 
 def cmp_to_key(mycmp):

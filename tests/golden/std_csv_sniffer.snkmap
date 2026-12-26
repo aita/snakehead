@@ -5076,24 +5076,24 @@ file csv._core.impl.cpp ../../stdlib/csv/_core.py
 1229 32 delimiter: str = ""
 file csv._writer.cppm ../../stdlib/csv/_writer.py
 34 17 class Writer:
-g 95
-96 17 class Writer:
-g 99
-100 17 class Writer:
-g 102
-103 17 class Writer:
+g 96
+97 17 class Writer:
+g 100
+101 17 class Writer:
+g 103
+104 17 class Writer:
 file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 29 20 def __init__(self, f: Any, dialect: Dialect) -> None:
-31 21 self._file = f
-32 22 self._dialect = dialect
+31 21 self._snk_file = f
+32 22 self._snk_dialect = dialect
 36 24 def writerow(self, row: Any) -> Any:
 43 25 """Construct and write a CSV record from an iterable of fields."""
-53 26 how = self._dialect.quoting
+53 26 how = self._snk_dialect.quoting
 54 27 fields: list[str] = []
 61 28 if how == 0 or how == 1 or how == 3:
 76 30 for value in row:
 83 31 fields.append(value if isinstance(value, str) else "" if value is None else str(value))
-102 32 return self._file.write(join_strs(fields, self._dialect))
+102 32 return self._snk_file.write(join_strs(fields, self._snk_dialect))
 112 33 quoted: list[bool] = []
 113 34 nulls: list[bool] = []
 129 35 for value in row:
@@ -5109,18 +5109,18 @@ file csv._writer.impl.cpp ../../stdlib/csv/_writer.py
 183 46 fields.append(text)
 186 47 quoted.append(wrap)
 189 48 nulls.append(null)
-194 49 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-205 51 def writerows(self, rows: list[list[str]]) -> None:
-210 52 """Write a list of rows of strs (a row of other values: writerow())."""
-215 53 write = self._file.write
-216 54 dialect = self._dialect
-217 55 for row in rows:
-220 56 write(join_strs(row, dialect))
-236 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-246 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-253 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
-256 0 
-261 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+194 49 return self._snk_file.write(join_row(fields, quoted, nulls, self._snk_dialect))
+206 51 def writerows(self, rows: list[list[str]]) -> None:
+211 52 """Write a list of rows of strs (a row of other values: writerow())."""
+216 53 write = self._snk_file.write
+217 54 dialect = self._snk_dialect
+218 55 for row in rows:
+221 56 write(join_strs(row, dialect))
+237 59 def writer(f: Any, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+247 63 return Writer(f, make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+254 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
+257 0 
+262 12 from ._core import Dialect, Error, join_row, join_strs, make_dialect
 file csv.cppm ../../stdlib/csv/__init__.py
 157 45 class _Parser:
 185 210 class Reader:

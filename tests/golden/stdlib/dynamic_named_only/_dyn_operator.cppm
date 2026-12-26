@@ -37,9 +37,9 @@ export namespace snk::_dyn_operator {
 struct methodcaller : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _name{};
-    Any _args{};
-    Any _kwargs{};
+    Any _snk_name{};
+    Any _snk_args{};
+    Any _snk_kwargs{};
     Any dyn_attrs_{};
 
     // L349: def __init__(self, name, /, *args, **kwargs):
@@ -56,12 +56,12 @@ struct methodcaller : Object {
 
 // the names of class methodcaller for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_methodcaller_fields_[] = {
-    py::dyn::any_field("_name",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_name; }),
-    py::dyn::any_field("_args",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_args; }),
-    py::dyn::any_field("_kwargs",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_kwargs; }),
+    py::dyn::any_field("_snk_name",
+        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_snk_name; }),
+    py::dyn::any_field("_snk_args",
+        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_snk_args; }),
+    py::dyn::any_field("_snk_kwargs",
+        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_snk_kwargs; }),
 };
 inline const py::dyn::Param snk_dyn_methodcaller_params0_[] =
         {{"name", 1, false}, {"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};

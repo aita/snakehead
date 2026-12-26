@@ -12,7 +12,7 @@ class IllegalWeekdayError(ValueError): heap
 enum Month(IntEnum): JANUARY = 1, FEBRUARY = 2, MARCH = 3, APRIL = 4, MAY = 5, JUNE = 6, JULY = 7, AUGUST = 8, SEPTEMBER = 9, OCTOBER = 10, NOVEMBER = 11, DECEMBER = 12
 enum Day(IntEnum): MONDAY = 0, TUESDAY = 1, WEDNESDAY = 2, THURSDAY = 3, FRIDAY = 4, SATURDAY = 5, SUNDAY = 6
 class _Names: heap
-  field _names: Any
+  field _snk_names: Any
   def __init__(names: Any) -> None: noalloc; escapes names
   def __getitem__(i: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate; escapes i
   def __len__() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError; may allocate
@@ -33,7 +33,7 @@ class Calendar: heap
   def setfirstweekday(firstweekday: int) -> None: noalloc
   def iterweekdays() -> Iterator[int]: may allocate; escapes self
   def itermonthdates(year: int, month: int) -> Iterator[date]: may allocate; escapes self, year, month
-  def _weeks_of_dates(year: Any, month: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, BaseException; may allocate; escapes self
+  def _snk_weeks_of_dates(year: Any, month: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, BaseException; may allocate; escapes self
   def itermonthdays(year: int, month: int) -> Iterator[Any]: may allocate; escapes self, year, month
   def itermonthdays2(year: int, month: int) -> Iterator[Any]: may allocate; escapes self, year, month
   def itermonthdays3(year: int, month: int) -> Iterator[Any]: may allocate; escapes self, year, month
@@ -89,4 +89,4 @@ def Calendar_itermonthdays4(self: Calendar, year: int, month: int) -> Iterator[A
 def _genexpr_435_20_gen(_gen_iter: Any, _gen_read_colwidth: Callable[[], Any], _gen_self: Any, theyear: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, BaseException; may allocate; escapes _gen_iter, _gen_read_colwidth, _gen_self, theyear
 def _genexpr_439_22_gen(_gen_iter: Any, _gen_read_header: Callable[[], Any]) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, BaseException; may allocate; escapes _gen_iter, _gen_read_header
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError; may allocate
-cpp-interface 8511435c206e33cc9c13aa864960381d
+cpp-interface a05111cb0871a8badc8623cc367b6121

@@ -460,16 +460,16 @@ void GzipFile::init_(std::variant<::snk::snakehead_files::PathLike*, str, std::m
         value_2 = _gzipreader_1;  SNK_KEEP(value_2);
     }
     this->_gzip = value_2;  SNK_DROP(value_2);
-    this->_reader = this->_gzip;
+    this->_snk_reader = this->_gzip;
     if (this->_writes) {
         SNK_TRY {
             _write_header(compresslevel, mtime);  SNK_CHECK(256);
         } SNK_EXCEPT_OF(Exception, (ValueError, OSError, ::snk::struct_::error)) {
-            _abandon();  SNK_CHECK(258);
+            _snk_abandon();  SNK_CHECK(258);
             // L259: raise
             SNK_REQUIRE(py::reraise(), 259);  SNK_PASS();
         } SNK_END_TRY
-        _finish_when_dropped();  SNK_CHECK(260);
+        _snk_finish_when_dropped();  SNK_CHECK(260);
     }
 }
 
@@ -577,8 +577,8 @@ void GzipFile::_write_header(Int compresslevel, Optional<double> mtime)
             SNK_CHECK(297);
 }
 
-// L300: def _packed(self, data: bytes) -> bytes:
-SNK_SMALL bytes GzipFile::_packed(bytes data)
+// L300: def _snk_packed(self, data: bytes) -> bytes:
+SNK_SMALL bytes GzipFile::_snk_packed(bytes data)
 {
     SNK_LIB_FRAME(bytes);
 
@@ -613,8 +613,8 @@ bytes GzipFile::_pack_waiting()
     return compress_1;
 }
 
-// L314: def _rest(self) -> bytes:
-bytes GzipFile::_rest()
+// L314: def _snk_rest(self) -> bytes:
+bytes GzipFile::_snk_rest()
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), this, (bytes) packed, (bytes) value_1, (bytes) end, (bytes) snk_u,

@@ -354,14 +354,14 @@ class JSONDecoder:
         self.object_pairs_hook = object_pairs_hook
         self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the keys)
         # no hook: json._scan reads the document
-        self._plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
+        self._snk_plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
 
     def decode(self, s: str) -> Any:
         """Return the Python representation of ``s`` (a ``str`` instance
         containing a JSON document).
 
         """
-        if self._plain:
+        if self._snk_plain:
             scanner = Scanner(s, self.strict)
             try:
                 obj = scanner.value(scanner.space(0))
@@ -378,7 +378,7 @@ class JSONDecoder:
         return obj
 
     def scan_once(self, s, idx):
-        if not self._plain:
+        if not self._snk_plain:
             return _scan_once(self, s, idx)
         if idx < 0:
             raise ValueError("idx cannot be negative")

@@ -63,11 +63,11 @@ struct _lru_cache_wrapper : Object {
     static const py::Descriptor descriptor;
     Any snk_u_ZuZuwrapped_Zu{};
     Any snk_u_ZuZuname_Zu{};
-    Any _maxsize{};
-    Any _typed{};
-    Any _results{};
-    Any _hits{};
-    Any _misses{};
+    Any _snk_maxsize{};
+    Any _snk_typed{};
+    Any _snk_results{};
+    Any _snk_hits{};
+    Any _snk_misses{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any function, Any maxsize, Any typed);
@@ -165,16 +165,16 @@ inline const py::dyn::Field snk_dynp_lru_cache_wrapper_fields_[] = {
         }),
     py::dyn::any_field("__name__",
         [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->snk_u_ZuZuname_Zu; }),
-    py::dyn::any_field("_maxsize",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_maxsize; }),
-    py::dyn::any_field("_typed",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_typed; }),
-    py::dyn::any_field("_results",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_results; }),
-    py::dyn::any_field("_hits",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_hits; }),
-    py::dyn::any_field("_misses",
-        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_misses; }),
+    py::dyn::any_field("_snk_maxsize",
+        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_snk_maxsize; }),
+    py::dyn::any_field("_snk_typed",
+        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_snk_typed; }),
+    py::dyn::any_field("_snk_results",
+        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_snk_results; }),
+    py::dyn::any_field("_snk_hits",
+        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_snk_hits; }),
+    py::dyn::any_field("_snk_misses",
+        [](Object* o) -> Any* { return &static_cast<_lru_cache_wrapper*>(o)->_snk_misses; }),
 };
 inline const py::dyn::Param snk_dynp_lru_cache_wrapper_params0_[] =
         {{"function", 0, false}, {"maxsize", 0, false}, {"typed", 0, false}};

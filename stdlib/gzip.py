@@ -250,14 +250,14 @@ class GzipFile(CompressedFile):
         self._waits = 0
         self._deflate: zlib._Compress | None = deflate
         self._gzip: _GzipReader | None = None if self._writes else _GzipReader(self._fp)
-        self._reader = self._gzip
+        self._snk_reader = self._gzip
         if self._writes:
             try:
                 self._write_header(compresslevel, mtime)
             except (ValueError, OSError, struct.error):
-                self._abandon()
+                self._snk_abandon()
                 raise
-            self._finish_when_dropped()
+            self._snk_finish_when_dropped()
 
     def __enter__(self) -> "GzipFile":
         self._check_closed()
@@ -297,7 +297,7 @@ class GzipFile(CompressedFile):
         self._fp.write(b"".join([b"\037\213\010", b"\10" if name else b"\0", seconds.to_bytes(4, "little"), effort, b"\xff",
                                  name + b"\0" if name else b""]))
 
-    def _packed(self, data: bytes) -> bytes:
+    def _snk_packed(self, data: bytes) -> bytes:
         self._waiting.append(data)
         self._waits += len(data)
         return self._pack_waiting() if self._waits >= GzipFile._ENOUGH else b""
@@ -311,7 +311,7 @@ class GzipFile(CompressedFile):
         self._crc = zlib.crc32(data, self._crc)
         return self._deflate.compress(data)
 
-    def _rest(self) -> bytes:
+    def _snk_rest(self) -> bytes:
         packed = self._pack_waiting()
         end = b"" if self._deflate is None else self._deflate.flush()
         return b"".join([packed, end, self._crc.to_bytes(4, "little"), (self._written & 0xFFFFFFFF).to_bytes(4, "little")])

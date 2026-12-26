@@ -62,36 +62,36 @@ g 297
 298 341 class methodcaller:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 32 299 def __init__(self, item, /, *items):
-38 300 self._items = (item,) + items
+38 300 self._snk_items = (item,) + items
 43 302 def __call__(self, obj, /):
-51 303 if len(self._items) == 1:
-54 304 return obj[self._items[0]]
-59 305 return tuple([obj[i] for i in self._items])
+51 303 if len(self._snk_items) == 1:
+54 304 return obj[self._snk_items[0]]
+59 305 return tuple([obj[i] for i in self._snk_items])
 74 307 def __repr__(self):
-80 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._items])})"
+80 308 return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
 96 326 def __init__(self, attr, /, *attrs):
-103 327 self._attrs = (attr,) + attrs
-112 328 for name in self._attrs:
+103 327 self._snk_attrs = (attr,) + attrs
+112 328 for name in self._snk_attrs:
 117 329 if not isinstance(name, str):
 119 330 raise TypeError("attribute name must be a string")
 127 332 def __call__(self, obj, /):
-135 333 if len(self._attrs) == 1:
-138 334 return _resolve(obj, self._attrs[0])
-143 335 return tuple([_resolve(obj, a) for a in self._attrs])
+135 333 if len(self._snk_attrs) == 1:
+138 334 return _resolve(obj, self._snk_attrs[0])
+143 335 return tuple([_resolve(obj, a) for a in self._snk_attrs])
 158 337 def __repr__(self):
-164 338 return f"operator.attrgetter({', '.join([repr(a) for a in self._attrs])})"
+164 338 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
 180 349 def __init__(self, name, /, *args, **kwargs):
-187 350 self._name = name
-188 351 if not isinstance(self._name, str):
+187 350 self._snk_name = name
+188 351 if not isinstance(self._snk_name, str):
 190 352 raise TypeError("method name must be a string")
-192 353 self._args = args
-193 354 self._kwargs = kwargs
+192 353 self._snk_args = args
+193 354 self._snk_kwargs = kwargs
 197 356 def __call__(self, obj, /):
-202 357 return getattr(obj, self._name)(*self._args, **self._kwargs)
+202 357 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
 213 359 def __repr__(self):
-222 360 args = [repr(self._name)]
-233 361 args.extend([repr(a) for a in self._args])
-246 362 args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+222 360 args = [repr(self._snk_name)]
+233 361 args.extend([repr(a) for a in self._snk_args])
+246 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
 266 363 return f"operator.methodcaller({', '.join(args)})"
 273 24 def eq(a, b, /):
 278 26 return a == b

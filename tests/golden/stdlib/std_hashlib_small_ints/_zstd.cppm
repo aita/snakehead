@@ -314,8 +314,8 @@ struct ZstdError : Exception {
 struct FrameInfo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Optional<Int> _decompressed_size{};
-    Int _dictionary_id{};
+    Optional<Int> _snk_decompressed_size{};
+    Int _snk_dictionary_id{};
     Any dyn_attrs_{};
 
     // L163: def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
@@ -348,7 +348,7 @@ struct FrameInfo : Object {
 struct ZstdDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _dict{};
+    Any _snk_dict{};
     bytes dict_content{};
     Int dict_id{};
     Any dyn_attrs_{};
@@ -423,7 +423,7 @@ struct ZstdCompressor : Object {
     static constexpr std::int64_t CONTINUE = 0;
     static constexpr std::int64_t FLUSH_BLOCK = 1;
     static constexpr std::int64_t FLUSH_FRAME = 2;
-    Any _stream{};
+    Any _snk_stream{};
     Int last_mode{};
     Any dyn_attrs_{};
 
@@ -433,8 +433,8 @@ struct ZstdCompressor : Object {
             Optional<dict<Int, Int>> options = Optional<dict<Int, Int>>{py::nothing},
             Any zstd_dict = Any());
 
-    // L475: def _run(self, data: bytes, mode: int) -> bytes:
-    SNK_SMALL bytes _run(bytes data, Int mode);
+    // L475: def _snk_run(self, data: bytes, mode: int) -> bytes:
+    SNK_SMALL bytes _snk_run(bytes data, Int mode);
 
     // L481: def compress(self, data: bytes, mode: int = 0) -> bytes:
     // Provide data to the compressor object.
@@ -501,8 +501,8 @@ struct ZstdCompressor : Object {
 struct ZstdDecompressor : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _stream{};
-    bytes _input{};
+    Any _snk_stream{};
+    bytes _snk_input{};
     bool eof{};
     bool needs_input{};
     bytes unused_data{};
@@ -695,16 +695,17 @@ inline const bool snk_dyn_ZstdError_registered_ = py::dyn::register_class(&snk_d
 
 // the names of class FrameInfo for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_FrameInfo_fields_[] = {
-    {"_decompressed_size",
+    {"_snk_decompressed_size",
         [](Object* o) -> Any { return py::dyn::boxed(
-        static_cast<FrameInfo*>(o)->_decompressed_size); },
+        static_cast<FrameInfo*>(o)->_snk_decompressed_size); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
-        static_cast<FrameInfo*>(o)->_decompressed_size = py::stored<Optional<Int>>(o, x); }, true},
-    {"_dictionary_id",
-        [](Object* o) -> Any { return py::box(static_cast<FrameInfo*>(o)->_dictionary_id); },
+        static_cast<FrameInfo*>(o)->_snk_decompressed_size = py::stored<Optional<Int>>(o, x); },
+        true},
+    {"_snk_dictionary_id",
+        [](Object* o) -> Any { return py::box(static_cast<FrameInfo*>(o)->_snk_dictionary_id); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<FrameInfo*>(o)->_dictionary_id = py::stored<Int>(o, x); }, true},
+        static_cast<FrameInfo*>(o)->_snk_dictionary_id = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_FrameInfo_params0_[] =
         {{"decompressed_size", 0, false}, {"dictionary_id", 0, false}};
@@ -741,8 +742,8 @@ inline const bool snk_dyn_FrameInfo_registered_ = py::dyn::register_class(&snk_d
 
 // the names of class ZstdDict for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_ZstdDict_fields_[] = {
-    py::dyn::any_field("_dict", [](Object* o) -> Any* { return &static_cast<ZstdDict*>(o)->_dict;
-        }),
+    py::dyn::any_field("_snk_dict",
+        [](Object* o) -> Any* { return &static_cast<ZstdDict*>(o)->_snk_dict; }),
     {"dict_content", [](Object* o) -> Any { return py::box(static_cast<ZstdDict*>(o)->dict_content);
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v);
         if (py::raised()) return; static_cast<ZstdDict*>(o)->dict_content = py::stored<bytes>(o, x);
@@ -792,8 +793,8 @@ inline const bool snk_dyn_ZstdDict_registered_ = py::dyn::register_class(&snk_dy
 
 // the names of class ZstdCompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_ZstdCompressor_fields_[] = {
-    py::dyn::any_field("_stream",
-        [](Object* o) -> Any* { return &static_cast<ZstdCompressor*>(o)->_stream; }),
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<ZstdCompressor*>(o)->_snk_stream; }),
     {"last_mode", [](Object* o) -> Any { return py::box(static_cast<ZstdCompressor*>(o)->last_mode);
         }, [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v);
         if (py::raised()) return; static_cast<ZstdCompressor*>(o)->last_mode =
@@ -809,11 +810,11 @@ inline const py::dyn::Param snk_dyn_ZstdCompressor_params3_[] = {{"mode", 0, tru
 inline const py::dyn::Param snk_dyn_ZstdCompressor_params4_[] = {{"size", 1, false}};
 inline const py::dyn::Method snk_dyn_ZstdCompressor_methods_[] = {
     {"__init__", snk_dyn_ZstdCompressor_params0_, 3, nullptr},
-    {"_run", snk_dyn_ZstdCompressor_params1_, 2,
+    {"_snk_run", snk_dyn_ZstdCompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<ZstdCompressor*>(o)->_run(a0_, a1_)); }},
+        return py::box(static_cast<ZstdCompressor*>(o)->_snk_run(a0_, a1_)); }},
     {"compress", snk_dyn_ZstdCompressor_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]);
@@ -851,11 +852,12 @@ inline const bool snk_dyn_ZstdCompressor_registered_ =
 
 // the names of class ZstdDecompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_ZstdDecompressor_fields_[] = {
-    py::dyn::any_field("_stream",
-        [](Object* o) -> Any* { return &static_cast<ZstdDecompressor*>(o)->_stream; }),
-    {"_input", [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->_input); },
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<ZstdDecompressor*>(o)->_snk_stream; }),
+    {"_snk_input",
+        [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->_snk_input); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
-        static_cast<ZstdDecompressor*>(o)->_input = py::stored<bytes>(o, x); }, true},
+        static_cast<ZstdDecompressor*>(o)->_snk_input = py::stored<bytes>(o, x); }, true},
     {"eof", [](Object* o) -> Any { return py::box(static_cast<ZstdDecompressor*>(o)->eof); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
         static_cast<ZstdDecompressor*>(o)->eof = x; }, true},

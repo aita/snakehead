@@ -76,14 +76,14 @@ void _lru_cache_wrapper::init_(Any function, Any maxsize, Any typed)
     // L50: self.__name__ = function.__name__
     Any tmp_1 = py::dyn::getattr(site_name_1, function);  SNK_KEEP(tmp_1); SNK_CHECK(50);
     this->snk_u_ZuZuname_Zu = py::stored<Any>(this, tmp_1);
-    this->_maxsize = py::stored<Any>(this, maxsize);
-    this->_typed = py::stored<Any>(this, typed);
-    // L53: self._results = {}
+    this->_snk_maxsize = py::stored<Any>(this, maxsize);
+    this->_snk_typed = py::stored<Any>(this, typed);
+    // L53: self._snk_results = {}
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_DROP(function, maxsize, tmp_1, typed); SNK_CHECK(53);
-    this->_results = py::stored<Any>(this, tmp_2);
-    this->_hits = py::stored<Any>(this, py::box(Int(0)));
-    this->_misses = py::stored<Any>(this, py::box(Int(0)));
+    this->_snk_results = py::stored<Any>(this, tmp_2);
+    this->_snk_hits = py::stored<Any>(this, py::box(Int(0)));
+    this->_snk_misses = py::stored<Any>(this, py::box(Int(0)));
 }
 
 // L57: def __call__(self, *args, **kwds):
@@ -131,13 +131,13 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
         }
                 SNK_DROP(_dyn_item_62_12, generator_1); SNK_CHECK(62);
     }
-    // L64: if self._typed:
+    // L64: if self._snk_typed:
     //          key = key + tuple([type(a) for a in args])
     //          if kwds:
     //              key = key + tuple([type(v) for v in kwds.values()])
     //      elif len(key) == 1 and (type(key[0]) is int or type(key[0]) is str):
     //          key = key[0]
-    bool tmp_4 = py::dyn::truth(this->_typed);  SNK_CHECK(64);
+    bool tmp_4 = py::dyn::truth(this->_snk_typed);  SNK_CHECK(64);
     if (tmp_4) {
         // L65: key = key + tuple([type(a) for a in args])
         list<Any> comp;  SNK_KEEP(comp);
@@ -199,12 +199,12 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
             }
         }
     }
-    results = this->_results;  SNK_KEEP(results);
+    results = this->_snk_results;  SNK_KEEP(results);
     result = py::dyn::callmethod(site_get_1, results, {key, _dyn_functools::_missing});
             SNK_KEEP(result); SNK_CHECK(71);
     // L72: if result is not _missing:
-    //          self._hits += 1
-    //          if self._maxsize is not None:   # the last used is the last in the dict
+    //          self._snk_hits += 1
+    //          if self._snk_maxsize is not None:   # the last used is the last in the dict
     //              del results[key]
     //              results[key] = result
     //          return result
@@ -212,21 +212,21 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {result, _dyn_functools::_missing}));
             SNK_CHECK(72);
     if (tmp_18) {
-        Any aug_item73_12 = this->_hits;  SNK_KEEP(aug_item73_12);
+        Any aug_item73_12 = this->_snk_hits;  SNK_KEEP(aug_item73_12);
         aug_item73_12 = py::dyn::iadd(aug_item73_12, py::box(Int(1)));
                 SNK_KEEP(aug_item73_12); SNK_CHECK(73);
-        this->_hits = py::stored<Any>(this, aug_item73_12);
-        if (!this->_maxsize.is_none()) {
+        this->_snk_hits = py::stored<Any>(this, aug_item73_12);
+        if (!this->_snk_maxsize.is_none()) {
             py::dyn::run(py::dyn::Op(46), "", {results, key});  SNK_CHECK(75);
             py::dyn::setitem(results, key, result);  SNK_CHECK(76);
         }
                 SNK_DROP(aug_item73_12);
         return result;
     }
-    Any aug_item78_8 = this->_misses;  SNK_KEEP(aug_item78_8);
+    Any aug_item78_8 = this->_snk_misses;  SNK_KEEP(aug_item78_8);
     aug_item78_8 = py::dyn::iadd(aug_item78_8, py::box(Int(1)));
             SNK_KEEP(aug_item78_8); SNK_CHECK(78);
-    this->_misses = py::stored<Any>(this, aug_item78_8);
+    this->_snk_misses = py::stored<Any>(this, aug_item78_8);
     // L79: result = self.__wrapped__(*args, **kwds)
     Any snk_u = py::box(this);  SNK_KEEP(snk_u);
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "list*1", {args});  SNK_KEEP(tmp_19); SNK_CHECK(79);
@@ -234,23 +234,23 @@ Any _lru_cache_wrapper::snk_u_ZuZucall_Zu(tuple_of<Any> _dyn_args, dict<str, Any
             SNK_KEEP(tmp_20); SNK_CHECK(79);
     result = py::dyn::run(py::dyn::Op(36), "__wrapped__/*", {snk_u, tmp_19, tmp_20});
             SNK_KEEP(result); SNK_CHECK(79);
-    if (this->_maxsize.is_none()) {
+    if (this->_snk_maxsize.is_none()) {
         py::dyn::setitem(results, key, result);  SNK_CHECK(81);
     } else {
-        // L82: elif self._maxsize > 0:
-        //          if key not in results and len(results) >= self._maxsize:
+        // L82: elif self._snk_maxsize > 0:
+        //          if key not in results and len(results) >= self._snk_maxsize:
         //              del results[next(iter(results))]
         //          results[key] = result
-        bool tmp_21 = py::dyn::gt(this->_maxsize, py::box(Int(0)));  SNK_CHECK(82);
+        bool tmp_21 = py::dyn::gt(this->_snk_maxsize, py::box(Int(0)));  SNK_CHECK(82);
         if (tmp_21) {
-            // L83: if key not in results and len(results) >= self._maxsize:
+            // L83: if key not in results and len(results) >= self._snk_maxsize:
             //          del results[next(iter(results))]
             bool tmp_22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {key, results}));
                     SNK_CHECK(83);
             if (tmp_22) {
                 Int tmp_23 = py::dyn::len(results);  SNK_KEEP(tmp_23); SNK_CHECK(83);
                 Any snk_u_1 = py::box(tmp_23);  SNK_KEEP(snk_u_1);
-                bool tmp_24 = py::dyn::ge(snk_u_1, this->_maxsize);  SNK_CHECK(83);
+                bool tmp_24 = py::dyn::ge(snk_u_1, this->_snk_maxsize);  SNK_CHECK(83);
                 if (tmp_24) {
                     // L84: del results[next(iter(results))]
                     Any tmp_25 = py::dyn::iterator_of(results);  SNK_KEEP(tmp_25); SNK_CHECK(84);
@@ -273,12 +273,13 @@ Any _lru_cache_wrapper::cache_info()
 {
     SNK_LIB_FRAME(Any);
 
-    // L90: return CacheInfo(self._hits, self._misses, self._maxsize, len(self._results))
-    Any hits = this->_hits;
-    Any misses = this->_misses;
-    Any maxsize = this->_maxsize;
+    // L90: return CacheInfo(self._snk_hits, self._snk_misses, self._snk_maxsize,
+    //         len(self._snk_results))
+    Any hits = this->_snk_hits;
+    Any misses = this->_snk_misses;
+    Any maxsize = this->_snk_maxsize;
             SNK_ROOTS_IN(py::ctx(), this, hits, misses, maxsize, (Any) currsize);
-    Int tmp_1 = py::dyn::len(this->_results);  SNK_CHECK(90);
+    Int tmp_1 = py::dyn::len(this->_snk_results);  SNK_CHECK(90);
     Any currsize = py::box(tmp_1);  SNK_KEEP(currsize);
     return py::box(py::init(py::make<CacheInfo>(), hits, misses, maxsize, currsize));
 }
@@ -290,9 +291,9 @@ void _lru_cache_wrapper::cache_clear()
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS_IN(py::ctx(), this);
-    py::dyn::callmethod(site_clear_1, this->_results, {});  SNK_CHECK(94);
-    this->_hits = py::stored<Any>(this, py::box(Int(0)));
-    this->_misses = py::stored<Any>(this, py::box(Int(0)));
+    py::dyn::callmethod(site_clear_1, this->_snk_results, {});  SNK_CHECK(94);
+    this->_snk_hits = py::stored<Any>(this, py::box(Int(0)));
+    this->_snk_misses = py::stored<Any>(this, py::box(Int(0)));
 }
 
 // L98: def cache_parameters(self):
@@ -300,9 +301,9 @@ Any _lru_cache_wrapper::cache_parameters()
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
 
-    // L99: return {"maxsize": self._maxsize, "typed": self._typed}
+    // L99: return {"maxsize": self._snk_maxsize, "typed": self._snk_typed}
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("maxsize")), this->_maxsize, py::box(str("typed")), this->_typed});
+            {py::box(str("maxsize")), this->_snk_maxsize, py::box(str("typed")), this->_snk_typed});
             SNK_CHECK(99);
     return tmp_1;
 }
@@ -449,11 +450,11 @@ void _lru_cache_wrapper::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->snk_u_ZuZuwrapped_Zu);
     py::trace(t, this->snk_u_ZuZuname_Zu);
-    py::trace(t, this->_maxsize);
-    py::trace(t, this->_typed);
-    py::trace(t, this->_results);
-    py::trace(t, this->_hits);
-    py::trace(t, this->_misses);
+    py::trace(t, this->_snk_maxsize);
+    py::trace(t, this->_snk_typed);
+    py::trace(t, this->_snk_results);
+    py::trace(t, this->_snk_hits);
+    py::trace(t, this->_snk_misses);
     py::trace(t, this->dyn_attrs_);
 }
 

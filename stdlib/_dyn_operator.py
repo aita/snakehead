@@ -297,15 +297,15 @@ class itemgetter:
     """
 
     def __init__(self, item, /, *items):
-        self._items = (item,) + items
+        self._snk_items = (item,) + items
 
     def __call__(self, obj, /):
-        if len(self._items) == 1:
-            return obj[self._items[0]]
-        return tuple([obj[i] for i in self._items])
+        if len(self._snk_items) == 1:
+            return obj[self._snk_items[0]]
+        return tuple([obj[i] for i in self._snk_items])
 
     def __repr__(self):
-        return f"operator.itemgetter({', '.join([repr(i) for i in self._items])})"
+        return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
 
 
 def _resolve(obj, attr):
@@ -324,18 +324,18 @@ class attrgetter:
     """
 
     def __init__(self, attr, /, *attrs):
-        self._attrs = (attr,) + attrs
-        for name in self._attrs:
+        self._snk_attrs = (attr,) + attrs
+        for name in self._snk_attrs:
             if not isinstance(name, str):
                 raise TypeError("attribute name must be a string")
 
     def __call__(self, obj, /):
-        if len(self._attrs) == 1:
-            return _resolve(obj, self._attrs[0])
-        return tuple([_resolve(obj, a) for a in self._attrs])
+        if len(self._snk_attrs) == 1:
+            return _resolve(obj, self._snk_attrs[0])
+        return tuple([_resolve(obj, a) for a in self._snk_attrs])
 
     def __repr__(self):
-        return f"operator.attrgetter({', '.join([repr(a) for a in self._attrs])})"
+        return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
 
 
 class methodcaller:
@@ -347,17 +347,17 @@ class methodcaller:
     """
 
     def __init__(self, name, /, *args, **kwargs):
-        self._name = name
-        if not isinstance(self._name, str):
+        self._snk_name = name
+        if not isinstance(self._snk_name, str):
             raise TypeError("method name must be a string")
-        self._args = args
-        self._kwargs = kwargs
+        self._snk_args = args
+        self._snk_kwargs = kwargs
 
     def __call__(self, obj, /):
-        return getattr(obj, self._name)(*self._args, **self._kwargs)
+        return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
 
     def __repr__(self):
-        args = [repr(self._name)]
-        args.extend([repr(a) for a in self._args])
-        args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+        args = [repr(self._snk_name)]
+        args.extend([repr(a) for a in self._snk_args])
+        args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
         return f"operator.methodcaller({', '.join(args)})"

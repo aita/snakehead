@@ -255,7 +255,7 @@ class LZMACompressor:
         chain = b"" if filters is None else _packed_chain(filters)
         reply = _open_compress(format, CHECK_CRC64 if check == -1 else check, level, chain, filters is not None)
         _raise(reply)
-        self._stream: Any = _made(reply)
+        self._snk_stream: Any = _made(reply)
 
     def compress(self, data: bytes, /) -> bytes:
         """Provide data to the compressor object.
@@ -265,7 +265,7 @@ class LZMACompressor:
         When you have finished providing data to the compressor, call the
         flush() method to finish the compression process.
         """
-        reply = _compress(self._stream, data, False)
+        reply = _compress(self._snk_stream, data, False)
         _raise(reply)
         return _data(reply)
 
@@ -276,7 +276,7 @@ class LZMACompressor:
 
         The compressor object may not be used after this method is called.
         """
-        reply = _compress(self._stream, b"", True)
+        reply = _compress(self._snk_stream, b"", True)
         _raise(reply)
         return _data(reply)
 
@@ -318,9 +318,9 @@ class LZMADecompressor:
             raise ValueError(f"Invalid container format: {format}")
         reply = _open_decompress(format, limit, b"" if filters is None else _packed_chain(filters))
         _raise(reply)
-        self._stream: Any = _made(reply)
-        self._input: bytes = b""
-        self.check: int = _check_of(self._stream)
+        self._snk_stream: Any = _made(reply)
+        self._snk_input: bytes = b""
+        self.check: int = _check_of(self._snk_stream)
         self.eof: bool = False
         self.needs_input: bool = True
         self.unused_data: bytes = b""
@@ -346,10 +346,10 @@ class LZMADecompressor:
             raise OverflowError("Python int too large to convert to C ssize_t")
         if self.eof:
             raise EOFError("Already at end of stream")
-        given = self._input + data if self._input else data
-        self._input = b""
-        reply = _decompress(self._stream, given, max_length)
-        self.check = _check_of(self._stream)
+        given = self._snk_input + data if self._snk_input else data
+        self._snk_input = b""
+        reply = _decompress(self._snk_stream, given, max_length)
+        self.check = _check_of(self._snk_stream)
         _raise(reply)
         out = _data(reply)
         left = _left(reply)
@@ -359,7 +359,7 @@ class LZMADecompressor:
             self.needs_input = False
             self.unused_data = rest
         else:
-            self._input = rest
+            self._snk_input = rest
             # (with the output full, liblzma may hold more of it)
             self.needs_input = not rest and len(out) != max_length
         return out

@@ -44,28 +44,28 @@ __all__ = [
 
 class _LzmaDecoder(Decoder):
     def __init__(self, format: int, filters: list[Any] | None) -> None:
-        self._format: int = format
-        self._filters: list[Any] | None = filters
-        self._stream: LZMADecompressor = LZMADecompressor(format, None, filters)
+        self._snk_format: int = format
+        self._snk_filters: list[Any] | None = filters
+        self._snk_stream: LZMADecompressor = LZMADecompressor(format, None, filters)
 
     def decompress(self, data: bytes, max_length: int) -> bytes:
-        return self._stream.decompress(data, max_length)
+        return self._snk_stream.decompress(data, max_length)
 
     def ended(self) -> bool:
-        return self._stream.eof
+        return self._snk_stream.eof
 
     def needs_input(self) -> bool:
-        return self._stream.needs_input
+        return self._snk_stream.needs_input
 
     def unused_data(self) -> bytes:
-        return self._stream.unused_data
+        return self._snk_stream.unused_data
 
     def another(self) -> Decoder:
-        return _LzmaDecoder(self._format, self._filters)
+        return _LzmaDecoder(self._snk_format, self._snk_filters)
 
     def follows(self, data: bytes, max_length: int) -> bytes | None:
         try:
-            return self._stream.decompress(data, max_length)
+            return self._snk_stream.decompress(data, max_length)
         except LZMAError:
             return None
 
@@ -141,20 +141,21 @@ class LZMAFile(CompressedFile):
             try:
                 decoder = _LzmaDecoder(FORMAT_AUTO if format is None else format, filters)
             except (ValueError, LZMAError, TypeError):
-                self._abandon()
+                self._snk_abandon()
                 raise
-            self._reader = DecompressReader(self._fp, decoder)
+            self._snk_reader = DecompressReader(self._fp, decoder)
         else:
-            self._finish_when_dropped()
+            self._snk_finish_when_dropped()
 
     def __enter__(self) -> "LZMAFile":
-        self._check_closed()
+        if self.closed:
+            raise ValueError("I/O operation on closed file.")
         return self
 
-    def _packed(self, data: bytes) -> bytes:
+    def _snk_packed(self, data: bytes) -> bytes:
         return b"" if self._compressor is None else self._compressor.compress(data)
 
-    def _rest(self) -> bytes:
+    def _snk_rest(self) -> bytes:
         return b"" if self._compressor is None else self._compressor.flush()
 
 

@@ -110,11 +110,11 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
     // L95: def __enter__(self) -> "BZ2File":
     SNK_SMALL BZ2File* enter_();
 
-    // L99: def _packed(self, data: bytes) -> bytes:
-    SNK_SMALL bytes _packed(bytes data) override;
+    // L99: def _snk_packed(self, data: bytes) -> bytes:
+    SNK_SMALL bytes _snk_packed(bytes data) override;
 
-    // L102: def _rest(self) -> bytes:
-    SNK_SMALL bytes _rest() override;
+    // L102: def _snk_rest(self) -> bytes:
+    SNK_SMALL bytes _snk_rest() override;
 
     // L105: def readline(self, size: int | None = -1) -> bytes:
     // Read a line of uncompressed bytes from the file.
@@ -236,13 +236,13 @@ inline const py::dyn::Method snk_dyn_BZ2File_methods_[] = {
     {"__enter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<BZ2File*>(o)->enter_()); }},
-    {"_packed", snk_dyn_BZ2File_params2_, 1,
+    {"_snk_packed", snk_dyn_BZ2File_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<BZ2File*>(o)->_packed(a0_)); }},
-    {"_rest", nullptr, 0,
+        return py::box(static_cast<BZ2File*>(o)->_snk_packed(a0_)); }},
+    {"_snk_rest", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<BZ2File*>(o)->_rest()); }},
+         return py::box(static_cast<BZ2File*>(o)->_snk_rest()); }},
     {"readline", snk_dyn_BZ2File_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0])

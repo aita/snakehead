@@ -13,17 +13,17 @@ g 79
 80 341 class methodcaller:
 file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 30 349 def __init__(self, name, /, *args, **kwargs):
-37 350 self._name = name
-38 351 if not isinstance(self._name, str):
+37 350 self._snk_name = name
+38 351 if not isinstance(self._snk_name, str):
 40 352 raise TypeError("method name must be a string")
-42 353 self._args = args
-43 354 self._kwargs = kwargs
+42 353 self._snk_args = args
+43 354 self._snk_kwargs = kwargs
 47 356 def __call__(self, obj, /):
-52 357 return getattr(obj, self._name)(*self._args, **self._kwargs)
+52 357 return getattr(obj, self._snk_name)(*self._snk_args, **self._snk_kwargs)
 63 359 def __repr__(self):
-72 360 args = [repr(self._name)]
-83 361 args.extend([repr(a) for a in self._args])
-96 362 args.extend([f"{k}={v!r}" for k, v in self._kwargs.items()])
+72 360 args = [repr(self._snk_name)]
+83 361 args.extend([repr(a) for a in self._snk_args])
+96 362 args.extend([f"{k}={v!r}" for k, v in self._snk_kwargs.items()])
 116 363 return f"operator.methodcaller({', '.join(args)})"
 file dynamic_named_only.cppm dynamic_named_only.py
 29 7 class Tool:

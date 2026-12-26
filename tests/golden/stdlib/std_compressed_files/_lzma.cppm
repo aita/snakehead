@@ -122,7 +122,7 @@ struct LZMAError : Exception {
 struct LZMACompressor : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _stream{};
+    Any _snk_stream{};
     Any dyn_attrs_{};
 
     // L242: def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
@@ -161,8 +161,8 @@ struct LZMACompressor : Object {
 struct LZMADecompressor : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _stream{};
-    bytes _input{};
+    Any _snk_stream{};
+    bytes _snk_input{};
     Int check{};
     bool eof{};
     bool needs_input{};
@@ -302,8 +302,8 @@ inline const bool snk_dyn_LZMAError_registered_ = py::dyn::register_class(&snk_d
 
 // the names of class LZMACompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_LZMACompressor_fields_[] = {
-    py::dyn::any_field("_stream",
-        [](Object* o) -> Any* { return &static_cast<LZMACompressor*>(o)->_stream; }),
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<LZMACompressor*>(o)->_snk_stream; }),
 };
 inline const py::dyn::Param snk_dyn_LZMACompressor_params0_[] =
         {{"format", 0, true}, {"check", 0, true}, {"preset", 0, true}, {"filters", 0, true}};
@@ -357,11 +357,12 @@ inline const bool snk_dyn_LZMACompressor_registered_ =
 
 // the names of class LZMADecompressor for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_LZMADecompressor_fields_[] = {
-    py::dyn::any_field("_stream",
-        [](Object* o) -> Any* { return &static_cast<LZMADecompressor*>(o)->_stream; }),
-    {"_input", [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->_input); },
+    py::dyn::any_field("_snk_stream",
+        [](Object* o) -> Any* { return &static_cast<LZMADecompressor*>(o)->_snk_stream; }),
+    {"_snk_input",
+        [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->_snk_input); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
-        static_cast<LZMADecompressor*>(o)->_input = py::stored<bytes>(o, x); }, true},
+        static_cast<LZMADecompressor*>(o)->_snk_input = py::stored<bytes>(o, x); }, true},
     {"check", [](Object* o) -> Any { return py::box(static_cast<LZMADecompressor*>(o)->check); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<LZMADecompressor*>(o)->check = py::stored<Int>(o, x); }, true},

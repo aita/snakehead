@@ -161,19 +161,19 @@ class FrameInfo:
     """Information about a Zstandard frame."""
 
     def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
-        self._decompressed_size: int | None = decompressed_size
-        self._dictionary_id: int = dictionary_id
+        self._snk_decompressed_size: int | None = decompressed_size
+        self._snk_dictionary_id: int = dictionary_id
 
     @property
     def decompressed_size(self) -> int | None:
-        return self._decompressed_size
+        return self._snk_decompressed_size
 
     @property
     def dictionary_id(self) -> int:
-        return self._dictionary_id
+        return self._snk_dictionary_id
 
     def __repr__(self) -> str:
-        return f"FrameInfo(decompressed_size={self._decompressed_size}, dictionary_id={self._dictionary_id})"
+        return f"FrameInfo(decompressed_size={self._snk_decompressed_size}, dictionary_id={self._snk_dictionary_id})"
 
 
 def get_frame_info(frame_buffer: bytes) -> FrameInfo:
@@ -227,7 +227,7 @@ class ZstdDict:
         if len(dict_content) < 8:
             raise ValueError("Zstandard dictionary content too short (must have at least eight bytes)")
         reply = _open_dict(dict_content)
-        self._dict: Any = _made(reply)
+        self._snk_dict: Any = _made(reply)
         self.dict_content: bytes = dict_content
         self.dict_id: int = _left(reply)
         if not is_raw and self.dict_id == 0:
@@ -434,7 +434,7 @@ def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
         how = zstd_dict[1]
     if not isinstance(given, ZstdDict):
         raise TypeError("zstd_dict argument should be a ZstdDict object.")
-    _raise(_load_dict(stream, given._dict, how))
+    _raise(_load_dict(stream, given._snk_dict, how))
 
 
 class ZstdCompressor:
@@ -460,20 +460,20 @@ class ZstdCompressor:
             raise TypeError("Only one of level or options should be used.")
         reply = _open(True)
         _raise(reply)
-        self._stream: Any = _made(reply)
+        self._snk_stream: Any = _made(reply)
         self.last_mode: int = 2
         if level is not None:
             if not -2147483648 <= level <= 2147483647:
                 lowest, highest = _bounds(100, True)
                 raise ValueError(f"illegal compression level; the valid range is [{lowest}, {highest}]")
-            _raise(_set_parameter(self._stream, 100, level))
+            _raise(_set_parameter(self._snk_stream, 100, level))
         if options is not None:
-            _set_options(self._stream, options)
+            _set_options(self._snk_stream, options)
         if zstd_dict is not None:
-            _set_dict(self._stream, zstd_dict, 1)
+            _set_dict(self._snk_stream, zstd_dict, 1)
 
-    def _run(self, data: bytes, mode: int) -> bytes:
-        reply = _compress(self._stream, data, mode)
+    def _snk_run(self, data: bytes, mode: int) -> bytes:
+        reply = _compress(self._snk_stream, data, mode)
         self.last_mode = mode if _failure(reply) == 0 else 2
         _raise(reply)
         return _data(reply)
@@ -492,7 +492,7 @@ class ZstdCompressor:
         if not 0 <= mode <= 2:
             raise ValueError("mode argument wrong value, it should be one of ZstdCompressor.CONTINUE, "
                              "ZstdCompressor.FLUSH_BLOCK, ZstdCompressor.FLUSH_FRAME.")
-        return self._run(data, mode)
+        return self._snk_run(data, mode)
 
     def flush(self, mode: int = 2) -> bytes:
         """Finish the compression process.
@@ -508,7 +508,7 @@ class ZstdCompressor:
         if not 1 <= mode <= 2:
             raise ValueError("mode argument wrong value, it should be ZstdCompressor.FLUSH_FRAME or "
                              "ZstdCompressor.FLUSH_BLOCK.")
-        return self._run(b"", mode)
+        return self._snk_run(b"", mode)
 
     def set_pledged_input_size(self, size: int | None, /) -> None:
         """Set the uncompressed content size to be written into the frame header.
@@ -529,7 +529,7 @@ class ZstdCompressor:
             raise ValueError("size argument should be a positive int less than 18446744073709551614")
         if self.last_mode != 2:
             raise ValueError("set_pledged_input_size() method must be called when last_mode == FLUSH_FRAME")
-        _raise(_pledge(self._stream, -1 if size is None else size))
+        _raise(_pledge(self._snk_stream, -1 if size is None else size))
 
 
 class ZstdDecompressor:
@@ -547,15 +547,15 @@ class ZstdDecompressor:
     def __init__(self, zstd_dict: Any = None, options: dict[int, int] | None = None) -> None:
         reply = _open(False)
         _raise(reply)
-        self._stream: Any = _made(reply)
-        self._input: bytes = b""
+        self._snk_stream: Any = _made(reply)
+        self._snk_input: bytes = b""
         self.eof: bool = False
         self.needs_input: bool = True
         self.unused_data: bytes = b""
         if zstd_dict is not None:
-            _set_dict(self._stream, zstd_dict, 0)
+            _set_dict(self._snk_stream, zstd_dict, 0)
         if options is not None:
-            _set_options(self._stream, options)
+            _set_options(self._snk_stream, options)
 
     def decompress(self, data: bytes, max_length: int = -1) -> bytes:
         """Decompress *data*, returning uncompressed bytes if possible, or b'' otherwise.
@@ -584,10 +584,10 @@ class ZstdDecompressor:
         limit = _c_size(max_length)
         if self.eof:
             raise EOFError("Already at the end of a Zstandard frame.")
-        given = self._input + data if self._input else data
-        self._input = b""
+        given = self._snk_input + data if self._snk_input else data
+        self._snk_input = b""
         self.needs_input = True
-        reply = _decompress(self._stream, given, limit)
+        reply = _decompress(self._snk_stream, given, limit)
         _raise(reply)
         out = _data(reply)
         left = _left(reply)
@@ -597,7 +597,7 @@ class ZstdDecompressor:
             self.needs_input = False
             self.unused_data = rest
         else:
-            self._input = rest
+            self._snk_input = rest
             # (with the output full, libzstd may hold more of it)
             self.needs_input = not rest and len(out) != max_length
         return out

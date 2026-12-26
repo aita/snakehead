@@ -199,14 +199,14 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
     // L286: def _write_header(self, compresslevel: int, mtime: float | None) -> None:
     void _write_header(Int compresslevel, Optional<double> mtime);
 
-    // L300: def _packed(self, data: bytes) -> bytes:
-    SNK_SMALL bytes _packed(bytes data) override;
+    // L300: def _snk_packed(self, data: bytes) -> bytes:
+    SNK_SMALL bytes _snk_packed(bytes data) override;
 
     // L305: def _pack_waiting(self) -> bytes:
     bytes _pack_waiting();
 
-    // L314: def _rest(self) -> bytes:
-    bytes _rest() override;
+    // L314: def _snk_rest(self) -> bytes:
+    bytes _snk_rest() override;
 
     // L319: def _check_read(self, caller: str) -> None:
     void _check_read(str caller);
@@ -482,16 +482,16 @@ inline const py::dyn::Method snk_dyn_GzipFile_methods_[] = {
         const auto a1_ = py::dyn::to_union<Optional<double>>(a[1], "float | None");
         if (py::raised()) return Any(); static_cast<GzipFile*>(o)->_write_header(a0_, a1_);
         return Any(); }},
-    {"_packed", snk_dyn_GzipFile_params4_, 1,
+    {"_snk_packed", snk_dyn_GzipFile_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<GzipFile*>(o)->_packed(a0_)); }},
+        return py::box(static_cast<GzipFile*>(o)->_snk_packed(a0_)); }},
     {"_pack_waiting", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<GzipFile*>(o)->_pack_waiting()); }},
-    {"_rest", nullptr, 0,
+    {"_snk_rest", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<GzipFile*>(o)->_rest()); }},
+         return py::box(static_cast<GzipFile*>(o)->_snk_rest()); }},
     {"_check_read", snk_dyn_GzipFile_params7_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();

@@ -70,7 +70,7 @@ SNK_SMALL void Text_::init_()
 {
     SNK_ROOTS_IN(py::ctx(), this);
 
-    this->_parts = py::stored<Any>(this, py::box(list<Any>()));
+    this->_snk_parts = py::stored<Any>(this, py::box(list<Any>()));
 }
 
 // L58: def write(self, text):
@@ -79,7 +79,7 @@ SNK_SMALL void Text_::write(Any text)
     SNK_LIB_FRAME(void);
 
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS_IN(py::ctx(), this);
-    py::dyn::callmethod(site_append_1, this->_parts, {text});  SNK_CHECK(59);
+    py::dyn::callmethod(site_append_1, this->_snk_parts, {text});  SNK_CHECK(59);
 }
 
 // L61: def getvalue(self):
@@ -88,8 +88,9 @@ SNK_SMALL Any Text_::getvalue()
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_join_1{"join"};  SNK_ROOTS_IN(py::ctx(), this);
-    // L62: return "".join(self._parts)
-    str tmp_1 = py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {this->_parts}));
+    // L62: return "".join(self._snk_parts)
+    str tmp_1 =
+            py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {this->_snk_parts}));
             SNK_CHECK(62);
     return py::box(tmp_1);
 }
@@ -1913,7 +1914,7 @@ const py::Descriptor Output_::descriptor{"pprint._Output", nullptr, &Output_::gc
 
 void Text_::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_parts);
+    py::trace(t, this->_snk_parts);
     py::trace(t, this->dyn_attrs_);
 }
 

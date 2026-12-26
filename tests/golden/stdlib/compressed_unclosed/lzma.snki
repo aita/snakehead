@@ -2,9 +2,9 @@ snakehead-interface 1
 module lzma (../../stdlib/lzma.py)
 imports io _lzma compression compression._streams snakehead_files
 class _LzmaDecoder(compression._streams.Decoder): heap
-  field _format: int
-  field _filters: list[Any] | None
-  field _stream: LZMADecompressor
+  field _snk_format: int
+  field _snk_filters: list[Any] | None
+  field _snk_stream: LZMADecompressor
   def __init__(format: int, filters: list[Any] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes format, filters
   def decompress(data: bytes, max_length: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, EOFError, Exception, MemoryError; may allocate; escapes data
   def ended() -> bool: noalloc
@@ -16,8 +16,8 @@ class LZMAFile(compression._streams.CompressedFile): heap
   field _compressor: LZMACompressor | None
   def __init__(filename: PathLike | _BinaryBase | str, mode: str, format: int | None, check: int, preset: int | None, filters: list[Any] | None) -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate; escapes self, filename, mode, format, check, preset, filters
   def __enter__() -> LZMAFile: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
-  def _packed(data: bytes) -> bytes: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError; may allocate
-  def _rest() -> bytes: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError; may allocate
+  def _snk_packed(data: bytes) -> bytes: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError; may allocate
+  def _snk_rest() -> bytes: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError; may allocate
 def open(filename: PathLike | _BinaryBase | str, mode: str, format: int | None, check: int, preset: int | None, filters: list[Any] | None, encoding: str | None, errors: str | None, newline: str | None) -> LZMAFile | TextIOWrapper: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, KeyboardInterrupt, UnicodeEncodeError, BaseException; may allocate; escapes filename, format, check, preset, filters, encoding, errors, newline
 def $init() -> None: may allocate
-cpp-interface 0cf22dd38da0b55bd69e2dcb54605c46
+cpp-interface c9eefb55f6a0dddde1493590a85a6bf4

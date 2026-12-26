@@ -126,8 +126,8 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_DROP(boolop, boolop_2, boolop_3); SNK_CHECK(355);
     this->memo = py::stored<Any>(this, tmp_4);
-    // L357: self._plain: bool = not (object_hook or parse_float or parse_int or parse_constant or
-    //         object_pairs_hook)
+    // L357: self._snk_plain: bool = not (object_hook or parse_float or parse_int or parse_constant
+    //         or object_pairs_hook)
     bool tmp_5 = py::dyn::truth(object_hook);  SNK_DROP(object_hook); SNK_CHECK(357);
     bool or_1 = tmp_5;
     if (!or_1) {
@@ -149,7 +149,7 @@ void JSONDecoder::init_(Any object_hook, Any parse_float, Any parse_int, Any par
         bool tmp_9 = py::dyn::truth(object_pairs_hook);  SNK_CHECK(357);
         or_1 = tmp_9;
     }
-    this->_plain = !or_1;
+    this->_snk_plain = !or_1;
 }
 
 // L359: def decode(self, s: str) -> Any:
@@ -170,7 +170,7 @@ Any JSONDecoder::decode(str s)
     Any end = py::dyn::unbound();  SNK_CHECK(360);
             SNK_ROOTS_IN(py::ctx(), this, s, scanner, obj, stop, end, (Any) boolop, (str) tmp_5,
                     (Int) tmp_7, (Int) tmp_12, (std::pair<Any, Int>) raw_decode_1, (Int) tmp_15);
-    if (this->_plain) {
+    if (this->_snk_plain) {
         // L365: scanner = Scanner(s, self.strict)
         bool tmp_1 = py::dyn::to_bool(this->strict);  SNK_CHECK(365);
         ::snk::json::_scan::Scanner* scanner_1 =
@@ -259,7 +259,7 @@ Any JSONDecoder::scan_once(Any s, Any idx)
     Any obj = py::dyn::unbound();  SNK_CHECK(381);
             SNK_ROOTS_IN(py::ctx(), this, s, idx, scanner, obj, (str) tmp_2, (Any) tmp_6, (str) msg,
                     (str) tmp_7, (Int) tmp_9, (Any) tmp_11);
-    if (!this->_plain) {
+    if (!this->_snk_plain) {
         // L382: return _scan_once(self, s, idx)
         Any _scan_once_1 = decoder::_scan_once(py::box(this), s, idx);  SNK_CHECK(382);
         return _scan_once_1;
@@ -1490,7 +1490,7 @@ void JSONDecoder::trace_fields(py::Tracer& t) const
     py::trace(t, this->strict);
     py::trace(t, this->object_pairs_hook);
     py::trace(t, this->memo);
-    py::trace(t, this->_plain);
+    py::trace(t, this->_snk_plain);
     py::trace(t, this->dyn_attrs_);
 }
 

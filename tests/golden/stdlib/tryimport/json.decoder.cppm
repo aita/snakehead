@@ -97,7 +97,7 @@ struct JSONDecoder : Object {
     Any strict{};
     Any object_pairs_hook{};
     Any memo{};
-    bool _plain{};
+    bool _snk_plain{};
     Any dyn_attrs_{};
 
     void init_(Any object_hook = Any(), Any parse_float = Any(), Any parse_int = Any(),
@@ -221,9 +221,9 @@ inline const py::dyn::Field snk_dyn_JSONDecoder_fields_[] = {
         [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->object_pairs_hook; }),
     py::dyn::any_field("memo", [](Object* o) -> Any* { return &static_cast<JSONDecoder*>(o)->memo;
         }),
-    {"_plain", [](Object* o) -> Any { return py::box(static_cast<JSONDecoder*>(o)->_plain); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        static_cast<JSONDecoder*>(o)->_plain = x; }, true},
+    {"_snk_plain", [](Object* o) -> Any { return py::box(static_cast<JSONDecoder*>(o)->_snk_plain);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<JSONDecoder*>(o)->_snk_plain = x; }, true},
 };
 inline const py::dyn::Param snk_dyn_JSONDecoder_params0_[] =
         {{"object_hook", 2, true}, {"parse_float", 2, true}, {"parse_int", 2, true},

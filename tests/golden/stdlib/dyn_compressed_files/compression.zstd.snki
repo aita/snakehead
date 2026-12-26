@@ -2,9 +2,9 @@ snakehead-interface 1
 module compression.zstd (../../stdlib/compression/zstd.py)
 imports io _zstd compression compression._streams snakehead_files
 class _ZstdDecoder(compression._streams.Decoder): heap
-  field _zstd_dict: Any
-  field _options: dict[int, int] | None
-  field _stream: ZstdDecompressor
+  field _snk_zstd_dict: Any
+  field _snk_options: dict[int, int] | None
+  field _snk_stream: ZstdDecompressor
   def __init__(zstd_dict: Any, options: dict[int, int] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes zstd_dict, options
   def decompress(data: bytes, max_length: int) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, EOFError, Exception, MemoryError; may allocate; escapes data, max_length
   def ended() -> bool: noalloc
@@ -17,9 +17,9 @@ class ZstdFile(compression._streams.CompressedFile): heap
   classvar FLUSH_FRAME: int = 2
   def __init__(file: PathLike | _BinaryBase | str, mode: str, level: int | None, options: dict[int, int] | None, zstd_dict: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyboardInterrupt, BaseException, EOFError; may allocate; escapes self, file, options, zstd_dict
   def __enter__() -> ZstdFile: may raise RecursionError, KeyboardInterrupt, ValueError; noalloc; escapes self
-  def _packed(data: bytes) -> bytes: may raise AttributeError, ValueError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError; may allocate
-  def _rest() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError; may allocate
-  def mode() -> str: noalloc
+  def _snk_packed(data: bytes) -> bytes: may raise AttributeError, ValueError, TypeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError; may allocate
+  def _snk_rest() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError; may allocate
+  def mode() -> str: may raise RecursionError, KeyboardInterrupt; noalloc
   def seek(offset: int, whence: int) -> int: may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, zlib.error, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes offset
   def flush() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt; may allocate
   def $own_5_flush_ZstdFile(mode: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt; may allocate; escapes mode
@@ -27,4 +27,4 @@ class ZstdFile(compression._streams.CompressedFile): heap
   def $get4_FLUSH_FRAME() -> int: noalloc
 def open(file: PathLike | _BinaryBase | str, mode: str, level: int | None, options: dict[int, int] | None, zstd_dict: Any, encoding: str | None, errors: str | None, newline: str | None) -> TextIOWrapper | ZstdFile: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, Exception, MemoryError, UnicodeEncodeError, LookupError, UnicodeDecodeError, OSError, KeyboardInterrupt, BaseException, EOFError; may allocate; escapes file, options, zstd_dict, encoding, errors, newline
 def $init() -> None: may allocate
-cpp-interface 9d5440c5277c92e3473fce6e19503e4e
+cpp-interface 9069aeeef8742e4687469d3ec6830b63

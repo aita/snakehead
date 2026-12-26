@@ -39,7 +39,7 @@ export namespace snk::_dyn_operator {
 struct itemgetter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _items{};
+    Any _snk_items{};
     Any dyn_attrs_{};
 
     // L299: def __init__(self, item, /, *items):
@@ -63,7 +63,7 @@ struct itemgetter : Object {
 struct attrgetter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _attrs{};
+    Any _snk_attrs{};
     Any dyn_attrs_{};
 
     // L326: def __init__(self, attr, /, *attrs):
@@ -86,9 +86,9 @@ struct attrgetter : Object {
 struct methodcaller : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _name{};
-    Any _args{};
-    Any _kwargs{};
+    Any _snk_name{};
+    Any _snk_args{};
+    Any _snk_kwargs{};
     Any dyn_attrs_{};
 
     // L349: def __init__(self, name, /, *args, **kwargs):
@@ -210,8 +210,8 @@ export namespace snk::_dyn_operator {
 
 // the names of class itemgetter for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_itemgetter_fields_[] = {
-    py::dyn::any_field("_items",
-        [](Object* o) -> Any* { return &static_cast<itemgetter*>(o)->_items; }),
+    py::dyn::any_field("_snk_items",
+        [](Object* o) -> Any* { return &static_cast<itemgetter*>(o)->_snk_items; }),
 };
 inline const py::dyn::Param snk_dyn_itemgetter_params0_[] =
         {{"item", 1, false}, {"_dyn_items", 3, false}};
@@ -242,8 +242,8 @@ inline const bool snk_dyn_itemgetter_registered_ = py::dyn::register_class(&snk_
 
 // the names of class attrgetter for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_attrgetter_fields_[] = {
-    py::dyn::any_field("_attrs",
-        [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_attrs; }),
+    py::dyn::any_field("_snk_attrs",
+        [](Object* o) -> Any* { return &static_cast<attrgetter*>(o)->_snk_attrs; }),
 };
 inline const py::dyn::Param snk_dyn_attrgetter_params0_[] =
         {{"attr", 1, false}, {"_dyn_attrs", 3, false}};
@@ -274,12 +274,12 @@ inline const bool snk_dyn_attrgetter_registered_ = py::dyn::register_class(&snk_
 
 // the names of class methodcaller for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_methodcaller_fields_[] = {
-    py::dyn::any_field("_name",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_name; }),
-    py::dyn::any_field("_args",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_args; }),
-    py::dyn::any_field("_kwargs",
-        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_kwargs; }),
+    py::dyn::any_field("_snk_name",
+        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_snk_name; }),
+    py::dyn::any_field("_snk_args",
+        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_snk_args; }),
+    py::dyn::any_field("_snk_kwargs",
+        [](Object* o) -> Any* { return &static_cast<methodcaller*>(o)->_snk_kwargs; }),
 };
 inline const py::dyn::Param snk_dyn_methodcaller_params0_[] =
         {{"name", 1, false}, {"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
