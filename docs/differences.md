@@ -574,6 +574,10 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`
   written out, which is CPython's TypeError.
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
+- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
+  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
+  TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
   `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
