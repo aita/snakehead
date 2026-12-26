@@ -1388,10 +1388,14 @@ std::int64_t seen(std::int64_t h) { return detail::hash_seen_word(snk_hash_fix(h
 // A set of dynamic code: CPython's open-addressed table (Objects/setobject.c), so that it
 // iterates and prints in CPython's order (a str hashes as
 // under CPython with the same seed: hash_str).
+// (24 bytes: a new set's table of 8 is an object of the collector's small sizes. A slot with no element holds None and a
+// hash that None has not)
 struct SetSlot {
     Any key;
-    std::int64_t hash;
-    std::uint8_t state;   // 0 empty, 1 live, 2 dummy
+    std::int64_t hash = 0;
+    bool live() const { return !key.is_none() || hash == snk_hash_none; }
+    bool empty() const { return key.is_none() && hash == 0; }
+    bool dummy() const { return key.is_none() && hash == -1; }
 };
 struct SetObj : Object {
     static const GcType gc_type;
@@ -1403,7 +1407,7 @@ struct SetObj : Object {
     void trace_fields(Tracer& t) const
     {
         for (const SetSlot& s : table)
-            if (s.state == 1)
+            if (s.live())
                 trace(t, s.key);
         table.trace_buffer(t);   // (last: HeapVec::trace_buffer)
     }
@@ -2782,7 +2786,7 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
     if (is_frozenset(a)) {   // CPython's frozenset_hash (builtins.hpp)
         std::uint64_t h = 0;
         for (const SetSlot& e : set_obj(a)->table)
-            if (e.state == 1)
+            if (e.live())
                 h = snk_hash_set_add(h, e.hash);
         *out = detail::hash_seen_word(snk_hash_set_end(h, static_cast<std::uint64_t>(set_obj(a)->used)));
         return true;
@@ -3131,7 +3135,7 @@ constexpr std::uint64_t LINEAR_PROBES = 9;
 
 void table_reset(SetObj* s, std::uint64_t size)
 {
-    s->table.assign(static_cast<std::size_t>(size), SetSlot{Any(), 0, 0});
+    s->table.assign(static_cast<std::size_t>(size), SetSlot{});
     s->mask = size - 1;
     s->tables++;
 }
@@ -3157,7 +3161,7 @@ bool slot_kept(const SetObj* s, std::uint32_t tables, std::uint64_t j, const Set
     if (s->tables != tables)
         return false;
     const SetSlot& now = s->table[static_cast<std::size_t>(j)];
-    return now.state == 1 && now.hash == e.hash && AnyKey{now.key}.unchanged(AnyKey{e.key});
+    return now.live() && now.hash == e.hash && AnyKey{now.key}.unchanged(AnyKey{e.key});
 }
 
 // In a program with threads (SPEC.md 5.3 T7) a set's table is read and changed under the set's lock alone,
@@ -3203,8 +3207,8 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
             asked.reset();
             while (!asked) {
                 const SetSlot& e = s->table[static_cast<std::size_t>(j)];
-                if (e.state == 0) {
-                    if (freeslot >= 0 && s->table[static_cast<std::size_t>(freeslot)].state != 2) {   // an __eq__ took it
+                if (e.empty()) {
+                    if (freeslot >= 0 && !s->table[static_cast<std::size_t>(freeslot)].dummy()) {   // an __eq__ took it
                         perturb = static_cast<std::uint64_t>(h);
                         i = j = perturb & mask;
                         freeslot = -1;
@@ -3213,7 +3217,7 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
                     f(false, j, freeslot);
                     return;
                 }
-                if (e.state == 1 && e.hash == h) {
+                if (e.live() && e.hash == h) {
                     if (two_small(e.key, key) ? e.key.int_value().value() == key.int_value().value()
                                               : key.type() == &StrObject::descriptor && e.key.type() == key.type() && e.key.object_unchecked() == key.object_unchecked()) {
                         f(true, j, std::int64_t{-1});   // (the same small int, the same str: no code of the program's to ask)
@@ -3222,7 +3226,7 @@ void set_seek(SetObj* s, const Any& key, std::int64_t h, bool adding, F&& f)
                     asked = e;
                     break;
                 }
-                if (e.state == 2)
+                if (e.dummy())
                     freeslot = static_cast<std::int64_t>(j);
                 step();
             }
@@ -3242,9 +3246,9 @@ int set_peek(SetObj* s, const Any& key, std::int64_t h)
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask, j = i;
     for (;;) {
         const SetSlot& e = s->table[static_cast<std::size_t>(j)];
-        if (e.state == 0)
+        if (e.empty())
             return 0;
-        if (e.state == 1 && e.hash == h) {
+        if (e.live() && e.hash == h) {
             if (two_small(e.key, key)) {
                 if (e.key.int_value().value() == key.int_value().value())
                     return 1;
@@ -3287,15 +3291,15 @@ void insert_clean(detail::HeapVec<SetSlot>& t, std::uint64_t mask, const Any& ke
     std::uint64_t perturb = static_cast<std::uint64_t>(h), i = perturb & mask;
     for (;;) {
         std::uint64_t e = i;
-        if (t[e].state == 0) {
-            t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h, 1};
+        if (t[e].empty()) {
+            t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h};
             return;
         }
         if (i + LINEAR_PROBES <= mask)
             for (std::uint64_t j = 0; j < LINEAR_PROBES; j++) {
                 e++;
-                if (t[e].state == 0) {
-                    t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h, 1};
+                if (t[e].empty()) {
+                    t.in_place(static_cast<std::size_t>(e)) = SetSlot{stored(&t, key), h};
                     return;
                 }
             }
@@ -3312,9 +3316,9 @@ void set_resize(SetObj* s, std::int64_t minused)
     if (size == 8 && s->mask == 7 && s->fill == s->used)
         return;   // no dummies, so nothing to do
     detail::HeapVec<SetSlot> table;
-    table.assign(static_cast<std::size_t>(size), SetSlot{Any(), 0, 0});
+    table.assign(static_cast<std::size_t>(size), SetSlot{});
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             insert_clean(table, size - 1, e.key, e.hash);
     s->table.swap(table);
     table_moved(s, size - 1);
@@ -3328,7 +3332,7 @@ void set_add_h(SetObj* s, const Any& key, std::int64_t h)
     set_seek(s, key, h, true, [&](bool found, std::uint64_t at, std::int64_t dummy) {
         if (found)
             return;
-        s->table.in_place(static_cast<std::size_t>(dummy >= 0 ? static_cast<std::uint64_t>(dummy) : at)) = SetSlot{stored(s, key), h, 1};
+        s->table.in_place(static_cast<std::size_t>(dummy >= 0 ? static_cast<std::uint64_t>(dummy) : at)) = SetSlot{stored(s, key), h};
         s->used++;
         if (dummy >= 0)
             return;
@@ -3359,7 +3363,7 @@ bool set_discard_h(SetObj* s, const Any& key, std::int64_t h)
             return;
         SetSlot& e = s->table.in_place(static_cast<std::size_t>(at));
         detail::dropping(e.key);
-        e = SetSlot{Any(), -1, 2};
+        e = SetSlot{Any(), -1};
         s->used--;
     });
     return there;
@@ -3377,7 +3381,7 @@ list<Any> set_list(SetObj* s)
     list<Any> out;
     const LockedRead hold(s);
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             out.append(e.key);
     return out;
 }
@@ -3388,10 +3392,10 @@ template <class F>
 void set_each(SetObj* s, F fn)
 {
     for (std::uint64_t i = 0;; i++) {
-        SetSlot e{Any(), 0, 0};
+        SetSlot e;
         {
             const LockedRead hold(s);
-            while (i <= s->mask && s->table[static_cast<std::size_t>(i)].state != 1)
+            while (i <= s->mask && !s->table[static_cast<std::size_t>(i)].live())
                 i++;
             if (i > s->mask)
                 return;
@@ -3411,7 +3415,7 @@ void set_clear(SetObj* s)
 {
     const Locked hold(s);
     for (const SetSlot& e : s->table)
-        if (e.state == 1)
+        if (e.live())
             detail::dropping(e.key);
     table_reset(s, 8);
     s->fill = 0;
@@ -3431,12 +3435,12 @@ void set_merge(SetObj* so, SetObj* other)
         if (so->fill == 0) {   // (no element to compare with)
             if (so->mask == other->mask && other->fill == other->used) {   // the same size and no dummies: the slots copied
                 for (std::uint64_t i = 0; i <= other->mask; i++)
-                    if (const SetSlot& e = other->table[static_cast<std::size_t>(i)]; e.state == 1)
-                        so->table.in_place(static_cast<std::size_t>(i)) = SetSlot{stored(so, e.key), e.hash, 1};
+                    if (const SetSlot& e = other->table[static_cast<std::size_t>(i)]; e.live())
+                        so->table.in_place(static_cast<std::size_t>(i)) = SetSlot{stored(so, e.key), e.hash};
                 so->fill = other->fill;
             } else {
                 for (const SetSlot& e : other->table)
-                    if (e.state == 1)
+                    if (e.live())
                         insert_clean(so->table, so->mask, e.key, e.hash);
                 so->fill = other->used;
             }
@@ -3528,11 +3532,11 @@ Any set_pop(SetObj* s)
         const Locked hold(s);
         if (s->used != 0) {
             std::uint64_t e = s->finger & s->mask;
-            while (s->table[static_cast<std::size_t>(e)].state != 1)
+            while (!s->table[static_cast<std::size_t>(e)].live())
                 e = e + 1 > s->mask ? 0 : e + 1;
             const Any key = s->table[static_cast<std::size_t>(e)].key;
             detail::dropping(key);
-            s->table.in_place(static_cast<std::size_t>(e)) = SetSlot{Any(), -1, 2};
+            s->table.in_place(static_cast<std::size_t>(e)) = SetSlot{Any(), -1};
             s->used--;
             s->finger = e + 1;
             return key;
@@ -3882,7 +3886,7 @@ TableStep set_step(const SetObj* s, std::int64_t& used, std::int64_t& at, Any& k
         return TableStep::size_changed;
     }
     auto i = static_cast<std::size_t>(at);
-    while (i <= s->mask && s->table[i].state != 1)
+    while (i <= s->mask && !s->table[i].live())
         ++i;
     at = static_cast<std::int64_t>(i) + 1;
     if (i > s->mask)

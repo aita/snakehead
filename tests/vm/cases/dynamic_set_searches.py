@@ -75,3 +75,22 @@ print(
     {1, 3} <= s,
     sum(1 for i in range(-5, 205) if i in s),
 )
+
+
+# None, 0 and -1 (whose hashes are close to what a table's free places hold), put in and taken out
+def few(values):
+    s = set()
+    seen = []
+    for v in values:
+        seen.append((v in s, len(s)))
+        s.add(v)
+    for v in values:
+        s.discard(v)
+        seen.append((v in s, None in s, 0 in s, -1 in s, -2 in s, len(s)))
+        s.add("again")
+    s.add(None)
+    return seen, len(s), None in s, sorted(s, key=str), s == {None, "again"}, {None} <= s, s - {None}
+
+
+print(few([None, 0, -1, -2, "", 0.0, False]))
+print(few([0, None]), few([-1, None, 0]))
