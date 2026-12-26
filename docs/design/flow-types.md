@@ -144,7 +144,7 @@ and with it: the 14 programs of are-we-fast-yet 4.10 to 5.99 and 4.16 to 5.78 (D
 loads more, for 15 names; CD six for 2); the 145 `tests/cases/dynamic_*.py` 12.49 to 13.80 and 9.70 to 11.03. A load
 is about a seventh of what the inference takes on such a program without the pass, so each round costs that much.
 
-`SNAKEHEAD_FLOW=off` runs without the pass. `SNAKEHEAD_FLOW_ROUNDS=N` gives the names still tried up after N rounds that failed (8). `SNAKEHEAD_FLOW_STATS=1` tells what was tried and taken, and the loads.
+`SNAKEHEAD_FLOW=off` runs without the pass. After one round more than the first the names still tried are given up, and the program is as without the pass (`SNAKEHEAD_FLOW_ROUNDS=N` for another limit; with 8, DeltaBlue had 15 names typed in six loads and CD 2, and neither ran an instruction fewer). `SNAKEHEAD_FLOW_STATS=1` tells what was tried and taken, and the loads.
 `SNAKEHEAD_FLOW_SHOW=1` prints the sets and ends (section 6). `SNAKEHEAD_FLOW_WHY=1` tells each place that comes to
 hold anything, and where.
 

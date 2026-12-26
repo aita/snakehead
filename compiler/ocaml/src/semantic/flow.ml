@@ -1680,8 +1680,10 @@ let receiver_classes cname (loc : A.loc) : (string * string) list option =
 let reset_hook : (unit -> unit) ref = ref ignore
 let reset () = solved := false; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; loads := 0; !reset_hook ()
 
-(* The rounds of tries after which the names still tried are given up (SNAKEHEAD_FLOW_ROUNDS) *)
-let rounds = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_ROUNDS") int_of_string_opt with Some n -> n | None -> 8
+(* The rounds of tries after the first, after which the names still tried are given up (SNAKEHEAD_FLOW_ROUNDS). Each
+   round is a load, about a seventh of what the inference takes on a program of some size, and the rounds past the
+   second typed nothing that the programs measured ran faster for (docs/design/flow-types.md, 4) *)
+let rounds = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_ROUNDS") int_of_string_opt with Some n -> n | None -> 1
 
 (* SNAKEHEAD_FLOW=off: without the pass *)
 let off () = Sys.getenv_opt "SNAKEHEAD_FLOW" = Some "off"

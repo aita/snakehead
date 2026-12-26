@@ -31,11 +31,14 @@ SNK_SMALL Any A::label()
 }
 
 // L12: def label(self, end="."):
-SNK_SMALL Any B::label(str end)
+SNK_SMALL Any B::label(Any end)
 {
-    SNK_DEF("label", 12, Any);
+    SNK_DEF("label", 12, Any);  SNK_ROOTS(end, (Any) tmp_1);
 
-    return py::box("B" + end);
+    // L13: return "B" + end
+    Any tmp_1 = py::dyn::add(py::box(str("B")), end);
+            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(13);
+    return tmp_1;
 }
 
 // L17: def label(self, end="!"):

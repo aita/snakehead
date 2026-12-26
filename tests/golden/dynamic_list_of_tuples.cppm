@@ -34,7 +34,7 @@ struct Q : Object {
     void init_(Int a);
 
     // L63: def add(self, x):
-    SNK_SMALL void add(str x);
+    SNK_SMALL void add(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -58,10 +58,10 @@ Any pairs(str xs);
 Any lit(Int a);
 
 // L20: def nested(a):
-Any nested(double a);
+Any nested(Any a);
 
 // L24: def lists(a):
-Any lists(Int a);
+Any lists(Any a);
 
 // L28: def lol(a):
 Any lol(str a);
@@ -70,13 +70,13 @@ Any lol(str a);
 SNK_SMALL Any tup(Int a);
 
 // L36: def keyed(a):
-Any keyed(Int a);
+Any keyed(Any a);
 
 // L40: def dl(a):
-Any dl(Int a);
+Any dl(Any a);
 
 // L44: def sets(a):
-Any sets(Int a);
+Any sets(Any a);
 
 // L48: def default():
 Any default_();
@@ -119,9 +119,8 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Q*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_Q_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Q*>(o)->add(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
+        return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,

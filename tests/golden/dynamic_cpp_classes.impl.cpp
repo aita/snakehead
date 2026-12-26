@@ -175,31 +175,34 @@ SNK_SMALL str Money::str_()
 }
 
 // L44: def scaled(self, k, *, rounding="down"):
-Money* Money::scaled(Any k, str rounding)
+Any Money::scaled(Any k, Any rounding)
 {
-    SNK_DEF("scaled", 44, Money*);
+    SNK_DEF("scaled", 44, Any);
 
     static constinit const py::dyn::Site site_rate_1{"rate"};
-            SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) tmp_2, (Any) v, (Int) value_1, (Any) tmp_5,
-                    (Any) cents_1);
+            SNK_ROOTS(this, rounding, (Any) tmp_1, (Any) tmp_2, (Any) v, (Int) value_1, (Any) tmp_6,
+                    (Any) cents_1, (Any) tmp_8);
     // L45: v = self.cents * k * self.rate
     Any tmp_1 = py::dyn::mul(this->cents, k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
     Any tmp_2 = py::box(this);  SNK_KEEP(tmp_2); SNK_CHECK_GC(45);
     Any tmp_3 = py::dyn::getattr(site_rate_1, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(45);
     Any v = py::dyn::mul(tmp_1, tmp_3);  SNK_KEEP(v); SNK_DROP(tmp_1); SNK_CHECK(45);
     // L46: return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
+    bool tmp_4 = py::dyn::eq(rounding, py::box(str("down")));  SNK_DROP(rounding); SNK_CHECK_GC(46);
     Int value_1;  SNK_KEEP(value_1);
-    if (rounding == "down") {
-        Int tmp_4 = py::dyn::whole_of(v);  SNK_CHECK(46);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+    if (tmp_4) {
+        Int tmp_5 = py::dyn::whole_of(v);  SNK_CHECK(46);
+        value_1 = tmp_5;  SNK_KEEP(value_1);
     } else {
-        Any tmp_5 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_5); SNK_CHECK_GC(46);
-        Int tmp_6 = py::dyn::whole_of(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(46);
-        value_1 = tmp_6;  SNK_KEEP(value_1);
+        Any tmp_6 = py::dyn::add(v, py::box(0.5));  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+        Int tmp_7 = py::dyn::whole_of(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK(46);
+        value_1 = tmp_7;  SNK_KEEP(value_1);
     }
-            SNK_DROP(rounding, v);
+            SNK_DROP(v);
     Any cents_1 = py::box(value_1);  SNK_KEEP(cents_1); SNK_GC();
-    return py::init(py::make<Money>(), cents_1, this->cur);
+    Any tmp_8 = py::box(py::init(py::make<Money>(), cents_1, this->cur));
+            SNK_KEEP(tmp_8); SNK_DROP(cents_1); SNK_CHECK_GC(46);
+    return tmp_8;
 }
 
 // L50: def __init__(self):
@@ -403,9 +406,8 @@ void money()
                     (Any) tmp_15, (Any) tmp_17, (Any) tmp_20, (Any) tmp_21, (Any) held114,
                     (Any) tmp_22, (Any) held114_2, (Any) tmp_23, (Any) held114_3, (Any) snk_u,
                     (Any) tmp_24, (Any) seen, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Int) tmp_32, (Any) tmp_33,
-                    (Money*) print_arg0, (Any) tmp_34, (Money*) print_arg1, (Any) tmp_35,
-                    (Money*) print_arg2, (Any) tmp_36, (Money*) print_arg3);
+                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Int) tmp_32, (Any) held117,
+                    (Any) held117_2, (Any) held117_3, (Any) held117_4);
     a = py::box(py::init(py::make<Money>(), py::box(Int(150)), "EUR"));
             SNK_KEEP(a); SNK_CHECK_GC(109);
     Money* b = py::init(py::make<Money>(), py::box(Int(275)), "EUR");  SNK_KEEP(b); SNK_GC();
@@ -481,28 +483,15 @@ void money()
     Int tmp_32 = py::dyn::len(tmp_31);  SNK_KEEP(tmp_32); SNK_CHECK(116);
     py::print(tmp_26, tmp_28, tmp_32);  SNK_CHECK_GC(116);
     // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    Any tmp_33 = py::dyn::callmethod(site_scaled_1, a, {py::box(Int(3))});
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(117);
-    Money* print_arg0 = py::dyn::to_object<Money>(tmp_33, false);
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(117);
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    Any tmp_34 = py::dyn::callmethod(site_scaled_2, a, {py::box(1.5)});
-            SNK_KEEP(tmp_34); SNK_CHECK_GC(117);
-    Money* print_arg1 = py::dyn::to_object<Money>(tmp_34, false);
-            SNK_KEEP(print_arg1); SNK_CHECK_GC(117);
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    Any tmp_35 = py::dyn::run(py::dyn::Op(36), "scaled/rounding",
-            {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(tmp_35); SNK_CHECK_GC(117);
-    Money* print_arg2 = py::dyn::to_object<Money>(tmp_35, false);
-            SNK_KEEP(print_arg2); SNK_CHECK_GC(117);
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    Any tmp_36 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(117);
-    Money* print_arg3 = py::dyn::to_object<Money>(tmp_36, false);
-            SNK_KEEP(print_arg3); SNK_CHECK_GC(117);
-    py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
-            py::text_of(print_arg3));  SNK_CHECK_GC(117);
+    Any held117 = py::dyn::callmethod(site_scaled_1, a, {py::box(Int(3))});
+            SNK_KEEP(held117); SNK_CHECK_GC(117);
+    Any held117_2 = py::dyn::callmethod(site_scaled_2, a, {py::box(1.5)});
+            SNK_KEEP(held117_2); SNK_CHECK_GC(117);
+    Any held117_3 = py::dyn::run(py::dyn::Op(36), "scaled/rounding",
+            {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(held117_3); SNK_CHECK_GC(117);
+    Any held117_4 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
+            SNK_KEEP(held117_4); SNK_CHECK_GC(117);
+    py::print_in_turn(held117, held117_2, held117_3, held117_4);  SNK_CHECK_GC(117);
     SNK_TRY {
         py::dyn::callmethod(site_scaled_3, a, {});  SNK_CHECK(119);
     } SNK_EXCEPT(TypeError, e) {
@@ -527,15 +516,15 @@ void money()
         py::print("TE", py::text_of_exception(e));  SNK_CHECK_GC(133);
     } SNK_END_GUARD
             SNK_DROP(b, seen, held111, held111_2, held111_3, held111_4, held111_5, held112);
-            SNK_DROP(held112_2, held112_3, held112_4, held114, held114_2, held114_3, print_arg0);
-            SNK_DROP(print_arg1, print_arg2, print_arg3, snk_u, tmp_1, tmp_11, tmp_13, tmp_15);
+            SNK_DROP(held112_2, held112_3, held112_4, held114, held114_2, held114_3, held117);
+            SNK_DROP(held117_2, held117_3, held117_4, snk_u, tmp_1, tmp_11, tmp_13, tmp_15);
             SNK_DROP(tmp_17, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
-            SNK_DROP(tmp_26, tmp_27, tmp_29, tmp_3, tmp_30, tmp_31, tmp_33, tmp_34);
-            SNK_DROP(tmp_35, tmp_36, tmp_4, tmp_5, tmp_6, tmp_7, tmp_9); SNK_PASS();
+            SNK_DROP(tmp_26, tmp_27, tmp_29, tmp_3, tmp_30, tmp_31, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_9); SNK_PASS();
     SNK_TRY {
         // L135: print(a < 3)
-        bool tmp_37 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
-        py::print(tmp_37);  SNK_GC();
+        bool tmp_33 = py::dyn::lt(a, py::box(Int(3)));  SNK_CHECK_GC(135);
+        py::print(tmp_33);  SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
         py::print("AE", py::text_of_exception(e));  SNK_CHECK_GC(137);
     } SNK_END_TRY

@@ -31,18 +31,20 @@ SNK_SMALL Any told(str name, Any v)
 }
 
 // L11: def both(a, b, c):
-Any both(Any a, Any b, Any c)
+Any both(Any a, Optional<double> b, Any c)
 {
     SNK_DEF("both", 11, Any);
 
     // L12: return told("a", a) and told("b", b) or told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a", a);  SNK_CHECK(12);
-            SNK_ROOTS(b, c, boolop, (Any) boolops);
+            SNK_ROOTS(a, c, boolop, (Any) boolops);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(12);
     if (tmp_1) {
-        boolop = dynamic_and_or_mixed::told("b", b);  SNK_KEEP(boolop); SNK_CHECK(12);
+        boolop = dynamic_and_or_mixed::told("b",
+                std::visit([](const auto& v) { return py::box(v); }, b));
+                SNK_KEEP(boolop); SNK_CHECK_GC(12);
     }
-            SNK_DROP(b);
+            SNK_DROP(a);
     Any boolops = boolop;  SNK_KEEP(boolops); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolops);  SNK_CHECK(12);
     if (!tmp_2) {
@@ -52,18 +54,20 @@ Any both(Any a, Any b, Any c)
 }
 
 // L15: def either(a, b, c):
-Any either(Any a, Any b, Any c)
+Any either(Any a, Optional<double> b, Any c)
 {
     SNK_DEF("either", 15, Any);
 
     // L16: return (told("a", a) or told("b", b)) and told("c", c)
     Any boolop = dynamic_and_or_mixed::told("a", a);  SNK_CHECK(16);
-            SNK_ROOTS(b, c, boolop, (Any) boolop_2);
+            SNK_ROOTS(a, c, boolop, (Any) boolop_2);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(16);
     if (!tmp_1) {
-        boolop = dynamic_and_or_mixed::told("b", b);  SNK_KEEP(boolop); SNK_CHECK(16);
+        boolop = dynamic_and_or_mixed::told("b",
+                std::visit([](const auto& v) { return py::box(v); }, b));
+                SNK_KEEP(boolop); SNK_CHECK_GC(16);
     }
-            SNK_DROP(b);
+            SNK_DROP(a);
     Any boolop_2 = boolop;  SNK_KEEP(boolop_2); SNK_DROP(boolop);
     bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(16);
     if (tmp_2) {
@@ -73,21 +77,22 @@ Any either(Any a, Any b, Any c)
 }
 
 // L19: def nested(a, b, c, d):
-Any nested(Any a, Any b, Any c, Int d)
+Any nested(Any a, Optional<double> b, Any c, Int d)
 {
     SNK_DEF("nested", 19, Any);
 
     // L20: x = a and b or c and d
     Any boolop = a;
-            SNK_ROOTS(a, b, c, d, boolop, (Any) boolops, (Any) boolop_2, (Any) x, (Any) boolop_3,
+            SNK_ROOTS(a, c, d, boolop, (Any) boolops, (Any) boolop_2, (Any) x, (Any) boolop_3,
                     (Any) boolop_4, (Any) boolop_5, (Any) boolops_2, (Any) y, (Any) boolop_6,
                     (Any) boolops_3, (Any) boolop_7, (Any) boolops_4, (Any) boolop_8,
                     (Any) boolops_5, (Any) z);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(20);
     if (tmp_1) {
-        boolop = b;  SNK_KEEP(boolop);
+        boolop = std::visit([](const auto& v) { return py::box(v); }, b);
+                SNK_KEEP(boolop); SNK_GC();
     }
-    Any boolops = boolop;  SNK_KEEP(boolops); SNK_DROP(boolop);
+    Any boolops = boolop;  SNK_KEEP(boolops);
     bool tmp_2 = py::dyn::truth(boolops);  SNK_CHECK(20);
     if (!tmp_2) {
         Any boolop_2 = c;  SNK_KEEP(boolop_2);
@@ -97,14 +102,15 @@ Any nested(Any a, Any b, Any c, Int d)
         }
         boolops = boolop_2;  SNK_KEEP(boolops); SNK_DROP(boolop_2);
     }
-    Any x = boolops;  SNK_KEEP(x); SNK_DROP(boolops);
+    Any x = boolops;  SNK_KEEP(x);
     // L21: y = (a or b) and (c or d) or not a
     Any boolop_3 = a;  SNK_KEEP(boolop_3);
     bool tmp_4 = py::dyn::truth(boolop_3);  SNK_CHECK(21);
     if (!tmp_4) {
-        boolop_3 = b;  SNK_KEEP(boolop_3);
+        boolop_3 = std::visit([](const auto& v) { return py::box(v); }, b);
+                SNK_KEEP(boolop_3); SNK_GC();
     }
-    Any boolop_4 = boolop_3;  SNK_KEEP(boolop_4); SNK_DROP(boolop_3);
+    Any boolop_4 = boolop_3;  SNK_KEEP(boolop_4);
     bool tmp_5 = py::dyn::truth(boolop_4);  SNK_CHECK(21);
     if (tmp_5) {
         Any boolop_5 = c;  SNK_KEEP(boolop_5);
@@ -114,20 +120,21 @@ Any nested(Any a, Any b, Any c, Int d)
         }
         boolop_4 = boolop_5;  SNK_KEEP(boolop_4); SNK_DROP(boolop_5);
     }
-    Any boolops_2 = boolop_4;  SNK_KEEP(boolops_2); SNK_DROP(boolop_4);
+    Any boolops_2 = boolop_4;  SNK_KEEP(boolops_2);
     bool tmp_7 = py::dyn::truth(boolops_2);  SNK_CHECK(21);
     if (!tmp_7) {
         bool tmp_8 = py::dyn::truth(a);  SNK_CHECK(21);
         boolops_2 = py::box(!tmp_8);  SNK_KEEP(boolops_2); SNK_GC();
     }
-    Any y = boolops_2;  SNK_KEEP(y); SNK_DROP(boolops_2);
+    Any y = boolops_2;  SNK_KEEP(y);
     // L22: z = [a and b or c, (a and b or c) and d or a][1]
     Any boolop_6 = a;  SNK_KEEP(boolop_6);
     bool tmp_9 = py::dyn::truth(boolop_6);  SNK_CHECK(22);
     if (tmp_9) {
-        boolop_6 = b;  SNK_KEEP(boolop_6);
+        boolop_6 = std::visit([](const auto& v) { return py::box(v); }, b);
+                SNK_KEEP(boolop_6); SNK_GC();
     }
-    Any boolops_3 = boolop_6;  SNK_KEEP(boolops_3); SNK_DROP(boolop_6);
+    Any boolops_3 = boolop_6;  SNK_KEEP(boolops_3);
     bool tmp_10 = py::dyn::truth(boolops_3);  SNK_CHECK(22);
     if (!tmp_10) {
         boolops_3 = c;  SNK_KEEP(boolops_3);
@@ -135,9 +142,10 @@ Any nested(Any a, Any b, Any c, Int d)
     Any boolop_7 = a;  SNK_KEEP(boolop_7);
     bool tmp_11 = py::dyn::truth(boolop_7);  SNK_CHECK(22);
     if (tmp_11) {
-        boolop_7 = b;  SNK_KEEP(boolop_7);
+        boolop_7 = std::visit([](const auto& v) { return py::box(v); }, b);
+                SNK_KEEP(boolop_7); SNK_GC();
     }
-            SNK_DROP(b);
+            SNK_DROP(boolop, boolop_4, boolop_3, boolop_6, boolops, boolops_2);
     Any boolops_4 = boolop_7;  SNK_KEEP(boolops_4); SNK_DROP(boolop_7);
     bool tmp_12 = py::dyn::truth(boolops_4);  SNK_CHECK(22);
     if (!tmp_12) {
@@ -188,13 +196,11 @@ void snk_h_top()
 
     dynamic_and_or_mixed::a = py::stored_global<Any>(py::dyn::unbound());
     dynamic_and_or_mixed::c = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_a_30_0_item_1, (Any) _dyn_a_30_0_1,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_a_30_0_item_1,
                     (py::shadow::ErasedWide) held_2, (Optional<double>) b_item_1,
-                    (py::shadow::ErasedWide) held_3, (Any) _dyn_c_32_8_item_1, (Any) _dyn_c_32_8_1,
-                    (Any) a_1, (Optional<double>) b_1, (Any) b, (Any) c_1, (Any) held33, (Any) a_2,
-                    (Optional<double>) b_2, (Any) b_3, (Any) c_2, (Any) held33_2, (Any) a_3,
-                    (Optional<double>) b_4, (Any) held33_3, (Any) held34, (Any) held34_2,
-                    (Any) tmp_1, (Any) held34_3);
+                    (py::shadow::ErasedWide) held_3, (Any) _dyn_c_32_8_item_1, (Any) held33,
+                    (Any) held33_2, (Any) held33_3, (Any) held34, (Any) held34_2, (Any) tmp_1,
+                    (Any) held34_3);
 
     {
         auto&& held = list<Any>{py::box(Int(0)), py::box(str("x"))};  SNK_KEEP(held); SNK_GC();
@@ -206,7 +212,7 @@ void snk_h_top()
             dynamic_and_or_mixed::snk_h_set_Zudyn_a_30_0 = true;
 
             // L30: a
-            Any _dyn_a_30_0_1 = dynamic_and_or_mixed::_dyn_a_30_0;  SNK_KEEP(_dyn_a_30_0_1);
+            Any _dyn_a_30_0_1 = dynamic_and_or_mixed::_dyn_a_30_0;
             dynamic_and_or_mixed::a = py::stored_global<Any>(_dyn_a_30_0_1);
 
             dynamic_and_or_mixed::snk_h_set_a = true;
@@ -225,39 +231,30 @@ void snk_h_top()
                             dynamic_and_or_mixed::snk_h_set_Zudyn_c_32_8 = true;
                             // L32: c
                             Any _dyn_c_32_8_1 = dynamic_and_or_mixed::_dyn_c_32_8;
-                                    SNK_KEEP(_dyn_c_32_8_1);
                             dynamic_and_or_mixed::c = py::stored_global<Any>(_dyn_c_32_8_1);
                             dynamic_and_or_mixed::snk_h_set_c = true;
                             // L33: print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-                            Any a_1 = dynamic_and_or_mixed::a;  SNK_KEEP(a_1);
-                            Optional<double> b_1 = dynamic_and_or_mixed::b;  SNK_KEEP(b_1);
-                            Any b = std::visit([](const auto& v) { return py::box(v); }, b_1);
-                                    SNK_KEEP(b);
-                            Any c_1 = dynamic_and_or_mixed::c;  SNK_KEEP(c_1);
-                            Any held33 = dynamic_and_or_mixed::both(a_1, b, c_1);
+                            Any a_1 = dynamic_and_or_mixed::a;
+                            Optional<double> b_1 = dynamic_and_or_mixed::b;
+                            Any c_1 = dynamic_and_or_mixed::c;
+                            Any held33 = dynamic_and_or_mixed::both(a_1, b_1, c_1);
                                     SNK_KEEP(held33); SNK_CHECK(33);
-                            Any a_2 = dynamic_and_or_mixed::a;  SNK_KEEP(a_2);
-                            Optional<double> b_2 = dynamic_and_or_mixed::b;  SNK_KEEP(b_2);
-                            Any b_3 = std::visit([](const auto& v) { return py::box(v); }, b_2);
-                                    SNK_KEEP(b_3);
-                            Any c_2 = dynamic_and_or_mixed::c;  SNK_KEEP(c_2);
-                            Any held33_2 = dynamic_and_or_mixed::either(a_2, b_3, c_2);
+                            Any a_2 = dynamic_and_or_mixed::a;
+                            Optional<double> b_2 = dynamic_and_or_mixed::b;
+                            Any c_2 = dynamic_and_or_mixed::c;
+                            Any held33_2 = dynamic_and_or_mixed::either(a_2, b_2, c_2);
                                     SNK_KEEP(held33_2); SNK_CHECK(33);
-                            Any a_3 = dynamic_and_or_mixed::a;  SNK_KEEP(a_3);
-                            Optional<double> b_4 = dynamic_and_or_mixed::b;  SNK_KEEP(b_4);
-                            Any b_5 = std::visit([](const auto& v) { return py::box(v); }, b_4);
-                                    SNK_DROP(_dyn_c_32_8_1, a_1, a_2, b, b_1, b_2, b_3, b_4);
-                                    SNK_DROP(c_1, c_2);
+                            Any a_3 = dynamic_and_or_mixed::a;
+                            Optional<double> b_3 = dynamic_and_or_mixed::b;
                             Any c_3 = dynamic_and_or_mixed::c;
-                            Any held33_3 = dynamic_and_or_mixed::nested(a_3, b_5, c_3, 7);
-                                    SNK_KEEP(held33_3); SNK_DROP(a_3); SNK_CHECK(33);
+                            Any held33_3 = dynamic_and_or_mixed::nested(a_3, b_3, c_3, 7);
+                                    SNK_KEEP(held33_3); SNK_CHECK(33);
                             py::print_in_turn(held33, held33_2, held33_3);
                                     SNK_DROP(held33, held33_2, held33_3); SNK_CHECK(33);
                         }
                     }
                 }
             }
-                    SNK_DROP(_dyn_a_30_0_1);
         }
     }
     // L34: print(kind("a"), kind(1), kind(kind))

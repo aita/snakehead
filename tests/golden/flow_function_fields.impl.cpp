@@ -37,17 +37,18 @@ SNK_SMALL void Task::init_(Task* link, Record* record, Any fn)
     SNK_DEF("__init__", 13, void);
 
     this->link = py::stored<Any>(this, py::box(link));
-    this->record = py::stored<Any>(this, py::box(record));
+    this->record = record;
     this->fn = py::stored<Any>(this, fn);
 }
 
 // L18: def run(self, step):
 SNK_SMALL Any Task::run(Any step)
 {
-    SNK_DEF("run", 18, Any);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("run", 18, Any);  SNK_ROOTS(this, step, (Any) tmp_1);
 
     // L19: return self.fn(self.record, step)
-    Any tmp_1 = py::dyn::call(this->fn, {this->record, step});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::call(this->fn, {py::box(this->record), step});
+            SNK_KEEP(tmp_1); SNK_DROP(step); SNK_CHECK_GC(19);
     return tmp_1;
 }
 
@@ -163,13 +164,12 @@ void main()
     static constinit const py::dyn::Site site_run_1{"run"};
     static constinit const py::dyn::Site site_run_2{"run"};
     static constinit const py::dyn::Site site_record_1{"record"};
-    static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_fn_of_1{"fn_of"};
     static constinit const py::dyn::Site site_fn_1{"fn"};
     static constinit const py::dyn::Site site_link_1{"link"};
     Any t = py::dyn::unbound();
     Any total = py::dyn::unbound();
-            SNK_ROOTS(t, total, (Task*) chain_1, (Any) tmp_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+            SNK_ROOTS(t, total, (Task*) chain_1, (Any) tmp_1, (Any) snk_u, (Any) tmp_4,
                     (Any) held55, (Any) held55_2);
     // L47: t = chain()
     Task* chain_1 = flow_function_fields::chain();  SNK_KEEP(chain_1); SNK_CHECK_GC(47);
@@ -186,17 +186,16 @@ void main()
             total = py::dyn::iadd(total, tmp_2);  SNK_KEEP(total); SNK_CHECK(51);
         }
         // L52: print(t.record.count, t.fn_of() is t.fn)
-        Any tmp_3 = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->record
-                : py::dyn::getattr(site_record_1, t);  SNK_KEEP(tmp_3); SNK_CHECK(52);
-        Any tmp_4 = py::dyn::is_exactly<Record>(tmp_3) ? py::dyn::as_a<Record>(tmp_3)->count
-                : py::dyn::getattr(site_count_1, tmp_3);
-                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(52);
-        Any tmp_5 = py::dyn::is_exactly_plainly<Task>(t) ? py::dyn::as_a<Task>(t)->fn_of()
-                : py::dyn::callmethod(site_fn_of_1, t, {});  SNK_KEEP(tmp_5); SNK_CHECK(52);
-        Any tmp_6 = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->fn
+        Record* tmp_3 = py::dyn::is_exactly<Task>(t)
+                ? static_cast<Record*>(py::dyn::as_a<Task>(t)->record)
+                : py::dyn::object_attr<Record>(site_record_1, t, false);  SNK_CHECK(52);
+        Any snk_u = tmp_3->count;  SNK_KEEP(snk_u);
+        Any tmp_4 = py::dyn::is_exactly_plainly<Task>(t) ? py::dyn::as_a<Task>(t)->fn_of()
+                : py::dyn::callmethod(site_fn_of_1, t, {});  SNK_KEEP(tmp_4); SNK_CHECK(52);
+        Any tmp_5 = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->fn
                 : py::dyn::getattr(site_fn_1, t);  SNK_CHECK(52);
-        bool tmp_7 = py::dyn::is_same(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(52);
-        py::print(tmp_4, tmp_7);  SNK_DROP(tmp_4); SNK_CHECK(52);
+        bool tmp_6 = py::dyn::is_same(tmp_4, tmp_5);  SNK_DROP(tmp_4); SNK_CHECK(52);
+        py::print(snk_u, tmp_6);  SNK_DROP(snk_u); SNK_CHECK(52);
         t = py::dyn::is_exactly<Task>(t) ? py::dyn::as_a<Task>(t)->link
                 : py::dyn::getattr(site_link_1, t);  SNK_KEEP(t); SNK_CHECK(53);
     }

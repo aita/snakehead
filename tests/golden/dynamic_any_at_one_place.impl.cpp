@@ -238,11 +238,12 @@ Any Buf::cut3(Any lo, Any hi, Any st)
 }
 
 // L56: def fill(self, lo, hi, v):
-SNK_SMALL Any Buf::fill(Any lo, Any hi, Any v)
+SNK_SMALL Any Buf::fill(Int lo, Int hi, Any v)
 {
     SNK_DEF("fill", 56, Any);  SNK_ROOTS(this, lo, hi, v);
 
-    py::dyn::setslice(this->b, lo, hi, Any(), v);  SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
+    py::dyn::setslice(this->b, py::box(lo), py::box(hi), Any(), v);
+            SNK_DROP(hi, lo, v); SNK_CHECK_GC(57);
     return this->b;
 }
 
@@ -569,13 +570,11 @@ Any lambda_closure_13::operator()()
 
 Any lambda_closure_14::operator()()
 {
-    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) lo, (Any) hi, (Any) value_1);
+    SNK_DEF("<lambda>", 92, Any);  SNK_ROOTS((Any) value_1);
 
     // L92: c.fill(1, 2, d[k] if k != "ix" else None)
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_c, py::FaultKind::NameError,
-            "name 'c' is not defined"), 92);  SNK_GC();
-    Any lo = py::box(Int(1));  SNK_KEEP(lo); SNK_GC();
-    Any hi = py::box(Int(2));  SNK_KEEP(hi);
+            "name 'c' is not defined"), 92);
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 92);  SNK_GC(); SNK_GC();
     bool tmp_1 = py::dyn::ne(dynamic_any_at_one_place::k, py::box(str("ix")));  SNK_CHECK_GC(92);
@@ -591,7 +590,7 @@ Any lambda_closure_14::operator()()
     } else {
         value_1 = Any();  SNK_KEEP(value_1); SNK_GC();
     }
-    Any fill_1 = dynamic_any_at_one_place::c->fill(lo, hi, value_1);  SNK_CHECK(92);
+    Any fill_1 = dynamic_any_at_one_place::c->fill(1, 2, value_1);  SNK_CHECK(92);
     return fill_1;
 }
 
@@ -655,7 +654,7 @@ Any lambda_closure_18::operator()()
     // L97: c.fill(1, 2, [1, 2, 3])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_c, py::FaultKind::NameError,
             "name 'c' is not defined"), 97);  SNK_GC();
-    Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
+    Any fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(97);
     return fill_1;
@@ -668,7 +667,7 @@ Any lambda_closure_19::operator()()
     // L98: c.fill(1, 2, (4, 5))
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_c, py::FaultKind::NameError,
             "name 'c' is not defined"), 98);  SNK_GC();
-    Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
+    Any fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
             py::box(std::pair<Any, Any>{py::box(Int(4)), py::box(Int(5))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(98);
     return fill_1;
@@ -681,7 +680,7 @@ Any lambda_closure_20::operator()()
     // L99: c.fill(1, 2, [1, 300])
     SNK_REQUIRE(py::var_is_set(dynamic_any_at_one_place::snk_h_set_c, py::FaultKind::NameError,
             "name 'c' is not defined"), 99);  SNK_GC();
-    Any fill_1 = dynamic_any_at_one_place::c->fill(py::box(Int(1)), py::box(Int(2)),
+    Any fill_1 = dynamic_any_at_one_place::c->fill(1, 2,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(300))}));
             SNK_KEEP(fill_1); SNK_CHECK_GC(99);
     return fill_1;

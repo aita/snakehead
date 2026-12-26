@@ -3,8 +3,10 @@ file flow_kept_dynamic.cppm flow_kept_dynamic.py
 30 7 class Sheets:
 49 23 def key(x):
 60 32 def key(x):
-g 106
-107 32 def key(x):
+g 105
+106 32 def key(x):
+g 110
+111 32 def key(x):
 file flow_kept_dynamic.impl.cpp flow_kept_dynamic.py
 28 8 def __init__(self, parts, early=False):
 32 9 self.parts = parts
@@ -17,47 +19,47 @@ f 29 45 8 __init__
 48 16 def get(self, k):
 54 17 if k not in self.cache:
 62 18 self.cache[k] = self.parts[k]
-72 19 return self.cache[k]
-f 49 77 16 get
-79 23 def key(x):
-86 24 if len(xs) < 6:
-88 25 xs.append(100)
-91 26 return -x
-f 80 93 23 key
-96 22 def grow(xs):
-100 23 def key(x):
-103 28 return key
-g 107
-108 28 return key
-f 97 110 22 grow
-112 32 def key(x):
-114 33 return x
-118 31 def plain(xs):
-122 32 def key(x):
-125 35 return key
-g 129
-130 35 return key
-f 119 132 31 plain
-135 38 def main():
-144 39 t = Sheets({"A": "a", "B": "b"})
-148 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
-157 41 try:
-158 42 Sheets({"A": "a", "B": "b"}, True)
-l 158 160
-162 44 print(e)
-l 161 164
-172 45 for make in [grow, plain]:
-g 178
-179 45 for make in [grow, plain]:
-g 186
-187 45 for make in [grow, plain]:
-191 46 xs = [3, 1, 2]
-193 47 try:
-195 48 xs.sort(key=make(xs))
-199 49 print("sorted", xs)
-l 194 200
-202 51 print(e, xs)
-l 201 204
-f 136 207 38 main
-210 54 main()
-f 211 215 1 <module>
+71 19 return self.cache[k]
+f 49 76 16 get
+78 23 def key(x):
+85 24 if len(xs) < 6:
+87 25 xs.append(100)
+90 26 return -x
+f 79 92 23 key
+95 22 def grow(xs):
+99 23 def key(x):
+102 28 return key
+g 106
+107 28 return key
+f 96 109 22 grow
+111 32 def key(x):
+113 33 return x
+117 31 def plain(xs):
+121 32 def key(x):
+124 35 return key
+g 128
+129 35 return key
+f 118 131 31 plain
+134 38 def main():
+143 39 t = Sheets({"A": "a", "B": "b"})
+150 40 print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
+159 41 try:
+161 42 Sheets({"A": "a", "B": "b"}, True)
+l 160 165
+167 44 print(e)
+l 166 169
+177 45 for make in [grow, plain]:
+g 183
+184 45 for make in [grow, plain]:
+g 191
+192 45 for make in [grow, plain]:
+196 46 xs = [3, 1, 2]
+198 47 try:
+200 48 xs.sort(key=make(xs))
+204 49 print("sorted", xs)
+l 199 205
+207 51 print(e, xs)
+l 206 209
+f 135 212 38 main
+215 54 main()
+f 216 220 1 <module>

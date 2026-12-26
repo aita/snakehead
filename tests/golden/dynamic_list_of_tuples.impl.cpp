@@ -35,13 +35,13 @@ void Q::init_(Int a)
 }
 
 // L63: def add(self, x):
-SNK_SMALL void Q::add(str x)
+SNK_SMALL void Q::add(Any x)
 {
     SNK_DEF("add", 63, void);
 
     static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, x);
-    py::dyn::callmethod(site_append_1, this->items,
-            {py::box(std::pair<Any, Any>{py::box(x), py::box(x)})});  SNK_DROP(x); SNK_CHECK_GC(64);
+    py::dyn::callmethod(site_append_1, this->items, {py::box(std::pair<Any, Any>{x, x})});
+            SNK_DROP(x); SNK_CHECK_GC(64);
 }
 
 // L5: def f(px, py):
@@ -100,28 +100,27 @@ Any lit(Int a)
 }
 
 // L20: def nested(a):
-Any nested(double a)
+Any nested(Any a)
 {
     SNK_DEF("nested", 20, Any);
 
     list<Any> comp;
-    for (std::int64_t ZuZu21_11 = 0; ZuZu21_11 < 2; ZuZu21_11++) {  SNK_GC_WITH(comp);
+    for (std::int64_t ZuZu21_11 = 0; ZuZu21_11 < 2; ZuZu21_11++) {  SNK_GC_WITH(a, comp);
         comp.append(
-                py::box(std::tuple<Any, Any, Any>{
-                py::box(std::pair<Any, Any>{py::box(a), py::box(Int(1))}), py::box(str("x")),
-                py::box(list<Any>{py::box(a)})}));  SNK_CHECK(21);
+                py::box(std::tuple<Any, Any, Any>{py::box(std::pair<Any, Any>{a, py::box(Int(1))}),
+                py::box(str("x")), py::box(list<Any>{a})}));  SNK_CHECK(21);
     }
     return py::box(comp);
 }
 
 // L24: def lists(a):
-Any lists(Int a)
+Any lists(Any a)
 {
     SNK_DEF("lists", 24, Any);
 
     list<Any> comp;
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC_WITH(a, comp);
-        comp.append(py::box(list<Any>{py::box(a), py::box(Int(i))}));  SNK_CHECK(25);
+        comp.append(py::box(list<Any>{a, py::box(Int(i))}));  SNK_CHECK(25);
     }
     return py::box(comp);
 }
@@ -151,42 +150,44 @@ SNK_SMALL Any tup(Int a)
 }
 
 // L36: def keyed(a):
-Any keyed(Int a)
+Any keyed(Any a)
 {
     SNK_DEF("keyed", 36, Any);  SNK_ROOTS(a, (Any) comp);
 
     Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(37);
     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
-        py::dyn::setitem(comp, py::box(Int(k)),
-                py::box(std::pair<Any, Any>{py::box(Int(k)), py::box(a)}));  SNK_CHECK(37);
+        py::dyn::setitem(comp, py::box(Int(k)), py::box(std::pair<Any, Any>{py::box(Int(k)), a}));
+                SNK_CHECK(37);
     }
     return comp;
 }
 
 // L40: def dl(a):
-Any dl(Int a)
+Any dl(Any a)
 {
     SNK_DEF("dl", 40, Any);  SNK_ROOTS(a, (Any) comp);
 
     Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(41);
     for (std::int64_t k = 0; k < 2; k++) {  SNK_GC();
         py::dyn::setitem(comp, py::box(Int(k)),
-                py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(k)), py::box(a)})}));
+                py::box(list<Any>{py::box(std::pair<Any, Any>{py::box(Int(k)), a})}));
                 SNK_CHECK(41);
     }
     return comp;
 }
 
 // L44: def sets(a):
-Any sets(Int a)
+Any sets(Any a)
 {
     SNK_DEF("sets", 44, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};  SNK_ROOTS(a, (Any) comp);
     Any comp = py::dyn::run(py::dyn::Op(49), "set", {});  SNK_KEEP(comp); SNK_CHECK_GC(45);
     for (std::int64_t k = 0; k < 1; k++) {  SNK_GC();
-        py::dyn::callmethod(site_add_1, comp,
-                {py::box(std::pair<Any, Any>{py::box(a), py::box(Int(k))})});  SNK_CHECK(45);
+        static_cast<void>(py::dyn::is_exactly_plainly<Q>(comp)
+                ? (py::dyn::as_a<Q>(comp)->add(py::box(std::pair<Any, Any>{a, py::box(Int(k))})) ,
+                Any()) : py::dyn::callmethod(site_add_1, comp,
+                {py::box(std::pair<Any, Any>{a, py::box(Int(k))})}));  SNK_CHECK(45);
     }
     return comp;
 }
@@ -380,13 +381,16 @@ void snk_h_top()
     Any f_1 = dynamic_list_of_tuples::f(1, 2);  SNK_KEEP(f_1); SNK_CHECK_GC(67);
     Any pairs_1 = dynamic_list_of_tuples::pairs("ab");  SNK_KEEP(pairs_1); SNK_CHECK(67);
     Any lit_1 = dynamic_list_of_tuples::lit(5);  SNK_KEEP(lit_1); SNK_CHECK(67);
-    Any nested_1 = dynamic_list_of_tuples::nested(1.5);  SNK_KEEP(nested_1); SNK_CHECK(67);
-    Any lists_1 = dynamic_list_of_tuples::lists(3);  SNK_KEEP(lists_1); SNK_CHECK(67);
+    Any nested_1 = dynamic_list_of_tuples::nested(py::box(1.5));
+            SNK_KEEP(nested_1); SNK_CHECK_GC(67);
+    Any lists_1 = dynamic_list_of_tuples::lists(py::box(Int(3)));
+            SNK_KEEP(lists_1); SNK_CHECK_GC(67);
     Any lol_1 = dynamic_list_of_tuples::lol("z");  SNK_KEEP(lol_1); SNK_CHECK(67);
     Any tup_1 = dynamic_list_of_tuples::tup(1);  SNK_KEEP(tup_1); SNK_CHECK(67);
-    Any keyed_1 = dynamic_list_of_tuples::keyed(2);  SNK_KEEP(keyed_1); SNK_CHECK(67);
-    Any dl_1 = dynamic_list_of_tuples::dl(4);  SNK_KEEP(dl_1); SNK_CHECK(67);
-    Any sets_1 = dynamic_list_of_tuples::sets(9);  SNK_KEEP(sets_1); SNK_CHECK(67);
+    Any keyed_1 = dynamic_list_of_tuples::keyed(py::box(Int(2)));
+            SNK_KEEP(keyed_1); SNK_CHECK_GC(67);
+    Any dl_1 = dynamic_list_of_tuples::dl(py::box(Int(4)));  SNK_KEEP(dl_1); SNK_CHECK_GC(67);
+    Any sets_1 = dynamic_list_of_tuples::sets(py::box(Int(9)));  SNK_KEEP(sets_1); SNK_CHECK_GC(67);
     Any default_1 = dynamic_list_of_tuples::default_();  SNK_KEEP(default_1); SNK_CHECK(67);
     Any typed_1 = dynamic_list_of_tuples::typed(2);  SNK_KEEP(typed_1); SNK_CHECK(67);
     {
@@ -411,7 +415,7 @@ void snk_h_top()
     // L69: q = Q(3)
     Q* q_1 = py::init_rooted(py::make<Q>(), 3);  SNK_KEEP(q_1); SNK_CHECK_GC(69);
     dynamic_list_of_tuples::q = py::stored_global<Q*>(q_1);  SNK_CHECK(69);
-    dynamic_list_of_tuples::q->add("s");  SNK_CHECK(70);
+    dynamic_list_of_tuples::q->add(py::box(str("s")));  SNK_CHECK_GC(70);
     // L71: print(q.items, sorted(q.items[:2]), (3, 1) in q.items)
     Any held71 = dynamic_list_of_tuples::q->items;  SNK_KEEP(held71);
     Any tmp_1 = py::dyn::getslice(dynamic_list_of_tuples::q->items, Any(), py::box(Int(2)), Any());

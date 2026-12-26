@@ -5,41 +5,41 @@ file recursion_defaults.cppm recursion_defaults.py
 43 34 class Steps:
 g 91
 92 34 class Steps:
-g 109
-110 34 class Steps:
-g 114
-115 34 class Steps:
+g 108
+109 34 class Steps:
+g 113
+114 34 class Steps:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
 28 22 def go(self, n, seen=None):
 33 23 return seen if n == 0 else self.go(n - 1, seen)
-f 29 41 22 go
-44 37 def by_name(self, k, o=None):
-49 38 return (k, o) if k > 5 else self.by_name(k=k + 1)
-f 45 57 37 by_name
-60 40 def by_place(self, k, o=None):
-65 41 return (k, o) if k > 5 else self.by_place(k + 1)
-f 61 73 40 by_place
-76 5 def through(x, acc=None):
-80 6 if not x:
-81 7 return acc
-85 8 return through(x - 1, acc)
-f 77 88 5 through
-91 11 def grown(xs, acc=()):
-105 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
-f 92 121 11 grown
-124 15 def swapped(x, a=None, b=None):
-128 16 if not x:
-130 17 return a is b
-134 18 return swapped(x - 1, b, a)
-f 125 137 15 swapped
-140 26 def main():
-150 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
-f 141 172 26 main
-175 0 
-185 11 def grown(xs, acc=()):
-188 30 if __name__ == "__main__":
-191 44 print(Steps().by_name(1), Steps().by_place(1))
-f 176 195 1 <module>
-199 0 
-218 26 def main():
+f 29 43 22 go
+46 37 def by_name(self, k, o=None):
+51 38 return (k, o) if k > 5 else self.by_name(k=k + 1)
+f 47 59 37 by_name
+62 40 def by_place(self, k, o=None):
+67 41 return (k, o) if k > 5 else self.by_place(k + 1)
+f 63 75 40 by_place
+78 5 def through(x, acc=None):
+82 6 if not x:
+83 7 return acc
+87 8 return through(x - 1, acc)
+f 79 90 5 through
+93 11 def grown(xs, acc=()):
+107 12 return acc if not xs else grown(xs[1:], acc + (xs[0] * 2,))
+f 94 123 11 grown
+126 15 def swapped(x, a=None, b=None):
+132 16 if not x:
+135 17 return a is b
+139 18 return swapped(x - 1, b, a)
+f 127 142 15 swapped
+145 26 def main():
+155 27 print(through(3), grown([1, 2, 3]), grown("ab"), grown(()), swapped(3), swapped(3, 1), Walk().go(3))
+f 146 178 26 main
+181 0 
+191 11 def grown(xs, acc=()):
+194 30 if __name__ == "__main__":
+197 44 print(Steps().by_name(1), Steps().by_place(1))
+f 182 201 1 <module>
+205 0 
+224 26 def main():

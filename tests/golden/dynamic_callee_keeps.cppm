@@ -66,7 +66,7 @@ struct Holder : Object {
     SNK_SMALL void init_();
 
     // L82: def drop(self, x):
-    SNK_SMALL Any drop(Node* x);
+    SNK_SMALL Any drop(Any x);
 
     // L87: def fire(self):
     SNK_SMALL Any fire();
@@ -108,17 +108,17 @@ Any keeper(str name);
 
 // L95: def run(holder, x):
 struct run_closure_2 {
-    list<str> words;
+    list<Any> words;
     Any operator()(Any holder, Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L92: def lets_go(name):
-Any lets_go(str name);
+Any lets_go(Any name);
 
 // L103: def armed(name):
-SNK_SMALL Holder* armed(str name);
+SNK_SMALL Any armed(Any name);
 
 // L113: def run(x):
 struct run_closure_3 {
@@ -236,8 +236,7 @@ inline const py::dyn::Method snk_dyn_Holder_methods_[] = {
         return Any(); }},
     {"drop", snk_dyn_Holder_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
-        return static_cast<Holder*>(o)->drop(a0_); }},
+         return static_cast<Holder*>(o)->drop(a[0]); }},
     {"fire", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Holder*>(o)->fire(); }},

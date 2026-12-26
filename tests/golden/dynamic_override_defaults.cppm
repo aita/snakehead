@@ -42,7 +42,7 @@ struct B : A {
     static const py::Descriptor descriptor;
 
     // L12: def label(self, end="."):
-    SNK_SMALL Any label(str end = ".");
+    SNK_SMALL Any label(Any end = py::box(str(".")));
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -115,7 +115,7 @@ inline const py::dyn::Param snk_dyn_B_params0_[] = {{"end", 0, true}};
 inline const py::dyn::Method snk_dyn_B_methods_[] = {
     {"label", snk_dyn_B_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>(".") : py::dyn::to_str(a[0]));
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("."))) : a[0]);
         if (py::raised()) return Any(); return static_cast<B*>(o)->label(a0_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
