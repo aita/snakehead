@@ -24,6 +24,10 @@ let class_of ~name ~base ~keywords ~loc fields =
   let body = if fields = [] then [ { A.s = A.Pass; sloc = loc } ] else List.map field fields in
   A.ClassDef { cname = name; bases = [ mk (A.Name base) loc ]; keywords; cbody = body; cdecorators = []; ctype_params = [] }
 
+(* A TypedDict's key that a TypedDict above has too, by the class and the place of the later one: the annotation of the other
+   (Decl compares the types). Lifetime: one program (Front.load_program). *)
+let declared_twice : (string * string * A.loc, A.expr) Hashtbl.t = Hashtbl.create 8
+
 let module_ ~dynamic (m : A.module_) : A.module_ =
   let from_typing = List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ImportFrom (Some "typing", als, 0) -> List.filter_map (fun (a : A.alias) -> if a.asname = None then Some a.aname else None) als
@@ -70,6 +74,9 @@ let module_ ~dynamic (m : A.module_) : A.module_ =
             let w = mk (A.Name (if tot then "Required" else "NotRequired")) ann.loc in
             { s with s = A.AnnAssign (t, mk (A.Subscript (w, ann)) ann.loc, v, simple) }
           | _ -> s) keys in
+    let plain (ann : A.expr) = match ann.desc with
+      | A.Subscript ({ desc = A.Name ("Required" | "NotRequired"); _ }, t) -> t
+      | _ -> ann in
     let typed_dict (s : A.stmt) = match s.s with
       | A.ClassDef ({ bases = { desc = A.Name _; _ } :: _ as bases; _ } as c)
         when has "TypedDict" && List.for_all (fun (b : A.expr) -> match b.desc with A.Name b -> b = "TypedDict" || Hashtbl.mem dicts b | _ -> false) bases ->
@@ -81,6 +88,10 @@ let module_ ~dynamic (m : A.module_) : A.module_ =
           let own = List.filter (fun s -> not (is_doc s)) c.cbody in
           (* (a key of two of them is one, and the type checker says whether its types agree) *)
           let keys = List.fold_left (fun ks s ->
+              if key s <> None then List.iter (fun (k : A.stmt) -> match k.s, s.s with
+                  | A.AnnAssign (_, a, _, _), A.AnnAssign ({ loc; _ }, b, _, _) when key k = key s && (plain a) != plain b ->
+                    Hashtbl.replace declared_twice (!Diag.file, c.cname, loc) (plain a)
+                  | _ -> ()) ks;
               if key s <> None && List.exists (fun k -> key k = key s) ks then List.map (fun k -> if key k = key s then s else k) ks
               else ks @ [ s ]) [] (List.concat_map (inherited ~into) above @ own) in
           Hashtbl.replace dicts c.cname (keys, into);

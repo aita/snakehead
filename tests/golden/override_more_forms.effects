@@ -1,0 +1,18 @@
+Node.visit: noraise; noalloc
+Node.size: noraise; noalloc
+Node.text: noraise; may allocate: line 13 allocates a str
+Total.visit: may raise TypeError; may allocate: line 17 calls Total.$dflt_own_5_visit_Total, which calls Total.$own_5_visit_Total, which makes an int that has no range (`value` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Total.$own_5_visit_Total: noraise; may allocate: line 18 makes an int that has no range (`value` is a parameter of plain int), which may be a big int, which allocates
+Total.size: noraise; may allocate: line 20 allocates the tuple of *args
+Total.$own_4_size_Total: noraise; may allocate: line 21 makes an int that has no range (`sum(more)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Total.text: noraise; noalloc
+Total.$own_4_text_Total: noraise; noalloc
+Total.$dflt_own_5_visit_Total: may raise TypeError; may allocate: line 17 calls Total.$own_5_visit_Total, which makes an int that has no range (`value` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Twice.$own_4_size_Total: noraise; may allocate: line 29 calls Total.$own_4_size_Total, which makes an int that has no range (`sum(more)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 21)
+Twice.$own_5_visit_Total: noraise; may allocate: line 32 calls Total.$own_5_visit_Total, which makes an int that has no range (`value` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Twice.$dflt_own_5_visit_Total: may raise TypeError; may allocate: line 31 calls Twice.$own_5_visit_Total, which calls Total.$own_5_visit_Total, which makes an int that has no range (`value` is a parameter of plain int), which may be a big int, which allocates (line 18)
+Loud.size: noraise; may allocate: line 36 allocates the tuple of *args
+Loud.$own_4_size_Loud: noraise; may allocate: line 38 makes the text it prints, which allocates
+through: may raise TypeError, AttributeError; may allocate: line 43 calls Total.visit, which calls Total.$dflt_own_5_visit_Total, which calls Total.$own_5_visit_Total, which makes an int that has no range (`value` is a parameter of plain int), which may be a big int, which allocates (line 18)
+$init: may raise NameError, TypeError, AttributeError; may allocate: line 48 allocates a Node object (it escapes: stored in a literal at line 48)
+$start: may raise NameError, TypeError, AttributeError; may allocate: line 48 calls $init, which allocates a Node object (it escapes: stored in a literal at line 48) (line 48)

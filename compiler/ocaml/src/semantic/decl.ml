@@ -350,8 +350,13 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
    | Some _ when dynamic_now () -> ()   (* dynamic code: a dict[str, Any] (below) *)
    | Some k -> error k.aloc "**%s is not supported: name the keyword parameters (after * they can only be passed by keyword)" k.name
    | None -> ());
-  (* by position: those before / only so; then *args, then the keyword-only ones *)
-  let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ List.map (fun x -> (x, Positional)) a.args in
+  (* by position: those before / only so; then *args, then the keyword-only ones. (The first parameters of a function
+     without a / that are named __x are so for a type checker, though CPython takes them by keyword.) *)
+  let rec by_name = function
+    | (x : A.arg) :: rest when a.posonlyargs = [] && not is_method && not (dynamic_now ())
+                               && String.starts_with ~prefix:"__" x.name && not (String.ends_with ~suffix:"__" x.name) -> (x, PosOnly) :: by_name rest
+    | rest -> List.map (fun x -> (x, Positional)) rest in
+  let positional = List.map (fun x -> (x, PosOnly)) a.posonlyargs @ by_name a.args in
   let bound k = is_method && List.exists (fun (d : A.expr) -> d.desc = A.Name k) f.decorators in
   let saved_ann = fctx.self_ann in
   if bound "staticmethod" then fctx.self_ann <- `Static;
@@ -449,7 +454,13 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
   note_ret f;
   let ret =
     match f.returns with
-    | Some r when is_never menv r -> Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
+    | Some r when is_never menv r ->
+      let rec returns (s : A.stmt) = match s.s with
+        | A.Return _ -> error s.sloc "Return statement in function which does not return"
+        | A.FunctionDef _ | A.ClassDef _ -> ()
+        | _ -> List.iter (List.iter returns) (W.blocks s) in
+      if not (dynamic_now ()) then List.iter returns f.body;
+      Hashtbl.replace never_returns (!Hir.cur_mod, f.fname, loc) (); TNone
     | Some r -> (match type_is_of menv r with Some t -> type_is_result menv ~is_method loc f t | None -> ann_ty menv r)
     | None when !Implicit.active -> TVar "?ret"
     | None -> error loc "function %s needs a return annotation" f.fname
@@ -1800,7 +1811,17 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
           | A.Subscript ({ desc = A.Name ("Required" | "NotRequired" as w); _ }, t)
             when td && Hashtbl.find_opt menv.globals w = Some (GTyping w) -> (Some (w = "Required"), t)
           | _ -> (None, ann) in
+        let read_only (a : A.expr) = match a.desc with
+          | A.Subscript ({ desc = A.Name "ReadOnly"; _ }, _) -> Hashtbl.find_opt menv.globals "ReadOnly" = Some (GTyping "ReadOnly")
+          | _ -> false in
         let ty = ann_ty menv ann in
+        if td then begin
+          if read_only ann then Hashtbl.replace Types.read_only (cls.cmod, cls.cname, f) ();
+          match Hashtbl.find_opt Syntax.Typing_forms.declared_twice (!Syntax.Diag.file, cls.cname, loc) with
+          | Some other when not (read_only other) && not (equal_ty (ann_ty menv other) ty) ->
+            error (if loc.line < cls.cloc.line then cls.cloc else loc) "Definition of field \"%s\" of %s incompatible with a base's: %s and %s" f cls.cname (ty_name (ann_ty menv other)) (ty_name ty)
+          | _ -> ()
+        end;
         let fld = { fname = f; fty = ty; fdefault = None; floc = loc; fopts = plain_fopts () } in
         note_field cls.cmod fld;
         (* a TypedDict is a dataclass: dc_fields_of makes its fields of these *)
@@ -1922,7 +1943,9 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
       List.iter (fun (f : field) ->
           let o = f.fopts in
           if o.finitvar || o.ffactory <> None || not o.finit || o.fkw_only || not o.frepr || not o.fcompare || o.fhash <> None then
-            error f.floc "a NamedTuple's field takes a plain default only (no field(), InitVar or KW_ONLY)") !own;
+            error f.floc "a NamedTuple's field takes a plain default only (no field(), InitVar or KW_ONLY)";
+          if String.starts_with ~prefix:"_" (Syntax.Own_member.unmarked f.fname) then
+            error f.floc "a NamedTuple's field cannot start with an underscore: %s (CPython raises ValueError)" (Syntax.Own_member.unmarked f.fname)) !own;
     dc_fields_of cls !own;
     (* a dataclass whose fields are declared has its __init__ generated, so nothing checks a
        body; with init=False the body is the class's own, which ensure_fields checks (its

@@ -1,0 +1,53 @@
+snakehead-sourcemap 1
+file typing_checker_rules.cppm typing_checker_rules.py
+38 15 class Band(TypedDict):
+52 20 class Tour(Band):
+70 25 class Box(Generic[T]):
+83 26 def __init__(self, item: T) -> None:
+85 27 self.item = item
+100 30 class Holder(Generic[K_co]):
+123 41 def twice(x: Text) -> Text:
+127 42 return x + x
+f 124 128 41 twice
+file typing_checker_rules.impl.cpp typing_checker_rules.py
+70 34 def stop(code: int) -> NoReturn:
+74 35 if code == 0:
+76 36 raise ValueError("zero")
+78 37 while True:
+80 38 sys.exit(code)
+f 71 82 34 stop
+85 49 def size(x: int | str) -> int | str:
+87 50 return x
+91 53 def local() -> int:
+93 54 RATE = 5  # another name than the module's
+94 55 RATE += 1
+95 56 return RATE
+100 59 def types(a: int | str, b: list[str] | None, c: dict[str, tuple[int, ...]], mode: Literal["r", "w"], d: Any) -> None:
+110 61 if isinstance(a, int):
+111 62 assert_type(a, int)
+113 64 assert_type(a, str)
+116 66 if b is not None:
+117 67 assert_type(b, list[str])
+122 69 assert_type(c["k"], tuple[int, ...])
+126 72 assert_type(Box(1), Box[int])
+127 73 assert_type(Box("s").item, str)
+128 74 assert_type(size(1), int)
+131 75 assert_type(size("a"), str)
+134 76 assert_type((1, "a"), tuple[int, str])
+136 77 assert_type([len(k) for k in c], list[int])
+f 102 140 59 types
+143 12 NAMES: Final[list[str]] = ["a"]
+149 80 tour: Tour = {"name": "x", "members": ["a"], "shows": 2}
+151 81 tour["name"] = "y"
+152 82 tour["shows"] = tour["shows"] + 1
+154 83 NAMES.append("b")
+156 84 print(tour, RATE, NAMES, local(), twice("a"), twice(b"b"))
+163 85 types(1, None, {"k": (1, 2)}, "r", None)
+166 86 types("s", ["t"], {"k": ()}, "w", 1)
+170 87 try:
+171 88 stop(0)
+l 171 173
+175 90 print(e)
+l 174 177
+f 144 178 1 <module>
+182 12 NAMES: Final[list[str]] = ["a"]
