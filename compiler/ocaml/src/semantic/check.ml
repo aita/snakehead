@@ -9236,7 +9236,11 @@ and infer_generic fs ?home ?(method_ = false) ?(ctor = false) loc name (tps : A.
           order := i :: !order;
           (* a constrained parameter's default, of the type this call gives it (Decl.signature) *)
           let t = subst (rename p.pty) in
-          if has_type_var p.pty && not (has_type_var t) && not (equal_ty d.ty t) then expect_ty loc ~target:t d else d
+          if has_type_var p.pty && not (has_type_var t) && not (equal_ty d.ty t) then
+            (* (of a standard module, whose text says so: no warning at the caller's file) *)
+            if t = TFloat && d.ty = TInt && Option.fold ~none:false ~some:Stdmods.is_std_module home then mk (ToFloat d) TFloat d.loc
+            else expect_ty loc ~target:t d
+          else d
         | None -> error loc "missing %sargument %s" (if p.pkind = KwOnly then "keyword-only " else "") p.pname)) params in
   let ret = subst (rename fret) in
   (* a type parameter used as a dict key or set element must be hashable where it is called *)
