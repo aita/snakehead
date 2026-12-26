@@ -359,8 +359,8 @@ once more, as in section 4. A program that ends with every name of a module an `
   richards 10 `Any`s to 47. A limit on the waves (0, 1, 2, 3, 6) makes neither suite cheaper than today's order.
 - Instructions an iteration: CD 92.8M to 89.9M, Json 120.4M to 115.9M, NBody 244.8M to 237.6M, Havlak 5,176M to
   5,151M, Mandelbrot the same.
-- No program ran otherwise than under CPython (`corpus_test.py`, the dynamic and flow cases). One that compiles today is
-  refused: `numeric_class.py` with the marker ("Vec[int] where Any is expected"). It must not be on by default for that alone.
+- No program ran otherwise than under CPython (`corpus_test.py`, the dynamic and flow cases). One that compiles today was
+  refused (`numeric_class.py` with the marker). Since then a program that the turned order refuses is loaded in today's.
 
 **Why it does not pay yet.** The solver mostly has the type, and the checker cannot use it. Of are-we-fast-yet's 3,061
 sets 59 are open and 112 hold two to four types, yet 454 names end as `Any`s. One name without a type gives its `Any` to a
@@ -398,3 +398,50 @@ the turned order used it on every program but the simplest. After items 1 and 2 
 blame and the second chance) have no work left. `Infer` itself can only go when every program is solved, those with
 a host, `register=` and loaded modules too, for which the solver has no whole program to look at; it also serves
 code without the marker. That is not near.
+
+## 10. An `Any` that the solver knows: a second experiment
+
+`SNAKEHEAD_FLOW_CONVERT=1` (off by default) is item 1 of section 9. The solver keeps what each expression gives, by its place
+in the source. Where the checker would refuse "an Any value where only T was seen" and make the name an `Any`, it now asks
+whether the solver has proved that this expression gives a T and nothing else, and then reads the `Any` as a T.
+
+- **Which types**: `int`, `float`, `bool`, `str`, `bytes`, an object of a class of the program, such an object or `None`.
+  Not lists, dicts, sets and tuples: reading one as a typed one makes a copy, and a change to it would be lost.
+- **The test when it runs** is exact and gives the value itself. An `int` is not taken for a `float` nor a `bool` for an `int`, which the
+  conversion for written hints does (`1` becomes `1.0`). If the proof were wrong, the program would end in a TypeError
+  ("expected int, got float") where CPython goes on. It would never go on with another value.
+
+**Measured** (2026-12-26), today's order and both switches together (`SNAKEHEAD_FLOW_FIRST=1` too):
+
+| programs | loads | seconds of `check` | names left `Any` |
+|---|---|---|---|
+| are-we-fast-yet, 14 | 115, 79 | 4.6, 3.5 | 454, 405 of 1,933 |
+| pyperformance, 5 | 37, 30 | 2.1, 2.0 | 61, 51 of 395 |
+| `tests/flow`, the shapes without hints, 44 | 298, 268 | 3.9, 3.6 | 950, 926 of 1,466 |
+| `tests/cases/dyn*.py`, 207 | 1,412, 1,484 | no difference beyond the noise | 10,028, 9,950 of 11,844 |
+| programs that import `json`, `re`, `argparse`; duum | the same | the same | the same: section 9, item 2 |
+
+| instructions | today | both | |
+|---|---|---|---|
+| CD | 89.9M | 80.4M | -11% |
+| Json | 124.4M | 116.1M | -7% |
+| NBody | 242.8M | 235.5M | -3% |
+| DeltaBlue | 986.8M | 969.7M | -2% |
+| Richards | 17.8M | 17.6M | -1% |
+| Havlak | 5,187M | 5,146M | -1% |
+| pyperformance's richards | 23.6M | 21.6M | -8% |
+| its chaos | 89.5M | 88.3M | -1% |
+| its nqueens | 516.3M | 518.9M | +1% |
+| its fannkuch | 513.9M | 526.4M | +2% |
+
+- **The conversion alone** does little (454 `Any`s to 443, loads 115 to 114): in today's order the `Any`s have spread before
+  the solver's types are there. It is what the turned order lacked: its waves are gone. DeltaBlue takes 20 loads where section 9
+  had 88, pyperformance's richards 5 where it had 20.
+- **`_NO_WORK = None`** cost Richards six times its instructions at first, with four names left `Any`. With every other name hinted, nothing
+  tells the inference the type of a variable that is `None` alone, so it was an `Any` in every comparison. It has the hint `None`
+  now, and `x == _NO_WORK` is a test of identity where no class has an `__eq__`. So the count of `Any`s does not tell the speed: one name
+  in a loop weighs more than fifty beside it.
+
+**What is left before it could be the default**: nqueens and fannkuch, which lose a little (fannkuch has two names more as
+`Any`s); the cases, whose loads rise by 5%; the programs the solver leaves alone; and the whole corpus, compiled programs of every
+kind and not the dynamic ones alone, with the switches on.

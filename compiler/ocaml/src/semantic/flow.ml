@@ -108,6 +108,7 @@ type state = {
   insts : (int * int, int) Hashtbl.t;
   makes : (int * int, unit) Hashtbl.t;   (** a function, a class that a call in it makes an object of *)
   mutable limit : int;   (** the runs of a body after which the contexts are given up *)
+  values : (string * A.loc, v) Hashtbl.t;   (** what the expression at a place of a module gives, in any function's copy (only with [convert]) *)
   receivers : (string * A.loc, v) Hashtbl.t;   (** what the object of an attribute or of a method call is, by the module and the object's place *)
   todo : int Queue.t;
   wild_read : (string, unit) Hashtbl.t; wild_stored : (string, unit) Hashtbl.t;
@@ -220,6 +221,9 @@ let union a b = match a, b with
     if S.is_empty y then a else if S.is_empty x then b
     else let s = S.union x y in
       if S.cardinal s <= cap then Of s else let s = squeeze s in if S.cardinal s > cap then Top else Of s
+
+(* SNAKEHEAD_FLOW_CONVERT=1, an experiment: Types.proved *)
+let convert = Sys.getenv_opt "SNAKEHEAD_FLOW_CONVERT" <> None
 
 let rec add ?(def = false) k v =
   let p = place k in
@@ -967,6 +971,15 @@ and receives u (l : A.loc) v =
   Hashtbl.replace t (u.cname, l) (match Hashtbl.find_opt t (u.cname, l) with Some old -> union old v | None -> v)
 
 and eval ctx (e : A.expr) : v =
+  if not convert then eval_ ctx e
+  else begin
+    let v = eval_ ctx e in
+    let t = (s ()).values and k = ((fn_of ctx.f).u.cname, e.loc) in
+    Hashtbl.replace t k (match Hashtbl.find_opt t k with Some old -> union old v | None -> v);
+    v
+  end
+
+and eval_ ctx (e : A.expr) : v =
   let u = (fn_of ctx.f).u in
   let ev = eval ctx in
   match e.desc with
@@ -1449,7 +1462,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
-            cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; receivers = Hashtbl.create 256;
+            cls_ctxs = Hashtbl.create 64; per_cls = Hashtbl.create 16; insts = Hashtbl.create 64; makes = Hashtbl.create 64; limit; values = Hashtbl.create 256; receivers = Hashtbl.create 256;
             leaky = Hashtbl.create 16; first_bound = Hashtbl.create 64; left = Hashtbl.create 16; any_called = false; deleted = Hashtbl.create 4; by_name = Hashtbl.create 4; class_names = Hashtbl.create 64;
             named = Hashtbl.create 64; methods_named = Hashtbl.create 64; cur = -1; steps = 0 } in
   st := Some s;
@@ -1805,7 +1818,9 @@ and members_text u depth (l : atom list) =
   | _ when all (function Obj (c, _) -> Some c | _ -> None) ->
     let cs = List.filter_map (function Obj (c, _) -> Some c | _ -> None) l in
     (* (the nearest class that all of them are, or are below) *)
-    Option.bind (List.find_opt (fun b -> List.for_all (fun c -> List.mem b (cls_of c).mro) cs) (cls_of (List.hd cs)).mro) (class_name u)
+    (* (a generic one needs its type arguments, which the sets do not tell) *)
+    Option.bind (List.find_opt (fun b -> List.for_all (fun c -> List.mem b (cls_of c).mro) cs) (cls_of (List.hd cs)).mro)
+      (fun b -> if (cls_of b).cdef.ctype_params <> [] then None else class_name u b)
   | _ when all fn_of_atom ->
     let fs = List.filter_map fn_of_atom l in
     (match plain_group (group (List.hd fs)) with
@@ -1866,6 +1881,29 @@ let solve_once (units : unit_in list) =
     solved := true
   end
 
+(* Whether the expression at [loc] of the module [cname] gives values of the type [t] alone (Types.proved) *)
+let () = if convert then Types.proved := (fun cname loc t ->
+    !solved && (match !full_state with
+        | None -> false
+        | Some s ->
+          match Hashtbl.find_opt s.values (cname, loc) with
+          | None | Some Top -> false
+          | Some (Of x) ->
+            let is_a (c : Hir.cls) = function
+              | Obj (k, _) -> List.exists (fun b -> let b = s.classes.(b) in b.top && b.cu.cname = c.cmod && b.cdef.cname = c.cname) s.classes.(k).mro
+              | _ -> false in
+            let of_type = match t with
+              | Hir.TInt -> (fun a -> a = Int) | TFloat -> (fun a -> a = Float) | TBool -> (fun a -> a = Bool) | TStr -> (fun a -> a = Str) | TBytes -> (fun a -> a = Bytes)
+              | TClass c -> is_a c | TOptional (TClass c) -> (fun a -> a = None_ || is_a c a)
+              | _ -> (fun _ -> false) in
+            not (S.is_empty x) && S.for_all of_type x))
+
+let () = if convert then Types.proved_why := (fun cname loc -> match !full_state with
+    | None -> "not solved"
+    | Some s -> match Hashtbl.find_opt s.values (cname, loc) with
+      | None -> "nothing at that place" | Some Top -> "anything"
+      | Some (Of x) -> String.concat ", " (List.sort_uniq compare (List.map (function Obj (c, _) -> s.classes.(c).cdef.cname | a -> (match a with Int -> "int" | Float -> "float" | Str -> "str" | None_ -> "None" | Bool -> "bool" | _ -> "another")) (S.elements x))))
+
 (* The hint for a function's parameter, local or result, and for a module's variable; none where the sets do not
    give one type, or the function is one that the solver does not follow *)
 let fn_ok (f : fn) =
@@ -1888,7 +1926,8 @@ let hint_of (k : Anys.key) : string option =
     | _ -> None)
   | Anys.Global (path, n) -> (
     match Hashtbl.fold (fun _ (u : unit_in) acc -> if u.path = path then Some u else acc) s.units None with
-    | Some u when not u.std -> text u 0 (place (Glob (u.cname, n))).v
+    (* (one that is None and nothing else: in the turned order no other name is left to tell its type) *)
+    | Some u when not u.std -> text ~bare_none:(!all_names && convert) u 0 (place (Glob (u.cname, n))).v
     | _ -> None)
   | Anys.Field _ | Anys.Display _ -> None
 

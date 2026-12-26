@@ -3278,7 +3278,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Infer.notes := [];
     Syntax.Diag.file := file in
   let finish p =
-    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline (Printf.sprintf "loads: %d, names that are Anys: %d" !Flow.every_load (Hashtbl.length Anys.names));
+    if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline (Printf.sprintf "loads: %d, names that are Anys: %d, Anys read as proved: %d" !Flow.every_load (Hashtbl.length Anys.names) !Types.converted);
     never_called ();
     let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with
         | None -> []
@@ -3418,6 +3418,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   match go false with
   | p -> (match typed_more p with p -> finish p | exception Turned_gave_up -> present_order ())
   | exception Turned_gave_up -> present_order ()
+  (* (a program is refused for what the present order says of it) *)
+  | exception (Syntax.Diag.Error _ | Failure _) when !Flow.all_names -> present_order ()
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
     (* (what compiles without the marker compiles with it) *)
     let file = !Syntax.Diag.file in
@@ -3744,7 +3746,7 @@ and load_program_once ~again ~project source : program =
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
      && whole_program ~project st root reached then
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
-  incr Flow.every_load;
+  incr Flow.every_load; Types.converted := 0;
   let flow (units : Infer.unit_in list) =
     if not (!Anys.upgrading || !Flow.all_names) then ([], [])
     else begin

@@ -1940,6 +1940,24 @@ let widened_union loc ts us =
 let spreads_as t u =
   equal_ty t u || (match (t, u) with TClass c, TClass d -> subclass d c | _ -> false)
 
+(* An experiment, SNAKEHEAD_FLOW_CONVERT=1 (docs/design/flow-types.md, 10): whether the flow of types has proved that the
+   expression at a place of a module gives nothing but values of a type (Flow). An Any there is then read as that type
+   where only the type was seen, in place of making an Any of the name it goes to. *)
+let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
+let converted = ref 0
+let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
+(* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
+   type, which would be a fault of the proof, is a TypeError, never another value) *)
+let read_as_proved ~target (e : expr) =
+  let same_object = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false in
+  let bk = match target with
+    | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
+    | (TClass _ as t) | TOptional (TClass _ as t) when same_object t -> Some (DynTo (target, LKeep))
+    | _ -> None in
+  match bk with
+  | Some bk when !proved !cur_mod e.loc target -> incr converted; Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
+  | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
+
 let rec expect_ty (loc : A.loc) ~target (e : expr) =
   if !Implicit.active && (Implicit.mentions_placeholder target || Implicit.is_placeholder e.ty) then expect_placeholder loc ~target e
   else
@@ -1964,8 +1982,11 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     error loc "%s %s where an int is expected: write int(x) (CPython would keep the %s, whose arithmetic wraps)"
       (match k with I8 | I16 | I32 | I64 -> "an" | _ -> "a") (fixed_name k) (fixed_name k)
   | _ when e.ty = TAny && !into_hinted <> Hinted && mixed_now () ->
-    suspect ();
-    error loc "an Any value where only %s was seen" (ty_name target)
+    (match read_as_proved ~target e with
+     | Some x -> x
+     | None ->
+       suspect ();
+       error loc "an Any value where only %s was seen" (ty_name target))
   (* a path of dynamic code, where a function takes a str or an os.PathLike[str]: a str, what else
      it takes (a file, None), or the str that an object's __fspath__ gives *)
   | TUnion ts, _ when e.ty = TAny && dynamic_now () && List.mem TStr ts

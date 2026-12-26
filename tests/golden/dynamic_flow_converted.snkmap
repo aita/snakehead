@@ -1,0 +1,101 @@
+snakehead-sourcemap 1
+file dynamic_flow_converted.cppm dynamic_flow_converted.py
+38 7 class Node:
+53 14 class Leaf(Node):
+64 22 class Queue:
+80 39 class Even:
+102 53 def start(state, work):
+106 54 return Queue(work, state)
+f 103 107 53 start
+109 53 def start(state, work):
+113 54 return Queue(work, state)
+f 110 114 53 start
+g 159
+160 54 return Queue(work, state)
+g 174
+175 54 return Queue(work, state)
+g 194
+195 54 return Queue(work, state)
+g 197
+198 54 return Queue(work, state)
+g 221
+222 54 return Queue(work, state)
+g 225
+226 54 return Queue(work, state)
+file dynamic_flow_converted.impl.cpp dynamic_flow_converted.py
+28 8 def __init__(self, key, value):
+32 9 self.key = key
+33 10 self.value = value
+34 11 self.next = None
+f 29 35 8 __init__
+38 15 def weight(self):
+43 16 return self.value * 2
+f 39 45 15 weight
+48 42 def __init__(self, n):
+50 43 self.n = n
+54 45 def __eq__(self, other):
+56 46 return other is None and self.n % 2 == 0
+60 23 def __init__(self, first, state):
+62 24 self.first = first
+63 25 self.state = state
+67 27 def add(self, node):
+74 28 node.next = NO_NODE
+79 29 if NO_NODE == self.first:
+81 30 self.first = node
+82 31 return node
+84 32 at = self.first
+87 33 while at.next is not NO_NODE:
+93 34 at = at.next
+96 35 at.next = node
+101 36 return self.first
+f 68 102 27 add
+105 49 def idle(state, work):
+110 50 return start(state, work)
+f 106 113 49 idle
+116 57 def pick(n):
+121 58 return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
+f 117 128 57 pick
+131 61 def scale(x):
+136 62 return x * 2
+f 132 138 61 scale
+141 65 def chain(items):
+146 66 head = None
+150 67 for i, x in enumerate(items):
+156 68 node = Leaf(i, x) if i % 2 else Node(i, x)
+165 69 node.next = head
+169 70 head = node
+171 71 return head
+f 142 172 65 chain
+175 74 def first_of(n):
+180 75 return Node(n, n) if n else NO_NODE
+f 176 189 74 first_of
+192 78 def total(node):
+198 79 n = 0
+200 80 while node is not None:
+202 81 n += node.key
+205 82 node = node.next
+209 83 return n
+f 193 210 78 total
+213 86 def main():
+223 87 for i in range(4):
+237 88 print(repr(scale(pick(i))), type(pick(i)).__name__)
+249 89 head = chain([3, 4, 5])
+250 90 held = {"head": head, "count": 3, "flag": True, "rate": 0.5}
+253 91 back = held["head"]
+256 92 back.value = "changed"
+261 93 print(head.value, back is head, total(back), total(held["head"].next))
+272 94 count, flag, rate = held["count"], held["flag"], held["rate"]
+282 95 print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
+293 96 held["count"] = 2.0
+295 97 print(repr(held["count"] + 1), head.next.weight(), total(None))
+308 98 print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE, first_of(3) == NO_NODE)
+320 99 a = idle(1, NO_NODE)
+323 100 b = start(True, Leaf(7, 8))
+327 101 first = Node(1, 2)
+330 102 print(a.first, a.add(first) is first, a.add(Leaf(2, 3)) is first, total(a.first))
+341 103 print(b.first.weight(), type(b.state).__name__, a.state, b.add(first) is b.first, total(b.first))
+f 214 357 86 main
+360 19 NO_NODE = None
+366 106 main()
+f 361 367 1 <module>
+371 19 NO_NODE = None
