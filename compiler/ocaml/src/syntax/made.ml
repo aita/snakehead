@@ -13,6 +13,7 @@
    "$" before "_" or "S" is written "$S"; that of an earlier definition of the REPL's (`f$1`) stays. The
    VM finds a class's attributes by the same form (runtime/vm/dynamic.inc, class_attr). *)
 
+let of_class = "<class>"             (* what stands for a class: a function that makes one of its methods (Hir.closure_qualnames) *)
 let decorated = "_decorated_"        (* Decorate *)
 let class_attr = "_dyncls_"          (* Dynamic.class_attrs, Dynamic.enums *)
 let dyn_default = "_dyndef_"         (* Dynamic.defaults *)

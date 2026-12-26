@@ -1028,6 +1028,8 @@ let decorated_methods (body : A.stmt list) =
                                     [ { A.arg = None; value = e 3 (A.Name "k"); kloc = l } ])) in
             let doc = match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as d :: _ -> [ d ] | _ -> [] in
             let def ?(args = none) fname body = A.FunctionDef { f with fname; fargs = args; body; decorators = []; returns = None; type_params = [] } in
+            Ctxmgr.name_source make (st 0 A.Pass).sloc.line (Made.of_class ^ Nested.own_name c.cname);
+            Ctxmgr.name_source plain b.sloc.line f.fname;
             made := !made @ [ st 0 (def make [ st 1 (def ~args:{ none with args = [ arg "self" ]; vararg = Some (arg "a"); kwarg = Some (arg "k") } f.fname
                                                       (doc @ [ st 2 (A.Return (Some call)) ]));
                                                st 3 (A.Return (Some (e 3 (A.Name f.fname)))) ]) ];
