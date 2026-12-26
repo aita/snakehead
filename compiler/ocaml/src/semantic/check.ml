@@ -3758,6 +3758,10 @@ and compare_checked fs loc ops xs =
   | [ (A.Eq | A.NotEq) as op ], [ x; y ]
     when (match (x.ty, y.ty) with TClass _, TNone | TNone, TClass _ -> not (dynamic_now ()) && eq_asks ~ne:(op = A.NotEq) x.ty y.ty <> None | _ -> false) ->
     eq_asked fs loc op x y (Option.get (eq_asks ~ne:(op = A.NotEq) x.ty y.ty))
+  (* objects or containers with an Any in them, in dynamic code: compared as it compares them *)
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ]
+    when dynamic_now () && x.ty <> TNone && y.ty <> TNone && not (eq_comparable x.ty && eq_comparable y.ty) && for_dynamic (fun () -> dyn_boxable xs) ->
+    for_dynamic (fun () -> dyn (dyn_cmpop op) TBool loc [ x; y ])
   | [ (A.Eq | A.NotEq) as op ], [ x; y ] when optional_eq x.ty y.ty -> compare_optional fs loc op x y
   (* objects of classes that share a base's __eq__, on a side one of several of them: as that base's *)
   | [ (A.Eq | A.NotEq) ], [ x; y ] when family_of_union x.ty y.ty <> None ->

@@ -907,7 +907,9 @@ every test program). What strict mypy rejects for implicit `Any`, Snakehead reje
   (Inference, below), and what it cannot decide is rejected (`tests/rejects/infer_*.py`,
   `missing_annotation.py`: a function a host may call);
 - bare generic types, `list`, `dict`, `set`, `tuple`, `Callable`, `Iterator`, `Generator`,
-  `Coroutine` and a generic class without arguments (`strict_bare_*.py`);
+  `Coroutine` and a generic class without arguments (`strict_bare_*.py`). Dynamic code takes `list`, `dict`, `set`,
+  `tuple`, `frozenset`, `deque` and a generic class so: ones of `Any`, or of the type every use agrees on
+  (`tests/cases/dynamic_bare_hints.py`, `dynamic_bare_hints_inferred.py`);
 - unannotated decorators (`strict_untyped_decorator.py`);
 - names from modules without types: only the program's own modules, the standard modules Snakehead
   types and host API stubs can be imported (`strict_untyped_import.py`, `bad_import.py`).

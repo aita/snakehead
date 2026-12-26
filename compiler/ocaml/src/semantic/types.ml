@@ -487,6 +487,11 @@ let is_numeric ts = ts == !numeric   (* (the list itself: a program's own list o
 let bound_only loc n =
   error loc "%s is a bound, not a type of its own: write def f[T: %s](x: T)" n n
 
+(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
+   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
+   each use a dynamic operation (Dyn) that only the register VM runs. *)
+let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
+
 (* The generic types an annotation may name, with the form that gives their arguments. *)
 let bare_generics =
   [ ("list", "list[T]"); ("dict", "dict[K, V]"); ("set", "set[T]"); ("tuple", "tuple[A, B]");
@@ -628,6 +633,8 @@ let rec ann_ty menv (e : A.expr) : ty =
     (match given_class g tys with Some c -> TClass c | None -> TClass (instantiate g tys))
   | A.Name n -> (
     match Hashtbl.find_opt menv.globals n with
+    (* a bare generic in dynamic code is one of Anys, as mypy takes it (SPEC.md 3.2) *)
+    | Some (GClass c) when c.tparams <> [] && Hashtbl.mem dynamic_mods !cur_mod -> TClass (instantiate c (List.map (fun _ -> TAny) c.tparams))
     | Some (GClass c) when c.tparams <> [] ->
       error e.loc "the generic class %s needs its type arguments here: %s[%s]" n n
         (String.concat ", " (List.map (fun (p : A.type_param) -> p.tname) c.tparams))
@@ -638,6 +645,10 @@ let rec ann_ty menv (e : A.expr) : ty =
     | Some (GTyping "Any") -> TAny
     | None when n = Syntax.Exit_args.traceback -> TTraceback
     | None when n = "object" -> TAny   (* SPEC.md 8.1 item 30: the Any-like top type *)
+    | _ when n = "list" && Hashtbl.mem dynamic_mods !cur_mod -> TList TAny
+    | _ when n = "tuple" && Hashtbl.mem dynamic_mods !cur_mod -> TTupleOf TAny
+    (* (no dict or set has keys of any type but as an Any) *)
+    | _ when (n = "dict" || n = "set" || n = "frozenset") && Hashtbl.mem dynamic_mods !cur_mod -> TAny
     | _ when List.mem_assoc n bare_generics ->
       (* mypy --strict (disallow_any_generics): a bare generic type would have Any arguments *)
       error e.loc "%s needs its type arguments: write %s (a bare generic type has implicit Any arguments, which mypy --strict rejects)"
@@ -716,7 +727,14 @@ let rec ann_ty menv (e : A.expr) : ty =
     union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (match args.desc with A.Tuple ts -> ts | _ -> [ args ]))
   | A.BinOp (_, A.BitOr, _) ->
     let rec leaves (x : A.expr) = match x.desc with A.BinOp (a, A.BitOr, b) -> leaves a @ leaves b | _ -> [ x ] in
-    union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) (leaves e))
+    let ls = leaves e in
+    (* (a dict or a set of dynamic code, held as an Any, beside another type: an Any holds either) *)
+    let held (x : A.expr) = match x.desc with
+      | A.Name ("dict" | "set" | "frozenset") -> Hashtbl.mem dynamic_mods !cur_mod && ann_ty menv x = TAny
+      | _ -> false in
+    let none (x : A.expr) = x.desc = A.Constant A.None_ in
+    if List.exists held ls && List.exists (fun x -> not (held x || none x)) ls then (List.iter (fun x -> if not (none x) then ignore (ann_ty menv x)) ls; TAny)
+    else union_ann e.loc (List.map (fun (x : A.expr) -> (x.loc, ann_ty menv x)) ls)
   | A.Subscript ({ desc = A.Name n; _ }, { desc = A.Tuple [ k; v ]; _ }) when n = Syntax.Memo.table ->
     (* functools.cache's: a tuple of the arguments, each of a type that can be a key itself *)
     let kt = ann_ty menv k in
@@ -1032,11 +1050,6 @@ let rec mentions_any = function
   | TFunc (ps, r) -> List.exists mentions_any (r :: ps)
   | TClass c -> List.exists mentions_any c.targs
   | _ -> false
-
-(* The modules written as dynamic code (`# snakehead: dynamic`, or a REPL chunk): their
-   unannotated names are Anys (Dynamic.module_), and an Any is used there without narrowing,
-   each use a dynamic operation (Dyn) that only the register VM runs. *)
-let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
 (* What a box holds: None, a bool, an int, a float, a str, a list[Any], a dict[str, Any], or an
    object of a (non-generic, script) class, which keeps its own type (its descriptor). (In the
@@ -1831,6 +1844,8 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
          && List.for_all2 (fun t (x : expr) -> equal_ty t x.ty || (t = TFloat && x.ty = TInt)) ts xs ->
     (* (1, 2) where a tuple[float, float] is expected: each int converted *)
     mk (TupleLit (List.map2 (fun t x -> expect_ty loc ~target:t x) ts xs)) target e.loc
+  (* a tuple[int, ...] of dynamic code where a hint says a tuple of anything *)
+  | TTupleOf TAny, _ when dynamic_now () && (match e.ty with TTupleOf t -> t <> TAny | _ -> false) -> expect_ty loc ~target (to_any loc e)
   | TTupleOf t, TupleLit xs ->
     (* (1, 2) where a tuple[int, ...] is expected *)
     mk (Pack (List.map (fun x -> (expect_ty loc ~target:t x, false)) xs)) target e.loc
@@ -1889,6 +1904,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
       | TTuple us -> (match e.e with
           | TupleLit xs -> List.length us = List.length xs && List.for_all2 (fun u (x : expr) -> equal_ty u x.ty || (u = TFloat && x.ty = TInt)) us xs
           | _ -> false)
+      | TTupleOf u -> (match e.ty with TTuple us -> List.for_all (equal_ty u) us | _ -> false)
       | _ -> false in
     match find 0 ts with
     | Some (k, m) ->

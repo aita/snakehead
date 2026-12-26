@@ -915,7 +915,8 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
               needs_field := true;
               let var = default_var path c.cname x in
               let name n = A.mk (A.Name n) d.loc in
-              before := !before @ [ { A.s = A.Assign ([ name var ], d); sloc = d.loc } ];
+              (* (of the field's type, so that every object gets one value, made once) *)
+              before := !before @ [ { A.s = (if c.ctype_params = [] then A.AnnAssign (name var, ann, Some d, true) else A.Assign ([ name var ], d)); sloc = d.loc } ];
               let factory = A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name var)) d.loc in
               { b with s = A.AnnAssign (t, ann, Some (A.mk (A.Call (name "field", [], [ { A.arg = Some "default_factory"; value = factory; kloc = d.loc } ])) d.loc), simple) }
             | _ -> b) c.cbody in

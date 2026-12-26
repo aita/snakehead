@@ -1108,6 +1108,11 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
                     (match List.find_opt (fun (_, l', t', _, k) -> l' = l && t' = t && k = i.key) local_hints with
                      | Some (_, _, _, ty, _) -> ty
                      | None -> TNone)) slots in
+            List.iter (fun (i : Implicit.inst) ->
+                List.iter2 (fun slot t -> match slot with
+                    | SParam x -> Bare_hints.compare_ (Anys.Local (fi.iu.path, Anys.at fi.istmt.sloc, x.name)) t
+                    | SRet -> Bare_hints.compare_ (Anys.Result (fi.iu.path, Anys.at fi.istmt.sloc)) t
+                    | SLocal _ -> ()) slots (vector i)) is;
             let vs = List.fold_left (fun acc v -> if List.exists (fun w -> List.for_all2 equal v w) acc then acc else acc @ [ v ]) [] (List.map vector is) in
             let family = fi.imethod && (fi.idef.fname = "__init__" ||
                                         (match fi.icls with

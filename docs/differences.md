@@ -257,6 +257,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
+- A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
+  parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
+  there is not noticed.
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`

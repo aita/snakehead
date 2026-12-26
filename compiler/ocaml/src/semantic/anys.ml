@@ -251,6 +251,10 @@ let step : key list ref = ref []
 let because = ref ""
 let put_now : key list ref = ref []
 
+(* The names that stay lists or tuples (of Anys) in the set, by their hints (Bare_hints): what is given their
+   value need be no Any *)
+let keeps_kind : (key -> bool) ref = ref (fun _ -> false)
+
 (* The names that a name's value goes to as it is (flow, below) *)
 let goes_to : (key -> key list) ref = ref (fun _ -> [])
 
@@ -262,7 +266,7 @@ let add ks =
     if not (Hashtbl.mem names k) then begin
       if why then put_now := k :: !put_now;
       Hashtbl.replace names k (); Hashtbl.replace added k ();
-      List.iter put (!goes_to k)
+      if not (!keeps_kind k) then List.iter put (!goes_to k)
     end in
   let put_now_before = !put_now in
   List.iter put fresh;

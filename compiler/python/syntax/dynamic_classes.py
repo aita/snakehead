@@ -770,7 +770,8 @@ class Defaults:
                     self.needs_field = True
                     m = At(d.loc)
                     var = default_var(path, c.name, x)
-                    before.append(m.assign(var, d))
+                    # (of the field's type, so that every object gets one value, made once)
+                    before.append(m.assign(var, d) if c.type_params else Stmt(AnnAssign(m.name(var), ann, d, True), d.loc))
                     factory = m.e(Lambda(Arguments([], [], None, [], [], None, []), m.name(var)))
                     made_by = m.e(Call(m.name("field"), [], [Keyword("default_factory", factory, d.loc)]))
                     body.append(Stmt(AnnAssign(t, ann, made_by, simple), s.loc))
