@@ -1,0 +1,97 @@
+# The CI in tiers
+
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: a proposal, nothing of it is built** (2026-12-26). Times are machine minutes of 0.3's last green full run (88 jobs,
+913 minutes, 87 of waiting) and of 90 runs since 23 December; *est.* marks what is computed or guessed. 0.4 has no green
+full run yet. GitHub runs 20 of our jobs at once, so 913 minutes take 46 at the least; three days ago the full set was 160.
+
+## The tiers
+
+| | when | what | machine (*est.*) | waiting (*est.*) |
+|---|---|---|---|---|
+| **push** | a push to `0.3`, `0.4` without `[skip ci]` | below | 79 | 11 |
+| **night** | `0.4` has moved | on its tip: the 257 minutes that fail often or are cheap, and a third of the other 550 | 440 | 45, of nobody |
+| **week** | Sunday's night; before a `0.N.0` | everything, nothing carried over | 866 | 60 |
+| **release** | asked for, on the commit to be tagged | what has not passed for the same inputs | 20 if only the version changed, 310 if the runtime did not, else 866 | 11, 40, 60 |
+
+**push** is both compilers (5; 12 today), `front-end`, `runtime-clang`, `build-clang`, `docs`, `re`, `ffi-linux`, `expect-clang`,
+`vm-corpus` (30), `formal` on two machines (11), `loading` with less fuzzing (6), and of the corpus:
+
+- on clang, the programs whose generated C++ changed or, for a change of the runtime, the nearest by `affected_names.py`, for 8 minutes;
+- on **every** toolchain, the programs whose own files changed;
+- a seventh of all, another one each push, on three machines (18): MSVC (its two forms in turn), WebAssembly (at times GCC), and
+  clang with `--all-threads --stress`.
+
+The compiler's job must shrink from 3-7 minutes to 2: a cache for its opam packages, and `dune test` and `snakehead-formal` in a job of their own.
+
+**night** has `front-end-slow`, `selfhost`, `corpus-msvc-modules`, `corpus-wasm` and the small jobs every time; `corpus-msvc`, `threads-*`,
+`corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved.
+
+## What is found later
+
+16 of the 21 failed full runs of `0.3`, `0.4` and `main` had a failure in a job of the push tier. Programs that failed on another toolchain or variant
+and not on plain clang make 39 pairs of run and toolchain. In 29 of them a program whose own files had changed was among those that
+failed; the seventh makes that 32 or 33 (*est.*). The rest is found one to three nights later. Such faults were `lentlists` (on clang,
+only with `--all-threads`), `vm_dynamic_cache_keys` (only with the store entry), `std_compressed_files` on MSVC, `os_pread` on
+WebAssembly, `threads_dynamic_fields` (GCC's ThreadSanitizer), the figures of `speed`, and the compiler's ports in Python (`selfhost`).
+
+## Results that carry over
+
+A job's **key** is a digest of its commands, the tools' versions and the whole tree less what a list says it cannot see: a new file is
+in every key. The version's number moves to a file of its own, in the keys of the jobs that print it. The corpus jobs have a key **for each
+program**: its files, the C++ generated for it with the job's options, the runtime, the driver, the test's code, the tools. Between the last
+two candidates for 0.3.1 no file of the runtime changed, and the C++ of 46 of 2,276 golden names; all 913 minutes ran again.
+
+A job that passes uploads an artifact `passed-<job>-<key>` (the commit, the run, the runner's image, the programs' keys), one that
+fails `failed-<job>-<key>`, kept 14 days. One request finds an artifact by name, in every run and branch; a cache is not seen from other
+branches, and a status belongs to one commit. A carried result can be wrong, by:
+
+- **an input no key has**: the weekly run carries nothing, and says so where a job fails whose key had passed;
+- **a new image of the runner**: a result of another image is not carried;
+- **luck**: a key that has both passed and failed is *flaky*, named so, and not carried until the job passes 20 times (`x20`);
+- **the network**: a job that fetches (`native_test --fetch`) is never carried.
+
+**The release rule** stays: the commit to be tagged has passed the full set, each job on this commit or on one with the same key. The release run
+ends in a check of its own, `Release result`, with a line for each job: ran here, or the run it is carried from. `tag.sh` asks for that check
+(today's `CI result` would be green after a push tier too), and `ci.py verify COMMIT` computes and looks up the keys again anywhere.
+
+## The clang variants
+
+`--assert-ranges`, `--assert-wrapping`, `--no-opt`, `--poison-freed`, `--one-thread` and `--share-at-call`, in 17 to 79 runs each, **never** found
+a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `--modules` in 2, `--all-threads` in 1; GCC in 1.
+
+- `--assert-ranges --poison-freed --store-entry` become one build: 55 minutes to about 22 (*est.*; first tried with a planted fault of each kind).
+- The three with `--stress` stay apart, as they collect or publish at different places. The others stay as they are, in the nights' turns.
+
+## The slowest jobs
+
+- **`threads-msvc`** (87; one machine 48). `corpus-msvc` runs its dev half already, with the same options: 14 minutes less. In the release
+  half every link generates the whole runtime's code again (`/GL`, `/LTCG`): about 100 seconds a program. One part of twelve takes
+  43 minutes, the others 11 to 17: it has `large_frames`, 200 lines of long sums (the likely cause, not measured alone). It starts first, on a
+  processor of its own.
+- **`corpus-msvc`** (72): 11 seconds a program, 6.4 in the module form, 3.8 with clang, for which the driver precompiles the runtime's headers and
+  caches its objects; it does neither for MSVC. With a precompiled header about 45 (*est.*): a change of the compiler, so a step of its own.
+- **Several programs in one executable**: no. It saves links only, and each program's start, exit and report are what is compared.
+- **Parts** are dealt out by the last run's times, not every N-th program, so that they end together.
+
+## Failing early
+
+The release run is the push tier and, if that is green, the rest: 16 of the 21 failed runs would have ended after 11 minutes. A green one
+takes those 11 longer. The night runs everything it has and gives all faults at once. The last job of each tier writes one report: each failed
+program once, with the jobs it fails in and whether its files changed. Nothing is run again by itself.
+
+## What one types
+
+On a branch `python tests/affected.py --run`, as now; for the CI there `CI-Jobs: push`, or names (`CI-Jobs: corpus-msvc threads-* x20`).
+On `0.3` and `0.4` nothing, or `[skip ci]`. For a release `CI-Jobs: release` in the version's commit. `CI-Jobs: full` is everything, nothing carried.
+
+## The steps
+
+1. The sets, the compiler's job, `Release result` and `tag.sh`, the report. A push no longer runs the full set.
+2. Changed programs on every toolchain, the seventh, parts by time, `threads-msvc` without its dev half.
+3. Keys for jobs, then for programs; `verify`; the weekly run.
+4. The three checks in one build; the precompiled header for MSVC.
+
+**To decide**: GitHub schedules only the default branch's workflow, and `main` moves only at a release. The night needs a small workflow there that
+starts `ci.yml` on `0.4`: it comes with the next 0.3 patch. Until then the night is started by hand.
