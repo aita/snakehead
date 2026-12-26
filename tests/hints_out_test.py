@@ -42,12 +42,10 @@ GAPS = {
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
-    "cases/int_big_containers": "range() past 64 bits is an OverflowError yet",
     "cases/recursion_limit_deep": "a recursion as deep as this is a RecursionError on the VM; compiled, a field that is a union is a TypeError yet",
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
-    "cases/typing_names": "int | str as a value is a TypeError yet",
 }
 # (on the VM alone)
 ONLY_VM = {
@@ -58,7 +56,6 @@ UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError whe
 COMPILED = {
     **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
-    "cases/nan_containers": "`in` of a deque of Anys does not compile yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
@@ -81,6 +78,7 @@ INIT_VAR = "a dataclass's InitVar, whose type __post_init__ must repeat"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
 CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
+    "cases/nan_containers": "`in` of a deque of Anys, whose body compares them",
     **dict.fromkeys((
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
