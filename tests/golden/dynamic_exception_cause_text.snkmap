@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file dynamic_exception_cause_text.cppm dynamic_exception_cause_text.py
+25 3 class Named(Exception):
+36 8 class Shown(Exception):
+g 74
+75 8 class Shown(Exception):
+g 87
+88 8 class Shown(Exception):
+file dynamic_exception_cause_text.impl.cpp dynamic_exception_cause_text.py
+24 4 def __str__(self):
+32 5 return "named " + str(self.args)
+f 25 36 4 __str__
+39 9 def __repr__(self):
+41 10 return "<shown>"
+45 13 def fails(cause):
+54 14 try:
+55 15 try:
+57 16 raise cause
+l 56 62
+64 18 raise ValueError("outer") from first
+l 63 66
+l 55 67
+70 20 print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|", f"{e.__cause__} {e.__cause__!r}")
+91 21 return e
+l 68 93
+94 14 try:
+f 46 97 13 fails
+100 32 def last(errors):
+105 33 return errors[-1]
+f 101 108 32 last
+111 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+139 25 fails(cause)
+143 26 try:
+145 27 raise Named("alone")
+l 144 146
+148 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
+l 147 164
+167 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
+f 112 180 1 <module>
+184 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:

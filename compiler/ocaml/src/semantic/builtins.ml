@@ -236,9 +236,13 @@ let exc_text ~repr loc (x : expr) =
   (* the __repr__ @dataclass generates is not made for an exception class: Ex(code=1), which the
      runtime would write Ex(1) *)
   let generated (c : cls) = repr && find_method c name = None && List.exists (fun (k : cls) -> k.dataclass && k.drepr) (c :: strict_ancestors c) in
+  let simple = match x.e with Local _ | Self -> true | _ -> false in
   match x.ty with
   | (TClass c | TOptional (TClass c)) when generated c ->
     error loc "repr() of %s, an exception class made by @dataclass, is not supported yet: write its __repr__" c.cname
+  (* (dynamic code: the object tells) *)
+  | TOptional (TClass c) when dynamic_now () && (find_method c name <> None || below c <> []) -> dyn (if repr then "repr" else "str") TStr loc [ x ]
+  | TClass c when dynamic_now () && not simple && find_method c name = None && below c <> [] -> dyn (if repr then "repr" else "str") TStr loc [ x ]
   | TClass c -> (
     match find_method c name with
     | Some m -> mk (Call (Method m, [ x ], [ 0 ])) TStr loc
