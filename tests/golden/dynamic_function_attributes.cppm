@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 export module dynamic_function_attributes;
@@ -15,57 +16,62 @@ import snakehead;
 namespace snk::dynamic_function_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Object, py::str;
 
 }  // namespace snk::dynamic_function_attributes
 
 export namespace snk::dynamic_function_attributes {
 
-void start(Any self);
-Any other(Any self);
-
-// L12: class A:
+// L8: class A:
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L13: __init__ = start def run(self):
-    SNK_SMALL void init_();
-
-    // L15: def run(self):
-    virtual Any run();
+    // L9: def run(self):
+    SNK_SMALL str run();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L19: class B(A):
+// L13: class B(A):
 struct B : A {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L20: run = other class C(B):
-    Any run() override;
-
     void trace_fields(py::Tracer& t) const;
 };
 
-// L23: class C(B):
-struct C : B {
+// L17: class Fast:
+struct Fast : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    bool fast{};
+    Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L24: def run(self):
-    SNK_SMALL Any run() override;
+    // L18: def __init__(self, fast):
+    SNK_SMALL void init_(bool fast);
+
+    // L23: def run(self):
+    SNK_SMALL str run();
+
+    // L26: def quick(self):
+    SNK_SMALL str quick();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L4: def start(self):
-SNK_SMALL void start(Any self);
+inline Any snk_u_Zudyncls_BZd_run{};
 
-// L8: def other(self):
+// L4: def other(self):
 SNK_SMALL Any other(Any self);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_u_Zudyncls_BZd_run);
+}
 
 // dynamic_function_attributes.py's top, which the initialisation runs.
 void snk_h_top();
@@ -74,48 +80,66 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L28: print(A().n, A().run(), B().run(), C().run())
+// L0: def other(self):
 void snk_h_start();
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Method snk_dyn_A_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->init_();
-        return Any(); }},
     {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->A::run();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->run()); }},
 };
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 2,
+inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<A>()))); }, "A.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<A>};
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
 inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 // the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_B_methods_[] = {
-    {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B*>(o)->B::run();
-        }},
+inline const py::dyn::Field snk_dyn_B_attrs_[] = {
+    {"run", [](Object* ) -> Any { return dynamic_function_attributes::snk_u_Zudyncls_BZd_run; },
+        [](Object* , const Any& v) { dynamic_function_attributes::snk_u_Zudyncls_BZd_run =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_function_attributes::snk_u_Zudyncls_BZd_run},
 };
-inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
+inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_B_attrs_, 1, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<B>()))); }, "A.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<B>};
+         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
+        &py::dyn::clone_object<B>};
 inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
 
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<C*>(o)->run(); }},
+// the names of class Fast for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Fast_fields_[] = {
+    {"fast", [](Object* o) -> Any { return py::box(static_cast<Fast*>(o)->fast); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::set_field(static_cast<Fast*>(o), &Fast::fast, &Fast::fields_set_, 0) = x; }, true,
+        nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Fast*>(o), &Fast::fields_set_,
+        0); }},
 };
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<C>()))); }, "A.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
+inline const py::dyn::Param snk_dyn_Fast_params0_[] = {{"fast", 0, false}};
+inline const py::dyn::Method snk_dyn_Fast_methods_[] = {
+    {"__init__", snk_dyn_Fast_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
+        static_cast<Fast*>(o)->init_(a0_); return Any(); }},
+    {"run", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Fast*>(o)->run()); }},
+    {"quick", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Fast*>(o)->quick()); }},
+};
+inline const py::dyn::Param snk_dyn_Fast_init_[] = {{"fast", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Fast_{&Fast::descriptor, snk_dyn_Fast_fields_, 1,
+        snk_dyn_Fast_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Fast*>(o)->dyn_attrs_; }, snk_dyn_Fast_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Fast>(), a0_))); },
+        "Fast.__init__", 0, nullptr, 0, &py::dyn::clone_object<Fast>};
+inline const bool snk_dyn_Fast_registered_ = py::dyn::register_class(&snk_dyn_Fast_);
 
 }  // namespace snk::dynamic_function_attributes

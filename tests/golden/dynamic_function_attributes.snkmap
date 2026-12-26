@@ -1,32 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
-28 12 class A:
-43 19 class B(A):
-54 23 class C(B):
-g 83
-84 23 class C(B):
-g 86
-87 23 class C(B):
-g 99
-100 23 class C(B):
-g 112
-113 23 class C(B):
+26 8 class A:
+38 13 class B(A):
+46 17 class Fast:
+g 89
+90 17 class Fast:
+g 125
+126 17 class Fast:
+g 129
+130 17 class Fast:
+g 132
+133 17 class Fast:
 file dynamic_function_attributes.impl.cpp dynamic_function_attributes.py
-23 13 __init__ = start
-f 24 29 13 __init__
-32 15 def run(self):
-36 16 return "A.run"
-f 33 37 15 run
-40 20 run = other
-f 41 47 20 run
-50 24 def run(self):
-55 25 return super().run() + "!"
-f 51 59 24 run
-62 4 def start(self):
-67 5 self.n = 1
-f 63 68 4 start
-71 8 def other(self):
-75 9 return "other"
-f 72 76 8 other
-79 28 print(A().n, A().run(), B().run(), C().run())
-f 80 109 1 <module>
+24 9 def run(self):
+26 10 return "A.run"
+30 18 def __init__(self, fast):
+36 19 if fast:
+38 20 self.run = self.quick
+45 21 self.fast = fast
+f 31 46 18 __init__
+49 23 def run(self):
+51 24 return "slow"
+55 26 def quick(self):
+57 27 return "quick"
+61 4 def other(self):
+65 5 return "other"
+f 62 66 4 other
+69 0 
+81 14 run = other
+g 87
+88 14 run = other
+93 30 print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
+f 70 109 1 <module>
+113 0 

@@ -349,8 +349,8 @@ let single_targets (c : A.classdef) =
 (* A name of a class's body that is both a value and a method (a property): CPython keeps the later, and here each
    would live on, the value as a variable of the module. And a field that a method sets by the name of a method, which
    the field hides in CPython. (Not where the value is made of the method, `x = staticmethod(x)`, which has an error of its
-   own; a property is set by its setter; the fields of a dataclass and of a base class: Check.one_name.) *)
-let one_meaning (m : A.module_) =
+   own; a property is set by its setter; dynamic code asks as it runs, Check.stored_over; the fields of a dataclass and of a base class: Check.one_name.) *)
+let one_meaning ~dynamic (m : A.module_) =
   let rec stmt (s : A.stmt) = match s.s with
     | A.ClassDef c ->
       let reads n v = W.exists_expr (fun (x : A.expr) -> x.desc = A.Name n) v in
@@ -382,7 +382,7 @@ let one_meaning (m : A.module_) =
                 f.fname kind c.cname l.line (if property then "property" else "method") s.sloc.line in
             Option.iter (both "value") (List.assoc_opt f.fname values);
             (* (a decorator may make a property, or another thing that takes an assignment) *)
-            if not (List.exists (decorated f.fname) c.cbody) then Option.iter (both "field") (List.assoc_opt f.fname fields)
+            if not (dynamic || List.exists (decorated f.fname) c.cbody) then Option.iter (both "field") (List.assoc_opt f.fname fields)
           | _ -> ()) c.cbody;
       List.iter stmt c.cbody
     | A.FunctionDef f -> List.iter stmt f.body
