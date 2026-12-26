@@ -971,8 +971,8 @@ WASM_NOT_RUN = {
 }
 
 # Programs that start child processes, which Snakehead does not on Windows and WebAssembly yet (some_systems.py
-# runs there)
-CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "threads_children", "os_putenv"}
+# runs there: `import subprocess` itself is the ImportError)
+CHILDREN = {"std_subprocess", "std_subprocess_types", "std_subprocess_failed", "std_subprocess_timeout", "dynamic_paths_files", "threads_children", "os_putenv"}
 
 # Programs that --all-threads does not run, and why
 ALL_THREADS_NOT_RUN = {
