@@ -148,8 +148,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<P>) p_obj, (P*) self_1, (str) print_arg0, (str) print_arg2,
-            (BaseException*) print_arg1, (str) print_text0, (str) print_text1_2, (Any) caused_1,
-            (Any) caused_2, (Any) caused_3);
+            (BaseException*) print_arg1, (str) print_text0, (str) print_text1_2, (Any) held54,
+            (Any) held54_2, (Any) held54_3);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
 
@@ -196,14 +196,20 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L54: print(caused(None), caused(KeyError(1)), caused(3))
-    Any caused_1 = dynamic_raise_value::caused(Any());  SNK_KEEP(caused_1); SNK_CHECK_GC(54);
-    Any caused_2 = dynamic_raise_value::caused(
+    Any held54 = dynamic_raise_value::caused(Any());  SNK_KEEP(held54); SNK_CHECK_GC(54);
+
+    Any held54_2 = dynamic_raise_value::caused(
             py::box(py::exception_with<KeyError>(py::box(Int(1)))));
-            SNK_KEEP(caused_2); SNK_CHECK_GC(54);
-    Any caused_3 = dynamic_raise_value::caused(py::box(Int(3)));
-            SNK_KEEP(caused_3); SNK_CHECK_GC(54);
-    py::print(caused_1, caused_2, caused_3);
-            SNK_DROP(caused_1, caused_2, caused_3); SNK_CHECK_GC(54);
+            SNK_KEEP(held54_2); SNK_CHECK_GC(54);
+
+    Any held54_3 = dynamic_raise_value::caused(py::box(Int(3)));
+            SNK_KEEP(held54_3); SNK_CHECK_GC(54);
+
+    py::print_with(" ", " ", held54);  SNK_DROP(held54); SNK_CHECK_GC(54);
+
+    py::print_with(" ", " ", held54_2);  SNK_DROP(held54_2); SNK_CHECK_GC(54);
+
+    py::print_with(" ", "\n", held54_3);  SNK_DROP(held54_3); SNK_CHECK_GC(54);
 }
 
 // The module's initialisation (dynamic_raise_value.py's top): it runs once, at the first import of

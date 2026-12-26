@@ -125,7 +125,8 @@ void main()
             SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
                     (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
-                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7, (str) print_text2);
+                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) tmp_7, (Any) held73_2, (Any) held73_3,
+                    (str) print_text2);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
@@ -173,8 +174,14 @@ void main()
                                 py::dyn::run(py::dyn::Op(37), "/*", {c, tmp_6, tmp_7});
                                         SNK_DROP(tmp_6, tmp_7); SNK_CHECK(72);
                                 // L73: print(c.__name__, args, kw, "ok")
-                                Any tmp_8 = py::dyn::getattr(site_name_1, c);  SNK_CHECK(73);
-                                py::print(tmp_8, args, kw, "ok");  SNK_CHECK(73);
+                                Any held73 = py::dyn::getattr(site_name_1, c);  SNK_CHECK(73);
+                                Any held73_2 = args;  SNK_KEEP(held73_2);
+                                Any held73_3 = kw;  SNK_KEEP(held73_3);
+                                py::print_with(" ", " ", held73);  SNK_CHECK(73);
+                                py::print_with(" ", " ", held73_2);
+                                        SNK_DROP(held73_2); SNK_CHECK(73);
+                                py::print_with(" ", "\n", held73_3, "ok");
+                                        SNK_DROP(held73_3); SNK_CHECK(73);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L75: print(c.__name__, args, kw, e)
                                 Any print_arg0 = py::dyn::getattr(site_name_2, c);  SNK_CHECK(75);

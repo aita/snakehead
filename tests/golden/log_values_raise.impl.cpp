@@ -90,7 +90,7 @@ void one(Int k, Any held)
             (Optional<dict<str, Any>>) made_33_68_, (dict<str, Any>) tmp_1,
             (::snk::_snakehead_log::Logger*) logger_35_50_, (Optional<dict<str, Any>>) made_35_50_,
             (Any) held_37_53_, (Optional<dict<str, Any>>) made_37_53_, (list<Any>) items_39_77_,
-            (Optional<dict<str, Any>>) made_39_77_, (Any) tmp_2);
+            (Optional<dict<str, Any>>) made_39_77_, (Any) held44);
 
     py::stack<Fails> fails_obj;  SNK_KEEP(fails_obj);
     static constinit const py::dyn::Site site_code_1{"code"};
@@ -168,8 +168,9 @@ void one(Int k, Any held)
         py::print(k, "TypeError", py::own_text_of_exception(e));  SNK_CHECK_GC(42);
     } SNK_EXCEPT(SystemExit, e) {
         // L44: print(k, "SystemExit", e.code)
-        Any tmp_2 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(tmp_2); SNK_CHECK_GC(44);
-        py::print(k, "SystemExit", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(44);
+        Any held44 = py::dyn::getattr(site_code_1, py::box(e));  SNK_KEEP(held44); SNK_CHECK_GC(44);
+        py::print_with(" ", " ", k, "SystemExit");  SNK_CHECK_GC(44);
+        py::print_with(" ", "\n", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

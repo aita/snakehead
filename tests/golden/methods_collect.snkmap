@@ -427,47 +427,47 @@ f 1335 1341 511 <lambda>
 f 1344 1350 511 <lambda>
 f 1353 1359 511 <lambda>
 1362 503 def main() -> None:
-1452 504 a, b = Num(3), Num(4)
-1457 505 print(compares(a, b))
-1460 506 print(a + b, a - b, a * b, b // a, b % a, -a, a(5), repr(Num(1) + Num(2) * Num(3)))
-1490 507 a += Num(1)
-1494 508 print("yes" if a else "no", not Num(0), a and b, bool(Num(2)))
-1511 509 print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
-1525 510 xs = [Num(k * 7 % 5) for k in range(8)]
-1538 511 print(sorted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
-1574 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
-1599 513 (Num(2), Num(1)) != (Num(2), Num(1)))
-1600 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
-1602 513 (Num(2), Num(1)) != (Num(2), Num(1)))
-1603 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
-1609 514 box = Box([Num(1), Num(2)])
-1614 515 box[0] = Num(9)
-1618 516 print(len(box), box[0], Num(2) in box, [x.n for x in box], bool(box))
-l 1630 1634
-l 1635 1636
-1648 517 with Box([Num(1)]) as inner:
-1654 518 print(inner[0], sum(x.n for x in inner))
-l 1662 1666
-l 1667 1668
-l 1651 1672
-1674 517 with Box([Num(1)]) as inner:
-1676 519 print(made(2), Row(Num(5), [Num(6)]), Wide(Num(7)), Wide(Num(8), [Num(9)], "d"))
-1707 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1755 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1756 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1758 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1764 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1766 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1772 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1774 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1780 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1781 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1787 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1788 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1794 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1796 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1798 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1804 522 print(size(box), holds(box, Num(2)), seen(), hashed(Num(4)), key_of({Num(1): 1}, Num(1)), listed([Num(1)], Num(1)), equal_lists([Num(1)], [Num(2)]), text(Num(5)), called(Num(6)))
-1860 523 print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
-1877 525 loud()
-f 1363 1878 503 main
+1453 504 a, b = Num(3), Num(4)
+1458 505 print(compares(a, b))
+1461 506 print(a + b, a - b, a * b, b // a, b % a, -a, a(5), repr(Num(1) + Num(2) * Num(3)))
+1491 507 a += Num(1)
+1495 508 print("yes" if a else "no", not Num(0), a and b, bool(Num(2)))
+1513 509 print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
+1530 510 xs = [Num(k * 7 % 5) for k in range(8)]
+1543 511 print(sorted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
+1579 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
+1604 513 (Num(2), Num(1)) != (Num(2), Num(1)))
+1605 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
+1607 513 (Num(2), Num(1)) != (Num(2), Num(1)))
+1608 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
+1614 514 box = Box([Num(1), Num(2)])
+1619 515 box[0] = Num(9)
+1623 516 print(len(box), box[0], Num(2) in box, [x.n for x in box], bool(box))
+l 1635 1639
+l 1640 1641
+1653 517 with Box([Num(1)]) as inner:
+1659 518 print(inner[0], sum(x.n for x in inner))
+l 1667 1671
+l 1672 1673
+l 1656 1677
+1679 517 with Box([Num(1)]) as inner:
+1681 519 print(made(2), Row(Num(5), [Num(6)]), Wide(Num(7)), Wide(Num(8), [Num(9)], "d"))
+1712 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1760 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1761 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1763 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1769 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1771 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1777 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1779 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1785 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1786 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1792 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1793 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1799 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1801 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1803 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1809 522 print(size(box), holds(box, Num(2)), seen(), hashed(Num(4)), key_of({Num(1): 1}, Num(1)), listed([Num(1)], Num(1)), equal_lists([Num(1)], [Num(2)]), text(Num(5)), called(Num(6)))
+1865 523 print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
+1882 525 loud()
+f 1363 1883 503 main

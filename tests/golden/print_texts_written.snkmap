@@ -1404,14 +1404,14 @@ f 61 73 19 __str__
 122 36 print("x", 1, 2, [a, b], end="\n\n")
 130 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
 l 87 154
-156 40 print("|", e)
-l 155 159
-f 77 162 24 go
-165 4 import sys
-171 43 go(R(1), R(2))
-173 44 go(T(1), R(0))
-174 45 go(R(0), T(3))
-175 46 xs = [R(4), 5]
-178 47 print("m", xs, xs[0], xs[1])
-f 166 185 1 <module>
-189 4 import sys
+155 40 print("|", e)
+l 155 156
+f 77 159 24 go
+162 4 import sys
+168 43 go(R(1), R(2))
+170 44 go(T(1), R(0))
+171 45 go(R(0), T(3))
+172 46 xs = [R(4), 5]
+175 47 print("m", xs, xs[0], xs[1])
+f 163 182 1 <module>
+186 4 import sys

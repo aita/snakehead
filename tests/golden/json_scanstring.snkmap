@@ -1014,14 +1014,14 @@ f 29 41 8 at
 70 20 at("", n)
 73 21 for n in range(-3, 9):
 77 22 try:
-79 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
-l 78 85
-87 25 print(n, type(e).__name__, e)
-l 86 90
-f 45 93 16 main
-96 4 from json import JSONDecoder, JSONDecodeError
-101 5 from json.decoder import scanstring
-f 97 102 1 <module>
-106 4 from json import JSONDecoder, JSONDecodeError
-120 16 def main():
-125 29 main()
+80 23 print(n, JSONDecoder().raw_decode(' 1 "é"', n))
+l 78 88
+90 25 print(n, type(e).__name__, e)
+l 89 93
+f 45 96 16 main
+99 4 from json import JSONDecoder, JSONDecodeError
+104 5 from json.decoder import scanstring
+f 100 105 1 <module>
+109 4 from json import JSONDecoder, JSONDecodeError
+123 16 def main():
+128 29 main()

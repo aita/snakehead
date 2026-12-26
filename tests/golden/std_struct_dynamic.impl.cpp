@@ -37,12 +37,13 @@ void t0()
     Any x = py::dyn::unbound();  SNK_CHECK(10);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_29_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held15, (Any) held15_2,
+                    (Int) held15_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_29_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L11: b = struct.pack('b', 0)
         bytes pack_1 = ::snk::struct_::pack(std::variant<bytes, str>{std::in_place_index<1>, "b"},
@@ -68,26 +69,28 @@ void t0()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(14);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L15: print(s.unpack(b), s.size, struct.calcsize('b'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(15);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(15);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "b"});  SNK_CHECK(15);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(15);
+        Any held15 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(held15); SNK_CHECK(15);
+        Any held15_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held15_2); SNK_CHECK(15);
+        Int held15_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "b"});
+                SNK_KEEP(held15_3); SNK_CHECK(15);
+        py::print_with(" ", " ", held15);  SNK_DROP(held15); SNK_CHECK_GC(15);
+        py::print_with(" ", "\n", held15_2, held15_3);  SNK_DROP(held15_2); SNK_CHECK_GC(15);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L17: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(17);
     } SNK_END_TRY
     // L18: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(18);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(18);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(18);
     SNK_TRY {
         // L20: struct.pack_into('b', buf, 0, 0)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(20);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "b"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "b"}, tmp_4,
                 py::box(Int(0)), tuple_of<Any>{py::box(Int(0))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(20);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(20);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L22: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -97,41 +100,41 @@ void t0()
     py::print(buf);  SNK_CHECK_GC(23);
     SNK_TRY {
         // L25: print(repr(struct.unpack_from('b', buf, 0)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(25);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(25);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(25);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "b"}, tmp_8, py::box(Int(0)));
+                std::variant<bytes, str>{std::in_place_index<1>, "b"}, tmp_6, py::box(Int(0)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(25);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(25);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(25);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(25);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(25);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L27: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(27);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(27);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(27);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_29_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_29_8);
         // L29: for x in struct.iter_unpack('b', bytes(range(1, 3))):
         //          print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(3))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(29);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(29);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(3))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(29);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(29);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(29);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(29);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(29);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(29);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(std::variant<bytes, str>{std::in_place_index<1>, "b"},
-                tmp_14);  SNK_DROP(tmp_14); SNK_CHECK(29);
+                tmp_12);  SNK_DROP(tmp_12); SNK_CHECK(29);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_29_8)) {  SNK_KEEP(_dyn_x_29_8); SNK_GC_POLL(29);
@@ -144,8 +147,8 @@ void t0()
         } SNK_END_GUARD  SNK_CHECK(29);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L32: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(32);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(32);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(32);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 
@@ -162,12 +165,13 @@ void t1()
     Any x = py::dyn::unbound();  SNK_CHECK(36);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_55_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held41, (Any) held41_2,
+                    (Int) held41_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_55_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L37: b = struct.pack('<l3s 1cs', 2147483647, b'', b"a", b'XE')
         bytes pack_1 = ::snk::struct_::pack(
@@ -196,27 +200,29 @@ void t1()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(40);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L41: print(s.unpack(b), s.size, struct.calcsize('<l3s 1cs'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(41);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(41);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"});  SNK_CHECK(41);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(41);
+        Any held41 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(held41); SNK_CHECK(41);
+        Any held41_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held41_2); SNK_CHECK(41);
+        Int held41_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"});
+                SNK_KEEP(held41_3); SNK_CHECK(41);
+        py::print_with(" ", " ", held41);  SNK_DROP(held41); SNK_CHECK_GC(41);
+        py::print_with(" ", "\n", held41_2, held41_3);  SNK_DROP(held41_2); SNK_CHECK_GC(41);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L43: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(44);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(44);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(44);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(44);
     SNK_TRY {
         // L46: struct.pack_into('<l3s 1cs', buf, -1, 2147483647, b'', b"a", b'XE')
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(46);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"},
-                tmp_6, py::box(Int(-1)), tuple_of<Any>{py::box(Int(2147483647)),
+                tmp_4, py::box(Int(-1)), tuple_of<Any>{py::box(Int(2147483647)),
                 py::box(py::bytes_literal<"">()), py::box(py::bytes_literal<"a">()),
-                py::box(py::bytes_literal<"XE">())});  SNK_DROP(tmp_6); SNK_CHECK_GC(46);
+                py::box(py::bytes_literal<"XE">())});  SNK_DROP(tmp_4); SNK_CHECK_GC(46);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L48: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -226,42 +232,42 @@ void t1()
     py::print(buf);  SNK_CHECK_GC(49);
     SNK_TRY {
         // L51: print(repr(struct.unpack_from('<l3s 1cs', buf, -1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(51);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(51);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(51);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(51);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"}, tmp_6,
                 py::box(Int(-1)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(51);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(51);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(51);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(51);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(51);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L53: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(53);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(53);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(53);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(53);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_55_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_55_8);
         // L55: for x in struct.iter_unpack('<l3s 1cs', bytes(range(1, 19))):
         //          print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(19))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(55);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(55);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(19))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(55);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(55);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(55);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(55);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(55);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(55);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(55);
+                std::variant<bytes, str>{std::in_place_index<1>, "<l3s 1cs"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(55);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_55_8)) {  SNK_KEEP(_dyn_x_55_8); SNK_GC_POLL(55);
@@ -274,8 +280,8 @@ void t1()
         } SNK_END_GUARD  SNK_CHECK(55);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L58: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(58);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(58);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(58);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(58);
     } SNK_END_TRY
 }
 
@@ -292,12 +298,13 @@ void t2()
     Any x = py::dyn::unbound();  SNK_CHECK(62);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_81_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held67, (Any) held67_2,
+                    (Int) held67_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_81_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L63: b = struct.pack('<1lqs0Q', -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
         bytes pack_1 = ::snk::struct_::pack(
@@ -326,27 +333,29 @@ void t2()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(66);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L67: print(s.unpack(b), s.size, struct.calcsize('<1lqs0Q'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(67);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(67);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"});  SNK_CHECK(67);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(67);
+        Any held67 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(held67); SNK_CHECK(67);
+        Any held67_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held67_2); SNK_CHECK(67);
+        Int held67_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"});
+                SNK_KEEP(held67_3); SNK_CHECK(67);
+        py::print_with(" ", " ", held67);  SNK_DROP(held67); SNK_CHECK_GC(67);
+        py::print_with(" ", "\n", held67_2, held67_3);  SNK_DROP(held67_2); SNK_CHECK_GC(67);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L69: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(69);
     } SNK_END_TRY
     // L70: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(70);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(70);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(70);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(70);
     SNK_TRY {
         // L72: struct.pack_into('<1lqs0Q', buf, -14, -42889869, 0, b'U\x89\xf5\x9e\x9b\xd0')
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(72);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(72);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"},
-                tmp_6, py::box(Int(-14)), tuple_of<Any>{py::box(Int(-42889869)), py::box(Int(0)),
+                tmp_4, py::box(Int(-14)), tuple_of<Any>{py::box(Int(-42889869)), py::box(Int(0)),
                 py::box(py::bytes_literal<"U\211\365\236\233\320">())});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(72);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(72);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L74: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -356,42 +365,42 @@ void t2()
     py::print(buf);  SNK_CHECK_GC(75);
     SNK_TRY {
         // L77: print(repr(struct.unpack_from('<1lqs0Q', buf, -14)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(77);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(77);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(77);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(77);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"}, tmp_6,
                 py::box(Int(-14)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(77);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(77);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(77);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(77);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(77);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L79: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(79);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(79);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(79);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(79);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_81_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_81_8);
         // L81: for x in struct.iter_unpack('<1lqs0Q', bytes(range(1, 27))):
         //          print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(27))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(81);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(81);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(27))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(81);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(81);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(81);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(81);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(81);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(81);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(81);
+                std::variant<bytes, str>{std::in_place_index<1>, "<1lqs0Q"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(81);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_81_8)) {  SNK_KEEP(_dyn_x_81_8); SNK_GC_POLL(81);
@@ -404,8 +413,8 @@ void t2()
         } SNK_END_GUARD  SNK_CHECK(81);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L84: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(84);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(84);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(84);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(84);
     } SNK_END_TRY
 }
 
@@ -422,12 +431,13 @@ void t3()
     Any x = py::dyn::unbound();  SNK_CHECK(88);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_107_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held93, (Any) held93_2,
+                    (Int) held93_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_107_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L89: b = struct.pack('<0q1b 1xBc', 127, 1, b"a")
         bytes pack_1 = ::snk::struct_::pack(
@@ -455,26 +465,28 @@ void t3()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(92);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L93: print(s.unpack(b), s.size, struct.calcsize('<0q1b 1xBc'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(93);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(93);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"});  SNK_CHECK(93);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(93);
+        Any held93 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(held93); SNK_CHECK(93);
+        Any held93_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held93_2); SNK_CHECK(93);
+        Int held93_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"});
+                SNK_KEEP(held93_3); SNK_CHECK(93);
+        py::print_with(" ", " ", held93);  SNK_DROP(held93); SNK_CHECK_GC(93);
+        py::print_with(" ", "\n", held93_2, held93_3);  SNK_DROP(held93_2); SNK_CHECK_GC(93);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L95: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(95);
     } SNK_END_TRY
     // L96: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(96);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(96);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(96);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(96);
     SNK_TRY {
         // L98: struct.pack_into('<0q1b 1xBc', buf, 0, 127, 1, b"a")
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(98);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(98);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"},
-                tmp_6, py::box(Int(0)), tuple_of<Any>{py::box(Int(127)), py::box(Int(1)),
-                py::box(py::bytes_literal<"a">())});  SNK_DROP(tmp_6); SNK_CHECK_GC(98);
+                tmp_4, py::box(Int(0)), tuple_of<Any>{py::box(Int(127)), py::box(Int(1)),
+                py::box(py::bytes_literal<"a">())});  SNK_DROP(tmp_4); SNK_CHECK_GC(98);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L100: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -484,42 +496,42 @@ void t3()
     py::print(buf);  SNK_CHECK_GC(101);
     SNK_TRY {
         // L103: print(repr(struct.unpack_from('<0q1b 1xBc', buf, 0)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(103);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(103);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(103);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(103);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"}, tmp_6,
                 py::box(Int(0)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(103);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(103);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(103);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(103);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(103);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L105: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(105);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(105);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(105);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(105);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_107_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_107_8);
         // L107: for x in struct.iter_unpack('<0q1b 1xBc', bytes(range(1, 9))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(9))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(107);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(107);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(9))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(107);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(107);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(107);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(107);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(107);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(107);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(107);
+                std::variant<bytes, str>{std::in_place_index<1>, "<0q1b 1xBc"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(107);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_107_8)) {  SNK_KEEP(_dyn_x_107_8); SNK_GC_POLL(107);
@@ -532,8 +544,8 @@ void t3()
         } SNK_END_GUARD  SNK_CHECK(107);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L110: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(110);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(110);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(110);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(110);
     } SNK_END_TRY
 }
 
@@ -550,12 +562,13 @@ void t4()
     Any x = py::dyn::unbound();  SNK_CHECK(114);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_133_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held119, (Any) held119_2,
+                    (Int) held119_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_133_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L115: b = struct.pack('= 0e B', 255)
         bytes pack_1 = ::snk::struct_::pack(
@@ -582,26 +595,29 @@ void t4()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(118);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L119: print(s.unpack(b), s.size, struct.calcsize('= 0e B'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(119);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(119);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"});  SNK_CHECK(119);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(119);
+        Any held119 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held119); SNK_CHECK(119);
+        Any held119_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held119_2); SNK_CHECK(119);
+        Int held119_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"});
+                SNK_KEEP(held119_3); SNK_CHECK(119);
+        py::print_with(" ", " ", held119);  SNK_DROP(held119); SNK_CHECK_GC(119);
+        py::print_with(" ", "\n", held119_2, held119_3);  SNK_DROP(held119_2); SNK_CHECK_GC(119);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L121: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(121);
     } SNK_END_TRY
     // L122: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(122);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(122);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(122);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(122);
     SNK_TRY {
         // L124: struct.pack_into('= 0e B', buf, 3, 255)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(124);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(124);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"}, tmp_4,
                 py::box(Int(3)), tuple_of<Any>{py::box(Int(255))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(124);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(124);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L126: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -611,42 +627,42 @@ void t4()
     py::print(buf);  SNK_CHECK_GC(127);
     SNK_TRY {
         // L129: print(repr(struct.unpack_from('= 0e B', buf, 3)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(129);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(129);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(129);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(129);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"}, tmp_8, py::box(Int(3)));
+                std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"}, tmp_6, py::box(Int(3)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(129);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(129);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(129);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(129);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(129);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L131: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(131);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(131);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(131);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(131);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_133_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_133_8);
         // L133: for x in struct.iter_unpack('= 0e B', bytes(range(1, 3))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(3))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(133);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(133);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(3))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(133);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(133);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(133);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(133);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(133);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(133);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(133);
+                std::variant<bytes, str>{std::in_place_index<1>, "= 0e B"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(133);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_133_8)) {  SNK_KEEP(_dyn_x_133_8); SNK_GC_POLL(133);
@@ -659,8 +675,8 @@ void t4()
         } SNK_END_GUARD  SNK_CHECK(133);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L136: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(136);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(136);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(136);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(136);
     } SNK_END_TRY
 }
 
@@ -677,12 +693,13 @@ void t5()
     Any x = py::dyn::unbound();  SNK_CHECK(140);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_159_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held145, (Any) held145_2,
+                    (Int) held145_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_159_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L141: b = struct.pack('> 3Q', 669044901161695951, 0, 16639335038755257970)
         bytes pack_1 = ::snk::struct_::pack(
@@ -714,31 +731,34 @@ void t5()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(144);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L145: print(s.unpack(b), s.size, struct.calcsize('> 3Q'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(145);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(145);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"});  SNK_CHECK(145);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(145);
+        Any held145 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held145); SNK_CHECK(145);
+        Any held145_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held145_2); SNK_CHECK(145);
+        Int held145_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"});
+                SNK_KEEP(held145_3); SNK_CHECK(145);
+        py::print_with(" ", " ", held145);  SNK_DROP(held145); SNK_CHECK_GC(145);
+        py::print_with(" ", "\n", held145_2, held145_3);  SNK_DROP(held145_2); SNK_CHECK_GC(145);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L147: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(147);
     } SNK_END_TRY
     // L148: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(148);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(148);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(148);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(148);
     SNK_TRY {
         // L150: struct.pack_into('> 3Q', buf, 3, 669044901161695951, 0, 16639335038755257970)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(150);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(150);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"}, tmp_4,
                 py::box(Int(3)), tuple_of<Any>{py::box(Int(std::int64_t{669044901161695951})),
                 py::box(Int(0)),
                 py::box(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {196591218u, 464202812u, 14u}};
-                return py::bigint::constant_int(k); }()))});  SNK_DROP(tmp_6); SNK_CHECK_GC(150);
+                return py::bigint::constant_int(k); }()))});  SNK_DROP(tmp_4); SNK_CHECK_GC(150);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L152: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -748,42 +768,42 @@ void t5()
     py::print(buf);  SNK_CHECK_GC(153);
     SNK_TRY {
         // L155: print(repr(struct.unpack_from('> 3Q', buf, 3)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(155);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(155);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(155);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(155);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"}, tmp_8, py::box(Int(3)));
+                std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"}, tmp_6, py::box(Int(3)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(155);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(155);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(155);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(155);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(155);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L157: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(157);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(157);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(157);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(157);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_159_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_159_8);
         // L159: for x in struct.iter_unpack('> 3Q', bytes(range(1, 50))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(50))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(159);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(159);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(50))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(159);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(159);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(159);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(159);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(159);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(159);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(159);
+                std::variant<bytes, str>{std::in_place_index<1>, "> 3Q"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(159);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_159_8)) {  SNK_KEEP(_dyn_x_159_8); SNK_GC_POLL(159);
@@ -796,8 +816,8 @@ void t5()
         } SNK_END_GUARD  SNK_CHECK(159);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L162: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(162);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(162);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(162);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(162);
     } SNK_END_TRY
 }
 
@@ -814,12 +834,13 @@ void t6()
     Any x = py::dyn::unbound();  SNK_CHECK(166);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_185_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held171, (Any) held171_2,
+                    (Int) held171_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_185_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L167: b = struct.pack('@ 1f', 65504.0)
         bytes pack_1 = ::snk::struct_::pack(
@@ -846,26 +867,29 @@ void t6()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(170);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L171: print(s.unpack(b), s.size, struct.calcsize('@ 1f'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(171);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(171);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"});  SNK_CHECK(171);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(171);
+        Any held171 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held171); SNK_CHECK(171);
+        Any held171_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held171_2); SNK_CHECK(171);
+        Int held171_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"});
+                SNK_KEEP(held171_3); SNK_CHECK(171);
+        py::print_with(" ", " ", held171);  SNK_DROP(held171); SNK_CHECK_GC(171);
+        py::print_with(" ", "\n", held171_2, held171_3);  SNK_DROP(held171_2); SNK_CHECK_GC(171);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L173: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(173);
     } SNK_END_TRY
     // L174: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(174);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(174);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(174);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(174);
     SNK_TRY {
         // L176: struct.pack_into('@ 1f', buf, 40, 65504.0)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(176);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(176);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"}, tmp_4,
                 py::box(Int(40)), tuple_of<Any>{py::box(65504.0)});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(176);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(176);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L178: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -875,42 +899,42 @@ void t6()
     py::print(buf);  SNK_CHECK_GC(179);
     SNK_TRY {
         // L181: print(repr(struct.unpack_from('@ 1f', buf, 40)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(181);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(181);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(181);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(181);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"}, tmp_8, py::box(Int(40)));
+                std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"}, tmp_6, py::box(Int(40)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(181);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(181);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(181);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(181);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(181);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L183: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(183);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(183);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(183);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(183);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_185_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_185_8);
         // L185: for x in struct.iter_unpack('@ 1f', bytes(range(1, 10))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(10))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(185);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(185);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(10))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(185);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(185);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(185);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(185);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(185);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(185);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(185);
+                std::variant<bytes, str>{std::in_place_index<1>, "@ 1f"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(185);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_185_8)) {  SNK_KEEP(_dyn_x_185_8); SNK_GC_POLL(185);
@@ -923,8 +947,8 @@ void t6()
         } SNK_END_GUARD  SNK_CHECK(185);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L188: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(188);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(188);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(188);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(188);
     } SNK_END_TRY
 }
 
@@ -941,12 +965,13 @@ void t7()
     Any x = py::dyn::unbound();  SNK_CHECK(192);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_211_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held197, (Any) held197_2,
+                    (Int) held197_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_211_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L193: b = struct.pack('>1?i 0d', True, 2147483647)
         bytes pack_1 = ::snk::struct_::pack(
@@ -974,26 +999,29 @@ void t7()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(196);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L197: print(s.unpack(b), s.size, struct.calcsize('>1?i 0d'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(197);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(197);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"});  SNK_CHECK(197);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(197);
+        Any held197 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held197); SNK_CHECK(197);
+        Any held197_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held197_2); SNK_CHECK(197);
+        Int held197_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"});
+                SNK_KEEP(held197_3); SNK_CHECK(197);
+        py::print_with(" ", " ", held197);  SNK_DROP(held197); SNK_CHECK_GC(197);
+        py::print_with(" ", "\n", held197_2, held197_3);  SNK_DROP(held197_2); SNK_CHECK_GC(197);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L199: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(199);
     } SNK_END_TRY
     // L200: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(200);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(200);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(200);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(200);
     SNK_TRY {
         // L202: struct.pack_into('>1?i 0d', buf, 3, True, 2147483647)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(202);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(202);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"},
-                tmp_6, py::box(Int(3)), tuple_of<Any>{py::box(true), py::box(Int(2147483647))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(202);
+                tmp_4, py::box(Int(3)), tuple_of<Any>{py::box(true), py::box(Int(2147483647))});
+                SNK_DROP(tmp_4); SNK_CHECK_GC(202);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L204: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1003,42 +1031,42 @@ void t7()
     py::print(buf);  SNK_CHECK_GC(205);
     SNK_TRY {
         // L207: print(repr(struct.unpack_from('>1?i 0d', buf, 3)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(207);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(207);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(207);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(207);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"}, tmp_6,
                 py::box(Int(3)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(207);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(207);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(207);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(207);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(207);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L209: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(209);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(209);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(209);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(209);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_211_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_211_8);
         // L211: for x in struct.iter_unpack('>1?i 0d', bytes(range(1, 11))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(11))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(211);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(211);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(11))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(211);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(211);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(211);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(211);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(211);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(211);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(211);
+                std::variant<bytes, str>{std::in_place_index<1>, ">1?i 0d"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(211);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_211_8)) {  SNK_KEEP(_dyn_x_211_8); SNK_GC_POLL(211);
@@ -1051,8 +1079,8 @@ void t7()
         } SNK_END_GUARD  SNK_CHECK(211);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L214: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(214);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(214);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(214);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(214);
     } SNK_END_TRY
 }
 
@@ -1069,12 +1097,13 @@ void t8()
     Any x = py::dyn::unbound();  SNK_CHECK(218);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_237_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held223, (Any) held223_2,
+                    (Int) held223_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_237_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L219: b = struct.pack('<0le', 70000.0)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1101,26 +1130,29 @@ void t8()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(222);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L223: print(s.unpack(b), s.size, struct.calcsize('<0le'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(223);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(223);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<0le"});  SNK_CHECK(223);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(223);
+        Any held223 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held223); SNK_CHECK(223);
+        Any held223_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held223_2); SNK_CHECK(223);
+        Int held223_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<0le"});
+                SNK_KEEP(held223_3); SNK_CHECK(223);
+        py::print_with(" ", " ", held223);  SNK_DROP(held223); SNK_CHECK_GC(223);
+        py::print_with(" ", "\n", held223_2, held223_3);  SNK_DROP(held223_2); SNK_CHECK_GC(223);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L225: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(225);
     } SNK_END_TRY
     // L226: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(226);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(226);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(226);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(226);
     SNK_TRY {
         // L228: struct.pack_into('<0le', buf, -2, 70000.0)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(228);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<0le"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(228);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<0le"}, tmp_4,
                 py::box(Int(-2)), tuple_of<Any>{py::box(70000.0)});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(228);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(228);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L230: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1130,42 +1162,42 @@ void t8()
     py::print(buf);  SNK_CHECK_GC(231);
     SNK_TRY {
         // L233: print(repr(struct.unpack_from('<0le', buf, -2)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(233);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(233);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(233);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(233);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<0le"}, tmp_8, py::box(Int(-2)));
+                std::variant<bytes, str>{std::in_place_index<1>, "<0le"}, tmp_6, py::box(Int(-2)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(233);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(233);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(233);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(233);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(233);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L235: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(235);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(235);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(235);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(235);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_237_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_237_8);
         // L237: for x in struct.iter_unpack('<0le', bytes(range(1, 5))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(5))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(237);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(237);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(5))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(237);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(237);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(237);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(237);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(237);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(237);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<0le"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(237);
+                std::variant<bytes, str>{std::in_place_index<1>, "<0le"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(237);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_237_8)) {  SNK_KEEP(_dyn_x_237_8); SNK_GC_POLL(237);
@@ -1178,8 +1210,8 @@ void t8()
         } SNK_END_GUARD  SNK_CHECK(237);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L240: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(240);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(240);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(240);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(240);
     } SNK_END_TRY
 }
 
@@ -1196,12 +1228,13 @@ void t9()
     Any x = py::dyn::unbound();  SNK_CHECK(244);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_263_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held249, (Any) held249_2,
+                    (Int) held249_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_263_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L245: b = struct.pack('=3i?h b', -1695548676, -1180591620717411303424, 8, False, -3, 94)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1234,32 +1267,35 @@ void t9()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(248);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L249: print(s.unpack(b), s.size, struct.calcsize('=3i?h b'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(249);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(249);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"});  SNK_CHECK(249);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(249);
+        Any held249 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held249); SNK_CHECK(249);
+        Any held249_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held249_2); SNK_CHECK(249);
+        Int held249_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"});
+                SNK_KEEP(held249_3); SNK_CHECK(249);
+        py::print_with(" ", " ", held249);  SNK_DROP(held249); SNK_CHECK_GC(249);
+        py::print_with(" ", "\n", held249_2, held249_3);  SNK_DROP(held249_2); SNK_CHECK_GC(249);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L251: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(251);
     } SNK_END_TRY
     // L252: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(252);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(252);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(252);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(252);
     SNK_TRY {
         // L254: struct.pack_into('=3i?h b', buf, 0, -1695548676, -1180591620717411303424, 8, False,
         //         -3, 94)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(254);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(254);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"},
-                tmp_6, py::box(Int(0)), tuple_of<Any>{py::box(Int(-1695548676)),
+                tmp_4, py::box(Int(0)), tuple_of<Any>{py::box(Int(-1695548676)),
                 py::box(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())), py::box(Int(8)), py::box(false),
-                py::box(Int(-3)), py::box(Int(94))});  SNK_DROP(tmp_6); SNK_CHECK_GC(254);
+                py::box(Int(-3)), py::box(Int(94))});  SNK_DROP(tmp_4); SNK_CHECK_GC(254);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L256: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1269,42 +1305,42 @@ void t9()
     py::print(buf);  SNK_CHECK_GC(257);
     SNK_TRY {
         // L259: print(repr(struct.unpack_from('=3i?h b', buf, 0)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(259);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(259);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(259);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(259);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"}, tmp_6,
                 py::box(Int(0)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(259);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(259);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(259);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(259);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(259);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L261: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(261);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(261);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(261);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(261);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_263_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_263_8);
         // L263: for x in struct.iter_unpack('=3i?h b', bytes(range(1, 33))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(33))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(263);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(263);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(33))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(263);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(263);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(263);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(263);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(263);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(263);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(263);
+                std::variant<bytes, str>{std::in_place_index<1>, "=3i?h b"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(263);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_263_8)) {  SNK_KEEP(_dyn_x_263_8); SNK_GC_POLL(263);
@@ -1317,8 +1353,8 @@ void t9()
         } SNK_END_GUARD  SNK_CHECK(263);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L266: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(266);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(266);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(266);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(266);
     } SNK_END_TRY
 }
 
@@ -1335,12 +1371,13 @@ void t10()
     Any x = py::dyn::unbound();  SNK_CHECK(270);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_289_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held275, (Any) held275_2,
+                    (Int) held275_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_289_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L271: b = struct.pack('<h p3B q d', -32768, b'\xf8\xedj', 0, 0, 1, -9223372036854775808,
         //         1e-7)
@@ -1371,29 +1408,32 @@ void t10()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(274);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L275: print(s.unpack(b), s.size, struct.calcsize('<h p3B q d'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(275);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(275);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"});  SNK_CHECK(275);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(275);
+        Any held275 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held275); SNK_CHECK(275);
+        Any held275_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held275_2); SNK_CHECK(275);
+        Int held275_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"});
+                SNK_KEEP(held275_3); SNK_CHECK(275);
+        py::print_with(" ", " ", held275);  SNK_DROP(held275); SNK_CHECK_GC(275);
+        py::print_with(" ", "\n", held275_2, held275_3);  SNK_DROP(held275_2); SNK_CHECK_GC(275);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L277: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(277);
     } SNK_END_TRY
     // L278: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(278);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(278);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(278);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(278);
     SNK_TRY {
         // L280: struct.pack_into('<h p3B q d', buf, 40, -32768, b'\xf8\xedj', 0, 0, 1,
         //         -9223372036854775808, 1e-7)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(280);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(280);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"},
-                tmp_6, py::box(Int(40)), tuple_of<Any>{py::box(Int(-32768)),
+                tmp_4, py::box(Int(40)), tuple_of<Any>{py::box(Int(-32768)),
                 py::box(py::bytes_literal<"\370\355j">()), py::box(Int(0)), py::box(Int(0)),
                 py::box(Int(1)), py::box(Int((-std::int64_t{9223372036854775807} - 1))),
-                py::box(1e-7)});  SNK_DROP(tmp_6); SNK_CHECK_GC(280);
+                py::box(1e-7)});  SNK_DROP(tmp_4); SNK_CHECK_GC(280);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L282: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1403,42 +1443,42 @@ void t10()
     py::print(buf);  SNK_CHECK_GC(283);
     SNK_TRY {
         // L285: print(repr(struct.unpack_from('<h p3B q d', buf, 40)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(285);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(285);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(285);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(285);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"}, tmp_6,
                 py::box(Int(40)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(285);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(285);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(285);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(285);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(285);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L287: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(287);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(287);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(287);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(287);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_289_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_289_8);
         // L289: for x in struct.iter_unpack('<h p3B q d', bytes(range(1, 45))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(45))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(289);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(289);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(45))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(289);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(289);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(289);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(289);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(289);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(289);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(289);
+                std::variant<bytes, str>{std::in_place_index<1>, "<h p3B q d"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(289);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_289_8)) {  SNK_KEEP(_dyn_x_289_8); SNK_GC_POLL(289);
@@ -1451,8 +1491,8 @@ void t10()
         } SNK_END_GUARD  SNK_CHECK(289);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L292: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(292);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(292);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(292);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(292);
     } SNK_END_TRY
 }
 
@@ -1469,12 +1509,13 @@ void t11()
     Any x = py::dyn::unbound();  SNK_CHECK(296);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_315_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held301, (Any) held301_2,
+                    (Int) held301_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_315_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L297: b = struct.pack('!3xB', 1)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1501,26 +1542,29 @@ void t11()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(300);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L301: print(s.unpack(b), s.size, struct.calcsize('!3xB'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(301);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(301);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "!3xB"});  SNK_CHECK(301);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(301);
+        Any held301 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held301); SNK_CHECK(301);
+        Any held301_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held301_2); SNK_CHECK(301);
+        Int held301_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "!3xB"});
+                SNK_KEEP(held301_3); SNK_CHECK(301);
+        py::print_with(" ", " ", held301);  SNK_DROP(held301); SNK_CHECK_GC(301);
+        py::print_with(" ", "\n", held301_2, held301_3);  SNK_DROP(held301_2); SNK_CHECK_GC(301);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L303: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(303);
     } SNK_END_TRY
     // L304: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(304);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(304);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(304);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(304);
     SNK_TRY {
         // L306: struct.pack_into('!3xB', buf, 3, 1)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(306);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "!3xB"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(306);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "!3xB"}, tmp_4,
                 py::box(Int(3)), tuple_of<Any>{py::box(Int(1))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(306);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(306);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L308: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1530,42 +1574,42 @@ void t11()
     py::print(buf);  SNK_CHECK_GC(309);
     SNK_TRY {
         // L311: print(repr(struct.unpack_from('!3xB', buf, 3)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(311);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(311);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(311);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(311);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "!3xB"}, tmp_8, py::box(Int(3)));
+                std::variant<bytes, str>{std::in_place_index<1>, "!3xB"}, tmp_6, py::box(Int(3)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(311);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(311);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(311);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(311);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(311);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L313: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(313);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(313);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(313);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(313);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_315_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_315_8);
         // L315: for x in struct.iter_unpack('!3xB', bytes(range(1, 9))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(9))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(315);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(315);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(9))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(315);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(315);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(315);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(315);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(315);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(315);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "!3xB"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(315);
+                std::variant<bytes, str>{std::in_place_index<1>, "!3xB"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(315);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_315_8)) {  SNK_KEEP(_dyn_x_315_8); SNK_GC_POLL(315);
@@ -1578,8 +1622,8 @@ void t11()
         } SNK_END_GUARD  SNK_CHECK(315);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L318: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(318);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(318);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(318);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(318);
     } SNK_END_TRY
 }
 
@@ -1596,12 +1640,13 @@ void t12()
     Any x = py::dyn::unbound();  SNK_CHECK(322);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_341_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held327, (Any) held327_2,
+                    (Int) held327_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_341_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L323: b = struct.pack('=1l2d2I3p', 0, -2.25, 65504.0, 0, 1, b'\x92')
         bytes pack_1 = ::snk::struct_::pack(
@@ -1630,27 +1675,30 @@ void t12()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(326);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L327: print(s.unpack(b), s.size, struct.calcsize('=1l2d2I3p'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(327);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(327);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"});  SNK_CHECK(327);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(327);
+        Any held327 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held327); SNK_CHECK(327);
+        Any held327_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held327_2); SNK_CHECK(327);
+        Int held327_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"});
+                SNK_KEEP(held327_3); SNK_CHECK(327);
+        py::print_with(" ", " ", held327);  SNK_DROP(held327); SNK_CHECK_GC(327);
+        py::print_with(" ", "\n", held327_2, held327_3);  SNK_DROP(held327_2); SNK_CHECK_GC(327);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L329: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(329);
     } SNK_END_TRY
     // L330: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(330);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(330);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(330);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(330);
     SNK_TRY {
         // L332: struct.pack_into('=1l2d2I3p', buf, 1, 0, -2.25, 65504.0, 0, 1, b'\x92')
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(332);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(332);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"},
-                tmp_6, py::box(Int(1)), tuple_of<Any>{py::box(Int(0)), py::box(-2.25),
+                tmp_4, py::box(Int(1)), tuple_of<Any>{py::box(Int(0)), py::box(-2.25),
                 py::box(65504.0), py::box(Int(0)), py::box(Int(1)),
-                py::box(py::bytes_literal<"\222">())});  SNK_DROP(tmp_6); SNK_CHECK_GC(332);
+                py::box(py::bytes_literal<"\222">())});  SNK_DROP(tmp_4); SNK_CHECK_GC(332);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L334: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1660,42 +1708,42 @@ void t12()
     py::print(buf);  SNK_CHECK_GC(335);
     SNK_TRY {
         // L337: print(repr(struct.unpack_from('=1l2d2I3p', buf, 1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(337);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(337);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(337);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(337);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"}, tmp_6,
                 py::box(Int(1)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(337);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(337);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(337);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(337);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(337);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L339: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(339);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(339);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(339);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(339);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_341_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_341_8);
         // L341: for x in struct.iter_unpack('=1l2d2I3p', bytes(range(1, 63))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(63))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(341);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(341);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(63))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(341);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(341);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(341);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(341);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(341);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(341);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(341);
+                std::variant<bytes, str>{std::in_place_index<1>, "=1l2d2I3p"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(341);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_341_8)) {  SNK_KEEP(_dyn_x_341_8); SNK_GC_POLL(341);
@@ -1708,8 +1756,8 @@ void t12()
         } SNK_END_GUARD  SNK_CHECK(341);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L344: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(344);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(344);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(344);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(344);
     } SNK_END_TRY
 }
 
@@ -1726,12 +1774,13 @@ void t13()
     Any x = py::dyn::unbound();  SNK_CHECK(348);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_367_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held353, (Any) held353_2,
+                    (Int) held353_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_367_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L349: b = struct.pack('>B l2h2e', 1, 3, -9120, 0, -0.0, 0.1)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1760,27 +1809,30 @@ void t13()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(352);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L353: print(s.unpack(b), s.size, struct.calcsize('>B l2h2e'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(353);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(353);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"});  SNK_CHECK(353);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(353);
+        Any held353 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held353); SNK_CHECK(353);
+        Any held353_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held353_2); SNK_CHECK(353);
+        Int held353_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"});
+                SNK_KEEP(held353_3); SNK_CHECK(353);
+        py::print_with(" ", " ", held353);  SNK_DROP(held353); SNK_CHECK_GC(353);
+        py::print_with(" ", "\n", held353_2, held353_3);  SNK_DROP(held353_2); SNK_CHECK_GC(353);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L355: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(355);
     } SNK_END_TRY
     // L356: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(356);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(356);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(356);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(356);
     SNK_TRY {
         // L358: struct.pack_into('>B l2h2e', buf, 40, 1, 3, -9120, 0, -0.0, 0.1)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(358);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(358);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"},
-                tmp_6, py::box(Int(40)), tuple_of<Any>{py::box(Int(1)), py::box(Int(3)),
+                tmp_4, py::box(Int(40)), tuple_of<Any>{py::box(Int(1)), py::box(Int(3)),
                 py::box(Int(-9120)), py::box(Int(0)), py::box(-0.0), py::box(0.1)});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(358);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(358);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L360: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1790,42 +1842,42 @@ void t13()
     py::print(buf);  SNK_CHECK_GC(361);
     SNK_TRY {
         // L363: print(repr(struct.unpack_from('>B l2h2e', buf, 40)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(363);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(363);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(363);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(363);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"}, tmp_6,
                 py::box(Int(40)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(363);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(363);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(363);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(363);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(363);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L365: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(365);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(365);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(365);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(365);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_367_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_367_8);
         // L367: for x in struct.iter_unpack('>B l2h2e', bytes(range(1, 28))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(28))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(367);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(367);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(28))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(367);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(367);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(367);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(367);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(367);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(367);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(367);
+                std::variant<bytes, str>{std::in_place_index<1>, ">B l2h2e"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(367);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_367_8)) {  SNK_KEEP(_dyn_x_367_8); SNK_GC_POLL(367);
@@ -1838,8 +1890,8 @@ void t13()
         } SNK_END_GUARD  SNK_CHECK(367);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L370: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(370);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(370);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(370);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(370);
     } SNK_END_TRY
 }
 
@@ -1856,12 +1908,13 @@ void t14()
     Any x = py::dyn::unbound();  SNK_CHECK(374);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_393_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held379, (Any) held379_2,
+                    (Int) held379_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_393_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L375: b = struct.pack('=0f1b3e1Qx', -128, -0.0, 3, -0.0, 18446744073709551615)
         bytes pack_1 = ::snk::struct_::pack(
@@ -1893,31 +1946,34 @@ void t14()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(378);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L379: print(s.unpack(b), s.size, struct.calcsize('=0f1b3e1Qx'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(379);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(379);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"});  SNK_CHECK(379);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(379);
+        Any held379 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held379); SNK_CHECK(379);
+        Any held379_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held379_2); SNK_CHECK(379);
+        Int held379_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"});
+                SNK_KEEP(held379_3); SNK_CHECK(379);
+        py::print_with(" ", " ", held379);  SNK_DROP(held379); SNK_CHECK_GC(379);
+        py::print_with(" ", "\n", held379_2, held379_3);  SNK_DROP(held379_2); SNK_CHECK_GC(379);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L381: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(381);
     } SNK_END_TRY
     // L382: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(382);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(382);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(382);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(382);
     SNK_TRY {
         // L384: struct.pack_into('=0f1b3e1Qx', buf, -17, -128, -0.0, 3, -0.0, 18446744073709551615)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(384);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(384);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"},
-                tmp_6, py::box(Int(-17)), tuple_of<Any>{py::box(Int(-128)), py::box(-0.0),
+                tmp_4, py::box(Int(-17)), tuple_of<Any>{py::box(Int(-128)), py::box(-0.0),
                 py::box(Int(3)), py::box(-0.0),
                 py::box(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
-                return py::bigint::constant_int(k); }()))});  SNK_DROP(tmp_6); SNK_CHECK_GC(384);
+                return py::bigint::constant_int(k); }()))});  SNK_DROP(tmp_4); SNK_CHECK_GC(384);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L386: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -1927,42 +1983,42 @@ void t14()
     py::print(buf);  SNK_CHECK_GC(387);
     SNK_TRY {
         // L389: print(repr(struct.unpack_from('=0f1b3e1Qx', buf, -17)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(389);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(389);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(389);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(389);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"}, tmp_6,
                 py::box(Int(-17)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(389);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(389);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(389);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(389);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(389);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L391: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(391);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(391);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(391);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(391);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_393_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_393_8);
         // L393: for x in struct.iter_unpack('=0f1b3e1Qx', bytes(range(1, 33))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(33))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(393);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(393);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(33))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(393);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(393);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(393);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(393);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(393);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(393);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(393);
+                std::variant<bytes, str>{std::in_place_index<1>, "=0f1b3e1Qx"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(393);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_393_8)) {  SNK_KEEP(_dyn_x_393_8); SNK_GC_POLL(393);
@@ -1975,8 +2031,8 @@ void t14()
         } SNK_END_GUARD  SNK_CHECK(393);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L396: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(396);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(396);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(396);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(396);
     } SNK_END_TRY
 }
 
@@ -1993,13 +2049,13 @@ void t15()
     Any x = py::dyn::unbound();  SNK_CHECK(400);
             SNK_ROOTS(b, s, buf, x, (Any) tmp_1, (Any) tmp_2, (bytes) pack_1, (Any) tmp_4,
                     (std::variant<bytearray, bytes>) tmp_5, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_6, (Any) tmp_7, (str) print_arg0,
-                    (Any) tmp_8, (bytearray) tmp_9, (Any) offset, (Any) tmp_10, (Any) tmp_11,
-                    (str) print_arg0_2, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (tuple_of<Any>) unpack_from_1, (str) tmp_15, (str) tmp_16,
-                    (tuple_of<Any>) _dyn_x_419_8, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (std::variant<bytearray, bytes>) tmp_20, (Iterator<tuple_of<Any>>*) generator_1,
-                    (str) tmp_21);
+                    (::snk::struct_::Struct*) struct_1, (Any) held405, (Any) held405_2,
+                    (Int) held405_3, (str) print_arg0, (Any) tmp_6, (bytearray) tmp_7, (Any) offset,
+                    (Any) tmp_8, (Any) tmp_9, (str) print_arg0_2, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (tuple_of<Any>) unpack_from_1,
+                    (str) tmp_13, (str) tmp_14, (tuple_of<Any>) _dyn_x_419_8, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (std::variant<bytearray, bytes>) tmp_18,
+                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_19);
     SNK_TRY {
         // L401: b = struct.pack('<?2d2h b3p', False, 1e-7, float("inf"), 1, -29160, 1, b'E\x1b')
         Any tmp_1 = py::box(false);  SNK_KEEP(tmp_1); SNK_GC();
@@ -2031,32 +2087,35 @@ void t15()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(404);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L405: print(s.unpack(b), s.size, struct.calcsize('<?2d2h b3p'))
-        Any tmp_6 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_6); SNK_CHECK(405);
-        Any tmp_7 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_7); SNK_CHECK(405);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"});  SNK_CHECK(405);
-        py::print(tmp_6, tmp_7, calcsize_1);  SNK_DROP(tmp_6, tmp_7); SNK_CHECK_GC(405);
+        Any held405 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held405); SNK_CHECK(405);
+        Any held405_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held405_2); SNK_CHECK(405);
+        Int held405_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"});
+                SNK_KEEP(held405_3); SNK_CHECK(405);
+        py::print_with(" ", " ", held405);  SNK_DROP(held405); SNK_CHECK_GC(405);
+        py::print_with(" ", "\n", held405_2, held405_3);  SNK_DROP(held405_2); SNK_CHECK_GC(405);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L407: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(407);
     } SNK_END_TRY
     // L408: buf = bytearray(range(60))
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(408);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_8});  SNK_KEEP(buf); SNK_CHECK_GC(408);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(408);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_6});  SNK_KEEP(buf); SNK_CHECK_GC(408);
     SNK_TRY {
         // L410: struct.pack_into('<?2d2h b3p', buf, 3, False, 1e-7, float("inf"), 1, -29160, 1,
         //         b'E\x1b')
-        bytearray tmp_9 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_9); SNK_CHECK_GC(410);
+        bytearray tmp_7 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_7); SNK_CHECK_GC(410);
         Any offset = py::box(Int(3));  SNK_KEEP(offset); SNK_GC();
-        Any tmp_10 = py::box(false);  SNK_KEEP(tmp_10); SNK_GC();
-        Any tmp_11 = py::box(1e-7);  SNK_KEEP(tmp_11); SNK_GC();
-        double tmp_12 = py::parse_float("inf");  SNK_CHECK_GC(410);
+        Any tmp_8 = py::box(false);  SNK_KEEP(tmp_8); SNK_GC();
+        Any tmp_9 = py::box(1e-7);  SNK_KEEP(tmp_9); SNK_GC();
+        double tmp_10 = py::parse_float("inf");  SNK_CHECK_GC(410);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"},
-                tmp_9, offset, tuple_of<Any>{tmp_10, tmp_11, py::box(tmp_12), py::box(Int(1)),
+                tmp_7, offset, tuple_of<Any>{tmp_8, tmp_9, py::box(tmp_10), py::box(Int(1)),
                 py::box(Int(-29160)), py::box(Int(1)), py::box(py::bytes_literal<"E\033">())});
-                SNK_DROP(offset, tmp_10, tmp_11, tmp_9); SNK_CHECK_GC(410);
+                SNK_DROP(offset, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(410);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L412: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2066,42 +2125,42 @@ void t15()
     py::print(buf);  SNK_CHECK_GC(413);
     SNK_TRY {
         // L415: print(repr(struct.unpack_from('<?2d2h b3p', buf, 3)))
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_13); SNK_CHECK_GC(415);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_CHECK_GC(415);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_11); SNK_CHECK_GC(415);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_CHECK_GC(415);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"}, tmp_14,
+                std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"}, tmp_12,
                 py::box(Int(3)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(415);
-        str tmp_15 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_15); SNK_DROP(tmp_13, tmp_14, unpack_from_1); SNK_CHECK_GC(415);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(415);
+        str tmp_13 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12, unpack_from_1); SNK_CHECK_GC(415);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(415);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L417: print(e)
-        str tmp_16 = py::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(417);
-        py::print(tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(417);
+        str tmp_14 = py::exception_str(e);  SNK_KEEP(tmp_14); SNK_CHECK_GC(417);
+        py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(417);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_419_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_419_8);
         // L419: for x in struct.iter_unpack('<?2d2h b3p', bytes(range(1, 52))):
         //           print(x)
-        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(52))});
-                SNK_KEEP(tmp_17); SNK_CHECK_GC(419);
-        Any tmp_18 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_17});
-                SNK_KEEP(tmp_18); SNK_CHECK_GC(419);
-        Any tmp_19 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_18, py::box(str("bytearray | bytes")),
+        Any tmp_15 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(52))});
+                SNK_KEEP(tmp_15); SNK_CHECK_GC(419);
+        Any tmp_16 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_15});
+                SNK_KEEP(tmp_16); SNK_CHECK_GC(419);
+        Any tmp_17 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_16, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_19); SNK_DROP(tmp_17, tmp_18); SNK_CHECK_GC(419);
-        std::variant<bytearray, bytes> tmp_20 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_19, "bytearray | bytes");
-                SNK_KEEP(tmp_20); SNK_DROP(tmp_19); SNK_CHECK_GC(419);
+                SNK_KEEP(tmp_17); SNK_DROP(tmp_15, tmp_16); SNK_CHECK_GC(419);
+        std::variant<bytearray, bytes> tmp_18 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_17, "bytearray | bytes");
+                SNK_KEEP(tmp_18); SNK_DROP(tmp_17); SNK_CHECK_GC(419);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"}, tmp_20);
-                SNK_DROP(tmp_20); SNK_CHECK(419);
+                std::variant<bytes, str>{std::in_place_index<1>, "<?2d2h b3p"}, tmp_18);
+                SNK_DROP(tmp_18); SNK_CHECK(419);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_419_8)) {  SNK_KEEP(_dyn_x_419_8); SNK_GC_POLL(419);
@@ -2114,8 +2173,8 @@ void t15()
         } SNK_END_GUARD  SNK_CHECK(419);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L422: print(e)
-        str tmp_21 = py::exception_str(e);  SNK_KEEP(tmp_21); SNK_CHECK_GC(422);
-        py::print(tmp_21);  SNK_DROP(tmp_21); SNK_CHECK_GC(422);
+        str tmp_19 = py::exception_str(e);  SNK_KEEP(tmp_19); SNK_CHECK_GC(422);
+        py::print(tmp_19);  SNK_DROP(tmp_19); SNK_CHECK_GC(422);
     } SNK_END_TRY
 }
 
@@ -2132,12 +2191,13 @@ void t16()
     Any x = py::dyn::unbound();  SNK_CHECK(426);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_445_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held431, (Any) held431_2,
+                    (Int) held431_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_445_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L427: b = struct.pack('< I2Lq3Q', 8, 0, 0, 9223372036854775807, 1, 18446744073709551615,
         //         1)
@@ -2172,26 +2232,29 @@ void t16()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(430);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L431: print(s.unpack(b), s.size, struct.calcsize('< I2Lq3Q'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(431);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(431);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"});  SNK_CHECK(431);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(431);
+        Any held431 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held431); SNK_CHECK(431);
+        Any held431_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held431_2); SNK_CHECK(431);
+        Int held431_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"});
+                SNK_KEEP(held431_3); SNK_CHECK(431);
+        py::print_with(" ", " ", held431);  SNK_DROP(held431); SNK_CHECK_GC(431);
+        py::print_with(" ", "\n", held431_2, held431_3);  SNK_DROP(held431_2); SNK_CHECK_GC(431);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L433: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(433);
     } SNK_END_TRY
     // L434: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(434);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(434);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(434);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(434);
     SNK_TRY {
         // L436: struct.pack_into('< I2Lq3Q', buf, -1, 8, 0, 0, 9223372036854775807, 1,
         //         18446744073709551615, 1)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(436);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(436);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"},
-                tmp_6, py::box(Int(-1)), tuple_of<Any>{py::box(Int(8)), py::box(Int(0)),
+                tmp_4, py::box(Int(-1)), tuple_of<Any>{py::box(Int(8)), py::box(Int(0)),
                 py::box(Int(0)), py::box(py::int_constant<std::int64_t{9223372036854775807}>()),
                 py::box(Int(1)),
                 py::box(
@@ -2199,7 +2262,7 @@ void t16()
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
                 return py::bigint::constant_int(k); }())), py::box(Int(1))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(436);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(436);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L438: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2209,42 +2272,42 @@ void t16()
     py::print(buf);  SNK_CHECK_GC(439);
     SNK_TRY {
         // L441: print(repr(struct.unpack_from('< I2Lq3Q', buf, -1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(441);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(441);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(441);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(441);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"}, tmp_6,
                 py::box(Int(-1)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(441);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(441);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(441);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(441);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(441);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L443: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(443);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(443);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(443);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(443);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_445_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_445_8);
         // L445: for x in struct.iter_unpack('< I2Lq3Q', bytes(range(1, 89))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(89))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(445);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(445);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(89))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(445);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(445);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(445);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(445);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(445);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(445);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(445);
+                std::variant<bytes, str>{std::in_place_index<1>, "< I2Lq3Q"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(445);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_445_8)) {  SNK_KEEP(_dyn_x_445_8); SNK_GC_POLL(445);
@@ -2257,8 +2320,8 @@ void t16()
         } SNK_END_GUARD  SNK_CHECK(445);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L448: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(448);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(448);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(448);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(448);
     } SNK_END_TRY
 }
 
@@ -2275,12 +2338,13 @@ void t17()
     Any x = py::dyn::unbound();  SNK_CHECK(452);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_471_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held457, (Any) held457_2,
+                    (Int) held457_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_471_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L453: b = struct.pack('<2I0s i 2e', 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1, 65504.0)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2309,28 +2373,31 @@ void t17()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(456);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L457: print(s.unpack(b), s.size, struct.calcsize('<2I0s i 2e'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(457);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(457);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"});  SNK_CHECK(457);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(457);
+        Any held457 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held457); SNK_CHECK(457);
+        Any held457_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held457_2); SNK_CHECK(457);
+        Int held457_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"});
+                SNK_KEEP(held457_3); SNK_CHECK(457);
+        py::print_with(" ", " ", held457);  SNK_DROP(held457); SNK_CHECK_GC(457);
+        py::print_with(" ", "\n", held457_2, held457_3);  SNK_DROP(held457_2); SNK_CHECK_GC(457);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L459: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(459);
     } SNK_END_TRY
     // L460: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(460);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(460);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(460);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(460);
     SNK_TRY {
         // L462: struct.pack_into('<2I0s i 2e', buf, 1, 4294967295, 8, b'\xcc\xaf\x8f', 3, 0.1,
         //         65504.0)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(462);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(462);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"},
-                tmp_6, py::box(Int(1)), tuple_of<Any>{py::box(Int(std::int64_t{4294967295})),
+                tmp_4, py::box(Int(1)), tuple_of<Any>{py::box(Int(std::int64_t{4294967295})),
                 py::box(Int(8)), py::box(py::bytes_literal<"\314\257\217">()), py::box(Int(3)),
-                py::box(0.1), py::box(65504.0)});  SNK_DROP(tmp_6); SNK_CHECK_GC(462);
+                py::box(0.1), py::box(65504.0)});  SNK_DROP(tmp_4); SNK_CHECK_GC(462);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L464: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2340,42 +2407,42 @@ void t17()
     py::print(buf);  SNK_CHECK_GC(465);
     SNK_TRY {
         // L467: print(repr(struct.unpack_from('<2I0s i 2e', buf, 1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(467);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(467);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(467);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(467);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"}, tmp_6,
                 py::box(Int(1)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(467);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(467);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(467);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(467);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(467);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L469: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(469);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(469);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(469);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(469);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_471_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_471_8);
         // L471: for x in struct.iter_unpack('<2I0s i 2e', bytes(range(1, 33))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(33))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(471);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(471);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(33))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(471);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(471);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(471);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(471);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(471);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(471);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(471);
+                std::variant<bytes, str>{std::in_place_index<1>, "<2I0s i 2e"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(471);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_471_8)) {  SNK_KEEP(_dyn_x_471_8); SNK_GC_POLL(471);
@@ -2388,8 +2455,8 @@ void t17()
         } SNK_END_GUARD  SNK_CHECK(471);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L474: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(474);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(474);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(474);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(474);
     } SNK_END_TRY
 }
 
@@ -2406,12 +2473,13 @@ void t18()
     Any x = py::dyn::unbound();  SNK_CHECK(478);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_497_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held483, (Any) held483_2,
+                    (Int) held483_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_497_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L479: b = struct.pack('=p2qh ?', b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2440,28 +2508,31 @@ void t18()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(482);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L483: print(s.unpack(b), s.size, struct.calcsize('=p2qh ?'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(483);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(483);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"});  SNK_CHECK(483);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(483);
+        Any held483 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held483); SNK_CHECK(483);
+        Any held483_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held483_2); SNK_CHECK(483);
+        Int held483_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"});
+                SNK_KEEP(held483_3); SNK_CHECK(483);
+        py::print_with(" ", " ", held483);  SNK_DROP(held483); SNK_CHECK_GC(483);
+        py::print_with(" ", "\n", held483_2, held483_3);  SNK_DROP(held483_2); SNK_CHECK_GC(483);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L485: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(485);
     } SNK_END_TRY
     // L486: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(486);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(486);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(486);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(486);
     SNK_TRY {
         // L488: struct.pack_into('=p2qh ?', buf, 1, b'\xdf\x04\xa4y\xc7', 0, 0, 0, False)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(488);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(488);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"},
-                tmp_6, py::box(Int(1)),
+                tmp_4, py::box(Int(1)),
                 tuple_of<Any>{py::box(py::bytes_literal<"\337\004\244y\307">()), py::box(Int(0)),
                 py::box(Int(0)), py::box(Int(0)), py::box(false)});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(488);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(488);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L490: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2471,42 +2542,42 @@ void t18()
     py::print(buf);  SNK_CHECK_GC(491);
     SNK_TRY {
         // L493: print(repr(struct.unpack_from('=p2qh ?', buf, 1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(493);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(493);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(493);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(493);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"}, tmp_6,
                 py::box(Int(1)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(493);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(493);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(493);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(493);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(493);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L495: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(495);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(495);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(495);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(495);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_497_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_497_8);
         // L497: for x in struct.iter_unpack('=p2qh ?', bytes(range(1, 41))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(41))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(497);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(497);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(41))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(497);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(497);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(497);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(497);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(497);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(497);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(497);
+                std::variant<bytes, str>{std::in_place_index<1>, "=p2qh ?"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(497);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_497_8)) {  SNK_KEEP(_dyn_x_497_8); SNK_GC_POLL(497);
@@ -2519,8 +2590,8 @@ void t18()
         } SNK_END_GUARD  SNK_CHECK(497);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L500: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(500);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(500);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(500);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(500);
     } SNK_END_TRY
 }
 
@@ -2537,12 +2608,13 @@ void t19()
     Any x = py::dyn::unbound();  SNK_CHECK(504);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_523_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held509, (Any) held509_2,
+                    (Int) held509_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_523_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L505: b = struct.pack('@0ef', -2.25)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2569,26 +2641,29 @@ void t19()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(508);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L509: print(s.unpack(b), s.size, struct.calcsize('@0ef'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(509);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(509);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "@0ef"});  SNK_CHECK(509);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(509);
+        Any held509 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held509); SNK_CHECK(509);
+        Any held509_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held509_2); SNK_CHECK(509);
+        Int held509_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "@0ef"});
+                SNK_KEEP(held509_3); SNK_CHECK(509);
+        py::print_with(" ", " ", held509);  SNK_DROP(held509); SNK_CHECK_GC(509);
+        py::print_with(" ", "\n", held509_2, held509_3);  SNK_DROP(held509_2); SNK_CHECK_GC(509);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L511: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(511);
     } SNK_END_TRY
     // L512: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(512);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(512);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(512);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(512);
     SNK_TRY {
         // L514: struct.pack_into('@0ef', buf, 1, -2.25)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(514);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "@0ef"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(514);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "@0ef"}, tmp_4,
                 py::box(Int(1)), tuple_of<Any>{py::box(-2.25)});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(514);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(514);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L516: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2598,42 +2673,42 @@ void t19()
     py::print(buf);  SNK_CHECK_GC(517);
     SNK_TRY {
         // L519: print(repr(struct.unpack_from('@0ef', buf, 1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(519);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(519);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(519);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(519);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "@0ef"}, tmp_8, py::box(Int(1)));
+                std::variant<bytes, str>{std::in_place_index<1>, "@0ef"}, tmp_6, py::box(Int(1)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(519);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(519);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(519);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(519);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(519);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L521: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(521);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(521);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(521);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(521);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_523_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_523_8);
         // L523: for x in struct.iter_unpack('@0ef', bytes(range(1, 10))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(10))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(523);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(523);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(10))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(523);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(523);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(523);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(523);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(523);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(523);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "@0ef"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(523);
+                std::variant<bytes, str>{std::in_place_index<1>, "@0ef"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(523);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_523_8)) {  SNK_KEEP(_dyn_x_523_8); SNK_GC_POLL(523);
@@ -2646,8 +2721,8 @@ void t19()
         } SNK_END_GUARD  SNK_CHECK(523);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L526: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(526);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(526);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(526);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(526);
     } SNK_END_TRY
 }
 
@@ -2664,12 +2739,13 @@ void t20()
     Any x = py::dyn::unbound();  SNK_CHECK(530);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_549_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held535, (Any) held535_2,
+                    (Int) held535_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_549_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L531: b = struct.pack('<?BQ', False, 162, 3124932874111753020)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2698,27 +2774,30 @@ void t20()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(534);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L535: print(s.unpack(b), s.size, struct.calcsize('<?BQ'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(535);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(535);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"});  SNK_CHECK(535);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(535);
+        Any held535 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held535); SNK_CHECK(535);
+        Any held535_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held535_2); SNK_CHECK(535);
+        Int held535_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"});
+                SNK_KEEP(held535_3); SNK_CHECK(535);
+        py::print_with(" ", " ", held535);  SNK_DROP(held535); SNK_CHECK_GC(535);
+        py::print_with(" ", "\n", held535_2, held535_3);  SNK_DROP(held535_2); SNK_CHECK_GC(535);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L537: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(537);
     } SNK_END_TRY
     // L538: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(538);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(538);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(538);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(538);
     SNK_TRY {
         // L540: struct.pack_into('<?BQ', buf, 100, False, 162, 3124932874111753020)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(540);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(540);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"}, tmp_4,
                 py::box(Int(100)), tuple_of<Any>{py::box(false), py::box(Int(162)),
                 py::box(Int(std::int64_t{3124932874111753020}))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(540);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(540);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L542: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2728,42 +2807,42 @@ void t20()
     py::print(buf);  SNK_CHECK_GC(543);
     SNK_TRY {
         // L545: print(repr(struct.unpack_from('<?BQ', buf, 100)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(545);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(545);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(545);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(545);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"}, tmp_8, py::box(Int(100)));
+                std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"}, tmp_6, py::box(Int(100)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(545);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(545);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(545);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(545);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(545);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L547: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(547);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(547);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(547);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(547);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_549_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_549_8);
         // L549: for x in struct.iter_unpack('<?BQ', bytes(range(1, 21))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(21))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(549);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(549);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(21))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(549);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(549);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(549);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(549);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(549);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(549);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(549);
+                std::variant<bytes, str>{std::in_place_index<1>, "<?BQ"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(549);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_549_8)) {  SNK_KEEP(_dyn_x_549_8); SNK_GC_POLL(549);
@@ -2776,8 +2855,8 @@ void t20()
         } SNK_END_GUARD  SNK_CHECK(549);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L552: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(552);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(552);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(552);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(552);
     } SNK_END_TRY
 }
 
@@ -2794,12 +2873,13 @@ void t21()
     Any x = py::dyn::unbound();  SNK_CHECK(556);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_575_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held561, (Any) held561_2,
+                    (Int) held561_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_575_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L557: b = struct.pack('?h1si', True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2828,27 +2908,30 @@ void t21()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(560);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L561: print(s.unpack(b), s.size, struct.calcsize('?h1si'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(561);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(561);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "?h1si"});  SNK_CHECK(561);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(561);
+        Any held561 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held561); SNK_CHECK(561);
+        Any held561_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held561_2); SNK_CHECK(561);
+        Int held561_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "?h1si"});
+                SNK_KEEP(held561_3); SNK_CHECK(561);
+        py::print_with(" ", " ", held561);  SNK_DROP(held561); SNK_CHECK_GC(561);
+        py::print_with(" ", "\n", held561_2, held561_3);  SNK_DROP(held561_2); SNK_CHECK_GC(561);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L563: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(563);
     } SNK_END_TRY
     // L564: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(564);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(564);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(564);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(564);
     SNK_TRY {
         // L566: struct.pack_into('?h1si', buf, 0, True, 0, b'\xee\x19\xf3{!\xf6', -2017032393)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(566);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "?h1si"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(566);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "?h1si"}, tmp_4,
                 py::box(Int(0)), tuple_of<Any>{py::box(true), py::box(Int(0)),
                 py::box(py::bytes_literal<"\356\031\363{!\366">()), py::box(Int(-2017032393))});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(566);
+                SNK_DROP(tmp_4); SNK_CHECK_GC(566);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L568: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2858,42 +2941,42 @@ void t21()
     py::print(buf);  SNK_CHECK_GC(569);
     SNK_TRY {
         // L571: print(repr(struct.unpack_from('?h1si', buf, 0)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(571);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(571);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(571);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(571);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "?h1si"}, tmp_8, py::box(Int(0)));
+                std::variant<bytes, str>{std::in_place_index<1>, "?h1si"}, tmp_6, py::box(Int(0)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(571);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(571);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(571);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(571);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(571);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L573: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(573);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(573);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(573);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(573);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_575_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_575_8);
         // L575: for x in struct.iter_unpack('?h1si', bytes(range(1, 25))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(25))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(575);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(575);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(25))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(575);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(575);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(575);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(575);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(575);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(575);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "?h1si"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(575);
+                std::variant<bytes, str>{std::in_place_index<1>, "?h1si"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(575);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_575_8)) {  SNK_KEEP(_dyn_x_575_8); SNK_GC_POLL(575);
@@ -2906,8 +2989,8 @@ void t21()
         } SNK_END_GUARD  SNK_CHECK(575);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L578: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(578);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(578);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(578);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(578);
     } SNK_END_TRY
 }
 
@@ -2924,12 +3007,13 @@ void t22()
     Any x = py::dyn::unbound();  SNK_CHECK(582);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_601_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held587, (Any) held587_2,
+                    (Int) held587_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_601_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L583: b = struct.pack('@1x0fexe', -0.0, 1e-7)
         bytes pack_1 = ::snk::struct_::pack(
@@ -2956,26 +3040,29 @@ void t22()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(586);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L587: print(s.unpack(b), s.size, struct.calcsize('@1x0fexe'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(587);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(587);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"});  SNK_CHECK(587);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(587);
+        Any held587 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held587); SNK_CHECK(587);
+        Any held587_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held587_2); SNK_CHECK(587);
+        Int held587_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"});
+                SNK_KEEP(held587_3); SNK_CHECK(587);
+        py::print_with(" ", " ", held587);  SNK_DROP(held587); SNK_CHECK_GC(587);
+        py::print_with(" ", "\n", held587_2, held587_3);  SNK_DROP(held587_2); SNK_CHECK_GC(587);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L589: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(589);
     } SNK_END_TRY
     // L590: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(590);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(590);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(590);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(590);
     SNK_TRY {
         // L592: struct.pack_into('@1x0fexe', buf, 40, -0.0, 1e-7)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(592);
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(592);
         ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"},
-                tmp_6, py::box(Int(40)), tuple_of<Any>{py::box(-0.0), py::box(1e-7)});
-                SNK_DROP(tmp_6); SNK_CHECK_GC(592);
+                tmp_4, py::box(Int(40)), tuple_of<Any>{py::box(-0.0), py::box(1e-7)});
+                SNK_DROP(tmp_4); SNK_CHECK_GC(592);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L594: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -2985,42 +3072,42 @@ void t22()
     py::print(buf);  SNK_CHECK_GC(595);
     SNK_TRY {
         // L597: print(repr(struct.unpack_from('@1x0fexe', buf, 40)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(597);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(597);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(597);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(597);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"}, tmp_8,
+                std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"}, tmp_6,
                 py::box(Int(40)));  SNK_KEEP(unpack_from_1); SNK_CHECK_GC(597);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(597);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(597);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(597);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(597);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L599: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(599);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(599);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(599);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(599);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_601_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_601_8);
         // L601: for x in struct.iter_unpack('@1x0fexe', bytes(range(1, 21))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(21))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(601);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(601);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(21))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(601);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(601);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(601);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(601);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(601);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(601);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(601);
+                std::variant<bytes, str>{std::in_place_index<1>, "@1x0fexe"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(601);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_601_8)) {  SNK_KEEP(_dyn_x_601_8); SNK_GC_POLL(601);
@@ -3033,8 +3120,8 @@ void t22()
         } SNK_END_GUARD  SNK_CHECK(601);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L604: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(604);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(604);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(604);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(604);
     } SNK_END_TRY
 }
 
@@ -3051,12 +3138,13 @@ void t23()
     Any x = py::dyn::unbound();  SNK_CHECK(608);
             SNK_ROOTS(b, s, buf, x, (bytes) pack_1, (Any) tmp_1,
                     (std::variant<bytearray, bytes>) tmp_2, (tuple_of<Any>) unpack_1,
-                    (::snk::struct_::Struct*) struct_1, (Any) tmp_3, (Any) tmp_4, (str) print_arg0,
-                    (Any) tmp_5, (bytearray) tmp_6, (str) print_arg0_2, (Any) tmp_7,
-                    (std::variant<bytearray, bytes>) tmp_8, (tuple_of<Any>) unpack_from_1,
-                    (str) tmp_9, (str) tmp_10, (tuple_of<Any>) _dyn_x_627_8, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (std::variant<bytearray, bytes>) tmp_14,
-                    (Iterator<tuple_of<Any>>*) generator_1, (str) tmp_15);
+                    (::snk::struct_::Struct*) struct_1, (Any) held613, (Any) held613_2,
+                    (Int) held613_3, (str) print_arg0, (Any) tmp_3, (bytearray) tmp_4,
+                    (str) print_arg0_2, (Any) tmp_5, (std::variant<bytearray, bytes>) tmp_6,
+                    (tuple_of<Any>) unpack_from_1, (str) tmp_7, (str) tmp_8,
+                    (tuple_of<Any>) _dyn_x_627_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
+                    (std::variant<bytearray, bytes>) tmp_12, (Iterator<tuple_of<Any>>*) generator_1,
+                    (str) tmp_13);
     SNK_TRY {
         // L609: b = struct.pack('>0?B', 1180591620717411303424)
         bytes pack_1 = ::snk::struct_::pack(
@@ -3088,31 +3176,34 @@ void t23()
                 SNK_KEEP(struct_1); SNK_CHECK_GC(612);
         s = py::box(struct_1);  SNK_KEEP(s); SNK_DROP(struct_1); SNK_GC();
         // L613: print(s.unpack(b), s.size, struct.calcsize('>0?B'))
-        Any tmp_3 = py::dyn::callmethod(site_unpack_1, s, {b});  SNK_KEEP(tmp_3); SNK_CHECK(613);
-        Any tmp_4 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(tmp_4); SNK_CHECK(613);
-        Int calcsize_1 = ::snk::struct_::calcsize(
-                std::variant<bytes, str>{std::in_place_index<1>, ">0?B"});  SNK_CHECK(613);
-        py::print(tmp_3, tmp_4, calcsize_1);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(613);
+        Any held613 = py::dyn::callmethod(site_unpack_1, s, {b});
+                SNK_KEEP(held613); SNK_CHECK(613);
+        Any held613_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held613_2); SNK_CHECK(613);
+        Int held613_3 = ::snk::struct_::calcsize(
+                std::variant<bytes, str>{std::in_place_index<1>, ">0?B"});
+                SNK_KEEP(held613_3); SNK_CHECK(613);
+        py::print_with(" ", " ", held613);  SNK_DROP(held613); SNK_CHECK_GC(613);
+        py::print_with(" ", "\n", held613_2, held613_3);  SNK_DROP(held613_2); SNK_CHECK_GC(613);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L615: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
         py::print(print_arg0, py::text_of_exception(e));  SNK_DROP(print_arg0); SNK_CHECK_GC(615);
     } SNK_END_TRY
     // L616: buf = bytearray(range(60))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(616);
-    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_5});  SNK_KEEP(buf); SNK_CHECK_GC(616);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(60))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(616);
+    buf = py::dyn::run(py::dyn::Op(49), "bytearray", {tmp_3});  SNK_KEEP(buf); SNK_CHECK_GC(616);
     SNK_TRY {
         // L618: struct.pack_into('>0?B', buf, -1, 1180591620717411303424)
-        bytearray tmp_6 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_6); SNK_CHECK_GC(618);
-        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, ">0?B"}, tmp_6,
+        bytearray tmp_4 = py::dyn::to_bytearray(buf);  SNK_KEEP(tmp_4); SNK_CHECK_GC(618);
+        ::snk::struct_::pack_into(std::variant<bytes, str>{std::in_place_index<1>, ">0?B"}, tmp_4,
                 py::box(Int(-1)),
                 tuple_of<Any>{
                 py::box(
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }()))});  SNK_DROP(tmp_6); SNK_CHECK_GC(618);
+                return py::bigint::constant_int(k); }()))});  SNK_DROP(tmp_4); SNK_CHECK_GC(618);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L620: print(type(e).__name__, e)
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
@@ -3122,42 +3213,42 @@ void t23()
     py::print(buf);  SNK_CHECK_GC(621);
     SNK_TRY {
         // L623: print(repr(struct.unpack_from('>0?B', buf, -1)))
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
                 {buf, py::box(str("bytearray | bytes")), py::box(&py::ByteArrayObject::descriptor),
-                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_7); SNK_CHECK_GC(623);
-        std::variant<bytearray, bytes> tmp_8 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_7, "bytearray | bytes");
-                SNK_KEEP(tmp_8); SNK_CHECK_GC(623);
+                py::box(&py::BytesObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(623);
+        std::variant<bytearray, bytes> tmp_6 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_5, "bytearray | bytes");
+                SNK_KEEP(tmp_6); SNK_CHECK_GC(623);
         tuple_of<Any> unpack_from_1 = ::snk::struct_::unpack_from(
-                std::variant<bytes, str>{std::in_place_index<1>, ">0?B"}, tmp_8, py::box(Int(-1)));
+                std::variant<bytes, str>{std::in_place_index<1>, ">0?B"}, tmp_6, py::box(Int(-1)));
                 SNK_KEEP(unpack_from_1); SNK_CHECK_GC(623);
-        str tmp_9 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
-                SNK_KEEP(tmp_9); SNK_DROP(tmp_7, tmp_8, unpack_from_1); SNK_CHECK_GC(623);
-        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(623);
+        str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {py::box(unpack_from_1)}));
+                SNK_KEEP(tmp_7); SNK_DROP(tmp_5, tmp_6, unpack_from_1); SNK_CHECK_GC(623);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(623);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L625: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(625);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(625);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(625);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(625);
     } SNK_END_TRY
     SNK_TRY {
         tuple_of<Any> _dyn_x_627_8 = py::unset<tuple_of<Any>>();  SNK_KEEP(_dyn_x_627_8);
         // L627: for x in struct.iter_unpack('>0?B', bytes(range(1, 4))):
         //           print(x)
-        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(4))});
-                SNK_KEEP(tmp_11); SNK_CHECK_GC(627);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_11});
-                SNK_KEEP(tmp_12); SNK_CHECK_GC(627);
-        Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
-                {tmp_12, py::box(str("bytearray | bytes")),
+        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(1)), py::box(Int(4))});
+                SNK_KEEP(tmp_9); SNK_CHECK_GC(627);
+        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_9});
+                SNK_KEEP(tmp_10); SNK_CHECK_GC(627);
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "union",
+                {tmp_10, py::box(str("bytearray | bytes")),
                 py::box(&py::ByteArrayObject::descriptor), py::box(&py::BytesObject::descriptor)});
-                SNK_KEEP(tmp_13); SNK_DROP(tmp_11, tmp_12); SNK_CHECK_GC(627);
-        std::variant<bytearray, bytes> tmp_14 =
-                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_13, "bytearray | bytes");
-                SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(627);
+                SNK_KEEP(tmp_11); SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(627);
+        std::variant<bytearray, bytes> tmp_12 =
+                py::dyn::to_union<std::variant<bytearray, bytes>>(tmp_11, "bytearray | bytes");
+                SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(627);
         Iterator<tuple_of<Any>>* iter_unpack_1 =
                 ::snk::struct_::iter_unpack(
-                std::variant<bytes, str>{std::in_place_index<1>, ">0?B"}, tmp_14);
-                SNK_DROP(tmp_14); SNK_CHECK(627);
+                std::variant<bytes, str>{std::in_place_index<1>, ">0?B"}, tmp_12);
+                SNK_DROP(tmp_12); SNK_CHECK(627);
         Iterator<tuple_of<Any>>* generator_1 = iter_unpack_1;  SNK_KEEP(generator_1);
         SNK_TRY {
             while (generator_1->next(_dyn_x_627_8)) {  SNK_KEEP(_dyn_x_627_8); SNK_GC_POLL(627);
@@ -3170,8 +3261,8 @@ void t23()
         } SNK_END_GUARD  SNK_CHECK(627);
     } SNK_EXCEPT(::snk::struct_::error, e) {
         // L630: print(e)
-        str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(630);
-        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(630);
+        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(630);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(630);
     } SNK_END_TRY
 }
 

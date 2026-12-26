@@ -45,9 +45,9 @@ f 87 132 25 churn
 185 45 try:
 186 46 bad.result()
 l 186 187
-189 48 print("ValueError:", e)
-l 188 192
-l 145 193
-194 35 with InterpreterPoolExecutor(max_workers=1) as ex:
-l 194 195
-f 136 196 34 main
+188 48 print("ValueError:", e)
+l 188 189
+l 145 190
+191 35 with InterpreterPoolExecutor(max_workers=1) as ex:
+l 191 192
+f 136 193 34 main
