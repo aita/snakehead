@@ -43,6 +43,7 @@ import argparse
 import ast
 import collections
 import copy
+import doctest
 import hashlib
 import importlib
 import json
@@ -52,6 +53,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -62,26 +64,46 @@ TAG = "v3.14.6"
 URL = f"https://raw.githubusercontent.com/python/cpython/{TAG}/Lib/test/"
 WORK = ROOT / "build" / "cpython_survey"
 SUPPORT = ["list_tests", "seq_tests", "string_tests"]  # mixins the modules below derive from
-MODULES = [
-    "test_grammar", "test_generators", "test_exceptions", "test_int", "test_float", "test_str",
-    "test_list", "test_dict", "test_set", "test_tuple", "test_format", "test_dataclasses/__init__",
-    "test_enum", "test_contextlib", "test_math", "test_bool", "test_range", "test_slice",
-    "test_bytes", "test_long", "test_complex", "test_functools", "test_itertools", "test_operator",
-    "test_bisect", "test_heapq", "test_scope", "test_class", "test_augassign", "test_binop",
-    "test_compare", "test_richcmp", "test_contains", "test_iter", "test_enumerate", "test_index",
-    "test_isinstance", "test_property", "test_keywordonlyarg", "test_positional_only_arg",
-    "test_pow", "test_hash", "test_sort", "test_with", "test_raise", "test_fstring",
-    "test_string_literals", "test_decorators", "test_dictcomps", "test_setcomps",
-    "test_named_expressions", "test_patma", "test_opcodes", "test_string/test_string",
-    "test_textwrap", "test_statistics",
-]
+# the files by group: the language first (syntax, statements, classes, scopes, generators, patterns), then the
+# built-in types and functions, then the library
+GROUPS = {
+    "language": [
+        "test_grammar", "test_syntax", "test_eof", "test_int_literal", "test_string_literals", "test_fstring",
+        "test_tstring", "test_unicode_identifiers", "test_opcodes", "test_augassign", "test_binop", "test_unary",
+        "test_compare", "test_richcmp", "test_contains", "test_index", "test_unpack", "test_unpack_ex",
+        "test_extcall", "test_keywordonlyarg", "test_positional_only_arg", "test_named_expressions", "test_scope",
+        "test_global", "test_listcomps", "test_dictcomps", "test_setcomps", "test_genexps", "test_iter",
+        "test_generators", "test_generator_stop", "test_yield_from", "test_coroutines", "test_asyncgen",
+        "test_with", "test_raise", "test_exceptions", "test_exception_variations", "test_exception_group",
+        "test_except_star", "test_patma", "test_class", "test_super", "test_descr", "test_subclassinit",
+        "test_metaclass", "test_property", "test_funcattrs", "test_decorators", "test_isinstance",
+        "test_typechecks", "test_genericclass", "test_type_params", "test_type_aliases", "test_type_annotations",
+        "test_pep646_syntax",
+    ],
+    "built-in types": [
+        "test_int", "test_long", "test_bool", "test_float", "test_complex", "test_str", "test_string/test_string",
+        "test_format", "test_bytes", "test_list", "test_tuple", "test_range", "test_slice", "test_dict", "test_set",
+        "test_hash", "test_sort", "test_enumerate", "test_pow", "test_builtin", "test_types",
+    ],
+    "library": [
+        "test_dataclasses/__init__", "test_enum", "test_abc", "test_typing", "test_contextlib", "test_functools",
+        "test_itertools", "test_operator", "test_math", "test_statistics", "test_bisect", "test_heapq", "test_deque",
+        "test_ordered_dict", "test_defaultdict", "test_struct", "test_re", "test_textwrap",
+    ],
+}
+MODULES = [m for names in GROUPS.values() for m in names]
 MAX_DROPS = 25
 
 
 # ---------------------------------------------------------------- the test files
 
+def fetch_stem(name: str) -> str:
+    """The name a test file goes by here."""
+    return name.replace("/__init__", "").replace("/", "_")
+
+
 def fetch(name: str) -> Path:
-    path = WORK / TAG / (name.replace("/__init__", "").replace("/", "_") + ".py")
+    path = WORK / TAG / (fetch_stem(name) + ".py")
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         with urllib.request.urlopen(URL + name + ".py", timeout=60) as r:
@@ -599,6 +621,56 @@ def make_unit(mod: Module, cls: ast.ClassDef, order: list[tuple[Module, ast.Clas
     return u
 
 
+# ---------------------------------------------------------------- doctests
+
+def docstrings(tree: ast.Module) -> Iterator[tuple[str, str]]:
+    """The texts of a test file that hold examples: its strings at the top (a `doctests` variable) and the
+    docstrings of its functions and classes there."""
+    for s in tree.body:
+        if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.targets[0], ast.Name) \
+                and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str):
+            name, text = s.targets[0].id, s.value.value
+        elif isinstance(s, (ast.FunctionDef, ast.ClassDef)):
+            name, text = s.name, ast.get_docstring(s, clean=False) or ""
+        else:
+            continue
+        if ">>> " in text:
+            yield name, text
+
+
+def compiles(source: str, mode: str = "exec") -> bool:
+    try:
+        compile(source, "<example>", mode)
+    except (SyntaxError, ValueError):
+        return False
+    return True
+
+
+def doctest_unit(module: str, name: str, text: str) -> Unit:
+    """The examples of one docstring as one program: an expression's value is printed, an example that shows a
+    traceback prints the exception. One that does not compile is left to tests/cpython_refusals_test.py."""
+    u = Unit(module, "doctest", name)
+    body: list[ast.stmt] = []
+    for n, x in enumerate(doctest.DocTestParser().get_examples(text), 1):
+        if not compiles(x.source):
+            continue
+        out: list[ast.stmt] = []
+        for k, st in enumerate(ast.parse(x.source).body):
+            if isinstance(st, ast.Expr):
+                v = f"_v{n}_{k}"
+                out += stmts(f"{v} = __e\nif {v} is not None:\n    print('TEXT', {n}, repr({v}))", e=st.value)
+            else:
+                out.append(st)
+        if x.exc_msg is not None and out:
+            out = stmts(f"try:\n    __body\nexcept Exception as _e:\n    print('TEXT', {n}, type(_e).__name__, str(_e))", body=out)
+        body += out
+    if body:
+        u.body = [*body, *ast.parse("print('done')").body]
+    else:
+        u.excluded = "no example that compiles"
+    return u
+
+
 def units(only: list[str]) -> list[Unit]:
     with ThreadPoolExecutor(8) as ex:
         list(ex.map(fetch, SUPPORT + MODULES))
@@ -608,6 +680,10 @@ def units(only: list[str]) -> list[Unit]:
     out = []
     for n in MODULES:
         mod = MODS[fetch(n).stem]
+        for name, text in docstrings(ast.parse(fetch(n).read_text(encoding="utf-8"))):
+            x = f"{mod.name}.doctest.{name}"
+            if not only or any(x == o or x.startswith(o + ".") for o in only):
+                out.append(doctest_unit(mod.name, name, text))
         for cls in mod.classes.values():
             order, is_test = mro(mod, cls)
             if not is_test:
@@ -1017,7 +1093,18 @@ def tables(results: list[dict[str, object]], engines: list[str]) -> str:
         for e in engines:
             per[str(r["module"])][e][r[e]["status"] if e in r else "excluded"] += 1  # type: ignore[index]
     out.append("| File | methods | excluded | " + " | ".join(f"{e}: same | part | differs | rejected" for e in engines) + " |\n|---|---:|---:|" + "---:|" * 4 * len(engines))
+    order = {fetch_stem(m): (g, i) for g, names in enumerate(GROUPS.values()) for i, m in enumerate(names)}
+    totals: list[dict[str, collections.Counter[str]]] = [collections.defaultdict(collections.Counter) for _ in GROUPS]
     for m, c in per.items():
+        for e in engines:
+            totals[order[m][0]][e].update(c[e])
+    group = -1
+    for m, c in sorted(per.items(), key=lambda mc: order[mc[0]]):
+        if order[m][0] != group:
+            group = order[m][0]
+            t = totals[group]
+            out.append(f"| **{list(GROUPS)[group]}** | **{sum(t[engines[0]].values())}** | **{t[engines[0]]['excluded']}** | "
+                       + " | ".join(" | ".join(f"**{t[e][k]}**" for k in ("same", "part", "differs", "rejected")) for e in engines) + " |")
         n = sum(c[engines[0]].values())
         out.append(f"| {m} | {n} | {c[engines[0]]['excluded']} | " + " | ".join(
             " | ".join(str(c[e][k]) for k in ("same", "part", "differs", "rejected")) for e in engines) + " |")
@@ -1029,6 +1116,7 @@ def main() -> int:
     ap.add_argument("-j", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--engine", default="vm,cpp")
     ap.add_argument("--only", default="", help="modules, classes or methods, by the start of their dotted name")
+    ap.add_argument("--group", choices=list(GROUPS), help="the files of one group")
     ap.add_argument("--shard", default="1/1")
     ap.add_argument("--json", type=Path, default=WORK / "results.json")
     ap.add_argument("--markdown", action="store_true", help="print the tables of the results --json names, and stop")
@@ -1048,6 +1136,8 @@ def main() -> int:
                         print(f"{e} {r['id']}:{x['line']} ({kind}) {x['why']}" + (f"   <- {x['src']}" if x.get("src") else ""))
         return 0
     only = [args.show] if args.show else [x for x in args.only.split(",") if x]
+    if args.group and not only:
+        only = [fetch_stem(m) for m in GROUPS[args.group]]
     todo = units(only)
     if args.show:
         for u in todo:

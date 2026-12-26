@@ -1,0 +1,5 @@
+# What CPython refuses with a SyntaxError and `snakehead check` accepts (tests/cpython_refusals_test.py)
+test_syntax:09280938d0 typed: if 0: return | else:  x=1
+test_syntax:19156eb821 typed: if 0: return
+test_syntax:39d13beef6 typed: while 0: return
+test_syntax:3ab3b0d49e typed: if 1: pass | else: return
