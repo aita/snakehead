@@ -1056,8 +1056,8 @@ std::string to_text(const bytearray& b);
 inline std::string repr_text(const bytes& b) { return to_text(b); }
 inline std::string repr_text(const bytearray& b) { return to_text(b); }
 
-// hash(b) as CPython's (SipHash-1-3 of the bytes under PYTHONHASHSEED=0), and a bytes as a dict
-// key or set element
+// hash(b) as CPython's (SipHash-1-3 of the bytes with the process's secret), and a bytes as a dict
+// key (snk_hash_key_bytes, as a str) or set element
 Int hash_bytes(const bytes& b);
 std::uint64_t hash_key(const bytes& b);
 inline bool key_equal(const bytes& a, const bytes& b) { return a.view().compare(b.view()) == 0; }

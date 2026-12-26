@@ -40,7 +40,7 @@ from vm.image import Unsupported
 from vm.vm_class import compile_dc_init, emit_class, ordered_classes
 from vm.vm_code import Code, Frame, Locals, emit_func
 from vm.vm_expr import func_link
-from vm.vm_layout import meth_link, refuse_hosts
+from vm.vm_layout import link_name, meth_link, note_std, refuse_hosts
 from vm.vm_ops import GEN, LOADNIL, NEWTUP, RET0
 from vm.vm_stmt import stmts
 from vm.vm_types import (
@@ -262,7 +262,7 @@ def compile_meth(g: Gen, file: str, m: Meth, owner: Cls) -> None:
     body = m
     link = meth_link(m)
     if owner.origin is not None:
-        link = f"{class_link(g, owner)}.{m.name}"
+        link = f"{class_link(g, owner)}.{link_name(m)}"
         if len(m.instances) > 0:
             # (of a constrained generic class: the combination of its instance's arguments)
             key = constrained_args(owner.origin.constrained, owner.targs)
@@ -286,6 +286,7 @@ def meth_body(g: Gen, file: str, link: str, m: Meth, of: Meth, owner: Cls) -> No
 
 def compile_program(p: Program) -> bytearray:
     BOUND.clear()
+    note_std(p)
     g = Gen(p)
     root = p.modules[p.root]
     for m in p.modules:

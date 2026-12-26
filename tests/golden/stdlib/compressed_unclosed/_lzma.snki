@@ -49,13 +49,13 @@ def _options(filter_id: int) -> Any: may raise ValueError; noalloc
 def _packed(spec: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes spec
 def _packed_chain(filters: list[Any]) -> bytes: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate
 class LZMACompressor: heap
-  field _stream: Any
+  field _snk_stream: Any
   def __init__(format: int, check: int, preset: int | None, filters: list[Any] | None) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes format, check, preset
   def compress(data: bytes) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError; may allocate
   def flush() -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, Exception, MemoryError; may allocate
 class LZMADecompressor: heap
-  field _stream: Any
-  field _input: bytes
+  field _snk_stream: Any
+  field _snk_input: bytes
   field check: int
   field eof: bool
   field needs_input: bool
@@ -66,4 +66,4 @@ def compress(data: bytes, format: int, check: int, preset: int | None, filters: 
 def decompress(data: bytes, format: int, memlimit: int | None, filters: list[Any] | None) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, BaseException, UnicodeEncodeError; may allocate; escapes data, format, memlimit
 def is_check_supported(check_id: int) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError; may allocate; escapes check_id
 def $init() -> None: may allocate
-cpp-interface 8ed7ba5549d71ee8d44ef732e53949ab
+cpp-interface 5c879bebe98cef8adea93af74fb101c6

@@ -122,7 +122,8 @@ Of 24 workloads the largest increase is `split()` of Japanese text with clang (3
 `core_hash.cpp` (`snakehead/core/hash.hpp`) has CPython's values, which the C++ path, dynamic code and the VM each had
 a copy of. A float's needs no loop: modulo 2**61 - 1 a power of two only turns the mantissa's 61 bits round. A
 text is hashed as it is read, its code points put into words of eight bytes, with no buffer; one of
-ASCII alone, which is told in the same pass, is hashed as its bytes.
+ASCII alone, which is told in the same pass, is hashed as its bytes. The core keeps the secret of these hashes and asks the C++ layer to
+draw it (`snk_rt_hash_secret`); it has a plain dict's own hash of a str's or a bytes' bytes too ([core-tables.md](core-tables.md)).
 
 | nanoseconds | gcc 13 | clang 18 |
 |---|---|---|

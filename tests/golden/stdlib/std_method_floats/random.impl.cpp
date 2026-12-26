@@ -73,8 +73,8 @@ import math;
 namespace snk::random {
 
 namespace py = snakehead;
-using py::IndexError, py::Int, py::Iterator, py::Optional, py::OverflowError, py::TypeError,
-        py::ValueError, py::bytes, py::list, py::none, py::set, py::str;
+using py::Any, py::IndexError, py::Int, py::Iterator, py::Optional, py::OverflowError,
+        py::TypeError, py::ValueError, py::bytes, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 // L611: def _start(self, x: int | None) -> None:
@@ -85,8 +85,8 @@ SNK_SMALL void Shared_::seed(Optional<Int> a)
 {
     SNK_ROOTS_IN(py::ctx(), this, a);
 
-    py::random::seed(a == none ? py::random::entropy() : *a);
-    this->_gauss_next = Optional<double>{py::nothing};
+    py::random::seed(a == none ? py::random::entropy() : *a);  SNK_DROP(a);
+    this->gauss_next = py::stored<Any>(this, Any());
 }
 
 // L618: def _next(self) -> u32:
@@ -112,7 +112,7 @@ void Random::init_(Optional<Int> x)
 
     this->_state = py::stored<list<std::uint32_t>>(this, list<std::uint32_t>());
     this->_index = 625;
-    this->_gauss_next = Optional<double>{py::nothing};
+    this->gauss_next = py::stored<Any>(this, Any());
     _start(x);  SNK_CHECK(110);
 }
 
@@ -140,7 +140,7 @@ void Random::seed(Optional<Int> a)
         }
     }
     _init_by_array(key);  SNK_CHECK(124);
-    this->_gauss_next = Optional<double>{py::nothing};
+    this->gauss_next = py::stored<Any>(this, Any());
 }
 
 // L127: def _init_by_array(self, key: list[u32]) -> None:
@@ -1118,26 +1118,28 @@ double Random::gauss(double mu, double sigma)
 {
     SNK_LIB_FRAME(double);
 
-    Optional<double> z = this->_gauss_next;
-    this->_gauss_next = Optional<double>{py::nothing};
-    if (z == none) {
-        // L435: x2pi = self.random() * (2.0 * _math.pi)
-        double random_1 = random();  SNK_CHECK(435);
-        double x2pi = random_1 * (2.0 * ::snk::math::pi);
-        // L436: g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-        double random_2 = random();  SNK_CHECK(436);
-        double log_1 = ::snk::math::log(
-                std::variant<double, Int>{std::in_place_index<0>, 1.0 - random_2},
-                std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(436);
-        double g2rad = py::math::sqrt(-2.0 * log_1);  SNK_CHECK(436);
-        // L437: z = _math.cos(x2pi) * g2rad
-        double tmp_1 = py::math::cos(x2pi);  SNK_CHECK(437);
-        z = Optional<double>{py::some, tmp_1 * g2rad};
-        // L438: self._gauss_next = _math.sin(x2pi) * g2rad
-        double tmp_2 = py::math::sin(x2pi);  SNK_CHECK(438);
-        this->_gauss_next = Optional<double>{py::some, tmp_2 * g2rad};
+    Any held = this->gauss_next;
+    this->gauss_next = py::stored<Any>(this, Any());
+    if (!held.is_none()) {
+        // L435: return mu + narrow(float, held) * sigma
+        double tmp_1 = py::narrow_any_float(held);  SNK_CHECK(435);
+        return mu + tmp_1 * sigma;
     }
-    return mu + *z * sigma;
+    // L436: x2pi = self.random() * (2.0 * _math.pi)
+    double random_1 = random();  SNK_CHECK(436);
+    double x2pi = random_1 * (2.0 * ::snk::math::pi);
+    // L437: g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+    double random_2 = random();  SNK_CHECK(437);
+    double log_1 = ::snk::math::log(
+            std::variant<double, Int>{std::in_place_index<0>, 1.0 - random_2},
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(437);
+    double g2rad = py::math::sqrt(-2.0 * log_1);  SNK_CHECK(437);
+    // L438: self.gauss_next = _math.sin(x2pi) * g2rad
+    double tmp_2 = py::math::sin(x2pi);  SNK_CHECK(438);
+    this->gauss_next = py::stored<Any>(this, py::box(tmp_2 * g2rad));
+    // L439: return mu + _math.cos(x2pi) * g2rad * sigma
+    double tmp_3 = py::math::cos(x2pi);  SNK_CHECK(439);
+    return mu + tmp_3 * g2rad * sigma;
 }
 
 // L441: def lognormvariate(self, mu: float, sigma: float) -> float:
@@ -1693,7 +1695,7 @@ void Random::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->_state);
     py::trace(t, this->_index);
-    py::trace(t, this->_gauss_next);
+    py::trace(t, this->gauss_next);
 }
 
 const py::GcType Random::gc_type{sizeof(Random), &py::trace_object<Random>, nullptr, false, 0,

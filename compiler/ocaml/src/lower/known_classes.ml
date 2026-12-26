@@ -30,7 +30,9 @@ let rec below (c : cls) = List.concat_map (fun (d : cls) -> d :: below d) c.subc
 let own_field (c : cls) name = List.find_opt (fun (f : field) -> f.fname = name) c.fields
 let own_method (c : cls) name = List.find_opt (fun (me : meth) -> me.mname = name) c.methods
 let own_attr (c : cls) name = Hashtbl.mem attrs (c.cmod, c.cname, name) || List.exists (fun (x : const) -> x.kname = name) c.classvars
-let has (c : cls) name = own_field c name <> None || own_method c name <> None || own_attr c name
+(* (a standard module's private one that CPython's class has not is found by no name of the program's: Syntax.Own_member) *)
+let has (c : cls) name =
+  (own_field c name <> None || own_method c name <> None || own_attr c name) && not (!Syntax.Own_member.is_ours c.cmod c.cname name)
 
 (* The classes of the program that are the first of their line to have the name: what is asked is whether a value's class is one of
    them or below it. Those this module's C++ may name; None: more have it than are asked for *)

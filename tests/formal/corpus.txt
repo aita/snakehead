@@ -1,39 +1,39 @@
-# functions accepted: 61264
-# of them with opaque parts: 41136
-# outside the slice: 4702
+# functions accepted: 61115
+# of them with opaque parts: 41047
+# outside the slice: 4696
 # of them rejected for what the checker cannot see: 636
-# raise sets verified: 15394
-# raise sets given the compiler's: 45870
+# raise sets verified: 15345
+# raise sets given the compiler's: 45770
 # raise sets not verified: 0
-# frame placements verified: 50967
-# frame placements given the compiler's: 10297
+# frame placements verified: 50833
+# frame placements given the compiler's: 10282
 # frame placements not verified: 0
 # reuses in a loop verified: 53
 # reuses in a loop not verified: 0
-# side-effect levels verified: 7950
-# side-effect levels given the compiler's: 12757
+# side-effect levels verified: 7927
+# side-effect levels given the compiler's: 12740
 # side-effect levels not verified: 0
-# allocating nothing verified: 7966
-# allocating nothing given the compiler's: 7269
+# allocating nothing verified: 7959
+# allocating nothing given the compiler's: 7250
 # allocating nothing not verified: 0
-# classes whose fields are set before they are read: 4770
-# functions giving integers back early: 1712
-# generic functions checked once: 2406
-# generic functions checked per instance: 323
-# functions with their int ranges verified: 36212
-# of them given bounds by relations between values that are not proven: 765
-# such bounds: 2131
+# classes whose fields are set before they are read: 4746
+# functions giving integers back early: 1709
+# generic functions checked once: 2405
+# generic functions checked per instance: 322
+# functions with their int ranges verified: 36119
+# of them given bounds by relations between values that are not proven: 763
+# such bounds: 2129
 # functions with an assignment expression, their int ranges not checked: 399
-# int expressions with a range: 422148
-# functions with their int ranges verified, --int 64: 35880
-# functions with their int ranges verified, --int 32: 18171
-# programs run by the interpreter: 962
+# int expressions with a range: 421107
+# functions with their int ranges verified, --int 64: 35787
+# functions with their int ranges verified, --int 32: 18119
+# programs run by the interpreter: 958
 # of them held to their expect line: 27
-# functions inferred the same: 64683
-# of them with something to infer: 21868
+# functions inferred the same: 64529
+# of them with something to infer: 21847
 # definitions left to the compiler's inference: 16
-# programs of tests/cases: 1228
-# of them with every function in the slice and every claim verified: 528
+# programs of tests/cases: 1220
+# of them with every function in the slice and every claim verified: 523
 # of these with none given the compiler's word: 20
 # of these with no opaque part: 18
 tests/cases/abstract_class_methods.py: accepted 11, outside 2, raise sets 7/4, frames 11/0, levels 3/2, no allocation 5/0, ranges 5/0, generics once 1/0, run
@@ -62,7 +62,6 @@ tests/cases/assignment_expr_suspend.py: accepted 2, outside 1, raise sets 0/2, f
 tests/cases/assignment_expr_top.py: accepted 2, outside 1, raise sets 0/2, frames 2/0, ranges 0/2, run
 tests/cases/assignment_expr_uses.py: accepted 12, outside 6, raise sets 11/1, frames 12/0, levels 5/1, no allocation 4/0, ranges 5/9, generics once 4/0, run
 tests/cases/attr_narrowing.py: accepted 34, outside 1, raise sets 12/22, frames 34/0, levels 11/17, no allocation 7/8, ranges 21/0, run
-tests/cases/aug_mult_wide.py: accepted 7, outside 0, raise sets 3/4, frames 7/0, levels 1/0, no allocation 1/0, ranges 6/0, run
 tests/cases/aug_narrowed_container.py: accepted 12, outside 0, raise sets 1/11, frames 7/5, levels 1/0, ranges 8/0, run
 tests/cases/aug_reflected.py: accepted 16, outside 0, raise sets 7/9, frames 13/3, levels 7/2, no allocation 1/0, ranges 10/0, run
 tests/cases/aug_stores_back.py: accepted 14, outside 1, raise sets 5/9, frames 11/3, levels 4/1, no allocation 2/0, ranges 12/0, run
@@ -522,12 +521,6 @@ tests/cases/features_structural.py: accepted 13, outside 1, raise sets 4/9, fram
 tests/cases/features_text_bytes.py: accepted 6, outside 0, raise sets 0/6, frames 6/0, levels 0/1, ranges 2/1, run
 tests/cases/field_aug_stores.py: accepted 4, outside 1, raise sets 0/4, frames 4/0, levels 0/1, ranges 2/0, run
 tests/cases/field_count_test.py: accepted 11, outside 1, raise sets 8/3, frames 10/1, levels 3/1, no allocation 0/1, ranges 10/0, run
-tests/cases/field_counters.py: accepted 12, outside 2, raise sets 9/3, frames 12/0, levels 3/0, no allocation 3/0, ranges 12/0, run
-tests/cases/field_counters_dynamic.py: accepted 21, outside 0, raise sets 2/19, frames 20/1, levels 1/1, no allocation 0/1, ranges 9/0
-tests/cases/field_ranges.py: accepted 54, outside 1, raise sets 24/30, frames 52/2, levels 11/3, no allocation 1/3, ranges 41/0
-tests/cases/field_ranges_by_name.py: accepted 19, outside 0, raise sets 3/16, frames 19/0, levels 2/1, no allocation 0/1, ranges 6/0
-tests/cases/field_ranges_computed_name.py: accepted 4, outside 0, raise sets 2/2, frames 4/0, levels 1/0, ranges 3/0, run
-tests/cases/field_ranges_threads.py: accepted 27, outside 3, raise sets 4/23, frames 15/12, levels 3/12, no allocation 1/14, ranges 12/0, generics once 1/1
 tests/cases/filter_none_generator.py: accepted 6, outside 0, raise sets 1/5, frames 6/0, ranges 5/0, run
 tests/cases/finally_bare_raise.py: accepted 5, outside 0, raise sets 5/0, frames 5/0, run
 tests/cases/finally_inner_loop.py: accepted 5, outside 0, raise sets 1/4, frames 5/0, ranges 4/0, run
@@ -689,7 +682,6 @@ tests/cases/int_big_conversions.py: accepted 52, outside 0, raise sets 7/45, fra
 tests/cases/int_bit_count.py: accepted 3, outside 0, raise sets 0/3, frames 3/0, levels 0/3, ranges 1/0
 tests/cases/int_bits.py: accepted 7, outside 0, raise sets 0/7, frames 7/0, levels 0/3, no allocation 0/3, ranges 5/0, run
 tests/cases/int_comparisons.py: accepted 10, outside 1, raise sets 6/4, frames 10/0, levels 6/4, no allocation 4/1, ranges 11/0, run
-tests/cases/int_constant_computed.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 1/0, no allocation 1/0, ranges 4/0, run
 tests/cases/int_constants.py: accepted 20, outside 2, raise sets 12/8, frames 19/1, levels 8/3, no allocation 7/1, ranges 21/0
 tests/cases/int_constants_long.py: accepted 5, outside 0, raise sets 2/3, frames 5/0, levels 2/3, ranges 3/0, run
 tests/cases/int_eager.py: accepted 34, outside 2, raise sets 9/25, frames 34/0, levels 8/11, no allocation 2/0, ranges 33/0, run

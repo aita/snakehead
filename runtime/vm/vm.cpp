@@ -1338,7 +1338,7 @@ Object* new_object(VClass* c)
 
 #if !defined(SNAKEHEAD_VM_REGISTERS)
 #if UINTPTR_MAX > 0xffffffffu
-#define SNAKEHEAD_VM_REGISTERS 524288
+#define SNAKEHEAD_VM_REGISTERS 2097152   // (41 a frame at the most frames)
 // CPython's recursion limit (1000), plus one: a program's start and its module's initialisation
 // are two frames here where CPython has one (<module>)
 #define SNAKEHEAD_VM_FRAMES 1001
@@ -1367,17 +1367,20 @@ Word* regs_used = regs;
 
 struct GenObj;
 
+// (without initialisers: its array is all zeros in bss, which takes no memory before a recursion gets there; with them it was
+// filled in when the program started)
 struct Frame {
     const Func* fn;
     const std::uint32_t* ip;   // the instruction under way (stored before each runs)
     Word* base;
     std::uint16_t ret;         // the caller's register (relative to its base) for the result
-    ResumeMode mode = M_NEXT;
-    GenObj* gen = nullptr;     // a generator's frame: the generator
+    ResumeMode mode;
+    GenObj* gen;               // a generator's frame: the generator
 #if SNAKEHEAD_VM_JIT
-    void* jret = nullptr;      // pushed by compiled code: where its RET goes on in the caller's
+    void* jret;                // pushed by compiled code: where its RET goes on in the caller's
 #endif
 };
+static_assert(std::is_trivially_default_constructible_v<Frame> && M_NEXT == 0);
 Frame frames[SNAKEHEAD_VM_FRAME_ROOM];
 // The frames there may be, more or fewer after sys.setrecursionlimit() (frames of a limit:
 // the program's start is one more, as above); and the last one, which compiled code compares with
@@ -2156,6 +2159,7 @@ Word ose_attribute(Word* a, int which)
 // __context__); what was handled before is the result, given back to handling_leave at the end
 Word handling_enter(Word e);
 // a Protocol's value's method and field by name (CALLM, attr.get, attr.set)
+bool read_property(const Word* a, Word* r);
 const Func* method_by_name(Object* o, const std::uint32_t* at, Word name);
 int field_by_name(Object* o, Word name);
 void handling_leave(Word prev);
@@ -2232,9 +2236,7 @@ struct NativeEntry {
     Native fn;
 };
 #if defined(SNAKEHEAD_VM_USES)
-// The natives the VM itself calls by name (dynamic.inc's find_native), which no image lists
-constexpr std::string_view own_natives[] = {"list.insert", "list.pop", "list.reverse", "list.clear", "list.copy"};
-constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name) || is_listed(own_natives, name); }
+constexpr bool native_linked(std::string_view name) { return is_listed(used_natives, name); }
 // The rows the image uses, picked when this is compiled: the functions of the others are not linked.
 template <std::size_t N>
 consteval std::size_t count_used(const NativeEntry (&all)[N])
@@ -3354,9 +3356,9 @@ constexpr NativeEntry native_table[] = {
     {"reflect.get_optional", NV(x) reflect_native(9, a, r); NE},
     {"reflect.get_list", NV(x) reflect_native(10, a, r); NE},
     {"reflect.get_dict", NV(x) reflect_native(10, a, r); NE},
-    // a Protocol's attribute of an object of any class that conforms: its field by name
+    // a Protocol's attribute of an object of any class that conforms: its field by name, or its property (whose getter runs)
     {"attr.get", NV(x)
-        const int i = field_by_name(a[0].p, a[1]);
+        const int i = read_property(a, r) ? -1 : field_by_name(a[0].p, a[1]);
         if (i >= 0 && !read_field(a[0].p, static_cast<std::uint32_t>(i), r))
             snakehead::detail::raise_no_attribute(a[0].p, class_of(a[0].p)->fields[i].data());
         NE},
@@ -6700,6 +6702,18 @@ const Func* method_by_name(Object* o, const std::uint32_t* at, Word name)
     return f;
 }
 
+// the property a[1] of a[0], whose getter runs, into *r; false where it is a field
+bool is_property(const VClass* c, std::string_view name);
+bool read_property(const Word* a, Word* r)
+{
+    const std::string_view name = as_str(a[1]).view();
+    if (a[0].p == nullptr || !is_property(class_of(a[0].p), name))
+        return false;
+    Word self = a[0];
+    *r = call_function(find_method(class_of(a[0].p), name), &self, 1);
+    return true;
+}
+
 // a Protocol's attribute of o by name (attr.get, attr.set): its field's index, or -1 (raised)
 int field_by_name(Object* o, Word name)
 {
@@ -6878,6 +6892,9 @@ void reflect_vars(Object* o, Word* r)
     d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
     *r = wp(d.object());
     auto put = [&](std::uint32_t i) {
+        // (not a private one of a standard module's that CPython's class has not)
+        if (c->fields[i].starts_with('<') || c->fields[i].starts_with("_snk_"))
+            return;
         const Word v = raised() ? Word() : box_field(fields_of(o)[i], c->image, c->field_types[i]);
         if (!raised())
             dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(str(c->fields[i]), v);

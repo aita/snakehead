@@ -99,3 +99,17 @@ print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
 print(grown(), grown(), SHARED, grown() is SHARED, grown([]), SHARED)
 b = Box()
 print(b.w, b.h, b.cells, Box(2, 1).h, Box(2.5).w, Box(True).cells)
+
+
+# a set or a dict made in place of values of no known type: the names beside it keep their types
+def in_turn(items):
+    order = list(range(len(items)))
+    left = order[:]
+    while len(left) > 1:
+        order[len(left) - 1:] = order[len(left):] + order[len(left) - 1:len(left)]
+        left = left[1:]
+        yield tuple(items[i] for i in order)
+
+
+for one in in_turn((3, "b", 2.5)):
+    print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in range(3))), len({one[i] for i in range(2)}))
