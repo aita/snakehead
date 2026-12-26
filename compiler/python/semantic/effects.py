@@ -899,7 +899,7 @@ class Effects:
                 return self.err("KeyError")
             case Builtin("store_fixed") | Builtin("round_digits", _, TFloat()):
                 return self.err("OverflowError")
-            case Builtin("generator_op" | "job_op" | "hash" | "frozenset"):
+            case Builtin("generator_op" | "job_op" | "hash" | "frozenset"):  # (what the __hash__ of a class given for a T raises: runtime_calls_raise)
                 return []
             case Builtin("job_submit"):
                 return self.err("RuntimeError")
@@ -1787,6 +1787,9 @@ class Effects:
                 if made is not None:
                     out.append(NMeth(made))
             case Call(CBuiltin(Builtin("generator_op")), _):
+                out.append(NSet(RESUMED_BY_CALL))
+            case Call(CBuiltin(Builtin(cpp="snakehead::heap::collect")), _):
+                # gc.collect(): the cleanups of the generators that it finds dropped
                 out.append(NSet(RESUMED_BY_CALL))
             case Call(CBuiltin(Builtin(cpp="snakehead::ffi::release")), _):
                 # ffi.release: a destructor, which may call the program as any C function

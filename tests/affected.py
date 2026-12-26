@@ -108,6 +108,8 @@ SUITES = [
     # the front end: records of what `snakehead check` says
     suite("cli", 2, FRONT, DRIVER),
     suite("warnings", 3, FRONT, STDLIB, r"tests/warnings/"),
+    suite("pedantic", 5, CPP, STDLIB, r"tests/pedantic/"),
+    suite("source_options", 40, CPP, STDLIB, r"compiler/ocaml/src/(cli|vm)/"),
     suite("cycles", 6, FRONT, STDLIB, r"tests/cycles/"),
     suite("escapes", 2, FRONT, r"tests/escapes/"),
     suite("checks", 2, FRONT, r"tests/checks/"),

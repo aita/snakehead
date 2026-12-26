@@ -635,6 +635,7 @@ let pool_errors : (string, A.loc * string) Hashtbl.t = Hashtbl.create 2
    takes it, as a name's hint changes nothing of it *)
 let last_reach : (string, string list) Hashtbl.t option ref = ref None
 let last_unreached : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* (unreached_functions) *)
+let unreached_now : (string * A.loc, unit) Hashtbl.t option ref = ref None   (* those of this load *)
 
 let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
   let package_self = n = u.pyname && u.package = Some u.pyname in
@@ -866,7 +867,10 @@ and load_unit ?(again = false) st (u : unit_) =
           | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
+        Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
+        Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
         Syntax.Walrus.check parsed;
+        Class_consts.one_meaning parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
         (* open(), input() and sys.stdin, which every module sees, are io's *)
@@ -3039,19 +3043,41 @@ let forget_sources () =
   Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
 
+(* The ignore comments of the program's own modules in code that was checked: not in a function that nothing
+   reaches, as what an ignore there would silence is not known *)
+let judged_ignores (p : program) =
+  let checked = Hashtbl.create 64 in
+  let at m (l : A.loc) = Hashtbl.replace checked (Hashtbl.find_opt mod_files m, (A.written l).line) () in
+  List.iter (fun f -> at f.fmod f.floc_) (program_funcs p);
+  List.iter (fun (m : module_) ->
+      List.iter (function
+          | IClass c -> at m.mod_name c.cloc; List.iter (fun (x : meth) -> at m.mod_name x.mloc) c.methods
+          | _ -> ()) m.items) p.modules;
+  List.concat_map (fun (m : module_) ->
+      match Hashtbl.find_opt mod_files m.mod_name with
+      | None -> []
+      | Some file ->
+        List.filter_map (fun (i : Syntax.Diag.ignore_) ->
+            let known = match i.within with
+              | None -> true
+              | Some (first, last) -> List.exists (fun l -> Hashtbl.mem checked (Some file, l)) (List.init (last - first + 1) (fun k -> first + k)) in
+            if i.own && known then Some (file, i) else None)
+          (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
+  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false; Check.same_name := None;
+  Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
   let rec go again =
-    Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
+    Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
     Anys.coarse := !runs > 30;
     match load_program_once ~again ~project source with
@@ -3081,12 +3107,33 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       go false in
-  let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
+  (* the functions without hints that nothing calls (D7) *)
+  let never_called () =
+    let file = !Syntax.Diag.file in
+    List.iter (fun (display, loc, name) ->
+        Syntax.Diag.file := display;
+        Syntax.Diag.warn Syntax.Diag.Never_called loc ~hint:"add hints to its parameters, or call it"
+          "nothing in the program calls %s, so its types are not inferred and it is not compiled" name) !Infer.notes;
+    Infer.notes := [];
+    Syntax.Diag.file := file in
   let finish p =
-    notes ();
-    Syntax.Diag.flush_warnings ~default:source;
+    never_called ();
+    let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with
+        | None -> []
+        | Some found -> List.concat_map (fun (m : module_) ->
+            match Hashtbl.find_opt Log_calls.places m.mod_name, Hashtbl.find_opt mod_files m.mod_name with
+            | Some (_, _, path), Some display when Project.own_module path ->
+              List.map (fun (loc, name) -> (display, loc, name, true)) (Unreached.left_out found path (Syntax.Mangle.module_ (Syntax.Parse.module_ m.source)))
+            | _ -> []) p.modules) in
+    let reported = Untyped.warn ~left_out p in
+    Unchecked.warn ~reported p;
+    Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     p in
+  (* (one name for a field and a method stays an error with every name an Any, which may fail for that sooner) *)
+  let fail e = match !Check.same_name with
+    | Some (file, loc, msg) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (loc, msg))
+    | None -> raise e in
   match go false with
   | p -> finish p
   | exception ((Syntax.Diag.Error _ | Failure _) as e) when !Types.typed_takes ->
@@ -3097,8 +3144,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
     (match go false with
      | p -> finish p
-     | exception _ -> Syntax.Diag.file := file; raise e)
-  | exception e -> notes (); raise e
+     | exception _ -> Syntax.Diag.file := file; fail e)
+  | exception e -> Syntax.Diag.warn_before_error ~default:source never_called; fail e
 
 (* Fields and results an Any reaches whose value would be copied to become one, or cannot: Anys *)
 and dynamic_copies () =
@@ -3228,11 +3275,13 @@ and load_program_once ~again ~project source : program =
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
       last_reach := (if !Anys.trial then Some names else None);
       reached in
+  unreached_now := None;
   if Hashtbl.length Types.mixed_mods > 0 then begin
     let found = match !last_unreached with
       | Some found when !Anys.trial -> found
       | _ -> unreached_functions ~project st root reached in
     last_unreached := (if !Anys.trial then Some found else None);
+    unreached_now := Some found;
     let without = Unreached.without found in
     List.iter (fun (u : unit_) -> if Hashtbl.mem Types.mixed_mods u.cname then u.ast <- without u.path u.ast) st.order;
     Anys.map_trees without

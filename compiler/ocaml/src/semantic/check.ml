@@ -15301,6 +15301,40 @@ let dc_factories classes =
       | Some m, Some f -> m.munsafe <- Some { at = f.floc; path = []; root_at = f.floc; root = Effects.dc_factory_allocates f }
       | _ -> ()) classes
 
+(* A method or a property under the name of a field: of its own class, declared in the body or set by a method, or of
+   a base class; and a field under the name of a base's method. CPython keeps one of the two in the class, and an
+   object's own field hides a method; the C++ has one member of a name. (A value of the class's body: Class_consts.one_meaning; a constant of a base class: Decl.overrides.) *)
+let same_name : (string * A.loc * string) option ref = ref None   (* the first such error of the program (Front.load_program) *)
+let one_name (cls : cls) =
+  let error loc fmt = Printf.ksprintf (fun msg ->
+      if !same_name = None then same_name := Some (!Syntax.Diag.file, loc, msg);
+      error loc "%s" msg) fmt in
+  (* a field over a base's method: the base's code, and any that has the object as a base's, calls the method *)
+  if not (List.exists (fun t -> Hashtbl.mem t cls.cmod) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ]) then
+    List.iter (fun (f : field) ->
+        match Option.bind cls.base (fun b -> plain_method b f.fname) with
+        (* (a private method of our standard library is none of CPython's: its own code calls it, whatever the object has) *)
+        | Some m when not m.mcls.cbuiltin && m.mcls.chost = None && not (W.is_private m.mname && Stdmods.is_std_module m.mcls.cmod) && not (is_user_property m && property_setter m <> None) ->
+          let what = if is_user_property m then "property" else "method" in
+          error f.floc "the field %s of %s has the name of a %s of its base class %s%s: not supported yet, give one of them another name" f.fname cls.cname what m.mcls.cname
+            (if m.mcls.cmod = cls.cmod then Printf.sprintf " (line %d)" m.mloc.line else "")
+        | _ -> ()) (cls.dfields @ cls.fields);
+  List.iter (fun (m : meth) ->
+      let what = if is_user_property m then "property" else "method" in
+      match field_owner cls m.mname with
+      | None -> ()
+      | Some o when o == cls ->
+        Option.iter (fun (f : field) ->
+            error (if f.floc.line > m.mloc.line then f.floc else m.mloc)
+              "%s is a field of the class %s (line %d) and a %s of it (line %d): not supported yet, give one of them another name" m.mname cls.cname f.floc.line what m.mloc.line) (List.find_opt (fun (f : field) -> f.fname = m.mname) (cls.dfields @ cls.fields))
+      | Some o ->
+        (* the base's code, and any that has the object as a base's, reads the field *)
+        let line = match List.find_opt (fun (f : field) -> f.fname = m.mname) (o.dfields @ o.fields) with
+          | Some f when o.cmod = cls.cmod -> Printf.sprintf " (line %d)" f.floc.line
+          | _ -> "" in
+        error m.mloc "the %s %s of %s has the name of a field of its base class %s%s: not supported yet (%s)" what m.mname cls.cname o.cname line
+          (if what = "property" then Printf.sprintf "make it a property of %s too" o.cname else "give one of them another name")) cls.methods
+
 (* The bodies: the __init__s first (they define the fields), then the other methods, then the
    functions. Gives the closures of the functions (with the function each is in) and of the
    methods (with their class). *)
@@ -15312,15 +15346,7 @@ let check_bodies ?(init = fun () -> ()) ?(reset = true) menv classes funcs ~clas
   init ();
   constant_getters dummy classes;
   List.iter (fun (cls, _, _) -> ensure_fields menv cls ~reader:dummy) classes;
-  (* a property under the name of a base's field: the base's code, and any that has the object as a
-     base's, would read the field, where CPython calls the getter and the setter *)
-  List.iter (fun ((cls : cls), _, _) ->
-      List.iter (fun (m : meth) ->
-          if is_user_property m then
-            Option.iter (fun (b : cls) ->
-                Option.iter (fun (o : cls) ->
-                    error m.mloc "the property %s of %s has the name of a field of its base class %s: not supported yet (make it a property of %s too)" m.mname cls.cname o.cname o.cname)
-                  (field_owner b m.mname)) cls.base) cls.methods) classes;
+  List.iter (fun (cls, _, _) -> one_name cls) classes;
   dc_factories classes;
   (* what an inference run checks of itself, not for a call: where it reads a field of a class nothing
      has made yet, it is put off to the end of the run, and checked in its module again then *)

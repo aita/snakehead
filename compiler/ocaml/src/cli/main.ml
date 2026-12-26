@@ -123,12 +123,25 @@ options:
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
   --no-ast-compare   check without comparing with CPython's ast
-  --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
-                     check, cpp, build, run: the warnings of code that differs from CPython
-                     (default: warn); --no-cpython-may-diff-warnings and
-                     --cpython-may-diff-warnings=... the same for code that may differ;
-                     --no-always-raises-warnings and --always-raises-warnings=... for code
-                     that raises whenever it runs (as it does in CPython)
+  --pedantic         check, cpp, build, run: code that is likely broken is an error: the warnings tagged
+                     always-raises, unused-ignore, untyped and unchecked-any; also build(pedantic=True) in
+                     snakehead.build
+  --no-pedantic      without what the project file's build(pedantic=True) asks for
+  --TAG-warnings=error|warn|off, --no-TAG-warnings
+                     check, cpp, build, run: the warnings of one tag, whatever --pedantic says; also
+                     warnings(TAG="error") in snakehead.build, with _ for the - of a tag:
+                       cpython-diff      code that differs from CPython (default: warn)
+                       cpython-may-diff  code that may differ from CPython (default: warn)
+                       always-raises     code that raises whenever it runs, as it does in CPython
+                                         (default: warn)
+                       unused-ignore     a `# snakehead: ignore[TAG]` that silences nothing
+                                         (default: off)
+                       untyped           names of dynamic code without a hint that inference finds
+                                         no type for (default: off)
+                       unchecked-any     what dynamic code does with an Any before a test of its type
+                                         (default: off)
+                       never-called      a function without hints that nothing calls, which is not
+                                         compiled (default: warn; not one of --pedantic's)
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
                      them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
                      which every call of the program's functions may raise), "noalloc" or where
@@ -164,6 +177,9 @@ options:
   --host-shares      check, build, run: the host makes objects of a program with threads any thread's, by
                      snakehead::Handle::share() or begin_sharing(), so the compiler proves none one
                      thread's own; the project file's build(host_shares=True) is the same
+  --show-options     check: print each option that is not the default and where it is from: the command line, the
+                     comment at the file's top (# snakehead: dynamic, no-bigint, gc=mini; docs/design/source-options.md),
+                     or the project file
   --show-inferred    check: print each signature and annotation type inference filled in, with its line
   --emit-annotated   check: print FILE with the inferred hints written in (for tests, until snakehead fmt)
   --record FILE      the record of hints written by inference (D6): a recorded hint unchanged in
@@ -229,6 +245,9 @@ type opts = {
   mutable dynamic : Semantic.Project.dynamic option;  (** --dynamic; the project's build(dynamic=...) otherwise *)
   mutable from_hir : bool;  (** cpp, vm, hir --from-hir *)
   mutable analyse : bool;  (** hir --from-hir --analyse *)
+  mutable show_options : bool;  (** check --show-options *)
+  mutable given : (Syntax.Options.t * string option) list;  (** the command line's, as written *)
+  mutable from_comment : Syntax.Options.word list;  (** the program's options that the main file's comment gave *)
 }
 
 let jobs_count n =
@@ -257,99 +276,136 @@ let with_size (was : Syntax.Int_mode.size option) size =
   | Some s when s <> size -> prerr_endline "--int and --no-bigint (which is --int native) say different sizes"; exit 2
   | _ -> Some size
 
-let int_size s =
-  match Syntax.Int_mode.size_of_text s with
-  | Some size -> size
-  | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
+
+(* An option taken, from the command line or from the comment at the file's top ([comment]) *)
+let take ?(comment = false) o (option : Syntax.Options.t) value =
+  (* (what only the C++ is built by is passed over where a file that has it in its comment is made an image) *)
+  if option.cpp && not (comment && option.scope = Syntax.Options.Build) then o.cpp_options <- o.cpp_options @ [ "--" ^ Syntax.Options.shown option.name value ];
+  let text = Option.value value ~default:"" in
+  match option.name with
+  | "project" -> o.project <- value
+  | "cc" -> o.cc <- text; o.cc_given <- value
+  | "pack" -> o.pack <- value
+  | "shvm" -> o.shvm <- value
+  | "kind" -> o.kind <- value
+  | "runtime" -> o.runtime <- value
+  | "no-debug" -> o.debug <- false
+  | "debug-checks" -> o.debug_checks <- true
+  | "dump-cpp-tree" -> Driver.Tree_dump.path := value
+  | "run" -> o.vm_run <- true
+  | "module" -> o.vm_module <- true
+  | "uses" -> o.vm_uses <- value
+  | "device" -> o.device <- value
+  | "from-hir" -> o.from_hir <- true
+  | "analyse" -> o.analyse <- true
+  | "typed" -> o.typed_repl <- true
+  | "int" -> o.int_size <- with_size o.int_size (Option.get (Syntax.Int_mode.size_of_text text))
+  | "no-bigint" -> o.int_size <- with_size o.int_size Syntax.Int_mode.Native
+  | "native-bits" -> Syntax.Int_mode.native_bits := int_of_string text
+  | "dynamic" -> o.dynamic <- dynamic_option ("--" ^ Syntax.Options.shown option.name value)
+  | "threads" -> if text = "always" then Syntax.Threads.always := true else Syntax.Threads.racy := text = "racy"   (* (always: a test's) *)
+  | "assert-ranges" -> Syntax.Int_mode.assert_ranges := true
+  | "no-eager-free" -> Syntax.Int_mode.eager_free := false
+  | "libs" -> o.libs <- value
+  | "release" -> o.release <- Some true
+  | "dev" -> o.release <- Some false
+  | "size" -> o.small <- Some (text = "small")
+  | "cpu" -> o.cpu <- value
+  | "static-cxx" -> o.static_cxx <- true
+  | "shipping" -> o.shipping <- true
+  | "gc" -> o.gc <- value
+  | "no-ast-compare" -> o.ast_compare <- false
+  | "effects" -> o.effects <- true
+  | "escapes" -> o.escapes <- true
+  | "checks" -> o.checks <- true
+  | "no-relations" -> Semantic.Relations.off := true
+  | "host-shares" -> Semantic.Project.host_shares := true
+  | "host-threads" -> Semantic.Relations.host_threads := true
+  | "relations" -> o.relations <- true; Semantic.Relations.keep_proofs := true
+  | "certificates" -> Semantic.Certificates.file := value
+  | "ranges" -> o.ranges <- true
+  | "opts" -> o.opts <- true
+  | "values" -> o.values <- true
+  | "no-opt" ->
+    if value = Some "" then (prerr_endline "--no-opt= takes the rewrites' names, or --no-opt alone"; exit 2);
+    o.no_opt <- Some text
+  | "explain" -> o.explain <- true
+  | "timings" -> Syntax.Timing.enabled := true
+  | "jobs" -> o.jobs <- Some (jobs_count text)
+  | "modules" -> o.modules <- Some true
+  | "no-modules" -> o.modules <- Some false
+  | "show-inferred" -> o.show_inferred <- true
+  | "show-options" -> o.show_options <- true
+  | "emit-annotated" -> o.emit_annotated <- true
+  | "record" -> Semantic.Infer.record_file := value
+  | "write-record" -> o.write_record <- value
+  | _ -> if not (Syntax.Options.set_warnings Syntax.Diag.command option value) then failwith ("--" ^ option.name ^ ": an option that nothing takes")
 
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
-  let cpp_only x =
-    List.mem x [ "--release"; "--size"; "--cpu"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
-    || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x || String.starts_with ~prefix:"--cpu=" x in
+            vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
+            show_options = false; given = []; from_comment = [] } in
   let rec go args =
-    (match args with x :: _ when cpp_only x -> o.cpp_options <- o.cpp_options @ [ x ] | _ -> ());
     match args with
     | [] -> ()
     | "--" :: rest -> o.args <- rest
     | "-o" :: d :: rest -> o.out <- Some d; go rest
-    | "--project" :: p :: rest -> o.project <- Some p; go rest
-    | "--cc" :: c :: rest -> o.cc <- c; o.cc_given <- Some c; go rest
-    | "--pack" :: p :: rest -> o.pack <- Some p; go rest
-    | x :: rest when String.starts_with ~prefix:"--pack=" x -> o.pack <- Some (String.sub x 7 (String.length x - 7)); go rest
-    | "--shvm" :: p :: rest -> o.shvm <- Some p; go rest
-    | "--kind" :: k :: rest -> o.kind <- Some k; go rest
-    | x :: rest when String.starts_with ~prefix:"--kind=" x -> o.kind <- Some (String.sub x 7 (String.length x - 7)); go rest
-    | "--runtime" :: r :: rest -> o.runtime <- Some r; go rest
-    | "--no-debug" :: rest -> o.debug <- false; go rest
-    | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
-    | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
-    | "--run" :: rest -> o.vm_run <- true; go rest
-    | "--module" :: rest -> o.vm_module <- true; go rest
-    | "--uses" :: p :: rest -> o.vm_uses <- Some p; go rest
-    | "--device" :: d :: rest -> o.device <- Some d; go rest
-    | "--from-hir" :: rest -> o.from_hir <- true; go rest
-    | "--analyse" :: rest -> o.analyse <- true; go rest
-    | "--typed" :: rest -> o.typed_repl <- true; go rest
-    | "--int" :: s :: rest -> o.int_size <- with_size o.int_size (int_size s); go rest
-    | "--no-bigint" :: rest -> o.int_size <- with_size o.int_size Syntax.Int_mode.Native; go rest
-    | "--native-bits" :: (("32" | "64") as n) :: rest -> Syntax.Int_mode.native_bits := int_of_string n; go rest
-    | x :: rest when dynamic_option x <> None -> o.dynamic <- dynamic_option x; go rest
-    | "--threads=racy" :: rest -> Syntax.Threads.racy := true; go rest
-    | "--threads=atomic" :: rest -> Syntax.Threads.racy := false; go rest
-    | "--threads=always" :: rest -> Syntax.Threads.always := true; go rest   (* (a test's: Syntax.Threads.always) *)
-    | "--assert-ranges" :: rest -> Syntax.Int_mode.assert_ranges := true; go rest
-    | "--no-eager-free" :: rest -> Syntax.Int_mode.eager_free := false; go rest
-    | x :: rest when String.starts_with ~prefix:"--libs=" x ->
-      let m = String.sub x 7 (String.length x - 7) in
-      if Driver.Native.mode_of m = None then (prerr_endline ("--libs= takes auto, system, static or source, not " ^ m); exit 2);
-      o.libs <- Some m; go rest
-    | "--release" :: rest -> o.release <- Some true; go rest
-    | "--dev" :: rest -> o.release <- Some false; go rest
-    | ("--size=small" | "--size=normal" as s) :: rest -> o.small <- Some (s = "--size=small"); go rest
-    | "--size" :: ("small" | "normal" as s) :: rest -> o.small <- Some (s = "small"); go rest
-    | "--cpu" :: c :: rest -> o.cpu <- Some c; go rest
-    | s :: rest when String.starts_with ~prefix:"--cpu=" s -> o.cpu <- Some (String.sub s 6 (String.length s - 6)); go rest
-    | "--size" :: s :: _ -> prerr_endline ("--size takes small or normal, not " ^ s); exit 2
-    | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
-    | "--shipping" :: rest -> o.shipping <- true; go rest
-    | "--gc" :: ("mini" | "incremental" | "default" as g) :: rest -> o.gc <- Some g; go rest
-    | "--gc" :: g :: _ -> prerr_endline ("--gc takes mini, incremental or default, not " ^ g); exit 2
-    | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
-    | "--effects" :: rest -> o.effects <- true; go rest
-    | "--escapes" :: rest -> o.escapes <- true; go rest
-    | "--checks" :: rest -> o.checks <- true; go rest
-    | "--no-relations" :: rest -> Semantic.Relations.off := true; go rest
-    | "--host-shares" :: rest -> Semantic.Project.host_shares := true; go rest
-    | "--host-threads" :: rest -> Semantic.Relations.host_threads := true; go rest
-    | "--relations" :: rest -> o.relations <- true; Semantic.Relations.keep_proofs := true; go rest
-    | "--certificates" :: f :: rest -> Semantic.Certificates.file := Some f; go rest
-    | "--ranges" :: rest -> o.ranges <- true; go rest
-    | "--opts" :: rest -> o.opts <- true; go rest
-    | "--values" :: rest -> o.values <- true; go rest
-    | "--no-opt" :: rest -> o.no_opt <- Some ""; go rest
-    | x :: rest when String.starts_with ~prefix:"--no-opt=" x ->
-      let names = String.sub x 9 (String.length x - 9) in
-      if names = "" then (prerr_endline "--no-opt= takes the rewrites' names, or --no-opt alone"; exit 2);
-      o.no_opt <- Some names; go rest
-    | "--explain" :: rest -> o.explain <- true; go rest
-    | "--timings" :: rest -> Syntax.Timing.enabled := true; go rest
-    | ("-j" | "--jobs") :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
+    | "-j" :: n :: rest -> o.jobs <- Some (jobs_count n); go rest
     | x :: rest when String.length x > 2 && String.sub x 0 2 = "-j" -> o.jobs <- Some (jobs_count (String.sub x 2 (String.length x - 2))); go rest
-    | "--modules" :: rest -> o.modules <- Some true; go rest
-    | "--no-modules" :: rest -> o.modules <- Some false; go rest
-    | x :: rest when Syntax.Diag.warning_option x -> go rest
-    | "--show-inferred" :: rest -> o.show_inferred <- true; go rest
-    | "--emit-annotated" :: rest -> o.emit_annotated <- true; go rest
-    | "--record" :: f :: rest -> Semantic.Infer.record_file := Some f; go rest
-    | "--write-record" :: f :: rest -> o.write_record <- Some f; go rest
-    | x :: rest when String.length x > 0 && x.[0] <> '-' && o.file = None -> o.file <- Some x; go rest
-    | x :: _ -> prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2
+    | x :: rest ->
+      match Syntax.Options.of_arguments args with
+      | Some (option, value, rest) -> o.given <- o.given @ [ (option, value) ]; take o option value; go rest
+      | None ->
+        if String.length x > 0 && x.[0] <> '-' && o.file = None then (o.file <- Some x; go rest)
+        else (prerr_endline ("unknown option " ^ x); prerr_string usage; exit 2)
+      | exception Syntax.Options.Wrong why -> prerr_endline why; exit 2
   in
   go args;
   o
+
+(* The options of the program in the comment at the top of its main file (docs/design/source-options.md): the command
+   line's win. [uses]: whether the command has a use for an option about how it is built. *)
+let take_comment o ~uses file =
+  (* (a package's directory is its __main__.py; vm --module's may have none, and says nothing for a program) *)
+  let is_dir = Sys.file_exists file && Sys.is_directory file in
+  let file = if is_dir then Filename.concat file "__main__.py" else file in
+  let words = if is_dir && not (Sys.file_exists file) then [] else begin
+      Syntax.Diag.file := file;
+      let words = Syntax.Options.in_source (Syntax.Parse.read_file file) in
+      Syntax.Diag.file := ""; words
+    end in
+  List.iter (fun (w : Syntax.Options.word) ->
+      let about = Syntax.Options.subject w.option in
+      if w.option.scope <> Of_module && not (List.exists (fun (g, _) -> Syntax.Options.subject g = about) o.given) then begin
+        o.from_comment <- o.from_comment @ [ w ];
+        if w.option.scope = Meaning || uses about then take ~comment:true o w.option w.value
+      end) words
+
+(* check --show-options: each option that is not the default, and where it is from *)
+let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
+  let open Syntax.Options in
+  let of_program = ref (List.map (fun (g, v) -> (g, v, "the command line")) o.given) in
+  let said about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
+  let add xs = of_program := !of_program @ List.filter (fun (g, _, _) -> g.name = "dynamic" || not (said (subject g))) xs in
+  add (List.map (fun w -> (w.option, w.value, Printf.sprintf "%s:%d" file w.loc.line)) o.from_comment);
+  let own_words = Hashtbl.fold (fun _ ws all -> ws @ all) modules [] in
+  add (List.map (fun (g, v) ->
+      let from = Option.value (Option.map Filename.basename project.pfile) ~default:"" in
+      (* (a module may say otherwise, for itself) *)
+      (g, v, if g.name <> "dynamic" && List.exists (fun w -> subject w.option = subject g) own_words then from ^ ", for the other modules" else from)) project.given);
+  let of_all about = List.exists (fun (g, _, _) -> subject g = about) !of_program in
+  let of_modules = List.concat_map (fun (m : Hir.module_) ->
+      let display = Option.value (Hashtbl.find_opt Hir.mod_files m.mod_name) ~default:m.file in
+      let standard = match Hashtbl.find_opt Semantic.Log_calls.places m.mod_name with Some (_, _, path) -> Semantic.Stdmods.in_dir path | None -> true in
+      if standard then [] else
+      List.filter_map (fun w ->
+          let about = subject w.option in
+          if w.option.scope <> Of_module || (about <> "dynamic" && List.exists (fun (g, _) -> subject g = about) o.given) then None
+          else Some (w.option, w.value, Printf.sprintf "%s:%d, for that module" display w.loc.line)) (Option.value (Hashtbl.find_opt modules display) ~default:[])) p.modules in
+  let of_modules = List.filter (fun (g, v, _) -> not (is_default g v) || of_all (subject g)) of_modules in
+  List.iter (fun (g, v, from) -> if g.scope <> Machine && (not (is_default g v) || List.exists (fun (h, _, _) -> h == g) of_modules) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
+    (!of_program @ of_modules)
 
 (* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
    (docs/design/microcontroller.md), through the flags that key the build's objects *)
@@ -407,7 +463,13 @@ let () =
     if files = [] then (prerr_string usage; exit 2);
     try
 
-      let changed = Driver.Annotate.run ?project ?dynamic ~check ~diff files in
+      (* what the program is compiled as (check's): the main file's comment, then the project file *)
+      let prepare (project : Semantic.Project.t) file =
+        let o = parse_opts [] in
+        Syntax.Threads.racy := false; Semantic.Relations.host_threads := project.host_threads;
+        take_comment o ~uses:(fun about -> about = "host-threads") file;
+        Syntax.Int_mode.set (match o.int_size, project.int_size with Some s, _ | None, Some s -> s | None, None -> Syntax.Int_mode.Big) in
+      let changed = Driver.Annotate.run ?project ?dynamic ~prepare ~check ~diff files in
       if (check || diff) && changed > 0 then
         prerr_endline (Printf.sprintf "%d file%s would be annotated" changed (if changed = 1 then "" else "s"));
       exit (if (check || diff) && changed > 0 then 1 else 0)
@@ -513,7 +575,12 @@ let () =
       (match program with
        | f :: _ when not (Sys.file_exists f) || Sys.is_directory f -> failwith ("can't open file '" ^ f ^ "'")
        | _ -> ());
+      (match List.find_opt (fun ((g : Syntax.Options.t), _) -> g.scope = Of_module && g.name <> "dynamic") o.given with
+       | Some (g, v) -> failwith (Printf.sprintf "--%s: the REPL gives no warnings; `snakehead check --%s FILE` does" (Syntax.Options.shown g.name v) (Syntax.Options.shown g.name v))
+       | None -> ());
       let near = match program with f :: _ -> f | [] -> Filename.concat (Sys.getcwd ()) "repl.py" in
+      (* (the collector of a machine that --device names is its own) *)
+      (match program with f :: _ -> take_comment o ~uses:(fun about -> about = "gc" && o.device = None || about = "libs") f | [] -> ());
       let project = Semantic.Project.load ?project:o.project near in
       (match o.int_size, project.int_size with
        | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith vm_without_bigint
@@ -522,7 +589,9 @@ let () =
         failwith "--gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has";
       let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
       Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program ()
-    with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
+    with
+    | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:(match program with f :: _ -> f | [] -> "repl") l msg); exit 1
+    | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
   let o = parse_opts rest in
   (* (a VM image runs on any system) *)
@@ -584,8 +653,16 @@ let () =
         if cmd <> "hir" || o.analyse then Hirjson.Read.analyse p
         else Semantic.Relations.program p ~text:Semantic.Ranges.source_text;   (* the ranges, which the writer asks, read them *)
         (Some p, source) in
+    let builds = cmd = "build" || cmd = "run" in
+    if program = None then
+      take_comment o file ~uses:(function
+          | "kind" -> builds && not (match o.cc_given with Some c -> Kinds.emscripten c | None -> false)
+          | "gc" -> builds || o.vm_run
+          | _ -> true);
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
+    Syntax.Diag.project.pedantic <- Some project.pedantic;
+    Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin
       if project.host_threads then Semantic.Relations.host_threads := true;
       match o.int_size, project.int_size with
@@ -674,6 +751,7 @@ let () =
                | Driver.Astcheck.Unavailable why -> note why)
            in
            go (List.combine files dumps));
+      if o.show_options then show_options o ~project file p;
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
@@ -708,7 +786,7 @@ let () =
     | "build" | "run" ->
       let build_dir = Option.value o.out ~default:"build" in
       let kinds = Kinds.of_options ~kind:o.kind ~cc:o.cc_given ~cpp_options:o.cpp_options project in
-      if o.gc <> None && cmd = "build" && kinds = [ "bytecode" ] then
+      if List.exists (fun (g, _) -> g = Option.get (Syntax.Options.find "gc")) o.given && cmd = "build" && kinds = [ "bytecode" ] then
         failwith "--gc is of the VM that runs the program, not of its image: --kind=bytecode makes an image alone";
       if List.exists (fun k -> not (Kinds.on_vm k)) kinds then compile_with_gc o;
       let project = if List.mem "bundle" kinds || (cmd = "run" && List.mem "bytecode" kinds) then Vm_cmd.with_gc ?runtime:o.runtime ?given:o.shvm ~gc:o.gc project else project in

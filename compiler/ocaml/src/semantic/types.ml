@@ -1016,8 +1016,9 @@ let enum_as_value (e : expr) =
 (* -- Any ----------------------------------------------------------------------------- *)
 
 (* Using an Any before narrowing it: an error (specification 3.2: stricter than mypy, by design). *)
+let any_use_text = "an Any value must be narrowed before "   (* (Unchecked says it of dynamic code) *)
 let any_use loc what =
-  error loc "an Any value must be narrowed before %s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" what
+  error loc "%s%s: test isinstance(x, T) first, as for object (Snakehead is stricter than mypy here)" any_use_text what
 
 let no_any (x : expr) what = if x.ty = TAny then any_use x.loc what
 
@@ -1427,6 +1428,11 @@ let rec deep_copied (t : ty) =
      | TUnion _ -> dyn_reads_as t
      | _ -> false
 
+(* An Any where a type is expected, and the test that narrows it (Unchecked too) *)
+let any_place_text target = Printf.sprintf "an Any value where %s is expected" (ty_name target)
+let any_test target =
+  Printf.sprintf "isinstance(x, %s)" (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+
 let dyn_to loc ~target (e : expr) =
   (* a union: the value checked to be of one of its members' types first *)
   let e = match target with
@@ -1733,8 +1739,7 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
     expect_ty loc ~target (Builtin_facts.call_ (AnyGet (TTupleOf TAny)) (TTupleOf TAny) loc [ e ] [ 0 ])
   | _ when e.ty = TAny && !any_checked && any_reads_as target -> Builtin_facts.call_ (AnyGet target) target loc [ e ] [ 0 ]
   | _ when e.ty = TAny ->
-    error loc "an Any value where %s is expected: narrow it first (isinstance(x, %s)); Any never flows into a typed place unchecked"
-      (ty_name target) (match target with TList _ -> "list" | TDict _ -> "dict" | TClass c -> c.cname | t -> ty_name t)
+    error loc "%s: narrow it first (%s); Any never flows into a typed place unchecked" (any_place_text target) (any_test target)
   | TClass { chost = Some _; _ }, _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty target e.ty) && !cdata_converted target e <> None | _ -> false) ->
     Option.get (!cdata_converted target e)
   | TOptional (TClass { chost = Some _; _ } as t), _ when (match e.ty with TClass { chost = Some _; _ } -> not (equal_ty t e.ty) && !cdata_converted t e <> None | _ -> false) ->

@@ -126,6 +126,7 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    ("private_names_of_std", "tests/corpus/private_names_of_std.py", "tests/corpus/private_names_of_std.py", []),
     # (not in tests/cases: its golden C++ would be long lines of nothing else)
     ("large_frames", "tests/corpus/large_frames.py", "tests/corpus/large_frames.py", []),
     ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),

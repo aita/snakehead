@@ -346,6 +346,49 @@ let single_targets (c : A.classdef) =
     | _ -> [ st ] in
   { c with cbody = List.concat_map one c.cbody }
 
+(* A name of a class's body that is both a value and a method (a property): CPython keeps the later, and here each
+   would live on, the value as a variable of the module. And a field that a method sets by the name of a method, which
+   the field hides in CPython. (Not where the value is made of the method, `x = staticmethod(x)`, which has an error of its
+   own; a property is set by its setter; the fields of a dataclass and of a base class: Check.one_name.) *)
+let one_meaning (m : A.module_) =
+  let rec stmt (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let reads n v = W.exists_expr (fun (x : A.expr) -> x.desc = A.Name n) v in
+      let values = List.concat_map (fun (s : A.stmt) -> match s.s with
+          | A.Assign (ts, v) -> List.filter_map (fun n -> if reads n v then None else Some (n, s.sloc)) (List.concat_map W.target_names ts)
+          | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when not (reads n v) -> [ (n, s.sloc) ]
+          | _ -> []) c.cbody in
+      let set (s : A.stmt) = match s.s with
+        | A.FunctionDef { fargs = { posonlyargs = self :: _; _ } | { posonlyargs = []; args = self :: _; _ }; body; _ } ->
+          let rec target (t : A.expr) = match t.desc with
+            | A.Attribute ({ desc = A.Name n; _ }, x) when n = self.name -> [ (x, t.loc) ]
+            | A.Tuple ts | A.List ts -> List.concat_map target ts
+            | A.Starred t -> target t
+            | _ -> [] in
+          let rec stmt (s : A.stmt) =
+            (match s.s with
+             | A.Assign (ts, _) -> List.concat_map target ts
+             | A.AnnAssign (t, _, _, _) -> target t
+             | _ -> []) @ List.concat_map (List.concat_map stmt) (W.blocks s) in
+          List.concat_map stmt body
+        | _ -> [] in
+      let fields = List.concat_map set c.cbody in
+      let decorated f (s : A.stmt) = match s.s with A.FunctionDef g -> g.fname = f && g.decorators <> [] | _ -> false in
+      List.iter (fun (s : A.stmt) -> match s.s with
+          | A.FunctionDef f ->
+            let both kind (l : A.loc) =
+              let property = List.exists (fun (d : A.expr) -> match d.desc with A.Name "property" -> true | _ -> false) f.decorators in
+              Syntax.Diag.error (if l.line > s.sloc.line then l else s.sloc) "%s is a %s of the class %s (line %d) and a %s of it (line %d): not supported yet, give one of them another name"
+                f.fname kind c.cname l.line (if property then "property" else "method") s.sloc.line in
+            Option.iter (both "value") (List.assoc_opt f.fname values);
+            (* (a decorator may make a property, or another thing that takes an assignment) *)
+            if not (List.exists (decorated f.fname) c.cbody) then Option.iter (both "field") (List.assoc_opt f.fname fields)
+          | _ -> ()) c.cbody;
+      List.iter stmt c.cbody
+    | A.FunctionDef f -> List.iter stmt f.body
+    | _ -> List.iter (List.iter stmt) (W.blocks s) in
+  List.iter stmt m.body
+
 let unpacked (m : A.module_) =
   { A.body = List.map (fun (s : A.stmt) -> match s.s with
         | A.ClassDef c -> { s with s = A.ClassDef (declared_first (single_targets c)) }

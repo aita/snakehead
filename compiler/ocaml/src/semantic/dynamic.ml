@@ -23,8 +23,6 @@
 open Syntax
 module A = Ast
 
-let marker = "# snakehead: dynamic"
-
 (* Files that are dynamic code without the marker: the REPL's program (compiler/ocaml/src/cli/repl.ml) *)
 let forced : string list ref = ref []
 
@@ -51,13 +49,8 @@ let rec lacks_hints (body : A.stmt list) =
       | A.ClassDef c -> lacks_hints c.cbody
       | _ -> false) body
 
-(* The marker on a line of its own among the first ten. *)
-let is_dynamic_source (src : string) =
-  let rec scan n = function
-    | [] -> false
-    | _ when n >= 10 -> false
-    | l :: rest -> String.trim l = marker || scan (n + 1) rest in
-  scan 0 (String.split_on_char '\n' src)
+(* `dynamic` in the comment at the file's top *)
+let is_dynamic_source = Options.is_dynamic
 
 let any_ann loc = A.mk (A.Name "Any") loc
 let none loc = A.mk (A.Constant A.None_) loc
