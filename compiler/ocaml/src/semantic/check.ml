@@ -1618,7 +1618,7 @@ and fstring fs loc (parts : A.expr list) =
     | p :: rest -> p :: ordered rest
     | [] -> [] in
   let parts = ordered (List.map part parts) in
-  if List.exists (function FValue v -> Runtime_calls.runs_text v.ty | FLit _ | FFixed _ -> false) parts then Hold.any_text := true;
+  if List.exists (function FValue v -> Runtime_calls.runs_text v.ty | FLit _ | FFixed _ -> false) parts || Hold.changed_later parts then Hold.any_text := true;
   mk (Format parts) TStr loc
 
 (* {k: v, ...}: of the types expected, or of the first item's *)

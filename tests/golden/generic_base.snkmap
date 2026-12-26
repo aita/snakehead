@@ -64,17 +64,17 @@ f 380 385 26 with_item
 405 39 return f"{type(self).__name__}:{self.kind()}:{self.size}"
 f 401 410 38 show
 413 42 def info(cls) -> str:
-418 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
-f 414 426 42 info
-429 45 def is_int(self) -> bool:
-433 46 return type(self) is IntBox
-f 430 434 45 is_int
-437 48 def same(self) -> "Box[T]":
-439 49 return self
-443 6 class Box[T]:
-458 145 def first[T](b: Box[T]) -> T:
-463 146 return b.get()
-f 459 465 145 first
+419 43 return f"{cls.__name__} {cls.cap} {cls.tags} {cls.kind()}"
+f 414 428 42 info
+431 45 def is_int(self) -> bool:
+435 46 return type(self) is IntBox
+f 432 436 45 is_int
+439 48 def same(self) -> "Box[T]":
+441 49 return self
+445 6 class Box[T]:
+460 145 def first[T](b: Box[T]) -> T:
+465 146 return b.get()
+f 461 467 145 first
 file generic_base.impl.cpp generic_base.py
 0 182 main()
 25 70 def __init__(self, name: str, n: int) -> None:
