@@ -64,6 +64,7 @@ from syntax.pyast import (
     UnaryOp,
     While,
     With,
+    YieldFrom,
     name_expr,
 )
 
@@ -84,6 +85,8 @@ BUILT_INS = (
 ).split(" ")
 BIND_NAME = "_dyn_bind"
 BIND_KEYWORD = "<bind>"
+DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
+FROM_NAME = "<yield from>"
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -513,6 +516,7 @@ class BuiltIns:
         add_all(self.bound, known)
         self.used = 0
         self.binds = False
+        self.delegates = False
 
     def params(self, a: Arguments) -> None:
         add_all(self.bound, [x.name for x in a.all_args()])
@@ -584,6 +588,11 @@ class BuiltIns:
             ):
                 self.binds = True
                 return Expr(Call(f, args, kws + [Keyword(BIND_KEYWORD, name_expr(BIND_NAME, x.loc), x.loc)]), x.loc)
+            # `yield from g`: with the module's delegate_ beside g, a name the loader reads as any other
+            case YieldFrom(g):
+                self.delegates = True
+                both = Call(name_expr(FROM_NAME, g.loc), [g, name_expr(DELEGATE_NAME, g.loc)], [])
+                return Expr(YieldFrom(Expr(both, g.loc)), x.loc)
             case _:
                 return x
 
@@ -597,6 +606,8 @@ class BuiltIns:
             out.append(Stmt(Import([Alias(BUILT_INS_MODULE, None, NO_LOC)]), NO_LOC))
         if self.binds:
             out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("bind_", BIND_NAME, NO_LOC)], 0), NO_LOC))
+        if self.delegates:
+            out.append(Stmt(ImportFrom(BUILT_INS_MODULE, [Alias("delegate_", DELEGATE_NAME, NO_LOC)], 0), NO_LOC))
         return out
 
 
