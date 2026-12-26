@@ -1365,10 +1365,13 @@ and imports_name (v : unit_) x =
       | _ -> false) v.parsed.body
 
 (* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded): its own
-   definition, or a name its imports bind that it re-exports. *)
-and resolve (v : unit_) x =
+   definition, or a name its imports bind that it re-exports. [through]: one that it does not, too, for the module that gives
+   the program's names to those it loads ([made]): `app.Item` is there in CPython whoever defines Item. *)
+and made (u : unit_) = match !made_module with Some (name, _) -> u.pyname = name | None -> false
+
+and resolve ?(through = false) (v : unit_) x =
   if Hashtbl.mem v.defs x then Some (Def (v.pyname, x))
-  else if hidden v x then None
+  else if hidden v x && not through then None
   else match Hashtbl.find_opt v.names x with
     | Some (t, _) -> Some t
     | None -> Option.map (fun m -> Mod m) (Hashtbl.find_opt v.aliases x)
@@ -1468,7 +1471,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
         let found =
           match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve (require st u m loc) x
+          | Some _ -> resolve ~through:(made u) (require st u m loc) x
           | None -> None in
         match found with
         | Some (Def _ as t) -> Some (bind_key u here t loc, tail)
@@ -1564,7 +1567,7 @@ and module_path st (u : unit_) (env : env) (parts : string list) loc =
         let here = prefix ^ "." ^ x in
         let found = match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve (require st u m loc) x
+          | Some _ -> resolve ~through:(made u) (require st u m loc) x
           | None -> None in
         match (found, module_of env here) with
         | Some (Mod m'), _ -> walk m' here tail

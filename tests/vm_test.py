@@ -64,7 +64,9 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = set()
+CORPUS_KNOWN: set[str] = {
+    "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
+}
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,

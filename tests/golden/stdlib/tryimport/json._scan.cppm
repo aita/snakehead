@@ -165,9 +165,12 @@ inline const py::dyn::Field snk_dyn_Scanner_fields_[] = {
     {"size", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->size); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Scanner*>(o)->size = py::stored<Int>(o, x); }, true},
-    {"keys",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'keys' of a 'Scanner'"), Any(); }, nullptr},
+    {"keys", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Scanner*>(o)->keys); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Scanner*>(o)->keys = py::stored<dict<str, str>>(o, x); }},
     {"end", [](Object* o) -> Any { return py::box(static_cast<Scanner*>(o)->end); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Scanner*>(o)->end = py::stored<Int>(o, x); }, true},

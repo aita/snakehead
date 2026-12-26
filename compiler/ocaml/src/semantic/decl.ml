@@ -855,6 +855,13 @@ let slots_value (s : A.stmt) = match s.s with
 
 let declared_slots (c : cls) = let g = generic_of c in Hashtbl.find_opt slots (g.cmod, g.cname)
 
+(* What a class with slots has of its own by them: `__slots__`, and a descriptor for each *)
+let slot_names (c : cls) =
+  let g = generic_of c in
+  match declared_slots g with
+  | Some ns -> "__slots__" :: ns
+  | None -> if g.dslots then "__slots__" :: List.map (fun (f : field) -> f.fname) g.dfields else []
+
 (* Whether an object of [c] has a __dict__: a class above it, or it, says no slots (typing's Protocol and
    Generic and abc's ABC do) *)
 let rec has_dict (c : cls) =

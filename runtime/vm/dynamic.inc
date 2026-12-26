@@ -1850,6 +1850,8 @@ Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Gi
         if (raised())
             return Word();
         const std::string expected = type_text(im, t);
+        if (im->types[t].tag == T_DICT && any_kind(w) == A_OBJ && w.p != nullptr && is_a_dict(w.p) && im->types[im->types[t].b].tag != T_ANY)
+            return throw_refused<TypeError>("a dict of dynamic code given as a " + expected + " is not supported in the VM yet (a program compiled to C++ has it): give the variable that hint"), Word();
 #if SNAKEHEAD_VM_LOADING
         snakehead::loading::note_hint(expected, any_type_name(w));
 #endif
@@ -3559,6 +3561,17 @@ bool class_default(const VClass* c, std::string_view name, Word* out)
         }
     return false;
 }
+// Of a typed class with __slots__: that name, and on the class the descriptor of each slot, which CPython has there
+bool refused_slot([[maybe_unused]] const VClass* c, [[maybe_unused]] std::string_view name, [[maybe_unused]] bool type)
+{
+#if SNAKEHEAD_VM_LOADING
+    if (type || name == "__slots__")
+        for (const auto& [m, k] : c->members)
+            if (k == 8 && m == name)
+                return throw_refused<TypeError>("'" + std::string(name) + "' of the class '" + short_name(c) + "', which has __slots__, is not supported by Snakehead yet"), true;
+#endif
+    return false;
+}
 bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
@@ -3585,6 +3598,8 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             if (class_default(c, name, out))
                 return true;
 #if SNAKEHEAD_VM_LOADING
+            if (refused_slot(c, name, true))
+                return *out = wp(nullptr), true;
             if (is_property(c, name))
                 snakehead::loading::note_refused("the property object '" + std::string(name) + "' of the class '" + std::string(snakehead::type_attr_name(d).view()) + "'");
 #endif
@@ -3902,6 +3917,15 @@ Word dyn_getattr(Word v, std::string_view name)
         }
         if (Word* slot = class_attr(c, name))
             return of_class(v, *slot);
+        if (refused_slot(c, name, false))
+            return Word();
+#if SNAKEHEAD_VM_LOADING
+        if (const Func* f = find_method(c, "_snk_getattr")) {   // (stdlib/snakehead_test/pytest.py, pytest.mark's)
+            Word args[2] = {v, of_str(str(name))};
+            const Word r = call_function(f, args, 2);
+            return raised() || f->rtype == 0 ? wp(nullptr) : box_dynamic(r, f->image, f->rtype - 1);
+        }
+#endif
         if (c->namedtuple && snakehead::dyn::is_namedtuple_method(name))
             return new_native_bound(v, name);
     }
@@ -3989,6 +4013,21 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, false, has_method(v, name) || class_attr(c, name) != nullptr);
     }
 #if SNAKEHEAD_VM_LOADING
+    if (is_typebox(v))   // a class's own variable, that the program sets too; a base's stays
+        for (const auto& [n, c] : linker.classes) {
+            const std::size_t dot = c->descp == reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p) ? module_end(c) : std::string::npos;
+            if (dot == std::string::npos)
+                continue;
+            if (std::none_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 7 && m.first == name; }))
+                break;
+            Word* const slot = find_named(linker.globals, c->link.substr(0, dot) + ".$class_" + c->link.substr(dot + 1) + "$_" + std::string(name));
+            const Func* const f = class_value(c, name);
+            if (slot == nullptr || f == nullptr || f->rtype == 0)
+                break;
+            if (const Word made = dyn_convert(x, f->image, f->rtype - 1, nullptr, Given::Keep); !raised())
+                shade_word(*slot = made);
+            return;
+        }
     if (is_typebox(v) || script_class(v) != nullptr || (any_kind(v) == A_OBJ && v.p != nullptr && v.p->type == &fn_class_gctype()))   // (CPython's takes it, but where the class has __slots__)
         snakehead::loading::note_refused("setting the attribute '" + std::string(name) + "' of a '" + any_type_name(v) + "', which keeps its attributes in fixed places");
 #endif
@@ -4882,6 +4921,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return out;
         else if (name == "add_note" && n == 2 && is_instance(v.p, &BaseException::descriptor))
             return add_note_of(v, args[1]);
+#if SNAKEHEAD_VM_LOADING
+        else if (find_method(c, "_snk_getattr") != nullptr)   // (pytest.mark.skip(...))
+            fn = dyn_getattr(v, name);
+#endif
         else
             return no_method(v, name), Word();
         if (raised())
@@ -6415,6 +6458,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                 return box_bool(true);
             return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
         }
+        if (const VClass* const c = script_class(x[0]); c != nullptr && refused_slot(c, attr, false))
+            return Word();
         snakehead::dyn::note_absent(to_any(x[0]), attr);
         if (name == "hasattr")
             return box_bool(false);
@@ -7030,8 +7075,15 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
             const auto* t = reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p);
             for (const auto& [link, c] : linker.classes)
                 if (const Func* own = c->descp == t && !(c->namedtuple && name == "_make") ? find_method(c, name) : nullptr; own != nullptr) {   // C.m(o, ...), C a class of the program
-                    for (const auto& [m, k] : c->members)
-                        if (k == 6 && m == name)
+                    const bool class_level = std::any_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 6 && m.first == name; });
+                    if (class_level && !c->exception) {   // (on an object of the class that no __init__ ran on, as C.m() by name)
+                        Few<Word> all(n);
+                        all[0] = wp(new_object(const_cast<VClass*>(c)));
+                        for (std::uint32_t i = 1; i < n; i++)
+                            all[i] = x[i];
+                        return dyn_call(own, &all[0], n, 1, kws);
+                    }
+                    if (class_level)
                             return throw_refused<TypeError>("a static or class method of a class that is a value is not supported in dynamic code yet: name the class"), Word();
                     if (n - 1 <= kws.size())
                         return throw_text<TypeError>(std::string(own->qualname) + "() missing 1 required positional argument: 'self'"), Word();
