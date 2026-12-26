@@ -1,0 +1,41 @@
+snakehead-sourcemap 1
+file abc.cppm ../../stdlib/abc.py
+43 22 class ABC:
+68 30 def abstractmethod[F](funcobj: F, /) -> F:
+70 49 return funcobj
+file abc.impl.cpp ../../stdlib/abc.py
+file dynamic_abstract_made.cppm dynamic_abstract_made.py
+26 4 class Shape(abc.ABC):
+44 11 class Circle(Shape):
+62 16 class Bad(Shape): pass
+g 83
+84 16 class Bad(Shape): pass
+g 105
+106 16 class Bad(Shape): pass
+g 109
+110 16 class Bad(Shape): pass
+file dynamic_abstract_made.impl.cpp dynamic_abstract_made.py
+24 6 def area(self): ...
+f 25 29 6 area
+32 9 def name(self): ...
+f 33 37 9 name
+40 10 def describe(self): return f"{self.name} of area {self.area():.2f}"
+f 41 53 10 describe
+56 12 def __init__(self, r): self.r = r
+f 57 61 12 __init__
+64 13 def area(self): return 3.14159 * self.r ** 2
+f 65 74 13 area
+77 15 def name(self): return "circle"
+f 78 82 15 name
+85 3 import abc
+92 17 print(Circle(2).describe())
+95 18 try: Shape()
+l 96 104
+106 19 except TypeError as e: print(e)
+l 105 108
+109 20 try: Bad()
+l 110 118
+120 21 except TypeError as e: print(e)
+l 119 122
+f 86 123 1 <module>
+127 3 import abc
