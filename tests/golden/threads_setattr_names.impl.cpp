@@ -293,9 +293,6 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Cell::gc_type{sizeof(Cell), &py::trace_object<Cell>, nullptr, false, 0,
-        &Cell::descriptor};
-const py::Descriptor Cell::descriptor{"Cell", nullptr, &Cell::gc_type, "__main__",
-        py::type_id("__main__", "Cell"), py::Kind::Class, 0, py::object_offset_of<Cell>};
+SNK_CLASS_TABLES(Cell, "Cell", "__main__");
 
 }  // namespace snk::threads_setattr_names

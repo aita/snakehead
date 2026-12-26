@@ -1578,10 +1578,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
             from a host class; `closed` and `complete` are not computed yet (unset: reflection
             fails rather than answer wrongly) *)
          (* `identity_eq`: == of two of its objects is `is`, as neither the class nor one above it has an __eq__ or an
-            __ne__: none written, none that @dataclass generates, none that the program stores under the name *)
+            __ne__: none written (one given in the class by assignment is a method too), none that @dataclass
+            generates. None comes later: a store into a class does not run in the compiled program (dyn::setattr of
+            a type says so), and one into an object changes nothing of ==. Read from the classes alone, so that the
+            program read back from its HIR gets the same *)
          let identity_eq =
-           not (Semantic.Dynamic.is_stored "__eq__" || Semantic.Dynamic.is_stored "__ne__")
-           && List.for_all (fun (k : cls) ->
+           List.for_all (fun (k : cls) ->
                (match k.ckind with CKPlain -> true | _ -> false) && k.chost = None && not k.dataclass && not k.value
                && not (List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__ne__") k.methods)) (c :: strict_ancestors c) in
          let flags =

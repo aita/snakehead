@@ -296,9 +296,6 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, false, 0,
-        &Box::descriptor};
-const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+SNK_CLASS_TABLES(Box, "Box", "__main__");
 
 }  // namespace snk::dynamic_copy_frozen

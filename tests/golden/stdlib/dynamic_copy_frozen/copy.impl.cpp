@@ -1209,7 +1209,7 @@ void Error::trace_fields(py::Tracer&) const {}
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"copy.Error", &Exception::descriptor, &Error::gc_type,
-        "copy", py::type_id("copy", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>, 2,
-        py::ancestors<BaseException, Exception>};
+        "copy", py::type_id("copy", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::copy

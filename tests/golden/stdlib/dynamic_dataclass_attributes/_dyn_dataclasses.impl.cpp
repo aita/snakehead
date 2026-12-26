@@ -321,7 +321,8 @@ void Field::trace_fields(py::Tracer& t) const
 const py::GcType Field::gc_type{sizeof(Field), &py::trace_object<Field>, nullptr, false, 0,
         &Field::descriptor};
 const py::Descriptor Field::descriptor{"dataclasses.Field", nullptr, &Field::gc_type, "dataclasses",
-        py::type_id("dataclasses", "Field"), py::Kind::Class, 0, py::object_offset_of<Field>};
+        py::type_id("dataclasses", "Field"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Field>};
 static const bool Field_repr_registered_ =
         py::register_object_repr(&Field::descriptor,
         [](Object* o) -> str { return static_cast<Field*>(o)->repr_(); });
