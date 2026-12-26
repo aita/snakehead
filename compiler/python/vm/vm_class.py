@@ -58,7 +58,7 @@ from vm.vm_layout import (
     vars_order,
     vtable_names,
 )
-from vm.vm_ops import CALL, MOV, RET0, SETF, SETFS
+from vm.vm_ops import CALL, MOV, RET, RET0, SETF, SETFS
 from vm.vm_types import (
     ANY,
     BOOL,
@@ -119,9 +119,15 @@ def compile_dc_init(g: Gen, file: str, c: Cls) -> None:
     code.abc(RET0, 0, 0, 0)
     name = generic_of(c).name + ".__init__"
     # its parameters' names and defaults, for dynamic code's calls of the class (a default_factory's value is none of
-    # the image's constants: such a call must pass it)
+    # the image's constants: what makes one is a function, which such a call finds by its name)
     params: list[Param] = []
     if any(m.dynamic for m in g.program.modules):
+        for f in inits:
+            if f.factory is not None:
+                made = Code()
+                made.abc(RET, expr(g, made, f.factory), 0, 0)
+                link = class_link(g, c) + ".__init__$default_" + f.name
+                emit_func(g, Frame(link, "__init__", "__init__", file, f.loc[0], 0, [], f.ty), made)
         for f in inits:
             kind = "keyword_only" if f.keyword_only else "positional"
             var = Var(-1, f.ty, False, False, False, f.name)
@@ -231,9 +237,22 @@ def carries_attrs(g: Gen, c: Cls) -> bool:
     k: Cls | None = c
     while k is not None and not k.builtin:
         o = generic_of(k)
-        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k):
+        if g.dynamic_modules.get(k.module, False) and not (o.dataclass and (o.frozen or o.dslots)) and is_plain(k) and has_dict(k):
             return True
         k = k.base
+    return False
+
+
+def has_dict(c: Cls) -> bool:
+    """Whether its objects have a __dict__: a class above it, or it, says no slots (a Protocol and abc's ABC do)."""
+    k: Cls | None = c
+    while k is not None:
+        o = generic_of(k)
+        if o.builtin or o.host:
+            return True
+        if not o.dslots and o.kind != "protocol" and not (o.name == "ABC" and o.module == "abc"):
+            return True
+        k = o.base
     return False
 
 
@@ -429,7 +448,9 @@ def emit_class(g: Gen, c: Cls) -> None:
         hashed = (e.dhash or e.kind == "named_tuple") and generated(c, "__hash__") is not None
     facts = field_facts(g, c)
     listing = nearest_dataclass(c)
-    facts_needed = g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    facts_needed = (listing is not None and g.dynamic_modules.get("_dyn_dataclasses", False)) or (
+        g.program.reflects and (listing is not None or any(f.width != 255 or f.annotated for f in facts))
+    )
     names = vars_order(d)
     ordered = sorted(names) == sorted([name for name, _ in fields if not name.startswith("<")])
     u8(
