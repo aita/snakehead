@@ -51,7 +51,6 @@ void write(snakehead::Any c, snakehead::Any names, snakehead::Any values, snakeh
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     // L15: for i in range(n):
     //          setattr(c, names[i % len(names)], values[i % len(values)])
     snakehead::Int _dyn_i_15_4_from_1 = snakehead::Int(0);
@@ -178,11 +177,8 @@ void read(snakehead::Any c, snakehead::Any names, snakehead::Any n, snakehead::A
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any seen = snakehead::dyn::unbound();
-    SNK_CHECK(20);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(20);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(20);
     SNK_ROOTS(depth_.context(), decltype(c), decltype(names), decltype(n), decltype(out_),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::Int, snakehead::Int, snakehead::RangeLoop<true>, snakehead::Int,
@@ -311,15 +307,10 @@ void main()
     static constinit const snakehead::dyn::Site site_start_1{"start"};
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(31);
     snakehead::Any names = snakehead::dyn::unbound();
-    SNK_CHECK(31);
     snakehead::Any out_ = snakehead::dyn::unbound();
-    SNK_CHECK(31);
     snakehead::Any ts = snakehead::dyn::unbound();
-    SNK_CHECK(31);
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(31);
     // L31: c = Cell()
     Cell* cell_1 = snakehead::init(snakehead::make<Cell>());
     SNK_CHECK(31);

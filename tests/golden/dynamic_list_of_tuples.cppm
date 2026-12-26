@@ -37,8 +37,10 @@ inline snakehead::Any s{};
 inline snakehead::Any x{};
 inline snakehead::Any _dyn_r_67_0{};
 inline bool snk_h_set_Zudyn_r_67_0{};
+inline bool snk_h_set_r{};
 inline snakehead::Any _dyn_x_75_0{};
 inline bool snk_h_set_Zudyn_x_75_0{};
+inline bool snk_h_set_x{};
 
 // L5: def f(px, py):
 snakehead::Any f(snakehead::Any px, snakehead::Any py);

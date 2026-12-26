@@ -43,11 +43,8 @@ snakehead::ValueError* f(snakehead::Int n)
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     static constinit const snakehead::dyn::Site site_append_3{"append"};
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::ValueError*, snakehead::str, snakehead::str, snakehead::Any,
               snakehead::str, snakehead::ValueError*, snakehead::str, snakehead::str,

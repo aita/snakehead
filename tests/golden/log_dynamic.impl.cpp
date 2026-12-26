@@ -260,16 +260,12 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, p_obj);
     snakehead::Any v = snakehead::dyn::unbound();
     snakehead::shadow::root<1>(snk_roots_, v);
-    SNK_CHECK(35);
     snakehead::Any d = snakehead::dyn::unbound();
     snakehead::shadow::root<2>(snk_roots_, d);
-    SNK_CHECK(35);
     snakehead::Any f = snakehead::dyn::unbound();
     snakehead::shadow::root<3>(snk_roots_, f);
-    SNK_CHECK(35);
     snakehead::Any _ = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, _);
-    SNK_CHECK(35);
     // L35: log.configure(sink=log.Json(Out()))
     snakehead::fn<void(::snk::_snakehead_log::Record*)> Json_1 = ::snk::_snakehead_log::Json(snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(snakehead::make<Out>()));
     snakehead::shadow::root<5>(snk_roots_, Json_1);

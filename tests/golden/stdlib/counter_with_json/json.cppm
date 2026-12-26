@@ -129,6 +129,8 @@ inline snakehead::Any snk_u_ZuZuall_Zu{};
 inline snakehead::Any snk_u_ZuZuauthor_Zu{};
 inline snakehead::Any _default_encoder{};
 inline snakehead::Any _default_decoder{};
+inline bool snk_h_set_Zudefault_encoder{};
+inline bool snk_h_set_Zudefault_decoder{};
 
 // L127: def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True, allow_nan: bool = True, cls: Any = None, indent: Any = None, separators: Any = None, default: Any = None, sort_keys: bool = False, **kw: Any) -> None:
 void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_ascii,

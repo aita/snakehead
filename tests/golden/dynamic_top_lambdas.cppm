@@ -46,6 +46,7 @@ struct D : snakehead::Object {
 inline snakehead::Any t{};
 inline snakehead::Any _dyn_t_24_0{};
 inline bool snk_h_set_Zudyn_t_24_0{};
+inline bool snk_h_set_t{};
 
 // L20: def call(o, n):
 SNK_SMALL snakehead::Any call(snakehead::Any o, snakehead::Any n);

@@ -243,9 +243,7 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any f = snakehead::dyn::unbound();
-    SNK_CHECK(14);
     snakehead::Any g = snakehead::dyn::unbound();
-    SNK_CHECK(14);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

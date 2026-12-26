@@ -171,12 +171,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_top_lambdas.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
-              snakehead::Any);
-    ::snk::dynamic_top_lambdas::t = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_top_lambdas::t = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
     //          print(t())
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
+              snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::function(snakehead::fn<snakehead::Any()>(lambda_closure_2{}),
                                                     []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
                                                     [](const snakehead::fn<snakehead::Any()>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(); });
@@ -201,8 +200,10 @@ void snk_h_top()
             // L24: t in [lambda: C().go(0), lambda: D().ho(0)]:
             snakehead::Any _dyn_t_24_0_1 = ::snk::dynamic_top_lambdas::_dyn_t_24_0;
             ::snk::dynamic_top_lambdas::t = snakehead::stored_global<snakehead::Any>(_dyn_t_24_0_1);
+            ::snk::dynamic_top_lambdas::snk_h_set_t = true;
             // L25: print(t())
-            snakehead::Any tmp_3 = snakehead::dyn::call(::snk::dynamic_top_lambdas::t, {});
+            snakehead::Any t_1 = ::snk::dynamic_top_lambdas::t;
+            snakehead::Any tmp_3 = snakehead::dyn::call(t_1, {});
             SNK_CHECK(25);
             snakehead::print(tmp_3);
             SNK_CHECK(25);

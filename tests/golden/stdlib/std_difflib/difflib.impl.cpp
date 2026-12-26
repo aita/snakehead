@@ -268,49 +268,49 @@ bool SequenceMatcher_get_grouped_opcodes::body_1(snakehead::Any& out)
             //           yield group
             //           group = []
             //           i1, j1 = max(i1, i2-n), max(j1, j2-n)
-            tmp_27 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("equal")));
+            tmp_19 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("equal")));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            and_1 = tmp_27;
+            and_1 = tmp_19;
             if (and_1) {
-                tmp_28 = snakehead::dyn::sub(i2, i1);
+                tmp_20 = snakehead::dyn::sub(i2, i1);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_29 = snakehead::dyn::gt(tmp_28, nn);
+                tmp_21 = snakehead::dyn::gt(tmp_20, nn);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                and_1 = tmp_29;
+                and_1 = tmp_21;
             }
             if (and_1) {
                 // L632: group.append((tag, i1, min(i2, i1+n), j1, min(j2, j1+n)))
-                tmp_30 = snakehead::dyn::add(i1, snakehead::box(n));
+                tmp_22 = snakehead::dyn::add(i1, snakehead::box(n));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_31 = snakehead::dyn::lesser(i2, tmp_30);
+                tmp_23 = snakehead::dyn::lesser(i2, tmp_22);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_32 = snakehead::dyn::add(j1, snakehead::box(n));
+                tmp_24 = snakehead::dyn::add(j1, snakehead::box(n));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_33 = snakehead::dyn::lesser(j2, tmp_32);
+                tmp_25 = snakehead::dyn::lesser(j2, tmp_24);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
                 snakehead::dyn::callmethod(site_append_1, group,
-                                           {snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{tag, i1, tmp_31, j1, tmp_33})});
+                                           {snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{tag, i1, tmp_23, j1, tmp_25})});
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
@@ -326,27 +326,27 @@ bool SequenceMatcher_get_grouped_opcodes::body_1(snakehead::Any& out)
                 }
                 group = snakehead::box(snakehead::list<snakehead::Any>());
                 // L635: i1, j1 = max(i1, i2-n), max(j1, j2-n)
-                tmp_34 = snakehead::dyn::sub(i2, snakehead::box(n));
+                tmp_26 = snakehead::dyn::sub(i2, snakehead::box(n));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_35 = snakehead::dyn::greater(i1, tmp_34);
+                tmp_27 = snakehead::dyn::greater(i1, tmp_26);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_36 = snakehead::dyn::sub(j2, snakehead::box(n));
+                tmp_28 = snakehead::dyn::sub(j2, snakehead::box(n));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_37 = snakehead::dyn::greater(j1, tmp_36);
+                tmp_29 = snakehead::dyn::greater(j1, tmp_28);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                values_4 = std::pair<snakehead::Any, snakehead::Any>{tmp_35, tmp_37};
+                values_4 = std::pair<snakehead::Any, snakehead::Any>{tmp_27, tmp_29};
                 i1 = values_4.first;
                 j1 = values_4.second;
             }
@@ -378,238 +378,14 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        codes = tmp_1;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tag = tmp_2;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i1 = tmp_3;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i2 = tmp_4;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j1 = tmp_5;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j2 = tmp_6;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        nn = tmp_7;
-        // L591: """ Isolate change clusters by eliminating ranges with no changes.
-        //
-        //       Return a generator of groups with up to n lines of context.
-        //       Each group is in the same format as returned by get_opcodes().
-        //
-        //       >>> from pprint import pprint
-        //       >>> a = list(map(str, range(1,40)))
-        //       >>> b = a[:]
-        //       >>> b[8:8] = ['i']     # Make an insertion
-        //       >>> b[20] += 'x'       # Make a replacement
-        //       >>> b[23:28] = []      # Make a deletion
-        //       >>> b[30] += 'y'       # Make another replacement
-        //       >>> pprint(list(SequenceMatcher(None,a,b).get_grouped_opcodes()))
-        //       [[('equal', 5, 8, 5, 8), ('insert', 8, 8, 8, 9), ('equal', 8, 11, 9, 12)],
-        //        [('equal', 16, 19, 17, 20),
-        //         ('replace', 19, 20, 20, 21),
-        //         ('equal', 20, 22, 21, 23),
-        //         ('delete', 22, 27, 23, 23),
-        //         ('equal', 27, 30, 23, 26)],
-        //        [('equal', 31, 34, 27, 30),
-        //         ('replace', 34, 35, 30, 31),
-        //         ('equal', 35, 38, 31, 34)]]
-        //       """
-        tmp_8 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        group = tmp_8;
+        codes = snakehead::dyn::unbound();
+        tag = snakehead::dyn::unbound();
+        i1 = snakehead::dyn::unbound();
+        i2 = snakehead::dyn::unbound();
+        j1 = snakehead::dyn::unbound();
+        j2 = snakehead::dyn::unbound();
+        nn = snakehead::dyn::unbound();
+        group = snakehead::dyn::unbound();
         // L615: codes = self._opcodes()
         _opcodes_1 = self->_opcodes();
         if (snakehead::raised()) {
@@ -619,12 +395,12 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
         codes = _opcodes_1;
         // L616: if not codes:
         //           codes = [("equal", 0, 1, 0, 1)]
-        tmp_9 = snakehead::dyn::truth(codes);
+        tmp_1 = snakehead::dyn::truth(codes);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        if (!tmp_9) {
+        if (!tmp_1) {
             codes = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(std::tuple<snakehead::Any,
                                                                                   snakehead::Any,
                                                                                   snakehead::Any,
@@ -634,7 +410,73 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
         // L619: if codes[0][0] == 'equal':
         //           tag, i1, i2, j1, j2 = codes[0]
         //           codes[0] = tag, max(i1, i2-n), i2, max(j1, j2-n), j2
-        tmp_10 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(0)));
+        tmp_2 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(0)));
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        tmp_3 = snakehead::dyn::getitem(tmp_2, snakehead::box(snakehead::Int(0)));
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        tmp_4 = snakehead::dyn::eq(tmp_3, snakehead::box(snakehead::str("equal")));
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        if (tmp_4) {
+            // L620: tag, i1, i2, j1, j2 = codes[0]
+            tmp_5 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(0)));
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
+                                                    snakehead::Any, snakehead::Any, snakehead::Any,
+                                                    snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::unpacked(tmp_5, 5));
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            tag = std::get<0>(values_1);
+            i1 = std::get<1>(values_1);
+            i2 = std::get<2>(values_1);
+            j1 = std::get<3>(values_1);
+            j2 = std::get<4>(values_1);
+            // L621: codes[0] = tag, max(i1, i2-n), i2, max(j1, j2-n), j2
+            tmp_6 = snakehead::dyn::sub(i2, snakehead::box(n));
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            tmp_7 = snakehead::dyn::greater(i1, tmp_6);
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            tmp_8 = snakehead::dyn::sub(j2, snakehead::box(n));
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            tmp_9 = snakehead::dyn::greater(j1, tmp_8);
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+            snk_u = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any,
+                                   snakehead::Any, snakehead::Any>{tag, tmp_7, i2, tmp_9, j2});
+            snakehead::dyn::setitem(codes, snakehead::box(snakehead::Int(0)), snk_u);
+            if (snakehead::raised()) {
+                state = -1;
+                return snakehead::raised_out(this);
+            }
+        }
+        // L622: if codes[-1][0] == 'equal':
+        //           tag, i1, i2, j1, j2 = codes[-1]
+        //           codes[-1] = tag, i1, min(i2, i1+n), j1, min(j2, j1+n)
+        tmp_10 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(-1)));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -650,81 +492,15 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
             return snakehead::raised_out(this);
         }
         if (tmp_12) {
-            // L620: tag, i1, i2, j1, j2 = codes[0]
-            tmp_13 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(0)));
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
-                                                    snakehead::Any, snakehead::Any, snakehead::Any,
-                                                    snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::unpacked(tmp_13, 5));
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            tag = std::get<0>(values_1);
-            i1 = std::get<1>(values_1);
-            i2 = std::get<2>(values_1);
-            j1 = std::get<3>(values_1);
-            j2 = std::get<4>(values_1);
-            // L621: codes[0] = tag, max(i1, i2-n), i2, max(j1, j2-n), j2
-            tmp_14 = snakehead::dyn::sub(i2, snakehead::box(n));
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            tmp_15 = snakehead::dyn::greater(i1, tmp_14);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            tmp_16 = snakehead::dyn::sub(j2, snakehead::box(n));
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            tmp_17 = snakehead::dyn::greater(j1, tmp_16);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snk_u = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any,
-                                   snakehead::Any, snakehead::Any>{tag, tmp_15, i2, tmp_17, j2});
-            snakehead::dyn::setitem(codes, snakehead::box(snakehead::Int(0)), snk_u);
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-        }
-        // L622: if codes[-1][0] == 'equal':
-        //           tag, i1, i2, j1, j2 = codes[-1]
-        //           codes[-1] = tag, i1, min(i2, i1+n), j1, min(j2, j1+n)
-        tmp_18 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(-1)));
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tmp_19 = snakehead::dyn::getitem(tmp_18, snakehead::box(snakehead::Int(0)));
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tmp_20 = snakehead::dyn::eq(tmp_19, snakehead::box(snakehead::str("equal")));
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        if (tmp_20) {
             // L623: tag, i1, i2, j1, j2 = codes[-1]
-            tmp_21 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(-1)));
+            tmp_13 = snakehead::dyn::getitem(codes, snakehead::box(snakehead::Int(-1)));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             values_2 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                     snakehead::Any, snakehead::Any, snakehead::Any,
-                                                    snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::unpacked(tmp_21, 5));
+                                                    snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2), snakehead::dyn::item(t, 3), snakehead::dyn::item(t, 4)}; }(snakehead::dyn::unpacked(tmp_13, 5));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -735,28 +511,28 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
             j1 = std::get<3>(values_2);
             j2 = std::get<4>(values_2);
             // L624: codes[-1] = tag, i1, min(i2, i1+n), j1, min(j2, j1+n)
-            tmp_22 = snakehead::dyn::add(i1, snakehead::box(n));
+            tmp_14 = snakehead::dyn::add(i1, snakehead::box(n));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_23 = snakehead::dyn::lesser(i2, tmp_22);
+            tmp_15 = snakehead::dyn::lesser(i2, tmp_14);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_24 = snakehead::dyn::add(j1, snakehead::box(n));
+            tmp_16 = snakehead::dyn::add(j1, snakehead::box(n));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_25 = snakehead::dyn::lesser(j2, tmp_24);
+            tmp_17 = snakehead::dyn::lesser(j2, tmp_16);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             snk_u_1 = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any,
-                                     snakehead::Any, snakehead::Any>{tag, i1, tmp_23, j1, tmp_25});
+                                     snakehead::Any, snakehead::Any>{tag, i1, tmp_15, j1, tmp_17});
             snakehead::dyn::setitem(codes, snakehead::box(snakehead::Int(-1)), snk_u_1);
             if (snakehead::raised()) {
                 state = -1;
@@ -766,12 +542,12 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
         nn = snakehead::box(n + n);
         group = snakehead::box(snakehead::list<snakehead::Any>());
         // L628: for tag, i1, i2, j1, j2 in codes:
-        tmp_26 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {codes}));
+        tmp_18 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {codes}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_26;
+        generator_1 = tmp_18;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -783,36 +559,36 @@ bool SequenceMatcher_get_grouped_opcodes::snk_h_step(snakehead::Any& out)
         }
         // L637: if group and not (len(group)==1 and group[0][0] == 'equal'):
         //           yield group
-        tmp_38 = snakehead::dyn::truth(group);
+        tmp_30 = snakehead::dyn::truth(group);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        and_3 = tmp_38;
+        and_3 = tmp_30;
         if (and_3) {
-            tmp_39 = snakehead::dyn::len(group);
+            tmp_31 = snakehead::dyn::len(group);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            and_2 = tmp_39 == 1;
+            and_2 = tmp_31 == 1;
             if (and_2) {
-                tmp_40 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(0)));
+                tmp_32 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(0)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_41 = snakehead::dyn::getitem(tmp_40, snakehead::box(snakehead::Int(0)));
+                tmp_33 = snakehead::dyn::getitem(tmp_32, snakehead::box(snakehead::Int(0)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_42 = snakehead::dyn::eq(tmp_41, snakehead::box(snakehead::str("equal")));
+                tmp_34 = snakehead::dyn::eq(tmp_33, snakehead::box(snakehead::str("equal")));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                and_2 = tmp_42;
+                and_2 = tmp_34;
             }
             and_3 = !and_2;
         }
@@ -876,57 +652,49 @@ void SequenceMatcher_get_grouped_opcodes::trace_fields(snakehead::Tracer& t) con
     snakehead::trace(t, this->_dyn_i2_628_8);
     snakehead::trace(t, this->_dyn_j1_628_8);
     snakehead::trace(t, this->_dyn_j2_628_8);
+    snakehead::trace(t, this->_opcodes_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->_opcodes_1);
     snakehead::trace(t, this->tmp_9);
+    snakehead::trace(t, this->snk_u);
     snakehead::trace(t, this->tmp_10);
     snakehead::trace(t, this->tmp_11);
     snakehead::trace(t, this->tmp_12);
     snakehead::trace(t, this->tmp_13);
-    snakehead::trace(t, this->values_1);
+    snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->tmp_14);
     snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_16);
     snakehead::trace(t, this->tmp_17);
-    snakehead::trace(t, this->snk_u);
+    snakehead::trace(t, this->snk_u_1);
     snakehead::trace(t, this->tmp_18);
+    snakehead::trace(t, this->tmp_30);
+    snakehead::trace(t, this->and_3);
+    snakehead::trace(t, this->tmp_31);
+    snakehead::trace(t, this->and_2);
+    snakehead::trace(t, this->tmp_32);
+    snakehead::trace(t, this->tmp_33);
+    snakehead::trace(t, this->tmp_34);
+    snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->tmp_19);
+    snakehead::trace(t, this->and_1);
     snakehead::trace(t, this->tmp_20);
     snakehead::trace(t, this->tmp_21);
-    snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->tmp_22);
     snakehead::trace(t, this->tmp_23);
     snakehead::trace(t, this->tmp_24);
     snakehead::trace(t, this->tmp_25);
-    snakehead::trace(t, this->snk_u_1);
     snakehead::trace(t, this->tmp_26);
-    snakehead::trace(t, this->tmp_38);
-    snakehead::trace(t, this->and_3);
-    snakehead::trace(t, this->tmp_39);
-    snakehead::trace(t, this->and_2);
-    snakehead::trace(t, this->tmp_40);
-    snakehead::trace(t, this->tmp_41);
-    snakehead::trace(t, this->tmp_42);
-    snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->tmp_27);
-    snakehead::trace(t, this->and_1);
     snakehead::trace(t, this->tmp_28);
     snakehead::trace(t, this->tmp_29);
-    snakehead::trace(t, this->tmp_30);
-    snakehead::trace(t, this->tmp_31);
-    snakehead::trace(t, this->tmp_32);
-    snakehead::trace(t, this->tmp_33);
-    snakehead::trace(t, this->tmp_34);
-    snakehead::trace(t, this->tmp_35);
-    snakehead::trace(t, this->tmp_36);
-    snakehead::trace(t, this->tmp_37);
     snakehead::trace(t, this->values_4);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
@@ -974,25 +742,25 @@ bool unified_diff::body_1(snakehead::str& out)
             //            todate = '\t{}'.format(tofiledate) if tofiledate else ''
             //            yield '--- {}{}{}'.format(fromfile, fromdate, lineterm)
             //            yield '+++ {}{}{}'.format(tofile, todate, lineterm)
-            tmp_15 = snakehead::dyn::truth(started);
+            tmp_1 = snakehead::dyn::truth(started);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (!tmp_15) {
+            if (!tmp_1) {
                 started = snakehead::box(true);
                 fromdate = snakehead::box(snakehead::len(fromfiledate) != 0 ? snakehead::format("\t",
                                                                                                 fromfiledate) : "");
                 todate = snakehead::box(snakehead::len(tofiledate) != 0 ? snakehead::format("\t",
                                                                                             tofiledate) : "");
                 // L1185: yield '--- {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_16 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
-                                                                    {fromdate}));
+                tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+                                                                   {fromdate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = snakehead::format("--- ", fromfile, tmp_16, lineterm);
+                out = snakehead::format("--- ", fromfile, tmp_2, lineterm);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -1001,13 +769,13 @@ bool unified_diff::body_1(snakehead::str& out)
                     return false;
                 }
                 // L1186: yield '+++ {}{}{}'.format(tofile, todate, lineterm)
-                tmp_17 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
-                                                                    {todate}));
+                tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+                                                                   {todate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = snakehead::format("+++ ", tofile, tmp_17, lineterm);
+                out = snakehead::format("+++ ", tofile, tmp_3, lineterm);
                 tstate_1 = 2;
                 return true;
             case 2:;
@@ -1017,67 +785,67 @@ bool unified_diff::body_1(snakehead::str& out)
                 }
             }
             // L1188: first, last = group[0], group[-1]
-            tmp_18 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(0)));
+            tmp_4 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(0)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_19 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(-1)));
+            tmp_5 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(-1)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_18, tmp_19};
+            values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_4, tmp_5};
             first = values_1.first;
             last = values_1.second;
             // L1189: file1_range = _format_range_unified(first[1], last[2])
-            tmp_20 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(1)));
+            tmp_6 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(1)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_21 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(2)));
+            tmp_7 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(2)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_unified_1 = ::snk::difflib::_format_range_unified(tmp_20, tmp_21);
+            _format_range_unified_1 = ::snk::difflib::_format_range_unified(tmp_6, tmp_7);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file1_range = _format_range_unified_1;
             // L1190: file2_range = _format_range_unified(first[3], last[4])
-            tmp_22 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(3)));
+            tmp_8 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(3)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_23 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(4)));
+            tmp_9 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(4)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_unified_2 = ::snk::difflib::_format_range_unified(tmp_22, tmp_23);
+            _format_range_unified_2 = ::snk::difflib::_format_range_unified(tmp_8, tmp_9);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file2_range = _format_range_unified_2;
             // L1191: yield '@@ -{} +{} @@{}'.format(file1_range, file2_range, lineterm)
-            tmp_24 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+            tmp_10 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
                                                                 {file1_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_25 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+            tmp_11 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
                                                                 {file2_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = snakehead::format("@@ -", tmp_24, " +", tmp_25, " @@", lineterm);
+            out = snakehead::format("@@ -", tmp_10, " +", tmp_11, " @@", lineterm);
             tstate_1 = 3;
             return true;
         case 3:;
@@ -1086,13 +854,13 @@ bool unified_diff::body_1(snakehead::str& out)
                 return false;
             }
             // L1193: for tag, i1, i2, j1, j2 in group:
-            tmp_26 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+            tmp_12 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                                  {group}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            generator_1 = tmp_26;
+            generator_1 = tmp_12;
         case 4:;
             if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 4;
@@ -1140,26 +908,26 @@ bool unified_diff::body_2(snakehead::str& out)
             //            for line in a[i1:i2]:
             //                yield ' ' + line
             //            continue
-            tmp_27 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("equal")));
+            tmp_13 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("equal")));
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_27) {
+            if (tmp_13) {
                 // L1195: for line in a[i1:i2]:
-                tmp_28 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                              {a, i1, i2, snakehead::Any()});
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_29 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                     {tmp_28}));
+                tmp_15 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                     {tmp_14}));
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_2 = tmp_29;
+                generator_2 = tmp_15;
             case 1:;
                 if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
@@ -1174,33 +942,33 @@ bool unified_diff::body_2(snakehead::str& out)
             // L1198: if tag in {'replace', 'delete'}:
             //            for line in a[i1:i2]:
             //                yield '-' + line
-            tmp_32 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
+            tmp_18 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
                                          {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("delete"))});
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            tmp_33 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                 {tag, tmp_32}));
+            tmp_19 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                                 {tag, tmp_18}));
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_33) {
+            if (tmp_19) {
                 // L1199: for line in a[i1:i2]:
-                tmp_34 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                tmp_20 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                              {a, i1, i2, snakehead::Any()});
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_35 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                     {tmp_34}));
+                tmp_21 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                     {tmp_20}));
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_3 = tmp_35;
+                generator_3 = tmp_21;
             case 2:;
                 if (snakehead::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_2 = 2;
@@ -1214,33 +982,33 @@ bool unified_diff::body_2(snakehead::str& out)
             // L1201: if tag in {'replace', 'insert'}:
             //            for line in b[j1:j2]:
             //                yield '+' + line
-            tmp_38 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
+            tmp_24 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
                                          {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("insert"))});
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            tmp_39 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                 {tag, tmp_38}));
+            tmp_25 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                                 {tag, tmp_24}));
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_39) {
+            if (tmp_25) {
                 // L1202: for line in b[j1:j2]:
-                tmp_40 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                tmp_26 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                              {b, j1, j2, snakehead::Any()});
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_41 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                     {tmp_40}));
+                tmp_27 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                     {tmp_26}));
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_4 = tmp_41;
+                generator_4 = tmp_27;
             case 3:;
                 if (snakehead::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_2 = 3;
@@ -1269,17 +1037,17 @@ bool unified_diff::body_3(snakehead::str& out)
         while (generator_2->next(_dyn_line_1195_16)) {
             line = _dyn_line_1195_16;
             // L1196: yield ' ' + line
-            tmp_30 = snakehead::dyn::add(snakehead::box(snakehead::str(" ")), line);
+            tmp_16 = snakehead::dyn::add(snakehead::box(snakehead::str(" ")), line);
             if (snakehead::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_31 = snakehead::dyn::to_str(tmp_30);
+            tmp_17 = snakehead::dyn::to_str(tmp_16);
             if (snakehead::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            out = tmp_31;
+            out = tmp_17;
             tstate_3 = 1;
             return true;
         case 1:;
@@ -1305,17 +1073,17 @@ bool unified_diff::body_4(snakehead::str& out)
         while (generator_3->next(_dyn_line_1199_16)) {
             line = _dyn_line_1199_16;
             // L1200: yield '-' + line
-            tmp_36 = snakehead::dyn::add(snakehead::box(snakehead::str("-")), line);
+            tmp_22 = snakehead::dyn::add(snakehead::box(snakehead::str("-")), line);
             if (snakehead::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            tmp_37 = snakehead::dyn::to_str(tmp_36);
+            tmp_23 = snakehead::dyn::to_str(tmp_22);
             if (snakehead::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            out = tmp_37;
+            out = tmp_23;
             tstate_4 = 1;
             return true;
         case 1:;
@@ -1341,17 +1109,17 @@ bool unified_diff::body_5(snakehead::str& out)
         while (generator_4->next(_dyn_line_1202_16)) {
             line = _dyn_line_1202_16;
             // L1203: yield '+' + line
-            tmp_42 = snakehead::dyn::add(snakehead::box(snakehead::str("+")), line);
+            tmp_28 = snakehead::dyn::add(snakehead::box(snakehead::str("+")), line);
             if (snakehead::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_43 = snakehead::dyn::to_str(tmp_42);
+            tmp_29 = snakehead::dyn::to_str(tmp_28);
             if (snakehead::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            out = tmp_43;
+            out = tmp_29;
             tstate_5 = 1;
             return true;
         case 1:;
@@ -1381,622 +1149,20 @@ bool unified_diff::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        started = tmp_1;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        group = tmp_2;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromdate = tmp_3;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        todate = tmp_4;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        first = tmp_5;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        last = tmp_6;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        file1_range = tmp_7;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_8 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        file2_range = tmp_8;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_9 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tag = tmp_9;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_10 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i1 = tmp_10;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_11 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i2 = tmp_11;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_12 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j1 = tmp_12;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_13 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j2 = tmp_13;
-        // L1139: r"""
-        //        Compare two sequences of lines; generate the delta as a unified diff.
-        //
-        //        Unified diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with ---, +++, or @@) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The unidiff format normally has a header for filenames and modification
-        //        times.  Any or all of these may be specified using strings for
-        //        'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //
-        //        Example:
-        //
-        //        >>> for line in unified_diff('one two three four'.split(),
-        //        ...             'zero one tree four'.split(), 'Original', 'Current',
-        //        ...             '2005-01-26 23:30:50', '2010-04-02 10:20:52',
-        //        ...             lineterm=''):
-        //        ...     print(line)                 # doctest: +NORMALIZE_WHITESPACE
-        //        --- Original        2005-01-26 23:30:50
-        //        +++ Current         2010-04-02 10:20:52
-        //        @@ -1,4 +1,4 @@
-        //        +zero
-        //         one
-        //        -two
-        //        -three
-        //        +tree
-        //         four
-        //        """
-        tmp_14 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        line = tmp_14;
+        started = snakehead::dyn::unbound();
+        group = snakehead::dyn::unbound();
+        fromdate = snakehead::dyn::unbound();
+        todate = snakehead::dyn::unbound();
+        first = snakehead::dyn::unbound();
+        last = snakehead::dyn::unbound();
+        file1_range = snakehead::dyn::unbound();
+        file2_range = snakehead::dyn::unbound();
+        tag = snakehead::dyn::unbound();
+        i1 = snakehead::dyn::unbound();
+        i2 = snakehead::dyn::unbound();
+        j1 = snakehead::dyn::unbound();
+        j2 = snakehead::dyn::unbound();
+        line = snakehead::dyn::unbound();
         ::snk::difflib::_check_types(a, b,
                                      snakehead::tuple_of<snakehead::Any>{snakehead::box(fromfile), snakehead::box(tofile), snakehead::box(fromfiledate), snakehead::box(tofiledate), snakehead::box(lineterm)});
         if (snakehead::raised()) {
@@ -2092,54 +1258,40 @@ void unified_diff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_line_1195_16);
     snakehead::trace(t, this->_dyn_line_1199_16);
     snakehead::trace(t, this->_dyn_line_1202_16);
+    snakehead::trace(t, this->sequencematcher_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
+    snakehead::trace(t, this->_format_range_unified_1);
     snakehead::trace(t, this->tmp_8);
     snakehead::trace(t, this->tmp_9);
+    snakehead::trace(t, this->_format_range_unified_2);
     snakehead::trace(t, this->tmp_10);
     snakehead::trace(t, this->tmp_11);
     snakehead::trace(t, this->tmp_12);
+    snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->tmp_13);
     snakehead::trace(t, this->tmp_14);
-    snakehead::trace(t, this->sequencematcher_1);
     snakehead::trace(t, this->tmp_15);
-    snakehead::trace(t, this->tmp_16);
-    snakehead::trace(t, this->tmp_17);
     snakehead::trace(t, this->tmp_18);
     snakehead::trace(t, this->tmp_19);
-    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_20);
     snakehead::trace(t, this->tmp_21);
-    snakehead::trace(t, this->_format_range_unified_1);
-    snakehead::trace(t, this->tmp_22);
-    snakehead::trace(t, this->tmp_23);
-    snakehead::trace(t, this->_format_range_unified_2);
     snakehead::trace(t, this->tmp_24);
     snakehead::trace(t, this->tmp_25);
     snakehead::trace(t, this->tmp_26);
-    snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->tmp_27);
+    snakehead::trace(t, this->tmp_16);
+    snakehead::trace(t, this->tmp_17);
+    snakehead::trace(t, this->tmp_22);
+    snakehead::trace(t, this->tmp_23);
     snakehead::trace(t, this->tmp_28);
     snakehead::trace(t, this->tmp_29);
-    snakehead::trace(t, this->tmp_32);
-    snakehead::trace(t, this->tmp_33);
-    snakehead::trace(t, this->tmp_34);
-    snakehead::trace(t, this->tmp_35);
-    snakehead::trace(t, this->tmp_38);
-    snakehead::trace(t, this->tmp_39);
-    snakehead::trace(t, this->tmp_40);
-    snakehead::trace(t, this->tmp_41);
-    snakehead::trace(t, this->tmp_30);
-    snakehead::trace(t, this->tmp_31);
-    snakehead::trace(t, this->tmp_36);
-    snakehead::trace(t, this->tmp_37);
-    snakehead::trace(t, this->tmp_42);
-    snakehead::trace(t, this->tmp_43);
     snakehead::trace(t, this->SequenceMatcher_get_grouped_opcodes_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -2193,25 +1345,25 @@ bool context_diff::body_1(snakehead::str& out)
             //            todate = '\t{}'.format(tofiledate) if tofiledate else ''
             //            yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
             //            yield '--- {}{}{}'.format(tofile, todate, lineterm)
-            tmp_19 = snakehead::dyn::truth(started);
+            tmp_2 = snakehead::dyn::truth(started);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (!tmp_19) {
+            if (!tmp_2) {
                 started = snakehead::box(true);
                 fromdate = snakehead::box(snakehead::len(fromfiledate) != 0 ? snakehead::format("\t",
                                                                                                 fromfiledate) : "");
                 todate = snakehead::box(snakehead::len(tofiledate) != 0 ? snakehead::format("\t",
                                                                                             tofiledate) : "");
                 // L1274: yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
-                tmp_20 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
-                                                                    {fromdate}));
+                tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+                                                                   {fromdate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = snakehead::format("*** ", fromfile, tmp_20, lineterm);
+                out = snakehead::format("*** ", fromfile, tmp_3, lineterm);
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -2220,13 +1372,13 @@ bool context_diff::body_1(snakehead::str& out)
                     return false;
                 }
                 // L1275: yield '--- {}{}{}'.format(tofile, todate, lineterm)
-                tmp_21 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
-                                                                    {todate}));
+                tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+                                                                   {todate}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = snakehead::format("--- ", tofile, tmp_21, lineterm);
+                out = snakehead::format("--- ", tofile, tmp_4, lineterm);
                 tstate_1 = 2;
                 return true;
             case 2:;
@@ -2236,17 +1388,17 @@ bool context_diff::body_1(snakehead::str& out)
                 }
             }
             // L1277: first, last = group[0], group[-1]
-            tmp_22 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(0)));
+            tmp_5 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(0)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_23 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(-1)));
+            tmp_6 = snakehead::dyn::getitem(group, snakehead::box(snakehead::Int(-1)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_22, tmp_23};
+            values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_5, tmp_6};
             first = values_1.first;
             last = values_1.second;
             // L1278: yield '***************' + lineterm
@@ -2259,30 +1411,30 @@ bool context_diff::body_1(snakehead::str& out)
                 return false;
             }
             // L1280: file1_range = _format_range_context(first[1], last[2])
-            tmp_24 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(1)));
+            tmp_7 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(1)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_25 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(2)));
+            tmp_8 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(2)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_context_1 = ::snk::difflib::_format_range_context(tmp_24, tmp_25);
+            _format_range_context_1 = ::snk::difflib::_format_range_context(tmp_7, tmp_8);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file1_range = _format_range_context_1;
             // L1281: yield '*** {} ****{}'.format(file1_range, lineterm)
-            tmp_26 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
-                                                                {file1_range}));
+            tmp_9 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+                                                               {file1_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = snakehead::format("*** ", tmp_26, " ****", lineterm);
+            out = snakehead::format("*** ", tmp_9, " ****", lineterm);
             tstate_1 = 4;
             return true;
         case 4:;
@@ -2300,12 +1452,12 @@ bool context_diff::body_1(snakehead::str& out)
             snakehead::try_(
                 [&] {
                     // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
-                    snakehead::Iterator<snakehead::Any>* tmp_27 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+                    snakehead::Iterator<snakehead::Any>* tmp_10 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                                               "",
                                                                                                               {group}));
                     if (snakehead::raised())
                         return;
-                    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_27;
+                    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_10;
                     while (generator_1->next(snk_h_item1283_48_1283_11)) {
                         snk_h_part_running_1283_11 = true;
                         {
@@ -2325,17 +1477,17 @@ bool context_diff::body_1(snakehead::str& out)
                         }
                         {
                             // L1283: any(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
-                            snakehead::Any tmp_28 = snakehead::dyn::run(snakehead::dyn::Op(49),
+                            snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                         "set_of",
                                                                         {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("delete"))});
                             if (snakehead::raised())
                                 return;
-                            bool tmp_29 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
+                            bool tmp_12 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
                                                                                       "",
-                                                                                      {snk_h_v_tag_1283_11, tmp_28}));
+                                                                                      {snk_h_v_tag_1283_11, tmp_11}));
                             if (snakehead::raised())
                                 return;
-                            if (tmp_29) {
+                            if (tmp_12) {
                                 snk_h_comp_1283_11 = true;
                                 break;
                             }
@@ -2360,13 +1512,13 @@ bool context_diff::body_1(snakehead::str& out)
             }
             if (snk_h_comp_1283_11) {
                 // L1284: for tag, i1, i2, _, _ in group:
-                tmp_30 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                tmp_13 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                                      {group}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                generator_2 = tmp_30;
+                generator_2 = tmp_13;
             case 5:;
                 if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                     tstate_1 = 5;
@@ -2378,30 +1530,30 @@ bool context_diff::body_1(snakehead::str& out)
                 }
             }
             // L1289: file2_range = _format_range_context(first[3], last[4])
-            tmp_37 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(3)));
+            tmp_20 = snakehead::dyn::getitem(first, snakehead::box(snakehead::Int(3)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_38 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(4)));
+            tmp_21 = snakehead::dyn::getitem(last, snakehead::box(snakehead::Int(4)));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_context_2 = ::snk::difflib::_format_range_context(tmp_37, tmp_38);
+            _format_range_context_2 = ::snk::difflib::_format_range_context(tmp_20, tmp_21);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file2_range = _format_range_context_2;
             // L1290: yield '--- {} ----{}'.format(file2_range, lineterm)
-            tmp_39 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
+            tmp_22 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33), "",
                                                                 {file2_range}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = snakehead::format("--- ", tmp_39, " ----", lineterm);
+            out = snakehead::format("--- ", tmp_22, " ----", lineterm);
             tstate_1 = 6;
             return true;
         case 6:;
@@ -2419,12 +1571,12 @@ bool context_diff::body_1(snakehead::str& out)
             snakehead::try_(
                 [&] {
                     // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
-                    snakehead::Iterator<snakehead::Any>* tmp_40 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+                    snakehead::Iterator<snakehead::Any>* tmp_23 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                                               "",
                                                                                                               {group}));
                     if (snakehead::raised())
                         return;
-                    snakehead::Iterator<snakehead::Any>* generator_4 = tmp_40;
+                    snakehead::Iterator<snakehead::Any>* generator_4 = tmp_23;
                     while (generator_4->next(snk_h_item1292_48_1292_11)) {
                         snk_h_part_running_1292_11 = true;
                         {
@@ -2444,17 +1596,17 @@ bool context_diff::body_1(snakehead::str& out)
                         }
                         {
                             // L1292: any(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
-                            snakehead::Any tmp_41 = snakehead::dyn::run(snakehead::dyn::Op(49),
+                            snakehead::Any tmp_24 = snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                         "set_of",
                                                                         {snakehead::box(snakehead::str("replace")), snakehead::box(snakehead::str("insert"))});
                             if (snakehead::raised())
                                 return;
-                            bool tmp_42 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
+                            bool tmp_25 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
                                                                                       "",
-                                                                                      {snk_h_v_tag_1292_11, tmp_41}));
+                                                                                      {snk_h_v_tag_1292_11, tmp_24}));
                             if (snakehead::raised())
                                 return;
-                            if (tmp_42) {
+                            if (tmp_25) {
                                 snk_h_comp_1292_11 = true;
                                 break;
                             }
@@ -2479,13 +1631,13 @@ bool context_diff::body_1(snakehead::str& out)
             }
             if (snk_h_comp_1292_11) {
                 // L1293: for tag, _, _, j1, j2 in group:
-                tmp_43 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                tmp_26 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                                      {group}));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                generator_5 = tmp_43;
+                generator_5 = tmp_26;
             case 7:;
                 if (snakehead::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_1 = 7;
@@ -2533,26 +1685,26 @@ bool context_diff::body_2(snakehead::str& out)
             // L1285: if tag != 'insert':
             //            for line in a[i1:i2]:
             //                yield prefix[tag] + line
-            tmp_31 = snakehead::dyn::ne(tag, snakehead::box(snakehead::str("insert")));
+            tmp_14 = snakehead::dyn::ne(tag, snakehead::box(snakehead::str("insert")));
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_31) {
+            if (tmp_14) {
                 // L1286: for line in a[i1:i2]:
-                tmp_32 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                              {a, i1, i2, snakehead::Any()});
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_33 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                     {tmp_32}));
+                tmp_16 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                     {tmp_15}));
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_3 = tmp_33;
+                generator_3 = tmp_16;
             case 1:;
                 if (snakehead::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
@@ -2581,22 +1733,22 @@ bool context_diff::body_3(snakehead::str& out)
         while (generator_3->next(_dyn_line_1286_20)) {
             line = _dyn_line_1286_20;
             // L1287: yield prefix[tag] + line
-            tmp_34 = snakehead::dyn::getitem(prefix, tag);
+            tmp_17 = snakehead::dyn::getitem(prefix, tag);
             if (snakehead::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_35 = snakehead::dyn::add(tmp_34, line);
+            tmp_18 = snakehead::dyn::add(tmp_17, line);
             if (snakehead::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_36 = snakehead::dyn::to_str(tmp_35);
+            tmp_19 = snakehead::dyn::to_str(tmp_18);
             if (snakehead::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            out = tmp_36;
+            out = tmp_19;
             tstate_3 = 1;
             return true;
         case 1:;
@@ -2641,26 +1793,26 @@ bool context_diff::body_4(snakehead::str& out)
             // L1294: if tag != 'delete':
             //            for line in b[j1:j2]:
             //                yield prefix[tag] + line
-            tmp_44 = snakehead::dyn::ne(tag, snakehead::box(snakehead::str("delete")));
+            tmp_27 = snakehead::dyn::ne(tag, snakehead::box(snakehead::str("delete")));
             if (snakehead::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            if (tmp_44) {
+            if (tmp_27) {
                 // L1295: for line in b[j1:j2]:
-                tmp_45 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                tmp_28 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                              {b, j1, j2, snakehead::Any()});
                 if (snakehead::raised()) {
                     tstate_4 = 0;
                     return false;
                 }
-                tmp_46 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                     {tmp_45}));
+                tmp_29 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                     {tmp_28}));
                 if (snakehead::raised()) {
                     tstate_4 = 0;
                     return false;
                 }
-                generator_6 = tmp_46;
+                generator_6 = tmp_29;
             case 1:;
                 if (snakehead::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_4 = 1;
@@ -2689,22 +1841,22 @@ bool context_diff::body_5(snakehead::str& out)
         while (generator_6->next(_dyn_line_1295_20)) {
             line = _dyn_line_1295_20;
             // L1296: yield prefix[tag] + line
-            tmp_47 = snakehead::dyn::getitem(prefix, tag);
+            tmp_30 = snakehead::dyn::getitem(prefix, tag);
             if (snakehead::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_48 = snakehead::dyn::add(tmp_47, line);
+            tmp_31 = snakehead::dyn::add(tmp_30, line);
             if (snakehead::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_49 = snakehead::dyn::to_str(tmp_48);
+            tmp_32 = snakehead::dyn::to_str(tmp_31);
             if (snakehead::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            out = tmp_49;
+            out = tmp_32;
             tstate_5 = 1;
             return true;
         case 1:;
@@ -2734,805 +1886,23 @@ bool context_diff::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        prefix = tmp_1;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        started = tmp_2;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        group = tmp_3;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromdate = tmp_4;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        todate = tmp_5;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        first = tmp_6;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        last = tmp_7;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_8 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        file1_range = tmp_8;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_9 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tag = tmp_9;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_10 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i1 = tmp_10;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_11 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i2 = tmp_11;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_12 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        _ = tmp_12;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_13 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        _ = tmp_13;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_14 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        line = tmp_14;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_15 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        file2_range = tmp_15;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_16 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j1 = tmp_16;
-        // L1224: r"""
-        //        Compare two sequences of lines; generate the delta as a context diff.
-        //
-        //        Context diffs are a compact way of showing line changes and a few
-        //        lines of context.  The number of context lines is set by 'n' which
-        //        defaults to three.
-        //
-        //        By default, the diff control lines (those with *** or ---) are
-        //        created with a trailing newline.  This is helpful so that inputs
-        //        created from file.readlines() result in diffs that are suitable for
-        //        file.writelines() since both the inputs and outputs have trailing
-        //        newlines.
-        //
-        //        For inputs that do not have trailing newlines, set the lineterm
-        //        argument to "" so that the output will be uniformly newline free.
-        //
-        //        The context diff format normally has a header for filenames and
-        //        modification times.  Any or all of these may be specified using
-        //        strings for 'fromfile', 'tofile', 'fromfiledate', and 'tofiledate'.
-        //        The modification times are normally expressed in the ISO 8601 format.
-        //        If not specified, the strings default to blanks.
-        //
-        //        Example:
-        //
-        //        >>> print(''.join(context_diff('one\ntwo\nthree\nfour\n'.splitlines(True),
-        //        ...       'zero\none\ntree\nfour\n'.splitlines(True), 'Original', 'Current')),
-        //        ...       end="")
-        //        *** Original
-        //        --- Current
-        //        ***************
-        //        *** 1,4 ****
-        //          one
-        //        ! two
-        //        ! three
-        //          four
-        //        --- 1,4 ----
-        //        + zero
-        //          one
-        //        ! tree
-        //          four
-        //        """
-        tmp_17 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j2 = tmp_17;
+        prefix = snakehead::dyn::unbound();
+        started = snakehead::dyn::unbound();
+        group = snakehead::dyn::unbound();
+        fromdate = snakehead::dyn::unbound();
+        todate = snakehead::dyn::unbound();
+        first = snakehead::dyn::unbound();
+        last = snakehead::dyn::unbound();
+        file1_range = snakehead::dyn::unbound();
+        tag = snakehead::dyn::unbound();
+        i1 = snakehead::dyn::unbound();
+        i2 = snakehead::dyn::unbound();
+        _ = snakehead::dyn::unbound();
+        _ = snakehead::dyn::unbound();
+        line = snakehead::dyn::unbound();
+        file2_range = snakehead::dyn::unbound();
+        j1 = snakehead::dyn::unbound();
+        j2 = snakehead::dyn::unbound();
         ::snk::difflib::_check_types(a, b,
                                      snakehead::tuple_of<snakehead::Any>{snakehead::box(fromfile), snakehead::box(tofile), snakehead::box(fromfiledate), snakehead::box(tofiledate), snakehead::box(lineterm)});
         if (snakehead::raised()) {
@@ -3540,13 +1910,13 @@ bool context_diff::snk_h_step(snakehead::str& out)
             return snakehead::raised_out(this);
         }
         // L1267: prefix = dict(insert='+ ', delete='- ', replace='! ', equal='  ')
-        tmp_18 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict/insert,delete,replace,equal",
-                                     {snakehead::box(snakehead::str("+ ")), snakehead::box(snakehead::str("- ")), snakehead::box(snakehead::str("! ")), snakehead::box(snakehead::str("  "))});
+        tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict/insert,delete,replace,equal",
+                                    {snakehead::box(snakehead::str("+ ")), snakehead::box(snakehead::str("- ")), snakehead::box(snakehead::str("! ")), snakehead::box(snakehead::str("  "))});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        prefix = tmp_18;
+        prefix = tmp_1;
         started = snakehead::box(false);
         // L1269: for group in SequenceMatcher(None,a,b).get_grouped_opcodes(n):
         sequencematcher_1 = snakehead::init_rooted(snakehead::make<SequenceMatcher>(),
@@ -3662,54 +2032,37 @@ void context_diff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_j2_1293_12);
     snakehead::trace(t, this->_dyn_line_1295_20);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->sequencematcher_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->tmp_6);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->tmp_8);
+    snakehead::trace(t, this->_format_range_context_1);
     snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->tmp_10);
-    snakehead::trace(t, this->tmp_11);
-    snakehead::trace(t, this->tmp_12);
     snakehead::trace(t, this->tmp_13);
+    snakehead::trace(t, this->tmp_20);
+    snakehead::trace(t, this->tmp_21);
+    snakehead::trace(t, this->_format_range_context_2);
+    snakehead::trace(t, this->tmp_22);
+    snakehead::trace(t, this->tmp_26);
+    snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->tmp_14);
     snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_16);
     snakehead::trace(t, this->tmp_17);
     snakehead::trace(t, this->tmp_18);
-    snakehead::trace(t, this->sequencematcher_1);
     snakehead::trace(t, this->tmp_19);
-    snakehead::trace(t, this->tmp_20);
-    snakehead::trace(t, this->tmp_21);
-    snakehead::trace(t, this->tmp_22);
-    snakehead::trace(t, this->tmp_23);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_24);
-    snakehead::trace(t, this->tmp_25);
-    snakehead::trace(t, this->_format_range_context_1);
-    snakehead::trace(t, this->tmp_26);
+    snakehead::trace(t, this->values_5);
+    snakehead::trace(t, this->tmp_27);
+    snakehead::trace(t, this->tmp_28);
+    snakehead::trace(t, this->tmp_29);
     snakehead::trace(t, this->tmp_30);
-    snakehead::trace(t, this->tmp_37);
-    snakehead::trace(t, this->tmp_38);
-    snakehead::trace(t, this->_format_range_context_2);
-    snakehead::trace(t, this->tmp_39);
-    snakehead::trace(t, this->tmp_43);
-    snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->tmp_31);
     snakehead::trace(t, this->tmp_32);
-    snakehead::trace(t, this->tmp_33);
-    snakehead::trace(t, this->tmp_34);
-    snakehead::trace(t, this->tmp_35);
-    snakehead::trace(t, this->tmp_36);
-    snakehead::trace(t, this->values_5);
-    snakehead::trace(t, this->tmp_44);
-    snakehead::trace(t, this->tmp_45);
-    snakehead::trace(t, this->tmp_46);
-    snakehead::trace(t, this->tmp_47);
-    snakehead::trace(t, this->tmp_48);
-    snakehead::trace(t, this->tmp_49);
     snakehead::trace(t, this->SequenceMatcher_get_grouped_opcodes_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -3741,12 +2094,11 @@ snakehead::Any decode_closure_0::operator()(snakehead::Any s)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     snakehead::Any msg = snakehead::dyn::unbound();
-    SNK_CHECK(1334);
     // L1334: if not isinstance(s, (bytes, bytearray)):
     //            msg = ('all arguments must be bytes, not %s (%r)' %
     //                   (type(s).__name__, s))
     //            raise TypeError(msg)
-    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::Any, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::Any, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, msg);
     bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
@@ -3764,28 +2116,27 @@ snakehead::Any decode_closure_0::operator()(snakehead::Any s)
     if (!or_1) {
         // L1335: msg = ('all arguments must be bytes, not %s (%r)' %
         //               (type(s).__name__, s))
+        snakehead::Any snk_u = snakehead::box(snakehead::str("all arguments must be bytes, not %s (%r)"));
+        snakehead::shadow::root<2>(snk_roots_, snk_u);
         snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                           "typename", {s}));
-        snakehead::shadow::root<2>(snk_roots_, tmp_3);
+        snakehead::shadow::root<3>(snk_roots_, tmp_3);
         SNK_CHECK(1336);
-        snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                          "", {s}));
-        snakehead::shadow::root<3>(snk_roots_, tmp_4);
-        SNK_CHECK(1336);
-        snakehead::shadow::root<1>(snk_roots_, msg = snakehead::box(snakehead::format("all arguments must be bytes, not ",
-                snakehead::line_arg(tmp_3), " (", tmp_4, ")")));
-        snakehead::shadow::root<3>(snk_roots_, tmp_4);
-        snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(
+                snakehead::line_arg(tmp_3)), s});
         snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<1>(snk_roots_, msg = snakehead::dyn::mod(snk_u, snk_u_1));
+        snakehead::shadow::unroot<2>(snk_roots_);
+        SNK_CHECK(1336);
         // L1337: raise TypeError(msg)
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(msg), 1337);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L1338: return s.decode('latin-1')
-    snakehead::Any tmp_5 = snakehead::dyn::callmethod(site_decode_1, s,
+    snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_decode_1, s,
                                                       {snakehead::box(snakehead::str("latin-1"))});
     SNK_CHECK(1338);
-    return tmp_5;
+    return tmp_4;
 }
 
 void decode_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -3814,18 +2165,18 @@ bool diff_bytes::body_1(snakehead::bytes& out)
         while (generator_3->next(_dyn_line_1343_4)) {
             line = _dyn_line_1343_4;
             // L1344: yield line.encode('latin-1')
-            tmp_7 = snakehead::dyn::callmethod(site_encode_1, line,
+            tmp_5 = snakehead::dyn::callmethod(site_encode_1, line,
                                                {snakehead::box(snakehead::str("latin-1"))});
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_8 = snakehead::dyn::to_bytes(tmp_7);
+            tmp_6 = snakehead::dyn::to_bytes(tmp_5);
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = tmp_8;
+            out = tmp_6;
             tstate_1 = 1;
             return true;
         case 1:;
@@ -3855,45 +2206,17 @@ bool diff_bytes::snk_h_step(snakehead::bytes& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1324: r"""
-        //        Compare `a` and `b`, two sequences of lines represented as bytes rather
-        //        than str. This is a wrapper for `dfunc`, which is typically either
-        //        unified_diff() or context_diff(). Inputs are losslessly converted to
-        //        strings so that `dfunc` only has to worry about strings, and encoded
-        //        back to bytes on return. This is necessary to compare files with
-        //        unknown or inconsistent encoding. All other inputs (except `n`) must be
-        //        bytes rather than str.
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        lines = tmp_1;
-        // L1324: r"""
-        //        Compare `a` and `b`, two sequences of lines represented as bytes rather
-        //        than str. This is a wrapper for `dfunc`, which is typically either
-        //        unified_diff() or context_diff(). Inputs are losslessly converted to
-        //        strings so that `dfunc` only has to worry about strings, and encoded
-        //        back to bytes on return. This is necessary to compare files with
-        //        unknown or inconsistent encoding. All other inputs (except `n`) must be
-        //        bytes rather than str.
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        line = tmp_2;
+        lines = snakehead::dyn::unbound();
+        line = snakehead::dyn::unbound();
         decode = decode_closure_0{};
         snk_h_comp_1339_8 = snakehead::list<snakehead::Any>();
         // L1339: [decode(x) for x in a]
-        tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {a}));
+        tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {a}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_3;
+        generator_1 = tmp_1;
         while (generator_1->next(snk_h_v_x_1339_8)) {
             // L1339: [decode(x) for x in a]
             result_1 = decode(snk_h_v_x_1339_8);
@@ -3914,12 +2237,12 @@ bool diff_bytes::snk_h_step(snakehead::bytes& out)
         a = snakehead::box(snk_h_comp_1339_8);
         snk_h_comp_1340_8 = snakehead::list<snakehead::Any>();
         // L1340: [decode(x) for x in b]
-        tmp_4 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {b}));
+        tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {b}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_2 = tmp_4;
+        generator_2 = tmp_2;
         while (generator_2->next(snk_h_v_x_1340_8)) {
             // L1340: [decode(x) for x in b]
             result_2 = decode(snk_h_v_x_1340_8);
@@ -3966,20 +2289,20 @@ bool diff_bytes::snk_h_step(snakehead::bytes& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_5 = snakehead::dyn::call(dfunc,
+        tmp_3 = snakehead::dyn::call(dfunc,
                                      {a, b, result_3, result_4, result_5, result_6, snk_u, result_7});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        lines = tmp_5;
+        lines = tmp_3;
         // L1343: for line in lines:
-        tmp_6 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {lines}));
+        tmp_4 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {lines}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_3 = tmp_6;
+        generator_3 = tmp_4;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -4040,11 +2363,9 @@ void diff_bytes::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_comp_1340_8);
     snakehead::trace(t, this->_dyn_line_1343_4);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->result_1);
-    snakehead::trace(t, this->tmp_4);
+    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->generator_2);
     snakehead::trace(t, this->result_2);
     snakehead::trace(t, this->result_3);
@@ -4053,10 +2374,10 @@ void diff_bytes::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->result_6);
     snakehead::trace(t, this->snk_u);
     snakehead::trace(t, this->result_7);
+    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->tmp_8);
     snakehead::trace(t, this->generator_3);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -4091,111 +2412,13 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        lines = tmp_1;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        num_lines = tmp_2;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        num_blanks_pending = tmp_3;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        num_blanks_to_yield = tmp_4;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        s = tmp_5;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        from_line = tmp_6;
-        // L1446: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from a
-        //        differencing iterator, processes them and yields them.  When it can
-        //        it yields both a "from" and a "to" line, otherwise it will yield one
-        //        or the other.  In addition to yielding the lines of from/to text, a
-        //        boolean flag is yielded to indicate if the text line(s) have
-        //        differences in them.
-        //        """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        to_line = tmp_7;
+        lines = snakehead::dyn::unbound();
+        num_lines = snakehead::dyn::unbound();
+        num_blanks_pending = snakehead::dyn::unbound();
+        num_blanks_to_yield = snakehead::dyn::unbound();
+        s = snakehead::dyn::unbound();
+        from_line = snakehead::dyn::unbound();
+        to_line = snakehead::dyn::unbound();
         lines = snakehead::box(snakehead::list<snakehead::Any>());
         num_lines = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)),
                                                                    snakehead::box(snakehead::Int(0))});
@@ -4208,21 +2431,21 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
             // L1462: while len(lines) < 4:
             //            lines.append(next(diff_lines_iterator, 'X'))
             while (true) {
-                tmp_8 = snakehead::dyn::len(lines);
+                tmp_1 = snakehead::dyn::len(lines);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                if (!(tmp_8 < 4))
+                if (!(tmp_1 < 4))
                     break;
                 // L1463: lines.append(next(diff_lines_iterator, 'X'))
-                tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(42), "",
+                tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(42), "",
                                             {diff_lines_iterator, snakehead::box(snakehead::str("X"))});
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::dyn::callmethod(site_append_1, lines, {tmp_9});
+                snakehead::dyn::callmethod(site_append_1, lines, {tmp_2});
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
@@ -4231,27 +2454,27 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
             // L1464: s = ''.join([line[0] for line in lines])
             snk_h_comp_1464_20 = snakehead::list<snakehead::str>();
             // L1464: [line[0] for line in lines])
-            tmp_10 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                 {lines}));
+            tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                {lines}));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            generator_1 = tmp_10;
+            generator_1 = tmp_3;
             while (generator_1->next(snk_h_v_line_1464_20)) {
                 // L1464: [line[0] for line in lines])
-                tmp_11 = snakehead::dyn::getitem(snk_h_v_line_1464_20,
-                                                 snakehead::box(snakehead::Int(0)));
+                tmp_4 = snakehead::dyn::getitem(snk_h_v_line_1464_20,
+                                                snakehead::box(snakehead::Int(0)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_12 = snakehead::dyn::to_str(tmp_11);
+                tmp_5 = snakehead::dyn::to_str(tmp_4);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snk_h_comp_1464_20.append(tmp_12);
+                snk_h_comp_1464_20.append(tmp_5);
             }
             if (snakehead::raised()) {
                 state = -1;
@@ -4310,18 +2533,18 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
             //            # unchanged text, yield it to both sides
             //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
             //            continue
-            tmp_13 = snakehead::dyn::callmethod(site_startswith_1, s,
-                                                {snakehead::box(snakehead::str("X"))});
+            tmp_6 = snakehead::dyn::callmethod(site_startswith_1, s,
+                                               {snakehead::box(snakehead::str("X"))});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_14 = snakehead::dyn::truth(tmp_13);
+            tmp_7 = snakehead::dyn::truth(tmp_6);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (tmp_14) {
+            if (tmp_7) {
                 num_blanks_to_yield = num_blanks_pending;
             } else {
                 // L1470: elif s.startswith('-?+?'):
@@ -4371,18 +2594,18 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                 //            # unchanged text, yield it to both sides
                 //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                 //            continue
-                tmp_15 = snakehead::dyn::callmethod(site_startswith_2, s,
-                                                    {snakehead::box(snakehead::str("-?+?"))});
+                tmp_8 = snakehead::dyn::callmethod(site_startswith_2, s,
+                                                   {snakehead::box(snakehead::str("-?+?"))});
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_16 = snakehead::dyn::truth(tmp_15);
+                tmp_9 = snakehead::dyn::truth(tmp_8);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                if (tmp_16) {
+                if (tmp_9) {
                     // L1472: yield _make_line(lines,'?',0,num_lines), _make_line(lines,'?',1,num_lines), True
                     _make_line_1 = ::snk::difflib::_make_line(lines,
                                                               snakehead::box(snakehead::str("?")),
@@ -4454,26 +2677,26 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                     //            # unchanged text, yield it to both sides
                     //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                     //            continue
-                    tmp_17 = snakehead::dyn::callmethod(site_startswith_3, s,
+                    tmp_10 = snakehead::dyn::callmethod(site_startswith_3, s,
                                                         {snakehead::box(snakehead::str("--++"))});
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    tmp_18 = snakehead::dyn::truth(tmp_17);
+                    tmp_11 = snakehead::dyn::truth(tmp_10);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    if (tmp_18) {
+                    if (tmp_11) {
                         // L1477: num_blanks_pending -= 1
-                        tmp_19 = snakehead::dyn::isub(num_blanks_pending,
+                        tmp_12 = snakehead::dyn::isub(num_blanks_pending,
                                                       snakehead::box(snakehead::Int(1)));
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        num_blanks_pending = tmp_19;
+                        num_blanks_pending = tmp_12;
                         // L1478: yield _make_line(lines,'-',0,num_lines), None, True
                         _make_line_3 = ::snk::difflib::_make_line(lines,
                                                                   snakehead::box(snakehead::str("-")),
@@ -4531,18 +2754,18 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                         //            # unchanged text, yield it to both sides
                         //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                         //            continue
-                        tmp_20 = snakehead::dyn::callmethod(site_startswith_4, s,
+                        tmp_13 = snakehead::dyn::callmethod(site_startswith_4, s,
                                                             {snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("--?+")), snakehead::box(snakehead::str("--+")), snakehead::box(snakehead::str("- "))})});
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        tmp_21 = snakehead::dyn::truth(tmp_20);
+                        tmp_14 = snakehead::dyn::truth(tmp_13);
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        if (tmp_21) {
+                        if (tmp_14) {
                             // L1483: from_line,to_line = _make_line(lines,'-',0,num_lines), None
                             _make_line_4 = ::snk::difflib::_make_line(lines,
                                                                       snakehead::box(snakehead::str("-")),
@@ -4557,13 +2780,13 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                             from_line = values_2.first;
                             to_line = values_2.second;
                             // L1484: num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
-                            tmp_22 = snakehead::dyn::sub(num_blanks_pending,
+                            tmp_15 = snakehead::dyn::sub(num_blanks_pending,
                                                          snakehead::box(snakehead::Int(1)));
                             if (snakehead::raised()) {
                                 state = -1;
                                 return snakehead::raised_out(this);
                             }
-                            values_3 = std::pair<snakehead::Any, snakehead::Any>{tmp_22,
+                            values_3 = std::pair<snakehead::Any, snakehead::Any>{tmp_15,
                                                                                  snakehead::box(snakehead::Int(0))};
                             num_blanks_to_yield = values_3.first;
                             num_blanks_pending = values_3.second;
@@ -4600,18 +2823,18 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                             //            # unchanged text, yield it to both sides
                             //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                             //            continue
-                            tmp_23 = snakehead::dyn::callmethod(site_startswith_5, s,
+                            tmp_16 = snakehead::dyn::callmethod(site_startswith_5, s,
                                                                 {snakehead::box(snakehead::str("-+?"))});
                             if (snakehead::raised()) {
                                 state = -1;
                                 return snakehead::raised_out(this);
                             }
-                            tmp_24 = snakehead::dyn::truth(tmp_23);
+                            tmp_17 = snakehead::dyn::truth(tmp_16);
                             if (snakehead::raised()) {
                                 state = -1;
                                 return snakehead::raised_out(this);
                             }
-                            if (tmp_24) {
+                            if (tmp_17) {
                                 // L1487: yield _make_line(lines,None,0,num_lines), _make_line(lines,'?',1,num_lines), True
                                 _make_line_5 = ::snk::difflib::_make_line(lines, snakehead::Any(),
                                                                           snakehead::box(snakehead::Int(0)),
@@ -4667,18 +2890,18 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                 //            # unchanged text, yield it to both sides
                                 //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                 //            continue
-                                tmp_25 = snakehead::dyn::callmethod(site_startswith_6, s,
+                                tmp_18 = snakehead::dyn::callmethod(site_startswith_6, s,
                                                                     {snakehead::box(snakehead::str("-?+"))});
                                 if (snakehead::raised()) {
                                     state = -1;
                                     return snakehead::raised_out(this);
                                 }
-                                tmp_26 = snakehead::dyn::truth(tmp_25);
+                                tmp_19 = snakehead::dyn::truth(tmp_18);
                                 if (snakehead::raised()) {
                                     state = -1;
                                     return snakehead::raised_out(this);
                                 }
-                                if (tmp_26) {
+                                if (tmp_19) {
                                     // L1491: yield _make_line(lines,'?',0,num_lines), _make_line(lines,None,1,num_lines), True
                                     _make_line_7 = ::snk::difflib::_make_line(lines,
                                                                               snakehead::box(snakehead::str("?")),
@@ -4731,26 +2954,26 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                     //            # unchanged text, yield it to both sides
                                     //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                     //            continue
-                                    tmp_27 = snakehead::dyn::callmethod(site_startswith_7, s,
+                                    tmp_20 = snakehead::dyn::callmethod(site_startswith_7, s,
                                                                         {snakehead::box(snakehead::str("-"))});
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    tmp_28 = snakehead::dyn::truth(tmp_27);
+                                    tmp_21 = snakehead::dyn::truth(tmp_20);
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    if (tmp_28) {
+                                    if (tmp_21) {
                                         // L1495: num_blanks_pending -= 1
-                                        tmp_29 = snakehead::dyn::isub(num_blanks_pending,
+                                        tmp_22 = snakehead::dyn::isub(num_blanks_pending,
                                                                       snakehead::box(snakehead::Int(1)));
                                         if (snakehead::raised()) {
                                             state = -1;
                                             return snakehead::raised_out(this);
                                         }
-                                        num_blanks_pending = tmp_29;
+                                        num_blanks_pending = tmp_22;
                                         // L1496: yield _make_line(lines,'-',0,num_lines), None, True
                                         _make_line_9 = ::snk::difflib::_make_line(lines,
                                                                                   snakehead::box(snakehead::str("-")),
@@ -4790,28 +3013,28 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                         //            # unchanged text, yield it to both sides
                                         //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                         //            continue
-                                        tmp_30 = snakehead::dyn::callmethod(site_startswith_8, s,
+                                        tmp_23 = snakehead::dyn::callmethod(site_startswith_8, s,
                                                                             {snakehead::box(snakehead::str("+--"))});
                                         if (snakehead::raised()) {
                                             state = -1;
                                             return snakehead::raised_out(this);
                                         }
-                                        tmp_31 = snakehead::dyn::truth(tmp_30);
+                                        tmp_24 = snakehead::dyn::truth(tmp_23);
                                         if (snakehead::raised()) {
                                             state = -1;
                                             return snakehead::raised_out(this);
                                         }
-                                        if (tmp_31) {
+                                        if (tmp_24) {
                                             // L1501: num_blanks_pending += 1
-                                            tmp_32 = snakehead::dyn::iadd(num_blanks_pending,
+                                            tmp_25 = snakehead::dyn::iadd(num_blanks_pending,
                                                                           snakehead::box(snakehead::Int(1)));
                                             if (snakehead::raised()) {
                                                 state = -1;
                                                 return snakehead::raised_out(this);
                                             }
-                                            num_blanks_pending = tmp_32;
+                                            num_blanks_pending = tmp_25;
                                             // L1502: yield None, _make_line(lines,'+',1,num_lines), True
-                                            tmp_33 = snakehead::Any();
+                                            tmp_26 = snakehead::Any();
                                             _make_line_10 = ::snk::difflib::_make_line(lines,
                                                                                        snakehead::box(snakehead::str("+")),
                                                                                        snakehead::box(snakehead::Int(1)),
@@ -4821,7 +3044,7 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                                 return snakehead::raised_out(this);
                                             }
                                             snakehead::shadow::root<1>(snk_roots_,
-                                                                       out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_33, _make_line_10, snakehead::box(true)}));
+                                                                       out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_26, _make_line_10, snakehead::box(true)}));
                                             state = 6;
                                             return true;
                                         case 6:;
@@ -4844,21 +3067,21 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                             //            # unchanged text, yield it to both sides
                                             //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                             //            continue
-                                            tmp_34 = snakehead::dyn::callmethod(site_startswith_9,
+                                            tmp_27 = snakehead::dyn::callmethod(site_startswith_9,
                                                                                 s,
                                                                                 {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("+ ")), snakehead::box(snakehead::str("+-"))})});
                                             if (snakehead::raised()) {
                                                 state = -1;
                                                 return snakehead::raised_out(this);
                                             }
-                                            tmp_35 = snakehead::dyn::truth(tmp_34);
+                                            tmp_28 = snakehead::dyn::truth(tmp_27);
                                             if (snakehead::raised()) {
                                                 state = -1;
                                                 return snakehead::raised_out(this);
                                             }
-                                            if (tmp_35) {
+                                            if (tmp_28) {
                                                 // L1506: from_line, to_line = None, _make_line(lines,'+',1,num_lines)
-                                                tmp_36 = snakehead::Any();
+                                                tmp_29 = snakehead::Any();
                                                 _make_line_11 = ::snk::difflib::_make_line(lines,
                                                                                            snakehead::box(snakehead::str("+")),
                                                                                            snakehead::box(snakehead::Int(1)),
@@ -4867,18 +3090,18 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                                     state = -1;
                                                     return snakehead::raised_out(this);
                                                 }
-                                                values_4 = std::pair<snakehead::Any, snakehead::Any>{tmp_36,
+                                                values_4 = std::pair<snakehead::Any, snakehead::Any>{tmp_29,
                                                                                                      _make_line_11};
                                                 from_line = values_4.first;
                                                 to_line = values_4.second;
                                                 // L1507: num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
-                                                tmp_37 = snakehead::dyn::add(num_blanks_pending,
+                                                tmp_30 = snakehead::dyn::add(num_blanks_pending,
                                                                              snakehead::box(snakehead::Int(1)));
                                                 if (snakehead::raised()) {
                                                     state = -1;
                                                     return snakehead::raised_out(this);
                                                 }
-                                                values_5 = std::pair<snakehead::Any, snakehead::Any>{tmp_37,
+                                                values_5 = std::pair<snakehead::Any, snakehead::Any>{tmp_30,
                                                                                                      snakehead::box(snakehead::Int(0))};
                                                 num_blanks_to_yield = values_5.first;
                                                 num_blanks_pending = values_5.second;
@@ -4892,29 +3115,29 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                                 //            # unchanged text, yield it to both sides
                                                 //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                                 //            continue
-                                                tmp_38 = snakehead::dyn::callmethod(site_startswith_10,
+                                                tmp_31 = snakehead::dyn::callmethod(site_startswith_10,
                                                                                     s,
                                                                                     {snakehead::box(snakehead::str("+"))});
                                                 if (snakehead::raised()) {
                                                     state = -1;
                                                     return snakehead::raised_out(this);
                                                 }
-                                                tmp_39 = snakehead::dyn::truth(tmp_38);
+                                                tmp_32 = snakehead::dyn::truth(tmp_31);
                                                 if (snakehead::raised()) {
                                                     state = -1;
                                                     return snakehead::raised_out(this);
                                                 }
-                                                if (tmp_39) {
+                                                if (tmp_32) {
                                                     // L1510: num_blanks_pending += 1
-                                                    tmp_40 = snakehead::dyn::iadd(num_blanks_pending,
+                                                    tmp_33 = snakehead::dyn::iadd(num_blanks_pending,
                                                                                   snakehead::box(snakehead::Int(1)));
                                                     if (snakehead::raised()) {
                                                         state = -1;
                                                         return snakehead::raised_out(this);
                                                     }
-                                                    num_blanks_pending = tmp_40;
+                                                    num_blanks_pending = tmp_33;
                                                     // L1511: yield None, _make_line(lines,'+',1,num_lines), True
-                                                    tmp_41 = snakehead::Any();
+                                                    tmp_34 = snakehead::Any();
                                                     _make_line_12 = ::snk::difflib::_make_line(lines,
                                                                                                snakehead::box(snakehead::str("+")),
                                                                                                snakehead::box(snakehead::Int(1)),
@@ -4924,7 +3147,7 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                                         return snakehead::raised_out(this);
                                                     }
                                                     snakehead::shadow::root<1>(snk_roots_,
-                                                                               out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_41, _make_line_12, snakehead::box(true)}));
+                                                                               out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_34, _make_line_12, snakehead::box(true)}));
                                                     state = 7;
                                                     return true;
                                                 case 7:;
@@ -4938,28 +3161,28 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
                                                     //            # unchanged text, yield it to both sides
                                                     //            yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
                                                     //            continue
-                                                    tmp_42 = snakehead::dyn::callmethod(site_startswith_11,
+                                                    tmp_35 = snakehead::dyn::callmethod(site_startswith_11,
                                                                                         s,
                                                                                         {snakehead::box(snakehead::str(" "))});
                                                     if (snakehead::raised()) {
                                                         state = -1;
                                                         return snakehead::raised_out(this);
                                                     }
-                                                    tmp_43 = snakehead::dyn::truth(tmp_42);
+                                                    tmp_36 = snakehead::dyn::truth(tmp_35);
                                                     if (snakehead::raised()) {
                                                         state = -1;
                                                         return snakehead::raised_out(this);
                                                     }
-                                                    if (tmp_43) {
+                                                    if (tmp_36) {
                                                         // L1515: yield _make_line(lines[:],None,0,num_lines),_make_line(lines,None,1,num_lines),False
-                                                        tmp_44 = snakehead::dyn::run(snakehead::dyn::Op(44),
+                                                        tmp_37 = snakehead::dyn::run(snakehead::dyn::Op(44),
                                                                                      "",
                                                                                      {lines, snakehead::Any(), snakehead::Any(), snakehead::Any()});
                                                         if (snakehead::raised()) {
                                                             state = -1;
                                                             return snakehead::raised_out(this);
                                                         }
-                                                        _make_line_13 = ::snk::difflib::_make_line(tmp_44,
+                                                        _make_line_13 = ::snk::difflib::_make_line(tmp_37,
                                                                                                    snakehead::Any(),
                                                                                                    snakehead::box(snakehead::Int(0)),
                                                                                                    num_lines);
@@ -5000,21 +3223,21 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
             //            num_blanks_to_yield += 1
             //            yield None,('','\n'),True
             while (true) {
-                tmp_45 = snakehead::dyn::lt(num_blanks_to_yield, snakehead::box(snakehead::Int(0)));
+                tmp_38 = snakehead::dyn::lt(num_blanks_to_yield, snakehead::box(snakehead::Int(0)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                if (!tmp_45)
+                if (!tmp_38)
                     break;
                 // L1520: num_blanks_to_yield += 1
-                tmp_46 = snakehead::dyn::iadd(num_blanks_to_yield,
+                tmp_39 = snakehead::dyn::iadd(num_blanks_to_yield,
                                               snakehead::box(snakehead::Int(1)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                num_blanks_to_yield = tmp_46;
+                num_blanks_to_yield = tmp_39;
                 // L1521: yield None,('','\n'),True
                 snakehead::shadow::root<1>(snk_roots_,
                                            out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::Any(), snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("\n"))}), snakehead::box(true)}));
@@ -5030,21 +3253,21 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
             //            num_blanks_to_yield -= 1
             //            yield ('','\n'),None,True
             while (true) {
-                tmp_47 = snakehead::dyn::gt(num_blanks_to_yield, snakehead::box(snakehead::Int(0)));
+                tmp_40 = snakehead::dyn::gt(num_blanks_to_yield, snakehead::box(snakehead::Int(0)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                if (!tmp_47)
+                if (!tmp_40)
                     break;
                 // L1523: num_blanks_to_yield -= 1
-                tmp_48 = snakehead::dyn::isub(num_blanks_to_yield,
+                tmp_41 = snakehead::dyn::isub(num_blanks_to_yield,
                                               snakehead::box(snakehead::Int(1)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                num_blanks_to_yield = tmp_48;
+                num_blanks_to_yield = tmp_41;
                 // L1524: yield ('','\n'),None,True
                 snakehead::shadow::root<1>(snk_roots_,
                                            out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::str("")), snakehead::box(snakehead::str("\n"))}), snakehead::Any(), snakehead::box(true)}));
@@ -5060,34 +3283,34 @@ bool _line_iterator::snk_h_step(snakehead::Any& out)
             //            return
             //        else:
             //            yield from_line,to_line,True
-            tmp_49 = snakehead::dyn::callmethod(site_startswith_12, s,
+            tmp_42 = snakehead::dyn::callmethod(site_startswith_12, s,
                                                 {snakehead::box(snakehead::str("X"))});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_50 = snakehead::dyn::truth(tmp_49);
+            tmp_43 = snakehead::dyn::truth(tmp_42);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (tmp_50) {
+            if (tmp_43) {
                 state = -1;
                 return false;
             } else {
                 // L1528: yield from_line,to_line,True
-                tmp_51 = snakehead::dyn::bound(from_line, "from_line");
+                tmp_44 = snakehead::dyn::bound(from_line, "from_line");
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_52 = snakehead::dyn::bound(to_line, "to_line");
+                tmp_45 = snakehead::dyn::bound(to_line, "to_line");
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
                 snakehead::shadow::root<1>(snk_roots_,
-                                           out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_51, tmp_52, snakehead::box(true)}));
+                                           out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{tmp_44, tmp_45, snakehead::box(true)}));
                 state = 11;
                 return true;
             case 11:;
@@ -5133,57 +3356,50 @@ void _line_iterator::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->to_line);
     snakehead::trace(t, this->snk_h_v_line_1464_20);
     snakehead::trace(t, this->snk_h_comp_1464_20);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_8);
     snakehead::trace(t, this->tmp_9);
     snakehead::trace(t, this->tmp_10);
-    snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tmp_11);
-    snakehead::trace(t, this->tmp_12);
     snakehead::trace(t, this->tmp_13);
     snakehead::trace(t, this->tmp_14);
-    snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_16);
     snakehead::trace(t, this->tmp_17);
     snakehead::trace(t, this->tmp_18);
+    snakehead::trace(t, this->tmp_19);
     snakehead::trace(t, this->tmp_20);
     snakehead::trace(t, this->tmp_21);
     snakehead::trace(t, this->tmp_23);
     snakehead::trace(t, this->tmp_24);
-    snakehead::trace(t, this->tmp_25);
-    snakehead::trace(t, this->tmp_26);
     snakehead::trace(t, this->tmp_27);
     snakehead::trace(t, this->tmp_28);
-    snakehead::trace(t, this->tmp_30);
     snakehead::trace(t, this->tmp_31);
-    snakehead::trace(t, this->tmp_34);
+    snakehead::trace(t, this->tmp_32);
     snakehead::trace(t, this->tmp_35);
-    snakehead::trace(t, this->tmp_38);
-    snakehead::trace(t, this->tmp_39);
-    snakehead::trace(t, this->tmp_42);
-    snakehead::trace(t, this->tmp_43);
-    snakehead::trace(t, this->tmp_44);
+    snakehead::trace(t, this->tmp_36);
+    snakehead::trace(t, this->tmp_37);
     snakehead::trace(t, this->_make_line_13);
     snakehead::trace(t, this->_make_line_14);
-    snakehead::trace(t, this->tmp_40);
-    snakehead::trace(t, this->tmp_41);
+    snakehead::trace(t, this->tmp_33);
+    snakehead::trace(t, this->tmp_34);
     snakehead::trace(t, this->_make_line_12);
-    snakehead::trace(t, this->tmp_36);
+    snakehead::trace(t, this->tmp_29);
     snakehead::trace(t, this->_make_line_11);
     snakehead::trace(t, this->values_4);
-    snakehead::trace(t, this->tmp_37);
+    snakehead::trace(t, this->tmp_30);
     snakehead::trace(t, this->values_5);
-    snakehead::trace(t, this->tmp_32);
-    snakehead::trace(t, this->tmp_33);
+    snakehead::trace(t, this->tmp_25);
+    snakehead::trace(t, this->tmp_26);
     snakehead::trace(t, this->_make_line_10);
-    snakehead::trace(t, this->tmp_29);
+    snakehead::trace(t, this->tmp_22);
     snakehead::trace(t, this->_make_line_9);
     snakehead::trace(t, this->_make_line_7);
     snakehead::trace(t, this->_make_line_8);
@@ -5191,20 +3407,20 @@ void _line_iterator::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_make_line_6);
     snakehead::trace(t, this->_make_line_4);
     snakehead::trace(t, this->values_2);
-    snakehead::trace(t, this->tmp_22);
+    snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->values_3);
-    snakehead::trace(t, this->tmp_19);
+    snakehead::trace(t, this->tmp_12);
     snakehead::trace(t, this->_make_line_3);
     snakehead::trace(t, this->_make_line_1);
     snakehead::trace(t, this->_make_line_2);
+    snakehead::trace(t, this->tmp_38);
+    snakehead::trace(t, this->tmp_39);
+    snakehead::trace(t, this->tmp_40);
+    snakehead::trace(t, this->tmp_41);
+    snakehead::trace(t, this->tmp_42);
+    snakehead::trace(t, this->tmp_43);
+    snakehead::trace(t, this->tmp_44);
     snakehead::trace(t, this->tmp_45);
-    snakehead::trace(t, this->tmp_46);
-    snakehead::trace(t, this->tmp_47);
-    snakehead::trace(t, this->tmp_48);
-    snakehead::trace(t, this->tmp_49);
-    snakehead::trace(t, this->tmp_50);
-    snakehead::trace(t, this->tmp_51);
-    snakehead::trace(t, this->tmp_52);
 }
 
 const snakehead::GcType _line_iterator::gc_type{sizeof(_line_iterator),
@@ -5233,104 +3449,13 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromlines = tmp_1;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tolines = tmp_2;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        from_line = tmp_3;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        to_line = tmp_4;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        found_diff = tmp_5;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromDiff = tmp_6;
-        // L1532: """Yields from/to lines of text with a change indication.
-        //
-        //        This function is an iterator.  It itself pulls lines from the line
-        //        iterator.  Its difference from that iterator is that this function
-        //        always yields a pair of from/to text lines (with the change
-        //        indication).  If necessary it will collect single from/to lines
-        //        until it has a matching pair from/to pair to yield.
-        //        """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        to_diff = tmp_7;
+        fromlines = snakehead::dyn::unbound();
+        tolines = snakehead::dyn::unbound();
+        from_line = snakehead::dyn::unbound();
+        to_line = snakehead::dyn::unbound();
+        found_diff = snakehead::dyn::unbound();
+        fromDiff = snakehead::dyn::unbound();
+        to_diff = snakehead::dyn::unbound();
         // L1540: fromlines,tolines=[],[]
         values_1 = std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::list<snakehead::Any>()),
                                                              snakehead::box(snakehead::list<snakehead::Any>())};
@@ -5347,19 +3472,19 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
             //            if to_line is not None:
             //                tolines.append((to_line,found_diff))
             while (true) {
-                tmp_8 = snakehead::dyn::len(fromlines);
+                tmp_1 = snakehead::dyn::len(fromlines);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                or_1 = tmp_8 == 0;
+                or_1 = tmp_1 == 0;
                 if (!or_1) {
-                    tmp_9 = snakehead::dyn::len(tolines);
+                    tmp_2 = snakehead::dyn::len(tolines);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    or_1 = tmp_9 == 0;
+                    or_1 = tmp_2 == 0;
                 }
                 if (!or_1)
                     break;
@@ -5367,14 +3492,14 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
                     [&] {
                         {
                             // L1545: from_line, to_line, found_diff = next(line_iterator)
-                            snakehead::Any tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(42), "",
-                                                                        {line_iterator});
-                            snakehead::shadow::root<2>(snk_roots_, tmp_10);
+                            snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(42), "",
+                                                                       {line_iterator});
+                            snakehead::shadow::root<2>(snk_roots_, tmp_3);
                             if (snakehead::raised())
                                 return;
                             std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                                                snakehead::Any,
-                                                                                                                               snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(tmp_10, 3));
+                                                                                                                               snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(tmp_3, 3));
                             snakehead::shadow::root<3>(snk_roots_, values_2);
                             if (snakehead::raised())
                                 return;
@@ -5415,13 +3540,13 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
                 }
             }
             // L1553: from_line, fromDiff = fromlines.pop(0)
-            tmp_11 = snakehead::dyn::callmethod(site_pop_1, fromlines,
-                                                {snakehead::box(snakehead::Int(0))});
+            tmp_4 = snakehead::dyn::callmethod(site_pop_1, fromlines,
+                                               {snakehead::box(snakehead::Int(0))});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            values_3 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(tmp_11, 2));
+            values_3 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(tmp_4, 2));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -5429,13 +3554,13 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
             from_line = values_3.first;
             fromDiff = values_3.second;
             // L1554: to_line, to_diff = tolines.pop(0)
-            tmp_12 = snakehead::dyn::callmethod(site_pop_2, tolines,
-                                                {snakehead::box(snakehead::Int(0))});
+            tmp_5 = snakehead::dyn::callmethod(site_pop_2, tolines,
+                                               {snakehead::box(snakehead::Int(0))});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            values_4 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(tmp_12, 2));
+            values_4 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(tmp_5, 2));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
@@ -5445,12 +3570,12 @@ bool _line_pair_iterator::snk_h_step(snakehead::Any& out)
             // L1555: yield (from_line,to_line,fromDiff or to_diff)
             snk_h_boolop_1555_33 = fromDiff;
             // L1555: fromDiff or to_diff)
-            tmp_13 = snakehead::dyn::truth(snk_h_boolop_1555_33);
+            tmp_6 = snakehead::dyn::truth(snk_h_boolop_1555_33);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (!tmp_13) {
+            if (!tmp_6) {
                 snk_h_boolop_1555_33 = to_diff;
             }
             snakehead::shadow::root<1>(snk_roots_,
@@ -5498,22 +3623,15 @@ void _line_pair_iterator::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->fromDiff);
     snakehead::trace(t, this->to_diff);
     snakehead::trace(t, this->snk_h_boolop_1555_33);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_8);
+    snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->or_1);
-    snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->tmp_11);
+    snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->values_3);
-    snakehead::trace(t, this->tmp_12);
+    snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->values_4);
-    snakehead::trace(t, this->tmp_13);
+    snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->returning);
 }
 
@@ -5575,22 +3693,22 @@ bool _mdiff::body_2(snakehead::Any& out)
         //                lines_to_write -= 1
         //            yield from_line, to_line, found_diff
         while (true) {
-            tmp_27 = snakehead::dyn::truth(lines_to_write);
+            tmp_18 = snakehead::dyn::truth(lines_to_write);
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (!tmp_27)
+            if (!tmp_18)
                 break;
             // L1636: from_line, to_line, found_diff = next(line_pair_iterator)
-            tmp_28 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {line_pair_iterator});
+            tmp_19 = snakehead::dyn::run(snakehead::dyn::Op(42), "", {line_pair_iterator});
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
             values_3 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                     snakehead::Any,
-                                                    snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(tmp_28, 3));
+                                                    snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(tmp_19, 3));
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
@@ -5602,27 +3720,27 @@ bool _mdiff::body_2(snakehead::Any& out)
             //            lines_to_write = context-1
             //        else:
             //            lines_to_write -= 1
-            tmp_29 = snakehead::dyn::truth(found_diff);
+            tmp_20 = snakehead::dyn::truth(found_diff);
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_29) {
+            if (tmp_20) {
                 // L1639: lines_to_write = context-1
-                tmp_30 = snakehead::dyn::sub(context, snakehead::box(snakehead::Int(1)));
+                tmp_21 = snakehead::dyn::sub(context, snakehead::box(snakehead::Int(1)));
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                lines_to_write = tmp_30;
+                lines_to_write = tmp_21;
             } else {
                 // L1641: lines_to_write -= 1
-                tmp_31 = snakehead::dyn::isub(lines_to_write, snakehead::box(snakehead::Int(1)));
+                tmp_22 = snakehead::dyn::isub(lines_to_write, snakehead::box(snakehead::Int(1)));
                 if (snakehead::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                lines_to_write = tmp_31;
+                lines_to_write = tmp_22;
             }
             // L1642: yield from_line, to_line, found_diff
             out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any,
@@ -5653,361 +3771,28 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        diff_lines_iterator = tmp_1;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        line_pair_iterator = tmp_2;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        lines_to_write = tmp_3;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        index = tmp_4;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        contextLines = tmp_5;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        found_diff = tmp_6;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        from_line = tmp_7;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_8 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        to_line = tmp_8;
-        // L1560: r"""Returns generator yielding marked up from/to side by side differences.
-        //
-        //        Arguments:
-        //        fromlines -- list of text lines to compared to tolines
-        //        tolines -- list of text lines to be compared to fromlines
-        //        context -- number of context lines to display on each side of difference,
-        //                   if None, all from/to text lines will be generated.
-        //        linejunk -- passed on to ndiff (see ndiff documentation)
-        //        charjunk -- passed on to ndiff (see ndiff documentation)
-        //
-        //        This function returns an iterator which returns a tuple:
-        //        (from line tuple, to line tuple, boolean flag)
-        //
-        //        from/to line tuple -- (line num, line text)
-        //            line num -- integer or None (to indicate a context separation)
-        //            line text -- original line text with following markers inserted:
-        //                '\0+' -- marks start of added text
-        //                '\0-' -- marks start of deleted text
-        //                '\0^' -- marks start of changed text
-        //                '\1' -- marks end of added/deleted/changed text
-        //
-        //        boolean flag -- None indicates context separation, True indicates
-        //            either "from" or "to" line contains a change, otherwise False.
-        //
-        //        This function/iterator was originally developed to generate side by side
-        //        file difference for making HTML pages (see HtmlDiff class for example
-        //        usage).
-        //
-        //        Note, this function utilizes the ndiff function to generate the side by
-        //        side difference markup.  Optional ndiff arguments may be passed to this
-        //        function and they in turn will be passed to ndiff.
-        //        """
-        tmp_9 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i = tmp_9;
+        diff_lines_iterator = snakehead::dyn::unbound();
+        line_pair_iterator = snakehead::dyn::unbound();
+        lines_to_write = snakehead::dyn::unbound();
+        index = snakehead::dyn::unbound();
+        contextLines = snakehead::dyn::unbound();
+        found_diff = snakehead::dyn::unbound();
+        from_line = snakehead::dyn::unbound();
+        to_line = snakehead::dyn::unbound();
+        i = snakehead::dyn::unbound();
         // L1559: IS_CHARACTER_JUNK):
-        tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(49), "omitted", {});
+        tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "omitted", {});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_11 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                                                             {charjunk, tmp_10}));
+        tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
+                                                            {charjunk, tmp_1}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        if (tmp_11) {
+        if (tmp_2) {
             charjunk = ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk;
         }
         // L1593: diff_lines_iterator = ndiff(fromlines,tolines,linejunk,charjunk)
@@ -6016,13 +3801,13 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
         line_pair_iterator = snakehead::dyn::from_iterator(snakehead::make<::snk::difflib::_line_pair_iterator>(snakehead::dyn::from_iterator(snakehead::make<::snk::difflib::_line_iterator>(diff_lines_iterator))));
         if (context.is_none()) {
             // L1599: yield from line_pair_iterator
-            tmp_12 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                 {line_pair_iterator}));
+            tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                {line_pair_iterator}));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            generator_1 = tmp_12;
+            generator_1 = tmp_3;
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
@@ -6034,23 +3819,23 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
             }
         } else {
             // L1603: context += 1
-            tmp_13 = snakehead::dyn::iadd(context, snakehead::box(snakehead::Int(1)));
+            tmp_4 = snakehead::dyn::iadd(context, snakehead::box(snakehead::Int(1)));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            context = tmp_13;
+            context = tmp_4;
             lines_to_write = snakehead::box(snakehead::Int(0));
             while (true) {
                 // L1609: index, contextLines = 0, [None]*(context)
-                tmp_15 = snakehead::box(snakehead::Int(0));
-                tmp_14 = snakehead::dyn::mul(snakehead::box(snakehead::list<snakehead::Any>{snakehead::Any()}),
-                                             context);
+                tmp_6 = snakehead::box(snakehead::Int(0));
+                tmp_5 = snakehead::dyn::mul(snakehead::box(snakehead::list<snakehead::Any>{snakehead::Any()}),
+                                            context);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_15, tmp_14};
+                values_1 = std::pair<snakehead::Any, snakehead::Any>{tmp_6, tmp_5};
                 index = values_1.first;
                 contextLines = values_1.second;
                 found_diff = snakehead::box(false);
@@ -6063,27 +3848,27 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                 //            contextLines[i] = (from_line, to_line, found_diff)
                 //            index += 1
                 while (true) {
-                    tmp_16 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
-                                                                         {found_diff, snakehead::box(false)}));
+                    tmp_7 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
+                                                                        {found_diff, snakehead::box(false)}));
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    if (!tmp_16)
+                    if (!tmp_7)
                         break;
                     snakehead::try_(
                         [&] {
                             {
                                 // L1613: from_line, to_line, found_diff = next(line_pair_iterator)
-                                snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(42),
-                                                                            "",
-                                                                            {line_pair_iterator});
-                                snakehead::shadow::root<2>(snk_roots_, tmp_17);
+                                snakehead::Any tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(42),
+                                                                           "",
+                                                                           {line_pair_iterator});
+                                snakehead::shadow::root<2>(snk_roots_, tmp_8);
                                 if (snakehead::raised())
                                     return;
                                 std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_2 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                                                    snakehead::Any,
-                                                                                                                                   snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(tmp_17, 3));
+                                                                                                                                   snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(tmp_8, 3));
                                 snakehead::shadow::root<3>(snk_roots_, values_2);
                                 if (snakehead::raised())
                                     return;
@@ -6107,12 +3892,12 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                         return false;
                     }
                     // L1616: i = index % context
-                    tmp_18 = snakehead::dyn::mod(index, context);
+                    tmp_9 = snakehead::dyn::mod(index, context);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    i = tmp_18;
+                    i = tmp_9;
                     snakehead::dyn::setitem(contextLines, i,
                                             snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{from_line, to_line, found_diff}));
                     if (snakehead::raised()) {
@@ -6120,12 +3905,12 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                         return snakehead::raised_out(this);
                     }
                     // L1618: index += 1
-                    tmp_19 = snakehead::dyn::iadd(index, snakehead::box(snakehead::Int(1)));
+                    tmp_10 = snakehead::dyn::iadd(index, snakehead::box(snakehead::Int(1)));
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    index = tmp_19;
+                    index = tmp_10;
                 }
                 // L1621: if index > context:
                 //            yield None, None, None
@@ -6133,12 +3918,12 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                 //        else:
                 //            lines_to_write = index
                 //            index = 0
-                tmp_20 = snakehead::dyn::gt(index, context);
+                tmp_11 = snakehead::dyn::gt(index, context);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                if (tmp_20) {
+                if (tmp_11) {
                     // L1622: yield None, None, None
                     snakehead::shadow::root<1>(snk_roots_,
                                                out = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{snakehead::Any(), snakehead::Any(), snakehead::Any()}));
@@ -6160,34 +3945,34 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                 //            yield contextLines[i]
                 //            lines_to_write -= 1
                 while (true) {
-                    tmp_21 = snakehead::dyn::truth(lines_to_write);
+                    tmp_12 = snakehead::dyn::truth(lines_to_write);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    if (!tmp_21)
+                    if (!tmp_12)
                         break;
                     // L1628: i = index % context
-                    tmp_22 = snakehead::dyn::mod(index, context);
+                    tmp_13 = snakehead::dyn::mod(index, context);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    i = tmp_22;
+                    i = tmp_13;
                     // L1629: index += 1
-                    tmp_23 = snakehead::dyn::iadd(index, snakehead::box(snakehead::Int(1)));
+                    tmp_14 = snakehead::dyn::iadd(index, snakehead::box(snakehead::Int(1)));
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    index = tmp_23;
+                    index = tmp_14;
                     // L1630: yield contextLines[i]
-                    tmp_24 = snakehead::dyn::getitem(contextLines, i);
+                    tmp_15 = snakehead::dyn::getitem(contextLines, i);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    snakehead::shadow::root<1>(snk_roots_, out = tmp_24);
+                    snakehead::shadow::root<1>(snk_roots_, out = tmp_15);
                     state = 3;
                     return true;
                 case 3:;
@@ -6196,21 +3981,21 @@ bool _mdiff::snk_h_step(snakehead::Any& out)
                         return snakehead::raised_out(this);
                     }
                     // L1631: lines_to_write -= 1
-                    tmp_25 = snakehead::dyn::isub(lines_to_write,
+                    tmp_16 = snakehead::dyn::isub(lines_to_write,
                                                   snakehead::box(snakehead::Int(1)));
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    lines_to_write = tmp_25;
+                    lines_to_write = tmp_16;
                 }
                 // L1633: lines_to_write = context-1
-                tmp_26 = snakehead::dyn::sub(context, snakehead::box(snakehead::Int(1)));
+                tmp_17 = snakehead::dyn::sub(context, snakehead::box(snakehead::Int(1)));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                lines_to_write = tmp_26;
+                lines_to_write = tmp_17;
                 // L1634: try:
             case 4:;
                 if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
@@ -6281,37 +4066,28 @@ void _mdiff::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_from_1599_8);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->ndiff_1);
     snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->tmp_6);
+    snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->tmp_8);
     snakehead::trace(t, this->tmp_9);
     snakehead::trace(t, this->tmp_10);
     snakehead::trace(t, this->tmp_11);
-    snakehead::trace(t, this->ndiff_1);
+    snakehead::trace(t, this->tmp_12);
     snakehead::trace(t, this->tmp_13);
-    snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_14);
-    snakehead::trace(t, this->values_1);
+    snakehead::trace(t, this->tmp_15);
     snakehead::trace(t, this->tmp_16);
+    snakehead::trace(t, this->tmp_17);
+    snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_18);
     snakehead::trace(t, this->tmp_19);
-    snakehead::trace(t, this->tmp_20);
-    snakehead::trace(t, this->tmp_21);
-    snakehead::trace(t, this->tmp_22);
-    snakehead::trace(t, this->tmp_23);
-    snakehead::trace(t, this->tmp_24);
-    snakehead::trace(t, this->tmp_25);
-    snakehead::trace(t, this->tmp_26);
-    snakehead::trace(t, this->tmp_12);
-    snakehead::trace(t, this->tmp_27);
-    snakehead::trace(t, this->tmp_28);
     snakehead::trace(t, this->values_3);
-    snakehead::trace(t, this->tmp_29);
-    snakehead::trace(t, this->tmp_31);
-    snakehead::trace(t, this->tmp_30);
+    snakehead::trace(t, this->tmp_20);
+    snakehead::trace(t, this->tmp_22);
+    snakehead::trace(t, this->tmp_21);
     snakehead::trace(t, this->returning);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
@@ -6343,32 +4119,32 @@ bool restore::body_1(snakehead::str& out)
             line = _dyn_line_2108_4;
             // L2109: if line[:2] in prefixes:
             //            yield line[2:]
-            tmp_8 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+            tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                         {line, snakehead::Any(), snakehead::box(snakehead::Int(2)), snakehead::Any()});
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_9 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                {tmp_8, prefixes}));
+            tmp_6 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                                {tmp_5, prefixes}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (tmp_9) {
+            if (tmp_6) {
                 // L2110: yield line[2:]
-                tmp_10 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                                             {line, snakehead::box(snakehead::Int(2)), snakehead::Any(), snakehead::Any()});
+                tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+                                            {line, snakehead::box(snakehead::Int(2)), snakehead::Any(), snakehead::Any()});
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_11 = snakehead::dyn::to_str(tmp_10);
+                tmp_8 = snakehead::dyn::to_str(tmp_7);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = tmp_11;
+                out = tmp_8;
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -6399,113 +4175,35 @@ bool restore::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tag = tmp_1;
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        prefixes = tmp_2;
-        // L2081: r"""
-        //        Generate one of the two sequences that generated a delta.
-        //
-        //        Given a `delta` produced by `Differ.compare()` or `ndiff()`, extract
-        //        lines originating from file 1 or 2 (parameter `which`), stripping off line
-        //        prefixes.
-        //
-        //        Examples:
-        //
-        //        >>> diff = ndiff('one\ntwo\nthree\n'.splitlines(keepends=True),
-        //        ...              'ore\ntree\nemu\n'.splitlines(keepends=True))
-        //        >>> diff = list(diff)
-        //        >>> print(''.join(restore(diff, 1)), end="")
-        //        one
-        //        two
-        //        three
-        //        >>> print(''.join(restore(diff, 2)), end="")
-        //        ore
-        //        tree
-        //        emu
-        //        """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        line = tmp_3;
+        tag = snakehead::dyn::unbound();
+        prefixes = snakehead::dyn::unbound();
+        line = snakehead::dyn::unbound();
         snakehead::try_(
             [&] {
                 {
                     // L2103: tag = {1: "- ", 2: "+ "}[int(which)]
-                    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
+                    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
                                                                {snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::str("- ")), snakehead::box(snakehead::Int(2)), snakehead::box(snakehead::str("+ "))});
-                    snakehead::shadow::root<2>(snk_roots_, tmp_4);
+                    snakehead::shadow::root<2>(snk_roots_, tmp_1);
                     if (snakehead::raised())
                         return;
-                    snakehead::Any tmp_5 = snakehead::dyn::getitem(tmp_4, snakehead::box(which));
+                    snakehead::Any tmp_2 = snakehead::dyn::getitem(tmp_1, snakehead::box(which));
                     if (snakehead::raised())
                         return;
-                    tag = tmp_5;
+                    tag = tmp_2;
                 }
             },
             snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
                 // L2105: raise ValueError('unknown delta choice (must be 1 or 2): %r'
                 //                           % which) from None
-                snakehead::Any tmp_6 = snakehead::dyn::mod(snakehead::box(snakehead::str("unknown delta choice (must be 1 or 2): %r")),
+                snakehead::Any tmp_3 = snakehead::dyn::mod(snakehead::box(snakehead::str("unknown delta choice (must be 1 or 2): %r")),
                                                            snakehead::box(which));
-                snakehead::shadow::root<3>(snk_roots_, tmp_6);
+                snakehead::shadow::root<3>(snk_roots_, tmp_3);
                 if (snakehead::raised())
                     return;
-                snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::ValueError>(tmp_6),
+                snakehead::raise(snakehead::with_cause(snakehead::exception_with<snakehead::ValueError>(tmp_3),
                                                        nullptr));
-                snakehead::shadow::root<3>(snk_roots_, tmp_6);
+                snakehead::shadow::root<3>(snk_roots_, tmp_3);
             }));
         if (snakehead::raised()) {
             state = -1;
@@ -6514,12 +4212,12 @@ bool restore::snk_h_step(snakehead::str& out)
         prefixes = snakehead::box(std::pair<snakehead::Any,
                                   snakehead::Any>{snakehead::box(snakehead::str("  ")), tag});
         // L2108: for line in delta:
-        tmp_7 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {delta}));
+        tmp_4 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {delta}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_7;
+        generator_1 = tmp_4;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -6568,14 +4266,11 @@ void restore::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->prefixes);
     snakehead::trace(t, this->line);
     snakehead::trace(t, this->_dyn_line_2108_4);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->tmp_4);
+    snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->tmp_10);
-    snakehead::trace(t, this->tmp_11);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -6610,14 +4305,19 @@ bool Differ_Zudump::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L916: """Generate comparison results for a same-tagged range."""
-        tmp_1 = snakehead::dyn::unbound();
+        i = snakehead::dyn::unbound();
+        tmp_3 = snakehead::box(snakehead::dyn::index_value(lo));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        i = tmp_1;
-        tmp_5 = snakehead::box(snakehead::dyn::index_value(lo));
+        tmp_4 = snakehead::dyn::to_int(tmp_3);
+        if (snakehead::raised()) {
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        _dyn_i_917_8_from_1 = tmp_4;
+        tmp_5 = snakehead::box(snakehead::dyn::index_value(hi));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
@@ -6627,41 +4327,25 @@ bool Differ_Zudump::snk_h_step(snakehead::Any& out)
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_i_917_8_from_1 = tmp_6;
-        tmp_7 = snakehead::box(snakehead::dyn::index_value(hi));
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tmp_8 = snakehead::dyn::to_int(tmp_7);
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        _dyn_i_917_8_to_1 = tmp_8;
+        _dyn_i_917_8_to_1 = tmp_6;
         _dyn_i_917_8_range_1 = snakehead::RangeLoop<true>(_dyn_i_917_8_from_1, _dyn_i_917_8_to_1,
                                                           1);
         for (; _dyn_i_917_8_range_1.next(_dyn_i_917_8); ) {
             i = snakehead::box(_dyn_i_917_8);
             // L918: yield '%s %s' % (tag, x[i])
-            tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "", {tag}));
+            snk_u = snakehead::box(snakehead::str("%s %s"));
+            tmp_1 = snakehead::dyn::getitem(x, i);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_3 = snakehead::dyn::getitem(x, i);
+            snk_u_1 = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tag, tmp_1});
+            tmp_2 = snakehead::dyn::mod(snk_u, snk_u_1);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
-                                                               {tmp_3}));
-            if (snakehead::raised()) {
-                state = -1;
-                return snakehead::raised_out(this);
-            }
-            snakehead::shadow::root<1>(snk_roots_,
-                                       out = snakehead::box(snakehead::format(tmp_2, " ", tmp_4)));
+            snakehead::shadow::root<1>(snk_roots_, out = tmp_2);
             state = 1;
             return true;
         case 1:;
@@ -6703,17 +4387,17 @@ void Differ_Zudump::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->hi);
     snakehead::trace(t, this->i);
     snakehead::trace(t, this->_dyn_i_917_8);
-    snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->_dyn_i_917_8_from_1);
-    snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->_dyn_i_917_8_to_1);
-    snakehead::trace(t, this->_dyn_i_917_8_range_1);
-    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
+    snakehead::trace(t, this->_dyn_i_917_8_from_1);
+    snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->tmp_6);
+    snakehead::trace(t, this->_dyn_i_917_8_to_1);
+    snakehead::trace(t, this->_dyn_i_917_8_range_1);
+    snakehead::trace(t, this->snk_u);
+    snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->snk_u_1);
+    snakehead::trace(t, this->tmp_2);
 }
 
 const snakehead::GcType Differ_Zudump::gc_type{sizeof(Differ_Zudump),
@@ -6774,41 +4458,23 @@ bool Differ_Zuplain_replace::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
+        first = snakehead::dyn::unbound();
+        second = snakehead::dyn::unbound();
+        g = snakehead::dyn::unbound();
         // L921: assert alo < ahi and blo < bhi
-        tmp_1 = snakehead::dyn::unbound();
+        tmp_1 = snakehead::dyn::lt(alo, ahi);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        first = tmp_1;
-        // L921: assert alo < ahi and blo < bhi
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        second = tmp_2;
-        // L921: assert alo < ahi and blo < bhi
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        g = tmp_3;
-        // L921: assert alo < ahi and blo < bhi
-        tmp_4 = snakehead::dyn::lt(alo, ahi);
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        and_1 = tmp_4;
+        and_1 = tmp_1;
         if (and_1) {
-            tmp_5 = snakehead::dyn::lt(blo, bhi);
+            tmp_2 = snakehead::dyn::lt(blo, bhi);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            and_1 = tmp_5;
+            and_1 = tmp_2;
         }
         if (!and_1) {
             snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
@@ -6823,22 +4489,22 @@ bool Differ_Zuplain_replace::snk_h_step(snakehead::Any& out)
         //       else:
         //           first  = self._dump('-', a, alo, ahi)
         //           second = self._dump('+', b, blo, bhi)
-        tmp_6 = snakehead::dyn::sub(bhi, blo);
+        tmp_3 = snakehead::dyn::sub(bhi, blo);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_7 = snakehead::dyn::sub(ahi, alo);
+        tmp_4 = snakehead::dyn::sub(ahi, alo);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_8 = snakehead::dyn::lt(tmp_6, tmp_7);
+        tmp_5 = snakehead::dyn::lt(tmp_3, tmp_4);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        if (tmp_8) {
+        if (tmp_5) {
             // L925: first  = self._dump('+', b, blo, bhi)
             _dump_1 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
             first = snakehead::dyn::from_iterator(_dump_1);
@@ -6860,12 +4526,12 @@ bool Differ_Zuplain_replace::snk_h_step(snakehead::Any& out)
             ++_dyn_g_931_8_it_1;
             g = _dyn_g_931_8;
             // L932: yield from g
-            tmp_9 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
+            tmp_6 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            generator_1 = tmp_9;
+            generator_1 = tmp_6;
         case 1:;
             if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
@@ -6922,21 +4588,18 @@ void Differ_Zuplain_replace::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_g_931_8);
     snakehead::trace(t, this->_dyn_from_932_12);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->and_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->and_1);
     snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->tmp_8);
     snakehead::trace(t, this->_dump_3);
     snakehead::trace(t, this->_dump_4);
     snakehead::trace(t, this->_dump_1);
     snakehead::trace(t, this->_dump_2);
     snakehead::trace(t, this->_dyn_g_931_8_seq_1);
     snakehead::trace(t, this->_dyn_g_931_8_it_1);
-    snakehead::trace(t, this->tmp_9);
+    snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -7004,13 +4667,7 @@ bool Differ_Zufancy_helper::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1027: g = []
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        g = tmp_1;
+        g = snakehead::dyn::unbound();
         g = snakehead::box(snakehead::list<snakehead::Any>());
         // L1028: if alo < ahi:
         //            if blo < bhi:
@@ -7019,22 +4676,22 @@ bool Differ_Zufancy_helper::snk_h_step(snakehead::Any& out)
         //                g = self._dump('-', a, alo, ahi)
         //        elif blo < bhi:
         //            g = self._dump('+', b, blo, bhi)
-        tmp_2 = snakehead::dyn::lt(alo, ahi);
+        tmp_1 = snakehead::dyn::lt(alo, ahi);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        if (tmp_2) {
+        if (tmp_1) {
             // L1029: if blo < bhi:
             //            g = self._plain_replace(a, alo, ahi, b, blo, bhi)
             //        else:
             //            g = self._dump('-', a, alo, ahi)
-            tmp_3 = snakehead::dyn::lt(blo, bhi);
+            tmp_2 = snakehead::dyn::lt(blo, bhi);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (tmp_3) {
+            if (tmp_2) {
                 // L1030: g = self._plain_replace(a, alo, ahi, b, blo, bhi)
                 _plain_replace_1 = self->_plain_replace(a, alo, ahi, b, blo, bhi);
                 g = snakehead::dyn::from_iterator(_plain_replace_1);
@@ -7046,24 +4703,24 @@ bool Differ_Zufancy_helper::snk_h_step(snakehead::Any& out)
         } else {
             // L1033: elif blo < bhi:
             //            g = self._dump('+', b, blo, bhi)
-            tmp_4 = snakehead::dyn::lt(blo, bhi);
+            tmp_3 = snakehead::dyn::lt(blo, bhi);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (tmp_4) {
+            if (tmp_3) {
                 // L1034: g = self._dump('+', b, blo, bhi)
                 _dump_2 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
                 g = snakehead::dyn::from_iterator(_dump_2);
             }
         }
         // L1036: yield from g
-        tmp_5 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
+        tmp_4 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_5;
+        generator_1 = tmp_4;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -7116,13 +4773,12 @@ void Differ_Zufancy_helper::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->g);
     snakehead::trace(t, this->_dyn_from_1036_8);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->_dump_2);
     snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->_dump_2);
+    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->_dump_1);
     snakehead::trace(t, this->_plain_replace_1);
-    snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -7339,604 +4995,32 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        cutoff = tmp_1;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        cruncher = tmp_2;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        crqr = tmp_3;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        cqr = tmp_4;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        cr = tmp_5;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        WINDOW = tmp_6;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        best_i = tmp_7;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_8 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        best_j = tmp_8;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_9 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        dump_i = tmp_9;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_10 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        dump_j = tmp_10;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_11 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        j = tmp_11;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_12 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        aequiv = tmp_12;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_13 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        arange = tmp_13;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_14 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        best_ratio = tmp_14;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_15 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        i = tmp_15;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_16 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        aelt = tmp_16;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_17 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        belt = tmp_17;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_18 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        atags = tmp_18;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_19 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        btags = tmp_19;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_20 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tag = tmp_20;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_21 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        ai1 = tmp_21;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_22 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        ai2 = tmp_22;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_23 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        bj1 = tmp_23;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_24 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        bj2 = tmp_24;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_25 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        la = tmp_25;
-        // L935: r"""
-        //       When replacing one block of lines with another, search the blocks
-        //       for *similar* lines; the best-matching pair (if any) is used as a
-        //       synch point, and intraline difference marking is done on the
-        //       similar pair. Lots of work, but often worth it.
-        //
-        //       Example:
-        //
-        //       >>> d = Differ()
-        //       >>> results = d._fancy_replace(['abcDefghiJkl\n'], 0, 1,
-        //       ...                            ['abcdefGhijkl\n'], 0, 1)
-        //       >>> print(''.join(results), end="")
-        //       - abcDefghiJkl
-        //       ?    ^  ^  ^
-        //       + abcdefGhijkl
-        //       ?    ^  ^  ^
-        //       """
-        tmp_26 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        lb = tmp_26;
+        cutoff = snakehead::dyn::unbound();
+        cruncher = snakehead::dyn::unbound();
+        crqr = snakehead::dyn::unbound();
+        cqr = snakehead::dyn::unbound();
+        cr = snakehead::dyn::unbound();
+        WINDOW = snakehead::dyn::unbound();
+        best_i = snakehead::dyn::unbound();
+        best_j = snakehead::dyn::unbound();
+        dump_i = snakehead::dyn::unbound();
+        dump_j = snakehead::dyn::unbound();
+        j = snakehead::dyn::unbound();
+        aequiv = snakehead::dyn::unbound();
+        arange = snakehead::dyn::unbound();
+        best_ratio = snakehead::dyn::unbound();
+        i = snakehead::dyn::unbound();
+        aelt = snakehead::dyn::unbound();
+        belt = snakehead::dyn::unbound();
+        atags = snakehead::dyn::unbound();
+        btags = snakehead::dyn::unbound();
+        tag = snakehead::dyn::unbound();
+        ai1 = snakehead::dyn::unbound();
+        ai2 = snakehead::dyn::unbound();
+        bj1 = snakehead::dyn::unbound();
+        bj2 = snakehead::dyn::unbound();
+        la = snakehead::dyn::unbound();
+        lb = snakehead::dyn::unbound();
         cutoff = snakehead::box(0.74999);
         // L961: cruncher = SequenceMatcher(self.charjunk)
         sequencematcher_1 = snakehead::init_rooted(snakehead::make<SequenceMatcher>(),
@@ -7949,26 +5033,26 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
         }
         cruncher = snakehead::box(sequencematcher_1);
         // L962: crqr = cruncher.real_quick_ratio
-        tmp_27 = snakehead::dyn::getattr(site_real_quick_ratio_1, cruncher);
+        tmp_1 = snakehead::dyn::getattr(site_real_quick_ratio_1, cruncher);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        crqr = tmp_27;
+        crqr = tmp_1;
         // L963: cqr = cruncher.quick_ratio
-        tmp_28 = snakehead::dyn::getattr(site_quick_ratio_1, cruncher);
+        tmp_2 = snakehead::dyn::getattr(site_quick_ratio_1, cruncher);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        cqr = tmp_28;
+        cqr = tmp_2;
         // L964: cr = cruncher.ratio
-        tmp_29 = snakehead::dyn::getattr(site_ratio_1, cruncher);
+        tmp_3 = snakehead::dyn::getattr(site_ratio_1, cruncher);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        cr = tmp_29;
+        cr = tmp_3;
         WINDOW = snakehead::box(snakehead::Int(10));
         best_i = snakehead::Any();
         best_j = snakehead::Any();
@@ -7976,97 +5060,97 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
         values_1 = std::pair<snakehead::Any, snakehead::Any>{alo, blo};
         dump_i = values_1.first;
         dump_j = values_1.second;
-        tmp_30 = snakehead::box(snakehead::dyn::index_value(blo));
+        tmp_4 = snakehead::box(snakehead::dyn::index_value(blo));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_31 = snakehead::dyn::to_int(tmp_30);
+        tmp_5 = snakehead::dyn::to_int(tmp_4);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_j_969_8_from_1 = tmp_31;
-        tmp_32 = snakehead::box(snakehead::dyn::index_value(bhi));
+        _dyn_j_969_8_from_1 = tmp_5;
+        tmp_6 = snakehead::box(snakehead::dyn::index_value(bhi));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_33 = snakehead::dyn::to_int(tmp_32);
+        tmp_7 = snakehead::dyn::to_int(tmp_6);
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        _dyn_j_969_8_to_1 = tmp_33;
+        _dyn_j_969_8_to_1 = tmp_7;
         _dyn_j_969_8_range_1 = snakehead::RangeLoop<true>(_dyn_j_969_8_from_1, _dyn_j_969_8_to_1,
                                                           1);
         for (; _dyn_j_969_8_range_1.next(_dyn_j_969_8); ) {
             j = snakehead::box(_dyn_j_969_8);
             // L970: cruncher.set_seq2(b[j])
-            tmp_34 = snakehead::dyn::getitem(b, j);
+            tmp_8 = snakehead::dyn::getitem(b, j);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            snakehead::dyn::callmethod(site_set_seq2_1, cruncher, {tmp_34});
+            snakehead::dyn::callmethod(site_set_seq2_1, cruncher, {tmp_8});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
             // L973: aequiv = alo + (j - blo)
-            tmp_35 = snakehead::dyn::sub(j, blo);
+            tmp_9 = snakehead::dyn::sub(j, blo);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_36 = snakehead::dyn::add(alo, tmp_35);
+            tmp_10 = snakehead::dyn::add(alo, tmp_9);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            aequiv = tmp_36;
+            aequiv = tmp_10;
             // L974: arange = range(max(aequiv - WINDOW, dump_i),
             //                      min(aequiv + WINDOW + 1, ahi))
-            tmp_37 = snakehead::dyn::sub(aequiv, WINDOW);
+            tmp_11 = snakehead::dyn::sub(aequiv, WINDOW);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_38 = snakehead::dyn::greater(tmp_37, dump_i);
+            tmp_12 = snakehead::dyn::greater(tmp_11, dump_i);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_39 = snakehead::dyn::add(aequiv, WINDOW);
+            tmp_13 = snakehead::dyn::add(aequiv, WINDOW);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_40 = snakehead::dyn::add(tmp_39, snakehead::box(snakehead::Int(1)));
+            tmp_14 = snakehead::dyn::add(tmp_13, snakehead::box(snakehead::Int(1)));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_41 = snakehead::dyn::lesser(tmp_40, ahi);
+            tmp_15 = snakehead::dyn::lesser(tmp_14, ahi);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_42 = snakehead::dyn::run(snakehead::dyn::Op(49), "range", {tmp_38,
-                    tmp_41});
+            tmp_16 = snakehead::dyn::run(snakehead::dyn::Op(49), "range", {tmp_12,
+                    tmp_15});
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            arange = tmp_42;
+            arange = tmp_16;
             // L976: if not arange: # likely exit if `a` is shorter than `b`
             //           break
-            tmp_43 = snakehead::dyn::truth(arange);
+            tmp_17 = snakehead::dyn::truth(arange);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (!tmp_43) {
+            if (!tmp_17) {
                 break;
             }
             best_ratio = cutoff;
@@ -8078,22 +5162,22 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
             //                 and cqr() > best_ratio
             //                 and cr() > best_ratio):
             //               best_i, best_j, best_ratio = i, j, cr()
-            tmp_44 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+            tmp_18 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
                                                                  {arange}));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            generator_1 = tmp_44;
+            generator_1 = tmp_18;
             while (generator_1->next(_dyn_i_979_12)) {
                 i = _dyn_i_979_12;
                 // L980: cruncher.set_seq1(a[i])
-                tmp_45 = snakehead::dyn::getitem(a, i);
+                tmp_19 = snakehead::dyn::getitem(a, i);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::dyn::callmethod(site_set_seq1_1, cruncher, {tmp_45});
+                snakehead::dyn::callmethod(site_set_seq1_1, cruncher, {tmp_19});
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
@@ -8102,54 +5186,54 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                 //             and cqr() > best_ratio
                 //             and cr() > best_ratio):
                 //           best_i, best_j, best_ratio = i, j, cr()
-                tmp_46 = snakehead::dyn::call(crqr, {});
+                tmp_20 = snakehead::dyn::call(crqr, {});
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_47 = snakehead::dyn::gt(tmp_46, best_ratio);
+                tmp_21 = snakehead::dyn::gt(tmp_20, best_ratio);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                and_1 = tmp_47;
+                and_1 = tmp_21;
                 if (and_1) {
-                    tmp_48 = snakehead::dyn::call(cqr, {});
+                    tmp_22 = snakehead::dyn::call(cqr, {});
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    tmp_49 = snakehead::dyn::gt(tmp_48, best_ratio);
+                    tmp_23 = snakehead::dyn::gt(tmp_22, best_ratio);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
                     and_1 =
-                            tmp_49;
+                            tmp_23;
                 }
                 if (and_1) {
-                    tmp_50 = snakehead::dyn::call(cr, {});
+                    tmp_24 = snakehead::dyn::call(cr, {});
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    tmp_51 = snakehead::dyn::gt(tmp_50, best_ratio);
+                    tmp_25 = snakehead::dyn::gt(tmp_24, best_ratio);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
                     and_1 =
-                            tmp_51;
+                            tmp_25;
                 }
                 if (and_1) {
                     // L986: best_i, best_j, best_ratio = i, j, cr()
-                    tmp_52 = snakehead::dyn::call(cr, {});
+                    tmp_26 = snakehead::dyn::call(cr, {});
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
                     values_2 = std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{i, j,
-                                                                                          tmp_52};
+                                                                                          tmp_26};
                     best_i = std::get<0>(values_2);
                     best_j = std::get<1>(values_2);
                     best_ratio = std::get<2>(values_2);
@@ -8180,17 +5264,17 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                 return snakehead::raised_out(this);
             }
             // L996: aelt, belt = a[best_i], b[best_j]
-            tmp_53 = snakehead::dyn::getitem(a, best_i);
+            tmp_27 = snakehead::dyn::getitem(a, best_i);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_54 = snakehead::dyn::getitem(b, best_j);
+            tmp_28 = snakehead::dyn::getitem(b, best_j);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            values_3 = std::pair<snakehead::Any, snakehead::Any>{tmp_53, tmp_54};
+            values_3 = std::pair<snakehead::Any, snakehead::Any>{tmp_27, tmp_28};
             aelt = values_3.first;
             belt = values_3.second;
             // L997: if aelt != belt:
@@ -8215,12 +5299,12 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
             //       else:
             //           # the synch pair is identical
             //           yield '  ' + aelt
-            tmp_55 = snakehead::dyn::ne(aelt, belt);
+            tmp_29 = snakehead::dyn::ne(aelt, belt);
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            if (tmp_55) {
+            if (tmp_29) {
                 atags = snakehead::box(snakehead::str(""));
                 btags = snakehead::box(snakehead::str(""));
                 snakehead::dyn::callmethod(site_set_seqs_1, cruncher, {aelt, belt});
@@ -8242,18 +5326,18 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                 //                btags += ' ' * lb
                 //            else:
                 //                raise ValueError('unknown tag %r' % (tag,))
-                tmp_56 = snakehead::dyn::callmethod(site_opcodes_1, cruncher, {});
+                tmp_30 = snakehead::dyn::callmethod(site_opcodes_1, cruncher, {});
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                tmp_57 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
-                                                                     {tmp_56}));
+                tmp_31 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "",
+                                                                     {tmp_30}));
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                generator_2 = tmp_57;
+                generator_2 = tmp_31;
                 while (generator_2->next(snk_h_item1001_20)) {
                     // L1001: for tag, ai1, ai2, bj1, bj2 in cruncher._opcodes():
                     values_4 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
@@ -8275,17 +5359,17 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                     bj1 = _dyn_bj1_1001_16;
                     bj2 = _dyn_bj2_1001_16;
                     // L1002: la, lb = ai2 - ai1, bj2 - bj1
-                    tmp_58 = snakehead::dyn::sub(ai2, ai1);
+                    tmp_32 = snakehead::dyn::sub(ai2, ai1);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    tmp_59 = snakehead::dyn::sub(bj2, bj1);
+                    tmp_33 = snakehead::dyn::sub(bj2, bj1);
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    values_5 = std::pair<snakehead::Any, snakehead::Any>{tmp_58, tmp_59};
+                    values_5 = std::pair<snakehead::Any, snakehead::Any>{tmp_32, tmp_33};
                     la = values_5.first;
                     lb = values_5.second;
                     // L1003: if tag == 'replace':
@@ -8300,36 +5384,36 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                     //            btags += ' ' * lb
                     //        else:
                     //            raise ValueError('unknown tag %r' % (tag,))
-                    tmp_60 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("replace")));
+                    tmp_34 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("replace")));
                     if (snakehead::raised()) {
                         state = -1;
                         return snakehead::raised_out(this);
                     }
-                    if (tmp_60) {
+                    if (tmp_34) {
                         // L1004: atags += '^' * la
-                        tmp_61 = snakehead::dyn::mul(snakehead::box(snakehead::str("^")), la);
+                        tmp_35 = snakehead::dyn::mul(snakehead::box(snakehead::str("^")), la);
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        tmp_62 = snakehead::dyn::iadd(atags, tmp_61);
+                        tmp_36 = snakehead::dyn::iadd(atags, tmp_35);
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        atags = tmp_62;
+                        atags = tmp_36;
                         // L1005: btags += '^' * lb
-                        tmp_63 = snakehead::dyn::mul(snakehead::box(snakehead::str("^")), lb);
+                        tmp_37 = snakehead::dyn::mul(snakehead::box(snakehead::str("^")), lb);
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        tmp_64 = snakehead::dyn::iadd(btags, tmp_63);
+                        tmp_38 = snakehead::dyn::iadd(btags, tmp_37);
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        btags = tmp_64;
+                        btags = tmp_38;
                     } else {
                         // L1006: elif tag == 'delete':
                         //            atags += '-' * la
@@ -8340,24 +5424,24 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                         //            btags += ' ' * lb
                         //        else:
                         //            raise ValueError('unknown tag %r' % (tag,))
-                        tmp_65 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("delete")));
+                        tmp_39 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("delete")));
                         if (snakehead::raised()) {
                             state = -1;
                             return snakehead::raised_out(this);
                         }
-                        if (tmp_65) {
+                        if (tmp_39) {
                             // L1007: atags += '-' * la
-                            tmp_66 = snakehead::dyn::mul(snakehead::box(snakehead::str("-")), la);
+                            tmp_40 = snakehead::dyn::mul(snakehead::box(snakehead::str("-")), la);
                             if (snakehead::raised()) {
                                 state = -1;
                                 return snakehead::raised_out(this);
                             }
-                            tmp_67 = snakehead::dyn::iadd(atags, tmp_66);
+                            tmp_41 = snakehead::dyn::iadd(atags, tmp_40);
                             if (snakehead::raised()) {
                                 state = -1;
                                 return snakehead::raised_out(this);
                             }
-                            atags = tmp_67;
+                            atags = tmp_41;
                         } else {
                             // L1008: elif tag == 'insert':
                             //            btags += '+' * lb
@@ -8366,75 +5450,74 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                             //            btags += ' ' * lb
                             //        else:
                             //            raise ValueError('unknown tag %r' % (tag,))
-                            tmp_68 = snakehead::dyn::eq(tag,
+                            tmp_42 = snakehead::dyn::eq(tag,
                                                         snakehead::box(snakehead::str("insert")));
                             if (snakehead::raised()) {
                                 state = -1;
                                 return snakehead::raised_out(this);
                             }
-                            if (tmp_68) {
+                            if (tmp_42) {
                                 // L1009: btags += '+' * lb
-                                tmp_69 = snakehead::dyn::mul(snakehead::box(snakehead::str("+")),
+                                tmp_43 = snakehead::dyn::mul(snakehead::box(snakehead::str("+")),
                                                              lb);
                                 if (snakehead::raised()) {
                                     state = -1;
                                     return snakehead::raised_out(this);
                                 }
-                                tmp_70 = snakehead::dyn::iadd(btags, tmp_69);
+                                tmp_44 = snakehead::dyn::iadd(btags, tmp_43);
                                 if (snakehead::raised()) {
                                     state = -1;
                                     return snakehead::raised_out(this);
                                 }
-                                btags = tmp_70;
+                                btags = tmp_44;
                             } else {
                                 // L1010: elif tag == 'equal':
                                 //            atags += ' ' * la
                                 //            btags += ' ' * lb
                                 //        else:
                                 //            raise ValueError('unknown tag %r' % (tag,))
-                                tmp_71 = snakehead::dyn::eq(tag,
+                                tmp_45 = snakehead::dyn::eq(tag,
                                                             snakehead::box(snakehead::str("equal")));
                                 if (snakehead::raised()) {
                                     state = -1;
                                     return snakehead::raised_out(this);
                                 }
-                                if (tmp_71) {
+                                if (tmp_45) {
                                     // L1011: atags += ' ' * la
-                                    tmp_72 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")),
+                                    tmp_46 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")),
                                                                  la);
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    tmp_73 = snakehead::dyn::iadd(atags, tmp_72);
+                                    tmp_47 = snakehead::dyn::iadd(atags, tmp_46);
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    atags = tmp_73;
+                                    atags = tmp_47;
                                     // L1012: btags += ' ' * lb
-                                    tmp_74 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")),
+                                    tmp_48 = snakehead::dyn::mul(snakehead::box(snakehead::str(" ")),
                                                                  lb);
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    tmp_75 = snakehead::dyn::iadd(btags, tmp_74);
+                                    tmp_49 = snakehead::dyn::iadd(btags, tmp_48);
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    btags = tmp_75;
+                                    btags = tmp_49;
                                 } else {
                                     // L1014: raise ValueError('unknown tag %r' % (tag,))
-                                    tmp_76 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                                        "", {tag}));
+                                    tmp_50 = snakehead::dyn::mod(snakehead::box(snakehead::str("unknown tag %r")),
+                                                                 snakehead::box(std::tuple<snakehead::Any>{tag}));
                                     if (snakehead::raised()) {
                                         state = -1;
                                         return snakehead::raised_out(this);
                                     }
-                                    snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("unknown tag ",
-                                                                                                                                       tmp_76))));
+                                    snakehead::raise(snakehead::exception_with<snakehead::ValueError>(tmp_50));
                                     state = -1;
                                     return snakehead::raised_out(this);
                                 }
@@ -8463,12 +5546,12 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                 }
             } else {
                 // L1018: yield '  ' + aelt
-                tmp_77 = snakehead::dyn::add(snakehead::box(snakehead::str("  ")), aelt);
+                tmp_51 = snakehead::dyn::add(snakehead::box(snakehead::str("  ")), aelt);
                 if (snakehead::raised()) {
                     state = -1;
                     return snakehead::raised_out(this);
                 }
-                snakehead::shadow::root<1>(snk_roots_, out = tmp_77);
+                snakehead::shadow::root<1>(snk_roots_, out = tmp_51);
                 state = 3;
                 return true;
             case 3:;
@@ -8478,17 +5561,17 @@ bool Differ_Zufancy_replace::snk_h_step(snakehead::Any& out)
                 }
             }
             // L1019: dump_i, dump_j = best_i + 1, best_j + 1
-            tmp_78 = snakehead::dyn::add(best_i, snakehead::box(snakehead::Int(1)));
+            tmp_52 = snakehead::dyn::add(best_i, snakehead::box(snakehead::Int(1)));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            tmp_79 = snakehead::dyn::add(best_j, snakehead::box(snakehead::Int(1)));
+            tmp_53 = snakehead::dyn::add(best_j, snakehead::box(snakehead::Int(1)));
             if (snakehead::raised()) {
                 state = -1;
                 return snakehead::raised_out(this);
             }
-            values_6 = std::pair<snakehead::Any, snakehead::Any>{tmp_78, tmp_79};
+            values_6 = std::pair<snakehead::Any, snakehead::Any>{tmp_52, tmp_53};
             dump_i = values_6.first;
             dump_j = values_6.second;
             best_i = snakehead::Any();
@@ -8577,13 +5660,18 @@ void Differ_Zufancy_replace::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_ai2_1001_16);
     snakehead::trace(t, this->_dyn_bj1_1001_16);
     snakehead::trace(t, this->_dyn_bj2_1001_16);
+    snakehead::trace(t, this->sequencematcher_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->_dyn_j_969_8_from_1);
     snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
+    snakehead::trace(t, this->_dyn_j_969_8_to_1);
+    snakehead::trace(t, this->_dyn_j_969_8_range_1);
     snakehead::trace(t, this->tmp_8);
     snakehead::trace(t, this->tmp_9);
     snakehead::trace(t, this->tmp_10);
@@ -8595,79 +5683,48 @@ void Differ_Zufancy_replace::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->tmp_16);
     snakehead::trace(t, this->tmp_17);
     snakehead::trace(t, this->tmp_18);
+    snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tmp_19);
     snakehead::trace(t, this->tmp_20);
     snakehead::trace(t, this->tmp_21);
+    snakehead::trace(t, this->and_1);
     snakehead::trace(t, this->tmp_22);
     snakehead::trace(t, this->tmp_23);
     snakehead::trace(t, this->tmp_24);
     snakehead::trace(t, this->tmp_25);
     snakehead::trace(t, this->tmp_26);
-    snakehead::trace(t, this->sequencematcher_1);
+    snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->tmp_27);
     snakehead::trace(t, this->tmp_28);
+    snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->tmp_29);
-    snakehead::trace(t, this->values_1);
+    snakehead::trace(t, this->tmp_51);
     snakehead::trace(t, this->tmp_30);
     snakehead::trace(t, this->tmp_31);
-    snakehead::trace(t, this->_dyn_j_969_8_from_1);
+    snakehead::trace(t, this->generator_2);
+    snakehead::trace(t, this->values_4);
     snakehead::trace(t, this->tmp_32);
     snakehead::trace(t, this->tmp_33);
-    snakehead::trace(t, this->_dyn_j_969_8_to_1);
-    snakehead::trace(t, this->_dyn_j_969_8_range_1);
+    snakehead::trace(t, this->values_5);
     snakehead::trace(t, this->tmp_34);
+    snakehead::trace(t, this->tmp_39);
+    snakehead::trace(t, this->tmp_42);
+    snakehead::trace(t, this->tmp_45);
+    snakehead::trace(t, this->tmp_50);
+    snakehead::trace(t, this->tmp_46);
+    snakehead::trace(t, this->tmp_47);
+    snakehead::trace(t, this->tmp_48);
+    snakehead::trace(t, this->tmp_49);
+    snakehead::trace(t, this->tmp_43);
+    snakehead::trace(t, this->tmp_44);
+    snakehead::trace(t, this->tmp_40);
+    snakehead::trace(t, this->tmp_41);
     snakehead::trace(t, this->tmp_35);
     snakehead::trace(t, this->tmp_36);
     snakehead::trace(t, this->tmp_37);
     snakehead::trace(t, this->tmp_38);
-    snakehead::trace(t, this->tmp_39);
-    snakehead::trace(t, this->tmp_40);
-    snakehead::trace(t, this->tmp_41);
-    snakehead::trace(t, this->tmp_42);
-    snakehead::trace(t, this->tmp_43);
-    snakehead::trace(t, this->tmp_44);
-    snakehead::trace(t, this->generator_1);
-    snakehead::trace(t, this->tmp_45);
-    snakehead::trace(t, this->tmp_46);
-    snakehead::trace(t, this->tmp_47);
-    snakehead::trace(t, this->and_1);
-    snakehead::trace(t, this->tmp_48);
-    snakehead::trace(t, this->tmp_49);
-    snakehead::trace(t, this->tmp_50);
-    snakehead::trace(t, this->tmp_51);
     snakehead::trace(t, this->tmp_52);
-    snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->tmp_53);
-    snakehead::trace(t, this->tmp_54);
-    snakehead::trace(t, this->values_3);
-    snakehead::trace(t, this->tmp_55);
-    snakehead::trace(t, this->tmp_77);
-    snakehead::trace(t, this->tmp_56);
-    snakehead::trace(t, this->tmp_57);
-    snakehead::trace(t, this->generator_2);
-    snakehead::trace(t, this->values_4);
-    snakehead::trace(t, this->tmp_58);
-    snakehead::trace(t, this->tmp_59);
-    snakehead::trace(t, this->values_5);
-    snakehead::trace(t, this->tmp_60);
-    snakehead::trace(t, this->tmp_65);
-    snakehead::trace(t, this->tmp_68);
-    snakehead::trace(t, this->tmp_71);
-    snakehead::trace(t, this->tmp_76);
-    snakehead::trace(t, this->tmp_72);
-    snakehead::trace(t, this->tmp_73);
-    snakehead::trace(t, this->tmp_74);
-    snakehead::trace(t, this->tmp_75);
-    snakehead::trace(t, this->tmp_69);
-    snakehead::trace(t, this->tmp_70);
-    snakehead::trace(t, this->tmp_66);
-    snakehead::trace(t, this->tmp_67);
-    snakehead::trace(t, this->tmp_61);
-    snakehead::trace(t, this->tmp_62);
-    snakehead::trace(t, this->tmp_63);
-    snakehead::trace(t, this->tmp_64);
-    snakehead::trace(t, this->tmp_78);
-    snakehead::trace(t, this->tmp_79);
     snakehead::trace(t, this->values_6);
     snakehead::trace(t, this->inner_1);
     snakehead::trace(t, this->inner_2);
@@ -8727,12 +5784,12 @@ bool Differ_compare::body_1(snakehead::str& out)
             //           g = self._dump(' ', a, alo, ahi)
             //       else:
             //           raise ValueError('unknown tag %r' % (tag,))
-            tmp_10 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("replace")));
+            tmp_3 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("replace")));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (tmp_10) {
+            if (tmp_3) {
                 // L903: g = self._fancy_replace(a, alo, ahi, b, blo, bhi)
                 _fancy_replace_1 = self->_fancy_replace(a, alo, ahi, b, blo, bhi);
                 g = snakehead::dyn::from_iterator(_fancy_replace_1);
@@ -8745,12 +5802,12 @@ bool Differ_compare::body_1(snakehead::str& out)
                 //           g = self._dump(' ', a, alo, ahi)
                 //       else:
                 //           raise ValueError('unknown tag %r' % (tag,))
-                tmp_11 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("delete")));
+                tmp_4 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("delete")));
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                if (tmp_11) {
+                if (tmp_4) {
                     // L905: g = self._dump('-', a, alo, ahi)
                     _dump_1 = self->_dump(snakehead::box(snakehead::str("-")), a, alo, ahi);
                     g = snakehead::dyn::from_iterator(_dump_1);
@@ -8761,12 +5818,12 @@ bool Differ_compare::body_1(snakehead::str& out)
                     //           g = self._dump(' ', a, alo, ahi)
                     //       else:
                     //           raise ValueError('unknown tag %r' % (tag,))
-                    tmp_12 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("insert")));
+                    tmp_5 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("insert")));
                     if (snakehead::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    if (tmp_12) {
+                    if (tmp_5) {
                         // L907: g = self._dump('+', b, blo, bhi)
                         _dump_2 = self->_dump(snakehead::box(snakehead::str("+")), b, blo, bhi);
                         g = snakehead::dyn::from_iterator(_dump_2);
@@ -8775,25 +5832,24 @@ bool Differ_compare::body_1(snakehead::str& out)
                         //           g = self._dump(' ', a, alo, ahi)
                         //       else:
                         //           raise ValueError('unknown tag %r' % (tag,))
-                        tmp_13 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("equal")));
+                        tmp_6 = snakehead::dyn::eq(tag, snakehead::box(snakehead::str("equal")));
                         if (snakehead::raised()) {
                             tstate_1 = 0;
                             return false;
                         }
-                        if (tmp_13) {
+                        if (tmp_6) {
                             // L909: g = self._dump(' ', a, alo, ahi)
                             _dump_3 = self->_dump(snakehead::box(snakehead::str(" ")), a, alo, ahi);
                             g = snakehead::dyn::from_iterator(_dump_3);
                         } else {
                             // L911: raise ValueError('unknown tag %r' % (tag,))
-                            tmp_14 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                                "", {tag}));
+                            tmp_7 = snakehead::dyn::mod(snakehead::box(snakehead::str("unknown tag %r")),
+                                                        snakehead::box(std::tuple<snakehead::Any>{tag}));
                             if (snakehead::raised()) {
                                 tstate_1 = 0;
                                 return false;
                             }
-                            snakehead::raise(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("unknown tag ",
-                                                                                                                               tmp_14))));
+                            snakehead::raise(snakehead::exception_with<snakehead::ValueError>(tmp_7));
                             tstate_1 = 0;
                             return false;
                         }
@@ -8801,12 +5857,12 @@ bool Differ_compare::body_1(snakehead::str& out)
                 }
             }
             // L913: yield from g
-            tmp_15 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
+            tmp_8 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {g}));
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            generator_2 = tmp_15;
+            generator_2 = tmp_8;
         case 1:;
             if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 tstate_1 = 1;
@@ -8833,12 +5889,12 @@ bool Differ_compare::body_2(snakehead::str& out)
     case 0:
         while (generator_2->next(_dyn_from_913_12)) {
             // L913: yield from g
-            tmp_16 = snakehead::dyn::to_str(_dyn_from_913_12);
+            tmp_9 = snakehead::dyn::to_str(_dyn_from_913_12);
             if (snakehead::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            out = tmp_16;
+            out = tmp_9;
             tstate_2 = 1;
             return true;
         case 1:;
@@ -8868,216 +5924,13 @@ bool Differ_compare::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        cruncher = tmp_1;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tag = tmp_2;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        alo = tmp_3;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        ahi = tmp_4;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        blo = tmp_5;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        bhi = tmp_6;
-        // L875: r"""
-        //       Compare two sequences of lines; generate the resulting delta.
-        //
-        //       Each sequence must contain individual single-line strings ending with
-        //       newlines. Such sequences can be obtained from the `readlines()` method
-        //       of file-like objects.  The delta generated also consists of newline-
-        //       terminated strings, ready to be printed as-is via the writelines()
-        //       method of a file-like object.
-        //
-        //       Example:
-        //
-        //       >>> print(''.join(Differ().compare('one\ntwo\nthree\n'.splitlines(True),
-        //       ...                                'ore\ntree\nemu\n'.splitlines(True))),
-        //       ...       end="")
-        //       - one
-        //       ?  ^
-        //       + ore
-        //       ?  ^
-        //       - two
-        //       - three
-        //       ?  -
-        //       + tree
-        //       + emu
-        //       """
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        g = tmp_7;
+        cruncher = snakehead::dyn::unbound();
+        tag = snakehead::dyn::unbound();
+        alo = snakehead::dyn::unbound();
+        ahi = snakehead::dyn::unbound();
+        blo = snakehead::dyn::unbound();
+        bhi = snakehead::dyn::unbound();
+        g = snakehead::dyn::unbound();
         // L900: cruncher = SequenceMatcher(self.linejunk, a, b)
         sequencematcher_1 = snakehead::init_rooted(snakehead::make<SequenceMatcher>(),
                                                    self->linejunk, a, b, true);
@@ -9087,17 +5940,17 @@ bool Differ_compare::snk_h_step(snakehead::str& out)
         }
         cruncher = snakehead::box(sequencematcher_1);
         // L901: for tag, alo, ahi, blo, bhi in cruncher._opcodes():
-        tmp_8 = snakehead::dyn::callmethod(site_opcodes_1, cruncher, {});
+        tmp_1 = snakehead::dyn::callmethod(site_opcodes_1, cruncher, {});
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        tmp_9 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_8}));
+        tmp_2 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {tmp_1}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_9;
+        generator_1 = tmp_2;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -9158,28 +6011,21 @@ void Differ_compare::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->_dyn_blo_901_8);
     snakehead::trace(t, this->_dyn_bhi_901_8);
     snakehead::trace(t, this->_dyn_from_913_12);
+    snakehead::trace(t, this->sequencematcher_1);
     snakehead::trace(t, this->tmp_1);
     snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->tmp_3);
     snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tmp_5);
     snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->sequencematcher_1);
-    snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->values_1);
-    snakehead::trace(t, this->tmp_10);
-    snakehead::trace(t, this->tmp_11);
-    snakehead::trace(t, this->tmp_12);
-    snakehead::trace(t, this->tmp_13);
-    snakehead::trace(t, this->tmp_14);
     snakehead::trace(t, this->_dump_3);
     snakehead::trace(t, this->_dump_2);
     snakehead::trace(t, this->_dump_1);
     snakehead::trace(t, this->_fancy_replace_1);
-    snakehead::trace(t, this->tmp_15);
-    snakehead::trace(t, this->tmp_16);
+    snakehead::trace(t, this->tmp_8);
+    snakehead::trace(t, this->tmp_9);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -9285,19 +6131,19 @@ bool HtmlDiff_Zuline_wrapper::body_1(snakehead::Any& out)
             //                todata = ('',' ')
             //            yield fromdata,todata,flag
             while (true) {
-                tmp_11 = snakehead::dyn::truth(fromlist);
+                tmp_2 = snakehead::dyn::truth(fromlist);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                or_1 = tmp_11;
+                or_1 = tmp_2;
                 if (!or_1) {
-                    tmp_12 = snakehead::dyn::truth(tolist);
+                    tmp_3 = snakehead::dyn::truth(tolist);
                     if (snakehead::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    or_1 = tmp_12;
+                    or_1 = tmp_3;
                 }
                 if (!or_1)
                     break;
@@ -9305,20 +6151,20 @@ bool HtmlDiff_Zuline_wrapper::body_1(snakehead::Any& out)
                 //            fromdata = fromlist.pop(0)
                 //        else:
                 //            fromdata = ('',' ')
-                tmp_13 = snakehead::dyn::truth(fromlist);
+                tmp_4 = snakehead::dyn::truth(fromlist);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                if (tmp_13) {
+                if (tmp_4) {
                     // L1891: fromdata = fromlist.pop(0)
-                    tmp_14 = snakehead::dyn::callmethod(site_pop_1, fromlist,
-                                                        {snakehead::box(snakehead::Int(0))});
+                    tmp_5 = snakehead::dyn::callmethod(site_pop_1, fromlist,
+                                                       {snakehead::box(snakehead::Int(0))});
                     if (snakehead::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    fromdata = tmp_14;
+                    fromdata = tmp_5;
                 } else {
                     fromdata = snakehead::box(std::pair<snakehead::Any,
                                               snakehead::Any>{snakehead::box(snakehead::str("")), snakehead::box(snakehead::str(" "))});
@@ -9327,20 +6173,20 @@ bool HtmlDiff_Zuline_wrapper::body_1(snakehead::Any& out)
                 //            todata = tolist.pop(0)
                 //        else:
                 //            todata = ('',' ')
-                tmp_15 = snakehead::dyn::truth(tolist);
+                tmp_6 = snakehead::dyn::truth(tolist);
                 if (snakehead::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                if (tmp_15) {
+                if (tmp_6) {
                     // L1895: todata = tolist.pop(0)
-                    tmp_16 = snakehead::dyn::callmethod(site_pop_2, tolist,
-                                                        {snakehead::box(snakehead::Int(0))});
+                    tmp_7 = snakehead::dyn::callmethod(site_pop_2, tolist,
+                                                       {snakehead::box(snakehead::Int(0))});
                     if (snakehead::raised()) {
                         tstate_1 = 0;
                         return false;
                     }
-                    todata = tmp_16;
+                    todata = tmp_7;
                 } else {
                     todata = snakehead::box(std::pair<snakehead::Any,
                                             snakehead::Any>{snakehead::box(snakehead::str("")), snakehead::box(snakehead::str(" "))});
@@ -9378,76 +6224,22 @@ bool HtmlDiff_Zuline_wrapper::snk_h_step(snakehead::Any& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_1 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromdata = tmp_1;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_2 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        todata = tmp_2;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_3 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        flag = tmp_3;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_4 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromline = tmp_4;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_5 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromtext = tmp_5;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_6 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        toline = tmp_6;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_7 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        totext = tmp_7;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_8 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        fromlist = tmp_8;
-        // L1873: """Returns iterator that splits (wraps) mdiff text lines"""
-        tmp_9 = snakehead::dyn::unbound();
-        if (snakehead::raised()) {
-            state = -1;
-            return snakehead::raised_out(this);
-        }
-        tolist = tmp_9;
+        fromdata = snakehead::dyn::unbound();
+        todata = snakehead::dyn::unbound();
+        flag = snakehead::dyn::unbound();
+        fromline = snakehead::dyn::unbound();
+        fromtext = snakehead::dyn::unbound();
+        toline = snakehead::dyn::unbound();
+        totext = snakehead::dyn::unbound();
+        fromlist = snakehead::dyn::unbound();
+        tolist = snakehead::dyn::unbound();
         // L1876: for fromdata,todata,flag in diffs:
-        tmp_10 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {diffs}));
+        tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43), "", {diffs}));
         if (snakehead::raised()) {
             state = -1;
             return snakehead::raised_out(this);
         }
-        generator_1 = tmp_10;
+        generator_1 = tmp_1;
     case 1:;
         if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -9508,27 +6300,18 @@ void HtmlDiff_Zuline_wrapper::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->snk_h_unpacked1881_12_0);
     snakehead::trace(t, this->snk_h_unpacked1881_32_1);
     snakehead::trace(t, this->tmp_1);
-    snakehead::trace(t, this->tmp_2);
-    snakehead::trace(t, this->tmp_3);
-    snakehead::trace(t, this->tmp_4);
-    snakehead::trace(t, this->tmp_5);
-    snakehead::trace(t, this->tmp_6);
-    snakehead::trace(t, this->tmp_7);
-    snakehead::trace(t, this->tmp_8);
-    snakehead::trace(t, this->tmp_9);
-    snakehead::trace(t, this->tmp_10);
     snakehead::trace(t, this->values_1);
     snakehead::trace(t, this->values_2);
     snakehead::trace(t, this->values_3);
     snakehead::trace(t, this->values_4);
     snakehead::trace(t, this->values_5);
-    snakehead::trace(t, this->tmp_11);
+    snakehead::trace(t, this->tmp_2);
     snakehead::trace(t, this->or_1);
-    snakehead::trace(t, this->tmp_12);
-    snakehead::trace(t, this->tmp_13);
-    snakehead::trace(t, this->tmp_14);
-    snakehead::trace(t, this->tmp_15);
-    snakehead::trace(t, this->tmp_16);
+    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->tmp_4);
+    snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->tmp_6);
+    snakehead::trace(t, this->tmp_7);
     snakehead::trace(t, this->generator_1);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
@@ -9710,27 +6493,16 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
     static constinit const snakehead::dyn::Site site_items_1{"items"};
     static constinit const snakehead::dyn::Site site_add_2{"add"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any b2j = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any elt = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any indices = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any junk = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any isjunk = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any popular = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any ntest = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     snakehead::Any idxs = snakehead::dyn::unbound();
-    SNK_CHECK(316);
     b = this->b;
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -9970,11 +6742,8 @@ Match* SequenceMatcher::find_longest_match(snakehead::Int alo, std::variant<snak
 {
     SNK_LIB_FRAME(Match*);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(345);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(345);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(345);
     // L402: i, j, k = self._longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b) if bhi is None else bhi)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(alo), decltype(ahi), decltype(blo),
               decltype(bhi), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -10064,33 +6833,19 @@ snakehead::Any SequenceMatcher::_longest(snakehead::Any alo, snakehead::Any ahi,
     static constinit const snakehead::dyn::Site site_get_1{"get"};
     static constinit const snakehead::dyn::Site site_get_2{"get"};
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any b2j = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any isbjunk = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any besti = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any bestj = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any bestsize = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any j2len = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any nothing = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any j2lenget = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any newj2len = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(406);
     // L407: a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
     snakehead::Any tmp_1 = this->a;
     snakehead::Any tmp_2 = this->b;
@@ -10583,43 +7338,24 @@ snakehead::list<Match*> SequenceMatcher::get_matching_blocks()
     static constinit const snakehead::dyn::Site site_matching_blocks_3{"matching_blocks"};
     static constinit const snakehead::dyn::Site site_matching_blocks_4{"matching_blocks"};
     snakehead::Any la = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any lb = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any queue = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any matching_blocks = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any alo = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any ahi = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any blo = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any bhi = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any i1 = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any j1 = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any k1 = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any non_adjacent = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any i2 = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any j2 = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     snakehead::Any k2 = snakehead::dyn::unbound();
-    SNK_CHECK(462);
     // L480: if self.matching_blocks is not None:
     //           return self.matching_blocks
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
@@ -11019,19 +7755,12 @@ snakehead::Any SequenceMatcher::_opcodes()
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     snakehead::Any answer = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     snakehead::Any ai = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     snakehead::Any bj = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     snakehead::Any size = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     snakehead::Any tag = snakehead::dyn::unbound();
-    SNK_CHECK(564);
     // L564: if self.opcodes is not None:
     //           return self.opcodes
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
@@ -11184,7 +7913,6 @@ double SequenceMatcher::ratio()
 {
     SNK_LIB_FRAME(double);
     snakehead::Any matches = snakehead::dyn::unbound();
-    SNK_CHECK(641);
     // L662: matches = sum(triple[-1] for triple in self.get_matching_blocks())
     snakehead::list<snakehead::Any> snk_h_comp_662_21;
     bool snk_h_part_running_662_21 = false;
@@ -11254,17 +7982,11 @@ double SequenceMatcher::quick_ratio()
     static constinit const snakehead::dyn::Site site_contains_1{"__contains__"};
     static constinit const snakehead::dyn::Site site_get_2{"get"};
     snakehead::Any fullbcount = snakehead::dyn::unbound();
-    SNK_CHECK(666);
     snakehead::Any elt = snakehead::dyn::unbound();
-    SNK_CHECK(666);
     snakehead::Any avail = snakehead::dyn::unbound();
-    SNK_CHECK(666);
     snakehead::Any availhas = snakehead::dyn::unbound();
-    SNK_CHECK(666);
     snakehead::Any matches = snakehead::dyn::unbound();
-    SNK_CHECK(666);
     snakehead::Any numb = snakehead::dyn::unbound();
-    SNK_CHECK(666);
     // L675: if self.fullbcount is None:
     //           self.fullbcount = fullbcount = {}
     //           for elt in self.b:
@@ -11419,9 +8141,7 @@ double SequenceMatcher::real_quick_ratio()
 {
     SNK_LIB_FRAME(double);
     snakehead::Any la = snakehead::dyn::unbound();
-    SNK_CHECK(695);
     snakehead::Any lb = snakehead::dyn::unbound();
-    SNK_CHECK(695);
     // L701: la, lb = len(self.a), len(self.b)
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any);
@@ -11743,19 +8463,12 @@ void HtmlDiff::_split_line(snakehead::Any data_list, snakehead::Any line_num, sn
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     static constinit const snakehead::dyn::Site site_append_3{"append"};
     snakehead::Any size = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     snakehead::Any max = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     snakehead::Any mark = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     snakehead::Any line1 = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     snakehead::Any line2 = snakehead::dyn::unbound();
-    SNK_CHECK(1818);
     // L1827: if not line_num:
     //            data_list.append((line_num,text))
     //            return
@@ -11970,17 +8683,11 @@ snakehead::Any HtmlDiff::_collect_lines(snakehead::Any diffs)
     static constinit const snakehead::dyn::Site site_append_4{"append"};
     static constinit const snakehead::dyn::Site site_append_5{"append"};
     snakehead::Any fromlist = snakehead::dyn::unbound();
-    SNK_CHECK(1901);
     snakehead::Any tolist = snakehead::dyn::unbound();
-    SNK_CHECK(1901);
     snakehead::Any flaglist = snakehead::dyn::unbound();
-    SNK_CHECK(1901);
     snakehead::Any fromdata = snakehead::dyn::unbound();
-    SNK_CHECK(1901);
     snakehead::Any todata = snakehead::dyn::unbound();
-    SNK_CHECK(1901);
     snakehead::Any flag = snakehead::dyn::unbound();
-    SNK_CHECK(1901);
     // L1907: fromlist,tolist,flaglist = [],[],[]
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(diffs), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -12116,99 +8823,69 @@ snakehead::Any HtmlDiff::_format_line(snakehead::Any side, snakehead::Any flag,
     static constinit const snakehead::dyn::Site site_replace_4{"replace"};
     static constinit const snakehead::dyn::Site site_rstrip_1{"rstrip"};
     snakehead::Any id = snakehead::dyn::unbound();
-    SNK_CHECK(1922);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(side), decltype(flag), decltype(linenum),
-              decltype(text), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(side), decltype(linenum), decltype(text),
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, side);
-    snakehead::shadow::root<2>(snk_roots_, flag);
-    snakehead::shadow::root<3>(snk_roots_, linenum);
-    snakehead::shadow::root<4>(snk_roots_, text);
-    snakehead::shadow::root<5>(snk_roots_, id);
+    snakehead::shadow::root<2>(snk_roots_, linenum);
+    snakehead::shadow::root<3>(snk_roots_, text);
+    snakehead::shadow::root<4>(snk_roots_, id);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
             // L1930: linenum = '%d' % linenum
             snakehead::Any tmp_1 = snakehead::dyn::mod(snakehead::box(snakehead::str("%d")),
                                                        linenum);
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
             SNK_CHECK(1930);
-            snakehead::shadow::root<3>(snk_roots_, linenum = tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, linenum = tmp_1);
             // L1931: id = ' id="%s%s"' % (self._prefix[side],linenum)
+            snakehead::Any snk_u = snakehead::box(snakehead::str(" id=\"%s%s\""));
+            snakehead::shadow::root<5>(snk_roots_, snk_u);
             snakehead::Any tmp_2 = snakehead::dyn::getattr(site_prefix_1, snakehead::box(this));
-            snakehead::shadow::root<7>(snk_roots_, tmp_2);
             SNK_CHECK(1931);
             snakehead::Any tmp_3 = snakehead::dyn::getitem(tmp_2, side);
-            snakehead::shadow::root<8>(snk_roots_, tmp_3);
+            snakehead::shadow::root<6>(snk_roots_, tmp_3);
             SNK_CHECK(1931);
-            snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
-                                                                              "", {tmp_3}));
-            snakehead::shadow::root<9>(snk_roots_, tmp_4);
-            SNK_CHECK(1931);
-            snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
-                                                                              "", {linenum}));
-            snakehead::shadow::root<10>(snk_roots_, tmp_5);
+            snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any,
+                                                    snakehead::Any>{tmp_3, linenum});
             snakehead::shadow::unroot<6>(snk_roots_);
-            snakehead::shadow::unroot<7>(snk_roots_);
-            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::Any tmp_4 = snakehead::dyn::mod(snk_u, snk_u_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(1931);
-            snakehead::shadow::root<5>(snk_roots_,
-                                       id = snakehead::box(snakehead::format(" id=\"", tmp_4, tmp_5, "\"")));
-            snakehead::shadow::root<9>(snk_roots_, tmp_4);
-            snakehead::shadow::root<10>(snk_roots_, tmp_5);
-            snakehead::shadow::unroot<9>(snk_roots_);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::root<4>(snk_roots_, id = tmp_4);
         },
         snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
-            snakehead::shadow::root<5>(snk_roots_, id = snakehead::box(snakehead::str("")));
+            snakehead::shadow::root<4>(snk_roots_, id = snakehead::box(snakehead::str("")));
         }));
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     // L1936: text=text.replace("&","&amp;").replace(">","&gt;").replace("<","&lt;")
-    snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_replace_1, text,
+    snakehead::Any tmp_5 = snakehead::dyn::callmethod(site_replace_1, text,
                                                       {snakehead::box(snakehead::str("&")), snakehead::box(snakehead::str("&amp;"))});
-    snakehead::shadow::root<11>(snk_roots_, tmp_6);
+    snakehead::shadow::root<7>(snk_roots_, tmp_5);
     SNK_CHECK(1936);
-    snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_replace_2, tmp_6,
+    snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_replace_2, tmp_5,
                                                       {snakehead::box(snakehead::str(">")), snakehead::box(snakehead::str("&gt;"))});
-    snakehead::shadow::root<12>(snk_roots_, tmp_7);
+    snakehead::shadow::root<8>(snk_roots_, tmp_6);
+    snakehead::shadow::unroot<7>(snk_roots_);
     SNK_CHECK(1936);
-    snakehead::shadow::root<4>(snk_roots_,
-                               text = snakehead::dyn::callmethod(site_replace_3, tmp_7, {snakehead::box(snakehead::str("<")), snakehead::box(snakehead::str("&lt;"))}));
+    snakehead::shadow::root<3>(snk_roots_,
+                               text = snakehead::dyn::callmethod(site_replace_3, tmp_6, {snakehead::box(snakehead::str("<")), snakehead::box(snakehead::str("&lt;"))}));
+    snakehead::shadow::unroot<8>(snk_roots_);
     SNK_CHECK(1936);
     // L1939: text = text.replace(' ','&nbsp;').rstrip()
-    snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_replace_4, text,
+    snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_replace_4, text,
                                                       {snakehead::box(snakehead::str(" ")), snakehead::box(snakehead::str("&nbsp;"))});
-    snakehead::shadow::root<13>(snk_roots_, tmp_8);
     SNK_CHECK(1939);
-    snakehead::shadow::root<4>(snk_roots_,
-                               text = snakehead::dyn::callmethod(site_rstrip_1, tmp_8, {}));
+    snakehead::shadow::root<3>(snk_roots_,
+                               text = snakehead::dyn::callmethod(site_rstrip_1, tmp_7, {}));
     SNK_CHECK(1939);
     // L1941: return '<td class="diff_header"%s>%s</td><td nowrap="nowrap">%s</td>' \ (end of line)
     //               % (id,linenum,text)
-    snakehead::str tmp_9 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
-                                                                      {id}));
-    snakehead::shadow::root<14>(snk_roots_, tmp_9);
-    SNK_CHECK(1942);
-    snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
-                                                                       {linenum}));
-    snakehead::shadow::root<15>(snk_roots_, tmp_10);
-    SNK_CHECK(1942);
-    snakehead::str tmp_11 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29), "",
-                                                                       {text}));
-    snakehead::shadow::root<16>(snk_roots_, tmp_11);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    SNK_CHECK(1942);
-    return snakehead::box(snakehead::format("<td class=\"diff_header\"",
-            snakehead::line_arg(tmp_9), ">", tmp_10, "</td><td nowrap=\"nowrap\">", tmp_11, "</td>"));
+    snakehead::Any tmp_8 = snakehead::dyn::mod(snakehead::box(snakehead::str("<td class=\"diff_header\"%s>%s</td><td nowrap=\"nowrap\">%s</td>")),
+                                               snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>{id, linenum, text}));
+    SNK_CHECK(1941);
+    return tmp_8;
 }
 
 // L1944: def _make_prefix(self):
@@ -12217,9 +8894,7 @@ void HtmlDiff::_make_prefix()
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_prefix_1{"_prefix"};
     snakehead::Any fromprefix = snakehead::dyn::unbound();
-    SNK_CHECK(1945);
     snakehead::Any toprefix = snakehead::dyn::unbound();
-    SNK_CHECK(1945);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, fromprefix);
@@ -12249,21 +8924,13 @@ snakehead::Any HtmlDiff::_convert_flags(snakehead::Any fromlist, snakehead::Any 
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_prefix_1{"_prefix"};
     snakehead::Any toprefix = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any next_id = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any next_href = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any num_chg = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any in_change = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any last = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     snakehead::Any flag = snakehead::dyn::unbound();
-    SNK_CHECK(1956);
     // L1959: toprefix = self._prefix[1]
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(fromlist), decltype(tolist),
               decltype(flaglist), decltype(context), decltype(numlines), snakehead::Any,
@@ -12529,29 +9196,17 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
     static constinit const snakehead::dyn::Site site_replace_4{"replace"};
     static constinit const snakehead::dyn::Site site_replace_5{"replace"};
     snakehead::Any context_lines = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any diffs = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any fromlist = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any tolist = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any flaglist = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any next_href = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any next_id = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any fmt = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any header_row = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     snakehead::Any table = snakehead::dyn::unbound();
-    SNK_CHECK(2004);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(fromlines), decltype(tolines),
               decltype(fromdesc), decltype(todesc), decltype(numlines), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -12562,9 +9217,9 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
               snakehead::Any, snakehead::Any>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::str, snakehead::Any, snakehead::str,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any);
+              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, fromlines);
     snakehead::shadow::root<2>(snk_roots_, tolines);
@@ -12752,31 +9407,32 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
         //            '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
         //            '<th class="diff_next"><br /></th>',
         //            '<th colspan="2" class="diff_header">%s</th>' % todesc)
-        snakehead::Any tmp_11 = snakehead::dyn::mod(snakehead::box(snakehead::str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
+        snakehead::Any snk_u = snakehead::box(snakehead::str("<thead><tr>%s%s%s%s</tr></thead>"));
+        snakehead::shadow::root<35>(snk_roots_, snk_u);
+        snakehead::Any tmp_11 = snakehead::box(snakehead::str("<th class=\"diff_next\"><br /></th>"));
+        snakehead::shadow::root<36>(snk_roots_, tmp_11);
+        snakehead::Any tmp_12 = snakehead::dyn::mod(snakehead::box(snakehead::str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
                                                     snakehead::box(fromdesc));
-        snakehead::shadow::root<35>(snk_roots_, tmp_11);
+        snakehead::shadow::root<37>(snk_roots_, tmp_12);
         snakehead::shadow::root<3>(snk_roots_, fromdesc);
         SNK_CHECK(2062);
-        snakehead::str tmp_12 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
-                                                                           "", {tmp_11}));
-        snakehead::shadow::root<36>(snk_roots_, tmp_12);
-        SNK_CHECK(2062);
-        snakehead::Any tmp_13 = snakehead::dyn::mod(snakehead::box(snakehead::str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
+        snakehead::Any tmp_13 = snakehead::box(snakehead::str("<th class=\"diff_next\"><br /></th>"));
+        snakehead::shadow::root<38>(snk_roots_, tmp_13);
+        snakehead::Any tmp_14 = snakehead::dyn::mod(snakehead::box(snakehead::str("<th colspan=\"2\" class=\"diff_header\">%s</th>")),
                                                     snakehead::box(todesc));
-        snakehead::shadow::root<37>(snk_roots_, tmp_13);
+        snakehead::shadow::root<39>(snk_roots_, tmp_14);
         snakehead::shadow::root<4>(snk_roots_, todesc);
         SNK_CHECK(2064);
-        snakehead::str tmp_14 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
-                                                                           "", {tmp_13}));
-        snakehead::shadow::root<38>(snk_roots_, tmp_14);
-        snakehead::shadow::unroot<35>(snk_roots_);
-        snakehead::shadow::unroot<37>(snk_roots_);
-        SNK_CHECK(2064);
-        snakehead::shadow::root<16>(snk_roots_, header_row = snakehead::box(snakehead::format("<thead><tr>", "<th class=\"diff_next\"><br /></th>",
-                snakehead::line_arg(tmp_12), "<th class=\"diff_next\"><br /></th>",
-                snakehead::line_arg(tmp_14), "</tr></thead>")));
+        snakehead::Any snk_u_1 = snakehead::box(std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any>{tmp_11,
+                tmp_12, tmp_13,
+                tmp_14});
         snakehead::shadow::unroot<36>(snk_roots_);
+        snakehead::shadow::unroot<37>(snk_roots_);
         snakehead::shadow::unroot<38>(snk_roots_);
+        snakehead::shadow::unroot<39>(snk_roots_);
+        snakehead::shadow::root<16>(snk_roots_, header_row = snakehead::dyn::mod(snk_u, snk_u_1));
+        snakehead::shadow::unroot<35>(snk_roots_);
+        SNK_CHECK(2064);
     } else {
         snakehead::shadow::root<16>(snk_roots_, header_row = snakehead::box(snakehead::str("")));
     }
@@ -12785,23 +9441,23 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
     //            header_row=header_row,
     //            prefix=self._prefix[1])
     snakehead::Any tmp_15 = snakehead::dyn::getattr(site_table_template_1, snakehead::box(this));
-    snakehead::shadow::root<39>(snk_roots_, tmp_15);
+    snakehead::shadow::root<40>(snk_roots_, tmp_15);
     SNK_CHECK(2068);
     snakehead::str tmp_16 = snakehead::dyn::as_str(snakehead::dyn::callmethod(site_join_1,
                                                                               snakehead::box(snakehead::str("")),
                                                                               {s}));
-    snakehead::shadow::root<40>(snk_roots_, tmp_16);
+    snakehead::shadow::root<41>(snk_roots_, tmp_16);
     SNK_CHECK(2069);
-    snakehead::Any snk_u = snakehead::box(
+    snakehead::Any snk_u_2 = snakehead::box(
             snakehead::line_arg(tmp_16));
-    snakehead::shadow::root<41>(snk_roots_, snk_u);
+    snakehead::shadow::root<42>(snk_roots_, snk_u_2);
     snakehead::Any tmp_17 = snakehead::dyn::getattr(site_prefix_1, snakehead::box(this));
-    snakehead::shadow::root<42>(snk_roots_, tmp_17);
+    snakehead::shadow::root<43>(snk_roots_, tmp_17);
     SNK_CHECK(2071);
     snakehead::Any tmp_18 = snakehead::dyn::getitem(tmp_17, snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<43>(snk_roots_, tmp_18);
+    snakehead::shadow::root<44>(snk_roots_, tmp_18);
     SNK_CHECK(2071);
-    snakehead::Any tmp_19 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict/data_rows,header_row,prefix", {snk_u, header_row,
+    snakehead::Any tmp_19 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict/data_rows,header_row,prefix", {snk_u_2, header_row,
             tmp_18});
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
@@ -12819,10 +9475,10 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    snakehead::shadow::unroot<40>(snk_roots_);
     snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
@@ -12831,7 +9487,7 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(2071);
     snakehead::shadow::root<17>(snk_roots_, table = snakehead::dyn::mod(tmp_15, tmp_19));
-    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<40>(snk_roots_);
     SNK_CHECK(2071);
     // L2073: return table.replace('\0+','<span class="diff_add">'). \ (end of line)
     //                     replace('\0-','<span class="diff_sub">'). \ (end of line)
@@ -12840,23 +9496,23 @@ snakehead::str HtmlDiff::make_table(snakehead::Any fromlines, snakehead::Any tol
     //                     replace('\t','&nbsp;')
     snakehead::Any tmp_20 = snakehead::dyn::callmethod(site_replace_1, table,
                                                        {snakehead::box(snakehead::str(std::string_view("\000+", 2))), snakehead::box(snakehead::str("<span class=\"diff_add\">"))});
-    snakehead::shadow::root<44>(snk_roots_, tmp_20);
+    snakehead::shadow::root<45>(snk_roots_, tmp_20);
     snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(2073);
     snakehead::Any tmp_21 = snakehead::dyn::callmethod(site_replace_2, tmp_20,
                                                        {snakehead::box(snakehead::str(std::string_view("\000-", 2))), snakehead::box(snakehead::str("<span class=\"diff_sub\">"))});
-    snakehead::shadow::root<45>(snk_roots_, tmp_21);
-    snakehead::shadow::unroot<44>(snk_roots_);
+    snakehead::shadow::root<46>(snk_roots_, tmp_21);
+    snakehead::shadow::unroot<45>(snk_roots_);
     SNK_CHECK(2073);
     snakehead::Any tmp_22 = snakehead::dyn::callmethod(site_replace_3, tmp_21,
                                                        {snakehead::box(snakehead::str(std::string_view("\000^", 2))), snakehead::box(snakehead::str("<span class=\"diff_chg\">"))});
-    snakehead::shadow::root<46>(snk_roots_, tmp_22);
-    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::shadow::root<47>(snk_roots_, tmp_22);
+    snakehead::shadow::unroot<46>(snk_roots_);
     SNK_CHECK(2073);
     snakehead::Any tmp_23 = snakehead::dyn::callmethod(site_replace_4, tmp_22,
                                                        {snakehead::box(snakehead::str("\001")), snakehead::box(snakehead::str("</span>"))});
-    snakehead::shadow::root<47>(snk_roots_, tmp_23);
-    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::shadow::root<48>(snk_roots_, tmp_23);
+    snakehead::shadow::unroot<47>(snk_roots_);
     SNK_CHECK(2073);
     snakehead::Any tmp_24 = snakehead::dyn::callmethod(site_replace_5, tmp_23,
                                                        {snakehead::box(snakehead::str("\t")), snakehead::box(snakehead::str("&nbsp;"))});
@@ -12943,17 +9599,14 @@ snakehead::list<snakehead::str> get_close_matches(snakehead::str word, snakehead
     static constinit const snakehead::dyn::Site site_ratio_2{"ratio"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(708);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(708);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(708);
     SNK_ROOTS(snakehead::ctx(), decltype(word), decltype(possibilities), decltype(n),
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, SequenceMatcher*,
-              snakehead::Any, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::list<snakehead::str>, snakehead::Any,
-              snakehead::Iterator<snakehead::Any>*, snakehead::shadow::ErasedWide);
+              snakehead::Any, snakehead::Any, snakehead::Any, SequenceMatcher*, snakehead::Any,
+              snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::list<snakehead::str>, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, word);
     snakehead::shadow::root<1>(snk_roots_, possibilities);
     snakehead::shadow::root<2>(snk_roots_, n);
@@ -12962,16 +9615,18 @@ snakehead::list<snakehead::str> get_close_matches(snakehead::str word, snakehead
     snakehead::shadow::root<5>(snk_roots_, x);
     if (!(n > 0)) {
         // L737: raise ValueError("n must be > 0: %r" % (n,))
-        snakehead::str value_1 = snakehead::format("n must be > 0: ", n);
-        snakehead::shadow::root<6>(snk_roots_, value_1);
+        snakehead::Any tmp_1 = snakehead::dyn::mod(snakehead::box(snakehead::str("n must be > 0: %r")),
+                                                   snakehead::box(std::tuple<snakehead::Any>{snakehead::box(n)}));
         snakehead::shadow::root<2>(snk_roots_, n);
         SNK_CHECK(737);
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 737);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(tmp_1), 737);
     }
     if (!(0.0 <= cutoff && cutoff <= 1.0)) {
         // L739: raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("cutoff must be in [0.0, 1.0]: ", cutoff))),
-                  739);
+        snakehead::Any tmp_2 = snakehead::dyn::mod(snakehead::box(snakehead::str("cutoff must be in [0.0, 1.0]: %r")),
+                                                   snakehead::box(std::tuple<snakehead::Any>{snakehead::box(cutoff)}));
+        SNK_CHECK(739);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(tmp_2), 739);
     }
     snakehead::shadow::root<3>(snk_roots_,
                                result = snakehead::box(snakehead::list<snakehead::Any>()));
@@ -12981,30 +9636,30 @@ snakehead::list<snakehead::str> get_close_matches(snakehead::str word, snakehead
                                                                 snakehead::box(snakehead::str("")),
                                                                 snakehead::box(snakehead::str("")),
                                                                 true);
-    snakehead::shadow::root<7>(snk_roots_, sequencematcher_1);
+    snakehead::shadow::root<6>(snk_roots_, sequencematcher_1);
     SNK_CHECK(741);
     snakehead::shadow::root<4>(snk_roots_, s = snakehead::box(sequencematcher_1));
-    snakehead::shadow::root<7>(snk_roots_, sequencematcher_1);
+    snakehead::shadow::root<6>(snk_roots_, sequencematcher_1);
     snakehead::dyn::callmethod(site_set_seq2_1, s, {snakehead::box(word)});
     snakehead::shadow::root<0>(snk_roots_, word);
     SNK_CHECK(742);
     snakehead::Any _dyn_x_743_4;
-    snakehead::shadow::root<8>(snk_roots_, _dyn_x_743_4);
+    snakehead::shadow::root<7>(snk_roots_, _dyn_x_743_4);
     // L743: for x in possibilities:
     //           s.set_seq1(x)
     //           if s.real_quick_ratio() >= cutoff and \ (end of line)
     //              s.quick_ratio() >= cutoff and \ (end of line)
     //              s.ratio() >= cutoff:
     //               result.append((s.ratio(), x))
-    snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                              "",
                                                                                              {possibilities}));
-    snakehead::shadow::root<9>(snk_roots_, tmp_1);
+    snakehead::shadow::root<8>(snk_roots_, tmp_3);
     SNK_CHECK(743);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_1;
-    snakehead::shadow::root<10>(snk_roots_, generator_1);
+    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_3;
+    snakehead::shadow::root<9>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_x_743_4)) {
-        snakehead::shadow::root<8>(snk_roots_, _dyn_x_743_4);
+        snakehead::shadow::root<7>(snk_roots_, _dyn_x_743_4);
         snakehead::shadow::root<5>(snk_roots_, x = _dyn_x_743_4);
         snakehead::dyn::callmethod(site_set_seq1_1, s, {x});
         SNK_CHECK(744);
@@ -13012,87 +9667,87 @@ snakehead::list<snakehead::str> get_close_matches(snakehead::str word, snakehead
         //          s.quick_ratio() >= cutoff and \ (end of line)
         //          s.ratio() >= cutoff:
         //           result.append((s.ratio(), x))
-        snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_real_quick_ratio_1, s, {});
-        snakehead::shadow::root<11>(snk_roots_, tmp_2);
+        snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_real_quick_ratio_1, s, {});
+        snakehead::shadow::root<10>(snk_roots_, tmp_4);
         SNK_CHECK(745);
-        bool tmp_3 = snakehead::dyn::ge(tmp_2, snakehead::box(cutoff));
-        snakehead::shadow::unroot<11>(snk_roots_);
+        bool tmp_5 = snakehead::dyn::ge(tmp_4, snakehead::box(cutoff));
+        snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(745);
-        if (tmp_3) {
-            snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_quick_ratio_1, s, {});
-            snakehead::shadow::root<12>(snk_roots_, tmp_4);
+        if (tmp_5) {
+            snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_quick_ratio_1, s, {});
+            snakehead::shadow::root<11>(snk_roots_, tmp_6);
             SNK_CHECK(746);
-            bool tmp_5 = snakehead::dyn::ge(tmp_4, snakehead::box(cutoff));
-            snakehead::shadow::unroot<12>(snk_roots_);
+            bool tmp_7 = snakehead::dyn::ge(tmp_6, snakehead::box(cutoff));
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(746);
             if (
-                    tmp_5) {
-                snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_ratio_1, s, {});
-                snakehead::shadow::root<13>(snk_roots_, tmp_6);
+                    tmp_7) {
+                snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_ratio_1, s, {});
+                snakehead::shadow::root<12>(snk_roots_, tmp_8);
                 SNK_CHECK(747);
-                bool tmp_7 = snakehead::dyn::ge(tmp_6, snakehead::box(cutoff));
-                snakehead::shadow::unroot<13>(snk_roots_);
+                bool tmp_9 = snakehead::dyn::ge(tmp_8, snakehead::box(cutoff));
+                snakehead::shadow::unroot<12>(snk_roots_);
                 SNK_CHECK(747);
                 if (
-                        tmp_7) {
+                        tmp_9) {
                     // L748: result.append((s.ratio(), x))
-                    snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_ratio_2, s, {});
-                    snakehead::shadow::root<14>(snk_roots_, tmp_8);
+                    snakehead::Any tmp_10 = snakehead::dyn::callmethod(site_ratio_2, s, {});
+                    snakehead::shadow::root<13>(snk_roots_, tmp_10);
                     SNK_CHECK(748);
                     snakehead::dyn::callmethod(site_append_1, result,
-                                               {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_8, x})});
-                    snakehead::shadow::unroot<14>(snk_roots_);
+                                               {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_10, x})});
+                    snakehead::shadow::unroot<13>(snk_roots_);
                     SNK_CHECK(748);
                 }
             }
         }
     }
-    snakehead::shadow::root<8>(snk_roots_, _dyn_x_743_4);
+    snakehead::shadow::root<7>(snk_roots_, _dyn_x_743_4);
     SNK_CHECK(743);
     // L751: result = sorted(result, reverse=True)[:n]
-    snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/reverse",
-                                               {result, snakehead::box(true)});
-    snakehead::shadow::root<15>(snk_roots_, tmp_9);
+    snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted/reverse",
+                                                {result, snakehead::box(true)});
+    snakehead::shadow::root<14>(snk_roots_, tmp_11);
     SNK_CHECK(751);
     snakehead::shadow::root<3>(snk_roots_,
-                               result = snakehead::dyn::run(snakehead::dyn::Op(44), "", {tmp_9, snakehead::Any(), snakehead::box(n), snakehead::Any()}));
+                               result = snakehead::dyn::run(snakehead::dyn::Op(44), "", {tmp_11, snakehead::Any(), snakehead::box(n), snakehead::Any()}));
     snakehead::shadow::root<2>(snk_roots_, n);
     SNK_CHECK(751);
     snakehead::list<snakehead::str> snk_h_comp_753_11;
-    snakehead::shadow::root<16>(snk_roots_, snk_h_comp_753_11);
+    snakehead::shadow::root<15>(snk_roots_, snk_h_comp_753_11);
     snakehead::Any snk_h_item753_18_753_11;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_item753_18_753_11);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_item753_18_753_11);
     // L753: [x for score, x in result]
-    snakehead::Iterator<snakehead::Any>* tmp_10 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_12 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {result}));
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(753);
-    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_10;
-    snakehead::shadow::root<18>(snk_roots_, generator_2);
+    snakehead::Iterator<snakehead::Any>* generator_2 = tmp_12;
+    snakehead::shadow::root<17>(snk_roots_, generator_2);
     while (generator_2->next(snk_h_item753_18_753_11)) {
-        snakehead::shadow::root<17>(snk_roots_, snk_h_item753_18_753_11);
+        snakehead::shadow::root<16>(snk_roots_, snk_h_item753_18_753_11);
         auto snk_held_15 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(snk_h_item753_18_753_11,
                                                                             2));
-        snakehead::shadow::root<19>(snk_roots_, snk_held_15);
+        snakehead::shadow::root<18>(snk_roots_, snk_held_15);
         auto& [snk_h_v_score_753_11, snk_h_v_x_753_11] = snk_held_15;
         SNK_CHECK(753);
         // L753: [x for score, x in result]
-        snakehead::str tmp_11 = snakehead::dyn::to_str(snk_h_v_x_753_11);
+        snakehead::str tmp_13 = snakehead::dyn::to_str(snk_h_v_x_753_11);
         SNK_CHECK(753);
-        snk_h_comp_753_11.append(tmp_11);
+        snk_h_comp_753_11.append(tmp_13);
     }
-    snakehead::shadow::root<17>(snk_roots_, snk_h_item753_18_753_11);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_item753_18_753_11);
     SNK_CHECK(753);
     return snk_h_comp_753_11;
 }
@@ -13257,9 +9912,7 @@ snakehead::Any _format_range_unified(snakehead::Any start, snakehead::Any stop)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any beginning = snakehead::dyn::unbound();
-    SNK_CHECK(1127);
     snakehead::Any length = snakehead::dyn::unbound();
-    SNK_CHECK(1127);
     SNK_ROOTS(snakehead::ctx(), decltype(start), decltype(stop), snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, start);
@@ -13313,9 +9966,7 @@ snakehead::Any _format_range_context(snakehead::Any start, snakehead::Any stop)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any beginning = snakehead::dyn::unbound();
-    SNK_CHECK(1211);
     snakehead::Any length = snakehead::dyn::unbound();
-    SNK_CHECK(1211);
     SNK_ROOTS(snakehead::ctx(), decltype(start), decltype(stop), snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, start);
@@ -13384,11 +10035,10 @@ void _check_types(snakehead::Any a, snakehead::Any b, snakehead::tuple_of<snakeh
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
     static constinit const snakehead::dyn::Site site_name_2{"__name__"};
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b), decltype(_dyn_args), snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Iterator<snakehead::Any>*, snakehead::str);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, b);
     snakehead::shadow::root<2>(snk_roots_, _dyn_args);
@@ -13397,7 +10047,6 @@ void _check_types(snakehead::Any a, snakehead::Any b, snakehead::tuple_of<snakeh
     snakehead::shadow::root<2>(snk_roots_, _dyn_args);
     snakehead::Any arg = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, arg);
-    SNK_CHECK(1305);
     // L1305: if a and not isinstance(a[0], str):
     //            raise TypeError('lines to compare must be str, not %s (%r)' %
     //                            (type(a[0]).__name__, a[0]))
@@ -13411,22 +10060,31 @@ void _check_types(snakehead::Any a, snakehead::Any b, snakehead::tuple_of<snakeh
             snakehead::shadow::root<5>(snk_roots_, tmp_2);
             // L1306: raise TypeError('lines to compare must be str, not %s (%r)' %
             //                        (type(a[0]).__name__, a[0]))
+            snakehead::Any snk_u = snakehead::box(snakehead::str("lines to compare must be str, not %s (%r)"));
+            snakehead::shadow::root<6>(snk_roots_, snk_u);
             snakehead::Any tmp_3 = snakehead::dyn::getitem(a, snakehead::box(snakehead::Int(0)));
-            snakehead::shadow::root<6>(snk_roots_, tmp_3);
+            snakehead::shadow::root<7>(snk_roots_, tmp_3);
             SNK_CHECK(1307);
             snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                               "typename", {tmp_3}));
-            snakehead::shadow::root<7>(snk_roots_, tmp_4);
+            snakehead::shadow::root<8>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(1307);
-            snakehead::Any tmp_5 = snakehead::dyn::getitem(a, snakehead::box(snakehead::Int(0)));
-            snakehead::shadow::root<8>(snk_roots_, tmp_5);
+            snakehead::Any tmp_5 = snakehead::box(
+                    snakehead::line_arg(tmp_4));
+            snakehead::shadow::root<9>(snk_roots_, tmp_5);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::Any tmp_6 = snakehead::dyn::getitem(a, snakehead::box(snakehead::Int(0)));
+            snakehead::shadow::root<10>(snk_roots_, tmp_6);
             SNK_CHECK(1307);
-            snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                              "", {tmp_5}));
-            snakehead::shadow::root<9>(snk_roots_, tmp_6);
+            snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any,
+                                                    snakehead::Any>{tmp_5, tmp_6});
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::Any tmp_7 = snakehead::dyn::mod(snk_u, snk_u_1);
+            snakehead::shadow::unroot<6>(snk_roots_);
             SNK_CHECK(1307);
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("lines to compare must be str, not ",
-                    snakehead::line_arg(tmp_4), " (", tmp_6, ")"))), 1306);
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_7), 1306);
         } else {
             snakehead::shadow::root<5>(snk_roots_, tmp_2);
         }
@@ -13435,55 +10093,64 @@ void _check_types(snakehead::Any a, snakehead::Any b, snakehead::tuple_of<snakeh
     // L1308: if b and not isinstance(b[0], str):
     //            raise TypeError('lines to compare must be str, not %s (%r)' %
     //                            (type(b[0]).__name__, b[0]))
-    bool tmp_7 = snakehead::dyn::truth(b);
+    bool tmp_8 = snakehead::dyn::truth(b);
     SNK_CHECK(1308);
-    if (tmp_7) {
-        snakehead::Any tmp_8 = snakehead::dyn::getitem(b, snakehead::box(snakehead::Int(0)));
-        snakehead::shadow::root<10>(snk_roots_, tmp_8);
+    if (tmp_8) {
+        snakehead::Any tmp_9 = snakehead::dyn::getitem(b, snakehead::box(snakehead::Int(0)));
+        snakehead::shadow::root<11>(snk_roots_, tmp_9);
         SNK_CHECK(1308);
-        if (!snakehead::any_is_str(tmp_8)) {
-            snakehead::shadow::root<10>(snk_roots_, tmp_8);
+        if (!snakehead::any_is_str(tmp_9)) {
+            snakehead::shadow::root<11>(snk_roots_, tmp_9);
             // L1309: raise TypeError('lines to compare must be str, not %s (%r)' %
             //                        (type(b[0]).__name__, b[0]))
-            snakehead::Any tmp_9 = snakehead::dyn::getitem(b, snakehead::box(snakehead::Int(0)));
-            snakehead::shadow::root<11>(snk_roots_, tmp_9);
+            snakehead::Any snk_u_2 = snakehead::box(snakehead::str("lines to compare must be str, not %s (%r)"));
+            snakehead::shadow::root<12>(snk_roots_, snk_u_2);
+            snakehead::Any tmp_10 = snakehead::dyn::getitem(b, snakehead::box(snakehead::Int(0)));
+            snakehead::shadow::root<13>(snk_roots_, tmp_10);
             SNK_CHECK(1310);
-            snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
+            snakehead::str tmp_11 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                                "typename",
-                                                                               {tmp_9}));
-            snakehead::shadow::root<12>(snk_roots_, tmp_10);
+                                                                               {tmp_10}));
+            snakehead::shadow::root<14>(snk_roots_, tmp_11);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(1310);
-            snakehead::Any tmp_11 = snakehead::dyn::getitem(b, snakehead::box(snakehead::Int(0)));
-            snakehead::shadow::root<13>(snk_roots_, tmp_11);
+            snakehead::Any tmp_12 = snakehead::box(
+                    snakehead::line_arg(tmp_11));
+            snakehead::shadow::root<15>(snk_roots_, tmp_12);
+            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::Any tmp_13 = snakehead::dyn::getitem(b, snakehead::box(snakehead::Int(0)));
+            snakehead::shadow::root<16>(snk_roots_, tmp_13);
             SNK_CHECK(1310);
-            snakehead::str tmp_12 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                               "", {tmp_11}));
-            snakehead::shadow::root<14>(snk_roots_, tmp_12);
+            snakehead::Any snk_u_3 = snakehead::box(std::pair<snakehead::Any,
+                                                    snakehead::Any>{tmp_12, tmp_13});
+            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::Any tmp_14 = snakehead::dyn::mod(snk_u_2, snk_u_3);
+            snakehead::shadow::unroot<12>(snk_roots_);
             SNK_CHECK(1310);
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("lines to compare must be str, not ",
-                    snakehead::line_arg(tmp_10), " (", tmp_12, ")"))), 1309);
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_14), 1309);
         } else {
-            snakehead::shadow::root<10>(snk_roots_, tmp_8);
+            snakehead::shadow::root<11>(snk_roots_, tmp_9);
         }
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
     }
     if (snakehead::any_is_str(a)) {
         snakehead::shadow::root<0>(snk_roots_, a);
         // L1312: raise TypeError('input must be a sequence of strings, not %s' %
         //                        type(a).__name__)
-        snakehead::Any snk_u = snakehead::box(snakehead::str("input must be a sequence of strings, not %s"));
-        snakehead::shadow::root<15>(snk_roots_, snk_u);
-        snakehead::Any tmp_13 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {a});
+        snakehead::Any snk_u_4 = snakehead::box(snakehead::str("input must be a sequence of strings, not %s"));
+        snakehead::shadow::root<17>(snk_roots_, snk_u_4);
+        snakehead::Any tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {a});
         SNK_CHECK(1313);
-        snakehead::Any tmp_14 = snakehead::dyn::getattr(site_name_1, tmp_13);
-        snakehead::shadow::root<16>(snk_roots_, tmp_14);
+        snakehead::Any tmp_16 = snakehead::dyn::getattr(site_name_1, tmp_15);
+        snakehead::shadow::root<18>(snk_roots_, tmp_16);
         SNK_CHECK(1313);
-        snakehead::Any tmp_15 = snakehead::dyn::mod(snk_u,
-                snakehead::line_arg(tmp_14));
-        snakehead::shadow::unroot<15>(snk_roots_);
-        snakehead::shadow::unroot<16>(snk_roots_);
+        snakehead::Any tmp_17 = snakehead::dyn::mod(snk_u_4,
+                snakehead::line_arg(tmp_16));
+        snakehead::shadow::unroot<17>(snk_roots_);
+        snakehead::shadow::unroot<18>(snk_roots_);
         SNK_CHECK(1313);
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_15), 1312);
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_17), 1312);
     } else {
         snakehead::shadow::root<0>(snk_roots_, a);
     }
@@ -13491,51 +10158,52 @@ void _check_types(snakehead::Any a, snakehead::Any b, snakehead::tuple_of<snakeh
         snakehead::shadow::root<1>(snk_roots_, b);
         // L1315: raise TypeError('input must be a sequence of strings, not %s' %
         //                        type(b).__name__)
-        snakehead::Any snk_u_1 = snakehead::box(snakehead::str("input must be a sequence of strings, not %s"));
-        snakehead::shadow::root<17>(snk_roots_, snk_u_1);
-        snakehead::Any tmp_16 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {b});
+        snakehead::Any snk_u_5 = snakehead::box(snakehead::str("input must be a sequence of strings, not %s"));
+        snakehead::shadow::root<19>(snk_roots_, snk_u_5);
+        snakehead::Any tmp_18 = snakehead::dyn::run(snakehead::dyn::Op(49), "type", {b});
         SNK_CHECK(1316);
-        snakehead::Any tmp_17 = snakehead::dyn::getattr(site_name_2, tmp_16);
-        snakehead::shadow::root<18>(snk_roots_, tmp_17);
+        snakehead::Any tmp_19 = snakehead::dyn::getattr(site_name_2, tmp_18);
+        snakehead::shadow::root<20>(snk_roots_, tmp_19);
         SNK_CHECK(1316);
-        snakehead::Any tmp_18 = snakehead::dyn::mod(snk_u_1,
-                snakehead::line_arg(tmp_17));
-        snakehead::shadow::unroot<17>(snk_roots_);
-        snakehead::shadow::unroot<18>(snk_roots_);
+        snakehead::Any tmp_20 = snakehead::dyn::mod(snk_u_5,
+                snakehead::line_arg(tmp_19));
+        snakehead::shadow::unroot<19>(snk_roots_);
+        snakehead::shadow::unroot<20>(snk_roots_);
         SNK_CHECK(1316);
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_18), 1315);
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_20), 1315);
     } else {
         snakehead::shadow::root<1>(snk_roots_, b);
     }
     snakehead::Any _dyn_arg_1317_4;
-    snakehead::shadow::root<19>(snk_roots_, _dyn_arg_1317_4);
+    snakehead::shadow::root<21>(snk_roots_, _dyn_arg_1317_4);
     // L1317: for arg in args:
     //            if not isinstance(arg, str):
     //                raise TypeError('all arguments must be str, not: %r' % (arg,))
-    snakehead::Iterator<snakehead::Any>* tmp_19 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_21 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {args}));
-    snakehead::shadow::root<20>(snk_roots_, tmp_19);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(1317);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_19;
-    snakehead::shadow::root<21>(snk_roots_, generator_1);
+    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_21;
+    snakehead::shadow::root<22>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_arg_1317_4)) {
-        snakehead::shadow::root<19>(snk_roots_, _dyn_arg_1317_4);
+        snakehead::shadow::root<21>(snk_roots_, _dyn_arg_1317_4);
         snakehead::shadow::root<4>(snk_roots_, arg = _dyn_arg_1317_4);
         if (!snakehead::any_is_str(arg)) {
             snakehead::shadow::root<4>(snk_roots_, arg);
             // L1319: raise TypeError('all arguments must be str, not: %r' % (arg,))
-            snakehead::str tmp_20 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
-                                                                               "", {arg}));
-            snakehead::shadow::root<22>(snk_roots_, tmp_20);
+            snakehead::Any tmp_22 = snakehead::dyn::mod(snakehead::box(snakehead::str("all arguments must be str, not: %r")),
+                                                        snakehead::box(std::tuple<snakehead::Any>{arg}));
             SNK_CHECK(1319);
-            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("all arguments must be str, not: ", tmp_20))),
-                      1319);
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(tmp_22), 1319);
         } else {
             snakehead::shadow::root<4>(snk_roots_, arg);
         }
     }
-    snakehead::shadow::root<19>(snk_roots_, _dyn_arg_1317_4);
+    snakehead::shadow::root<21>(snk_roots_, _dyn_arg_1317_4);
     SNK_CHECK(1317);
 }
 
@@ -13598,13 +10266,9 @@ snakehead::Any _marker_runs(snakehead::Any markers)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any runs = snakehead::dyn::unbound();
-    SNK_CHECK(1385);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(1385);
     snakehead::Any begin = snakehead::dyn::unbound();
-    SNK_CHECK(1385);
     snakehead::Any mark = snakehead::dyn::unbound();
-    SNK_CHECK(1385);
     SNK_ROOTS(snakehead::ctx(), decltype(markers), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, markers);
@@ -13688,17 +10352,11 @@ snakehead::Any _make_line(snakehead::Any lines, snakehead::Any format_key, snake
     static constinit const snakehead::dyn::Site site_pop_3{"pop"};
     static constinit const snakehead::dyn::Site site_pop_4{"pop"};
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(1400);
     snakehead::Any markers = snakehead::dyn::unbound();
-    SNK_CHECK(1400);
     snakehead::Any sub_info = snakehead::dyn::unbound();
-    SNK_CHECK(1400);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(1400);
     snakehead::Any begin = snakehead::dyn::unbound();
-    SNK_CHECK(1400);
     snakehead::Any end = snakehead::dyn::unbound();
-    SNK_CHECK(1400);
     SNK_ROOTS(snakehead::ctx(), decltype(lines), decltype(format_key), decltype(side),
               decltype(num_lines), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -13911,9 +10569,7 @@ snakehead::Any _charrefs(snakehead::Any text, snakehead::Any charset)
     static constinit const snakehead::dyn::Site site_lower_1{"lower"};
     static constinit const snakehead::dyn::Site site_replace_1{"replace"};
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(1714);
     snakehead::Any limit = snakehead::dyn::unbound();
-    SNK_CHECK(1714);
     // L1715: name = charset.lower().replace('_', '-')
     SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(charset), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::str, snakehead::list<snakehead::str>, snakehead::Any,
@@ -14060,17 +10716,17 @@ namespace snk::difflib {
 // ../../stdlib/difflib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::difflib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::_file_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::_styles = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::_table_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::_legend = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::difflib::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::snk_u_Zudyndef_ZumdiffZd_charjunk = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::_file_template = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::_styles = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::_table_template = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::_legend = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::difflib::snk_h_default_diff_bytesZd_fromfile = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
     ::snk::difflib::snk_h_default_diff_bytesZd_tofile = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
     ::snk::difflib::snk_h_default_diff_bytesZd_fromfiledate = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());

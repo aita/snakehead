@@ -235,7 +235,6 @@ void one(snakehead::Any v)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any f = snakehead::dyn::unbound();
-    SNK_CHECK(52);
     // L52: print(show(v), show_none(v), show_str(v), show_default(v), show_default(y=v), back(v), result(v))
     SNK_ROOTS(depth_.context(), decltype(v), snakehead::Any, snakehead::Any, std::variant<double,
               snakehead::Int>, snakehead::str, snakehead::Any, std::variant<double, snakehead::Int,

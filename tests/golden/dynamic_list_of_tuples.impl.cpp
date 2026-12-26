@@ -70,7 +70,6 @@ snakehead::Any f(snakehead::Any px, snakehead::Any py)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any spots = snakehead::dyn::unbound();
-    SNK_CHECK(6);
     snakehead::list<snakehead::Any> snk_h_comp_6_12;
     {
         auto snk_held_1 = snakehead::list<snakehead::Int>{0, 90};
@@ -144,7 +143,6 @@ snakehead::Any lit(snakehead::Any a)
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(15);
     SNK_ROOTS(depth_.context(), decltype(a), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, v);
@@ -331,9 +329,7 @@ snakehead::Any typed(snakehead::Int n)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(53);
     snakehead::Any zs = snakehead::dyn::unbound();
-    SNK_CHECK(53);
     snakehead::list<snakehead::Any> snk_h_comp_53_9;
     // L53: [i for i in range(n)]
     snakehead::Int snk_h_v_i_53_9_from_1 = snakehead::Int(0);
@@ -615,22 +611,18 @@ void snk_h_top()
     static constinit const snakehead::dyn::Site site_items_2{"items"};
     static constinit const snakehead::dyn::Site site_items_3{"items"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
+    ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_list_of_tuples::q = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_list_of_tuples::s = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    // L67: for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
+    //          print(r)
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,
               snakehead::Any, Q*, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*);
-    ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_list_of_tuples::q = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_list_of_tuples::s = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    // L67: for r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
-    //          print(r)
     snakehead::Any f_1 = ::snk::dynamic_list_of_tuples::f(snakehead::box(snakehead::Int(1)),
                                                           snakehead::box(snakehead::Int(2)));
     snakehead::shadow::root<0>(snk_roots_, f_1);
@@ -692,7 +684,10 @@ void snk_h_top()
             // L67: r in [f(1, 2), pairs("ab"), lit(5), nested(1.5), lists(3), lol("z"), tup(1), keyed(2), dl(4), sets(9), default(), typed(2)]:
             snakehead::Any _dyn_r_67_0_1 = ::snk::dynamic_list_of_tuples::_dyn_r_67_0;
             ::snk::dynamic_list_of_tuples::r = snakehead::stored_global<snakehead::Any>(_dyn_r_67_0_1);
-            snakehead::print(::snk::dynamic_list_of_tuples::r);
+            ::snk::dynamic_list_of_tuples::snk_h_set_r = true;
+            // L68: print(r)
+            snakehead::Any r_1 = ::snk::dynamic_list_of_tuples::r;
+            snakehead::print(r_1);
             SNK_CHECK(68);
         }
     }
@@ -781,7 +776,10 @@ void snk_h_top()
         // L75: x in s:
         snakehead::Any _dyn_x_75_0_1 = ::snk::dynamic_list_of_tuples::_dyn_x_75_0;
         ::snk::dynamic_list_of_tuples::x = snakehead::stored_global<snakehead::Any>(_dyn_x_75_0_1);
-        snakehead::print(::snk::dynamic_list_of_tuples::x);
+        ::snk::dynamic_list_of_tuples::snk_h_set_x = true;
+        // L76: print(x)
+        snakehead::Any x_1 = ::snk::dynamic_list_of_tuples::x;
+        snakehead::print(x_1);
         SNK_CHECK(76);
     }
     snakehead::shadow::unroot<23>(snk_roots_);

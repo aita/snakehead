@@ -31,65 +31,65 @@ f 146 164 33 <lambda>
 f 172 190 33 <lambda>
 f 198 229 33 <lambda>
 237 23 def main():
-249 24 big = {K(i, i) for i in range(3000)}
-320 25 ACT.append(lambda: big.clear())
-g 322
-323 25 ACT.append(lambda: big.clear())
-329 26 big.add(K(-1, 2900))
-340 27 print(big, len(big))
-350 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
-394 29 for op in ops:
-407 30 for act in range(4):
-417 31 s = {K(i, i % 3) for i in range(5)}
-443 32 t = {K(i, i % 3) for i in range(3, 9)}
+248 24 big = {K(i, i) for i in range(3000)}
+302 25 ACT.append(lambda: big.clear())
+g 304
+305 25 ACT.append(lambda: big.clear())
+311 26 big.add(K(-1, 2900))
+322 27 print(big, len(big))
+332 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
+376 29 for op in ops:
+389 30 for act in range(4):
+399 31 s = {K(i, i % 3) for i in range(5)}
+425 32 t = {K(i, i % 3) for i in range(3, 9)}
+448 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 450
+451 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 455
+456 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 460
+461 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 465
 466 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 468
-469 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 473
-474 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 478
-479 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 483
-484 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-489 34 ACT[:] = [acts[act]]
-497 35 x = K(77, 1)
-500 36 r = None
-501 37 try:
-530 38 if op == "add":
-533 39 s.add(x)
-560 40 elif op == "discard":
-564 41 s.discard(x)
-589 42 elif op == "in":
-594 43 r = x in s
-621 44 elif op == "|=":
-626 45 s |= t
-650 46 elif op == "&=":
-655 47 s &= t
-678 48 elif op == "-=":
-683 49 s -= t
-704 50 elif op == "^=":
-709 51 s ^= t
-729 52 elif op == "|":
-734 53 r = s | t
-750 54 elif op == "&":
-755 55 r = s & t
-769 56 elif op == "-":
-774 57 r = s - t
-786 58 elif op == "^":
-791 59 r = s ^ t
-801 60 elif op == "<=":
-806 61 r = s <= t
-813 63 r = s == t
-l 502 830
-834 65 print(e)
-l 831 838
-839 37 try:
-840 66 ACT[:] = []
-853 67 print(op, act, s, t, r)
-864 29 for op in ops:
-f 238 865 23 main
-868 0 
-875 20 ACT = []
-877 70 main()
-f 869 879 1 <module>
-882 0 
+471 34 ACT[:] = [acts[act]]
+479 35 x = K(77, 1)
+482 36 r = None
+483 37 try:
+512 38 if op == "add":
+515 39 s.add(x)
+542 40 elif op == "discard":
+546 41 s.discard(x)
+571 42 elif op == "in":
+576 43 r = x in s
+603 44 elif op == "|=":
+608 45 s |= t
+632 46 elif op == "&=":
+637 47 s &= t
+660 48 elif op == "-=":
+665 49 s -= t
+686 50 elif op == "^=":
+691 51 s ^= t
+711 52 elif op == "|":
+716 53 r = s | t
+732 54 elif op == "&":
+737 55 r = s & t
+751 56 elif op == "-":
+756 57 r = s - t
+768 58 elif op == "^":
+773 59 r = s ^ t
+783 60 elif op == "<=":
+788 61 r = s <= t
+795 63 r = s == t
+l 484 812
+816 65 print(e)
+l 813 820
+821 37 try:
+822 66 ACT[:] = []
+834 67 print(op, act, s, t, r)
+844 29 for op in ops:
+f 238 845 23 main
+848 0 
+854 20 ACT = []
+856 70 main()
+f 849 858 1 <module>
+861 0 

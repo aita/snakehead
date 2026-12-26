@@ -67,6 +67,7 @@ struct Holder : snakehead::Object {
 };
 
 inline snakehead::Any box{};
+inline bool snk_h_set_box{};
 
 // L10: def churn(n):
 snakehead::Any churn(snakehead::Any n);

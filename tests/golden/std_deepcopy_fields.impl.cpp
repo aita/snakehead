@@ -270,9 +270,9 @@ void snk_h_top()
     SNK_FRAME(void);
     SNK_ENTER();
     ::snk::copy::snk_h_init();
+    snakehead::shadow::safe_point();
     ::snk::std_deepcopy_fields::main();
     SNK_CHECK(60);
-    snakehead::shadow::safe_point();
 }
 
 // The module's initialisation (std_deepcopy_fields.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -179,15 +179,10 @@ void main()
     static constinit const snakehead::dyn::Site site_items_1{"items"};
     static constinit const snakehead::dyn::Site site_values_3{"values"};
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(45);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(45);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(45);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(45);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(45);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Int, snakehead::Any,

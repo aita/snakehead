@@ -186,6 +186,9 @@ void JSONDecoder::init_(snakehead::Any object_hook, snakehead::Any parse_float,
     bool tmp_3 = snakehead::dyn::truth(snk_h_boolop_352_30);
     SNK_CHECK(352);
     if (!tmp_3) {
+        // L352: _CONSTANTS.__getitem__
+        SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_ZuCONSTANTS, snakehead::FaultKind::NameError, "name '_CONSTANTS' is not defined"),
+                    352);
         snakehead::shadow::root<8>(snk_roots_,
                                    snk_h_boolop_352_30 = snakehead::dyn::getattr(site_getitem_1, ::snk::json::decoder::CONSTANTS_));
         SNK_CHECK(352);
@@ -239,13 +242,9 @@ snakehead::Any JSONDecoder::decode(snakehead::str s)
     static constinit const snakehead::dyn::Site site_size_1{"size"};
     static constinit const snakehead::dyn::Site site_place_2{"place"};
     snakehead::Any scanner = snakehead::dyn::unbound();
-    SNK_CHECK(360);
     snakehead::Any obj = snakehead::dyn::unbound();
-    SNK_CHECK(360);
     snakehead::Any stop = snakehead::dyn::unbound();
-    SNK_CHECK(360);
     snakehead::Any end = snakehead::dyn::unbound();
-    SNK_CHECK(360);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Int,
               snakehead::Int, std::pair<snakehead::Any, snakehead::Int>, snakehead::Int);
@@ -376,9 +375,7 @@ snakehead::Any JSONDecoder::scan_once(snakehead::Any s, snakehead::Any idx)
     static constinit const snakehead::dyn::Site site_end_1{"end"};
     static constinit const snakehead::dyn::Site site_place_3{"place"};
     snakehead::Any scanner = snakehead::dyn::unbound();
-    SNK_CHECK(381);
     snakehead::Any obj = snakehead::dyn::unbound();
-    SNK_CHECK(381);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), decltype(idx), snakehead::Any,
               snakehead::Any, snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
               snakehead::Int, snakehead::Any);
@@ -470,9 +467,7 @@ std::pair<snakehead::Any, snakehead::Int> JSONDecoder::raw_decode(snakehead::str
 {
     SNK_LIB_FRAME(std::pair<snakehead::Any, snakehead::Int>);
     snakehead::Any obj = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     snakehead::Any end = snakehead::dyn::unbound();
-    SNK_CHECK(395);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(s), decltype(idx), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -528,7 +523,7 @@ snakehead::Int _space(snakehead::str s, snakehead::Int end)
     }
     // L65: while end < size and s[end] in WHITESPACE_STR:
     //          end += 1
-    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(end), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(end), snakehead::str, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, end);
     while (true) {
@@ -537,10 +532,15 @@ snakehead::Int _space(snakehead::str s, snakehead::Int end)
             snakehead::str item_1{};
             SNK_REQUIRE(s.item(end, item_1), 65);
             snakehead::shadow::root<2>(snk_roots_, item_1);
-            bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                     {snakehead::box(item_1), ::snk::json::decoder::WHITESPACE_STR}));
+            snakehead::Any snk_u = snakehead::box(item_1);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
             snakehead::shadow::root<2>(snk_roots_, item_1);
+            SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_WHITESPACE_STR, snakehead::FaultKind::NameError, "name 'WHITESPACE_STR' is not defined"),
+                        65);
+            bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                                     {snk_u, ::snk::json::decoder::WHITESPACE_STR}));
             snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(65);
             and_1 = tmp_1;
         }
@@ -565,9 +565,7 @@ snakehead::Any py_scanstring(snakehead::Any s, snakehead::Any end, snakehead::An
     static constinit const snakehead::dyn::Site site_end_1{"end"};
     static constinit const snakehead::dyn::Site site_place_2{"place"};
     snakehead::Any scanner = snakehead::dyn::unbound();
-    SNK_CHECK(71);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(71);
     // L79: if end > sys.maxsize:
     //          raise OverflowError("Python int too large to convert to C ssize_t")
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(end), decltype(strict), snakehead::Any,
@@ -671,35 +669,26 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
     static constinit const snakehead::dyn::Site site_strict_1{"strict"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any object_hook = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any object_pairs_hook = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any _ws = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any pairs = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any nextchar = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     snakehead::Any comma_idx = snakehead::dyn::unbound();
-    SNK_CHECK(95);
     SNK_ROOTS(depth_.context(), decltype(decoder), decltype(s), decltype(end), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
               snakehead::Int, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::Int, JSONDecodeError*, snakehead::Any, snakehead::Any,
-              std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Any, snakehead::str, snakehead::Int, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int, snakehead::str,
-              snakehead::Int);
+              snakehead::Any, std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
+              snakehead::Any, snakehead::str, snakehead::Int, snakehead::Int, snakehead::Any,
+              snakehead::Any, snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::str, snakehead::Any, snakehead::str, snakehead::Int,
+              snakehead::Any, snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::Int, snakehead::Any, snakehead::str, snakehead::Int,
+              snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, decoder);
     snakehead::shadow::root<1>(snk_roots_, s);
     snakehead::shadow::root<2>(snk_roots_, end);
@@ -719,6 +708,10 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
     snakehead::shadow::root<4>(snk_roots_,
                                object_pairs_hook = snakehead::dyn::getattr(site_object_pairs_hook_1, decoder));
     SNK_CHECK(96);
+    // L97: _ws = WHITESPACE_STR
+    SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_WHITESPACE_STR, snakehead::FaultKind::NameError, "name 'WHITESPACE_STR' is not defined"),
+                97);
+    snakehead::shadow::safe_point();
     snakehead::shadow::root<5>(snk_roots_, _ws = ::snk::json::decoder::WHITESPACE_STR);
     snakehead::shadow::root<6>(snk_roots_,
                                pairs = snakehead::box(snakehead::list<snakehead::Any>()));
@@ -866,16 +859,19 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(120);
         // L121: key, end = scanstring(s, end, decoder.strict)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_scanstring, snakehead::FaultKind::NameError, "name 'scanstring' is not defined"),
+                    121);
+        snakehead::Any snk_u = ::snk::json::decoder::scanstring;
+        snakehead::shadow::root<22>(snk_roots_, snk_u);
         snakehead::Any tmp_14 = snakehead::dyn::getattr(site_strict_1, decoder);
-        snakehead::shadow::root<22>(snk_roots_, tmp_14);
+        snakehead::shadow::root<23>(snk_roots_, tmp_14);
         SNK_CHECK(121);
-        snakehead::Any tmp_15 = snakehead::dyn::call(::snk::json::decoder::scanstring,
-                                                     {s, end, tmp_14});
-        snakehead::shadow::root<23>(snk_roots_, tmp_15);
+        snakehead::Any tmp_15 = snakehead::dyn::call(snk_u, {s, end, tmp_14});
+        snakehead::shadow::root<24>(snk_roots_, tmp_15);
         SNK_CHECK(121);
         std::pair<snakehead::Any, snakehead::Any> values_1 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(tmp_15,
                                                                                                               2));
-        snakehead::shadow::root<24>(snk_roots_, values_1);
+        snakehead::shadow::root<25>(snk_roots_, values_1);
         SNK_CHECK(121);
         snakehead::shadow::root<9>(snk_roots_, key = values_1.first);
         snakehead::shadow::root<2>(snk_roots_, end = values_1.second);
@@ -884,53 +880,53 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
         //           if s[end:end + 1] != ':':
         //               raise JSONDecodeError("Expecting ':' delimiter", s, end)
         snakehead::Any tmp_16 = snakehead::dyn::add(end, snakehead::box(snakehead::Int(1)));
-        snakehead::shadow::root<25>(snk_roots_, tmp_16);
+        snakehead::shadow::root<26>(snk_roots_, tmp_16);
         SNK_CHECK(124);
         snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                     {s, end, tmp_16, snakehead::Any()});
-        snakehead::shadow::root<26>(snk_roots_, tmp_17);
+        snakehead::shadow::root<27>(snk_roots_, tmp_17);
         SNK_CHECK(124);
         bool tmp_18 = snakehead::dyn::ne(tmp_17, snakehead::box(snakehead::str(":")));
         SNK_CHECK(124);
         if (tmp_18) {
             // L125: end = _space(s, end)
             snakehead::str tmp_19 = snakehead::dyn::to_str(s);
-            snakehead::shadow::root<27>(snk_roots_, tmp_19);
+            snakehead::shadow::root<28>(snk_roots_, tmp_19);
             SNK_CHECK(125);
             snakehead::Int tmp_20 = snakehead::dyn::to_int(end);
-            snakehead::shadow::root<28>(snk_roots_, tmp_20);
+            snakehead::shadow::root<29>(snk_roots_, tmp_20);
             SNK_CHECK(125);
             snakehead::Int _space_2 = ::snk::json::decoder::_space(tmp_19, tmp_20);
-            snakehead::shadow::root<29>(snk_roots_, _space_2);
+            snakehead::shadow::root<30>(snk_roots_, _space_2);
             SNK_CHECK(125);
             snakehead::shadow::root<2>(snk_roots_, end = snakehead::box(_space_2));
-            snakehead::shadow::root<29>(snk_roots_, _space_2);
+            snakehead::shadow::root<30>(snk_roots_, _space_2);
             // L126: if s[end:end + 1] != ':':
             //           raise JSONDecodeError("Expecting ':' delimiter", s, end)
             snakehead::Any tmp_21 = snakehead::dyn::add(end, snakehead::box(snakehead::Int(1)));
-            snakehead::shadow::root<30>(snk_roots_, tmp_21);
+            snakehead::shadow::root<31>(snk_roots_, tmp_21);
             SNK_CHECK(126);
             snakehead::Any tmp_22 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                         {s, end, tmp_21, snakehead::Any()});
-            snakehead::shadow::root<31>(snk_roots_, tmp_22);
-            snakehead::shadow::unroot<27>(snk_roots_);
-            snakehead::shadow::unroot<30>(snk_roots_);
+            snakehead::shadow::root<32>(snk_roots_, tmp_22);
+            snakehead::shadow::unroot<28>(snk_roots_);
+            snakehead::shadow::unroot<31>(snk_roots_);
             SNK_CHECK(126);
             bool tmp_23 = snakehead::dyn::ne(tmp_22, snakehead::box(snakehead::str(":")));
-            snakehead::shadow::unroot<31>(snk_roots_);
+            snakehead::shadow::unroot<32>(snk_roots_);
             SNK_CHECK(126);
             if (tmp_23) {
                 // L127: raise JSONDecodeError("Expecting ':' delimiter", s, end)
                 snakehead::str tmp_24 = snakehead::dyn::to_str(s);
-                snakehead::shadow::root<32>(snk_roots_, tmp_24);
+                snakehead::shadow::root<33>(snk_roots_, tmp_24);
                 SNK_CHECK(127);
                 snakehead::Int tmp_25 = snakehead::dyn::to_int(end);
-                snakehead::shadow::root<33>(snk_roots_, tmp_25);
+                snakehead::shadow::root<34>(snk_roots_, tmp_25);
                 SNK_CHECK(127);
                 JSONDecodeError* jsondecodeerror_2 = snakehead::init_rooted(snakehead::make<JSONDecodeError>(),
                                                                             "Expecting ':' delimiter",
                                                                             tmp_24, tmp_25);
-                snakehead::shadow::unroot<32>(snk_roots_);
+                snakehead::shadow::unroot<33>(snk_roots_);
                 SNK_CHECK(127);
                 SNK_RAISE(jsondecodeerror_2, 127);
             }
@@ -946,7 +942,7 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                 //           if s[end] in _ws:
                 //               end = _space(s, end + 1)
                 snakehead::Any tmp_26 = snakehead::dyn::getitem(s, end);
-                snakehead::shadow::root<34>(snk_roots_, tmp_26);
+                snakehead::shadow::root<35>(snk_roots_, tmp_26);
                 SNK_CHECK(131);
                 bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
                                                                           "", {tmp_26, _ws}));
@@ -955,23 +951,23 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                     // L132: end += 1
                     snakehead::Any tmp_28 = snakehead::dyn::iadd(end,
                                                                  snakehead::box(snakehead::Int(1)));
-                    snakehead::shadow::root<35>(snk_roots_, tmp_28);
+                    snakehead::shadow::root<36>(snk_roots_, tmp_28);
                     SNK_CHECK(132);
                     snakehead::shadow::root<2>(snk_roots_, end = tmp_28);
                     // L133: if s[end] in _ws:
                     //           end = _space(s, end + 1)
                     snakehead::Any tmp_29 = snakehead::dyn::getitem(s, end);
-                    snakehead::shadow::root<36>(snk_roots_, tmp_29);
+                    snakehead::shadow::root<37>(snk_roots_, tmp_29);
                     SNK_CHECK(133);
                     bool tmp_30 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
                                                                               "", {tmp_29, _ws}));
-                    snakehead::shadow::unroot<35>(snk_roots_);
                     snakehead::shadow::unroot<36>(snk_roots_);
+                    snakehead::shadow::unroot<37>(snk_roots_);
                     SNK_CHECK(133);
                     if (tmp_30) {
                         // L134: end = _space(s, end + 1)
                         snakehead::str tmp_31 = snakehead::dyn::to_str(s);
-                        snakehead::shadow::root<37>(snk_roots_, tmp_31);
+                        snakehead::shadow::root<38>(snk_roots_, tmp_31);
                         SNK_CHECK(134);
                         snakehead::Any tmp_32 = snakehead::dyn::add(end,
                                                                     snakehead::box(snakehead::Int(1)));
@@ -979,12 +975,12 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                         snakehead::Int tmp_33 = snakehead::dyn::to_int(tmp_32);
                         SNK_CHECK(134);
                         snakehead::Int _space_3 = ::snk::json::decoder::_space(tmp_31, tmp_33);
-                        snakehead::shadow::unroot<37>(snk_roots_);
+                        snakehead::shadow::unroot<38>(snk_roots_);
                         SNK_CHECK(134);
                         snakehead::shadow::root<2>(snk_roots_, end = snakehead::box(_space_3));
                     }
                 }
-                snakehead::shadow::unroot<34>(snk_roots_);
+                snakehead::shadow::unroot<35>(snk_roots_);
             },
             snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             }));
@@ -994,11 +990,11 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                 SNK_LIB_FRAME(void);
                 // L139: value, end = _scan_once(decoder, s, end)
                 snakehead::Any _scan_once_1 = ::snk::json::decoder::_scan_once(decoder, s, end);
-                snakehead::shadow::root<38>(snk_roots_, _scan_once_1);
+                snakehead::shadow::root<39>(snk_roots_, _scan_once_1);
                 SNK_CHECK(139);
                 std::pair<snakehead::Any, snakehead::Any> values_2 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(_scan_once_1,
                                                                                                                       2));
-                snakehead::shadow::unroot<38>(snk_roots_);
+                snakehead::shadow::unroot<39>(snk_roots_);
                 SNK_CHECK(139);
                 snakehead::shadow::root<10>(snk_roots_, value = values_2.first);
                 snakehead::shadow::root<2>(snk_roots_, end = values_2.second);
@@ -1007,15 +1003,15 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                 SNK_LIB_FRAME(void);
                 // L141: raise JSONDecodeError("Expecting value", s, err.value) from None
                 snakehead::str tmp_34 = snakehead::dyn::to_str(s);
-                snakehead::shadow::root<39>(snk_roots_, tmp_34);
+                snakehead::shadow::root<40>(snk_roots_, tmp_34);
                 SNK_CHECK(141);
                 snakehead::Int tmp_35 = snakehead::dyn::to_int(snakehead::exception_value(err));
-                snakehead::shadow::root<40>(snk_roots_, tmp_35);
+                snakehead::shadow::root<41>(snk_roots_, tmp_35);
                 SNK_CHECK(141);
                 JSONDecodeError* jsondecodeerror_3 = snakehead::init_rooted(snakehead::make<JSONDecodeError>(),
                                                                             "Expecting value",
                                                                             tmp_34, tmp_35);
-                snakehead::shadow::unroot<39>(snk_roots_);
+                snakehead::shadow::unroot<40>(snk_roots_);
                 SNK_CHECK(141);
                 SNK_RAISE(snakehead::with_cause(jsondecodeerror_3, nullptr), 141);
             }));
@@ -1028,7 +1024,7 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                 SNK_LIB_FRAME(void);
                 // L144: nextchar = s[end]
                 snakehead::Any tmp_36 = snakehead::dyn::getitem(s, end);
-                snakehead::shadow::root<41>(snk_roots_, tmp_36);
+                snakehead::shadow::root<42>(snk_roots_, tmp_36);
                 SNK_CHECK(144);
                 snakehead::shadow::root<7>(snk_roots_, nextchar = tmp_36);
                 // L145: if nextchar in _ws:
@@ -1036,12 +1032,12 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                 //           nextchar = s[end]
                 bool tmp_37 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
                                                                           "", {nextchar, _ws}));
-                snakehead::shadow::unroot<41>(snk_roots_);
+                snakehead::shadow::unroot<42>(snk_roots_);
                 SNK_CHECK(145);
                 if (tmp_37) {
                     // L146: end = _space(s, end + 1)
                     snakehead::str tmp_38 = snakehead::dyn::to_str(s);
-                    snakehead::shadow::root<42>(snk_roots_, tmp_38);
+                    snakehead::shadow::root<43>(snk_roots_, tmp_38);
                     SNK_CHECK(146);
                     snakehead::Any tmp_39 = snakehead::dyn::add(end,
                                                                 snakehead::box(snakehead::Int(1)));
@@ -1049,7 +1045,7 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
                     snakehead::Int tmp_40 = snakehead::dyn::to_int(tmp_39);
                     SNK_CHECK(146);
                     snakehead::Int _space_4 = ::snk::json::decoder::_space(tmp_38, tmp_40);
-                    snakehead::shadow::unroot<42>(snk_roots_);
+                    snakehead::shadow::unroot<43>(snk_roots_);
                     SNK_CHECK(146);
                     snakehead::shadow::root<2>(snk_roots_, end = snakehead::box(_space_4));
                     // L147: nextchar = s[end]
@@ -1082,17 +1078,17 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
             if (tmp_43) {
                 // L155: raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
                 snakehead::str tmp_44 = snakehead::dyn::to_str(s);
-                snakehead::shadow::root<43>(snk_roots_, tmp_44);
+                snakehead::shadow::root<44>(snk_roots_, tmp_44);
                 SNK_CHECK(155);
                 snakehead::Any tmp_45 = snakehead::dyn::sub(end, snakehead::box(snakehead::Int(1)));
                 SNK_CHECK(155);
                 snakehead::Int tmp_46 = snakehead::dyn::to_int(tmp_45);
-                snakehead::shadow::root<44>(snk_roots_, tmp_46);
+                snakehead::shadow::root<45>(snk_roots_, tmp_46);
                 SNK_CHECK(155);
                 JSONDecodeError* jsondecodeerror_4 = snakehead::init_rooted(snakehead::make<JSONDecodeError>(),
                                                                             "Expecting ',' delimiter",
                                                                             tmp_44, tmp_46);
-                snakehead::shadow::unroot<43>(snk_roots_);
+                snakehead::shadow::unroot<44>(snk_roots_);
                 SNK_CHECK(155);
                 SNK_RAISE(jsondecodeerror_4, 155);
             }
@@ -1102,29 +1098,30 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
         SNK_CHECK(156);
         // L157: end = _space(s, end)
         snakehead::str tmp_47 = snakehead::dyn::to_str(s);
-        snakehead::shadow::root<45>(snk_roots_, tmp_47);
+        snakehead::shadow::root<46>(snk_roots_, tmp_47);
         SNK_CHECK(157);
         snakehead::Int tmp_48 = snakehead::dyn::to_int(end);
-        snakehead::shadow::root<46>(snk_roots_, tmp_48);
+        snakehead::shadow::root<47>(snk_roots_, tmp_48);
         SNK_CHECK(157);
         snakehead::Int _space_5 = ::snk::json::decoder::_space(tmp_47, tmp_48);
-        snakehead::shadow::root<47>(snk_roots_, _space_5);
+        snakehead::shadow::root<48>(snk_roots_, _space_5);
         SNK_CHECK(157);
         snakehead::shadow::root<2>(snk_roots_, end = snakehead::box(_space_5));
-        snakehead::shadow::root<47>(snk_roots_, _space_5);
+        snakehead::shadow::root<48>(snk_roots_, _space_5);
         // L158: nextchar = s[end:end + 1]
         snakehead::Any tmp_49 = snakehead::dyn::add(end, snakehead::box(snakehead::Int(1)));
-        snakehead::shadow::root<48>(snk_roots_, tmp_49);
+        snakehead::shadow::root<49>(snk_roots_, tmp_49);
         SNK_CHECK(158);
         snakehead::shadow::root<7>(snk_roots_,
                                    nextchar = snakehead::dyn::run(snakehead::dyn::Op(44), "", {s, end, tmp_49, snakehead::Any()}));
         snakehead::shadow::unroot<22>(snk_roots_);
         snakehead::shadow::unroot<23>(snk_roots_);
-        snakehead::shadow::unroot<25>(snk_roots_);
-        snakehead::shadow::unroot<26>(snk_roots_);
-        snakehead::shadow::unroot<45>(snk_roots_);
-        snakehead::shadow::unroot<48>(snk_roots_);
         snakehead::shadow::unroot<24>(snk_roots_);
+        snakehead::shadow::unroot<26>(snk_roots_);
+        snakehead::shadow::unroot<27>(snk_roots_);
+        snakehead::shadow::unroot<46>(snk_roots_);
+        snakehead::shadow::unroot<49>(snk_roots_);
+        snakehead::shadow::unroot<25>(snk_roots_);
         SNK_CHECK(158);
         snakehead::shadow::root<2>(snk_roots_,
                                    end = snakehead::dyn::iadd(end, snakehead::box(snakehead::Int(1))));
@@ -1144,31 +1141,31 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
             if (tmp_51) {
                 // L162: raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
                 snakehead::str tmp_52 = snakehead::dyn::to_str(s);
-                snakehead::shadow::root<49>(snk_roots_, tmp_52);
+                snakehead::shadow::root<50>(snk_roots_, tmp_52);
                 SNK_CHECK(162);
                 snakehead::Int tmp_53 = snakehead::dyn::to_int(comma_idx);
-                snakehead::shadow::root<50>(snk_roots_, tmp_53);
+                snakehead::shadow::root<51>(snk_roots_, tmp_53);
                 SNK_CHECK(162);
                 JSONDecodeError* jsondecodeerror_5 = snakehead::init_rooted(snakehead::make<JSONDecodeError>(),
                                                                             "Illegal trailing comma before end of object",
                                                                             tmp_52, tmp_53);
-                snakehead::shadow::unroot<49>(snk_roots_);
+                snakehead::shadow::unroot<50>(snk_roots_);
                 SNK_CHECK(162);
                 SNK_RAISE(jsondecodeerror_5, 162);
             }
             // L163: raise JSONDecodeError(
             //           "Expecting property name enclosed in double quotes", s, end - 1)
             snakehead::str tmp_54 = snakehead::dyn::to_str(s);
-            snakehead::shadow::root<51>(snk_roots_, tmp_54);
+            snakehead::shadow::root<52>(snk_roots_, tmp_54);
             SNK_CHECK(164);
             snakehead::Any tmp_55 = snakehead::dyn::sub(end, snakehead::box(snakehead::Int(1)));
             SNK_CHECK(164);
             snakehead::Int tmp_56 = snakehead::dyn::to_int(tmp_55);
-            snakehead::shadow::root<52>(snk_roots_, tmp_56);
+            snakehead::shadow::root<53>(snk_roots_, tmp_56);
             SNK_CHECK(164);
             JSONDecodeError* jsondecodeerror_6 = snakehead::init_rooted(snakehead::make<JSONDecodeError>(), "Expecting property name enclosed in double quotes",
                     snakehead::line_arg(tmp_54), tmp_56);
-            snakehead::shadow::unroot<51>(snk_roots_);
+            snakehead::shadow::unroot<52>(snk_roots_);
             SNK_CHECK(164);
             SNK_RAISE(jsondecodeerror_6, 163);
         }
@@ -1200,16 +1197,11 @@ snakehead::Any JSONArray(snakehead::Any decoder, snakehead::Any s, snakehead::An
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any _ws = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::Any values = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::Any nextchar = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::Any comma_idx = snakehead::dyn::unbound();
-    SNK_CHECK(175);
-    _ws = ::snk::json::decoder::WHITESPACE_STR;
+    // L175: _ws = WHITESPACE_STR
     SNK_ROOTS(depth_.context(), decltype(decoder), decltype(s), decltype(end), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::Int, snakehead::Int, snakehead::Any,
@@ -1225,6 +1217,10 @@ snakehead::Any JSONArray(snakehead::Any decoder, snakehead::Any s, snakehead::An
     snakehead::shadow::root<5>(snk_roots_, nextchar);
     snakehead::shadow::root<6>(snk_roots_, value);
     snakehead::shadow::root<7>(snk_roots_, comma_idx);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_WHITESPACE_STR, snakehead::FaultKind::NameError, "name 'WHITESPACE_STR' is not defined"),
+                175);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::root<3>(snk_roots_, _ws = ::snk::json::decoder::WHITESPACE_STR);
     snakehead::shadow::root<4>(snk_roots_,
                                values = snakehead::box(snakehead::list<snakehead::Any>()));
     snakehead::shadow::safe_point();
@@ -1491,15 +1487,10 @@ snakehead::Any _number(snakehead::Any s, snakehead::Any idx)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any size = snakehead::dyn::unbound();
-    SNK_CHECK(215);
     snakehead::Any digits = snakehead::dyn::unbound();
-    SNK_CHECK(215);
     snakehead::Any pos = snakehead::dyn::unbound();
-    SNK_CHECK(215);
     snakehead::Any real = snakehead::dyn::unbound();
-    SNK_CHECK(215);
     snakehead::Any at = snakehead::dyn::unbound();
-    SNK_CHECK(215);
     // L217: size = len(s)
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(idx), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
@@ -1763,15 +1754,10 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
     static constinit const snakehead::dyn::Site site_parse_constant_2{"parse_constant"};
     static constinit const snakehead::dyn::Site site_parse_constant_3{"parse_constant"};
     snakehead::Any nextchar = snakehead::dyn::unbound();
-    SNK_CHECK(248);
     snakehead::Any m = snakehead::dyn::unbound();
-    SNK_CHECK(248);
     snakehead::Any end = snakehead::dyn::unbound();
-    SNK_CHECK(248);
     snakehead::Any real = snakehead::dyn::unbound();
-    SNK_CHECK(248);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(248);
     // L248: if idx < 0:
     //           raise ValueError("idx cannot be negative")
     SNK_ROOTS(depth_.context(), decltype(decoder), decltype(string), decltype(idx), snakehead::Any,
@@ -1779,10 +1765,10 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              std::pair<snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any,
+              snakehead::Any, std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, decoder);
     snakehead::shadow::root<1>(snk_roots_, string);
     snakehead::shadow::root<2>(snk_roots_, idx);
@@ -1833,15 +1819,20 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
     snakehead::shadow::safe_point();
     if (tmp_4) {
         // L255: return scanstring(string, idx + 1, decoder.strict)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_scanstring, snakehead::FaultKind::NameError, "name 'scanstring' is not defined"),
+                    255);
+        snakehead::shadow::safe_point();
+        snakehead::Any snk_u = ::snk::json::decoder::scanstring;
+        snakehead::shadow::root<9>(snk_roots_, snk_u);
         snakehead::Any tmp_5 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(1)));
-        snakehead::shadow::root<9>(snk_roots_, tmp_5);
+        snakehead::shadow::root<10>(snk_roots_, tmp_5);
         SNK_CHECK(255);
         snakehead::shadow::safe_point();
         snakehead::Any tmp_6 = snakehead::dyn::getattr(site_strict_1, decoder);
         SNK_CHECK(255);
-        snakehead::Any tmp_7 = snakehead::dyn::call(::snk::json::decoder::scanstring,
-                                                    {string, tmp_5, tmp_6});
+        snakehead::Any tmp_7 = snakehead::dyn::call(snk_u, {string, tmp_5, tmp_6});
         snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(255);
         return tmp_7;
     } else {
@@ -1861,11 +1852,11 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
         if (tmp_8) {
             // L257: return JSONObject(decoder, string, idx + 1)
             snakehead::Any tmp_9 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(1)));
-            snakehead::shadow::root<10>(snk_roots_, tmp_9);
+            snakehead::shadow::root<11>(snk_roots_, tmp_9);
             SNK_CHECK(257);
             snakehead::shadow::safe_point();
             snakehead::Any JSONObject_1 = ::snk::json::decoder::JSONObject(decoder, string, tmp_9);
-            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
             SNK_CHECK(257);
             return JSONObject_1;
         } else {
@@ -1883,12 +1874,12 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
             if (tmp_10) {
                 // L259: return JSONArray(decoder, string, idx + 1)
                 snakehead::Any tmp_11 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(1)));
-                snakehead::shadow::root<11>(snk_roots_, tmp_11);
+                snakehead::shadow::root<12>(snk_roots_, tmp_11);
                 SNK_CHECK(259);
                 snakehead::shadow::safe_point();
                 snakehead::Any JSONArray_1 = ::snk::json::decoder::JSONArray(decoder, string,
                                                                              tmp_11);
-                snakehead::shadow::unroot<11>(snk_roots_);
+                snakehead::shadow::unroot<12>(snk_roots_);
                 SNK_CHECK(259);
                 return JSONArray_1;
             } else {
@@ -1905,18 +1896,18 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                 if (and_1) {
                     snakehead::Any tmp_13 = snakehead::dyn::add(idx,
                                                                 snakehead::box(snakehead::Int(4)));
-                    snakehead::shadow::root<12>(snk_roots_, tmp_13);
+                    snakehead::shadow::root<13>(snk_roots_, tmp_13);
                     SNK_CHECK(260);
                     snakehead::shadow::safe_point();
                     snakehead::Any tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                                 {string, idx, tmp_13, snakehead::Any()});
-                    snakehead::shadow::root<13>(snk_roots_, tmp_14);
-                    snakehead::shadow::unroot<12>(snk_roots_);
+                    snakehead::shadow::root<14>(snk_roots_, tmp_14);
+                    snakehead::shadow::unroot<13>(snk_roots_);
                     SNK_CHECK(260);
                     snakehead::shadow::safe_point();
                     bool tmp_15 = snakehead::dyn::eq(tmp_14,
                                                      snakehead::box(snakehead::str("null")));
-                    snakehead::shadow::unroot<13>(snk_roots_);
+                    snakehead::shadow::unroot<14>(snk_roots_);
                     SNK_CHECK(260);
                     snakehead::shadow::safe_point();
                     and_1 = tmp_15;
@@ -1924,11 +1915,11 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                 if (and_1) {
                     // L261: return None, idx + 4
                     snakehead::Any tmp_16 = snakehead::Any();
-                    snakehead::shadow::root<14>(snk_roots_, tmp_16);
+                    snakehead::shadow::root<15>(snk_roots_, tmp_16);
                     snakehead::shadow::safe_point();
                     snakehead::Any tmp_17 = snakehead::dyn::add(idx,
                                                                 snakehead::box(snakehead::Int(4)));
-                    snakehead::shadow::root<15>(snk_roots_, tmp_17);
+                    snakehead::shadow::root<16>(snk_roots_, tmp_17);
                     SNK_CHECK(261);
                     snakehead::shadow::safe_point();
                     return snakehead::box(std::pair<snakehead::Any,
@@ -1945,18 +1936,18 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                     if (and_2) {
                         snakehead::Any tmp_19 = snakehead::dyn::add(idx,
                                                                     snakehead::box(snakehead::Int(4)));
-                        snakehead::shadow::root<16>(snk_roots_, tmp_19);
+                        snakehead::shadow::root<17>(snk_roots_, tmp_19);
                         SNK_CHECK(262);
                         snakehead::shadow::safe_point();
                         snakehead::Any tmp_20 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                                     {string, idx, tmp_19, snakehead::Any()});
-                        snakehead::shadow::root<17>(snk_roots_, tmp_20);
-                        snakehead::shadow::unroot<16>(snk_roots_);
+                        snakehead::shadow::root<18>(snk_roots_, tmp_20);
+                        snakehead::shadow::unroot<17>(snk_roots_);
                         SNK_CHECK(262);
                         snakehead::shadow::safe_point();
                         bool tmp_21 = snakehead::dyn::eq(tmp_20,
                                                          snakehead::box(snakehead::str("true")));
-                        snakehead::shadow::unroot<17>(snk_roots_);
+                        snakehead::shadow::unroot<18>(snk_roots_);
                         SNK_CHECK(262);
                         snakehead::shadow::safe_point();
                         and_2 = tmp_21;
@@ -1964,11 +1955,11 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                     if (and_2) {
                         // L263: return True, idx + 4
                         snakehead::Any tmp_22 = snakehead::box(true);
-                        snakehead::shadow::root<18>(snk_roots_, tmp_22);
+                        snakehead::shadow::root<19>(snk_roots_, tmp_22);
                         snakehead::shadow::safe_point();
                         snakehead::Any tmp_23 = snakehead::dyn::add(idx,
                                                                     snakehead::box(snakehead::Int(4)));
-                        snakehead::shadow::root<19>(snk_roots_, tmp_23);
+                        snakehead::shadow::root<20>(snk_roots_, tmp_23);
                         SNK_CHECK(263);
                         snakehead::shadow::safe_point();
                         return snakehead::box(std::pair<snakehead::Any,
@@ -1983,28 +1974,28 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                         if (tmp_24) {
                             snakehead::Any tmp_25 = snakehead::dyn::add(idx,
                                                                         snakehead::box(snakehead::Int(5)));
-                            snakehead::shadow::root<20>(snk_roots_, tmp_25);
+                            snakehead::shadow::root<21>(snk_roots_, tmp_25);
                             SNK_CHECK(264);
                             snakehead::shadow::safe_point();
                             snakehead::Any tmp_26 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                                         {string, idx, tmp_25, snakehead::Any()});
-                            snakehead::shadow::root<21>(snk_roots_, tmp_26);
-                            snakehead::shadow::unroot<20>(snk_roots_);
+                            snakehead::shadow::root<22>(snk_roots_, tmp_26);
+                            snakehead::shadow::unroot<21>(snk_roots_);
                             SNK_CHECK(264);
                             snakehead::shadow::safe_point();
                             bool tmp_27 = snakehead::dyn::eq(tmp_26,
                                                              snakehead::box(snakehead::str("false")));
-                            snakehead::shadow::unroot<21>(snk_roots_);
+                            snakehead::shadow::unroot<22>(snk_roots_);
                             SNK_CHECK(264);
                             snakehead::shadow::safe_point();
                             if (tmp_27) {
                                 // L265: return False, idx + 5
                                 snakehead::Any tmp_28 = snakehead::box(false);
-                                snakehead::shadow::root<22>(snk_roots_, tmp_28);
+                                snakehead::shadow::root<23>(snk_roots_, tmp_28);
                                 snakehead::shadow::safe_point();
                                 snakehead::Any tmp_29 = snakehead::dyn::add(idx,
                                                                             snakehead::box(snakehead::Int(5)));
-                                snakehead::shadow::root<23>(snk_roots_, tmp_29);
+                                snakehead::shadow::root<24>(snk_roots_, tmp_29);
                                 SNK_CHECK(265);
                                 snakehead::shadow::safe_point();
                                 return snakehead::box(std::pair<snakehead::Any,
@@ -2022,14 +2013,14 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
         // L269: end, real = m
         std::pair<snakehead::Any, snakehead::Any> values_1 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(m,
                                                                                                               2));
-        snakehead::shadow::root<24>(snk_roots_, values_1);
+        snakehead::shadow::root<25>(snk_roots_, values_1);
         SNK_CHECK(269);
         snakehead::shadow::safe_point();
         snakehead::shadow::root<5>(snk_roots_, end = values_1.first);
         snakehead::shadow::root<6>(snk_roots_, real = values_1.second);
         snakehead::shadow::root<7>(snk_roots_,
                                    text = snakehead::dyn::run(snakehead::dyn::Op(44), "", {string, idx, end, snakehead::Any()}));
-        snakehead::shadow::unroot<24>(snk_roots_);
+        snakehead::shadow::unroot<25>(snk_roots_);
         SNK_CHECK(270);
         snakehead::shadow::safe_point();
         // L271: if real:
@@ -2039,13 +2030,13 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
         if (tmp_30) {
             // L272: return decoder.parse_float(text), end
             snakehead::Any tmp_31 = snakehead::dyn::callmethod(site_parse_float_1, decoder, {text});
-            snakehead::shadow::root<25>(snk_roots_, tmp_31);
+            snakehead::shadow::root<26>(snk_roots_, tmp_31);
             SNK_CHECK(272);
             return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_31, end});
         }
         // L273: return decoder.parse_int(text), end
         snakehead::Any tmp_32 = snakehead::dyn::callmethod(site_parse_int_1, decoder, {text});
-        snakehead::shadow::root<26>(snk_roots_, tmp_32);
+        snakehead::shadow::root<27>(snk_roots_, tmp_32);
         SNK_CHECK(273);
         return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_32, end});
     } else {
@@ -2063,17 +2054,17 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
         bool and_3 = tmp_33;
         if (and_3) {
             snakehead::Any tmp_34 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(3)));
-            snakehead::shadow::root<27>(snk_roots_, tmp_34);
+            snakehead::shadow::root<28>(snk_roots_, tmp_34);
             SNK_CHECK(274);
             snakehead::shadow::safe_point();
             snakehead::Any tmp_35 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                         {string, idx, tmp_34, snakehead::Any()});
-            snakehead::shadow::root<28>(snk_roots_, tmp_35);
-            snakehead::shadow::unroot<27>(snk_roots_);
+            snakehead::shadow::root<29>(snk_roots_, tmp_35);
+            snakehead::shadow::unroot<28>(snk_roots_);
             SNK_CHECK(274);
             snakehead::shadow::safe_point();
             bool tmp_36 = snakehead::dyn::eq(tmp_35, snakehead::box(snakehead::str("NaN")));
-            snakehead::shadow::unroot<28>(snk_roots_);
+            snakehead::shadow::unroot<29>(snk_roots_);
             SNK_CHECK(274);
             snakehead::shadow::safe_point();
             and_3 = tmp_36;
@@ -2082,11 +2073,11 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
             // L275: return decoder.parse_constant('NaN'), idx + 3
             snakehead::Any tmp_37 = snakehead::dyn::callmethod(site_parse_constant_1, decoder,
                                                                {snakehead::box(snakehead::str("NaN"))});
-            snakehead::shadow::root<29>(snk_roots_, tmp_37);
+            snakehead::shadow::root<30>(snk_roots_, tmp_37);
             SNK_CHECK(275);
             snakehead::shadow::safe_point();
             snakehead::Any tmp_38 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(3)));
-            snakehead::shadow::root<30>(snk_roots_, tmp_38);
+            snakehead::shadow::root<31>(snk_roots_, tmp_38);
             SNK_CHECK(275);
             snakehead::shadow::safe_point();
             return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_37, tmp_38});
@@ -2103,18 +2094,18 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
             bool and_4 = tmp_39;
             if (and_4) {
                 snakehead::Any tmp_40 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(8)));
-                snakehead::shadow::root<31>(snk_roots_, tmp_40);
+                snakehead::shadow::root<32>(snk_roots_, tmp_40);
                 SNK_CHECK(276);
                 snakehead::shadow::safe_point();
                 snakehead::Any tmp_41 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                             {string, idx, tmp_40, snakehead::Any()});
-                snakehead::shadow::root<32>(snk_roots_, tmp_41);
-                snakehead::shadow::unroot<31>(snk_roots_);
+                snakehead::shadow::root<33>(snk_roots_, tmp_41);
+                snakehead::shadow::unroot<32>(snk_roots_);
                 SNK_CHECK(276);
                 snakehead::shadow::safe_point();
                 bool tmp_42 = snakehead::dyn::eq(tmp_41,
                                                  snakehead::box(snakehead::str("Infinity")));
-                snakehead::shadow::unroot<32>(snk_roots_);
+                snakehead::shadow::unroot<33>(snk_roots_);
                 SNK_CHECK(276);
                 snakehead::shadow::safe_point();
                 and_4 = tmp_42;
@@ -2123,11 +2114,11 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                 // L277: return decoder.parse_constant('Infinity'), idx + 8
                 snakehead::Any tmp_43 = snakehead::dyn::callmethod(site_parse_constant_2, decoder,
                                                                    {snakehead::box(snakehead::str("Infinity"))});
-                snakehead::shadow::root<33>(snk_roots_, tmp_43);
+                snakehead::shadow::root<34>(snk_roots_, tmp_43);
                 SNK_CHECK(277);
                 snakehead::shadow::safe_point();
                 snakehead::Any tmp_44 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(8)));
-                snakehead::shadow::root<34>(snk_roots_, tmp_44);
+                snakehead::shadow::root<35>(snk_roots_, tmp_44);
                 SNK_CHECK(277);
                 snakehead::shadow::safe_point();
                 return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_43, tmp_44});
@@ -2143,18 +2134,18 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                 if (and_5) {
                     snakehead::Any tmp_46 = snakehead::dyn::add(idx,
                                                                 snakehead::box(snakehead::Int(9)));
-                    snakehead::shadow::root<35>(snk_roots_, tmp_46);
+                    snakehead::shadow::root<36>(snk_roots_, tmp_46);
                     SNK_CHECK(278);
                     snakehead::shadow::safe_point();
                     snakehead::Any tmp_47 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                                 {string, idx, tmp_46, snakehead::Any()});
-                    snakehead::shadow::root<36>(snk_roots_, tmp_47);
-                    snakehead::shadow::unroot<35>(snk_roots_);
+                    snakehead::shadow::root<37>(snk_roots_, tmp_47);
+                    snakehead::shadow::unroot<36>(snk_roots_);
                     SNK_CHECK(278);
                     snakehead::shadow::safe_point();
                     bool tmp_48 = snakehead::dyn::eq(tmp_47,
                                                      snakehead::box(snakehead::str("-Infinity")));
-                    snakehead::shadow::unroot<36>(snk_roots_);
+                    snakehead::shadow::unroot<37>(snk_roots_);
                     SNK_CHECK(278);
                     snakehead::shadow::safe_point();
                     and_5 = tmp_48;
@@ -2164,12 +2155,12 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                     snakehead::Any tmp_49 = snakehead::dyn::callmethod(site_parse_constant_3,
                                                                        decoder,
                                                                        {snakehead::box(snakehead::str("-Infinity"))});
-                    snakehead::shadow::root<37>(snk_roots_, tmp_49);
+                    snakehead::shadow::root<38>(snk_roots_, tmp_49);
                     SNK_CHECK(279);
                     snakehead::shadow::safe_point();
                     snakehead::Any tmp_50 = snakehead::dyn::add(idx,
                                                                 snakehead::box(snakehead::Int(9)));
-                    snakehead::shadow::root<38>(snk_roots_, tmp_50);
+                    snakehead::shadow::root<39>(snk_roots_, tmp_50);
                     SNK_CHECK(279);
                     snakehead::shadow::safe_point();
                     return snakehead::box(std::pair<snakehead::Any,
@@ -2193,15 +2184,15 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::json::_scan::snk_h_init();
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any);
-    ::snk::json::decoder::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::decoder::NaN = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::decoder::PosInf = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::decoder::NegInf = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::decoder::CONSTANTS_ = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::decoder::WHITESPACE_STR = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::json::decoder::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::decoder::NaN = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::decoder::PosInf = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::decoder::NegInf = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::decoder::CONSTANTS_ = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::decoder::WHITESPACE_STR = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L24: NaN = float("nan")
+    SNK_ROOTS(snakehead::ctx(), snakehead::Any);
     double tmp_1 = snakehead::parse_float("nan");
     SNK_CHECK(24);
     ::snk::json::decoder::NaN = snakehead::stored_global<snakehead::Any>(snakehead::box(tmp_1));
@@ -2224,7 +2215,9 @@ void snk_h_top()
     SNK_CHECK(51);
     ::snk::json::decoder::CONSTANTS_ = snakehead::stored_global<snakehead::Any>(tmp_4);
     SNK_CHECK(51);
+    ::snk::json::decoder::snk_h_set_ZuCONSTANTS = true;
     ::snk::json::decoder::WHITESPACE_STR = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str(" \t\n\r")));
+    ::snk::json::decoder::snk_h_set_WHITESPACE_STR = true;
     // L91: scanstring = py_scanstring
     snakehead::Any tmp_5 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::json::decoder::py_scanstring>, snakehead::fn<snakehead::Any(snakehead::Any,
                                                                                                                                                            snakehead::Any,
@@ -2232,6 +2225,7 @@ void snk_h_top()
     SNK_CHECK(91);
     ::snk::json::decoder::scanstring = snakehead::stored_global<snakehead::Any>(tmp_5);
     SNK_CHECK(91);
+    ::snk::json::decoder::snk_h_set_scanstring = true;
 }
 
 // The module's initialisation (../../stdlib/json/decoder.py's top): it runs once, at the first import of the module (again after one that raised).

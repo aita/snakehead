@@ -505,9 +505,13 @@ struct Connection : snakehead::Object {
 inline snakehead::Any snk_u_ZuZuall_Zu{};
 inline snakehead::str sqlite_version{};
 inline snakehead::tuple_of<snakehead::Any> sqlite_version_info = snakehead::tuple_of<snakehead::Any>(snakehead::list<snakehead::Any>::of_object(nullptr));
+inline bool snk_h_set_sqlite_version_info{};
 inline snakehead::dict<snakehead::Int, snakehead::str> ERROR_NAMES_ = snakehead::dict<snakehead::Int, snakehead::str>::of_object(nullptr);
+inline bool snk_h_set_ZuERROR_NAMES{};
 inline snakehead::Any snk_h_default_CursorZd_executeZd_parameters{};
+inline bool snk_h_set_Zddefault_CursorZd_executeZd_parameters{};
 inline snakehead::Any snk_h_default_ConnectionZd_executeZd_parameters{};
+inline bool snk_h_set_Zddefault_ConnectionZd_executeZd_parameters{};
 
 // L479: def __iter__(self) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -520,8 +524,7 @@ struct Row_ZuZuiter_Zu final : snakehead::Generator<snakehead::Any, snakehead::N
     Row* self = nullptr;
     snakehead::Any value;
     snakehead::Any _dyn_value_480_8;
-    snakehead::Any tmp_1;
-    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
+    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
@@ -845,7 +848,7 @@ inline const snakehead::dyn::Method snk_dyn_Cursor_methods_[] = {
     {"_bind_all", snk_dyn_Cursor_params5_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<Statement_>(a[0], false); if (snakehead::raised()) return snakehead::Any(); static_cast<Cursor*>(o)->_bind_all(a0_, a[1]); return snakehead::Any(); }},
     {"_run", snk_dyn_Cursor_params6_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a2_ = snakehead::dyn::to_bool(a[2]); if (snakehead::raised()) return snakehead::Any(); static_cast<Cursor*>(o)->_run(a0_, a[1], a2_); return snakehead::Any(); }},
     {"_run_locked", snk_dyn_Cursor_params7_, 3, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a2_ = snakehead::dyn::to_bool(a[2]); if (snakehead::raised()) return snakehead::Any(); static_cast<Cursor*>(o)->_run_locked(a0_, a[1], a2_); return snakehead::Any(); }},
-    {"execute", snk_dyn_Cursor_params8_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters) : a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Cursor*>(o)->execute(a0_, a1_)); }},
+    {"execute", snk_dyn_Cursor_params8_, 2, nullptr},
     {"executemany", snk_dyn_Cursor_params9_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Cursor*>(o)->executemany(a0_, a[1])); }},
     {"executescript", snk_dyn_Cursor_params10_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Cursor*>(o)->executescript(a0_)); }},
     {"_raw", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::dyn::boxed(static_cast<Cursor*>(o)->_raw()); }},
@@ -890,7 +893,7 @@ inline const snakehead::dyn::Method snk_dyn_Connection_methods_[] = {
     {"_statement_of", snk_dyn_Connection_params3_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Connection*>(o)->_statement_of(a0_)); }},
     {"_give_back", snk_dyn_Connection_params4_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_object<Statement_>(a[0], false); if (snakehead::raised()) return snakehead::Any(); static_cast<Connection*>(o)->_give_back(a0_); return snakehead::Any(); }},
     {"cursor", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Connection*>(o)->cursor()); }},
-    {"execute", snk_dyn_Connection_params6_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Any>(::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters) : a[1]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Connection*>(o)->execute(a0_, a1_)); }},
+    {"execute", snk_dyn_Connection_params6_, 2, nullptr},
     {"executemany", snk_dyn_Connection_params7_, 2, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Connection*>(o)->executemany(a0_, a[1])); }},
     {"executescript", snk_dyn_Connection_params8_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = snakehead::dyn::to_str(a[0]); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(static_cast<Connection*>(o)->executescript(a0_)); }},
     {"commit", nullptr, 0, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { static_cast<Connection*>(o)->commit(); return snakehead::Any(); }},

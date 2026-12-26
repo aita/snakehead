@@ -102,46 +102,46 @@ file threads_setattr_names.impl.cpp threads_setattr_names.py
 f 23 31 9 __init__
 48 14 def write(c, names, values, n):
 53 15 for i in range(n):
-103 16 setattr(c, names[i % len(names)], values[i % len(values)])
-134 15 for i in range(n):
-142 16 setattr(c, names[i % len(names)], values[i % len(values)])
-f 49 171 14 write
-174 19 def read(c, names, n, out):
-180 20 seen = 0
-206 21 for i in range(n):
-242 22 v = getattr(c, names[i % len(names)])
-257 23 if isinstance(v, list):
-260 24 seen += len(v)
-270 25 elif isinstance(v, str):
-273 26 seen += len(v)
-295 27 out.append(seen >= 0)
-f 175 303 19 read
-306 30 def main():
-313 31 c = Cell()
-343 32 names = ["".join(["", "a"]), "".join(["", "b"])]
-346 33 out = []
-355 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-370 34 ts = [
-371 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
-374 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-389 34 ts = [
-390 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
-393 37 Thread(target=read, args=(c, names, 20000, out)),
-408 34 ts = [
-409 37 Thread(target=read, args=(c, names, 20000, out)),
-412 38 Thread(target=read, args=(c, names, 20000, out)),
-427 34 ts = [
-428 38 Thread(target=read, args=(c, names, 20000, out)),
-431 34 ts = [
-438 40 for t in ts:
-451 41 t.start()
-455 40 for t in ts:
-460 42 for t in ts:
-493 43 t.join()
-500 42 for t in ts:
-501 44 print(out)
-f 307 506 30 main
-509 3 """Fields of an object set and read by names computed when they run, from several threads."""
-516 47 main()
-f 510 518 1 <module>
-521 3 """Fields of an object set and read by names computed when they run, from several threads."""
+102 16 setattr(c, names[i % len(names)], values[i % len(values)])
+133 15 for i in range(n):
+141 16 setattr(c, names[i % len(names)], values[i % len(values)])
+f 49 170 14 write
+173 19 def read(c, names, n, out):
+179 20 seen = 0
+202 21 for i in range(n):
+238 22 v = getattr(c, names[i % len(names)])
+253 23 if isinstance(v, list):
+256 24 seen += len(v)
+266 25 elif isinstance(v, str):
+269 26 seen += len(v)
+291 27 out.append(seen >= 0)
+f 174 299 19 read
+302 30 def main():
+309 31 c = Cell()
+334 32 names = ["".join(["", "a"]), "".join(["", "b"])]
+337 33 out = []
+346 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+361 34 ts = [
+362 35 Thread(target=write, args=(c, names, [1, [1, 2], "xyz"], 20000)),
+365 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+380 34 ts = [
+381 36 Thread(target=write, args=(c, names, [[3], 2.5, 10**30], 20000)),
+384 37 Thread(target=read, args=(c, names, 20000, out)),
+399 34 ts = [
+400 37 Thread(target=read, args=(c, names, 20000, out)),
+403 38 Thread(target=read, args=(c, names, 20000, out)),
+418 34 ts = [
+419 38 Thread(target=read, args=(c, names, 20000, out)),
+422 34 ts = [
+429 40 for t in ts:
+442 41 t.start()
+446 40 for t in ts:
+451 42 for t in ts:
+484 43 t.join()
+491 42 for t in ts:
+492 44 print(out)
+f 303 497 30 main
+500 3 """Fields of an object set and read by names computed when they run, from several threads."""
+507 47 main()
+f 501 509 1 <module>
+512 3 """Fields of an object set and read by names computed when they run, from several threads."""

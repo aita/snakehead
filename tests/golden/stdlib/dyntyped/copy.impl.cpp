@@ -93,11 +93,8 @@ snakehead::Any copy(snakehead::Any x)
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
     static constinit const snakehead::dyn::Site site_module_1{"__module__"};
     snakehead::Any cls = snakehead::dyn::unbound();
-    SNK_CHECK(74);
     snakehead::Any copier = snakehead::dyn::unbound();
-    SNK_CHECK(74);
     snakehead::Any rv = snakehead::dyn::unbound();
-    SNK_CHECK(74);
     SNK_ROOTS(snakehead::ctx(), decltype(x), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any);
@@ -229,9 +226,7 @@ snakehead::Any _reduced(snakehead::Any x, snakehead::Any how)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any reductor = snakehead::dyn::unbound();
-    SNK_CHECK(100);
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(100);
     SNK_ROOTS(snakehead::ctx(), decltype(x), decltype(how), snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::Any, snakehead::str,
               snakehead::Any, snakehead::str, snakehead::str);
@@ -346,15 +341,10 @@ snakehead::Any _deepcopy(snakehead::Any x, snakehead::Any memo)
     static constinit const snakehead::dyn::Site site_name_1{"__name__"};
     static constinit const snakehead::dyn::Site site_module_1{"__module__"};
     snakehead::Any cls = snakehead::dyn::unbound();
-    SNK_CHECK(122);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(122);
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(122);
     snakehead::Any copier = snakehead::dyn::unbound();
-    SNK_CHECK(122);
     snakehead::Any rv = snakehead::dyn::unbound();
-    SNK_CHECK(122);
     SNK_ROOTS(depth_.context(), decltype(x), decltype(memo), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -808,11 +798,8 @@ snakehead::Any _deepcopy_list(snakehead::Any x, snakehead::Any memo)
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     snakehead::Any append = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(166);
     SNK_ROOTS(depth_.context(), decltype(x), decltype(memo), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*);
@@ -869,11 +856,8 @@ snakehead::Any _deepcopy_tuple(snakehead::Any x, snakehead::Any memo)
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ENTER_POLL();
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(175);
     snakehead::list<snakehead::Any> snk_h_comp_175_8;
     snakehead::Any snk_h_v_a_175_8;
     // L175: [_deepcopy(a, memo) for a in x]
@@ -985,11 +969,8 @@ snakehead::Any _deepcopy_dict(snakehead::Any x, snakehead::Any memo)
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_items_1{"items"};
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(187);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(187);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(187);
     SNK_ROOTS(depth_.context(), decltype(x), decltype(memo), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
@@ -1061,15 +1042,10 @@ snakehead::Any _deepcopy_object(snakehead::Any x, snakehead::Any memo)
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_get_1{"get"};
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(195);
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(195);
     snakehead::Any held = snakehead::dyn::unbound();
-    SNK_CHECK(195);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(195);
     snakehead::Any first = snakehead::dyn::unbound();
-    SNK_CHECK(195);
     SNK_ROOTS(depth_.context(), decltype(x), decltype(memo), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
@@ -1320,17 +1296,11 @@ snakehead::Any _reconstruct(snakehead::Any x, snakehead::Any memo, snakehead::An
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     snakehead::Any deep = snakehead::dyn::unbound();
-    SNK_CHECK(235);
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(235);
     snakehead::Any slotstate = snakehead::dyn::unbound();
-    SNK_CHECK(235);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(235);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(235);
     snakehead::Any item = snakehead::dyn::unbound();
-    SNK_CHECK(235);
     SNK_ROOTS(depth_.context(), decltype(x), decltype(memo), decltype(func), decltype(args),
               decltype(state_), decltype(listiter), decltype(dictiter), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1752,7 +1722,6 @@ snakehead::Any replace(snakehead::Any obj, snakehead::dict<snakehead::str, snake
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any func = snakehead::dyn::unbound();
-    SNK_CHECK(280);
     SNK_ROOTS(snakehead::ctx(), decltype(obj), decltype(changes), snakehead::Any, snakehead::str,
               snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, obj);
@@ -1787,8 +1756,8 @@ snakehead::Any replace(snakehead::Any obj, snakehead::dict<snakehead::str, snake
 // ../../../stdlib/copy.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::copy::error = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::copy::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::copy::error = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::copy::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::copy::error = snakehead::stored_global<snakehead::Any>(snakehead::box(&Error::descriptor));
 }
 

@@ -134,7 +134,6 @@ snakehead::Any Enum::_add_(snakehead::Any members, snakehead::Any member)
     static constinit const snakehead::dyn::Site site_sort_order_2{"_sort_order_"};
     static constinit const snakehead::dyn::Site site_name_2{"_name_"};
     snakehead::Any m = snakehead::dyn::unbound();
-    SNK_CHECK(43);
     snakehead::Any _dyn_m_44_8;
     // L44: for m in members.values():
     //          if m._value_ == member._value_:
@@ -220,9 +219,7 @@ snakehead::Any Enum::_auto_(snakehead::Any members)
     static constinit const snakehead::dyn::Site site_value_3{"_value_"};
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any values = snakehead::dyn::unbound();
-    SNK_CHECK(56);
     snakehead::Any m = snakehead::dyn::unbound();
-    SNK_CHECK(56);
     SNK_ROOTS(snakehead::ctx(), decltype(members), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any);

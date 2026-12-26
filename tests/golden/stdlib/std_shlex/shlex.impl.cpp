@@ -45,7 +45,6 @@ snakehead::Any Text_::read(snakehead::Any size)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any chars = snakehead::dyn::unbound();
-    SNK_CHECK(35);
     // L35: chars = self.text[self.pos:self.pos + size]
     snakehead::Any snk_u = text;
     snakehead::Any snk_u_1 = pos;
@@ -86,9 +85,7 @@ snakehead::Any Text_::readline()
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_find_1{"find"};
     snakehead::Any end = snakehead::dyn::unbound();
-    SNK_CHECK(40);
     snakehead::Any line = snakehead::dyn::unbound();
-    SNK_CHECK(40);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, end);
@@ -180,7 +177,6 @@ void shlex::init_(snakehead::Any instream, snakehead::Any infile, bool posix,
     static constinit const snakehead::dyn::Site site_maketrans_1{"maketrans"};
     static constinit const snakehead::dyn::Site site_translate_1{"translate"};
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(68);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(instream), decltype(infile),
               decltype(punctuation_chars), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
@@ -424,15 +420,10 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
     SNK_ENTER_POLL();
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     snakehead::Any tok = snakehead::dyn::unbound();
-    SNK_CHECK(145);
     snakehead::Any raw = snakehead::dyn::unbound();
-    SNK_CHECK(145);
     snakehead::Any spec = snakehead::dyn::unbound();
-    SNK_CHECK(145);
     snakehead::Any newfile = snakehead::dyn::unbound();
-    SNK_CHECK(145);
     snakehead::Any newstream = snakehead::dyn::unbound();
-    SNK_CHECK(145);
     // L146: if self.pushback:
     //           tok = self.pushback.pop(0)
     //           if self.debug >= 1:
@@ -655,13 +646,9 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
     static constinit const snakehead::dyn::Site site_append_2{"append"};
     static constinit const snakehead::dyn::Site site_insert_1{"insert"};
     snakehead::Any quoted = snakehead::dyn::unbound();
-    SNK_CHECK(177);
     snakehead::Any escapedstate = snakehead::dyn::unbound();
-    SNK_CHECK(177);
     snakehead::Any nextchar = snakehead::dyn::unbound();
-    SNK_CHECK(177);
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(177);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::str, snakehead::str, snakehead::Any, snakehead::Any,
@@ -2108,7 +2095,6 @@ snakehead::str shlex::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Any token = snakehead::dyn::unbound();
-    SNK_CHECK(338);
     // L338: token = self.get_token()
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, std::variant<snakehead::str,
               std::monostate>);
@@ -2173,7 +2159,6 @@ snakehead::list<snakehead::str> split(snakehead::str s, bool comments, bool posi
     static constinit const snakehead::dyn::Site site_whitespace_split_1{"whitespace_split"};
     static constinit const snakehead::dyn::Site site_commenters_1{"commenters"};
     snakehead::Any lex = snakehead::dyn::unbound();
-    SNK_CHECK(345);
     // L346: lex = shlex(s, posix=posix)
     SNK_ROOTS(snakehead::ctx(), decltype(s), snakehead::Any, shlex*);
     snakehead::shadow::root<0>(snk_roots_, s);
@@ -2262,9 +2247,7 @@ snakehead::str quote(snakehead::str s)
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Any safe = snakehead::dyn::unbound();
-    SNK_CHECK(359);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(359);
     if (snakehead::len(s) == 0) {
         return "''";
     }
@@ -2362,7 +2345,7 @@ snakehead::str quote(snakehead::str s)
 // ../../stdlib/shlex.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    ::snk::shlex::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::shlex::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/shlex.py's top): it runs once, at the first import of the module (again after one that raised).

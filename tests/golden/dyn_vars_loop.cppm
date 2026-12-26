@@ -76,12 +76,16 @@ inline snakehead::Any k{};
 inline snakehead::Any name{};
 inline snakehead::Any v{};
 inline snakehead::Any bad{};
+inline bool snk_h_set_k{};
 inline snakehead::Any _dyn_name_53_0{};
 inline bool snk_h_set_Zudyn_name_53_0{};
+inline bool snk_h_set_name{};
 inline snakehead::Any _dyn_v_55_0{};
 inline bool snk_h_set_Zudyn_v_55_0{};
+inline bool snk_h_set_v{};
 inline snakehead::Any _dyn_bad_57_0{};
 inline bool snk_h_set_Zudyn_bad_57_0{};
+inline bool snk_h_set_bad{};
 
 // L35: def pairs(o):
 snakehead::Any pairs(snakehead::Any o);

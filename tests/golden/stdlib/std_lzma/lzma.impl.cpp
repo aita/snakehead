@@ -366,9 +366,7 @@ std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(std::variant<::snk::snak
 {
     SNK_LIB_FRAME(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(174);
     snakehead::Any file = snakehead::dyn::unbound();
-    SNK_CHECK(174);
     // L196: text = check_text(mode, encoding, errors, newline, "'")
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
                                                                  "'");
@@ -437,7 +435,7 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     ::snk::_lzma::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    ::snk::lzma::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::lzma::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/lzma.py's top): it runs once, at the first import of the module (again after one that raised).

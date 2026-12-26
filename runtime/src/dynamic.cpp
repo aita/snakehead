@@ -7049,6 +7049,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_range(x[0]) || (is_func(x[0]) && !name.starts_with("__")))
             return attribute_error(x[0], name), Any();
+        if (is_bound(x[0]) && !name.starts_with("__"))   // (CPython asks the method's function)
+            return raise_built(FaultKind::AttributeError, [&] { return "'function' object has no attribute '" + std::string(name) + "'"; }), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
     case Op::SetAttr:
         if (object_setattr(x[0], name, x[1]))
@@ -7326,6 +7328,12 @@ bool truth_of(Any a)
     const bool r = truth_value(a);
     settle();
     return r;
+}
+
+void undefined_error(const char* name)
+{
+    const std::string message = std::string("name '") + name + "' is not defined";
+    raise_text<NameError>(message.data(), message.size());
 }
 
 void unbound_error(const char* name, bool free)

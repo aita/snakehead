@@ -94,11 +94,11 @@ l 353 358
 file threads_untyped.cppm threads_untyped.py
 22 7 class Box:
 39 20 class Named(Box):
-g 96
-g 97
-98 20 class Named(Box):
-g 108
-109 20 class Named(Box):
+g 98
+g 99
+100 20 class Named(Box):
+g 110
+111 20 class Named(Box):
 file threads_untyped.impl.cpp threads_untyped.py
 23 10 def __init__(self, v):
 28 11 self.v = v
@@ -117,41 +117,41 @@ f 161 175 21 __repr__
 f 192 215 25 pick
 218 38 def work(n):
 226 39 seen = 0
-241 40 for i in range(2000):
-248 41 x = box[0].step(i)
-257 42 y = box[0].v
-263 43 table[i % 5] = [n]
-269 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
-289 45 seen = seen - 100
-293 46 if i % 500 == 0:
-295 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
-354 48 shared[i % 3] = [i, n]
-358 49 z = shared[(i + 1) % 3]
-365 50 if x == y or z is None:
-369 51 seen = seen + 1
-374 52 a, b = [i, n]
-380 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-414 54 with lock:
-419 55 done.append(n)
-l 417 421
-423 54 with lock:
-424 56 return seen
-f 219 425 38 work
-428 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
-445 0 
-451 8 kind = 1
-454 29 lock = Lock()
-456 30 done = []
-460 31 box = Box(1)
-468 32 box.v = "text"
-472 33 shared = [1, "two", 3.0]
-476 34 table = {"a": 1, 2: "b", None: 0.5}
-485 35 box = [box, Named("n"), {"k": [1, None]}]
-502 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
-532 60 for t in ts:
-544 61 t.start()
-549 62 for t in ts:
-561 63 t.join()
-567 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
-f 429 626 1 <module>
-629 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+239 40 for i in range(2000):
+246 41 x = box[0].step(i)
+255 42 y = box[0].v
+262 43 table[i % 5] = [n]
+271 44 if pick(table, "a") != 1 or pick(table, "none", i) != i:
+295 45 seen = seen - 100
+299 46 if i % 500 == 0:
+301 47 seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}])) + len(f"{box[1]}") - 8
+362 48 shared[i % 3] = [i, n]
+372 49 z = shared[(i + 1) % 3]
+381 50 if x == y or z is None:
+385 51 seen = seen + 1
+390 52 a, b = [i, n]
+396 53 seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
+432 54 with lock:
+437 55 done.append(n)
+l 435 439
+441 54 with lock:
+442 56 return seen
+f 219 443 38 work
+446 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+464 0 
+468 8 kind = 1
+471 29 lock = Lock()
+473 30 done = []
+477 31 box = Box(1)
+485 32 box.v = "text"
+489 33 shared = [1, "two", 3.0]
+494 34 table = {"a": 1, 2: "b", None: 0.5}
+504 35 box = [box, Named("n"), {"k": [1, None]}]
+521 59 ts = [Thread(target=work, args=(k,)) for k in range(4)]
+551 60 for t in ts:
+563 61 t.start()
+568 62 for t in ts:
+580 63 t.join()
+586 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
+f 447 654 1 <module>
+657 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

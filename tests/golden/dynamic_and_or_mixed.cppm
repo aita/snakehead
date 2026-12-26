@@ -20,10 +20,13 @@ inline snakehead::Any b{};
 inline snakehead::Any c{};
 inline snakehead::Any _dyn_a_30_0{};
 inline bool snk_h_set_Zudyn_a_30_0{};
+inline bool snk_h_set_a{};
 inline std::variant<double, std::monostate> _dyn_b_31_4 = std::variant<double, std::monostate>{std::monostate{}};
 inline bool snk_h_set_Zudyn_b_31_4{};
+inline bool snk_h_set_b{};
 inline snakehead::Any _dyn_c_32_8{};
 inline bool snk_h_set_Zudyn_c_32_8{};
+inline bool snk_h_set_c{};
 
 // L6: def told(name, v):
 SNK_SMALL snakehead::Any told(snakehead::str name, snakehead::Any v);

@@ -205,7 +205,6 @@ void numbers()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(40);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::list<snakehead::Int>, snakehead::Int,
               snakehead::str, snakehead::Int, snakehead::list<snakehead::Any>, snakehead::Int,
               snakehead::Any, snakehead::str, snakehead::Any, snakehead::Int, snakehead::Any,
@@ -603,9 +602,7 @@ void mixed(snakehead::Int n)
     static constinit const snakehead::dyn::Site site_values_1{"values"};
     static constinit const snakehead::dyn::Site site_items_1{"items"};
     snakehead::Any seen = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     // L72: d, seed, seen = {}, 12345, 0
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::Any, snakehead::Any, snakehead::Any,
               std::tuple<snakehead::Any, snakehead::Any, snakehead::Any>, snakehead::Any,
@@ -905,7 +902,6 @@ void grown()
     static constinit const snakehead::dyn::Site site_copy_1{"copy"};
     static constinit const snakehead::dyn::Site site_clear_1{"clear"};
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(104);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, d);
@@ -1000,8 +996,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dyn_dict_items.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
     snakehead::shadow::safe_point();
     ::snk::dyn_dict_items::numbers();

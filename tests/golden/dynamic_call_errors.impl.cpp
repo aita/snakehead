@@ -86,13 +86,9 @@ void main()
     static constinit const snakehead::dyn::Site site_n_1{"n"};
     static constinit const snakehead::dyn::Site site_c_1{"c"};
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(42);
     snakehead::Any f = snakehead::dyn::unbound();
-    SNK_CHECK(42);
     snakehead::Any args = snakehead::dyn::unbound();
-    SNK_CHECK(42);
     snakehead::Any kw = snakehead::dyn::unbound();
-    SNK_CHECK(42);
     snakehead::fn<void(snakehead::Any, snakehead::Any)> inner = inner_closure_0{};
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::fn<void(snakehead::Any, snakehead::Any)>, snakehead::Any, snakehead::Any,

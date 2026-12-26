@@ -302,7 +302,6 @@ void main()
     static constinit const snakehead::dyn::Site site_add_2{"__add__"};
     static constinit const snakehead::dyn::Site site_sub_1{"__sub__"};
     snakehead::Any o = snakehead::dyn::unbound();
-    SNK_CHECK(41);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::shadow::ErasedWide, Money*,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::shadow::ErasedWide,

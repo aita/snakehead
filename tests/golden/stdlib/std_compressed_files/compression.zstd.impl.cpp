@@ -127,7 +127,6 @@ void ZstdFile::init_(std::variant<::snk::snakehead_files::PathLike*, ::snk::io::
 {
     SNK_LIB_FRAME(void);
     snakehead::Any kind = snakehead::dyn::unbound();
-    SNK_CHECK(71);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(file), decltype(mode), decltype(level),
               decltype(options), decltype(zstd_dict), snakehead::Any, ::snk::_zstd::ZstdCompressor*,
               snakehead::str, snakehead::Any, snakehead::str, ::snk::io::BinaryBase_*,
@@ -272,7 +271,6 @@ snakehead::bytes ZstdFile::_rest()
     static constinit const snakehead::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const snakehead::dyn::Site site_flush_1{"flush"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(115);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, c);
@@ -349,7 +347,6 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(snakehead::Int mode)
     static constinit const snakehead::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const snakehead::dyn::Site site_flush_1{"flush"};
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(126);
     SNK_ROOTS(depth_.context(), decltype(this), decltype(mode), snakehead::Any, snakehead::Any,
               ::snk::io::BinaryBase_*, snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -453,9 +450,7 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(std::variant<::snk::snak
 {
     SNK_LIB_FRAME(std::variant<::snk::io::TextIOWrapper*, ZstdFile*>);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(163);
     snakehead::Any binary = snakehead::dyn::unbound();
-    SNK_CHECK(163);
     // L191: text = check_text(mode, encoding, errors, newline, '"')
     bool check_text_1 = ::snk::compression::_streams::check_text(mode, encoding, errors, newline,
                                                                  "\"");
@@ -521,7 +516,7 @@ void snk_h_top()
     ::snk::io::snk_h_init();
     ::snk::_zstd::snk_h_init();
     ::snk::compression::_streams::snk_h_init();
-    ::snk::compression::zstd::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::compression::zstd::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/compression/zstd.py's top): it runs once, at the first import of the module (again after one that raised).

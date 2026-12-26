@@ -691,7 +691,6 @@ void money()
     static constinit const snakehead::dyn::Site site_scaled_3{"scaled"};
     static constinit const snakehead::dyn::Site site_scaled_4{"scaled"};
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(109);
     SNK_ROOTS(depth_.context(), snakehead::Any, Money*, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any,
@@ -1259,9 +1258,7 @@ void shapes()
     static constinit const snakehead::dyn::Site site_missing_1{"missing"};
     static constinit const snakehead::dyn::Site site_area_2{"area"};
     snakehead::Any sq = snakehead::dyn::unbound();
-    SNK_CHECK(157);
     snakehead::Any m = snakehead::dyn::unbound();
-    SNK_CHECK(157);
     // L157: for s in [Shape(1), Square(3)]:
     //           print(s.describe(), s.area(), s.sides, s.name)
     Shape* shape_1 = snakehead::init(snakehead::make<Shape>(), 1);
@@ -1554,16 +1551,11 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_cpp_classes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_name = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_name = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
     snakehead::shadow::safe_point();
     ::snk::dynamic_cpp_classes::snk_u_Zudyncls_ShapeZd_sides = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));

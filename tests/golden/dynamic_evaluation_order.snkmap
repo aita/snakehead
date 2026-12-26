@@ -1,0 +1,144 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+22 124 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+31 125 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+106 128 kwds = {}
+116 129 for part in keywords:
+132 130 for key in part:
+144 131 if key in kwds:
+149 132 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+165 133 kwds[key] = part[key]
+174 130 for key in part:
+177 129 for part in keywords:
+178 134 values = list(defaults)
+181 135 have = [c == "1" for c in given]
+205 136 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+244 137 for i, value in zip(positional, args):
+262 138 values[i] = value
+264 139 have[i] = True
+268 137 for i, value in zip(positional, args):
+276 140 if "*" in kinds:
+281 141 values[kinds.index("*")] = tuple(args[len(positional):])
+308 142 elif len(args) > len(positional):
+316 143 least = len([i for i in positional if given[i] == "0"]) + 1
+347 144 most = len(positional) + 1
+352 145 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+383 146 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+410 147 rest = {}
+426 148 for key in kwds:
+436 149 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+485 150 if at:
+490 151 if at[0] in positional[:len(args)]:
+510 152 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+526 153 values[at[0]] = kwds[key]
+535 154 have[at[0]] = True
+547 155 elif "K" in kinds:
+552 156 rest[key] = kwds[key]
+558 158 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+576 148 for key in kwds:
+579 159 if "K" in kinds:
+584 160 values[kinds.index("K")] = rest
+590 161 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+601 162 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+660 163 if missing:
+664 164 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+716 165 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+764 166 return values
+file dynamic_evaluation_order.cppm dynamic_evaluation_order.py
+23 5 class Square:
+44 13 class Tile(Square):
+60 46 class Row:
+74 51 class Wide(Row):
+85 71 class Bag:
+104 65 def gen(n):
+131 72 def __iter__(self):
+171 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 201
+g 202
+203 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 211
+212 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 223
+224 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 232
+233 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 240
+241 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+file dynamic_evaluation_order.impl.cpp dynamic_evaluation_order.py
+22 6 def __init__(self, n):
+24 7 self.n = n
+28 9 def label(self, sep="=", end="."):
+39 10 return "sq" + sep + str(self.n) + end
+f 29 59 9 label
+62 9 def label(self, sep="=", end="."):
+107 14 def label(self, sep="~", end="!"):
+118 15 return "tile" + sep + str(self.n) + end
+f 108 138 14 label
+141 14 def label(self, sep="~", end="!"):
+186 47 def __init__(self, *cells, last=""):
+201 48 self.cells = list(cells) + [last]
+f 187 215 47 __init__
+231 52 def __init__(self, names):
+236 53 super().__init__(*names, last=grow(names, "s"))
+f 232 330 52 __init__
+373 66 for i in range(n):
+383 67 print("gen", i, end="; ")
+390 68 yield i
+c 361 404 65 gen
+462 73 print("yield", end="; ")
+465 74 yield 1
+c 450 478 72 Bag___iter__
+519 72 def __iter__(self):
+f 520 525 72 __iter__
+528 18 def show(s):
+536 19 print(s.label(), s.label(":"), s.label(end="?"))
+f 529 561 18 show
+564 27 def grow(xs, x):
+572 28 xs.append(x)
+576 29 return "g" + x
+f 565 582 27 grow
+585 32 def only(*a, start="", end=""):
+600 33 return start + ",".join(a) + end
+f 587 617 32 only
+620 36 def ended(first, *a, end=""):
+635 37 return first + ",".join(a) + end
+f 622 652 36 ended
+655 60 def tr(n, x):
+660 61 print("tr", n, end="; ")
+662 62 return x
+f 656 663 60 tr
+665 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+f 666 677 83 <lambda>
+682 0 
+712 22 for s in [Square(1), Tile(2)]:
+724 23 show(s)
+728 24 print(s.label())
+739 40 names = ["a", "b"]
+745 41 print(only(*names, end=grow(names, "p")), names)
+g 760
+761 41 print(only(*names, end=grow(names, "p")), names)
+787 42 print(ended("x", *names, end=grow(names, "q")), names)
+g 789
+790 42 print(ended("x", *names, end=grow(names, "q")), names)
+829 43 print(only(*names, grow(names, "r")), names)
+g 831
+832 43 print(only(*names, grow(names, "r")), names)
+868 56 names = ["a"]
+872 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+921 77 b = Bag()
+924 78 print(max(gen(2), default=tr(1, 9)))
+944 79 print(max(b, default=tr(2, 9)))
+967 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
+1005 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
+l 1013 1068
+l 1069 1080
+1098 82 print(max((x for x in b), default=tr(6, 1)))
+l 1106 1136
+l 1137 1148
+1166 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 1188
+1189 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+1210 84 print(list(enumerate(b, tr(9, 1))))
+f 683 1309 1 <module>
+1312 0 

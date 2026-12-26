@@ -45,6 +45,7 @@ struct Point : snakehead::Object {
 };
 
 inline ::snk::logging::Logger* log{};
+inline bool snk_h_set_log{};
 inline ::snk::logging::Logger* db{};
 inline ::snk::logging::Logger* app{};
 inline ::snk::logging::StreamHandler* own{};

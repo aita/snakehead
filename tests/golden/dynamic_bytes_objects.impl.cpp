@@ -854,38 +854,8 @@ void main()
     SNK_ENTER();
     snakehead::Cell<snakehead::Any>* x = snakehead::make<snakehead::Cell<snakehead::Any>>();
     snakehead::Cell<snakehead::Any>* b = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
-    //          print(type(x).__name__)
-    //          t(lambda: x + R())
-    //          t(lambda: iadd(x, R()))
-    //          t(lambda: x * R())
-    //          t(lambda: imul(x, R()))
-    //          t(lambda: x < R())
-    //          t(lambda: x * Ix(2))
-    //          t(lambda: Ix(2) * x)
-    //          t(lambda: imul(x, Ix(2)))
-    //          t(lambda: x * Ix(-1))
-    //          t(lambda: x[Ix(0)])
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();
-    SNK_CHECK(58);
-    x->value = snakehead::stored<snakehead::Any>(x, tmp_1);
-    SNK_CHECK(58);
-    // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
-    //          print(type(x).__name__)
-    //          t(lambda: x + R())
-    //          t(lambda: iadd(x, R()))
-    //          t(lambda: x * R())
-    //          t(lambda: imul(x, R()))
-    //          t(lambda: x < R())
-    //          t(lambda: x * Ix(2))
-    //          t(lambda: Ix(2) * x)
-    //          t(lambda: imul(x, Ix(2)))
-    //          t(lambda: x * Ix(-1))
-    //          t(lambda: x[Ix(0)])
-    snakehead::Any tmp_2 = snakehead::dyn::unbound();
-    SNK_CHECK(58);
-    b->value = snakehead::stored<snakehead::Any>(b, tmp_2);
-    SNK_CHECK(58);
+    x->value = snakehead::stored<snakehead::Any>(x, snakehead::dyn::unbound());
+    b->value = snakehead::stored<snakehead::Any>(b, snakehead::dyn::unbound());
     // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
     //          print(type(x).__name__)
     //          t(lambda: x + R())
@@ -899,42 +869,40 @@ void main()
     //          t(lambda: x * Ix(-1))
     //          t(lambda: x[Ix(0)])
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::Cell<snakehead::Any>*,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any,
-              snakehead::shadow::ErasedWide, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::shadow::ErasedWide, snakehead::Any, snakehead::shadow::ErasedWide,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, b);
+    snakehead::Any tmp_1 = snakehead::box(snakehead::bytes_literal<"ab">());
     snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    snakehead::Any tmp_3 = snakehead::box(snakehead::bytes_literal<"ab">());
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::box(snakehead::str("ab"));
     snakehead::shadow::root<4>(snk_roots_, tmp_3);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_4 = snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()));
+    snakehead::Any tmp_4 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1});
     snakehead::shadow::root<5>(snk_roots_, tmp_4);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_5 = snakehead::box(snakehead::str("ab"));
-    snakehead::shadow::root<6>(snk_roots_, tmp_5);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{1});
-    snakehead::shadow::root<7>(snk_roots_, tmp_6);
     SNK_CHECK(58);
     snakehead::shadow::safe_point();
     {
-        auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_3, tmp_4, tmp_5, tmp_6,
+        auto&& snk_held_1 = snakehead::list<snakehead::Any>{tmp_1, tmp_2, tmp_3, tmp_4,
                                                             snakehead::box(std::tuple<snakehead::Int>{1})};
-        snakehead::shadow::root<8>(snk_roots_, snk_held_1);
+        snakehead::shadow::root<6>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_x_58_4 : snk_held_1) {
-            snakehead::shadow::root<9>(snk_roots_, _dyn_x_58_4);
+            snakehead::shadow::root<7>(snk_roots_, _dyn_x_58_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(58);
             x->value = snakehead::stored<snakehead::Any>(x, _dyn_x_58_4);
             // L59: print(type(x).__name__)
-            snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
+            snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                               "typename",
                                                                               {x->value}));
             SNK_CHECK(59);
-            snakehead::print(tmp_7);
+            snakehead::print(tmp_5);
             SNK_CHECK(59);
             ::snk::dynamic_bytes_objects::t(lambda_closure_0{x});
             SNK_CHECK(60);
@@ -958,15 +926,13 @@ void main()
             SNK_CHECK(69);
         }
     }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
     {
         auto&& snk_held_2 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::bytes_literal<"ab">()),
                                                             snakehead::box(snakehead::bytearray::of_view(snakehead::bytes_literal<"ab">()))};
-        snakehead::shadow::root<10>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_2);
         snakehead::shadow::safe_point();
         for (snakehead::Any _dyn_x_70_4 : snk_held_2) {
-            snakehead::shadow::root<11>(snk_roots_, _dyn_x_70_4);
+            snakehead::shadow::root<9>(snk_roots_, _dyn_x_70_4);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(70);
             x->value = snakehead::stored<snakehead::Any>(x, _dyn_x_70_4);

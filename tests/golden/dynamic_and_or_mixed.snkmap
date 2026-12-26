@@ -21,12 +21,12 @@ f 107 265 19 nested
 277 27 return callable(o) and not isinstance(o, int) or isinstance(o, str)
 f 269 304 26 kind
 307 0 
-322 30 for a in [0, "x"]:
-337 31 for b in [None, 2.5]:
+320 30 for a in [0, "x"]:
+336 31 for b in [None, 2.5]:
 356 32 for c in ["", [1]]:
-370 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-399 34 print(kind("a"), kind(1), kind(kind))
-g 409
-410 34 print(kind("a"), kind(1), kind(kind))
-f 308 423 1 <module>
-426 0 
+371 33 print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
+412 34 print(kind("a"), kind(1), kind(kind))
+g 422
+423 34 print(kind("a"), kind(1), kind(kind))
+f 308 436 1 <module>
+439 0 

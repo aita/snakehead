@@ -142,7 +142,6 @@ HMAC* HMAC::copy()
     static constinit const snakehead::dyn::Site site_outer_1{"_outer"};
     static constinit const snakehead::dyn::Site site_digest_size_1{"digest_size"};
     snakehead::Any other = snakehead::dyn::unbound();
-    SNK_CHECK(107);
     // L111: other = HMAC(b"", None, self._inner.name)
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, ::snk::hashlib::Hash_*,
               ::snk::hashlib::Hash_*);
@@ -186,7 +185,6 @@ snakehead::bytes HMAC::digest()
     static constinit const snakehead::dyn::Site site_update_1{"update"};
     static constinit const snakehead::dyn::Site site_digest_1{"digest"};
     snakehead::Any h = snakehead::dyn::unbound();
-    SNK_CHECK(118);
     // L124: h = self._outer.copy()
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -251,7 +249,6 @@ bool compare_digest(snakehead::Any a, snakehead::Any b)
 {
     SNK_LIB_FRAME(bool);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(36);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b), snakehead::Any, snakehead::str,
               snakehead::str, snakehead::bytes, snakehead::shadow::ErasedWide, snakehead::Any,
               snakehead::str, snakehead::Any, snakehead::bytes);
@@ -450,7 +447,7 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
     ::snk::hashlib::snk_h_init();
     SNK_CHECK(18);
-    ::snk::hmac::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::hmac::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::hmac::snk_h_default_ZuhashZd_data = snakehead::stored_global<snakehead::bytes>(snakehead::bytes_literal<"">());
 }
 

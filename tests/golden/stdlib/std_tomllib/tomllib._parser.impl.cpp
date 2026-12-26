@@ -25,13 +25,9 @@ void TOMLDecodeError::init_(snakehead::str msg, snakehead::str doc, snakehead::I
 {
     SNK_LIB_FRAME(void);
     snakehead::Any lineno = snakehead::dyn::unbound();
-    SNK_CHECK(76);
     snakehead::Any colno = snakehead::dyn::unbound();
-    SNK_CHECK(76);
     snakehead::Any coord_repr = snakehead::dyn::unbound();
-    SNK_CHECK(76);
     snakehead::Any errmsg = snakehead::dyn::unbound();
-    SNK_CHECK(76);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(msg), decltype(doc), decltype(pos),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::str);
@@ -157,9 +153,7 @@ void Flags::finalize_pending()
 {
     SNK_LIB_FRAME(void);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(196);
     snakehead::Any flag = snakehead::dyn::unbound();
-    SNK_CHECK(196);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -188,9 +182,7 @@ void Flags::unset_all(snakehead::Any key)
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     snakehead::Any cont = snakehead::dyn::unbound();
-    SNK_CHECK(201);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(201);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any);
@@ -258,13 +250,9 @@ void Flags::set(snakehead::Any key, snakehead::Any flag, snakehead::Any recursiv
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_add_1{"add"};
     snakehead::Any cont = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any key_parent = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any key_stem = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(209);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(flag), decltype(recursive),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
@@ -420,13 +408,9 @@ snakehead::Any Flags::is_(snakehead::Any key, snakehead::Any flag)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any cont = snakehead::dyn::unbound();
-    SNK_CHECK(220);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(220);
     snakehead::Any inner_cont = snakehead::dyn::unbound();
-    SNK_CHECK(220);
     snakehead::Any key_stem = snakehead::dyn::unbound();
-    SNK_CHECK(220);
     // L220: if not key:
     //           return False  # document root has no flags
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(flag), snakehead::Any,
@@ -576,7 +560,6 @@ snakehead::Any NestedDict::get_or_create_nest(snakehead::Any key, snakehead::Any
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(248);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(access_lists),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*);
@@ -663,11 +646,8 @@ void NestedDict::append_nest_to_list(snakehead::Any key)
 {
     SNK_LIB_FRAME(void);
     snakehead::Any cont = snakehead::dyn::unbound();
-    SNK_CHECK(260);
     snakehead::Any last_key = snakehead::dyn::unbound();
-    SNK_CHECK(260);
     snakehead::Any list_ = snakehead::dyn::unbound();
-    SNK_CHECK(260);
     // L260: cont = self.get_or_create_nest(key[:-1])
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any);
@@ -915,9 +895,7 @@ snakehead::dict<snakehead::str, snakehead::Any> load(snakehead::Any fp, snakehea
     static constinit const snakehead::dyn::Site site_read_1{"read"};
     static constinit const snakehead::dyn::Site site_decode_1{"decode"};
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(97);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(97);
     SNK_ROOTS(snakehead::ctx(), decltype(fp), decltype(parse_float), snakehead::Any,
               snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, fp);
@@ -964,13 +942,9 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
     static constinit const snakehead::dyn::Site site_data_1{"data"};
     static constinit const snakehead::dyn::Site site_dict_1{"dict"};
     snakehead::Any src = snakehead::dyn::unbound();
-    SNK_CHECK(109);
     snakehead::Any pos = snakehead::dyn::unbound();
-    SNK_CHECK(109);
     snakehead::Any out_ = snakehead::dyn::unbound();
-    SNK_CHECK(109);
     snakehead::Any char_ = snakehead::dyn::unbound();
-    SNK_CHECK(109);
     SNK_ROOTS(snakehead::ctx(), decltype(s), decltype(parse_float), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, std::variant<snakehead::str,
               std::monostate>, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1004,6 +978,9 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
     SNK_CHECK(122);
     while (true) {
         bool breaking = false;
+        // L128: pos = skip_chars(src, pos, TOML_WS)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                    128);
         snakehead::shadow::root<3>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
         SNK_CHECK(128);
@@ -1048,6 +1025,8 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
         //           pos = skip_chars(src, pos, TOML_WS)
         //       elif char != "#":
         //           raise TOMLDecodeError("Invalid statement", src, pos)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_KEY_INITIAL_CHARS, snakehead::FaultKind::NameError, "name 'KEY_INITIAL_CHARS' is not defined"),
+                    145);
         bool tmp_3 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
                                                                  {char_, ::snk::tomllib::_parser::KEY_INITIAL_CHARS}));
         SNK_CHECK(145);
@@ -1055,6 +1034,9 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
             snakehead::shadow::root<3>(snk_roots_,
                                        pos = ::snk::tomllib::_parser::key_value_rule(src, pos, out_, header, parse_float));
             SNK_CHECK(146);
+            // L147: pos = skip_chars(src, pos, TOML_WS)
+            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                        147);
             snakehead::shadow::root<3>(snk_roots_,
                                        pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
             SNK_CHECK(147);
@@ -1138,6 +1120,9 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
                     snakehead::shadow::root<6>(snk_roots_, header = values_2.second);
                 }
                 snakehead::shadow::unroot<7>(snk_roots_);
+                // L158: pos = skip_chars(src, pos, TOML_WS)
+                SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                            158);
                 snakehead::shadow::root<3>(snk_roots_,
                                            pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
                 SNK_CHECK(158);
@@ -1266,7 +1251,6 @@ snakehead::Any skip_until(snakehead::Any src, snakehead::Any pos, snakehead::Any
     static constinit const snakehead::dyn::Site site_index_1{"index"};
     static constinit const snakehead::dyn::Site site_isdisjoint_1{"isdisjoint"};
     snakehead::Any new_pos = snakehead::dyn::unbound();
-    SNK_CHECK(294);
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(expect), decltype(error_on),
               decltype(error_on_eof), snakehead::Any, snakehead::Int, snakehead::str,
               snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -1379,7 +1363,7 @@ snakehead::Any skip_comment(snakehead::Any src, snakehead::Any pos)
     SNK_LIB_FRAME(snakehead::Any);
     std::variant<snakehead::str, std::monostate> char_;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), std::variant<snakehead::str,
-              std::monostate>, snakehead::Any, snakehead::Any);
+              std::monostate>, snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, char_);
@@ -1411,8 +1395,12 @@ snakehead::Any skip_comment(snakehead::Any src, snakehead::Any pos)
         snakehead::Any tmp_4 = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1)));
         snakehead::shadow::root<4>(snk_roots_, tmp_4);
         SNK_CHECK(315);
+        snakehead::Any expect = snakehead::box(snakehead::str("\n"));
+        snakehead::shadow::root<5>(snk_roots_, expect);
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_ILLEGAL_COMMENT_CHARS, snakehead::FaultKind::NameError, "name 'ILLEGAL_COMMENT_CHARS' is not defined"),
+                    315);
         snakehead::Any skip_until_1 = ::snk::tomllib::_parser::skip_until(src,
-                snakehead::line_arg(tmp_4), snakehead::box(snakehead::str("\n")), ::snk::tomllib::_parser::ILLEGAL_COMMENT_CHARS, snakehead::box(false));
+                snakehead::line_arg(tmp_4), expect, ::snk::tomllib::_parser::ILLEGAL_COMMENT_CHARS, snakehead::box(false));
         SNK_CHECK(315);
         return skip_until_1;
     }
@@ -1424,13 +1412,15 @@ snakehead::Any skip_comments_and_array_ws(snakehead::Any src, snakehead::Any pos
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any pos_before_skip = snakehead::dyn::unbound();
-    SNK_CHECK(321);
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, pos_before_skip);
     while (true) {
         snakehead::shadow::root<2>(snk_roots_, pos_before_skip = pos);
+        // L323: pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS_AND_NEWLINE, snakehead::FaultKind::NameError, "name 'TOML_WS_AND_NEWLINE' is not defined"),
+                    323);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE));
         SNK_CHECK(323);
@@ -1464,11 +1454,11 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
     static constinit const snakehead::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(330);
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(out_), snakehead::Any,
               snakehead::Any, std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
-              snakehead::Any, snakehead::str, snakehead::str, snakehead::Int, snakehead::Any,
-              snakehead::str, snakehead::Int, snakehead::str, snakehead::Int, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::Any, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
+              snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, out_);
@@ -1476,6 +1466,9 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
     snakehead::shadow::root<1>(snk_roots_,
                                pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
     SNK_CHECK(330);
+    // L331: pos = skip_chars(src, pos, TOML_WS)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                331);
     snakehead::shadow::root<1>(snk_roots_,
                                pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
     SNK_CHECK(331);
@@ -1494,6 +1487,8 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
     snakehead::Any tmp_1 = snakehead::dyn::getattr(site_flags_1, out_);
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(334);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                334);
     snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_is_1, tmp_1,
                                                       {key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST});
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
@@ -1503,9 +1498,13 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
     bool or_1 = tmp_3;
     if (!or_1) {
         snakehead::Any tmp_4 = snakehead::dyn::getattr(site_flags_2, out_);
+        snakehead::shadow::root<8>(snk_roots_, tmp_4);
         SNK_CHECK(334);
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"),
+                    334);
         snakehead::Any tmp_5 = snakehead::dyn::callmethod(site_is_2, tmp_4,
                                                           {key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
+        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(334);
         bool tmp_6 = snakehead::dyn::truth(tmp_5);
         SNK_CHECK(334);
@@ -1517,29 +1516,31 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
                                                                           "", {key}));
         SNK_CHECK(335);
         snakehead::str msg = snakehead::format("Cannot declare ", tmp_7, " twice");
-        snakehead::shadow::root<8>(snk_roots_, msg);
+        snakehead::shadow::root<9>(snk_roots_, msg);
         snakehead::str tmp_8 = snakehead::dyn::to_str(src);
-        snakehead::shadow::root<9>(snk_roots_, tmp_8);
+        snakehead::shadow::root<10>(snk_roots_, tmp_8);
         SNK_CHECK(335);
         snakehead::Int tmp_9 = snakehead::dyn::to_int(pos);
-        snakehead::shadow::root<10>(snk_roots_, tmp_9);
+        snakehead::shadow::root<11>(snk_roots_, tmp_9);
         SNK_CHECK(335);
         TOMLDecodeError* tomldecodeerror_1 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
                                                                     msg, tmp_8, tmp_9);
-        snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         SNK_CHECK(335);
         SNK_RAISE(tomldecodeerror_1, 335);
     }
     // L336: out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
     snakehead::Any tmp_10 = snakehead::dyn::getattr(site_flags_3, out_);
-    snakehead::shadow::root<11>(snk_roots_, tmp_10);
+    snakehead::shadow::root<12>(snk_roots_, tmp_10);
     SNK_CHECK(336);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                336);
     snakehead::dyn::run(snakehead::dyn::Op(36), "set/recursive",
                         {tmp_10, key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::box(false)});
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(336);
@@ -1556,15 +1557,15 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
             SNK_LIB_FRAME(void);
             // L340: raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
             snakehead::str tmp_12 = snakehead::dyn::to_str(src);
-            snakehead::shadow::root<12>(snk_roots_, tmp_12);
+            snakehead::shadow::root<13>(snk_roots_, tmp_12);
             SNK_CHECK(340);
             snakehead::Int tmp_13 = snakehead::dyn::to_int(pos);
-            snakehead::shadow::root<13>(snk_roots_, tmp_13);
+            snakehead::shadow::root<14>(snk_roots_, tmp_13);
             SNK_CHECK(340);
             TOMLDecodeError* tomldecodeerror_2 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
                                                                         "Cannot overwrite a value",
                                                                         tmp_12, tmp_13);
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(340);
             SNK_RAISE(snakehead::with_cause(tomldecodeerror_2, nullptr), 340);
         }));
@@ -1584,21 +1585,21 @@ snakehead::Any create_dict_rule(snakehead::Any src, snakehead::Any pos, snakehea
         //           "Expected ']' at the end of a table declaration", src, pos
         //       )
         snakehead::str tmp_16 = snakehead::dyn::to_str(src);
-        snakehead::shadow::root<14>(snk_roots_, tmp_16);
+        snakehead::shadow::root<15>(snk_roots_, tmp_16);
         SNK_CHECK(344);
         snakehead::Int tmp_17 = snakehead::dyn::to_int(pos);
-        snakehead::shadow::root<15>(snk_roots_, tmp_17);
+        snakehead::shadow::root<16>(snk_roots_, tmp_17);
         SNK_CHECK(344);
         TOMLDecodeError* tomldecodeerror_3 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(), "Expected ']' at the end of a table declaration",
                 snakehead::line_arg(tmp_16), tmp_17);
-        snakehead::shadow::unroot<14>(snk_roots_);
+        snakehead::shadow::unroot<15>(snk_roots_);
         SNK_CHECK(344);
         SNK_RAISE(tomldecodeerror_3, 343);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     // L346: return pos + 1, key
     snakehead::Any tmp_18 = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<16>(snk_roots_, tmp_18);
+    snakehead::shadow::root<17>(snk_roots_, tmp_18);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(346);
     return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_18, key});
@@ -1617,7 +1618,6 @@ snakehead::Any create_list_rule(snakehead::Any src, snakehead::Any pos, snakehea
     static constinit const snakehead::dyn::Site site_append_nest_to_list_1{"append_nest_to_list"};
     static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(350);
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(out_), snakehead::Any,
               snakehead::Any, std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
               snakehead::Any, snakehead::str, snakehead::str, snakehead::Int, snakehead::Any,
@@ -1630,6 +1630,9 @@ snakehead::Any create_list_rule(snakehead::Any src, snakehead::Any pos, snakehea
     snakehead::shadow::root<1>(snk_roots_,
                                pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(2))));
     SNK_CHECK(350);
+    // L351: pos = skip_chars(src, pos, TOML_WS)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                351);
     snakehead::shadow::root<1>(snk_roots_,
                                pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
     SNK_CHECK(351);
@@ -1648,6 +1651,8 @@ snakehead::Any create_list_rule(snakehead::Any src, snakehead::Any pos, snakehea
     snakehead::Any tmp_1 = snakehead::dyn::getattr(site_flags_1, out_);
     snakehead::shadow::root<6>(snk_roots_, tmp_1);
     SNK_CHECK(354);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"),
+                354);
     snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_is_1, tmp_1,
                                                       {key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
     snakehead::shadow::root<7>(snk_roots_, tmp_2);
@@ -1684,6 +1689,8 @@ snakehead::Any create_list_rule(snakehead::Any src, snakehead::Any pos, snakehea
     snakehead::Any tmp_8 = snakehead::dyn::getattr(site_flags_3, out_);
     snakehead::shadow::root<12>(snk_roots_, tmp_8);
     SNK_CHECK(359);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                359);
     snakehead::dyn::run(snakehead::dyn::Op(36), "set/recursive",
                         {tmp_8, key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::box(false)});
     snakehead::shadow::unroot<4>(snk_roots_);
@@ -1789,113 +1796,101 @@ snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead:
     static constinit const snakehead::dyn::Site site_data_1{"data"};
     static constinit const snakehead::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const snakehead::dyn::Site site_flags_4{"flags"};
-    // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();
-    SNK_CHECK(375);
-    key->value = snakehead::stored<snakehead::Any>(key, tmp_1);
-    SNK_CHECK(375);
+    key->value = snakehead::stored<snakehead::Any>(key, snakehead::dyn::unbound());
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     snakehead::Any key_parent = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     snakehead::Any key_stem = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     snakehead::Any abs_key_parent = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     snakehead::Any relative_path_cont_keys = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     snakehead::Any cont_key = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     snakehead::Any nest = snakehead::dyn::unbound();
-    SNK_CHECK(375);
     // L375: pos, key, value = parse_key_value_pair(src, pos, parse_float)
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(out_), decltype(header),
               decltype(parse_float), snakehead::Cell<snakehead::Any>*, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, std::tuple<snakehead::Any,
-              snakehead::Any, snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, std::tuple<snakehead::Any, snakehead::Any,
+              snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>,
               snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::Any, snakehead::fn<snakehead::Any()>)>,
               snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any, snakehead::str,
-              snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::str,
-              snakehead::str, snakehead::str, snakehead::Int, snakehead::str, snakehead::Int,
-              snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any);
+              snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::str, snakehead::str, snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::Int, snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, out_);
     snakehead::shadow::root<3>(snk_roots_, header);
     snakehead::shadow::root<4>(snk_roots_, parse_float);
     snakehead::shadow::root<5>(snk_roots_, key);
-    snakehead::shadow::root<6>(snk_roots_, tmp_1);
-    snakehead::shadow::root<7>(snk_roots_, value);
-    snakehead::shadow::root<8>(snk_roots_, key_parent);
-    snakehead::shadow::root<9>(snk_roots_, key_stem);
-    snakehead::shadow::root<10>(snk_roots_, abs_key_parent);
-    snakehead::shadow::root<11>(snk_roots_, relative_path_cont_keys);
-    snakehead::shadow::root<12>(snk_roots_, cont_key);
-    snakehead::shadow::root<13>(snk_roots_, nest);
+    snakehead::shadow::root<6>(snk_roots_, value);
+    snakehead::shadow::root<7>(snk_roots_, key_parent);
+    snakehead::shadow::root<8>(snk_roots_, key_stem);
+    snakehead::shadow::root<9>(snk_roots_, abs_key_parent);
+    snakehead::shadow::root<10>(snk_roots_, relative_path_cont_keys);
+    snakehead::shadow::root<11>(snk_roots_, cont_key);
+    snakehead::shadow::root<12>(snk_roots_, nest);
     snakehead::Any parse_key_value_pair_1 = ::snk::tomllib::_parser::parse_key_value_pair(src, pos,
                                                                                           parse_float);
-    snakehead::shadow::root<14>(snk_roots_, parse_key_value_pair_1);
+    snakehead::shadow::root<13>(snk_roots_, parse_key_value_pair_1);
     SNK_CHECK(375);
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any> values_1 = [](const snakehead::Any& t) { return std::tuple<snakehead::Any,
                                                                                                        snakehead::Any,
                                                                                                        snakehead::Any>{snakehead::dyn::item(t, 0), snakehead::dyn::item(t, 1), snakehead::dyn::item(t, 2)}; }(snakehead::dyn::unpacked(parse_key_value_pair_1, 3));
-    snakehead::shadow::root<15>(snk_roots_, values_1);
+    snakehead::shadow::root<14>(snk_roots_, values_1);
     SNK_CHECK(375);
     snakehead::shadow::root<1>(snk_roots_, pos = std::get<0>(values_1));
-    snakehead::shadow::root<15>(snk_roots_, values_1);
+    snakehead::shadow::root<14>(snk_roots_, values_1);
     snakehead::Any key_value = std::get<1>(values_1);
-    snakehead::shadow::root<16>(snk_roots_, key_value);
-    snakehead::shadow::root<15>(snk_roots_, values_1);
-    snakehead::shadow::root<7>(snk_roots_, value = std::get<2>(values_1));
-    snakehead::shadow::root<15>(snk_roots_, values_1);
+    snakehead::shadow::root<15>(snk_roots_, key_value);
+    snakehead::shadow::root<14>(snk_roots_, values_1);
+    snakehead::shadow::root<6>(snk_roots_, value = std::get<2>(values_1));
+    snakehead::shadow::root<14>(snk_roots_, values_1);
     key->value = snakehead::stored<snakehead::Any>(key, key_value);
     // L376: key_parent, key_stem = key[:-1], key[-1]
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
+    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                {key->value, snakehead::Any(), snakehead::box(snakehead::Int(-1)), snakehead::Any()});
+    snakehead::shadow::root<16>(snk_roots_, tmp_1);
+    SNK_CHECK(376);
+    snakehead::Any tmp_2 = snakehead::dyn::getitem(key->value, snakehead::box(snakehead::Int(-1)));
     snakehead::shadow::root<17>(snk_roots_, tmp_2);
     SNK_CHECK(376);
-    snakehead::Any tmp_3 = snakehead::dyn::getitem(key->value, snakehead::box(snakehead::Int(-1)));
-    snakehead::shadow::root<18>(snk_roots_, tmp_3);
-    SNK_CHECK(376);
-    std::pair<snakehead::Any, snakehead::Any> values_2 = std::pair<snakehead::Any, snakehead::Any>{tmp_2,
-                                                                                                   tmp_3};
-    snakehead::shadow::root<19>(snk_roots_, values_2);
-    snakehead::shadow::root<8>(snk_roots_, key_parent = values_2.first);
-    snakehead::shadow::root<9>(snk_roots_, key_stem = values_2.second);
-    snakehead::shadow::root<10>(snk_roots_,
-                                abs_key_parent = snakehead::dyn::add(header, key_parent));
+    std::pair<snakehead::Any, snakehead::Any> values_2 = std::pair<snakehead::Any, snakehead::Any>{tmp_1,
+                                                                                                   tmp_2};
+    snakehead::shadow::root<18>(snk_roots_, values_2);
+    snakehead::shadow::root<7>(snk_roots_, key_parent = values_2.first);
+    snakehead::shadow::root<8>(snk_roots_, key_stem = values_2.second);
+    snakehead::shadow::root<9>(snk_roots_,
+                               abs_key_parent = snakehead::dyn::add(header, key_parent));
     SNK_CHECK(377);
     // L379: relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
     snakehead::fn<snakehead::Iterator<snakehead::Any>*(snakehead::Any, snakehead::Any,
                                                        snakehead::fn<snakehead::Any()>)> _genexpr_379_30 = _genexpr_379_30_closure_0{};
-    snakehead::shadow::root<20>(snk_roots_, _genexpr_379_30);
+    snakehead::shadow::root<19>(snk_roots_, _genexpr_379_30);
     // L379: (header + key[:i] for i in range(1, len(key)))
     snakehead::Any snk_u = snakehead::box(snakehead::Int(1));
-    snakehead::shadow::root<21>(snk_roots_, snk_u);
-    snakehead::Int tmp_4 = snakehead::dyn::len(key->value);
-    snakehead::shadow::root<22>(snk_roots_, tmp_4);
+    snakehead::shadow::root<20>(snk_roots_, snk_u);
+    snakehead::Int tmp_3 = snakehead::dyn::len(key->value);
+    snakehead::shadow::root<21>(snk_roots_, tmp_3);
     SNK_CHECK(379);
-    snakehead::Any snk_u_1 = snakehead::box(tmp_4);
-    snakehead::shadow::root<23>(snk_roots_, snk_u_1);
-    snakehead::shadow::root<22>(snk_roots_, tmp_4);
-    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "range", {snk_u, snk_u_1});
+    snakehead::Any snk_u_1 = snakehead::box(tmp_3);
+    snakehead::shadow::root<22>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<21>(snk_roots_, tmp_3);
+    snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "range", {snk_u, snk_u_1});
+    snakehead::shadow::root<23>(snk_roots_, tmp_4);
+    SNK_CHECK(379);
+    snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {tmp_4});
     snakehead::shadow::root<24>(snk_roots_, tmp_5);
     SNK_CHECK(379);
-    snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "iter", {tmp_5});
-    snakehead::shadow::root<25>(snk_roots_, tmp_6);
-    SNK_CHECK(379);
-    snakehead::Any genexpr_379_30 = snakehead::dyn::from_iterator(_genexpr_379_30(tmp_6, header,
+    snakehead::Any genexpr_379_30 = snakehead::dyn::from_iterator(_genexpr_379_30(tmp_5, header,
                                                                                   lambda_closure_1{key}));
-    snakehead::shadow::root<26>(snk_roots_, genexpr_379_30);
-    snakehead::shadow::root<25>(snk_roots_, tmp_6);
+    snakehead::shadow::root<25>(snk_roots_, genexpr_379_30);
+    snakehead::shadow::root<24>(snk_roots_, tmp_5);
     snakehead::shadow::root<3>(snk_roots_, header);
-    snakehead::shadow::root<11>(snk_roots_, relative_path_cont_keys = genexpr_379_30);
+    snakehead::shadow::root<10>(snk_roots_, relative_path_cont_keys = genexpr_379_30);
     snakehead::Any _dyn_cont_key_380_4;
-    snakehead::shadow::root<27>(snk_roots_, _dyn_cont_key_380_4);
+    snakehead::shadow::root<26>(snk_roots_, _dyn_cont_key_380_4);
     // L380: for cont_key in relative_path_cont_keys:
     //           # Check that dotted key syntax does not redefine an existing table
     //           if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
@@ -1903,91 +1898,99 @@ snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead:
     //           # Containers in the relative path can't be opened with the table syntax or
     //           # dotted key/value syntax in following table sections.
     //           out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-    snakehead::Iterator<snakehead::Any>* tmp_7 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
+    snakehead::Iterator<snakehead::Any>* tmp_6 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                              "",
                                                                                              {relative_path_cont_keys}));
-    snakehead::shadow::root<28>(snk_roots_, tmp_7);
+    snakehead::shadow::root<27>(snk_roots_, tmp_6);
     SNK_CHECK(380);
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_7;
-    snakehead::shadow::root<29>(snk_roots_, generator_1);
+    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_6;
+    snakehead::shadow::root<28>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_cont_key_380_4)) {
-        snakehead::shadow::root<27>(snk_roots_, _dyn_cont_key_380_4);
-        snakehead::shadow::root<12>(snk_roots_, cont_key = _dyn_cont_key_380_4);
+        snakehead::shadow::root<26>(snk_roots_, _dyn_cont_key_380_4);
+        snakehead::shadow::root<11>(snk_roots_, cont_key = _dyn_cont_key_380_4);
         // L382: if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
         //           raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-        snakehead::Any tmp_8 = snakehead::dyn::getattr(site_flags_1, out_);
+        snakehead::Any tmp_7 = snakehead::dyn::getattr(site_flags_1, out_);
+        snakehead::shadow::root<29>(snk_roots_, tmp_7);
+        SNK_CHECK(382);
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                    382);
+        snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_is_1, tmp_7,
+                                                          {cont_key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST});
         snakehead::shadow::root<30>(snk_roots_, tmp_8);
         SNK_CHECK(382);
-        snakehead::Any tmp_9 = snakehead::dyn::callmethod(site_is_1, tmp_8,
-                                                          {cont_key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST});
-        snakehead::shadow::root<31>(snk_roots_, tmp_9);
+        bool tmp_9 = snakehead::dyn::truth(tmp_8);
         SNK_CHECK(382);
-        bool tmp_10 = snakehead::dyn::truth(tmp_9);
-        SNK_CHECK(382);
-        if (tmp_10) {
+        if (tmp_9) {
             // L383: raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-            snakehead::str tmp_11 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
+            snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
                                                                                "", {cont_key}));
             SNK_CHECK(383);
-            snakehead::str msg = snakehead::format("Cannot redefine namespace ", tmp_11);
-            snakehead::shadow::root<32>(snk_roots_, msg);
-            snakehead::str tmp_12 = snakehead::dyn::to_str(src);
+            snakehead::str msg = snakehead::format("Cannot redefine namespace ", tmp_10);
+            snakehead::shadow::root<31>(snk_roots_, msg);
+            snakehead::str tmp_11 = snakehead::dyn::to_str(src);
+            snakehead::shadow::root<32>(snk_roots_, tmp_11);
+            SNK_CHECK(383);
+            snakehead::Int tmp_12 = snakehead::dyn::to_int(pos);
             snakehead::shadow::root<33>(snk_roots_, tmp_12);
             SNK_CHECK(383);
-            snakehead::Int tmp_13 = snakehead::dyn::to_int(pos);
-            snakehead::shadow::root<34>(snk_roots_, tmp_13);
-            SNK_CHECK(383);
             TOMLDecodeError* tomldecodeerror_1 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
-                                                                        msg, tmp_12, tmp_13);
+                                                                        msg, tmp_11, tmp_12);
+            snakehead::shadow::unroot<31>(snk_roots_);
             snakehead::shadow::unroot<32>(snk_roots_);
-            snakehead::shadow::unroot<33>(snk_roots_);
             SNK_CHECK(383);
             SNK_RAISE(tomldecodeerror_1, 383);
         }
+        snakehead::shadow::unroot<29>(snk_roots_);
         snakehead::shadow::unroot<30>(snk_roots_);
-        snakehead::shadow::unroot<31>(snk_roots_);
         // L386: out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-        snakehead::Any tmp_14 = snakehead::dyn::getattr(site_flags_2, out_);
+        snakehead::Any tmp_13 = snakehead::dyn::getattr(site_flags_2, out_);
+        snakehead::shadow::root<34>(snk_roots_, tmp_13);
         SNK_CHECK(386);
-        snakehead::dyn::callmethod(site_add_pending_1, tmp_14,
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_EXPLICIT_NEST' is not defined"),
+                    386);
+        snakehead::dyn::callmethod(site_add_pending_1, tmp_13,
                                    {cont_key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST});
+        snakehead::shadow::unroot<34>(snk_roots_);
         SNK_CHECK(386);
     }
-    snakehead::shadow::root<27>(snk_roots_, _dyn_cont_key_380_4);
+    snakehead::shadow::root<26>(snk_roots_, _dyn_cont_key_380_4);
     SNK_CHECK(380);
     // L388: if out.flags.is_(abs_key_parent, Flags.FROZEN):
     //           raise TOMLDecodeError(
     //               f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
     //           )
-    snakehead::Any tmp_15 = snakehead::dyn::getattr(site_flags_3, out_);
-    snakehead::shadow::root<35>(snk_roots_, tmp_15);
+    snakehead::Any tmp_14 = snakehead::dyn::getattr(site_flags_3, out_);
+    snakehead::shadow::root<35>(snk_roots_, tmp_14);
     SNK_CHECK(388);
-    snakehead::Any tmp_16 = snakehead::dyn::callmethod(site_is_2, tmp_15,
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"),
+                388);
+    snakehead::Any tmp_15 = snakehead::dyn::callmethod(site_is_2, tmp_14,
                                                        {abs_key_parent, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
-    snakehead::shadow::root<36>(snk_roots_, tmp_16);
+    snakehead::shadow::root<36>(snk_roots_, tmp_15);
     SNK_CHECK(388);
-    bool tmp_17 = snakehead::dyn::truth(tmp_16);
+    bool tmp_16 = snakehead::dyn::truth(tmp_15);
     SNK_CHECK(388);
-    if (tmp_17) {
+    if (tmp_16) {
         // L389: raise TOMLDecodeError(
         //           f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
         //       )
-        snakehead::str tmp_18 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
+        snakehead::str tmp_17 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(33),
                                                                            "", {abs_key_parent}));
-        snakehead::shadow::root<37>(snk_roots_, tmp_18);
+        snakehead::shadow::root<37>(snk_roots_, tmp_17);
         SNK_CHECK(390);
         snakehead::str msg_1 = snakehead::format("Cannot mutate immutable namespace ",
-                snakehead::line_arg(tmp_18));
+                snakehead::line_arg(tmp_17));
         snakehead::shadow::root<38>(snk_roots_, msg_1);
         snakehead::shadow::unroot<37>(snk_roots_);
-        snakehead::str tmp_19 = snakehead::dyn::to_str(src);
-        snakehead::shadow::root<39>(snk_roots_, tmp_19);
+        snakehead::str tmp_18 = snakehead::dyn::to_str(src);
+        snakehead::shadow::root<39>(snk_roots_, tmp_18);
         SNK_CHECK(390);
-        snakehead::Int tmp_20 = snakehead::dyn::to_int(pos);
-        snakehead::shadow::root<40>(snk_roots_, tmp_20);
+        snakehead::Int tmp_19 = snakehead::dyn::to_int(pos);
+        snakehead::shadow::root<40>(snk_roots_, tmp_19);
         SNK_CHECK(390);
         TOMLDecodeError* tomldecodeerror_2 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
-                                                                    msg_1, tmp_19, tmp_20);
+                                                                    msg_1, tmp_18, tmp_19);
         snakehead::shadow::unroot<38>(snk_roots_);
         snakehead::shadow::unroot<39>(snk_roots_);
         SNK_CHECK(390);
@@ -1997,25 +2000,25 @@ snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead:
         [&] {
             SNK_LIB_FRAME(void);
             // L394: nest = out.data.get_or_create_nest(abs_key_parent)
-            snakehead::Any tmp_21 = snakehead::dyn::getattr(site_data_1, out_);
+            snakehead::Any tmp_20 = snakehead::dyn::getattr(site_data_1, out_);
             SNK_CHECK(394);
-            snakehead::Any tmp_22 = snakehead::dyn::callmethod(site_get_or_create_nest_1, tmp_21,
+            snakehead::Any tmp_21 = snakehead::dyn::callmethod(site_get_or_create_nest_1, tmp_20,
                                                                {abs_key_parent});
             SNK_CHECK(394);
-            snakehead::shadow::root<13>(snk_roots_, nest = tmp_22);
+            snakehead::shadow::root<12>(snk_roots_, nest = tmp_21);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
             SNK_LIB_FRAME(void);
             // L396: raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-            snakehead::str tmp_23 = snakehead::dyn::to_str(src);
-            snakehead::shadow::root<41>(snk_roots_, tmp_23);
+            snakehead::str tmp_22 = snakehead::dyn::to_str(src);
+            snakehead::shadow::root<41>(snk_roots_, tmp_22);
             SNK_CHECK(396);
-            snakehead::Int tmp_24 = snakehead::dyn::to_int(pos);
-            snakehead::shadow::root<42>(snk_roots_, tmp_24);
+            snakehead::Int tmp_23 = snakehead::dyn::to_int(pos);
+            snakehead::shadow::root<42>(snk_roots_, tmp_23);
             SNK_CHECK(396);
             TOMLDecodeError* tomldecodeerror_3 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
                                                                         "Cannot overwrite a value",
-                                                                        tmp_23, tmp_24);
+                                                                        tmp_22, tmp_23);
             snakehead::shadow::unroot<41>(snk_roots_);
             SNK_CHECK(396);
             SNK_RAISE(snakehead::with_cause(tomldecodeerror_3, nullptr), 396);
@@ -2023,20 +2026,20 @@ snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead:
     SNK_PASS
     // L397: if key_stem in nest:
     //           raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-    bool tmp_25 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+    bool tmp_24 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
                                                               {key_stem, nest}));
     SNK_CHECK(397);
-    if (tmp_25) {
+    if (tmp_24) {
         // L398: raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-        snakehead::str tmp_26 = snakehead::dyn::to_str(src);
-        snakehead::shadow::root<43>(snk_roots_, tmp_26);
+        snakehead::str tmp_25 = snakehead::dyn::to_str(src);
+        snakehead::shadow::root<43>(snk_roots_, tmp_25);
         SNK_CHECK(398);
-        snakehead::Int tmp_27 = snakehead::dyn::to_int(pos);
-        snakehead::shadow::root<44>(snk_roots_, tmp_27);
+        snakehead::Int tmp_26 = snakehead::dyn::to_int(pos);
+        snakehead::shadow::root<44>(snk_roots_, tmp_26);
         SNK_CHECK(398);
         TOMLDecodeError* tomldecodeerror_4 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
                                                                     "Cannot overwrite a value",
-                                                                    tmp_26, tmp_27);
+                                                                    tmp_25, tmp_26);
         snakehead::shadow::unroot<43>(snk_roots_);
         SNK_CHECK(398);
         SNK_RAISE(tomldecodeerror_4, 398);
@@ -2044,58 +2047,59 @@ snakehead::Any key_value_rule(snakehead::Any src, snakehead::Any pos, snakehead:
     // L400: if isinstance(value, (dict, list)):
     //           out.flags.set(header + key, Flags.FROZEN, recursive=True)
     bool or_1 = snakehead::any_is_dict(value);
-    snakehead::shadow::root<7>(snk_roots_, value);
+    snakehead::shadow::root<6>(snk_roots_, value);
     if (!or_1) {
-        bool tmp_28 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
+        bool tmp_27 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(49),
                                                                   "isinstance_builtin",
                                                                   {value, snakehead::box(snakehead::str("dict"))}));
         SNK_CHECK(400);
-        or_1 = tmp_28;
+        or_1 = tmp_27;
     }
     if (or_1 || snakehead::any_is_list(value)) {
-        snakehead::shadow::root<7>(snk_roots_, value);
+        snakehead::shadow::root<6>(snk_roots_, value);
         // L401: out.flags.set(header + key, Flags.FROZEN, recursive=True)
-        snakehead::Any tmp_29 = snakehead::dyn::getattr(site_flags_4, out_);
-        snakehead::shadow::root<45>(snk_roots_, tmp_29);
+        snakehead::Any tmp_28 = snakehead::dyn::getattr(site_flags_4, out_);
+        snakehead::shadow::root<45>(snk_roots_, tmp_28);
         SNK_CHECK(401);
-        snakehead::Any tmp_30 = snakehead::dyn::add(header, key->value);
-        snakehead::shadow::root<46>(snk_roots_, tmp_30);
+        snakehead::Any tmp_29 = snakehead::dyn::add(header, key->value);
+        snakehead::shadow::root<46>(snk_roots_, tmp_29);
         SNK_CHECK(401);
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"),
+                    401);
         snakehead::dyn::run(snakehead::dyn::Op(36), "set/recursive",
-                            {tmp_29, tmp_30, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN, snakehead::box(true)});
+                            {tmp_28, tmp_29, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN, snakehead::box(true)});
         snakehead::shadow::unroot<45>(snk_roots_);
         snakehead::shadow::unroot<46>(snk_roots_);
         SNK_CHECK(401);
     } else {
-        snakehead::shadow::root<7>(snk_roots_, value);
+        snakehead::shadow::root<6>(snk_roots_, value);
     }
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<35>(snk_roots_);
     snakehead::shadow::unroot<36>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::dyn::setitem(nest, key_stem, value);
     SNK_CHECK(402);
     return pos;
@@ -2108,9 +2112,7 @@ snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ENTER_POLL();
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(409);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(409);
     // L409: pos, key = parse_key(src, pos)
     SNK_ROOTS(depth_.context(), decltype(src), decltype(pos), decltype(parse_float), snakehead::Any,
               snakehead::Any, snakehead::Any, std::pair<snakehead::Any, snakehead::Any>,
@@ -2187,6 +2189,10 @@ snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
                                pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
     SNK_CHECK(416);
     snakehead::shadow::safe_point();
+    // L417: pos = skip_chars(src, pos, TOML_WS)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                417);
+    snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
                                pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
     SNK_CHECK(417);
@@ -2214,7 +2220,6 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any key_part = snakehead::dyn::unbound();
-    SNK_CHECK(423);
     // L423: pos, key_part = parse_key_part(src, pos)
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), snakehead::Any, snakehead::Any,
               std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
@@ -2234,6 +2239,9 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
     snakehead::shadow::root<2>(snk_roots_, key_part = values_1.second);
     snakehead::Any key = snakehead::box(std::tuple<snakehead::Any>{key_part});
     snakehead::shadow::root<5>(snk_roots_, key);
+    // L425: pos = skip_chars(src, pos, TOML_WS)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                425);
     snakehead::shadow::root<1>(snk_roots_,
                                pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
     SNK_CHECK(425);
@@ -2268,6 +2276,9 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
         SNK_CHECK(433);
+        // L434: pos = skip_chars(src, pos, TOML_WS)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                    434);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
         SNK_CHECK(434);
@@ -2291,10 +2302,14 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
         snakehead::Int tmp_4 = snakehead::dyn::len(key);
         snakehead::shadow::root<9>(snk_roots_, tmp_4);
         SNK_CHECK(437);
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_MAX_KEY_PARTS, snakehead::FaultKind::NameError, "name 'MAX_KEY_PARTS' is not defined"),
+                    437);
         if (tmp_4 > ::snk::tomllib::_parser::MAX_KEY_PARTS) {
             // L438: raise RecursionError(
             //           f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
             //       )
+            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_MAX_KEY_PARTS, snakehead::FaultKind::NameError, "name 'MAX_KEY_PARTS' is not defined"),
+                        438);
             snakehead::str value_1 = snakehead::format("TOML key has more than the allowed ",
                                                        ::snk::tomllib::_parser::MAX_KEY_PARTS,
                                                        " parts");
@@ -2303,6 +2318,9 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
             SNK_RAISE(snakehead::exception_with<snakehead::RecursionError>(snakehead::box(value_1)),
                       438);
         }
+        // L441: pos = skip_chars(src, pos, TOML_WS)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                    441);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
         SNK_CHECK(441);
@@ -2321,11 +2339,10 @@ snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any start_pos = snakehead::dyn::unbound();
-    SNK_CHECK(445);
     std::variant<snakehead::str, std::monostate> char_;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), snakehead::Any,
               std::variant<snakehead::str, std::monostate>, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::Int);
+              snakehead::Any, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, start_pos);
@@ -2355,22 +2372,30 @@ snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos)
     //           start_pos = pos
     //           pos = skip_chars(src, pos, BARE_KEY_CHARS)
     //           return pos, src[start_pos:pos]
-    bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                             {std::visit([](const auto& v) { return snakehead::box(v); }, char_), ::snk::tomllib::_parser::BARE_KEY_CHARS}));
+    snakehead::Any snk_u = std::visit([](const auto& v) { return snakehead::box(v); }, char_);
+    snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::root<3>(snk_roots_, char_);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_BARE_KEY_CHARS, snakehead::FaultKind::NameError, "name 'BARE_KEY_CHARS' is not defined"),
+                449);
+    bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                             {snk_u, ::snk::tomllib::_parser::BARE_KEY_CHARS}));
     SNK_CHECK(449);
     if (tmp_4) {
         snakehead::shadow::root<2>(snk_roots_, start_pos = pos);
+        // L451: pos = skip_chars(src, pos, BARE_KEY_CHARS)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_BARE_KEY_CHARS, snakehead::FaultKind::NameError, "name 'BARE_KEY_CHARS' is not defined"),
+                    451);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::BARE_KEY_CHARS));
         SNK_CHECK(451);
         // L452: return pos, src[start_pos:pos]
         snakehead::Any tmp_5 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                    {src, start_pos, pos, snakehead::Any()});
-        snakehead::shadow::root<5>(snk_roots_, tmp_5);
+        snakehead::shadow::root<6>(snk_roots_, tmp_5);
         SNK_CHECK(452);
         return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, tmp_5});
     }
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "'"}) {
         // L454: return parse_literal_str(src, pos)
@@ -2388,11 +2413,11 @@ snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos)
     snakehead::shadow::unroot<3>(snk_roots_);
     // L457: raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
     snakehead::str tmp_6 = snakehead::dyn::to_str(src);
-    snakehead::shadow::root<6>(snk_roots_, tmp_6);
+    snakehead::shadow::root<7>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(457);
     snakehead::Int tmp_7 = snakehead::dyn::to_int(pos);
-    snakehead::shadow::root<7>(snk_roots_, tmp_7);
+    snakehead::shadow::root<8>(snk_roots_, tmp_7);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(457);
     TOMLDecodeError* tomldecodeerror_1 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
@@ -2427,9 +2452,7 @@ snakehead::Any parse_array(snakehead::Any src, snakehead::Any pos, snakehead::An
     static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     static constinit const snakehead::dyn::Site site_startswith_2{"startswith"};
     snakehead::Any val = snakehead::dyn::unbound();
-    SNK_CHECK(466);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(466);
     SNK_ROOTS(depth_.context(), decltype(src), decltype(pos), decltype(parse_float), snakehead::Any,
               snakehead::Any, snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any,
               snakehead::Any, std::pair<snakehead::Any, snakehead::Any>, snakehead::Any,
@@ -2568,21 +2591,13 @@ snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
     static constinit const snakehead::dyn::Site site_is_1{"is_"};
     static constinit const snakehead::dyn::Site site_dict_2{"dict"};
     snakehead::Any nested_dict = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any flags = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any key_parent = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any key_stem = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any nest = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(490);
     SNK_ROOTS(depth_.context(), decltype(src), decltype(pos), decltype(parse_float), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -2611,6 +2626,10 @@ snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
     snakehead::shadow::safe_point();
     snakehead::shadow::root<4>(snk_roots_,
                                flags = snakehead::box(snakehead::init_rooted(snakehead::make<Flags>())));
+    snakehead::shadow::safe_point();
+    // L494: pos = skip_chars(src, pos, TOML_WS)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                494);
     snakehead::shadow::safe_point();
     snakehead::shadow::root<1>(snk_roots_,
                                pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
@@ -2670,6 +2689,8 @@ snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
         snakehead::shadow::root<8>(snk_roots_, key_stem = values_2.second);
         // L500: if flags.is_(key, Flags.FROZEN):
         //           raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"),
+                    500);
         snakehead::Any tmp_7 = snakehead::dyn::callmethod(site_is_1, flags,
                                                           {key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN});
         snakehead::shadow::root<19>(snk_roots_, tmp_7);
@@ -2750,6 +2771,9 @@ snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
         }
         snakehead::dyn::setitem(nest, key_stem, value);
         SNK_CHECK(508);
+        // L509: pos = skip_chars(src, pos, TOML_WS)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                    509);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
         SNK_CHECK(509);
@@ -2806,6 +2830,9 @@ snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
         }
         if (or_1 || snakehead::any_is_list(value)) {
             snakehead::shadow::root<6>(snk_roots_, value);
+            // L516: flags.set(key, Flags.FROZEN, recursive=True)
+            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN, snakehead::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"),
+                        516);
             snakehead::dyn::run(snakehead::dyn::Op(36), "set/recursive",
                                 {flags, key, ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN, snakehead::box(true)});
             SNK_CHECK(516);
@@ -2822,6 +2849,9 @@ snakehead::Any parse_inline_table(snakehead::Any src, snakehead::Any pos,
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
         SNK_CHECK(517);
+        // L518: pos = skip_chars(src, pos, TOML_WS)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                    518);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
         SNK_CHECK(518);
@@ -2849,9 +2879,7 @@ snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
     snakehead::Any result = {};
     bool returning = false;
     snakehead::Any escape_id = snakehead::dyn::unbound();
-    SNK_CHECK(524);
     snakehead::Any char_ = snakehead::dyn::unbound();
-    SNK_CHECK(524);
     // L524: escape_id = src[pos : pos + 2]
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(multiline), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
@@ -2909,6 +2937,9 @@ snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
             bool tmp_5 = snakehead::dyn::ne(escape_id, snakehead::box(snakehead::str("\\\n")));
             SNK_CHECK(529);
             if (tmp_5) {
+                // L530: pos = skip_chars(src, pos, TOML_WS)
+                SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS, snakehead::FaultKind::NameError, "name 'TOML_WS' is not defined"),
+                            530);
                 snakehead::shadow::root<1>(snk_roots_,
                                            pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
                 SNK_CHECK(530);
@@ -2951,6 +2982,9 @@ snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
                                            pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
                 SNK_CHECK(537);
             }
+            // L538: pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_TOML_WS_AND_NEWLINE, snakehead::FaultKind::NameError, "name 'TOML_WS_AND_NEWLINE' is not defined"),
+                        538);
             snakehead::shadow::root<1>(snk_roots_,
                                        pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE));
             SNK_CHECK(538);
@@ -2987,6 +3021,8 @@ snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
         [&] {
             SNK_LIB_FRAME(void);
             // L545: return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS, snakehead::FaultKind::NameError, "name 'BASIC_STR_ESCAPE_REPLACEMENTS' is not defined"),
+                        545);
             snakehead::str tmp_12 = snakehead::dyn::to_str(escape_id);
             SNK_CHECK(545);
             snakehead::str item_1{};
@@ -3047,9 +3083,7 @@ snakehead::Any parse_hex_char(snakehead::Any src, snakehead::Any pos, snakehead:
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_issuperset_1{"issuperset"};
     snakehead::Any hex_str = snakehead::dyn::unbound();
-    SNK_CHECK(555);
     snakehead::Any hex_int = snakehead::dyn::unbound();
-    SNK_CHECK(555);
     // L555: hex_str = src[pos : pos + hex_len]
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(hex_len), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Int, snakehead::str, snakehead::Int,
@@ -3076,6 +3110,8 @@ snakehead::Any parse_hex_char(snakehead::Any src, snakehead::Any pos, snakehead:
     SNK_CHECK(556);
     bool or_1 = tmp_3;
     if (!or_1) {
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_HEXDIGIT_CHARS, snakehead::FaultKind::NameError, "name 'HEXDIGIT_CHARS' is not defined"),
+                    556);
         snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_issuperset_1,
                                                           ::snk::tomllib::_parser::HEXDIGIT_CHARS,
                                                           {hex_str});
@@ -3156,9 +3192,8 @@ snakehead::Any parse_literal_str(snakehead::Any src, snakehead::Any pos)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any start_pos = snakehead::dyn::unbound();
-    SNK_CHECK(568);
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, start_pos);
@@ -3166,16 +3201,24 @@ snakehead::Any parse_literal_str(snakehead::Any src, snakehead::Any pos)
                                pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
     SNK_CHECK(568);
     snakehead::shadow::root<2>(snk_roots_, start_pos = pos);
+    // L570: pos = skip_until(
+    //           src, pos, "'", error_on=ILLEGAL_LITERAL_STR_CHARS, error_on_eof=True
+    //       )
+    snakehead::Any expect = snakehead::box(snakehead::str("'"));
+    snakehead::shadow::root<3>(snk_roots_, expect);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_ILLEGAL_LITERAL_STR_CHARS, snakehead::FaultKind::NameError, "name 'ILLEGAL_LITERAL_STR_CHARS' is not defined"),
+                570);
     snakehead::shadow::root<1>(snk_roots_,
-                               pos = ::snk::tomllib::_parser::skip_until(src, pos, snakehead::box(snakehead::str("'")), ::snk::tomllib::_parser::ILLEGAL_LITERAL_STR_CHARS, snakehead::box(true)));
+                               pos = ::snk::tomllib::_parser::skip_until(src, pos, expect, ::snk::tomllib::_parser::ILLEGAL_LITERAL_STR_CHARS, snakehead::box(true)));
     SNK_CHECK(570);
     // L573: return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
     snakehead::Any tmp_1 = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(573);
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                {src, start_pos, pos, snakehead::Any()});
-    snakehead::shadow::root<4>(snk_roots_, tmp_2);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -3191,14 +3234,11 @@ snakehead::Any parse_multiline_str(snakehead::Any src, snakehead::Any pos, snake
     static constinit const snakehead::dyn::Site site_startswith_2{"startswith"};
     static constinit const snakehead::dyn::Site site_startswith_3{"startswith"};
     snakehead::Any delim = snakehead::dyn::unbound();
-    SNK_CHECK(577);
     snakehead::Any end_pos = snakehead::dyn::unbound();
-    SNK_CHECK(577);
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(577);
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(pos), decltype(literal), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, literal);
@@ -3239,11 +3279,23 @@ snakehead::Any parse_multiline_str(snakehead::Any src, snakehead::Any pos, snake
     SNK_CHECK(581);
     if (tmp_3) {
         snakehead::shadow::root<3>(snk_roots_, delim = snakehead::box(snakehead::str("'")));
+        // L583: end_pos = skip_until(
+        //           src,
+        //           pos,
+        //           "'''",
+        //           error_on=ILLEGAL_MULTILINE_LITERAL_STR_CHARS,
+        //           error_on_eof=True,
+        //       )
+        snakehead::Any expect = snakehead::box(snakehead::str("'''"));
+        snakehead::shadow::root<7>(snk_roots_, expect);
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_ILLEGAL_MULTILINE_LITERAL_STR_CHARS, snakehead::FaultKind::NameError, "name 'ILLEGAL_MULTILINE_LITERAL_STR_CHARS' is not defined"),
+                    583);
         snakehead::shadow::root<4>(snk_roots_,
-                                   end_pos = ::snk::tomllib::_parser::skip_until(src, pos, snakehead::box(snakehead::str("'''")), ::snk::tomllib::_parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS, snakehead::box(true)));
+                                   end_pos = ::snk::tomllib::_parser::skip_until(src, pos, expect, ::snk::tomllib::_parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS, snakehead::box(true)));
         SNK_CHECK(583);
         snakehead::shadow::root<5>(snk_roots_,
                                    result = snakehead::dyn::run(snakehead::dyn::Op(44), "", {src, pos, end_pos, snakehead::Any()}));
+        snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(590);
         snakehead::shadow::root<1>(snk_roots_,
                                    pos = snakehead::dyn::add(end_pos, snakehead::box(snakehead::Int(3))));
@@ -3253,11 +3305,11 @@ snakehead::Any parse_multiline_str(snakehead::Any src, snakehead::Any pos, snake
         // L594: pos, result = parse_basic_str(src, pos, multiline=True)
         snakehead::Any parse_basic_str_1 = ::snk::tomllib::_parser::parse_basic_str(src, pos,
                                                                                     snakehead::box(true));
-        snakehead::shadow::root<7>(snk_roots_, parse_basic_str_1);
+        snakehead::shadow::root<8>(snk_roots_, parse_basic_str_1);
         SNK_CHECK(594);
         std::pair<snakehead::Any, snakehead::Any> values_1 = snakehead::dyn::as_pair(snakehead::dyn::unpacked(parse_basic_str_1,
                                                                                                               2));
-        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<8>(snk_roots_);
         SNK_CHECK(594);
         snakehead::shadow::root<1>(snk_roots_, pos = values_1.first);
         snakehead::shadow::root<5>(snk_roots_, result = values_1.second);
@@ -3287,7 +3339,7 @@ snakehead::Any parse_multiline_str(snakehead::Any src, snakehead::Any pos, snake
     if (!tmp_7) {
         // L602: return pos, result + delim
         snakehead::Any tmp_8 = snakehead::dyn::add(result, delim);
-        snakehead::shadow::root<8>(snk_roots_, tmp_8);
+        snakehead::shadow::root<9>(snk_roots_, tmp_8);
         SNK_CHECK(602);
         return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, tmp_8});
     }
@@ -3299,7 +3351,7 @@ snakehead::Any parse_multiline_str(snakehead::Any src, snakehead::Any pos, snake
     snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(604);
     snakehead::Any tmp_10 = snakehead::dyn::add(result, tmp_9);
-    snakehead::shadow::root<9>(snk_roots_, tmp_10);
+    snakehead::shadow::root<10>(snk_roots_, tmp_10);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(604);
     return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, tmp_10});
@@ -3311,17 +3363,11 @@ snakehead::Any parse_basic_str(snakehead::Any src, snakehead::Any pos, snakehead
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_startswith_1{"startswith"};
     snakehead::Any error_on = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any parse_escapes = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any result = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any start_pos = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any char_ = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     snakehead::Any parsed_escape = snakehead::dyn::unbound();
-    SNK_CHECK(608);
     // L608: if multiline:
     //           error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
     //           parse_escapes = parse_basic_str_escape_multiline
@@ -3345,6 +3391,9 @@ snakehead::Any parse_basic_str(snakehead::Any src, snakehead::Any pos, snakehead
     bool tmp_1 = snakehead::dyn::truth(multiline);
     SNK_CHECK(608);
     if (tmp_1) {
+        // L609: error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_ILLEGAL_MULTILINE_BASIC_STR_CHARS, snakehead::FaultKind::NameError, "name 'ILLEGAL_MULTILINE_BASIC_STR_CHARS' is not defined"),
+                    609);
         snakehead::shadow::root<3>(snk_roots_,
                                    error_on = ::snk::tomllib::_parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS);
         snakehead::shadow::root<4>(snk_roots_,
@@ -3352,6 +3401,9 @@ snakehead::Any parse_basic_str(snakehead::Any src, snakehead::Any pos, snakehead
                                    snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>>(::snk::tomllib::_parser::parse_basic_str_escape_multiline, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"src", 0, false}, {"pos", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"parse_basic_str_escape_multiline", ps, 2}; return &info; }(), [](const snakehead::fn<snakehead::Any(snakehead::Any, snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0], a[1]); }));
         SNK_CHECK(610);
     } else {
+        // L612: error_on = ILLEGAL_BASIC_STR_CHARS
+        SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_ILLEGAL_BASIC_STR_CHARS, snakehead::FaultKind::NameError, "name 'ILLEGAL_BASIC_STR_CHARS' is not defined"),
+                    612);
         snakehead::shadow::root<3>(snk_roots_,
                                    error_on = ::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS);
         snakehead::shadow::root<4>(snk_roots_,
@@ -3523,11 +3575,8 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
     static constinit const snakehead::dyn::Site site_startswith_3{"startswith"};
     static constinit const snakehead::dyn::Site site_startswith_4{"startswith"};
     snakehead::Any datetime_obj = snakehead::dyn::unbound();
-    SNK_CHECK(642);
     snakehead::Any first_three = snakehead::dyn::unbound();
-    SNK_CHECK(642);
     snakehead::Any first_four = snakehead::dyn::unbound();
-    SNK_CHECK(642);
     std::variant<snakehead::str, std::monostate> char_;
     SNK_ROOTS(depth_.context(), decltype(src), decltype(pos), decltype(parse_float), snakehead::Any,
               snakehead::Any, snakehead::Any, std::variant<snakehead::str, std::monostate>,
@@ -3691,6 +3740,9 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
         return parse_inline_table_1;
     }
     // L678: datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_re::snk_h_set_RE_DATETIME, snakehead::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_DATETIME'"),
+                678);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_14 = snakehead::dyn::to_str(src);
     snakehead::shadow::root<20>(snk_roots_, tmp_14);
     SNK_CHECK(678);
@@ -3702,7 +3754,6 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
                                                                                                std::int64_t{4611686018427387903});
     snakehead::shadow::root<22>(snk_roots_, datetime_match);
     SNK_CHECK(678);
-    snakehead::shadow::safe_point();
     if (datetime_match != nullptr) {
         snakehead::try_(
             [&] {
@@ -3749,6 +3800,9 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
                               snakehead::Any>{snakehead::box(end_1), datetime_obj});
     }
     // L685: localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_re::snk_h_set_RE_LOCALTIME, snakehead::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_LOCALTIME'"),
+                685);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_19 = snakehead::dyn::to_str(src);
     snakehead::shadow::root<29>(snk_roots_, tmp_19);
     SNK_CHECK(685);
@@ -3777,6 +3831,9 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
         return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_21, tmp_22});
     }
     // L692: number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
+    SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_re::snk_h_set_RE_NUMBER, snakehead::FaultKind::AttributeError, "module 'tomllib._re' has no attribute 'RE_NUMBER'"),
+                692);
+    snakehead::shadow::safe_point();
     snakehead::str tmp_23 = snakehead::dyn::to_str(src);
     snakehead::shadow::root<34>(snk_roots_, tmp_23);
     SNK_CHECK(692);
@@ -3932,7 +3989,6 @@ snakehead::Any safe_parse_float_closure_2::operator()(snakehead::Any float_str)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any float_value = snakehead::dyn::unbound();
-    SNK_CHECK(724);
     SNK_ROOTS(snakehead::ctx(), decltype(float_str), snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, float_str);
     snakehead::shadow::root<1>(snk_roots_, float_value);
@@ -4009,24 +4065,26 @@ void snk_h_top()
     SNK_ROOTS(snakehead::ctx(), snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any);
     ::snk::re::snk_h_init();
     ::snk::tomllib::_re::snk_h_init();
     SNK_CHECK(11);
-    ::snk::tomllib::_parser::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::ASCII_CTRL = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::ILLEGAL_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::ILLEGAL_COMMENT_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::TOML_WS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::BARE_KEY_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::KEY_INITIAL_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::HEXDIGIT_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::tomllib::_parser::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::ASCII_CTRL = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::ILLEGAL_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::ILLEGAL_COMMENT_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::TOML_WS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::BARE_KEY_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::KEY_INITIAL_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::HEXDIGIT_CHARS = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::tomllib::_parser::TYPE_CHECKING = snakehead::stored_global<snakehead::Any>(snakehead::box(false));
     // L21: if TYPE_CHECKING:
     //          from collections.abc import Iterable
@@ -4036,6 +4094,7 @@ void snk_h_top()
     if (tmp_1) {
     }
     ::snk::tomllib::_parser::MAX_KEY_PARTS = snakehead::stored_global<snakehead::Int>(snakehead::sys::getrecursionlimit());
+    ::snk::tomllib::_parser::snk_h_set_MAX_KEY_PARTS = true;
     // L33: ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
     snakehead::list<snakehead::Any> snk_h_comp_33_22;
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_33_22);
@@ -4075,106 +4134,146 @@ void snk_h_top()
     SNK_CHECK(33);
     ::snk::tomllib::_parser::ASCII_CTRL = snakehead::stored_global<snakehead::Any>(tmp_6);
     SNK_CHECK(33);
+    ::snk::tomllib::_parser::snk_h_set_ASCII_CTRL = true;
     // L37: ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+    snakehead::Any ASCII_CTRL_1 = ::snk::tomllib::_parser::ASCII_CTRL;
+    snakehead::shadow::root<5>(snk_roots_, ASCII_CTRL_1);
     snakehead::Any tmp_7 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                {snakehead::box(snakehead::str("\t"))});
-    snakehead::shadow::root<5>(snk_roots_, tmp_7);
+    snakehead::shadow::root<6>(snk_roots_, tmp_7);
     SNK_CHECK(37);
-    snakehead::Any tmp_8 = snakehead::dyn::sub(::snk::tomllib::_parser::ASCII_CTRL, tmp_7);
-    snakehead::shadow::root<6>(snk_roots_, tmp_8);
+    snakehead::Any tmp_8 = snakehead::dyn::sub(ASCII_CTRL_1, tmp_7);
+    snakehead::shadow::root<7>(snk_roots_, tmp_8);
     SNK_CHECK(37);
     ::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS = snakehead::stored_global<snakehead::Any>(tmp_8);
     SNK_CHECK(37);
+    ::snk::tomllib::_parser::snk_h_set_ILLEGAL_BASIC_STR_CHARS = true;
     // L38: ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+    snakehead::Any ASCII_CTRL_2 = ::snk::tomllib::_parser::ASCII_CTRL;
+    snakehead::shadow::root<8>(snk_roots_, ASCII_CTRL_2);
     snakehead::Any tmp_9 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                {snakehead::box(snakehead::str("\t\n"))});
-    snakehead::shadow::root<7>(snk_roots_, tmp_9);
+    snakehead::shadow::root<9>(snk_roots_, tmp_9);
     SNK_CHECK(38);
-    snakehead::Any tmp_10 = snakehead::dyn::sub(::snk::tomllib::_parser::ASCII_CTRL, tmp_9);
-    snakehead::shadow::root<8>(snk_roots_, tmp_10);
+    snakehead::Any tmp_10 = snakehead::dyn::sub(ASCII_CTRL_2, tmp_9);
+    snakehead::shadow::root<10>(snk_roots_, tmp_10);
     SNK_CHECK(38);
     ::snk::tomllib::_parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS = snakehead::stored_global<snakehead::Any>(tmp_10);
     SNK_CHECK(38);
-    ::snk::tomllib::_parser::ILLEGAL_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS);
-    ::snk::tomllib::_parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(::snk::tomllib::_parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS);
-    ::snk::tomllib::_parser::ILLEGAL_COMMENT_CHARS = snakehead::stored_global<snakehead::Any>(::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS);
+    ::snk::tomllib::_parser::snk_h_set_ILLEGAL_MULTILINE_BASIC_STR_CHARS = true;
+    // L40: ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+    snakehead::Any ILLEGAL_BASIC_STR_CHARS_1 = ::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS;
+    snakehead::shadow::root<11>(snk_roots_, ILLEGAL_BASIC_STR_CHARS_1);
+    ::snk::tomllib::_parser::ILLEGAL_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(ILLEGAL_BASIC_STR_CHARS_1);
+    ::snk::tomllib::_parser::snk_h_set_ILLEGAL_LITERAL_STR_CHARS = true;
+    // L41: ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+    snakehead::Any ILLEGAL_MULTILINE_BASIC_STR_CHARS_1 = ::snk::tomllib::_parser::ILLEGAL_MULTILINE_BASIC_STR_CHARS;
+    snakehead::shadow::root<12>(snk_roots_, ILLEGAL_MULTILINE_BASIC_STR_CHARS_1);
+    ::snk::tomllib::_parser::ILLEGAL_MULTILINE_LITERAL_STR_CHARS = snakehead::stored_global<snakehead::Any>(ILLEGAL_MULTILINE_BASIC_STR_CHARS_1);
+    ::snk::tomllib::_parser::snk_h_set_ILLEGAL_MULTILINE_LITERAL_STR_CHARS = true;
+    // L43: ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+    snakehead::Any ILLEGAL_BASIC_STR_CHARS_2 = ::snk::tomllib::_parser::ILLEGAL_BASIC_STR_CHARS;
+    snakehead::shadow::root<13>(snk_roots_, ILLEGAL_BASIC_STR_CHARS_2);
+    ::snk::tomllib::_parser::ILLEGAL_COMMENT_CHARS = snakehead::stored_global<snakehead::Any>(ILLEGAL_BASIC_STR_CHARS_2);
+    ::snk::tomllib::_parser::snk_h_set_ILLEGAL_COMMENT_CHARS = true;
     // L45: TOML_WS = frozenset(" \t")
     snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                 {snakehead::box(snakehead::str(" \t"))});
-    snakehead::shadow::root<9>(snk_roots_, tmp_11);
+    snakehead::shadow::root<14>(snk_roots_, tmp_11);
     SNK_CHECK(45);
     ::snk::tomllib::_parser::TOML_WS = snakehead::stored_global<snakehead::Any>(tmp_11);
     SNK_CHECK(45);
+    ::snk::tomllib::_parser::snk_h_set_TOML_WS = true;
     // L46: TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+    snakehead::Any TOML_WS_1 = ::snk::tomllib::_parser::TOML_WS;
+    snakehead::shadow::root<15>(snk_roots_, TOML_WS_1);
     snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                 {snakehead::box(snakehead::str("\n"))});
-    snakehead::shadow::root<10>(snk_roots_, tmp_12);
+    snakehead::shadow::root<16>(snk_roots_, tmp_12);
     SNK_CHECK(46);
-    snakehead::Any tmp_13 = snakehead::dyn::bit_or(::snk::tomllib::_parser::TOML_WS, tmp_12);
-    snakehead::shadow::root<11>(snk_roots_, tmp_13);
+    snakehead::Any tmp_13 = snakehead::dyn::bit_or(TOML_WS_1, tmp_12);
+    snakehead::shadow::root<17>(snk_roots_, tmp_13);
     SNK_CHECK(46);
     ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE = snakehead::stored_global<snakehead::Any>(tmp_13);
     SNK_CHECK(46);
+    ::snk::tomllib::_parser::snk_h_set_TOML_WS_AND_NEWLINE = true;
     // L47: BARE_KEY_CHARS = frozenset(
     //          "abcdefghijklmnopqrstuvwxyz" "ABCDEFGHIJKLMNOPQRSTUVWXYZ" "0123456789" "-_"
     //      )
     snakehead::Any tmp_14 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                 {snakehead::box(snakehead::str("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"))});
-    snakehead::shadow::root<12>(snk_roots_, tmp_14);
+    snakehead::shadow::root<18>(snk_roots_, tmp_14);
     SNK_CHECK(47);
     ::snk::tomllib::_parser::BARE_KEY_CHARS = snakehead::stored_global<snakehead::Any>(tmp_14);
     SNK_CHECK(47);
+    ::snk::tomllib::_parser::snk_h_set_BARE_KEY_CHARS = true;
     // L50: KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+    snakehead::Any BARE_KEY_CHARS_1 = ::snk::tomllib::_parser::BARE_KEY_CHARS;
+    snakehead::shadow::root<19>(snk_roots_, BARE_KEY_CHARS_1);
     snakehead::Any tmp_15 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                 {snakehead::box(snakehead::str("\"'"))});
-    snakehead::shadow::root<13>(snk_roots_, tmp_15);
+    snakehead::shadow::root<20>(snk_roots_, tmp_15);
     SNK_CHECK(50);
-    snakehead::Any tmp_16 = snakehead::dyn::bit_or(::snk::tomllib::_parser::BARE_KEY_CHARS, tmp_15);
-    snakehead::shadow::root<14>(snk_roots_, tmp_16);
+    snakehead::Any tmp_16 = snakehead::dyn::bit_or(BARE_KEY_CHARS_1, tmp_15);
+    snakehead::shadow::root<21>(snk_roots_, tmp_16);
     SNK_CHECK(50);
     ::snk::tomllib::_parser::KEY_INITIAL_CHARS = snakehead::stored_global<snakehead::Any>(tmp_16);
     SNK_CHECK(50);
+    ::snk::tomllib::_parser::snk_h_set_KEY_INITIAL_CHARS = true;
     // L51: HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
     snakehead::Any tmp_17 = snakehead::dyn::run(snakehead::dyn::Op(49), "frozenset",
                                                 {snakehead::box(snakehead::str("abcdefABCDEF0123456789"))});
-    snakehead::shadow::root<15>(snk_roots_, tmp_17);
+    snakehead::shadow::root<22>(snk_roots_, tmp_17);
     SNK_CHECK(51);
     ::snk::tomllib::_parser::HEXDIGIT_CHARS = snakehead::stored_global<snakehead::Any>(tmp_17);
     SNK_CHECK(51);
+    ::snk::tomllib::_parser::snk_h_set_HEXDIGIT_CHARS = true;
     ::snk::tomllib::_parser::BASIC_STR_ESCAPE_REPLACEMENTS = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(snakehead::dict<snakehead::str,
                                                                                                                                        snakehead::str>{{"\\b", "\010"}, {"\\t", "\t"}, {"\\n", "\n"}, {"\\f", "\014"}, {"\\r", "\r"}, {"\\\"", "\""}, {"\\\\", "\\"}});
+    ::snk::tomllib::_parser::snk_h_set_BASIC_STR_ESCAPE_REPLACEMENTS = true;
     // L96: float) -> dict[str, Any]:
     snakehead::Any tmp_18 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
                                                 {snakehead::box(snakehead::str("float"))});
-    snakehead::shadow::root<16>(snk_roots_, tmp_18);
+    snakehead::shadow::root<23>(snk_roots_, tmp_18);
     SNK_CHECK(96);
     ::snk::tomllib::_parser::snk_h_default_loadZd_parse_float = snakehead::stored_global<snakehead::Any>(tmp_18);
     SNK_CHECK(96);
+    ::snk::tomllib::_parser::snk_h_set_Zddefault_loadZd_parse_float = true;
     // L108: float) -> dict[str, Any]:  # noqa: C901
     snakehead::Any tmp_19 = snakehead::dyn::run(snakehead::dyn::Op(49), "typeobj",
                                                 {snakehead::box(snakehead::str("float"))});
-    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     SNK_CHECK(108);
     ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float = snakehead::stored_global<snakehead::Any>(tmp_19);
     SNK_CHECK(108);
+    ::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float = true;
     ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_FROZZEN = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0)));
+    ::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN = true;
     ::snk::tomllib::_parser::snk_u_Zudyncls_FlagsZd_EXPLICIT_NEST = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(1)));
+    ::snk::tomllib::_parser::snk_h_set_Zudyncls_FlagsZd_EXPLICIT_NEST = true;
 }
 
 // The module's initialisation (../../stdlib/tomllib/_parser.py's top): it runs once, at the first import of the module (again after one that raised).

@@ -131,7 +131,6 @@ snakehead::Any tuple_nest(snakehead::Int n)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     x = snakehead::box(std::tuple<>{});
     snakehead::shadow::safe_point_with(n, x);
     // L26: for _ in range(n):
@@ -605,22 +604,18 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Cell<snakehead::Any>* deep = snakehead::make<snakehead::Cell<snakehead::Any>>();
-    // L43: a = [E(1), 2]
-    snakehead::Any tmp_1 = snakehead::dyn::unbound();
-    SNK_CHECK(43);
-    deep->value = snakehead::stored<snakehead::Any>(deep, tmp_1);
-    SNK_CHECK(43);
+    deep->value = snakehead::stored<snakehead::Any>(deep, snakehead::dyn::unbound());
     // L43: a = [E(1), 2]
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*, snakehead::Any,
               snakehead::list<snakehead::Any>, E*, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::Any, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, deep);
-    snakehead::Any tmp_2 = snakehead::box(snakehead::init(snakehead::make<E>(), 1));
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::Any tmp_1 = snakehead::box(snakehead::init(snakehead::make<E>(), 1));
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
-    snakehead::list<snakehead::Any> a{tmp_2, snakehead::box(snakehead::Int(2))};
+    snakehead::list<snakehead::Any> a{tmp_1, snakehead::box(snakehead::Int(2))};
     snakehead::shadow::root<2>(snk_roots_, a);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::safe_point();
@@ -727,27 +722,27 @@ void main()
     //          in_set == 1 or in_set == "RecursionError",
     //          in_dict == 1 or in_dict == "RecursionError",
     //      )
-    bool tmp_3 = snakehead::dyn::eq(in_set, snakehead::box(snakehead::Int(1)));
+    bool tmp_2 = snakehead::dyn::eq(in_set, snakehead::box(snakehead::Int(1)));
     SNK_CHECK(64);
     snakehead::shadow::safe_point();
     bool or_1 =
-            tmp_3;
+            tmp_2;
     if (!or_1) {
-        bool tmp_4 = snakehead::dyn::eq(in_set, snakehead::box(snakehead::str("RecursionError")));
+        bool tmp_3 = snakehead::dyn::eq(in_set, snakehead::box(snakehead::str("RecursionError")));
         SNK_CHECK(64);
         snakehead::shadow::safe_point();
-        or_1 = tmp_4;
+        or_1 = tmp_3;
     }
-    bool tmp_5 = snakehead::dyn::eq(in_dict, snakehead::box(snakehead::Int(1)));
+    bool tmp_4 = snakehead::dyn::eq(in_dict, snakehead::box(snakehead::Int(1)));
     SNK_CHECK(65);
     snakehead::shadow::safe_point();
     bool or_2 =
-            tmp_5;
+            tmp_4;
     if (!or_2) {
-        bool tmp_6 = snakehead::dyn::eq(in_dict, snakehead::box(snakehead::str("RecursionError")));
+        bool tmp_5 = snakehead::dyn::eq(in_dict, snakehead::box(snakehead::str("RecursionError")));
         SNK_CHECK(65);
         snakehead::shadow::safe_point();
-        or_2 = tmp_6;
+        or_2 = tmp_5;
     }
     snakehead::print(or_1, or_2);
     snakehead::shadow::safe_point();

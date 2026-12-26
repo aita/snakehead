@@ -90,7 +90,6 @@ void work(snakehead::Any o, snakehead::Any k, snakehead::Any bad)
     static constinit const snakehead::dyn::Site site_count_1{"count"};
     static constinit const snakehead::dyn::Site site_append_8{"append"};
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(22);
     // L22: values = [k, float(k), "s" * (k + 1), (k, k), [k], None, 10**20 + k, Node(k)]
     SNK_ROOTS(depth_.context(), decltype(o), decltype(k), decltype(bad), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -496,8 +495,7 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_fields::snk_u_Zudyncls_NodeZd_count,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(0))));
     snakehead::shadow::safe_point();

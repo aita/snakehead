@@ -157,7 +157,6 @@ void attrgetter::init_(snakehead::Any attr, snakehead::tuple_of<snakehead::Any> 
     snakehead::shadow::root<2>(snk_roots_, _dyn_attrs);
     snakehead::Any name = snakehead::dyn::unbound();
     snakehead::shadow::root<4>(snk_roots_, name);
-    SNK_CHECK(327);
     // L327: self._attrs = (attr,) + attrs
     snakehead::Any tmp_1 = snakehead::dyn::add(snakehead::box(std::tuple<snakehead::Any>{attr}),
                                                attrs);
@@ -347,7 +346,6 @@ snakehead::str methodcaller::repr_()
     static constinit const snakehead::dyn::Site site_extend_2{"extend"};
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any args = snakehead::dyn::unbound();
-    SNK_CHECK(360);
     // L360: args = [repr(self._name)]
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Any, snakehead::str,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
@@ -722,9 +720,7 @@ snakehead::Any countOf(snakehead::Any a, snakehead::Any b)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any count = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(181);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(b), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*);
@@ -775,9 +771,7 @@ snakehead::Any indexOf(snakehead::Any a, snakehead::Any b)
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(190);
     snakehead::Any j = snakehead::dyn::unbound();
-    SNK_CHECK(190);
     snakehead::Int snk_h_count191_16 = 0;
     snakehead::Any snk_h_counted191_16;
     // L191: for i, j in enumerate(a):
@@ -916,7 +910,6 @@ snakehead::Any _resolve(snakehead::Any obj, snakehead::Any attr)
     SNK_LIB_FRAME(snakehead::Any);
     static constinit const snakehead::dyn::Site site_split_1{"split"};
     snakehead::Any name = snakehead::dyn::unbound();
-    SNK_CHECK(312);
     snakehead::Any _dyn_name_312_4;
     // L312: for name in attr.split("."):
     //           obj = getattr(obj, name)

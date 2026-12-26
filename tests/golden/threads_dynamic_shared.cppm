@@ -37,8 +37,17 @@ inline snakehead::Any bad{};
 inline snakehead::Any out_{};
 inline snakehead::Any ts{};
 inline snakehead::Any t{};
+inline bool snk_h_set_SEEN{};
+inline bool snk_h_set_OBJ{};
+inline bool snk_h_set_TABLE{};
+inline bool snk_h_set_KEYED{};
+inline bool snk_h_set_NUMBERS{};
+inline bool snk_h_set_COUNTED{};
+inline bool snk_h_set_bad{};
+inline bool snk_h_set_out{};
 inline snakehead::Any _dyn_t_87_0{};
 inline bool snk_h_set_Zudyn_t_87_0{};
+inline bool snk_h_set_t{};
 inline snakehead::Any _dyn_t_89_0{};
 inline bool snk_h_set_Zudyn_t_89_0{};
 

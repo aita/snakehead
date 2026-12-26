@@ -309,16 +309,14 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_and_or_mixed.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dynamic_and_or_mixed::a = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_and_or_mixed::b = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_and_or_mixed::c = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
               snakehead::shadow::ErasedWide, std::variant<double, std::monostate>,
               std::variant<double, std::monostate>, snakehead::shadow::ErasedWide, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
-    ::snk::dynamic_and_or_mixed::a = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_and_or_mixed::b = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_and_or_mixed::c = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)),
                                                             snakehead::box(snakehead::str("x"))};
@@ -334,6 +332,7 @@ void snk_h_top()
             snakehead::Any _dyn_a_30_0_1 = ::snk::dynamic_and_or_mixed::_dyn_a_30_0;
             snakehead::shadow::root<2>(snk_roots_, _dyn_a_30_0_1);
             ::snk::dynamic_and_or_mixed::a = snakehead::stored_global<snakehead::Any>(_dyn_a_30_0_1);
+            ::snk::dynamic_and_or_mixed::snk_h_set_a = true;
             {
                 auto&& snk_held_2 = snakehead::list<std::variant<double, std::monostate>>{std::variant<double,
                                                                                           std::monostate>{std::in_place_index<1>},
@@ -353,6 +352,7 @@ void snk_h_top()
                                                                                                          _dyn_b_31_4_1));
                     snakehead::shadow::root<5>(snk_roots_, _dyn_b_31_4_1);
                     snakehead::shadow::unroot<5>(snk_roots_);
+                    ::snk::dynamic_and_or_mixed::snk_h_set_b = true;
                     {
                         auto&& snk_held_3 = snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("")),
                                                                             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))})};
@@ -366,21 +366,34 @@ void snk_h_top()
                             // L32: c in ["", [1]]:
                             snakehead::Any _dyn_c_32_8_1 = ::snk::dynamic_and_or_mixed::_dyn_c_32_8;
                             ::snk::dynamic_and_or_mixed::c = snakehead::stored_global<snakehead::Any>(_dyn_c_32_8_1);
+                            ::snk::dynamic_and_or_mixed::snk_h_set_c = true;
                             // L33: print(both(a, b, c), either(a, b, c), nested(a, b, c, 7))
-                            snakehead::Any both_1 = ::snk::dynamic_and_or_mixed::both(::snk::dynamic_and_or_mixed::a,
-                                                                                      ::snk::dynamic_and_or_mixed::b,
-                                                                                      ::snk::dynamic_and_or_mixed::c);
+                            snakehead::Any a_1 = ::snk::dynamic_and_or_mixed::a;
+                            snakehead::Any b_1 = ::snk::dynamic_and_or_mixed::b;
+                            snakehead::Any c_1 = ::snk::dynamic_and_or_mixed::c;
+                            snakehead::Any both_1 = ::snk::dynamic_and_or_mixed::both(a_1, b_1,
+                                                                                      c_1);
                             snakehead::shadow::root<8>(snk_roots_, both_1);
                             SNK_CHECK(33);
-                            snakehead::Any either_1 = ::snk::dynamic_and_or_mixed::either(::snk::dynamic_and_or_mixed::a,
-                                                                                          ::snk::dynamic_and_or_mixed::b,
-                                                                                          ::snk::dynamic_and_or_mixed::c);
+                            snakehead::Any a_2 = ::snk::dynamic_and_or_mixed::a;
+                            snakehead::Any b_2 = ::snk::dynamic_and_or_mixed::b;
+                            snakehead::Any c_2 = ::snk::dynamic_and_or_mixed::c;
+                            snakehead::Any either_1 = ::snk::dynamic_and_or_mixed::either(a_2, b_2,
+                                                                                          c_2);
                             snakehead::shadow::root<9>(snk_roots_, either_1);
                             SNK_CHECK(33);
-                            snakehead::Any nested_1 = ::snk::dynamic_and_or_mixed::nested(::snk::dynamic_and_or_mixed::a,
-                                                                                          ::snk::dynamic_and_or_mixed::b,
-                                                                                          ::snk::dynamic_and_or_mixed::c,
+                            snakehead::Any a_3 = ::snk::dynamic_and_or_mixed::a;
+                            snakehead::shadow::root<10>(snk_roots_, a_3);
+                            snakehead::Any b_3 = ::snk::dynamic_and_or_mixed::b;
+                            snakehead::shadow::root<11>(snk_roots_, b_3);
+                            snakehead::Any c_3 = ::snk::dynamic_and_or_mixed::c;
+                            snakehead::shadow::root<12>(snk_roots_, c_3);
+                            snakehead::Any nested_1 = ::snk::dynamic_and_or_mixed::nested(a_3, b_3,
+                                                                                          c_3,
                                                                                           snakehead::box(snakehead::Int(7)));
+                            snakehead::shadow::unroot<10>(snk_roots_);
+                            snakehead::shadow::unroot<11>(snk_roots_);
+                            snakehead::shadow::unroot<12>(snk_roots_);
                             SNK_CHECK(33);
                             snakehead::print(both_1, either_1, nested_1);
                             snakehead::shadow::root<8>(snk_roots_, both_1);
@@ -397,27 +410,27 @@ void snk_h_top()
     }
     // L34: print(kind("a"), kind(1), kind(kind))
     snakehead::Any kind_1 = ::snk::dynamic_and_or_mixed::kind(snakehead::box(snakehead::str("a")));
-    snakehead::shadow::root<10>(snk_roots_, kind_1);
+    snakehead::shadow::root<13>(snk_roots_, kind_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Any kind_2 = ::snk::dynamic_and_or_mixed::kind(snakehead::box(snakehead::Int(1)));
-    snakehead::shadow::root<11>(snk_roots_, kind_2);
+    snakehead::shadow::root<14>(snk_roots_, kind_2);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::dynamic_and_or_mixed::kind>, snakehead::fn<snakehead::Any(snakehead::Any)>>(::snk::dynamic_and_or_mixed::kind,
                                                                                                                                                                            []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"o", 0, false}}; static constexpr snakehead::dyn::FuncInfo info{"kind", ps, 1}; return &info; }(),
                                                                                                                                                                            [](const snakehead::fn<snakehead::Any(snakehead::Any)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return f(a[0]); });
-    snakehead::shadow::root<12>(snk_roots_, tmp_1);
+    snakehead::shadow::root<15>(snk_roots_, tmp_1);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Any kind_3 = ::snk::dynamic_and_or_mixed::kind(tmp_1);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(34);
     snakehead::print(kind_1, kind_2, kind_3);
-    snakehead::shadow::root<10>(snk_roots_, kind_1);
-    snakehead::shadow::root<11>(snk_roots_, kind_2);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, kind_1);
+    snakehead::shadow::root<14>(snk_roots_, kind_2);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
 }

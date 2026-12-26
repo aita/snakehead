@@ -39,11 +39,8 @@ snakehead::Any churn(snakehead::Any n)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any total = snakehead::dyn::unbound();
-    SNK_CHECK(18);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(18);
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(18);
     SNK_ROOTS(depth_.context(), decltype(n), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Int, snakehead::Any, snakehead::Int, snakehead::Int,
               snakehead::RangeLoop<true>, snakehead::Int, snakehead::str, snakehead::Any,
@@ -154,11 +151,10 @@ void one_thread()
     static constinit const snakehead::dyn::Site site_b_1{"b"};
     static constinit const snakehead::dyn::Site site_b_2{"b"};
     snakehead::Any bad = snakehead::dyn::unbound();
-    SNK_CHECK(26);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(26);
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::str, snakehead::str,
-              snakehead::str, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any, snakehead::str,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any,
               snakehead::str, snakehead::Int, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, bad);
     snakehead::shadow::root<1>(snk_roots_, i);
@@ -172,71 +168,92 @@ void one_thread()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, i = snakehead::box(snakehead::Int(_dyn_i_27_4)));
             // L28: SEEN.add("key-" + str(i))
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                        28);
+            snakehead::Any snk_u = snakehead::load_global(::snk::threads_dynamic_shared::SEEN);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
             snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                               "", {i}));
-            snakehead::shadow::root<2>(snk_roots_, tmp_1);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
             SNK_CHECK(28);
-            snakehead::dyn::callmethod(site_add_1,
-                                       snakehead::load_global(::snk::threads_dynamic_shared::SEEN),
-                                       {snakehead::box("key-" + tmp_1)});
+            snakehead::Any snk_u_1 = snakehead::box("key-" + tmp_1);
+            snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+            snakehead::dyn::callmethod(site_add_1, snk_u, {snk_u_1});
             SNK_CHECK(28);
             // L29: OBJ.b = "val-" + str(i)
             snakehead::str tmp_2 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                               "", {i}));
-            snakehead::shadow::root<3>(snk_roots_, tmp_2);
+            snakehead::shadow::root<5>(snk_roots_, tmp_2);
             SNK_CHECK(29);
-            snakehead::dyn::setattr(site_b_1,
-                                    snakehead::load_global(::snk::threads_dynamic_shared::OBJ),
-                                    snakehead::box("val-" + tmp_2));
+            snakehead::Any snk_u_2 = snakehead::box("val-" + tmp_2);
+            snakehead::shadow::root<6>(snk_roots_, snk_u_2);
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_OBJ), snakehead::FaultKind::NameError, "name 'OBJ' is not defined"),
+                        29);
+            snakehead::Any snk_u_3 = snakehead::load_global(::snk::threads_dynamic_shared::OBJ);
+            snakehead::shadow::root<7>(snk_roots_, snk_u_3);
+            snakehead::dyn::setattr(site_b_1, snk_u_3, snk_u_2);
             SNK_CHECK(29);
             // L30: KEYED[(i, "k")] = ["v" + str(i)]
             snakehead::str tmp_3 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                               "", {i}));
-            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            snakehead::shadow::root<8>(snk_roots_, tmp_3);
             SNK_CHECK(30);
-            snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box("v" + tmp_3)});
-            snakehead::shadow::root<5>(snk_roots_, snk_u);
-            snakehead::dyn::setitem(snakehead::load_global(::snk::threads_dynamic_shared::KEYED),
+            snakehead::Any snk_u_4 = snakehead::box(snakehead::list<snakehead::Any>{snakehead::box("v" + tmp_3)});
+            snakehead::shadow::root<9>(snk_roots_, snk_u_4);
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_KEYED), snakehead::FaultKind::NameError, "name 'KEYED' is not defined"),
+                        30);
+            snakehead::Any snk_u_5 = snakehead::load_global(::snk::threads_dynamic_shared::KEYED);
+            snakehead::shadow::root<10>(snk_roots_, snk_u_5);
+            snakehead::dyn::setitem(snk_u_5,
                                     snakehead::box(std::pair<snakehead::Any, snakehead::Any>{i, snakehead::box(snakehead::str("k"))}),
-                                    snk_u);
+                                    snk_u_4);
             SNK_CHECK(30);
             ::snk::threads_dynamic_shared::churn(snakehead::box(snakehead::Int(200)));
             SNK_CHECK(31);
             // L32: if OBJ.b != "val-" + str(i) or KEYED[(i, "k")] != ["v" + str(i)]:
             //          bad += 1
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_OBJ), snakehead::FaultKind::NameError, "name 'OBJ' is not defined"),
+                        32);
             snakehead::Any tmp_4 = snakehead::dyn::getattr(site_b_2,
                                                            snakehead::load_global(::snk::threads_dynamic_shared::OBJ));
-            snakehead::shadow::root<6>(snk_roots_, tmp_4);
+            snakehead::shadow::root<11>(snk_roots_, tmp_4);
             SNK_CHECK(32);
             snakehead::str tmp_5 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                               "", {i}));
-            snakehead::shadow::root<7>(snk_roots_, tmp_5);
+            snakehead::shadow::root<12>(snk_roots_, tmp_5);
             SNK_CHECK(32);
             bool tmp_6 = snakehead::dyn::ne(tmp_4, snakehead::box("val-" + tmp_5));
             SNK_CHECK(32);
             bool or_1 = tmp_6;
             if (!or_1) {
+                SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_KEYED), snakehead::FaultKind::NameError, "name 'KEYED' is not defined"),
+                            32);
                 snakehead::Any tmp_7 = snakehead::dyn::getitem(snakehead::load_global(::snk::threads_dynamic_shared::KEYED),
                                                                snakehead::box(std::pair<snakehead::Any, snakehead::Any>{i, snakehead::box(snakehead::str("k"))}));
-                snakehead::shadow::root<8>(snk_roots_, tmp_7);
+                snakehead::shadow::root<13>(snk_roots_, tmp_7);
                 SNK_CHECK(32);
                 snakehead::str tmp_8 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                                   "", {i}));
-                snakehead::shadow::root<9>(snk_roots_, tmp_8);
+                snakehead::shadow::root<14>(snk_roots_, tmp_8);
                 SNK_CHECK(32);
                 bool tmp_9 = snakehead::dyn::ne(tmp_7,
                                                 snakehead::box(snakehead::list<snakehead::Any>{snakehead::box("v" + tmp_8)}));
-                snakehead::shadow::unroot<8>(snk_roots_);
-                snakehead::shadow::unroot<9>(snk_roots_);
+                snakehead::shadow::unroot<13>(snk_roots_);
+                snakehead::shadow::unroot<14>(snk_roots_);
                 SNK_CHECK(32);
                 or_1 = tmp_9;
             }
-            snakehead::shadow::unroot<5>(snk_roots_);
             snakehead::shadow::unroot<2>(snk_roots_);
-            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
             if (or_1) {
                 snakehead::shadow::root<0>(snk_roots_,
                                            bad = snakehead::dyn::iadd(bad, snakehead::box(snakehead::Int(1))));
@@ -245,29 +262,38 @@ void one_thread()
         }
     }
     // L34: print(bad, len(SEEN), sorted(SEEN)[:3], len(KEYED))
+    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                34);
+    snakehead::shadow::safe_point();
     snakehead::Int tmp_10 = snakehead::dyn::len(snakehead::load_global(::snk::threads_dynamic_shared::SEEN));
-    snakehead::shadow::root<10>(snk_roots_, tmp_10);
+    snakehead::shadow::root<15>(snk_roots_, tmp_10);
     SNK_CHECK(34);
+    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                34);
+    snakehead::shadow::safe_point();
     snakehead::Any tmp_11 = snakehead::dyn::run(snakehead::dyn::Op(49), "sorted",
                                                 {snakehead::load_global(::snk::threads_dynamic_shared::SEEN)});
-    snakehead::shadow::root<11>(snk_roots_, tmp_11);
+    snakehead::shadow::root<16>(snk_roots_, tmp_11);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_12 = snakehead::dyn::run(snakehead::dyn::Op(44), "",
                                                 {tmp_11, snakehead::Any(), snakehead::box(snakehead::Int(3)), snakehead::Any()});
-    snakehead::shadow::root<12>(snk_roots_, tmp_12);
+    snakehead::shadow::root<17>(snk_roots_, tmp_12);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     SNK_CHECK(34);
+    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_KEYED), snakehead::FaultKind::NameError, "name 'KEYED' is not defined"),
+                34);
+    snakehead::shadow::safe_point();
     snakehead::shadow::safe_point();
     snakehead::Int tmp_13 = snakehead::dyn::len(snakehead::load_global(::snk::threads_dynamic_shared::KEYED));
     SNK_CHECK(34);
     snakehead::print(bad, tmp_10, tmp_12, tmp_13);
     snakehead::shadow::root<0>(snk_roots_, bad);
-    snakehead::shadow::root<10>(snk_roots_, tmp_10);
-    snakehead::shadow::root<12>(snk_roots_, tmp_12);
+    snakehead::shadow::root<15>(snk_roots_, tmp_10);
+    snakehead::shadow::root<17>(snk_roots_, tmp_12);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
 }
@@ -283,13 +309,12 @@ void change(snakehead::Any who)
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     static constinit const snakehead::dyn::Site site_pop_2{"pop"};
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any key = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     SNK_ROOTS(depth_.context(), decltype(who), snakehead::Any, snakehead::Any, snakehead::str,
-              snakehead::Any, snakehead::str, snakehead::str, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::str, snakehead::Any, snakehead::str, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, who);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, key);
@@ -312,88 +337,115 @@ void change(snakehead::Any who)
                                    key = snakehead::box(snakehead::format("s", tmp_1, "-", tmp_3)));
         snakehead::shadow::root<3>(snk_roots_, tmp_1);
         snakehead::shadow::root<5>(snk_roots_, tmp_3);
+        // L40: SEEN.add(key)
+        SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                    40);
         snakehead::dyn::callmethod(site_add_1,
                                    snakehead::load_global(::snk::threads_dynamic_shared::SEEN),
                                    {key});
         SNK_CHECK(40);
+        // L41: TABLE[key] = [who, i]
+        snakehead::Any snk_u = snakehead::box(snakehead::list<snakehead::Any>{who, i});
+        snakehead::shadow::root<6>(snk_roots_, snk_u);
+        SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_TABLE), snakehead::FaultKind::NameError, "name 'TABLE' is not defined"),
+                    41);
         snakehead::dyn::setitem(snakehead::load_global(::snk::threads_dynamic_shared::TABLE), key,
-                                snakehead::box(snakehead::list<snakehead::Any>{who, i}));
+                                snk_u);
         SNK_CHECK(41);
         // L42: KEYED[(who + 100, i % 40)] = str(i)
         snakehead::str tmp_4 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                           "", {i}));
-        snakehead::shadow::root<6>(snk_roots_, tmp_4);
+        snakehead::shadow::root<7>(snk_roots_, tmp_4);
         SNK_CHECK(42);
-        snakehead::Any snk_u = snakehead::box(tmp_4);
-        snakehead::shadow::root<7>(snk_roots_, snk_u);
-        snakehead::shadow::root<6>(snk_roots_, tmp_4);
+        snakehead::Any snk_u_1 = snakehead::box(tmp_4);
+        snakehead::shadow::root<8>(snk_roots_, snk_u_1);
+        snakehead::shadow::root<7>(snk_roots_, tmp_4);
+        SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_KEYED), snakehead::FaultKind::NameError, "name 'KEYED' is not defined"),
+                    42);
+        snakehead::Any snk_u_2 = snakehead::load_global(::snk::threads_dynamic_shared::KEYED);
+        snakehead::shadow::root<9>(snk_roots_, snk_u_2);
         snakehead::Any tmp_5 = snakehead::dyn::add(who, snakehead::box(snakehead::Int(100)));
-        snakehead::shadow::root<8>(snk_roots_, tmp_5);
+        snakehead::shadow::root<10>(snk_roots_, tmp_5);
         SNK_CHECK(42);
         snakehead::Any tmp_6 = snakehead::dyn::mod(i, snakehead::box(snakehead::Int(40)));
-        snakehead::shadow::root<9>(snk_roots_, tmp_6);
+        snakehead::shadow::root<11>(snk_roots_, tmp_6);
         SNK_CHECK(42);
-        snakehead::Any snk_u_1 = snakehead::box(std::pair<snakehead::Any,
+        snakehead::Any snk_u_3 = snakehead::box(std::pair<snakehead::Any,
                                                 snakehead::Any>{tmp_5, tmp_6});
-        snakehead::shadow::root<10>(snk_roots_, snk_u_1);
-        snakehead::dyn::setitem(snakehead::load_global(::snk::threads_dynamic_shared::KEYED),
-                                snk_u_1, snk_u);
+        snakehead::shadow::root<12>(snk_roots_, snk_u_3);
+        snakehead::dyn::setitem(snk_u_2, snk_u_3, snk_u_1);
         SNK_CHECK(42);
         // L43: setattr(OBJ, "a" + str(who), [i, i])
+        SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_OBJ), snakehead::FaultKind::NameError, "name 'OBJ' is not defined"),
+                    43);
+        snakehead::Any snk_u_4 = snakehead::load_global(::snk::threads_dynamic_shared::OBJ);
+        snakehead::shadow::root<13>(snk_roots_, snk_u_4);
         snakehead::str tmp_7 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                           "", {who}));
-        snakehead::shadow::root<11>(snk_roots_, tmp_7);
+        snakehead::shadow::root<14>(snk_roots_, tmp_7);
         SNK_CHECK(43);
-        snakehead::Any snk_u_2 = snakehead::box("a" + tmp_7);
-        snakehead::shadow::root<12>(snk_roots_, snk_u_2);
+        snakehead::Any snk_u_5 = snakehead::box("a" + tmp_7);
+        snakehead::shadow::root<15>(snk_roots_, snk_u_5);
         snakehead::dyn::run(snakehead::dyn::Op(49), "setattr",
-                            {snakehead::load_global(::snk::threads_dynamic_shared::OBJ), snk_u_2, snakehead::box(snakehead::list<snakehead::Any>{i, i})});
-        snakehead::shadow::unroot<7>(snk_roots_);
-        snakehead::shadow::unroot<10>(snk_roots_);
-        snakehead::shadow::unroot<12>(snk_roots_);
-        snakehead::shadow::unroot<3>(snk_roots_);
-        snakehead::shadow::unroot<4>(snk_roots_);
-        snakehead::shadow::unroot<5>(snk_roots_);
+                            {snk_u_4, snk_u_5, snakehead::box(snakehead::list<snakehead::Any>{i, i})});
         snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::unroot<8>(snk_roots_);
         snakehead::shadow::unroot<9>(snk_roots_);
+        snakehead::shadow::unroot<12>(snk_roots_);
+        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::shadow::unroot<15>(snk_roots_);
+        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::unroot<4>(snk_roots_);
+        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<10>(snk_roots_);
         snakehead::shadow::unroot<11>(snk_roots_);
+        snakehead::shadow::unroot<14>(snk_roots_);
         SNK_CHECK(43);
         // L44: if i % 3 == 0:
         //          SEEN.discard(key)
         //          TABLE.pop(key, None)
         //          KEYED.pop((who + 100, i % 40), None)
         snakehead::Any tmp_8 = snakehead::dyn::mod(i, snakehead::box(snakehead::Int(3)));
-        snakehead::shadow::root<13>(snk_roots_, tmp_8);
+        snakehead::shadow::root<16>(snk_roots_, tmp_8);
         SNK_CHECK(44);
         bool tmp_9 = snakehead::dyn::eq(tmp_8, snakehead::box(snakehead::Int(0)));
-        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::shadow::unroot<16>(snk_roots_);
         SNK_CHECK(44);
         if (tmp_9) {
+            // L45: SEEN.discard(key)
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                        45);
             snakehead::dyn::callmethod(site_discard_1,
                                        snakehead::load_global(::snk::threads_dynamic_shared::SEEN),
                                        {key});
             SNK_CHECK(45);
+            // L46: TABLE.pop(key, None)
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_TABLE), snakehead::FaultKind::NameError, "name 'TABLE' is not defined"),
+                        46);
             snakehead::dyn::callmethod(site_pop_1,
                                        snakehead::load_global(::snk::threads_dynamic_shared::TABLE),
                                        {key, snakehead::Any()});
             SNK_CHECK(46);
             // L47: KEYED.pop((who + 100, i % 40), None)
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_KEYED), snakehead::FaultKind::NameError, "name 'KEYED' is not defined"),
+                        47);
+            snakehead::Any snk_u_6 = snakehead::load_global(::snk::threads_dynamic_shared::KEYED);
+            snakehead::shadow::root<17>(snk_roots_, snk_u_6);
             snakehead::Any tmp_10 = snakehead::dyn::add(who, snakehead::box(snakehead::Int(100)));
-            snakehead::shadow::root<14>(snk_roots_, tmp_10);
+            snakehead::shadow::root<18>(snk_roots_, tmp_10);
             SNK_CHECK(47);
             snakehead::Any tmp_11 = snakehead::dyn::mod(i, snakehead::box(snakehead::Int(40)));
-            snakehead::shadow::root<15>(snk_roots_, tmp_11);
+            snakehead::shadow::root<19>(snk_roots_, tmp_11);
             SNK_CHECK(47);
-            snakehead::Any snk_u_3 = snakehead::box(std::pair<snakehead::Any,
+            snakehead::Any snk_u_7 = snakehead::box(std::pair<snakehead::Any,
                                                     snakehead::Any>{tmp_10, tmp_11});
-            snakehead::shadow::root<16>(snk_roots_, snk_u_3);
-            snakehead::shadow::unroot<14>(snk_roots_);
-            snakehead::shadow::unroot<15>(snk_roots_);
-            snakehead::dyn::callmethod(site_pop_2,
-                                       snakehead::load_global(::snk::threads_dynamic_shared::KEYED),
-                                       {snk_u_3, snakehead::Any()});
-            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::root<20>(snk_roots_, snk_u_7);
+            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::dyn::callmethod(site_pop_2, snk_u_6, {snk_u_7, snakehead::Any()});
+            snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(47);
         }
     }
@@ -413,19 +465,15 @@ void look(snakehead::Any bad)
     static constinit const snakehead::dyn::Site site_get_2{"get"};
     static constinit const snakehead::dyn::Site site_append_5{"append"};
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(51);
     snakehead::Any both = snakehead::dyn::unbound();
-    SNK_CHECK(51);
     snakehead::Any who = snakehead::dyn::unbound();
-    SNK_CHECK(51);
     snakehead::Any pair = snakehead::dyn::unbound();
-    SNK_CHECK(51);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(51);
     SNK_ROOTS(depth_.context(), decltype(bad), snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::shadow::ErasedWide, snakehead::Int, snakehead::str, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::str, snakehead::Any, snakehead::Any);
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Int, snakehead::Any,
+              snakehead::str, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::str, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, bad);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, both);
@@ -441,8 +489,12 @@ void look(snakehead::Any bad)
             snakehead::shadow::root<1>(snk_roots_, i = snakehead::box(snakehead::Int(_dyn_i_51_4)));
             // L52: if "key-1" not in SEEN:
             //          bad.append("in")
+            snakehead::Any snk_u = snakehead::box(snakehead::str("key-1"));
+            snakehead::shadow::root<6>(snk_roots_, snk_u);
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                        52);
             bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(20), "",
-                                                                     {snakehead::box(snakehead::str("key-1")), snakehead::load_global(::snk::threads_dynamic_shared::SEEN)}));
+                                                                     {snk_u, snakehead::load_global(::snk::threads_dynamic_shared::SEEN)}));
             SNK_CHECK(52);
             if (tmp_1) {
                 snakehead::dyn::callmethod(site_append_1, bad,
@@ -450,18 +502,21 @@ void look(snakehead::Any bad)
                 SNK_CHECK(53);
             }
             // L54: both = SEEN | {"extra"}
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_SEEN), snakehead::FaultKind::NameError, "name 'SEEN' is not defined"),
+                        54);
+            snakehead::Any snk_u_1 = snakehead::load_global(::snk::threads_dynamic_shared::SEEN);
+            snakehead::shadow::root<7>(snk_roots_, snk_u_1);
             snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
                                                        {snakehead::box(snakehead::str("extra"))});
-            snakehead::shadow::root<6>(snk_roots_, tmp_2);
+            snakehead::shadow::root<8>(snk_roots_, tmp_2);
             SNK_CHECK(54);
-            snakehead::shadow::root<2>(snk_roots_,
-                                       both = snakehead::dyn::bit_or(snakehead::load_global(::snk::threads_dynamic_shared::SEEN), tmp_2));
+            snakehead::shadow::root<2>(snk_roots_, both = snakehead::dyn::bit_or(snk_u_1, tmp_2));
             SNK_CHECK(54);
             // L55: if not (both >= {"key-2", "key-3"}) or len(both) < 61:
             //          bad.append("or")
             snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_of",
                                                        {snakehead::box(snakehead::str("key-2")), snakehead::box(snakehead::str("key-3"))});
-            snakehead::shadow::root<7>(snk_roots_, tmp_3);
+            snakehead::shadow::root<9>(snk_roots_, tmp_3);
             SNK_CHECK(55);
             bool tmp_4 = snakehead::dyn::ge(both, tmp_3);
             SNK_CHECK(55);
@@ -478,32 +533,36 @@ void look(snakehead::Any bad)
             }
             {
                 auto snk_held_2 = snakehead::list<snakehead::Int>{1, 2};
-                snakehead::shadow::root<8>(snk_roots_, snk_held_2);
+                snakehead::shadow::root<10>(snk_roots_, snk_held_2);
                 for (snakehead::Int _dyn_who_57_8 : snk_held_2) {
-                    snakehead::shadow::root<9>(snk_roots_, _dyn_who_57_8);
+                    snakehead::shadow::root<11>(snk_roots_, _dyn_who_57_8);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(57);
                     snakehead::shadow::root<3>(snk_roots_, who = snakehead::box(_dyn_who_57_8));
-                    snakehead::shadow::root<9>(snk_roots_, _dyn_who_57_8);
+                    snakehead::shadow::root<11>(snk_roots_, _dyn_who_57_8);
                     // L58: pair = getattr(OBJ, "a" + str(who), [0, 0])
+                    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_OBJ), snakehead::FaultKind::NameError, "name 'OBJ' is not defined"),
+                                58);
+                    snakehead::Any snk_u_2 = snakehead::load_global(::snk::threads_dynamic_shared::OBJ);
+                    snakehead::shadow::root<12>(snk_roots_, snk_u_2);
                     snakehead::str tmp_6 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                                       "", {who}));
-                    snakehead::shadow::root<10>(snk_roots_, tmp_6);
+                    snakehead::shadow::root<13>(snk_roots_, tmp_6);
                     SNK_CHECK(58);
-                    snakehead::Any snk_u = snakehead::box("a" + tmp_6);
-                    snakehead::shadow::root<11>(snk_roots_, snk_u);
+                    snakehead::Any snk_u_3 = snakehead::box("a" + tmp_6);
+                    snakehead::shadow::root<14>(snk_roots_, snk_u_3);
                     snakehead::shadow::root<4>(snk_roots_,
-                                               pair = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr", {snakehead::load_global(::snk::threads_dynamic_shared::OBJ), snk_u, snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0))})}));
+                                               pair = snakehead::dyn::run(snakehead::dyn::Op(49), "getattr", {snk_u_2, snk_u_3, snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(0)), snakehead::box(snakehead::Int(0))})}));
                     SNK_CHECK(58);
                     // L59: if pair[0] != pair[1]:
                     //          bad.append("attribute")
                     snakehead::Any tmp_7 = snakehead::dyn::getitem(pair,
                                                                    snakehead::box(snakehead::Int(0)));
-                    snakehead::shadow::root<12>(snk_roots_, tmp_7);
+                    snakehead::shadow::root<15>(snk_roots_, tmp_7);
                     SNK_CHECK(59);
                     snakehead::Any tmp_8 = snakehead::dyn::getitem(pair,
                                                                    snakehead::box(snakehead::Int(1)));
-                    snakehead::shadow::root<13>(snk_roots_, tmp_8);
+                    snakehead::shadow::root<16>(snk_roots_, tmp_8);
                     SNK_CHECK(59);
                     bool tmp_9 = snakehead::dyn::ne(tmp_7, tmp_8);
                     SNK_CHECK(59);
@@ -513,21 +572,27 @@ void look(snakehead::Any bad)
                         SNK_CHECK(60);
                     }
                     // L61: v = TABLE.get("s" + str(who) + "-1", [who, 0])
+                    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_TABLE), snakehead::FaultKind::NameError, "name 'TABLE' is not defined"),
+                                61);
+                    snakehead::Any snk_u_4 = snakehead::load_global(::snk::threads_dynamic_shared::TABLE);
+                    snakehead::shadow::root<17>(snk_roots_, snk_u_4);
                     snakehead::str tmp_10 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(29),
                                                                                        "", {who}));
-                    snakehead::shadow::root<14>(snk_roots_, tmp_10);
-                    snakehead::shadow::unroot<11>(snk_roots_);
-                    snakehead::shadow::unroot<10>(snk_roots_);
+                    snakehead::shadow::root<18>(snk_roots_, tmp_10);
                     snakehead::shadow::unroot<12>(snk_roots_);
-                    snakehead::shadow::unroot<13>(snk_roots_);
-                    SNK_CHECK(61);
-                    snakehead::Any snk_u_1 = snakehead::box(snakehead::format("s", tmp_10, "-1"));
-                    snakehead::shadow::root<15>(snk_roots_, snk_u_1);
-                    snakehead::shadow::root<14>(snk_roots_, tmp_10);
                     snakehead::shadow::unroot<14>(snk_roots_);
-                    snakehead::shadow::root<5>(snk_roots_,
-                                               v = snakehead::dyn::callmethod(site_get_1, snakehead::load_global(::snk::threads_dynamic_shared::TABLE), {snk_u_1, snakehead::box(snakehead::list<snakehead::Any>{who, snakehead::box(snakehead::Int(0))})}));
+                    snakehead::shadow::unroot<13>(snk_roots_);
                     snakehead::shadow::unroot<15>(snk_roots_);
+                    snakehead::shadow::unroot<16>(snk_roots_);
+                    SNK_CHECK(61);
+                    snakehead::Any snk_u_5 = snakehead::box(snakehead::format("s", tmp_10, "-1"));
+                    snakehead::shadow::root<19>(snk_roots_, snk_u_5);
+                    snakehead::shadow::root<18>(snk_roots_, tmp_10);
+                    snakehead::shadow::unroot<18>(snk_roots_);
+                    snakehead::shadow::root<5>(snk_roots_,
+                                               v = snakehead::dyn::callmethod(site_get_1, snk_u_4, {snk_u_5, snakehead::box(snakehead::list<snakehead::Any>{who, snakehead::box(snakehead::Int(0))})}));
+                    snakehead::shadow::unroot<17>(snk_roots_);
+                    snakehead::shadow::unroot<19>(snk_roots_);
                     SNK_CHECK(61);
                     // L62: if v[0] != who:
                     //          bad.append("table")
@@ -545,16 +610,20 @@ void look(snakehead::Any bad)
             }
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             // L64: if KEYED.get((5, "k")) != ["v5"]:
             //          bad.append("keyed")
+            SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_KEYED), snakehead::FaultKind::NameError, "name 'KEYED' is not defined"),
+                        64);
             snakehead::Any tmp_13 = snakehead::dyn::callmethod(site_get_2,
                                                                snakehead::load_global(::snk::threads_dynamic_shared::KEYED),
                                                                {snakehead::box(std::pair<snakehead::Any, snakehead::Any>{snakehead::box(snakehead::Int(5)), snakehead::box(snakehead::str("k"))})});
-            snakehead::shadow::root<16>(snk_roots_, tmp_13);
+            snakehead::shadow::root<20>(snk_roots_, tmp_13);
             SNK_CHECK(64);
             bool tmp_14 = snakehead::dyn::ne(tmp_13,
                                              snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("v5"))}));
-            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<20>(snk_roots_);
             SNK_CHECK(64);
             if (tmp_14) {
                 snakehead::dyn::callmethod(site_append_5, bad,
@@ -573,11 +642,8 @@ void step(snakehead::Any out_)
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(73);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(73);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(73);
     SNK_ROOTS(depth_.context(), decltype(out_), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Int, snakehead::Any,
@@ -593,6 +659,9 @@ void step(snakehead::Any out_)
     snakehead::shadow::root<4>(snk_roots_, _dyn_x_74_4);
     // L74: for x in NUMBERS:
     //          n += int(x) >= 0
+    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_NUMBERS), snakehead::FaultKind::NameError, "name 'NUMBERS' is not defined"),
+                74);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Any>* tmp_1 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                              "",
                                                                                              {snakehead::load_global(::snk::threads_dynamic_shared::NUMBERS)}));
@@ -620,6 +689,9 @@ void step(snakehead::Any out_)
     snakehead::shadow::root<8>(snk_roots_, snk_h_item76_8);
     // L76: for i, x in COUNTED:
     //          n += i >= 1 << 70 and int(x) >= 0
+    SNK_REQUIRE(snakehead::var_is_set(snakehead::load_global(::snk::threads_dynamic_shared::snk_h_set_COUNTED), snakehead::FaultKind::NameError, "name 'COUNTED' is not defined"),
+                76);
+    snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Any>* tmp_3 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                              "",
                                                                                              {snakehead::load_global(::snk::threads_dynamic_shared::COUNTED)}));
@@ -693,46 +765,39 @@ void snk_h_top()
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::list<snakehead::Any>,
               snakehead::Any, snakehead::Any, snakehead::fn<void()>, ::snk::threading::Thread*,
               snakehead::Any, snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::Any,
+              snakehead::fn<void(snakehead::Any)>, snakehead::Any, snakehead::fn<void()>,
+              ::snk::threading::Thread*, snakehead::Any, snakehead::fn<void(snakehead::Any)>,
+              snakehead::Any, snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::Any,
+              snakehead::Any, snakehead::fn<void(snakehead::Any)>, snakehead::Any,
               snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::Any,
-              snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::Any, snakehead::Any,
-              snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::Any,
-              snakehead::fn<void()>, ::snk::threading::Thread*, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Iterator<snakehead::Any>*, snakehead::Any,
+              snakehead::fn<void(snakehead::Any)>, snakehead::Any, snakehead::fn<void()>,
+              ::snk::threading::Thread*, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Int, snakehead::Any);
+              snakehead::Any, snakehead::Iterator<snakehead::Any>*,
+              snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any, snakehead::Int,
+              snakehead::Any);
     ::snk::threading::snk_h_init();
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_shared::SEEN,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::OBJ,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::TABLE,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::KEYED,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::NUMBERS,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::COUNTED,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::bad,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::out_,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::ts,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     snakehead::store_global(::snk::threads_dynamic_shared::t,
-                            snakehead::stored_global<snakehead::Any>(snakehead::Any()));
-    snakehead::shadow::safe_point();
+                            snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound()));
     // L11: SEEN = set()
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "set", {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
@@ -741,9 +806,11 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_dynamic_shared::SEEN,
                             snakehead::stored_global<snakehead::Any>(tmp_1));
     SNK_CHECK(11);
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_SEEN, true);
     snakehead::store_global(::snk::threads_dynamic_shared::OBJ,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::make<Thing>())));
     snakehead::shadow::safe_point();
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_OBJ, true);
     // L13: TABLE = {}
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
@@ -752,6 +819,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_dynamic_shared::TABLE,
                             snakehead::stored_global<snakehead::Any>(tmp_2));
     SNK_CHECK(13);
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_TABLE, true);
     // L14: KEYED = {}
     snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
     snakehead::shadow::root<2>(snk_roots_, tmp_3);
@@ -760,6 +828,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_dynamic_shared::KEYED,
                             snakehead::stored_global<snakehead::Any>(tmp_3));
     SNK_CHECK(14);
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_KEYED, true);
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
     snakehead::list<snakehead::Any> snk_h_comp_68_15;
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_68_15);
@@ -779,6 +848,7 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_dynamic_shared::NUMBERS,
                             snakehead::stored_global<snakehead::Any>(tmp_4));
     SNK_CHECK(68);
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_NUMBERS, true);
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
     snakehead::list<snakehead::Any> snk_h_comp_69_20;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_69_20);
@@ -801,14 +871,17 @@ void snk_h_top()
     snakehead::store_global(::snk::threads_dynamic_shared::COUNTED,
                             snakehead::stored_global<snakehead::Any>(tmp_5));
     SNK_CHECK(69);
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_COUNTED, true);
     ::snk::threads_dynamic_shared::one_thread();
     SNK_CHECK(81);
     snakehead::store_global(::snk::threads_dynamic_shared::bad,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>())));
     snakehead::shadow::safe_point();
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_bad, true);
     snakehead::store_global(::snk::threads_dynamic_shared::out_,
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>())));
     snakehead::shadow::safe_point();
+    snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_out, true);
     // L84: ts = [threading.Thread(target=change, args=(1,)), threading.Thread(target=change, args=(2,))]
     snakehead::fn<void()> _call1_1 = ::snk::threading::_call1<snakehead::Any>(::snk::threads_dynamic_shared::change,
                                                                               snakehead::box(snakehead::Int(1)));
@@ -846,97 +919,109 @@ void snk_h_top()
                             snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::list<snakehead::Any>{tmp_6, tmp_7})));
     snakehead::shadow::safe_point();
     // L85: ts += [threading.Thread(target=look, args=(bad,)), threading.Thread(target=look, args=(bad,))]
-    snakehead::fn<void()> _call1_3 = ::snk::threading::_call1<snakehead::Any>(::snk::threads_dynamic_shared::look,
-                                                                              snakehead::load_global(::snk::threads_dynamic_shared::bad));
-    snakehead::shadow::root<14>(snk_roots_, _call1_3);
+    snakehead::fn<void(snakehead::Any)> function = ::snk::threads_dynamic_shared::look;
+    snakehead::shadow::root<14>(snk_roots_, function);
+    snakehead::Any bad_1 = snakehead::load_global(::snk::threads_dynamic_shared::bad);
+    snakehead::shadow::root<15>(snk_roots_, bad_1);
+    snakehead::fn<void()> _call1_3 = ::snk::threading::_call1<snakehead::Any>(function, bad_1);
+    snakehead::shadow::root<16>(snk_roots_, _call1_3);
     ::snk::threading::Thread* thread_3 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 _call1_3,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "look");
-    snakehead::shadow::root<15>(snk_roots_, thread_3);
+    snakehead::shadow::root<17>(snk_roots_, thread_3);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_8 = snakehead::box(thread_3);
-    snakehead::shadow::root<16>(snk_roots_, tmp_8);
-    snakehead::shadow::root<15>(snk_roots_, thread_3);
+    snakehead::shadow::root<18>(snk_roots_, tmp_8);
+    snakehead::shadow::root<17>(snk_roots_, thread_3);
     snakehead::shadow::safe_point();
-    snakehead::fn<void()> _call1_4 = ::snk::threading::_call1<snakehead::Any>(::snk::threads_dynamic_shared::look,
-                                                                              snakehead::load_global(::snk::threads_dynamic_shared::bad));
-    snakehead::shadow::root<17>(snk_roots_, _call1_4);
+    snakehead::fn<void(snakehead::Any)> function_1 = ::snk::threads_dynamic_shared::look;
+    snakehead::shadow::root<19>(snk_roots_, function_1);
+    snakehead::Any bad_2 = snakehead::load_global(::snk::threads_dynamic_shared::bad);
+    snakehead::shadow::root<20>(snk_roots_, bad_2);
+    snakehead::fn<void()> _call1_4 = ::snk::threading::_call1<snakehead::Any>(function_1, bad_2);
+    snakehead::shadow::root<21>(snk_roots_, _call1_4);
     ::snk::threading::Thread* thread_4 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 _call1_4,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "look");
-    snakehead::shadow::root<18>(snk_roots_, thread_4);
+    snakehead::shadow::root<22>(snk_roots_, thread_4);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_9 = snakehead::box(thread_4);
-    snakehead::shadow::root<19>(snk_roots_, tmp_9);
-    snakehead::shadow::root<18>(snk_roots_, thread_4);
+    snakehead::shadow::root<23>(snk_roots_, tmp_9);
+    snakehead::shadow::root<22>(snk_roots_, thread_4);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_10 = snakehead::dyn::iadd(snakehead::load_global(::snk::threads_dynamic_shared::ts),
                                                  snakehead::box(snakehead::list<snakehead::Any>{tmp_8, tmp_9}));
-    snakehead::shadow::root<20>(snk_roots_, tmp_10);
+    snakehead::shadow::root<24>(snk_roots_, tmp_10);
     SNK_CHECK(85);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_shared::ts,
                             snakehead::stored_global<snakehead::Any>(tmp_10));
     SNK_CHECK(85);
     // L86: ts += [threading.Thread(target=step, args=(out,)), threading.Thread(target=step, args=(out,))]
-    snakehead::fn<void()> _call1_5 = ::snk::threading::_call1<snakehead::Any>(::snk::threads_dynamic_shared::step,
-                                                                              snakehead::load_global(::snk::threads_dynamic_shared::out_));
-    snakehead::shadow::root<21>(snk_roots_, _call1_5);
+    snakehead::fn<void(snakehead::Any)> function_2 = ::snk::threads_dynamic_shared::step;
+    snakehead::shadow::root<25>(snk_roots_, function_2);
+    snakehead::Any out_1 = snakehead::load_global(::snk::threads_dynamic_shared::out_);
+    snakehead::shadow::root<26>(snk_roots_, out_1);
+    snakehead::fn<void()> _call1_5 = ::snk::threading::_call1<snakehead::Any>(function_2, out_1);
+    snakehead::shadow::root<27>(snk_roots_, _call1_5);
     ::snk::threading::Thread* thread_5 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 _call1_5,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "step");
-    snakehead::shadow::root<22>(snk_roots_, thread_5);
+    snakehead::shadow::root<28>(snk_roots_, thread_5);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_11 = snakehead::box(thread_5);
-    snakehead::shadow::root<23>(snk_roots_, tmp_11);
-    snakehead::shadow::root<22>(snk_roots_, thread_5);
+    snakehead::shadow::root<29>(snk_roots_, tmp_11);
+    snakehead::shadow::root<28>(snk_roots_, thread_5);
     snakehead::shadow::safe_point();
-    snakehead::fn<void()> _call1_6 = ::snk::threading::_call1<snakehead::Any>(::snk::threads_dynamic_shared::step,
-                                                                              snakehead::load_global(::snk::threads_dynamic_shared::out_));
-    snakehead::shadow::root<24>(snk_roots_, _call1_6);
+    snakehead::fn<void(snakehead::Any)> function_3 = ::snk::threads_dynamic_shared::step;
+    snakehead::shadow::root<30>(snk_roots_, function_3);
+    snakehead::Any out_2 = snakehead::load_global(::snk::threads_dynamic_shared::out_);
+    snakehead::shadow::root<31>(snk_roots_, out_2);
+    snakehead::fn<void()> _call1_6 = ::snk::threading::_call1<snakehead::Any>(function_3, out_2);
+    snakehead::shadow::root<32>(snk_roots_, _call1_6);
     ::snk::threading::Thread* thread_6 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                 _call1_6,
                                                                 std::variant<snakehead::str,
                                                                 std::monostate>{std::in_place_index<1>},
                                                                 "step");
-    snakehead::shadow::root<25>(snk_roots_, thread_6);
+    snakehead::shadow::root<33>(snk_roots_, thread_6);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_12 = snakehead::box(thread_6);
-    snakehead::shadow::root<26>(snk_roots_, tmp_12);
-    snakehead::shadow::root<25>(snk_roots_, thread_6);
+    snakehead::shadow::root<34>(snk_roots_, tmp_12);
+    snakehead::shadow::root<33>(snk_roots_, thread_6);
     snakehead::shadow::safe_point();
     snakehead::Any tmp_13 = snakehead::dyn::iadd(snakehead::load_global(::snk::threads_dynamic_shared::ts),
                                                  snakehead::box(snakehead::list<snakehead::Any>{tmp_11, tmp_12}));
-    snakehead::shadow::root<27>(snk_roots_, tmp_13);
+    snakehead::shadow::root<35>(snk_roots_, tmp_13);
     SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::store_global(::snk::threads_dynamic_shared::ts,
                             snakehead::stored_global<snakehead::Any>(tmp_13));
     SNK_CHECK(86);
     snakehead::Any _dyn_t_87_0_value;
-    snakehead::shadow::root<28>(snk_roots_, _dyn_t_87_0_value);
+    snakehead::shadow::root<36>(snk_roots_, _dyn_t_87_0_value);
     // L87: for t in ts:
     //          t.start()
     snakehead::Iterator<snakehead::Any>* tmp_14 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {snakehead::load_global(::snk::threads_dynamic_shared::ts)}));
-    snakehead::shadow::root<29>(snk_roots_, tmp_14);
+    snakehead::shadow::root<37>(snk_roots_, tmp_14);
     SNK_CHECK(87);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Any>* generator_1 = tmp_14;
-    snakehead::shadow::root<30>(snk_roots_, generator_1);
+    snakehead::shadow::root<38>(snk_roots_, generator_1);
     while (generator_1->next(_dyn_t_87_0_value)) {
-        snakehead::shadow::root<28>(snk_roots_, _dyn_t_87_0_value);
+        snakehead::shadow::root<36>(snk_roots_, _dyn_t_87_0_value);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(87);
         snakehead::store_global(::snk::threads_dynamic_shared::_dyn_t_87_0,
@@ -946,58 +1031,68 @@ void snk_h_top()
         snakehead::Any _dyn_t_87_0_1 = snakehead::load_global(::snk::threads_dynamic_shared::_dyn_t_87_0);
         snakehead::store_global(::snk::threads_dynamic_shared::t,
                                 snakehead::stored_global<snakehead::Any>(_dyn_t_87_0_1));
-        snakehead::dyn::callmethod(site_start_1,
-                                   snakehead::load_global(::snk::threads_dynamic_shared::t), {});
+        snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_t, true);
+        // L88: t.start()
+        snakehead::Any t_1 = snakehead::load_global(::snk::threads_dynamic_shared::t);
+        snakehead::dyn::callmethod(site_start_1, t_1, {});
         SNK_CHECK(88);
     }
-    snakehead::shadow::root<28>(snk_roots_, _dyn_t_87_0_value);
+    snakehead::shadow::root<36>(snk_roots_, _dyn_t_87_0_value);
     SNK_CHECK(87);
     snakehead::Any _dyn_t_89_0_value;
-    snakehead::shadow::root<31>(snk_roots_, _dyn_t_89_0_value);
+    snakehead::shadow::root<39>(snk_roots_, _dyn_t_89_0_value);
     // L89: for t in ts:
     //          t.join()
     snakehead::Iterator<snakehead::Any>* tmp_15 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
                                                                                               "",
                                                                                               {snakehead::load_global(::snk::threads_dynamic_shared::ts)}));
-    snakehead::shadow::root<32>(snk_roots_, tmp_15);
+    snakehead::shadow::root<40>(snk_roots_, tmp_15);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::unroot<15>(snk_roots_);
+    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<38>(snk_roots_);
+    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<33>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
     snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<34>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(89);
     snakehead::shadow::safe_point();
     snakehead::Iterator<snakehead::Any>* generator_2 = tmp_15;
-    snakehead::shadow::root<33>(snk_roots_, generator_2);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::root<41>(snk_roots_, generator_2);
+    snakehead::shadow::unroot<40>(snk_roots_);
     while (generator_2->next(_dyn_t_89_0_value)) {
-        snakehead::shadow::root<31>(snk_roots_, _dyn_t_89_0_value);
+        snakehead::shadow::root<39>(snk_roots_, _dyn_t_89_0_value);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(89);
         snakehead::store_global(::snk::threads_dynamic_shared::_dyn_t_89_0,
@@ -1007,30 +1102,39 @@ void snk_h_top()
         snakehead::Any _dyn_t_89_0_1 = snakehead::load_global(::snk::threads_dynamic_shared::_dyn_t_89_0);
         snakehead::store_global(::snk::threads_dynamic_shared::t,
                                 snakehead::stored_global<snakehead::Any>(_dyn_t_89_0_1));
-        snakehead::dyn::callmethod(site_join_1,
-                                   snakehead::load_global(::snk::threads_dynamic_shared::t), {});
+        snakehead::store_global(::snk::threads_dynamic_shared::snk_h_set_t, true);
+        // L90: t.join()
+        snakehead::Any t_2 = snakehead::load_global(::snk::threads_dynamic_shared::t);
+        snakehead::dyn::callmethod(site_join_1, t_2, {});
         SNK_CHECK(90);
     }
-    snakehead::shadow::root<31>(snk_roots_, _dyn_t_89_0_value);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::root<39>(snk_roots_, _dyn_t_89_0_value);
+    snakehead::shadow::unroot<39>(snk_roots_);
+    snakehead::shadow::unroot<41>(snk_roots_);
     SNK_CHECK(89);
     // L91: print(bad, out, len(SEEN) >= 60, OBJ.a1, OBJ.a2)
-    snakehead::Int tmp_16 = snakehead::dyn::len(snakehead::load_global(::snk::threads_dynamic_shared::SEEN));
-    snakehead::shadow::root<34>(snk_roots_, tmp_16);
+    snakehead::Any bad_3 = snakehead::load_global(::snk::threads_dynamic_shared::bad);
+    snakehead::shadow::root<42>(snk_roots_, bad_3);
+    snakehead::Any out_3 = snakehead::load_global(::snk::threads_dynamic_shared::out_);
+    snakehead::shadow::root<43>(snk_roots_, out_3);
+    snakehead::Any SEEN_1 = snakehead::load_global(::snk::threads_dynamic_shared::SEEN);
+    snakehead::Int tmp_16 = snakehead::dyn::len(SEEN_1);
+    snakehead::shadow::root<44>(snk_roots_, tmp_16);
     SNK_CHECK(91);
-    snakehead::Any tmp_17 = snakehead::dyn::getattr(site_a1_1,
-                                                    snakehead::load_global(::snk::threads_dynamic_shared::OBJ));
-    snakehead::shadow::root<35>(snk_roots_, tmp_17);
+    snakehead::Any OBJ_1 = snakehead::load_global(::snk::threads_dynamic_shared::OBJ);
+    snakehead::Any tmp_17 = snakehead::dyn::getattr(site_a1_1, OBJ_1);
+    snakehead::shadow::root<45>(snk_roots_, tmp_17);
     SNK_CHECK(91);
-    snakehead::Any tmp_18 = snakehead::dyn::getattr(site_a2_1,
-                                                    snakehead::load_global(::snk::threads_dynamic_shared::OBJ));
+    snakehead::Any OBJ_2 = snakehead::load_global(::snk::threads_dynamic_shared::OBJ);
+    snakehead::Any tmp_18 = snakehead::dyn::getattr(site_a2_1, OBJ_2);
     SNK_CHECK(91);
-    snakehead::print(snakehead::load_global(::snk::threads_dynamic_shared::bad),
-                     snakehead::load_global(::snk::threads_dynamic_shared::out_), tmp_16 >= 60,
-                     tmp_17, tmp_18);
-    snakehead::shadow::root<35>(snk_roots_, tmp_17);
-    snakehead::shadow::unroot<35>(snk_roots_);
+    snakehead::print(bad_3, out_3, tmp_16 >= 60, tmp_17, tmp_18);
+    snakehead::shadow::root<42>(snk_roots_, bad_3);
+    snakehead::shadow::root<43>(snk_roots_, out_3);
+    snakehead::shadow::root<45>(snk_roots_, tmp_17);
+    snakehead::shadow::unroot<42>(snk_roots_);
+    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::unroot<45>(snk_roots_);
     SNK_CHECK(91);
     snakehead::shadow::safe_point();
 }

@@ -28,11 +28,8 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
 {
     SNK_LIB_FRAME(snakehead::Any);
     snakehead::Any it = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     snakehead::Any element = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     // L16: _missing, /):
     SNK_ROOTS(snakehead::ctx(), decltype(function), decltype(iterable), decltype(initial),
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -50,6 +47,9 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
                                                              {initial, tmp_1}));
     SNK_CHECK(16);
     if (tmp_2) {
+        // L16: _missing, /):
+        SNK_REQUIRE(snakehead::var_is_set(::snk::_dyn_functools::snk_h_set_Zudyndef_reduceZd_initial, snakehead::FaultKind::NameError, "name '_dyndef_reduce$_initial' is not defined"),
+                    16);
         snakehead::shadow::root<2>(snk_roots_,
                                    initial = ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial);
     }
@@ -74,15 +74,22 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
     //              raise TypeError("reduce() of empty iterable with no initial value")
     //      else:
     //          value = initial
+    SNK_REQUIRE(snakehead::var_is_set(::snk::_dyn_functools::snk_h_set_Zumissing, snakehead::FaultKind::NameError, "name '_missing' is not defined"),
+                22);
     bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
                                                              {initial, ::snk::_dyn_functools::_missing}));
     SNK_CHECK(22);
     if (tmp_4) {
+        // L23: value = next(it, _missing)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::_dyn_functools::snk_h_set_Zumissing, snakehead::FaultKind::NameError, "name '_missing' is not defined"),
+                    23);
         snakehead::shadow::root<4>(snk_roots_,
                                    value = snakehead::dyn::run(snakehead::dyn::Op(42), "", {it, ::snk::_dyn_functools::_missing}));
         SNK_CHECK(23);
         // L24: if value is _missing:
         //          raise TypeError("reduce() of empty iterable with no initial value")
+        SNK_REQUIRE(snakehead::var_is_set(::snk::_dyn_functools::snk_h_set_Zumissing, snakehead::FaultKind::NameError, "name '_missing' is not defined"),
+                    24);
         bool tmp_5 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
                                                                  {value, ::snk::_dyn_functools::_missing}));
         SNK_CHECK(24);
@@ -124,23 +131,30 @@ snakehead::Any reduce(snakehead::Any function, snakehead::Any iterable, snakehea
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any);
-    ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     // L13: _missing = object()
+    SNK_ROOTS(snakehead::ctx(), snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
     snakehead::shadow::root<0>(snk_roots_, tmp_1);
     SNK_CHECK(13);
     ::snk::_dyn_functools::_missing = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(13);
-    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(::snk::_dyn_functools::_missing);
+    ::snk::_dyn_functools::snk_h_set_Zumissing = true;
+    // L16: _missing, /):
+    snakehead::Any _missing_1 = ::snk::_dyn_functools::_missing;
+    snakehead::shadow::root<1>(snk_roots_, _missing_1);
+    ::snk::_dyn_functools::snk_u_Zudyndef_reduceZd_initial = snakehead::stored_global<snakehead::Any>(_missing_1);
+    ::snk::_dyn_functools::snk_h_set_Zudyndef_reduceZd_initial = true;
     // L33: _kwd_mark = (object(),)
     snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "object", {});
-    snakehead::shadow::root<1>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
     SNK_CHECK(33);
     ::snk::_dyn_functools::_kwd_mark = snakehead::stored_global<snakehead::Any>(snakehead::box(std::tuple<snakehead::Any>{tmp_2}));
+    ::snk::_dyn_functools::snk_h_set_Zukwd_mark = true;
 }
 
 // The module's initialisation (../../stdlib/_dyn_functools.py's top): it runs once, at the first import of the module (again after one that raised).

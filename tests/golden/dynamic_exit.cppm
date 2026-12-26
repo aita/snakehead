@@ -128,6 +128,7 @@ inline snakehead::Any w{};
 inline snakehead::Any three{};
 inline snakehead::Any r{};
 inline bool snk_h_set_r{};
+inline bool snk_h_set_three{};
 
 // L59: def gen(m: W):
 // A generator: a state machine on the heap; `state` says where next() resumes.

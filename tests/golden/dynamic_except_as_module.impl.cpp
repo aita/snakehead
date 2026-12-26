@@ -30,10 +30,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_except_as_module.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    ::snk::dynamic_except_as_module::s = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     SNK_ROOTS(depth_.context(), snakehead::str, snakehead::Any, snakehead::str, snakehead::str);
-    ::snk::dynamic_except_as_module::s = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_except_as_module::snk_h_set_s = true;
     ::snk::dynamic_except_as_module::s = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::Int(5)));
     snakehead::shadow::safe_point();
     ::snk::dynamic_except_as_module::snk_h_set_s = true;

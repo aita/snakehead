@@ -25,31 +25,18 @@ void pairs()
     static constinit const snakehead::dyn::Site site_count_1{"count"};
     static constinit const snakehead::dyn::Site site_index_1{"index"};
     snakehead::Any t = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any q = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any r = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any first = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any second = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any u = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     snakehead::Any w = snakehead::dyn::unbound();
-    SNK_CHECK(8);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -336,17 +323,11 @@ void tables()
     static constinit const snakehead::dyn::Site site_get_2{"get"};
     static constinit const snakehead::dyn::Site site_items_3{"items"};
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(28);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(28);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(28);
     snakehead::Any keys = snakehead::dyn::unbound();
-    SNK_CHECK(28);
     snakehead::Any counts = snakehead::dyn::unbound();
-    SNK_CHECK(28);
     snakehead::Any w = snakehead::dyn::unbound();
-    SNK_CHECK(28);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -705,13 +686,9 @@ void groups()
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     static constinit const snakehead::dyn::Site site_issubset_1{"issubset"};
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(54);
     snakehead::Any a = snakehead::dyn::unbound();
-    SNK_CHECK(54);
     snakehead::Any b = snakehead::dyn::unbound();
-    SNK_CHECK(54);
     snakehead::Any c = snakehead::dyn::unbound();
-    SNK_CHECK(54);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -934,23 +911,14 @@ void walks()
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     static constinit const snakehead::dyn::Site site_upper_1{"upper"};
     snakehead::Any r = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any ch = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any p = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any q = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any it = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any late = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     snakehead::Any words = snakehead::dyn::unbound();
-    SNK_CHECK(72);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Int, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

@@ -36,15 +36,10 @@ snakehead::Any Writer::writerow(snakehead::Any row)
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     static constinit const snakehead::dyn::Site site_write_2{"write"};
     snakehead::Any how = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     snakehead::Any value = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     snakehead::Any null = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     snakehead::Any text = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     snakehead::Any wrap = snakehead::dyn::unbound();
-    SNK_CHECK(25);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(row), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::list<snakehead::str>,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
@@ -272,11 +267,8 @@ void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
     SNK_LIB_FRAME(void);
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     snakehead::Any write = snakehead::dyn::unbound();
-    SNK_CHECK(52);
     snakehead::Any dialect = snakehead::dyn::unbound();
-    SNK_CHECK(52);
     snakehead::Any row = snakehead::dyn::unbound();
-    SNK_CHECK(52);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(rows), snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::list<snakehead::str>, snakehead::Any,
               ::snk::csv::_core::Dialect*, snakehead::str);
@@ -365,7 +357,7 @@ SNK_SMALL Writer* writer(snakehead::Any f, std::variant<::snk::csv::_core::Diale
 void snk_h_top()
 {
     ::snk::csv::_core::snk_h_init();
-    ::snk::csv::_writer::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::csv::_writer::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
 }
 
 // The module's initialisation (../../stdlib/csv/_writer.py's top): it runs once, at the first import of the module (again after one that raised).

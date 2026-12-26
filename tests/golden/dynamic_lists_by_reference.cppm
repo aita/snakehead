@@ -69,6 +69,7 @@ struct Q : snakehead::Object {
 
 inline snakehead::Any p{};
 inline snakehead::Any n{};
+inline bool snk_h_set_n{};
 inline Q* q{};
 
 // L24: def grow(l, v):

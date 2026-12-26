@@ -1,0 +1,40 @@
+snakehead-interface 1
+module dynamic_replaced_methods (dynamic_replaced_methods.py)
+imports _dyn_builtins
+class Task: heap
+  field n: Any
+  def __init__(n: Any) -> None: noalloc; escapes n
+  def total() -> Any: noalloc
+  def twice() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+def patch(t: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes t, v
+class Chosen: heap
+  def __init__(fast: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, fast
+  def run() -> Any: virtual; may raise RecursionError; noalloc; overridden in dynamic_replaced_methods.Below
+  def quick() -> Any: may raise RecursionError; noalloc
+  def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+class Below(Chosen): heap
+  def run() -> Any: may raise RecursionError; noalloc
+class Always: heap
+  def __init__(f: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, f
+  def step() -> Any: may raise RecursionError; noalloc
+  def make() -> Any: may raise RecursionError; noalloc
+  def both() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+class Sized: heap
+  field size: Any
+  def __init__(n: Any) -> None: noalloc; escapes n
+  def show() -> Any: noalloc
+class Lengthy(Sized): heap
+  def size() -> Any: may raise RecursionError; noalloc
+  def reset() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+class Kinds: heap
+  def plain() -> Any: may raise RecursionError; noalloc
+  def named() -> Any: may raise RecursionError; may allocate
+  def __len__() -> int: noalloc
+  def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+def put(o: Any, name: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, name, v
+class Kept: heap
+  def total() -> Any: may raise RecursionError; noalloc
+  def go() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 64b3d96ea851caa1195059c34c7666b2

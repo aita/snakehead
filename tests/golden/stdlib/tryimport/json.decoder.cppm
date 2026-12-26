@@ -118,6 +118,9 @@ inline snakehead::Any NegInf{};
 inline snakehead::Any CONSTANTS_{};
 inline snakehead::Any WHITESPACE_STR{};
 inline snakehead::Any scanstring{};
+inline bool snk_h_set_ZuCONSTANTS{};
+inline bool snk_h_set_WHITESPACE_STR{};
+inline bool snk_h_set_scanstring{};
 
 }  // namespace snk::json::decoder
 

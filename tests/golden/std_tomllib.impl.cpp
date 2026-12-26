@@ -32,11 +32,13 @@ void run(snakehead::str doc)
         [&] {
             SNK_FRAME(void);
             // L24: print(repr(tomllib.loads(doc)))
+            SNK_REQUIRE(snakehead::var_is_set(::snk::tomllib::_parser::snk_h_set_Zddefault_loadsZd_parse_float, snakehead::FaultKind::AttributeError, "module 'tomllib._parser' has no attribute '$default_loads$_parse_float'"),
+                        24);
+            snakehead::shadow::safe_point();
             snakehead::dict<snakehead::str, snakehead::Any> loads_1 = ::snk::tomllib::_parser::loads(doc,
                                                                                                      ::snk::tomllib::_parser::snk_h_default_loadsZd_parse_float);
             snakehead::shadow::root<1>(snk_roots_, loads_1);
             SNK_CHECK(24);
-            snakehead::shadow::safe_point();
             snakehead::str tmp_1 = snakehead::dyn::as_str(snakehead::dyn::run(snakehead::dyn::Op(30),
                                                                               "",
                                                                               {snakehead::box(loads_1)}));

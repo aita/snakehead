@@ -32,6 +32,10 @@ void at(snakehead::str s, snakehead::Any n)
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
+            // L10: r = scanstring(s, n)
+            SNK_REQUIRE(snakehead::var_is_set(::snk::json::decoder::snk_h_set_scanstring, snakehead::FaultKind::AttributeError, "module 'json.decoder' has no attribute 'scanstring'"),
+                        10);
+            snakehead::shadow::safe_point();
             snakehead::Any r = snakehead::dyn::call(::snk::json::decoder::scanstring,
                                                     {snakehead::box(s), n});
             snakehead::shadow::root<2>(snk_roots_, r);
@@ -79,7 +83,6 @@ void main()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(17);
     snakehead::Any _dyn_n_17_4;
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
     //          at('ab"cd"', n)

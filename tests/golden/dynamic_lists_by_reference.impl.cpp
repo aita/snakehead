@@ -505,7 +505,6 @@ void main()
     snakehead::shadow::root<0>(snk_roots_, t_obj);
     snakehead::Any r = snakehead::dyn::unbound();
     snakehead::shadow::root<1>(snk_roots_, r);
-    SNK_CHECK(51);
     T* t = snakehead::init_rooted(t_obj.make());
     snakehead::shadow::root<2>(snk_roots_, t);
     SNK_CHECK(51);
@@ -832,14 +831,12 @@ void snk_h_top()
     SNK_ENTER();
     static constinit const snakehead::dyn::Site site_append_1{"append"};
     static constinit const snakehead::dyn::Site site_append_2{"append"};
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, Q*, snakehead::Any, snakehead::Any,
-              snakehead::Any);
-    ::snk::dynamic_lists_by_reference::p = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_lists_by_reference::n = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    snakehead::shadow::safe_point();
+    ::snk::dynamic_lists_by_reference::p = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::dynamic_lists_by_reference::n = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, Q*, snakehead::Any);
     ::snk::dynamic_lists_by_reference::main();
     SNK_CHECK(111);
+    snakehead::shadow::safe_point();
     // L131: p = pairs("ab")
     snakehead::Any pairs_1 = ::snk::dynamic_lists_by_reference::pairs(snakehead::box(snakehead::str("ab")));
     snakehead::shadow::root<0>(snk_roots_, pairs_1);
@@ -860,17 +857,21 @@ void snk_h_top()
     ::snk::dynamic_lists_by_reference::n = snakehead::stored_global<snakehead::Any>(ints_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(133);
-    snakehead::dyn::callmethod(site_append_2, ::snk::dynamic_lists_by_reference::n,
-                               {snakehead::box(snakehead::str("x"))});
+    ::snk::dynamic_lists_by_reference::snk_h_set_n = true;
+    // L134: n.append("x")
+    snakehead::Any n_1 = ::snk::dynamic_lists_by_reference::n;
+    snakehead::shadow::root<2>(snk_roots_, n_1);
+    snakehead::dyn::callmethod(site_append_2, n_1, {snakehead::box(snakehead::str("x"))});
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(134);
     snakehead::shadow::safe_point();
     // L135: q = Q(1)
     Q* q_1 = snakehead::init_rooted(snakehead::make<Q>(), 1);
-    snakehead::shadow::root<2>(snk_roots_, q_1);
+    snakehead::shadow::root<3>(snk_roots_, q_1);
     SNK_CHECK(135);
     snakehead::shadow::safe_point();
     ::snk::dynamic_lists_by_reference::q = snakehead::stored_global<Q*>(q_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(135);
     ::snk::dynamic_lists_by_reference::q->add(7);
     SNK_CHECK(136);
@@ -878,19 +879,11 @@ void snk_h_top()
     SNK_CHECK(0);
     snakehead::shadow::safe_point();
     // L138: print(p, n, q.items)
-    snakehead::Any snk_h_held138_6_4 = ::snk::dynamic_lists_by_reference::p;
-    snakehead::shadow::root<3>(snk_roots_, snk_h_held138_6_4);
-    snakehead::Any snk_h_held138_9_5 = ::snk::dynamic_lists_by_reference::n;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_held138_9_5);
-    snakehead::Any snk_h_held138_12_6 = snakehead::box(::snk::dynamic_lists_by_reference::q->items);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_held138_12_6);
-    snakehead::shadow::safe_point();
-    snakehead::print(snk_h_held138_6_4, snk_h_held138_9_5, snk_h_held138_12_6);
-    snakehead::shadow::root<5>(snk_roots_, snk_h_held138_12_6);
-    snakehead::shadow::root<3>(snk_roots_, snk_h_held138_6_4);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_held138_9_5);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::Any n_2 = ::snk::dynamic_lists_by_reference::n;
+    snakehead::shadow::root<4>(snk_roots_, n_2);
+    snakehead::print(::snk::dynamic_lists_by_reference::p, n_2,
+                     snakehead::box(::snk::dynamic_lists_by_reference::q->items));
+    snakehead::shadow::root<4>(snk_roots_, n_2);
     snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(138);
     snakehead::shadow::safe_point();

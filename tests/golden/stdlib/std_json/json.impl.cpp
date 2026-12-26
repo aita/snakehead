@@ -132,9 +132,7 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
     static constinit const snakehead::dyn::Site site_iterencode_2{"iterencode"};
     static constinit const snakehead::dyn::Site site_write_1{"write"};
     snakehead::Any iterable = snakehead::dyn::unbound();
-    SNK_CHECK(130);
     snakehead::Any chunk = snakehead::dyn::unbound();
-    SNK_CHECK(130);
     SNK_ROOTS(snakehead::ctx(), decltype(obj), decltype(fp), decltype(cls), decltype(indent),
               decltype(separators), decltype(default_), decltype(kw), snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -149,6 +147,9 @@ void dump(snakehead::Any obj, snakehead::Any fp, bool skipkeys, bool ensure_asci
     snakehead::shadow::root<7>(snk_roots_, iterable);
     snakehead::shadow::root<8>(snk_roots_, chunk);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() && indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys && snakehead::len(kw) == 0) {
+        // L178: iterable = _default_encoder.iterencode(obj)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::json::snk_h_set_Zudefault_encoder, snakehead::FaultKind::NameError, "name '_default_encoder' is not defined"),
+                    178);
         snakehead::shadow::root<7>(snk_roots_,
                                    iterable = snakehead::dyn::callmethod(site_iterencode_1, ::snk::json::_default_encoder, {obj}));
         SNK_CHECK(178);
@@ -265,6 +266,8 @@ snakehead::str dumps(snakehead::Any obj, bool skipkeys, bool ensure_ascii, bool 
     snakehead::shadow::root<5>(snk_roots_, kw);
     if (!skipkeys && ensure_ascii && check_circular && allow_nan && cls.is_none() && indent.is_none() && separators.is_none() && default_.is_none() && !sort_keys && snakehead::len(kw) == 0) {
         // L242: return _default_encoder.encode(obj)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::json::snk_h_set_Zudefault_encoder, snakehead::FaultKind::NameError, "name '_default_encoder' is not defined"),
+                    242);
         snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_encode_1,
                                                           ::snk::json::_default_encoder, {obj});
         SNK_CHECK(242);
@@ -437,6 +440,8 @@ snakehead::Any loads(snakehead::str s, snakehead::Any cls, snakehead::Any object
     }
     if (cls.is_none() && object_hook.is_none() && parse_int.is_none() && parse_float.is_none() && parse_constant.is_none() && object_pairs_hook.is_none() && snakehead::len(kw) == 0) {
         // L321: return _default_decoder.decode(s)
+        SNK_REQUIRE(snakehead::var_is_set(::snk::json::snk_h_set_Zudefault_decoder, snakehead::FaultKind::NameError, "name '_default_decoder' is not defined"),
+                    321);
         snakehead::Any tmp_1 = snakehead::dyn::callmethod(site_decode_1,
                                                           ::snk::json::_default_decoder,
                                                           {snakehead::box(s)});
@@ -499,11 +504,11 @@ void snk_h_top()
     ::snk::json::decoder::snk_h_init();
     SNK_CHECK(112);
     ::snk::json::encoder::snk_h_init();
-    ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::Any());
-    ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(snakehead::Any());
+    ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::snk_u_ZuZuall_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
+    ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(snakehead::dyn::unbound());
     ::snk::json::snk_u_ZuZuversion_Zu = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("2.0.9")));
     ::snk::json::snk_u_ZuZuauthor_Zu = snakehead::stored_global<snakehead::Any>(snakehead::box(snakehead::str("Bob Ippolito <bob@redivi.com>")));
     // L123: _default_encoder = JSONEncoder()
@@ -518,6 +523,7 @@ void snk_h_top()
     ::snk::json::_default_encoder = snakehead::stored_global<snakehead::Any>(snakehead::box(jsonencoder_1));
     snakehead::shadow::root<0>(snk_roots_, jsonencoder_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    ::snk::json::snk_h_set_Zudefault_encoder = true;
     // L124: _default_decoder = JSONDecoder()
     ::snk::json::decoder::JSONDecoder* jsondecoder_1 = snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecoder>(),
                                                                               snakehead::Any(),
@@ -530,6 +536,7 @@ void snk_h_top()
     SNK_CHECK(124);
     ::snk::json::_default_decoder = snakehead::stored_global<snakehead::Any>(snakehead::box(jsondecoder_1));
     snakehead::shadow::root<1>(snk_roots_, jsondecoder_1);
+    ::snk::json::snk_h_set_Zudefault_decoder = true;
 }
 
 // The module's initialisation (../../stdlib/json/__init__.py's top): it runs once, at the first import of the module (again after one that raised).

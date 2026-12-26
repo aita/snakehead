@@ -71,9 +71,7 @@ snakehead::Any total(snakehead::Any xs)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(20);
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(20);
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Iterator<snakehead::Any>*, snakehead::Iterator<snakehead::Any>*);
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -118,9 +116,7 @@ snakehead::Any words(snakehead::Any text)
     static constinit const snakehead::dyn::Site site_lower_1{"lower"};
     static constinit const snakehead::dyn::Site site_strip_1{"strip"};
     snakehead::Any counts = snakehead::dyn::unbound();
-    SNK_CHECK(27);
     snakehead::Any w = snakehead::dyn::unbound();
-    SNK_CHECK(27);
     SNK_ROOTS(depth_.context(), decltype(text), snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, snakehead::Any, snakehead::Any);
@@ -212,31 +208,18 @@ void main()
     static constinit const snakehead::dyn::Site site_get_2{"get"};
     static constinit const snakehead::dyn::Site site_nope_1{"nope"};
     snakehead::Any x = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any y = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any s = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any v = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any xs = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any zs = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any ys = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any i = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any ch = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any d = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any k = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     snakehead::Any vals = snakehead::dyn::unbound();
-    SNK_CHECK(38);
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,

@@ -153,10 +153,9 @@ struct JSONEncoder_iterencode final : snakehead::Generator<snakehead::str, snake
     bool _one_shot;
     snakehead::Any chunk;
     snakehead::Any _dyn_chunk_178_8;
-    snakehead::Any tmp_1;
     snakehead::Any _chunks_1;
-    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
-    snakehead::str tmp_3;
+    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
+    snakehead::str tmp_2;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;

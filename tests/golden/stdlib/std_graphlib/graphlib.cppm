@@ -117,13 +117,12 @@ struct TopologicalSorter_static_order final : snakehead::Generator<snakehead::An
     TopologicalSorter* self = nullptr;
     snakehead::Any node_group;
     snakehead::Any _dyn_from_265_12;
-    snakehead::Any tmp_1;
     bool is_active_1;
     snakehead::tuple_of<snakehead::Any> get_ready_1;
-    snakehead::Iterator<snakehead::Any>* tmp_2 = nullptr;
+    snakehead::Iterator<snakehead::Any>* tmp_1 = nullptr;
     snakehead::Any snk_u;
+    snakehead::Any tmp_2;
     snakehead::Any tmp_3;
-    snakehead::Any tmp_4;
     snakehead::Iterator<snakehead::Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
