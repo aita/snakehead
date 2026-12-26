@@ -21,6 +21,9 @@ the rest of this section, but for the comparison that follows, describes the def
 A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; so has the register VM on this machine (`snakehead vm --run`,
 `repl`, a bundle) ([usage.md](usage.md), "The register VM and the REPL"). A board's VM has `mini`. The answers of a program are the same with both.
 
+`gc.disable()` holds the automatic collections off with both. The mini collector's memory has an end: an allocation that finds no room takes more where there is some, and where there
+is none it collects all the same, as the program would end for want of memory otherwise.
+
 A tree program on the VM, with its JIT, on x86-64 Linux (2026-12-25): it drops 200 trees of 8,191 objects beside a live set; the range of three runs.
 The pause is what `heap_info().longest_pause_us` says, the memory the process's peak:
 
