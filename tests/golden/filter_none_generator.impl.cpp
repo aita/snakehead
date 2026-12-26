@@ -137,8 +137,6 @@ bool sgen::next(str& out)
 
 Int lambda_closure_0::operator()(Int key)
 {
-    SNK_DEF("<lambda>", 15, Int);
-
     return py::abs_int(key);
 }
 
@@ -159,8 +157,8 @@ void snk_h_top()
             SNK_ROOTS(comp, elt, (Iterator<Int>*) generator_1, (list<Int>) comp_2, (Int) elt_2,
                     (Iterator<Int>*) generator_2, (list<str>) comp_3, (str) elt_3,
                     (Iterator<str>*) generator_3, (list<Int>) comp_4, (Int) elt_4,
-                    (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_4, (list<Int>) comp_5,
-                    (Int) elt_5, (Iterator<Int>*) generator_5);
+                    (Iterator<Int>*) generator_4, (list<Int>) comp_5, (Int) elt_5,
+                    (Iterator<Int>*) generator_5);
 
     Iterator<Int>* generator_1 = py::filter_true(py::iter_list(list<Int>{0, 1, 2}));
             SNK_KEEP(generator_1); SNK_GC();
@@ -204,8 +202,7 @@ void snk_h_top()
     Int elt_4;  SNK_KEEP(elt_4);
     fn<Int(Int)> snk_u = lambda_closure_0{};
     Iterator<Int>* snk_u_1 = py::make<filter_none_generator::gen>(3);
-    Iterator<Int>* tmp_1 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Iterator<Int>* generator_4 = tmp_1;  SNK_KEEP(generator_4); SNK_DROP(tmp_1);
+    Iterator<Int>* generator_4 = py::map_iter(snk_u, snk_u_1);  SNK_KEEP(generator_4); SNK_GC();
     SNK_TRY {
         while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(15);
             comp_4.append(elt_4);

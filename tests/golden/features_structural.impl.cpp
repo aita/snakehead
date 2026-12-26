@@ -83,8 +83,6 @@ bool Point::lt_(const Point& other) const
 // L40: def norm1(self) -> int:
 SNK_SMALL Int Point::norm1() const
 {
-    SNK_DEF("norm1", 40, Int);
-
     return py::abs_int(this->x) + py::abs_int(this->y);
 }
 
@@ -190,10 +188,9 @@ void main()
     SNK_ROOTS((py::stack<Square>) square_obj, (py::stack<Circle>) circle_obj,
             (py::stack<Movie>) movie_obj, (py::stack<Options>) options_obj,
             (py::stack<Movie>) movie_obj_1, (str) describe_1, (str) describe_2,
-            (list<Shape*>) shapes, (list<str>) comp, (Shape*) s, (Point) p, (Int) norm1_1,
-            (dict<Point, str>) seen, (str) item_1, (Movie*) m, (Int) snk_u, (Movie*) tmp_1,
-            (Options*) o, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (Optional<str>) find_2,
-            (str) tmp_5, (Int) v);
+            (list<Shape*>) shapes, (list<str>) comp, (Shape*) s, (Point) p, (dict<Point, str>) seen,
+            (str) item_1, (Movie*) m, (Int) snk_u, (Movie*) tmp_1, (Options*) o, (Int) tmp_2,
+            (str) tmp_3, (str) tmp_4, (Optional<str>) find_2, (str) tmp_5, (Int) v);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
     py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
@@ -218,9 +215,7 @@ void main()
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(91);
 
     Point p{1, 2};  SNK_KEEP(p);
-    // L94: print(p, p[0], p[-1], p.norm1(), p == Point(1, 2), Point(1) < Point(1, 1))
-    Int norm1_1 = p.norm1();  SNK_KEEP(norm1_1); SNK_CHECK(94);
-    py::print(p, p.x, p.y, norm1_1, p.eq_(Point{1, 2}), Point{1, 0}.lt_(Point{1, 1}));
+    py::print(p, p.x, p.y, p.norm1(), p.eq_(Point{1, 2}), Point{1, 0}.lt_(Point{1, 1}));
             SNK_CHECK_GC(94);
     py::print(Point{p.x, 9});  SNK_CHECK_GC(95);
     dict<Point, str> seen = dict<Point, str>{{p, "a"}};  SNK_KEEP(seen); SNK_DROP(p);

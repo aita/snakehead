@@ -12128,7 +12128,7 @@ and check_for_ fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt li
   | _ -> check_for_known fs loc target iter source_body
 
 and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.stmt list) =
-  (* range(a, f(b)) in dynamic code: a is found to be no int after f has run, so by the range object *)
+  (* range(a, f(b)) in dynamic code: an a that is no int is found to be none after f has run *)
   let rec later_runs = function
     | (a : A.expr) :: rest ->
       ((match a.desc with A.Constant _ -> false | _ -> true) && List.exists (fun b -> not (a_runs_nothing b)) rest) || later_runs rest
@@ -12154,6 +12154,17 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
     | [ _; _; s ] -> dynamic_now () && const_int (check_expr fs s) = None
     | _ -> false in
   match iter.desc with
+  | A.Call (({ desc = A.Name "range"; _ } as f), args, [])
+    when builtin_name fs "range" && dynamic_now () && later_runs args && List.length args <= 3 && not (computed_step args)
+         && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args ->
+    (* each held first, and then asked for its int in turn *)
+    let held, names = List.split (List.mapi (fun i (a : A.expr) -> match a.desc with
+        | A.Constant _ -> ([], a)
+        | _ when const_int (check_expr fs a) <> None -> ([], a)
+        | _ ->
+          let v, s = hold_hidden fs loc (Printf.sprintf "range%d" i) a.loc (as_bound (check_expr fs a)) in
+          ([ s ], a_name v.vname a.loc)) args) in
+    List.concat held @ check_for_known fs loc target { iter with desc = A.Call (f, names, []) } source_body
   | A.Call ({ desc = A.Name "range"; _ }, args, []) when builtin_name fs "range" && not (dynamic_now () && (later_runs args || computed_step args)) ->
     let start, stop, step = range_args fs iter.loc args in
     loop TInt (fun var b -> ForRange (var, start, stop, step, b))
