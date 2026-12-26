@@ -1,0 +1,6 @@
+label: noraise; may allocate: line 14 allocates a str
+joined: noraise; may allocate: line 20 allocates a str
+mean: noraise; noalloc
+$init: noraise; may allocate: line 31 allocates a str
+$start: noraise; may allocate: line 13 calls $init, which allocates a str (line 31)
+lambda (line 50): noraise; noalloc

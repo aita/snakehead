@@ -108,6 +108,9 @@ What follows is the detail.
   put right), and Python's signed one otherwise.
 - `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
 - `abs()` of an int or a float; with `--int 64`, `abs()` of the most negative int wraps to itself.
+- A built-in type called with nothing gives its empty value: `str()`, `int()`, `float()`, `bool()`, `bytes()`, `list()`,
+  `dict()`, `set()`, `tuple()`..., and so does one with its type written, `list[int]()`, `dict[str, int]()`
+  (`tests/cases/empty_constructors.py`).
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
   underscores between digits); another str is a ValueError with CPython's message, and
   with `--int 64` so is an int beyond 64 bits ("int() result does not fit in 64 bits ..."

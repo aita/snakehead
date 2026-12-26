@@ -691,6 +691,18 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name "next"; _ }, [ g; d ], []) when (match expected with Some (TFloat | TOptional TFloat) -> true | Some (TUnion ts) -> List.mem TFloat ts && not (List.mem TInt ts) | _ -> false)
          && builtin_name fs "next" && not (dynamic_now ()) ->
     builtin_next fs ~float:true loc [ g; d ] []
+  (* a type called with nothing: its empty value *)
+  | A.Call ({ desc = A.Name ("str" | "int" | "float" | "bool" | "list" as n); _ }, [], []) when builtin_name fs n && not (dynamic_now ()) ->
+    check_expr fs ?expected (A.mk (match n with
+        | "str" -> A.Constant (A.Str "")
+        | "int" -> A.Constant (A.Int "0")
+        | "float" -> A.Constant (A.Float (0.0, "0.0"))
+        | "bool" -> A.Constant (A.Bool false)
+        | _ -> A.List []) loc)
+  | A.Call ({ desc = A.Subscript (({ desc = A.Name ("list" | "dict" | "set" | "frozenset" | "tuple" as n); _ } as t), _); _ } as f, [], [])
+    when builtin_name fs n && not (dynamic_now ()) ->
+    let ty = ann_ty fs.menv f in
+    expect_ty loc ~target:ty (check_expr fs ~expected:ty (A.mk (A.Call (t, [], [])) loc))
   | A.Call (f, args, kws) -> check_call fs ?expected loc f args kws
   (* dynamic code's "%s: %r" % (a, b), an f-string for CPython (of typed values: percent_format; %a is the
      runtime's, which reads every value first) *)
