@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """The escape analysis (compiler/ocaml/src/semantic/escape.ml), against CPython, on every way to hand an object on.
 
-    python tests/escape_forms_test.py [--update] [--build [--release] [--cc CC]] [--programs] [--formal PATH] [--jobs N] [--snakehead PATH] [--python PATH]
+    python tests/escape_forms_test.py [--update] [--build [--release] [--cc CC]] [--programs [--shard K/N]] [--formal PATH] [--jobs N] [--snakehead PATH] [--python PATH]
 
 tests/escape_forms.py has a form for each of them: a call of each kind, each operator and special method, a store,
 a return, a narrowed read. Each makes one program where what is handed the object keeps it and one where it only reads
@@ -30,6 +30,7 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import shard
 from escape_forms import FORMS, HEAD
 from oracle import require_oracle
 
@@ -141,6 +142,32 @@ def kinds() -> set[str]:
     return out
 
 
+def of_programs(snakehead: Path, python: str, part: shard.Shard, jobs: int) -> int:
+    """The tests' own programs, asked of the oracle; how many places it finds wrong."""
+    failed = 0
+
+    def claims(f: Path) -> tuple[list[str], str]:
+        c = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--escapes", str(f)], capture_output=True, text=True)
+        try:
+            bad, n = held(python, f, c.stdout)
+        except subprocess.TimeoutExpired:
+            return [], "timeout"
+        return [f"{f.relative_to(ROOT).as_posix()}:{b}" for b in bad], n
+    files = part.of([f for d in ("cases", "infer", "corpus", "escapes") for f in sorted((ROOT / "tests" / d).glob("*.py"))])
+    seen = objects = sites = slow = 0
+    with ThreadPoolExecutor(jobs) as pool:
+        results = list(pool.map(claims, files))
+    for bad, n in results:
+        for b in bad:
+            print(f"FAIL {b}")
+            failed += 1
+        slow += n == "timeout"
+        if m := re.match(r"watched: (\d+) objects at (\d+) of (\d+) sites", n):
+            objects, seen, sites = objects + int(m[1]), seen + int(m[2]), sites + int(m[3])
+    print(f"{len(files)} programs ({slow} too slow): {objects} objects watched, at {seen} of the {sites} sites in a frame")
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -151,11 +178,14 @@ def main() -> int:
     ap.add_argument("--cc", default="clang")
     ap.add_argument("--formal", type=Path)
     ap.add_argument("--programs", action="store_true")
+    shard.add_option(ap)   # (of --programs' files; the forms are the first part's)
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
     args = ap.parse_args()
     args.snakehead = args.snakehead.resolve()
     require_oracle(args.python)
-    failed = 0
+    failed = of_programs(args.snakehead, args.python, args.shard, args.jobs) if args.programs else 0
+    if args.shard.k > 1:
+        return 1 if failed else 0
     forms = [(n, a) for n in FORMS for a in (("keeps", "reads") if "@" in FORMS[n] else ("does",))]
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(args.jobs) as pool:
         def one(form: tuple[str, str], untyped: bool) -> tuple[str, list[str], set[str]]:
@@ -238,24 +268,6 @@ def main() -> int:
                     print(f"FAIL snakehead-formal: {line}")
                     failed += 1
             print(r.stdout.splitlines()[-1] if r.stdout else r.stderr)
-        if args.programs:
-            def claims(f: Path) -> tuple[list[str], str]:
-                c = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--escapes", str(f)], capture_output=True, text=True)
-                try:
-                    bad, n = held(args.python, f, c.stdout)
-                except subprocess.TimeoutExpired:
-                    return [], "timeout"
-                return [f"{f.relative_to(ROOT).as_posix()}:{b}" for b in bad], n
-            files = [f for d in ("cases", "infer", "corpus", "escapes") for f in sorted((ROOT / "tests" / d).glob("*.py"))]
-            seen = objects = sites = slow = 0
-            for bad, n in pool.map(claims, files):
-                for b in bad:
-                    print(f"FAIL {b}")
-                    failed += 1
-                slow += n == "timeout"
-                if m := re.match(r"watched: (\d+) objects at (\d+) of (\d+) sites", n):
-                    objects, seen, sites = objects + int(m[1]), seen + int(m[2]), sites + int(m[3])
-            print(f"{len(files)} programs ({slow} too slow): {objects} objects watched, at {seen} of the {sites} sites in a frame")
     return 1 if failed else 0
 
 

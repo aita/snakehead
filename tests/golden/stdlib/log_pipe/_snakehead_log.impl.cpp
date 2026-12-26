@@ -694,6 +694,7 @@ void configure(Optional<Int> level, Optional<dict<str, Int>> levels, fn<void(Rec
                 }
             }
         }
+                SNK_CHECK(356);
     }
     if (redact != none) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))

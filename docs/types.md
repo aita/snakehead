@@ -7,7 +7,7 @@ built in C++; you can pass over those parts. To start with Snakehead, read the [
 
 | Supported | Not yet, among others |
 |---|---|
-| inference of the hints you leave out; `T \| None` and unions, narrowed by tests and `match` | a generic Protocol, or one with properties |
+| inference of the hints you leave out; `T \| None` and unions, narrowed by tests and `match` | a generic Protocol whose argument is not written |
 | generics (`def f[T]`, `class Box[T]`), type aliases (`type Name = ...`) | type parameters of an alias, or with a default |
 | closures, lambdas, `*args`, `**kwargs` of one type, many decorators | decorators on generators and `async def` |
 | `Enum`, `NamedTuple`, `TypedDict`, `Literal`, `NewType`, `Protocol`, `overload` | generic protocols, `runtime_checkable`, overloads of `__init__` |
@@ -1181,9 +1181,24 @@ the class gives it, or a field that every path of `__init__` sets, of its type o
 value's wrapper has a virtual function for it. On the VM it is found by name (`attr.get`). An attribute of a Protocol can be
 assigned, so a property of the class does not give one.
 
-Not yet: generic Protocols (`class SupportsLess[T](Protocol)`), Protocol dunder methods,
+**A generic Protocol, given its argument** (`tests/cases/protocol_generic.py`, `protocol_generic_forms.py`,
+`tests/modules/genericprotocols`): `Source[int]` is a Protocol of its own, whose members are those of `class Source[T](Protocol)` with `int` in the
+place of `T` (`Types.protocol_instance`); all that is said of Protocols here holds of it. It is made where a hint first names it, once
+in the program, and is `Source_int_` in the C++. It belongs to the Protocol's module, or, where an argument is a class of another, to the
+module that first names it. A `Source[Dog]` is given where a `Source[Animal]` is expected as another conforming object is, in a new wrapper; a
+`list[Source[Dog]]` is no `list[Source[Animal]]`. A Protocol may name an instance among its bases.
+
+**A class that names Protocols among its bases** (`class File(Base, Reader, Source[int])`, `tests/cases/protocol_among_bases.py`): the methods
+of a Protocol have no body here, so a class has nothing from it; its one other base is its base. A method that the class leaves out is an
+abstract one of its own (`Decl.leave_out`): its other methods may call it, a class below may have it, and to make an object of the class is an
+error, as in mypy, where CPython makes one whose method gives None (`tests/cases/protocol_left_out.py`, `tests/rejects/protocol_left_out*.py`).
+One that returns None is there as CPython has it (mypy takes it for left out too). An attribute that is left out is an error where an object is
+made. What the class has in another form than the Protocol asks is an error at its statement. `super().m()` of a method that has no body is an
+error, of a Protocol's or of an abstract class's (`...` alone), unless it returns None.
+
+Not yet: a Protocol given a type parameter of a function or a class (`def first[T](s: Source[T]) -> T`), None as the argument, Protocol dunder methods,
 a property's setter, or a value of the class (`name = "a"` in its body) as a property; a value struct (a frozen dataclass or NamedTuple of
-values) or a host class as a conformer; explicit inheritance from a Protocol; a value held as a
+values) or a host class as a conformer; an attribute of a Protocol read through a class that leaves it out; a value held as a
 Protocol where a union that also has a class conforming to it is expected (it is a wrapper, whose
 object `isinstance(x, C)` of the union would not see). `isinstance(s, C)` of a value held as a
 Protocol asks the object the wrapper holds (`snk_object_()`, `snakehead::proto_object`) and narrows
@@ -1383,7 +1398,7 @@ program prints.
 | Declarations | `Final`, `ClassVar`, `final`, `override`, `overload`, `TypeAlias`, `type X = ...`, `NewType` over int, float, str and bytes | `type X[T] = ...`, a recursive alias, `NewType` over a class or a container, `no_type_check`, `dataclass_transform` |
 | Type parameters | `def f[T]`, `class C[T]`, bounds, lists of types, `[**P]`, `TypeVar`, `ParamSpec`, `Generic` | a default (PEP 696), `*Ts`, `TypeVarTuple`, `Unpack`, `Concatenate`, an `R[int]` where an `R[float]` is expected, a call of a `type[T]` |
 | Callables, iterables | `Callable[[A], B]`, `Iterator`, `Iterable`, `Sequence`, `Mapping` (of a parameter), `Generator`, `Coroutine`, `Hashable` (a bound) | `Callable[..., R]`, `Sized`, `Buffer`, `Awaitable`, `AbstractContextManager`, `tuple[int, *tuple[str, ...]]`, `**kw: T` |
-| Protocols | methods, several bases, one as a bound, a parameter or a stored value, properties without a setter | generic ones, `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
+| Protocols | methods, several bases, one as a bound, a parameter or a stored value, properties without a setter, generic ones with their argument written | `__call__`, `runtime_checkable`, `get_protocol_members`, `is_protocol` |
 | Numbers | `SupportsInt`, `SupportsFloat`, `SupportsAbs`, `SupportsIndex` (above) | |
 | Structures | `NamedTuple` and `TypedDict` as a class and as a call, `total=`, `Required`, `NotRequired`, `ReadOnly`, a TypedDict below others of its module | a generic `NamedTuple`, `is_typeddict` |
 | Files, patterns | `IO`, `TextIO`, `BinaryIO`, `re.Pattern`, `re.Match` | |

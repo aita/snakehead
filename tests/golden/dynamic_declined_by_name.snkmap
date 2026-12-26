@@ -21,16 +21,16 @@ g 208
 209 36 return a / b
 g 211
 212 36 return a / b
-g 235
-236 36 return a / b
-g 239
-240 36 return a / b
-g 242
-243 36 return a / b
-g 245
-246 36 return a / b
-g 248
-249 36 return a / b
+g 234
+235 36 return a / b
+g 238
+239 36 return a / b
+g 241
+242 36 return a / b
+g 244
+245 36 return a / b
+g 247
+248 36 return a / b
 file dynamic_declined_by_name.impl.cpp dynamic_declined_by_name.py
 22 8 def __init__(self, n):
 24 9 self.n = n
@@ -106,12 +106,12 @@ f 270 277 104 taken
 293 47 for a in [A(1), A(2)]:
 303 48 print(div(a, 1), div(a, a), add(a, 1))
 319 51 print(less(T(), T()))
-323 52 print(A(1) / 2)
-330 86 for x in [M(1), M(2), 5]:
-346 87 print(eq(M(1), x))
-354 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
-371 108 for o in [M(1)]:
-380 109 f = taken(o)
-386 110 print(f(3), f(M(1)))
-f 281 396 1 <module>
-400 0 
+322 52 print(A(1) / 2)
+329 86 for x in [M(1), M(2), 5]:
+345 87 print(eq(M(1), x))
+353 101 print(lt(M(1), M(2)), lt(M(1), None), M(1) <= M(1), le(M(1), 4))
+370 108 for o in [M(1)]:
+379 109 f = taken(o)
+385 110 print(f(3), f(M(1)))
+f 281 395 1 <module>
+399 0 

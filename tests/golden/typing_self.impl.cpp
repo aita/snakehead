@@ -659,7 +659,7 @@ void main()
         py::close_generator(File_lines_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(File_lines_1, x); SNK_PASS();
     py::print(snk_u_8, snk_u_9, comp_2);  SNK_DROP(comp_2, snk_u_8, snk_u_9); SNK_CHECK_GC(157);
-    py::print(Vec{}.unit() + Vec{2, 3}, Vec{1, 2}.times(3));  SNK_CHECK_GC(158);
+    py::print(Vec{}.unit().operator+(Vec{2, 3}), Vec{1, 2}.times(3));  SNK_CHECK_GC(158);
     Tree* t = py::init_rooted(tree_obj.make(), 1,
             py::init_rooted(py::make<Tree>(), 2, nullptr, nullptr),
             py::init_rooted(py::make<Tree>(), 3,

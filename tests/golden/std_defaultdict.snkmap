@@ -30,39 +30,37 @@ g 266
 360 417 factory = self.default_factory
 364 418 if key in self._d or factory is None:
 367 419 return self._d[key]
-372 420 value = factory()
-374 421 self._d[key] = value
-375 422 return value
-379 424 def __setitem__(self, key: K, value: V, /) -> None:
-383 425 self._d[key] = value
-387 427 def __delitem__(self, key: K, /) -> None:
-391 428 del self._d[key]
-395 430 def __repr__(self) -> str:
-401 431 shown = "None" if self.default_factory is None else self._shown
-403 432 if self._in_repr:   # it holds itself, as a value whose repr shows it
-404 433 return f"defaultdict({shown}, {{...}})"
-406 434 self._in_repr = True
-407 435 try:
-409 436 return f"defaultdict({shown}, {self._d!r})"
+372 421 return self._d.setdefault(key, factory())
+379 423 def __setitem__(self, key: K, value: V, /) -> None:
+383 424 self._d[key] = value
+387 426 def __delitem__(self, key: K, /) -> None:
+391 427 del self._d[key]
+395 429 def __repr__(self) -> str:
+401 430 shown = "None" if self.default_factory is None else self._shown
+403 431 if self._in_repr:   # it holds itself, as a value whose repr shows it
+404 432 return f"defaultdict({shown}, {{...}})"
+406 433 self._in_repr = True
+407 434 try:
+409 435 return f"defaultdict({shown}, {self._d!r})"
 l 408 412
-413 438 self._in_repr = False
+413 437 self._in_repr = False
 l 413 414
-415 435 try:
-423 440 def popitem(self) -> tuple[K, V]:
-428 446 return self._d.popitem()
-434 448 def copy(self) -> "defaultdict[K, V]":
-439 450 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
-447 452 def __copy__(self) -> "defaultdict[K, V]":
-452 454 return self.copy()
-457 456 def __eq__(self, other: object) -> bool:
-463 459 return self._d == other._d
-468 461 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-473 462 d = self.copy()
-474 463 d._d.update(value)
-475 464 return d
-479 466 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-483 467 self._d.update(value)
-484 468 return self
+415 434 try:
+423 439 def popitem(self) -> tuple[K, V]:
+428 445 return self._d.popitem()
+434 447 def copy(self) -> "defaultdict[K, V]":
+439 449 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+447 451 def __copy__(self) -> "defaultdict[K, V]":
+452 453 return self.copy()
+457 455 def __eq__(self, other: object) -> bool:
+463 458 return self._d == other._d
+468 460 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+473 461 d = self.copy()
+474 462 d._d.update(value)
+475 463 return d
+479 465 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+483 466 self._d.update(value)
+484 467 return self
 509 49 def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
 550 50 i = 0
 551 51 while True:

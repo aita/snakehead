@@ -242,6 +242,10 @@ python tests/corpus_test.py --poison-freed          # the same with every freed 
 python tests/planted_test.py                        # --store-entry and --assert-ranges in one build: each finds a fault planted for it
 python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.14's own test methods, one by one: a measure,
                                                     # not a pass or fail (docs/cpython-survey.md)
+python tests/typing_suite.py [--update]             # the conformance tests of python/typing through check, held against
+                                                    # tests/typing_suite.status (docs/typing-conformance.md)
+python tests/pypy_apptests.py [--update]           # PyPy's app-level tests, one a program, as dynamic code, held against
+                                                    # tests/pypy_apptests_vm.status, --engine cpp against _cpp.status (docs/pypy-apptests.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
@@ -321,6 +325,7 @@ python tests/selfhost_test.py [--compiled]          # compiler/python/: the port
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
 python tests/test_command_test.py [--native | --vm] [--dev]  # snakehead test: each test's verdict as CPython's, or refused by name
+python tests/pytested_test.py [--native | --vm] [--dev]  # its pytest core: the same names, order and outcomes as the real pytest's
 python tests/border_test.py [--release] [--stress]  # a program compiled to C++ with the VM in it: values passed both ways
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
@@ -418,7 +423,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
   `snakehead.ffi`; and in the jobs `sample-*`, for MSVC, WebAssembly, GCC, the module form and the debug checks, the programs whose own files
   changed since the last green push, with a seventh of all, another one each push. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
-  of the long jobs (`TURN`). `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
+  of the long jobs (`TURN`). Three variants of the corpus (`WEEK`) are in the full set alone. `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
   at once. A push to another branch runs nothing unless its last commit asks.
 - **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`
   start `ci.yml` on the newest branch `0.N`: the turn after the last night's, and on Sundays `full`. By hand:
@@ -428,14 +433,17 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   fails if one run fails, and its summary says how many did.
 - **The results.** `CI result` is the run's: its summary lists each thing that failed once, with the jobs it failed in. `Release result` is there
   only in a run that has every job, and is what `tag.sh` asks for. `tests/ci_test.py` tests these rules.
-- **Results that carry over** (ci.py, "results that carry over"). On a push and for a release a job's part does not run where one with the same key passed
+- **Results that carry over** (ci.py, "results that carry over"). On a push, at night and for a release a job's part does not run where one with the same key passed
   in the last 14 days. The key is a digest of the commit's files but those that `UNSEEN` says the job cannot see (a new file is in every key), its commands and
   the runner's image. In the corpus jobs that do run, a program is left out whose own key has passed: its files, the C++ this compiler generates for it
   (`corpus_test.py --record`, `--passed`), and all that `UNSEEN_BY_PROGRAMS` does not name. A key that has failed too is carried only after a run of
-  the job with `x20` that passed. The nights and `full` carry nothing, and name what failed though its key had passed: either it is flaky, or the key misses an
+  the job with `x20` that passed. `full`, on Sundays, carries nothing, and names what failed though its key had passed: either it is flaky, or the key misses an
   input. `python .github/ci/ci.py verify "ubuntu24 VERSION" "win22 VERSION"` says for the commit at hand where each job has passed.
 - **The forms to distribute.** `ship-linux`, of the night's set, runs `build_kinds_test` and `pack_test` with one
   shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
+- **Outside suites.** `typing_suite` runs on each push (in `programs-clang`), and with `pypy_apptests` in the night's `suites`; `pypy_apptests --engine cpp` in every third (`suites-cpp`). Their
+  files are fetched at a commit the tools name and kept in the CI's cache. Where that fetch fails a push skips the suite, with a warning
+  on the run (`--skip-unfetched`); the night's job, which a release has too, fails.
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several

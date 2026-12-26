@@ -138,7 +138,7 @@ inline const py::dyn::ClassTable snk_dyn_Fast_{&Fast::descriptor, snk_dyn_Fast_f
         [](Object* o) -> Any* { return &static_cast<Fast*>(o)->dyn_attrs_; }, snk_dyn_Fast_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Fast>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Fast>(), a0_))); },
         "Fast.__init__", 0, nullptr, 0, &py::dyn::clone_object<Fast>};
 inline const bool snk_dyn_Fast_registered_ = py::dyn::register_class(&snk_dyn_Fast_);
 

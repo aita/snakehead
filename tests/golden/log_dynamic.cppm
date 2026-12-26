@@ -93,8 +93,8 @@ inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1
         snk_dyn_P_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0]))); }, "P.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<P>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0]))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)

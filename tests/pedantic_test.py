@@ -143,7 +143,9 @@ def outputs(snakehead: Path, case: Path) -> str:
     for options in [[], ["--pedantic"], *(["--pedantic", *line.split()] for line in own)]:
         r = run(snakehead, "check", "--no-ast-compare", rel, *options)
         # (a module found by paths= is named by its whole path)
-        said = r.stderr.replace(f"{ROOT.as_posix()}/", "").replace("/./", "/")
+        # (on Windows with both kinds of slash)
+        said = re.sub(r"^\S+\.py(?=:\d)", lambda m: m[0].replace("\\", "/"), r.stderr, flags=re.M)
+        said = said.replace(f"{ROOT.as_posix()}/", "").replace("/./", "/")
         out.append(f"$ {' '.join(options) or '(no option)'}\n{said}exit {r.returncode}\n")
     return "\n".join(out)
 

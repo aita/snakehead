@@ -180,8 +180,8 @@ inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2
         [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, snk_dyn_D_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<D>(), a0_))); }, "D.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<D>};
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_))); },
+        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 // the names of class Piles for dynamic code (snakehead::dyn::ClassTable)
@@ -195,7 +195,7 @@ inline const py::dyn::Field snk_dyn_Piles_fields_[] = {
         [](const Any& v) -> Optional<list<D*>> {
          return [](const Any& o) -> Optional<list<D*>> { return o.is_none()
         ? Optional<list<D*>>(std::monostate{})
-        : Optional<list<D*>>(py::dyn::to_list_by<D*>(o, "list[D | None]",
+        : Optional<list<D*>>(py::dyn::to_list_by<D*, true>(o, "list[D | None]",
         [](const Any& x) -> D* { return py::dyn::to_object<D>(x, true); })); }(v); });
         if (py::raised()) return; static_cast<Piles*>(o)->piles =
         py::stored<Optional<list<D*>>>(o, x); }},
@@ -225,7 +225,7 @@ inline const py::dyn::ClassTable snk_dyn_Piles_{&Piles::descriptor, snk_dyn_Pile
         snk_dyn_Piles_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Piles*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Piles>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Piles>()))); },
         "Piles.__init__", 0, nullptr, 0, &py::dyn::clone_object<Piles>};
 inline const bool snk_dyn_Piles_registered_ = py::dyn::register_class(&snk_dyn_Piles_);
 
@@ -255,8 +255,8 @@ inline const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, snk_dyn_Late_f
         snk_dyn_Late_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Late>()))); }, "Late.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Late>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Late>()))); },
+        "Late.__init__", 0, nullptr, 0, &py::dyn::clone_object<Late>};
 inline const bool snk_dyn_Late_registered_ = py::dyn::register_class(&snk_dyn_Late_);
 
 // the names of class Cells for dynamic code (snakehead::dyn::ClassTable)
@@ -272,9 +272,16 @@ inline const py::dyn::Field snk_dyn_Cells_fields_[] = {
         static_cast<Cells*>(o)->cells = py::stored<list<Optional<Int>>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
          return py::dyn::field_list(o, static_cast<Cells*>(o)->cells, set, fill); }},
-    {"rows",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'rows' of a 'Cells'"), Any(); }, nullptr},
+    {"rows", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Cells*>(o)->rows); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<dict<str, list<Int>>> { return o.is_none()
+        ? Optional<dict<str, list<Int>>>(std::monostate{})
+        : Optional<dict<str, list<Int>>>(
+        py::dyn::to_dict_by<str, list<Int>>(o, "dict[str, list[int]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> list<Int> { return py::dyn::to_list_int(x); })); }(v);
+        if (py::raised()) return; static_cast<Cells*>(o)->rows =
+        py::stored<Optional<dict<str, list<Int>>>>(o, x); }},
 };
 inline const py::dyn::Param snk_dyn_Cells_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_Cells_methods_[] = {
@@ -292,7 +299,7 @@ inline const py::dyn::ClassTable snk_dyn_Cells_{&Cells::descriptor, snk_dyn_Cell
         [](Object* o) -> Any* { return &static_cast<Cells*>(o)->dyn_attrs_; }, snk_dyn_Cells_init_,
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Cells>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cells>(), a0_))); },
         "Cells.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cells>};
 inline const bool snk_dyn_Cells_registered_ = py::dyn::register_class(&snk_dyn_Cells_);
 

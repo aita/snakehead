@@ -64,7 +64,11 @@ def last_line(text: str) -> str:
 # Programs of corpus_test the VM runs differently, for a reason the design note gives (none now).
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
-CORPUS_KNOWN: set[str] = set()
+CORPUS_KNOWN: set[str] = {
+    "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
+    "dyn_typed_none_sets",   # a typed set is a set of dynamic code on the VM, which takes any element, as CPython's (docs/design/typed-tables.md)
+    "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
+}
 
 
 # (programs whose hosts the VM can call: free functions, host classes of a header and of a module,
@@ -457,6 +461,7 @@ def twins() -> int:
         defined = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)) and not n.name.startswith("_")}
         defined -= {"CacheInfo", "DictBase"}   # (functools._CacheInfo; the base the runtime knows)
         defined -= {"KeysView", "ValuesView", "ItemsView", "odict_keys", "odict_values", "odict_items"}   # (what keys() and the others give)
+        defined -= {"mappingproxy"}   # (what Pattern.groupindex gives)
         if defined != names:
             print(f"FAIL twins: {name}: {sorted(defined ^ names)}")
             bad += 1

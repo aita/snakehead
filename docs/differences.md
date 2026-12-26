@@ -201,9 +201,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `vars()` is a new dict, not the live `__dict__`, iterated at
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
-- In dynamic code the attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
-  `__suppress_context__`, a `__traceback__` of None, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`). Setting another of theirs after
-  `__init__` (`msg` or `lineno` of a class below `SyntaxError`, `name` below `ImportError`, `__notes__`) is a TypeError that says so.
+- The attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
+  `__suppress_context__`, `__traceback__`, in dynamic code to None alone, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`): `self.code = n`
+  below `SystemExit` makes no field, so `e.code` is an `int | str | None` in typed code, as mypy has it, and a hint of the program's own on it is a
+  compile-time error (`tests/rejects/exception_attribute_annotated.py`). Those that `str()` shows and that are not held here (`msg` below `ImportError`;
+  `msg`, `filename` and `lineno` below `SyntaxError`; a `UnicodeError`'s) are refused in an `__init__` (`exception_attribute_shown.py`); in dynamic code, setting them, or
+  `name` below `ImportError` or `__notes__`, after `__init__` is a TypeError that says so.
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.
@@ -313,8 +316,12 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   is the int, and an int in a `list[float]` the float. A list of tuples takes no new item from
   dynamic code yet, a `TypeError` too.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
-  generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
+  generator gives; one given to a callback refuses the change with a
   `TypeError`.
+- A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
+  another type, a `TypeError` that says so; `None` only where the hint has `| None`. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
+  hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
+  it is a `TypeError`. `pop()` of such a set by dynamic code is one too. In the VM a typed dict in dynamic code is still a `TypeError` ([design/typed-tables.md](design/typed-tables.md)).
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
   `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
   CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.

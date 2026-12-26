@@ -1246,7 +1246,7 @@ Logger* getLogger(Optional<str> name)
             }
         }
     }
-            SNK_DROP(child, name, other, prefix);
+            SNK_DROP(child, name, other, prefix); SNK_CHECK(349);
     // L353: return logger
     Logger* tmp_21 = py::dyn::to_object<Logger>(logger, false);  SNK_CHECK(353);
     return tmp_21;
@@ -1359,6 +1359,7 @@ void basicConfig(dict<str, Any> kwargs)
             }
         }
     }
+            SNK_CHECK(366);
     // L371: if root.handlers:
     //           return
     SNK_REQUIRE(py::var_is_set(logging::snk_h_set_root, py::FaultKind::NameError,

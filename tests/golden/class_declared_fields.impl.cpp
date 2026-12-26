@@ -176,6 +176,7 @@ str listed(Point* p)
                     SNK_KEEP(out_);
         }
     }
+            SNK_CHECK(110);
     return py::own::share(out_, out_room);
 }
 

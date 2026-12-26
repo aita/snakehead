@@ -473,7 +473,8 @@ and bkind =
   | WrapFixed of fixed  (** i32(x), wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
-          (next(g, default)), "send", "throw", "close" *)
+          (next(g, default)), "send", "throw", "close"; "copy": a copy of it, or None where
+          another function made it than the second argument (itertools.tee) *)
   | Round  (** round(x) of a float: an int *)
   | RoundDigits of ty  (** round(x, n) of an int or a float (the type) *)
   | DivMod of ty  (** divmod(a, b) of ints or floats (the type) *)
@@ -1463,7 +1464,9 @@ let evaluated (x : expr) =
   let given xs order =
     let a = Array.of_list xs in
     let first = List.filter (fun i -> i >= 0 && i < Array.length a) order in
-    List.map (Array.get a) (first @ List.filter (fun i -> not (List.mem i first)) (List.init (Array.length a) Fun.id)) in
+    let named = Array.make (Array.length a) false in   (* (a table's display has thousands) *)
+    List.iter (fun i -> named.(i) <- true) first;
+    List.map (Array.get a) (first @ List.filter (fun i -> not named.(i)) (List.init (Array.length a) Fun.id)) in
   match x.e with
   | Call (_, xs, order) -> given xs order
   | CallValue (c, xs, order) -> c :: given xs order

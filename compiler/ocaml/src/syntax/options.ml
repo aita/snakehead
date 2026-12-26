@@ -73,7 +73,7 @@ let table =
     valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=...";
     flag Machine "explain" ~cpp:true;
     flag Machine "timings" ~cpp:true ]
-  @ List.map (flag Machine) [ "run"; "module"; "from-hir"; "analyse"; "typed"; "no-ast-compare"; "effects"; "escapes"; "checks"; "no-relations"; "relations"; "ranges";
+  @ List.map (flag Machine) [ "run"; "module"; "for-tests"; "from-hir"; "analyse"; "typed"; "no-ast-compare"; "effects"; "escapes"; "checks"; "no-relations"; "relations"; "ranges";
                               "opts"; "values"; "show-inferred"; "emit-annotated"; "show-options" ]
 
 let find name = List.find_opt (fun o -> o.name = name) table

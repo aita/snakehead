@@ -175,7 +175,7 @@ ok       test_total
 FAILED   test_no_such_item
 Traceback (most recent call last):
   ...
-refused  test_counts: module 'shop' has no attribute 'counts' that a loaded module can use: its result is of type dict[str, int] (Snakehead)
+refused  test_first: module 'shop' has no attribute 'first' that a loaded module can use: it is generic (Snakehead)
 1 passed, 1 failed, 1 refused
 ```
 
@@ -184,19 +184,28 @@ refused  test_counts: module 'shop' has no attribute 'counts' that a loaded modu
 - **The tests** are those that pytest collects, in its order: the functions `test*` in the files `test_*.py` and `*_test.py` beside the program and in all
   directories below, but for hidden ones, `build`, `dist`, `node_modules`, `venv` and a virtual environment. `__test__ = False` leaves a file, a class or a function out. A module
   beside a test file that it imports is compiled with it. The exit status is pytest's: 0 if every test passed, 1 if one failed or was refused, 2 if a
-  file raised when it was imported or does not parse, 4 if a file that is named is not there, 5 if there is no test.
+  file raised when it was imported, does not parse or has a test with a `yield`, 4 if what is named is not there or the text of `-k` is no expression, 5 if there is no test.
 - **One process** imports all the files and then runs all their tests, as pytest does: a test sees what those before it did to the program. If a file raises when it is
   imported, no test runs, but with `--continue-on-collection-errors` those of the other files do. `--each-file` gives each file
   a process of its own, for tests that must not depend on another file. If a test ends the process, the run says which one and fails.
-- **An exception that is expected** is written with `try`, `except` and `else`, as above. `assert`'s message is a `str`.
+- **An exception that is expected** is written with `try`, `except` and `else`, as above, or with `pytest.raises`. `assert`'s message is a `str`.
+- **`import pytest`** gives a module of Snakehead's own with pytest's core ([design/test-pytest.md](design/test-pytest.md)); CPython finds the real one for the same file:
+  - `pytest.raises(E, match=...)`, also with a tuple and as `raises(E, f, *args)`; `pytest.approx` of numbers and of lists, tuples and dicts of them;
+  - `pytest.mark.parametrize`, stacked, with `ids=` and `pytest.param`, and with pytest's names (`test_x[1-a]`); `mark.skip`, `skipif`, `xfail`, marks of your own; `skip()`, `fail()`, `xfail()`;
+  - classes `Test*`, `setup_module`, `setup_class`, `setup_method`, `setup_function` and their teardowns, `pytestmark`.
+  There are no fixtures yet. What pytest has and this has not is refused by name. The first test file that has `import pytest` builds the program for the tests again with `--native`, once.
+- **`-k EXPR`** runs the tests whose names match (`-k "cart and not slow"`), `-x` stops at the first failure, and `tests/test_shop.py::TestCart::test_add` names one. What is
+  named runs in the order given, each test once.
+- **A class's attribute** that a test sets (`shop.Cart.rate = 5`) is a variable for the program in the build for the tests. The class must be named there, and the attribute be its own.
 - **After a change of a test** no C++ is compiled: the next run starts in less than a second. A change of the program compiles its C++ again and links it with the
   VM, which takes most of a minute with `--release`; `--native --dev` is faster to build, and tests the dev build's C++. The first build compiles the VM too.
 - **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
-  the test caught the exception. The exit status is 1. These are refused:
-  - what is no test yet: a function with parameters (there are no fixtures), a class of tests, `async def`, a generator, a file with `setup_module()`,
-    `setup_function()` or their like, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
-  - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `pytest`, `unittest`, `json`, `os` or `re`;
-  - a function or method with a type that dynamic code has no form for (`dict[str, int]`, `set[str]`), a generic function or class;
+  the test caught the exception. The exit status is 1. A refused test
+  may end early, and what it would have set for the tests after it is not set then: a failure in the same file says `after a refused test`. These are refused:
+  - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a class
+    of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
+  - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
+  - a generic function or class; without `--native`, a dict with a hint of its types (`dict[str, int]`) that a test reads or gives;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
   - reading a list of the test's that typed code keeps (`node.names = mine`) after typed code has changed its copy: read `node.names`. The same for a
@@ -204,7 +213,7 @@ refused  test_counts: module 'shop' has no attribute 'counts' that a loaded modu
   - `is` between two tuples, and with `--native` between two objects of a frozen dataclass or a `NamedTuple` that the program holds by value: compare them with `==`;
   - what CPython's objects, classes, functions and modules have and Snakehead's do not (`setattr()` of a new name, `obj.__dict__["x"] = 1`, `f.calls = 0` of a function,
     `vars(module)`), also where `hasattr()` asks for it. A name with two underscores at each end that is not there is refused whatever it is;
-  - setting an attribute of a class, calling a static or class method on the class itself (`app.Shop.open()`; on an object it runs), and a property read from the class;
+  - setting a new attribute of a class, or a base's through a class derived from it, and a property read from the class;
   - an int that a float cannot hold exactly, given where a hint says `float`;
   - **replacing something of the program** (monkeypatching): its functions, classes, methods, an attribute that the class does not have, and with `--native`
     its variables too. The compiled code calls and reads them directly and would not see it. Let the program take what a test

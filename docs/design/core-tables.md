@@ -283,7 +283,7 @@ source is the system's (`getrandom` without waiting, `getentropy`, `BCryptGenRan
 
 What the building settled (2026-12-26):
 
-- **The number is read as CPython reads it**, by `strtoul`: `" 7"` and `"+5"` are seeds, `"1 "`, `"-1"` and `"4294967296"` are not. The message is CPython's with this variable's name, `Fatal error: SNAKEHEAD_HASH_SEED must be "random" or an
+- **The number is read as CPython reads it**, by `strtoul`: `" 7"` and `"+5"` are seeds, `"1 "`, `"-1"` and `"4294967296"` are not (on Windows, whose `long` has 32 bits, CPython takes `"-1"` for 4294967295). The message is CPython's with this variable's name, `Fatal error: SNAKEHEAD_HASH_SEED must be "random" or an
   integer in range [0; 4294967295]`, and the program ends with status 1 as CPython's does. CPython reads its variable as it starts, so there a program that hashes no str is
   stopped as well.
 - **On macOS nobody has compiled it** (accepted, 2026-12-26): the secret comes from `getentropy` there, and neither the CI nor a developer has a Mac.

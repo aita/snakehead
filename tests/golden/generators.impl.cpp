@@ -343,6 +343,11 @@ bool values::snk_h_step(Int& out)
         case 1:;  SNK_LEAVE_CHECK(64);
         }
                 SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 63);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
         k_seq_1 = d;
         k_it_1 = k_seq_1.begin();  SNK_GC();
         while (k_it_1 != k_seq_1.end()) {  SNK_GC();
@@ -355,6 +360,11 @@ bool values::snk_h_step(Int& out)
         case 2:;  SNK_LEAVE_CHECK(66);
         }
                 SNK_GC();
+        if (py::raised()) {
+            py::tb_here(&fn_, 65);  SNK_GC();
+            state = -1;
+            return py::raised_out(this);
+        }
     }
     state = -1;
     return false;

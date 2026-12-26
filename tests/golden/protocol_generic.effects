@@ -1,0 +1,23 @@
+Source[int].get: noraise; noalloc
+Source[int].put: noraise; noalloc
+Source[Dog].get: noraise; noalloc
+Source[Dog].put: noraise; noalloc
+Named[str, list[float]].value: noraise; noalloc
+Source[str].get: noraise; noalloc
+Source[str].put: noraise; noalloc
+Animal.__init__: noraise; noalloc
+Ints.__init__: noraise; may allocate: line 33 allocates a list
+Ints.get: may raise IndexError; noalloc
+Ints.put: noraise; may allocate: line 40 appends to a list, which can allocate
+Kennel.__init__: noraise; may allocate: line 46 allocates a Dog object (it escapes: stored in a field at line 46)
+Kennel.get: noraise; noalloc
+Kennel.put: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.get: noraise; noalloc
+Box.put: noraise; noalloc
+total: may raise IndexError; may allocate: line 71 calls Ints.put, which appends to a list, which can allocate (line 40)
+dog: noraise; noalloc
+named: noraise; may allocate: line 80 allocates a str
+main: may raise IndexError; may allocate: line 84 calls Ints.__init__, which allocates a list (line 33)
+$init: may raise IndexError; may allocate: line 94 calls main, which calls total, which makes an int that has no range (`s.get()` is a call's result of plain int), which may be a big int, which allocates (line 72)
+$start: may raise IndexError; may allocate: line 94 calls $init, which calls main, which calls total, which makes an int that has no range (`s.get()` is a call's result of plain int), which may be a big int, which allocates (line 72)

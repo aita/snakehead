@@ -2113,7 +2113,54 @@ and stmts_of env ls (s : stmt) : F.stmt list =
   | SuperInit
   | BaseInit _ -> [ stmt env ls s ]
 
-and block env ls l = List.concat_map (stmts env ls) l
+(* What every break of a loop gives a value has one after the loop's else, where the flag (Context.Hidden.broke) says that a break
+   ended it. The verified analysis of raises does not follow flags: such a name is given a value there by the compiler's word,
+   an opaque one of its type, as what a | pattern captures is. *)
+and block env ls (l : stmt list) =
+  match[@warning "-4"] l with
+  | ({ s = ForRange (_, _, _, _, body) | ForList (_, _, body) | ForIter (_, _, body) | While (_, body); _ } as loop)
+    :: ({ s = If ({ e = Not { e = Local b; _ }; _ }, _, []); _ } as last) :: rest when Semantic.Context.Hidden.is_broke b.vname ->
+    let target = match[@warning "-4"] loop.s with ForRange (v, _, _, _, _) | ForList (v, _, _) | ForIter (v, _, _) -> [ v ] | _ -> [] in
+    let given = List.filter (fun (v : var) -> v.vglobal = None && not v.boxed && v != b) (Option.value (at_breaks target body) ~default:[]) in
+    let asked = List.filter (fun (v : var) -> List.exists (exists_stmt (fun s -> List.exists (exists_expr (fun (x : expr) ->
+        match[@warning "-4"] x.e with Local w -> w == v | _ -> false)) (stmt_exprs s))) rest) given in
+    if asked <> [] && env.opq = 0 then outside "a name that every break of a loop gives a value";
+    let after = List.map (function
+        | F.If (c, e, []) -> F.If (c, e, List.map (fun (v : var) -> F.Assign (local env ls v, F.X (F.XOpaque (ty env v.vty, [], [], []), []))) asked)
+        | s -> s) (stmts env ls last) in
+    let first = stmts env ls loop in
+    first @ after @ block env ls rest
+  | s :: rest -> let first = stmts env ls s in first @ block env ls rest
+  | [] -> []
+
+(* The locals that a loop's [body] has given a value at each of its own breaks, those of [set] among them; None: it has none *)
+and at_breaks (set : var list) (body : stmt list) : var list option =
+  let both a b = match a, b with
+    | None, o | o, None -> o
+    | Some a, Some b -> Some (List.filter (fun v -> List.memq v b) a) in
+  let found = ref None in
+  (* what is assigned after the statements; None: nothing runs on *)
+  let rec run set (l : stmt list) : var list option =
+    match[@warning "-4"] l with
+    | [] -> Some set
+    | { s = ForRange (v, _, _, _, b) | ForList (v, _, b) | ForIter (v, _, b); _ } :: { s = If ({ e = Not { e = Local f; _ }; _ }, e, []); _ } :: rest
+      when Semantic.Context.Hidden.is_broke f.vname -> on (both (at_breaks (v :: set) b) (run set e)) rest
+    | s :: rest -> on (step set s) rest
+  and on st rest = Option.bind st (fun set -> run set rest)
+  and step set (s : stmt) : var list option =
+    match[@warning "-4"] s.s with
+    | Assign (v, _) -> Some (v :: set)
+    | If (_, a, b) -> let a = run set a in both a (run set b)
+    | Break -> found := both !found (Some set); None
+    | Continue | Return _ | Raise _ -> None
+    (* (a finally that breaks or goes on itself is followed from what held before) *)
+    | Try (b, hs, o, f) ->
+      let ran = on (run set b) o in
+      let after = List.fold_left (fun acc h -> both acc (run set h.hbody)) ran hs in
+      (match run set f with None -> None | Some _ -> after)
+    | _ -> Some set in
+  ignore (run set body);
+  !found
 
 (* [e] yielded: a row of the generator's *)
 and yielded env ls (e : F.expr) =
@@ -2137,13 +2184,36 @@ and own_unit env (m : meth) = if m.moverrides = [] then unit_index env (UMeth (n
    statement evaluates before it can tell (only literals and locals: the comprehension's
    statements assign only its own locals), so the order of effects and exceptions is CPython's.
    The comprehensions of [x] evaluated first, and [x] with each of them its hidden local. *)
+(* The test that a condition f(x) of a TypeIs[T] ends in (Check.told: [said] is the call, [is] the test, a TypeError where the
+   two differ, then [is]): asked again in the place of the hidden local that holds it, so that the condition says what the
+   test does. The same value: only tests of it and raises come between, and the test reads locals and fields alone. *)
+and told_test (ss : stmt list) (h : var) : expr option =
+  let rec reads (x : expr) = match[@warning "-4"] x.e with
+    | Local v -> v.vglobal = None && not v.boxed
+    | Self -> true
+    | Field (o, _, _) -> reads o
+    | _ -> false in
+  let rec test (x : expr) = match[@warning "-4"] x.e with
+    | IsInstance (a, _) | InstanceOf (a, _) | IsNone (a, _) -> reads a
+    | Not a | Truth a -> test a
+    | And xs | Or xs -> List.for_all test xs
+    | _ -> false in
+  let stops (s : stmt) = match[@warning "-4"] s.s with If (_, [ { s = Raise _; _ } ], []) -> true | _ -> false in
+  let rec from (ss : stmt list) = match[@warning "-4"] ss with
+    | { s = Assign (v, x); _ } :: rest when v == h -> if test x && List.for_all stops rest then Some x else None
+    | _ :: rest -> from rest
+    | [] -> None in
+  from ss
+
 and hoist_expr all (x : expr) : stmt list * expr =
   let pre = ref [] and ok = ref true in
   let rec go (x : expr) : expr =
     match[@warning "-4"] x.e with
     (* (inference compares types only: any of them) *)
     | _ when all && (match[@warning "-4"] x.e with Comp _ -> false | _ -> true) -> map_children go x
-    | Comp (ss, h) when !ok || all -> pre := !pre @ ss; Hir.mk (Local h) x.ty x.loc
+    | Comp (ss, h) when !ok || all ->
+      pre := !pre @ ss;
+      (match told_test ss h with Some test when not all -> { test with loc = x.loc } | _ -> Hir.mk (Local h) x.ty x.loc)
     | Int _ | Bool _ | Str _ | None_ | Float _ -> x
     | Local v when v.vglobal = None -> x
     | Call (c, args, order) when in_order order && (match[@warning "-4"] c with Func _ | Generic _ | Method _ | Super _ | Builtin _ | Ctor _ -> true | _ -> false) ->

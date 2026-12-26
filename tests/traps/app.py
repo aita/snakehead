@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 """What the tests in tests/ are of (tests/test_command_test.py): the things in which typed code differs from CPython's, so that a
 test could pass here and fail there, or the other way round"""
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import NamedTuple
@@ -40,6 +41,20 @@ class Base:
 
 class Sub(Base):
     kind = "sub"
+
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self) -> int: ...
+
+    @classmethod
+    def named(cls, end: str = "!") -> str:
+        return cls.__name__ + end
+
+
+class Square(Shape):
+    def area(self) -> int:
+        return 1
 
 
 @dataclass
@@ -147,7 +162,7 @@ def same_base(b: Base) -> Base:
 
 def main() -> None:
     b = Base(1)
-    print(b.show(), b.twice, Base.three(), Base.make().n, Sub(2).show(), Item("a"), Tagged("b"), Conf(), Pt(1), Color.RED, Base.seen)
+    print(Square().area(), Square.named(), b.show(), b.twice, Base.three(), Base.make().n, Sub(2).show(), Item("a"), Tagged("b"), Conf(), Pt(1), Color.RED, Base.seen)
     g = Bag([1.0], [["a"]])
     g.grow()
     g.undo()

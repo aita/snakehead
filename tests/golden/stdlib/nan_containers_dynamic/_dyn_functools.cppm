@@ -154,8 +154,8 @@ inline const py::dyn::ClassTable snk_dyn_CacheInfo_{&CacheInfo::descriptor,
         snk_dyn_CacheInfo_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<CacheInfo>(), a[0], a[1], a[2], a[3]))); }, "CacheInfo.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<CacheInfo>};
+        py::init_rooted(py::make<CacheInfo>(), a[0], a[1], a[2], a[3]))); }, "CacheInfo.__init__",
+        0, nullptr, 0, &py::dyn::clone_object<CacheInfo>};
 inline const bool snk_dyn_CacheInfo_registered_ = py::dyn::register_class(&snk_dyn_CacheInfo_);
 
 // the names of class _lru_cache_wrapper for dynamic code (snakehead::dyn::ClassTable)
@@ -207,7 +207,7 @@ inline const py::dyn::ClassTable snk_dynp_lru_cache_wrapper_{&_lru_cache_wrapper
         snk_dynp_lru_cache_wrapper_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<_lru_cache_wrapper>(), a[0], a[1], a[2]))); },
+        py::init_rooted(py::make<_lru_cache_wrapper>(), a[0], a[1], a[2]))); },
         "_lru_cache_wrapper.__init__", 0, nullptr, 0, &py::dyn::clone_object<_lru_cache_wrapper>};
 inline const bool snk_dynp_lru_cache_wrapper_registered_ =
         py::dyn::register_class(&snk_dynp_lru_cache_wrapper_);

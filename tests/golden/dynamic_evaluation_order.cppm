@@ -228,7 +228,7 @@ inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Sq
         snk_dyn_Square_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Square>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
         "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Square>};
 inline const bool snk_dyn_Square_registered_ = py::dyn::register_class(&snk_dyn_Square_);
 
@@ -246,7 +246,7 @@ inline const py::dyn::ClassTable snk_dyn_Tile_{&Tile::descriptor, nullptr, 0, sn
         1, nullptr, 0, nullptr, snk_dyn_Tile_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Tile>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tile>(), a0_))); },
         "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tile>};
 inline const bool snk_dyn_Tile_registered_ = py::dyn::register_class(&snk_dyn_Tile_);
 
@@ -269,7 +269,7 @@ inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Row>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>(), a0_, a1_))); },
         "Row.__init__", 0, nullptr, 0, &py::dyn::clone_object<Row>};
 inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 
@@ -284,7 +284,7 @@ inline const py::dyn::Param snk_dyn_Wide_init_[] = {{"names", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Wide_{&Wide::descriptor, nullptr, 0, snk_dyn_Wide_methods_,
         1, nullptr, 0, nullptr, snk_dyn_Wide_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Wide>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wide>(), a[0]))); },
         "Wide.__init__", 0, nullptr, 0, &py::dyn::clone_object<Wide>};
 inline const bool snk_dyn_Wide_registered_ = py::dyn::register_class(&snk_dyn_Wide_);
 

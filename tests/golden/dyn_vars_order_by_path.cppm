@@ -167,6 +167,7 @@ template <> inline list<str> names<Either*>(Either* o)
             comp.append(k);
         }
     }
+            SNK_CHECK(38);
     return comp;
 }
 
@@ -186,6 +187,7 @@ template <> inline list<str> names<Tried*>(Tried* o)
             comp.append(k);
         }
     }
+            SNK_CHECK(38);
     return comp;
 }
 
@@ -205,6 +207,7 @@ template <> inline list<str> names<Below*>(Below* o)
             comp.append(k);
         }
     }
+            SNK_CHECK(38);
     return comp;
 }
 

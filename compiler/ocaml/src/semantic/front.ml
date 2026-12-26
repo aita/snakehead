@@ -1366,10 +1366,13 @@ and imports_name (v : unit_) x =
       | _ -> false) v.parsed.body
 
 (* What name [x] of module [v] stands for, as seen from [u] (which needs [v] loaded): its own
-   definition, or a name its imports bind that it re-exports. *)
-and resolve (v : unit_) x =
+   definition, or a name its imports bind that it re-exports. [through]: one that it does not, too, for the module that gives
+   the program's names to those it loads ([made]): `app.Item` is there in CPython whoever defines Item. *)
+and made (u : unit_) = match !made_module with Some (name, _) -> u.pyname = name | None -> false
+
+and resolve ?(through = false) (v : unit_) x =
   if Hashtbl.mem v.defs x then Some (Def (v.pyname, x))
-  else if hidden v x then None
+  else if hidden v x && not through then None
   else match Hashtbl.find_opt v.names x with
     | Some (t, _) -> Some t
     | None -> Option.map (fun m -> Mod m) (Hashtbl.find_opt v.aliases x)
@@ -1469,7 +1472,7 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
         let found =
           match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve (require st u m loc) x
+          | Some _ -> resolve ~through:(made u) (require st u m loc) x
           | None -> None in
         match found with
         | Some (Def _ as t) -> Some (bind_key u here t loc, tail)
@@ -1565,7 +1568,7 @@ and module_path st (u : unit_) (env : env) (parts : string list) loc =
         let here = prefix ^ "." ^ x in
         let found = match find_file st m with
           | Some _ when still_loading st u m && module_of env here <> None -> None
-          | Some _ -> resolve (require st u m loc) x
+          | Some _ -> resolve ~through:(made u) (require st u m loc) x
           | None -> None in
         match (found, module_of env here) with
         | Some (Mod m'), _ -> walk m' here tail
@@ -3164,6 +3167,11 @@ let judged_ignores (p : program) =
             if i.own && known then Some (file, i) else None)
           (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
 
+(* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
+let reset_generic_tables () =
+  Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
+  Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -3175,7 +3183,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
-  Hashtbl.reset Syntax.Own_member.names;
+  Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let rec go again =
@@ -3303,6 +3311,7 @@ and load_program_once ~again ~project source : program =
   Hashtbl.reset W.top_uses;
   Hashtbl.reset nt_order_used;
   Hashtbl.reset protocol_tvars;
+  reset_generic_tables ();
   Hashtbl.reset pattern_fields;
   Hashtbl.reset Context.erased;
   Hashtbl.reset Context.mod_inits;
@@ -3478,7 +3487,7 @@ and load_program_once ~again ~project source : program =
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
       Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
       Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
-      Context.match_narrowing := []; Narrow.always_so := []; Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is; Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
+      Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
     end;
@@ -3551,6 +3560,12 @@ and load_program_once ~again ~project source : program =
               Hashtbl.replace checked v.pyname m) members ms
         | Some _ -> ()) st.order;
     let modules = List.map (fun (u : unit_) -> Hashtbl.find checked u.pyname) st.order in
+    (* the instances of generic Protocols, each before what its module defines *)
+    let modules = List.map (fun (m : module_) ->
+        match List.filter_map (fun (i : Types.protocol_instance) ->
+            if i.pcls.cmod = m.mod_name && not (List.exists has_type_var i.pargs) then Some (IClass i.pcls) else None) !Types.protocol_instances with
+        | [] -> m
+        | is -> { m with items = is @ m.items }) modules in
     if !Implicit.active then begin
       if Hashtbl.length Anys.added = 0 then Implicit.run_unseen ();
       Implicit.run_postponed ~go_on:(Hashtbl.length Types.mixed_mods > 0) ()

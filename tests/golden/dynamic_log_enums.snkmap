@@ -125,134 +125,134 @@ g 730
 731 254 class StrEnum(Enum):
 g 733
 734 254 class StrEnum(Enum):
-g 865
-866 254 class StrEnum(Enum):
-g 868
-869 254 class StrEnum(Enum):
-g 872
-873 254 class StrEnum(Enum):
-g 875
-876 254 class StrEnum(Enum):
-g 878
-879 254 class StrEnum(Enum):
-g 881
-882 254 class StrEnum(Enum):
-g 884
-885 254 class StrEnum(Enum):
-g 887
-888 254 class StrEnum(Enum):
-g 890
-891 254 class StrEnum(Enum):
-g 893
-894 254 class StrEnum(Enum):
-g 896
-897 254 class StrEnum(Enum):
-g 899
-900 254 class StrEnum(Enum):
-g 902
-903 254 class StrEnum(Enum):
-g 905
-906 254 class StrEnum(Enum):
-g 908
-909 254 class StrEnum(Enum):
-g 911
-912 254 class StrEnum(Enum):
-g 914
-915 254 class StrEnum(Enum):
-g 917
-918 254 class StrEnum(Enum):
-g 920
-921 254 class StrEnum(Enum):
-g 924
-925 254 class StrEnum(Enum):
-g 928
-929 254 class StrEnum(Enum):
-g 932
-933 254 class StrEnum(Enum):
-g 936
-937 254 class StrEnum(Enum):
-g 940
-941 254 class StrEnum(Enum):
-g 944
-945 254 class StrEnum(Enum):
-g 948
-949 254 class StrEnum(Enum):
-g 952
-953 254 class StrEnum(Enum):
-g 956
-957 254 class StrEnum(Enum):
-g 960
-961 254 class StrEnum(Enum):
-g 964
-965 254 class StrEnum(Enum):
-g 968
-969 254 class StrEnum(Enum):
-g 972
-973 254 class StrEnum(Enum):
-g 976
-977 254 class StrEnum(Enum):
-g 980
-981 254 class StrEnum(Enum):
-g 984
-985 254 class StrEnum(Enum):
-g 988
-989 254 class StrEnum(Enum):
-g 992
-993 254 class StrEnum(Enum):
-g 996
-997 254 class StrEnum(Enum):
-g 1000
-1001 254 class StrEnum(Enum):
-g 1004
-1005 254 class StrEnum(Enum):
-g 1008
-1009 254 class StrEnum(Enum):
-g 1012
-1013 254 class StrEnum(Enum):
-g 1016
-1017 254 class StrEnum(Enum):
-g 1020
-1021 254 class StrEnum(Enum):
-g 1024
-1025 254 class StrEnum(Enum):
-g 1028
-1029 254 class StrEnum(Enum):
-g 1032
-1033 254 class StrEnum(Enum):
-g 1036
-1037 254 class StrEnum(Enum):
-g 1040
-1041 254 class StrEnum(Enum):
-g 1044
-1045 254 class StrEnum(Enum):
-g 1048
-1049 254 class StrEnum(Enum):
-g 1052
-1053 254 class StrEnum(Enum):
-g 1056
-1057 254 class StrEnum(Enum):
-g 1060
-1061 254 class StrEnum(Enum):
-g 1064
-1065 254 class StrEnum(Enum):
-g 1068
-1069 254 class StrEnum(Enum):
-g 1072
-1073 254 class StrEnum(Enum):
-g 1076
-1077 254 class StrEnum(Enum):
-g 1080
-1081 254 class StrEnum(Enum):
-g 1084
-1085 254 class StrEnum(Enum):
-g 1088
-1089 254 class StrEnum(Enum):
-g 1092
-1093 254 class StrEnum(Enum):
-g 1096
-1097 254 class StrEnum(Enum):
-g 1100
-1101 254 class StrEnum(Enum):
+g 866
+867 254 class StrEnum(Enum):
+g 869
+870 254 class StrEnum(Enum):
+g 873
+874 254 class StrEnum(Enum):
+g 876
+877 254 class StrEnum(Enum):
+g 879
+880 254 class StrEnum(Enum):
+g 882
+883 254 class StrEnum(Enum):
+g 885
+886 254 class StrEnum(Enum):
+g 888
+889 254 class StrEnum(Enum):
+g 891
+892 254 class StrEnum(Enum):
+g 894
+895 254 class StrEnum(Enum):
+g 897
+898 254 class StrEnum(Enum):
+g 900
+901 254 class StrEnum(Enum):
+g 903
+904 254 class StrEnum(Enum):
+g 906
+907 254 class StrEnum(Enum):
+g 909
+910 254 class StrEnum(Enum):
+g 912
+913 254 class StrEnum(Enum):
+g 915
+916 254 class StrEnum(Enum):
+g 918
+919 254 class StrEnum(Enum):
+g 921
+922 254 class StrEnum(Enum):
+g 925
+926 254 class StrEnum(Enum):
+g 929
+930 254 class StrEnum(Enum):
+g 933
+934 254 class StrEnum(Enum):
+g 937
+938 254 class StrEnum(Enum):
+g 941
+942 254 class StrEnum(Enum):
+g 945
+946 254 class StrEnum(Enum):
+g 949
+950 254 class StrEnum(Enum):
+g 953
+954 254 class StrEnum(Enum):
+g 957
+958 254 class StrEnum(Enum):
+g 961
+962 254 class StrEnum(Enum):
+g 965
+966 254 class StrEnum(Enum):
+g 969
+970 254 class StrEnum(Enum):
+g 973
+974 254 class StrEnum(Enum):
+g 977
+978 254 class StrEnum(Enum):
+g 981
+982 254 class StrEnum(Enum):
+g 985
+986 254 class StrEnum(Enum):
+g 989
+990 254 class StrEnum(Enum):
+g 993
+994 254 class StrEnum(Enum):
+g 997
+998 254 class StrEnum(Enum):
+g 1001
+1002 254 class StrEnum(Enum):
+g 1005
+1006 254 class StrEnum(Enum):
+g 1009
+1010 254 class StrEnum(Enum):
+g 1013
+1014 254 class StrEnum(Enum):
+g 1017
+1018 254 class StrEnum(Enum):
+g 1021
+1022 254 class StrEnum(Enum):
+g 1025
+1026 254 class StrEnum(Enum):
+g 1029
+1030 254 class StrEnum(Enum):
+g 1033
+1034 254 class StrEnum(Enum):
+g 1037
+1038 254 class StrEnum(Enum):
+g 1041
+1042 254 class StrEnum(Enum):
+g 1045
+1046 254 class StrEnum(Enum):
+g 1049
+1050 254 class StrEnum(Enum):
+g 1053
+1054 254 class StrEnum(Enum):
+g 1057
+1058 254 class StrEnum(Enum):
+g 1061
+1062 254 class StrEnum(Enum):
+g 1065
+1066 254 class StrEnum(Enum):
+g 1069
+1070 254 class StrEnum(Enum):
+g 1073
+1074 254 class StrEnum(Enum):
+g 1077
+1078 254 class StrEnum(Enum):
+g 1081
+1082 254 class StrEnum(Enum):
+g 1085
+1086 254 class StrEnum(Enum):
+g 1089
+1090 254 class StrEnum(Enum):
+g 1093
+1094 254 class StrEnum(Enum):
+g 1097
+1098 254 class StrEnum(Enum):
+g 1101
+1102 254 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 31
 37 13 def __init__(self, member_name_, member_value_):
@@ -544,42 +544,42 @@ g 31
 2245 71 return isinstance(v, (int, float))
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 85 129 class Record:
-174 173 class _BuiltIn:
-188 207 class _Planned:
-203 226 class _Streamed:
-227 238 class _Std:
-246 342 class _State:
-265 469 class Logger:
-g 503
-504 469 class Logger:
-g 574
-575 469 class Logger:
-g 578
-579 469 class Logger:
-g 613
-614 469 class Logger:
-g 635
-636 469 class Logger:
-g 639
-640 469 class Logger:
-g 663
-664 469 class Logger:
-g 683
-684 469 class Logger:
-g 687
-688 469 class Logger:
-g 691
-692 469 class Logger:
-g 695
-696 469 class Logger:
-g 699
-700 469 class Logger:
-g 703
-704 469 class Logger:
-g 707
-708 469 class Logger:
-g 711
-712 469 class Logger:
+177 173 class _BuiltIn:
+191 207 class _Planned:
+206 226 class _Streamed:
+230 238 class _Std:
+249 342 class _State:
+268 469 class Logger:
+g 506
+507 469 class Logger:
+g 577
+578 469 class Logger:
+g 581
+582 469 class Logger:
+g 616
+617 469 class Logger:
+g 638
+639 469 class Logger:
+g 642
+643 469 class Logger:
+g 666
+667 469 class Logger:
+g 686
+687 469 class Logger:
+g 690
+691 469 class Logger:
+g 694
+695 469 class Logger:
+g 698
+699 469 class Logger:
+g 702
+703 469 class Logger:
+g 706
+707 469 class Logger:
+g 710
+711 469 class Logger:
+g 714
+715 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -701,44 +701,45 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 562 356 for k in values:
 565 357 if k in _OWN_KEYS:
 568 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-575 359 if redact is not None:
-577 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-586 361 if values is not None:
-587 362 _set_values(values)
-589 363 if level is not None:
-590 364 _set_level(level)
-592 365 if levels is not None:
-594 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-607 367 if sink is not None:
-608 368 b = _known(sink)
-609 369 _state.sink = sink
-610 370 _set_deliver(_deliver)
-611 371 _set_route(b.plan, b.low)
-617 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-623 375 if _enter_sink():
-624 376 try:
-626 377 thread = _thread()
-627 378 stack = _state.stacks.get(thread)
-630 379 sink = stack[-1] if stack is not None else _state.sink
-640 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 625 642
-643 382 _sink_raised(e)
-l 643 644
-645 384 _leave_sink()
-l 645 646
-655 464 def _untyped() -> None:
-661 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-673 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-675 516 return Logger(name, values)
-679 524 def info(msg: str, /) -> None:
-683 525 _untyped()
-684 526 _deliver({}, "", INFO, msg, "", 0, "")
-688 552 def logger(name: str, /) -> Logger:
-692 553 return _logger(name, {})
-696 185 _made: Final[list[_BuiltIn]] = []
-703 348 _state: Final = _State()
-705 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-714 185 _made: Final[list[_BuiltIn]] = []
+574 356 for k in values:
+576 359 if redact is not None:
+578 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+587 361 if values is not None:
+588 362 _set_values(values)
+590 363 if level is not None:
+591 364 _set_level(level)
+593 365 if levels is not None:
+595 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+608 367 if sink is not None:
+609 368 b = _known(sink)
+610 369 _state.sink = sink
+611 370 _set_deliver(_deliver)
+612 371 _set_route(b.plan, b.low)
+618 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+624 375 if _enter_sink():
+625 376 try:
+627 377 thread = _thread()
+628 378 stack = _state.stacks.get(thread)
+631 379 sink = stack[-1] if stack is not None else _state.sink
+641 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 626 643
+644 382 _sink_raised(e)
+l 644 645
+646 384 _leave_sink()
+l 646 647
+656 464 def _untyped() -> None:
+662 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+674 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+676 516 return Logger(name, values)
+680 524 def info(msg: str, /) -> None:
+684 525 _untyped()
+685 526 _deliver({}, "", INFO, msg, "", 0, "")
+689 552 def logger(name: str, /) -> Logger:
+693 553 return _logger(name, {})
+697 185 _made: Final[list[_BuiltIn]] = []
+704 348 _state: Final = _State()
+706 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+715 185 _made: Final[list[_BuiltIn]] = []
 file dynamic_log_enums.cppm dynamic_log_enums.py
 27 10 class Color(Enum):
 35 15 class Level(IntEnum):

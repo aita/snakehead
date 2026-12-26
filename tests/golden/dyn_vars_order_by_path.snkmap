@@ -5,13 +5,13 @@ file dyn_vars_order_by_path.cppm dyn_vars_order_by_path.py
 123 27 class Below(Either):
 154 37 def names(o):
 158 38 return [k for k, v in vars(o).items()]
-f 155 171 37 names
-173 37 def names(o):
-177 38 return [k for k, v in vars(o).items()]
-f 174 190 37 names
-192 37 def names(o):
-196 38 return [k for k, v in vars(o).items()]
-f 193 209 37 names
+f 155 172 37 names
+174 37 def names(o):
+178 38 return [k for k, v in vars(o).items()]
+f 175 192 37 names
+194 37 def names(o):
+198 38 return [k for k, v in vars(o).items()]
+f 195 212 37 names
 file dyn_vars_order_by_path.impl.cpp dyn_vars_order_by_path.py
 24 8 def __init__(self, k):
 26 9 if k:
