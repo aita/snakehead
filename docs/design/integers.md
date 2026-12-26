@@ -1007,8 +1007,8 @@ The cost is where a local goes up and down by much more than what stays in it (`
 
 Nothing is given back at a `return`, nor where the local is declared (a fresh C++ variable
 holds nothing), nor for a value whose word is the result's own (`drop(old, now)` compares the
-words). `release` gives a small cell (256 bytes or less) of the current heap back to its size
-class's free list, its bits in the page cleared and the pacing count lowered (never below
+words). `release` gives a small cell (1024 bytes or less) of the current heap back to the
+cells its size class holds, or clears its bit in the page and lowers the pacing count (never below
 what the last step or the last mark's end recorded); a large object's cell goes straight back
 to the blocks (a medium cell, up to 15,984 bytes, to its class's free list, which the next
 large object of that class takes; a run's pages to the range), out of the large-object table,

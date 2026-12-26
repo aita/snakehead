@@ -1,0 +1,12 @@
+snakehead-interface 1
+module released_operand_collected (released_operand_collected.py)
+imports gc
+class Calls: heap
+  field n: int
+  def __init__() -> None: noalloc
+  def same(v: int) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes v
+def product(a: int, k: Calls) -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes a
+def mixed(a: int, k: Calls) -> int: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate; escapes a
+def $init() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+def $start() -> None: may raise ValueError, KeyboardInterrupt, RecursionError, IndexError; may allocate
+cpp-interface 1d7adf4f45d8163abd9cd107e1bd3ed2

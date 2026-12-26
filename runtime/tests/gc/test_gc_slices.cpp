@@ -73,7 +73,7 @@ constexpr std::uint64_t MAGIC = 0x5eed5eed5eed5eedULL;
 struct Blob : Object {
     static const Type info;
     std::uint64_t magic = MAGIC;
-    unsigned char pad[496];
+    unsigned char pad[1024];
 };
 
 const Type Blob::info{sizeof(Blob), nullptr, nullptr, false, 3};
@@ -465,4 +465,42 @@ TEST(gc_collect_finishes_a_partial_trace)
     CHECK(s.array->slots()[N - 1].get() == s.w1 && s.w1->value == 0);
     snakehead::gc::remove_root_tracer(&trace_array_root, &s.array);
     snakehead::gc::set_test_mode(false);
+}
+
+/* A mass death of small objects: the pages with nothing left in them go back a few a slice, not all at the sweep's end, the
+ * sweep stays open until they have, and the heap is then within its limit. */
+TEST(gc_vacant_pages_go_back_in_slices)
+{
+    static const Type plain{0, nullptr};
+    Heap heap;
+    Heap::Scope scope(heap);
+    snakehead::gc::set_clock(&tick_clock, nullptr);
+    std::size_t bytes = 0;
+    for (; bytes < std::size_t{48} << 20; bytes += 512) {
+        void *cell = nullptr;
+        CHECK(snakehead::gc::allocate(512, &cell) == Status::ok);
+        const Type *type = &plain;
+        std::memcpy(cell, &type, sizeof type);
+        CHECK(snakehead::gc::adopt(cell, static_cast<Object *>(cell)) == Status::ok);
+    }
+    CHECK(snakehead::gc::over_heap_limit());
+    std::uint64_t released = 0, swept = 0;
+    bool idle = false;
+    for (int k = 0; k < 100000 && !idle; ++k) {
+        BoxReport rep;
+        CHECK(one_slice(&rep) == Status::ok);
+        CHECK(rep.pages_released <= snakehead::gc::settings().slice_frees);
+        CHECK(rep.pages_swept <= snakehead::gc::settings().slice_pages);
+        released += rep.pages_released;
+        swept += rep.pages_swept;
+        idle = rep.idle;
+    }
+    CHECK(idle);
+    CHECK(swept >= bytes / snakehead::gc::page_size);
+    CHECK(released > 700);
+    CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+    /* what is kept is counted, and is what is live at the least: 1 MiB */
+    CHECK_EQ(snakehead::gc::stats().spare_bytes, snakehead::gc::stats().pages * snakehead::gc::page_size);
+    CHECK(snakehead::gc::stats().spare_bytes <= std::uint64_t{1} << 20);
+    CHECK(!snakehead::gc::over_heap_limit());
 }

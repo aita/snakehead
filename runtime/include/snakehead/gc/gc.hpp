@@ -301,13 +301,13 @@ struct Type {
 
 /* The heap's layout. */
 inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
-inline constexpr std::size_t small_max = 256;  /* larger objects are recorded apart (large objects) */
+inline constexpr std::size_t small_max = 1024;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
  * into 15 down to 4 with nothing left over. A larger one has a run of pages of
  * its own. */
 inline constexpr std::size_t medium_max = 15984;
-inline constexpr std::size_t medium_classes = 44;
+inline constexpr std::size_t medium_classes = 28;
 inline constexpr std::size_t size_classes = small_max / alignment;
 inline constexpr std::size_t page_size = 64 * 1024;
 inline constexpr std::size_t bitmap_words = page_size / alignment / 64;
@@ -406,10 +406,11 @@ struct PageHeader {
     std::uint32_t run_pages;   /* pages of the run (1 for the others) */
     PageKind kind;
     std::uint8_t held;         /* a shared page a heap is allocating from */
-    std::uint8_t listed;       /* a shared page among those with free cells */
+    std::uint8_t listed;       /* a shared page among those with free cells; a heap's of small cells: the list it is in (gc.cpp, Listed) */
     std::uint8_t handed;       /* a page an ended region handed to the shared heap */
-    std::uint32_t used;        /* a page of medium cells: the cells taken (as objects or as spares) */
+    std::uint32_t used;        /* a page of medium cells: the cells taken (as objects or as spares); a heap's of small cells: its place in that list */
     std::uint32_t inverse;     /* 2^32 / cell, rounded up (0 for a run): cell_index() */
+    std::uint32_t at;          /* a heap's page of small cells: its place among the heap's pages */
     std::uint64_t alloc[bitmap_words];
     std::uint64_t mark[bitmap_words];
     std::uint64_t shifted[bitmap_words];
@@ -436,7 +437,9 @@ struct SizeClass {
 
 /* What the inline functions below read of a heap. */
 struct State {
+#if !defined(SNAKEHEAD_GC_MINI)
     SizeClass classes[size_classes] = {};
+#endif
     /* The bytes allocated so far (allocated()) are kept as two words: a step of the
      * collector is due once they reach due_at (plan_step() sets it), and to_step is
      * how far they are past it, negative until then: the allocator's one addition
@@ -475,8 +478,12 @@ inline void set_allocated(State &s, std::uint64_t n) noexcept { s.to_step = stat
 inline std::uint64_t in_classes(const State &s) noexcept
 {
     std::uint64_t n = 0;
+#if !defined(SNAKEHEAD_GC_MINI)
     for (std::size_t k = 0; k < size_classes; ++k)
         n += static_cast<std::uint64_t>(std::popcount(s.classes[k].cells)) * (k + 1) * alignment;
+#else
+    (void)s;
+#endif
     return n;
 }
 
@@ -1407,7 +1414,7 @@ struct Settings {
     double heap_limit = 4.0;             /* over the limit past this times what is live (at least 1) */
     std::int64_t overrun_margin_ns = 100'000; /* a box that ran longer than this past its end is an overrun (at least 0) */
     std::uint32_t slice_larges = 32;     /* large objects swept (kept or freed into the spares) in a slice (at least 1) */
-    std::uint32_t slice_frees = 2;       /* freed large objects given back to the system in a slice (at least 1) */
+    std::uint32_t slice_frees = 2;       /* freed large objects, or pages with nothing left in them, given back to the system in a slice (at least 1) */
     std::uint32_t log_entries = 1 << 20; /* the most entries the barrier's log holds (at least 1; rounded up to whole chunks) */
 };
 
@@ -1443,6 +1450,7 @@ struct BoxReport {
     std::uint32_t most_larges_in_slice = 0; /* the most of larges_swept in one slice */
     std::uint64_t spares_released = 0;  /* freed large objects given back to the system */
     std::uint32_t most_released_in_slice = 0; /* the most of spares_released in one slice */
+    std::uint64_t pages_released = 0;   /* pages of small cells with nothing left in them given back, at most slice_frees in a slice */
     std::uint32_t pieces = 0;           /* slices that ended partway through an object's trace */
     std::uint64_t objects_walked = 0;   /* promoted objects the walk finished (shared.hpp) */
     std::uint64_t log_marked = 0;       /* entries of the barrier's log marked in the slices (a slice of the log is

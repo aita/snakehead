@@ -341,14 +341,17 @@ struct Records {
     std::vector<PageHeader *> block_pages;  /* of medium cells (large objects up to medium_max bytes) */
     BlockClass blocks[medium_classes];
     /* By class: the page whose free cells it takes, from this one on, and the other pages
-     * with a free cell (each `listed`, as the first is), the next at the back. */
+     * with a free cell, the next at the back. */
     struct Filling {
         PageHeader *page = nullptr;
         std::size_t next = 0;
     };
     Filling filling[size_classes];
     std::vector<PageHeader *> avail[size_classes];
-    std::vector<PageHeader *> scanty[size_classes];  /* those with few (list_page()) */
+    std::vector<PageHeader *> scanty[size_classes];  /* those with few (sweep_page()) */
+    /* The pages with no object left, for a class of any size: at the end of a sweep those past vacant_most go back. */
+    std::vector<PageHeader *> vacant;
+    std::size_t vacant_most = 0;
     std::map<std::uintptr_t, Large> larges;
     Stack grey;
     /* The barrier's log: what was stored into the heap (and what was made)
@@ -996,14 +999,33 @@ std::uint64_t free_in(const PageHeader *pg, std::size_t w) noexcept
     return ~pg->alloc[w] & (left >= 64 ? ~std::uint64_t{0} : (std::uint64_t{1} << left) - 1);
 }
 
-/* A page with a free cell, for its class to take. One with few is taken when no other is left:
- * it may be empty at the next sweep. */
-void list_page(Records &r, PageHeader *pg, bool few = false) noexcept
+/* Which list a heap's page of small cells is in (PageHeader::listed; its place there is `used`): none, as it has no free
+ * cell; its class's avail or scanty; taken by its class now; or vacant. */
+enum Listed : std::uint8_t { in_none, in_avail, in_scanty, in_use, in_vacant };
+
+std::vector<PageHeader *> &list_of(Records &r, std::uint8_t which, std::size_t cell) noexcept
 {
-    pg->listed = 1;
-    const std::size_t k = pg->cell / alignment - 1;
-    std::vector<PageHeader *> &pages = few ? r.scanty[k] : r.avail[k];
-    pages.push_back(pg);
+    if (which == in_vacant)
+        return r.vacant;
+    /* (the index first: with it inside `(a ? b : c)[...]` GCC 13's -fsanitize=undefined reads it unset) */
+    const std::size_t k = cell / alignment - 1;
+    return which == in_scanty ? r.scanty[k] : r.avail[k];
+}
+void list_page(Records &r, PageHeader *pg, Listed which) noexcept
+{
+    std::vector<PageHeader *> &list = list_of(r, which, pg->cell);
+    pg->listed = which;
+    pg->used = static_cast<std::uint32_t>(list.size());
+    list.push_back(pg);
+}
+void unlist_page(Records &r, PageHeader *pg) noexcept
+{
+    std::vector<PageHeader *> &list = list_of(r, pg->listed, pg->cell);
+    PageHeader *last = list.back();
+    list[pg->used] = last;
+    last->used = pg->used;
+    list.pop_back();
+    pg->listed = in_none;
 }
 
 void sweep_page(Records &r, PageHeader *pg) noexcept;
@@ -1013,38 +1035,79 @@ void sweep_page(Records &r, PageHeader *pg) noexcept;
 constexpr std::size_t least_part = 8;
 constexpr std::size_t part_of(std::size_t cell) noexcept
 {
-    return cell <= 128 ? 64 : 32;
+    return cell <= 128 ? 64 : cell <= 256 ? 32 : cell <= 512 ? 16 : 8;
 }
-static_assert(small_max <= 256);
+static_assert(small_max <= 1024);
 /* So many pages are swept, for one with a free cell, before a new page is taken. */
 constexpr int sweep_for_page = 32;
 
 /* The next page with a free cell for the class k (null: no memory). */
 PageHeader *next_page(Heap &h, Records &r, std::size_t k) noexcept
 {
-    std::vector<PageHeader *> &avail = r.avail[k];
-    if (h.state.sweeping && avail.empty() && sweep_open(h, r))
-        for (int n = 0; n < sweep_for_page && avail.empty() && r.sweep_next < r.sweep_end; ++n)
+    const std::size_t cell = (k + 1) * alignment;
+    for (int swept = 0;;) {
+        PageHeader *pg;
+        if (!r.avail[k].empty()) {
+            pg = r.avail[k].back();
+        } else if (h.state.sweeping && swept < sweep_for_page && r.sweep_next < r.sweep_end && sweep_open(h, r)) {
+            swept += 1;
             sweep_page(r, r.pages[r.sweep_next++]);
-    for (std::vector<PageHeader *> *from : {&avail, &r.scanty[k]}) {
-        if (from->empty())
             continue;
-        PageHeader *pg = from->back();
-        /* (listed since an earlier sweep: what the last mark left in it dead is freed now, and what is made in it from now
-         * on is not the sweep's to free. One that must wait is passed over.) */
-        if (pg->swept == r.sweep_number || sweep_open(h, r)) {
-            from->pop_back();
-            sweep_page(r, pg);
-            return pg;
+        } else if (!r.scanty[k].empty()) {
+            pg = r.scanty[k].back();
+        } else {
+            break;
         }
+        if (pg->swept != r.sweep_number) {
+            /* (listed since an earlier sweep: what the last mark left in it dead is freed now, and it goes where it then
+             * belongs; what is made in it from now on is not the sweep's to free) */
+            if (!sweep_open(h, r))
+                break;
+            sweep_page(r, pg);
+            continue;
+        }
+        unlist_page(r, pg);
+        pg->listed = in_use;
+        return pg;
     }
-    PageHeader *pg = take_page(h.state.id);
-    if (pg == nullptr)
-        return nullptr;
-    init_page(pg, detail::PageKind::small, (k + 1) * alignment, 1, r.sweep_number);
-    pg->listed = 1;
-    r.pages.push_back(pg);
+    PageHeader *pg;
+    if (!r.vacant.empty()) {
+        pg = r.vacant.back();  /* (its bitmaps are clear) */
+        unlist_page(r, pg);
+        if (pg->cell != cell) {
+            const std::uint32_t at = pg->at;
+            init_page(pg, detail::PageKind::small, cell, 1, r.sweep_number);
+            pg->at = at;
+        }
+        pg->swept = r.sweep_number;
+    } else {
+        pg = take_page(h.state.id);
+        if (pg == nullptr)
+            return nullptr;
+        init_page(pg, detail::PageKind::small, cell, 1, r.sweep_number);
+        pg->at = static_cast<std::uint32_t>(r.pages.size());
+        r.pages.push_back(pg);
+    }
+    pg->listed = in_use;
     return pg;
+}
+
+/* Up to `budget` vacant pages (-1: all) past vacant_most back to the range, once every page is swept. Returns how many. */
+std::int64_t release_vacant(Records &r, std::int64_t budget) noexcept
+{
+    std::int64_t n = 0;
+    for (; n != budget && r.vacant.size() > r.vacant_most; ++n) {
+        PageHeader *pg = r.vacant.back();
+        r.vacant.pop_back();
+        PageHeader *last = r.pages.back();
+        r.pages[pg->at] = last;
+        last->at = pg->at;
+        r.pages.pop_back();
+        release_pages(pg, 1, false);
+    }
+    r.sweep_next = r.sweep_end = std::min(r.sweep_end, r.pages.size());
+    r.totals.pages = r.pages.size();
+    return n;
 }
 
 /* The next free cells for the class k: taken and counted. False: no memory. */
@@ -1084,7 +1147,7 @@ bool take_cells(Heap &h, Records &r, std::size_t k) noexcept
                 detail::count_allocated(h, static_cast<std::size_t>(std::popcount(free)) * cell);
                 return true;
             }
-            pg->listed = 0;
+            pg->listed = in_none;
             f.page = nullptr;
         }
         PageHeader *pg = next_page(h, r, k);
@@ -1122,7 +1185,7 @@ void give_back_cells(Heap &h, Records &r) noexcept
         c = {};
         Records::Filling &f = r.filling[k];
         if (f.page != nullptr)
-            list_page(r, f.page);
+            list_page(r, f.page, in_avail);
         f = {};
     }
 }
@@ -1219,6 +1282,13 @@ void Tracer::mark(const Object *o) noexcept
     const std::uint64_t bit = std::uint64_t{1} << (i & 63);
     if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
         return;
+    /* A cell its class has not handed out is no object, though the bitmap has it as taken: a root may still name one that
+     * release() gave back (the caller's promise is that nobody reads it). in_class(), by the address. */
+    if (pg->kind == detail::PageKind::small) [[likely]] {
+        const detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
+        if (a - reinterpret_cast<std::uintptr_t>(c.base) < std::size_t{pg->cell} * 64 && (c.cells & bit) != 0) [[unlikely]]
+            return;
+    }
     pg->mark[i >> 6] |= bit;
     /* one push for both small and large (with two, clang 21 inlined one and
      * called the other out of line: about 20 ns more a store in the barrier's
@@ -1407,8 +1477,8 @@ void release(const void *p) noexcept
     Records::Filling &f = r.filling[size / alignment - 1];
     if (f.page == pg)
         f.next = std::min(f.next, c.word() * 64);
-    else if (pg->listed == 0)
-        list_page(r, pg);
+    else if (pg->listed == in_none)
+        list_page(r, pg, in_avail);
     /* the pacing count goes back, never below what the last step or mark's end recorded */
     const std::uint64_t floor = std::max(r.allocated_at_step, r.allocated_at_cycle);
     const std::uint64_t n = detail::allocated(s);
@@ -1452,13 +1522,16 @@ Status identity(const Object *o, std::uint64_t *out) noexcept
 
 namespace {
 
-/* One page: its unreached cells free, its marks cleared; listed, if it has a free cell. No cell is
- * written to. (One swept already, as its class took it, is passed over.) */
+/* One page: its unreached cells free, its marks cleared, and the page in the list where it now belongs: vacant with nothing
+ * left in it, among those its class takes last with a quarter of its cells free or less (it may be empty at the next
+ * sweep). No cell is written to. (One swept already, as its class took it, is passed over.) */
 void sweep_page(Records &r, PageHeader *pg) noexcept
 {
     if (pg->swept == r.sweep_number)
         return;
     pg->swept = r.sweep_number;
+    if (pg->listed == in_vacant)
+        return;
     /* a promoted object is the shared cycle's to free, not this sweep's */
     Bits *bits = bits_of(pg);
     std::uint64_t live = 0;
@@ -1486,8 +1559,14 @@ void sweep_page(Records &r, PageHeader *pg) noexcept
     }
     r.sweep_objects += live;
     r.sweep_bytes += live * pg->cell;
-    if (pg->listed == 0 && live < pg->cells)
-        list_page(r, pg, live > pg->cells - pg->cells / 4);
+    const Listed where = live == 0 && bits == nullptr ? in_vacant : live == pg->cells ? in_none
+                         : live > pg->cells - pg->cells / 4 ? in_scanty : in_avail;
+    if (pg->listed != where) {
+        if (pg->listed != in_none)
+            unlist_page(r, pg);
+        if (where != in_none)
+            list_page(r, pg, where);
+    }
 }
 
 /* What is live, as the limit takes it. */
@@ -1647,7 +1726,9 @@ void end_sweep(Heap &h, Records &r) noexcept
             if (blocks.empty())
                 it = r.spares.erase(it);
         }
-        if (r.stale.empty()) {
+        /* (the vacant pages too: what is over goes back a few per slice) */
+        r.vacant_most = static_cast<std::size_t>((cap - std::min(cap, r.reusable_bytes)) / page_size);
+        if (r.stale.empty() && r.vacant.size() <= r.vacant_most) {
             h.state.sweeping = false;
             release_empty_blocks(r.blocks, r.block_pages, &r.empty_blocks);
         }
@@ -1673,8 +1754,11 @@ void sweep_some(Heap &h, Records &r, std::int64_t budget) noexcept
             budget -= 1;
     }
     end_sweep(h, r);
-    if (budget < 0 && h.state.sweeping) {  /* all of it: the spares trimmed at the end too */
-        free_stale(r, -1);
+    if (budget != 0 && h.state.sweeping) {  /* what is over at the end: all of it, or some vacant pages */
+        if (budget < 0)
+            free_stale(r, -1);
+        if (sweep_done(r))
+            release_vacant(r, budget);
         end_sweep(h, r);
     }
 }
@@ -2076,7 +2160,7 @@ Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
 double own_pressure(const Heap &h, const Records &r) noexcept
 {
     const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
-                                            r.reusable_bytes + r.stale_bytes);
+                                            r.reusable_bytes + r.stale_bytes + r.vacant.size() * page_size);
     return heap / (r.settings.heap_limit * static_cast<double>(live_floor(r)));
 }
 
@@ -2648,15 +2732,16 @@ void trim_sealed(Heap &h, Records &r) noexcept
         any = any || empty(pg);
     if (!any)
         return;
-    for (auto *lists : {r.avail, r.scanty})
-        for (std::size_t k = 0; k < size_classes; ++k)
-            lists[k].erase(std::remove_if(lists[k].begin(), lists[k].end(), empty), lists[k].end());
     std::size_t kept = 0;
     for (PageHeader *pg : r.pages) {
-        if (empty(pg))
+        if (empty(pg)) {
+            if (pg->listed != in_none)
+                unlist_page(r, pg);
             release_pages(pg, 1, false);
-        else
+        } else {
+            pg->at = static_cast<std::uint32_t>(kept);
             r.pages[kept++] = pg;
+        }
     }
     r.pages.resize(kept);
     r.sweep_next = r.sweep_end = kept;
@@ -2713,6 +2798,7 @@ Status adopt_heap(Heap &from) noexcept
      * objects are marked */
     for (PageHeader *pg : f.pages) {
         retag(pg, 1, s.id);
+        pg->at += static_cast<std::uint32_t>(r.pages.size());
         pg->swept = r.sweep_number;
         if (marking)
             mark_all(pg);
@@ -2735,13 +2821,19 @@ Status adopt_heap(Heap &from) noexcept
     }
     r.pages.insert(r.pages.end(), f.pages.begin(), f.pages.end());
     r.block_pages.insert(r.block_pages.end(), f.block_pages.begin(), f.block_pages.end());
-    /* the pages with a free cell, and each medium class's free list in front of this heap's */
+    /* the pages with a free cell or nothing but, and each medium class's free list in front of this heap's */
+    const auto join = [](std::vector<PageHeader *> &to, std::vector<PageHeader *> &pages) noexcept {
+        for (PageHeader *pg : pages) {
+            pg->used = static_cast<std::uint32_t>(to.size());
+            to.push_back(pg);
+        }
+        pages.clear();
+    };
     for (std::size_t k = 0; k < size_classes; ++k) {
-        r.avail[k].insert(r.avail[k].end(), f.avail[k].begin(), f.avail[k].end());
-        r.scanty[k].insert(r.scanty[k].end(), f.scanty[k].begin(), f.scanty[k].end());
-        f.avail[k].clear();
-        f.scanty[k].clear();
+        join(r.avail[k], f.avail[k]);
+        join(r.scanty[k], f.scanty[k]);
     }
+    join(r.vacant, f.vacant);
     for (std::size_t k = 0; k < medium_classes; ++k) {
         splice(&r.blocks[k].free, f.blocks[k].free, sealed ? f.block_tail[k] : nullptr);
         f.blocks[k] = detail::BlockClass{};
@@ -2808,7 +2900,7 @@ Stats stats() noexcept
 {
     const Records &r = records(*detail::current);
     Stats st = r.totals;
-    st.spare_bytes = r.reusable_bytes + r.stale_bytes;
+    st.spare_bytes = r.reusable_bytes + r.stale_bytes + r.vacant.size() * page_size;
     return st;
 }
 
@@ -2906,6 +2998,8 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
                     sweep_page(r, r.pages[r.sweep_next++]);
                 done = r.sweep_next - before;
                 rep.pages_swept += done;
+                if (done == 0 && released == 0 && sweep_done(r))  /* vacant pages past what is kept */
+                    rep.pages_released += static_cast<std::uint64_t>(release_vacant(r, r.settings.slice_frees));
             }
             end_sweep(h, r);
         } else if (s.marking && !r.log.empty() &&

@@ -287,29 +287,39 @@ void ints()
 }
 
 // A step after each round of a program that allocates `round()`, with a clock that lets a step do
-// next to nothing: the cycles end all the same, and none lets the program allocate more than a few
-// times what is live before it does.
+// next to nothing: the cycles end all the same. What the program allocates while a mark and its sweep are
+// under way is bounded by what is live and a few rounds, however far a round outruns a step; and from one cycle to the
+// next it allocates twice what the cycle found (what is live, and what was made meanwhile) before a mark is due, and that much again.
 template <class F>
 void bounded(const char* what, F round)
 {
     CHECK(snakehead::collect());
     const std::uint64_t live = snakehead::gc::stats().live_bytes;
     const std::uint64_t first = snakehead::gc::stats().collections;
-    std::uint64_t seen = first, at = snakehead::gc::allocated_bytes(), most = 0;
+    std::uint64_t seen = first, at = snakehead::gc::allocated_bytes(), most = 0, each = 0;
+    std::uint64_t began = 0, meanwhile = 0;   // of the cycle under way (0: none), and the most of any
     for (int i = 0; i < 400; ++i) {
+        const std::uint64_t before = snakehead::gc::allocated_bytes();
         round();
+        each = std::max(each, snakehead::gc::allocated_bytes() - before);
         CHECK(snakehead::gc::collect_paced(1000) == snakehead::gc::Status::ok);
         const std::uint64_t now = snakehead::gc::allocated_bytes();
+        if (!snakehead::gc::marking() && !snakehead::gc::sweeping())
+            began = 0;
+        else if (began == 0)
+            began = now;
+        if (began != 0)
+            meanwhile = std::max(meanwhile, now - began);
         most = std::max(most, now - at);
         if (snakehead::gc::stats().collections != seen) {
             seen = snakehead::gc::stats().collections;
             at = now;
         }
     }
-    if (seen < first + 10 || most > 4 * live) {
-        std::fprintf(stderr, "%s: %llu collections, %llu bytes allocated in one of them, %llu live\n", what,
-                     static_cast<unsigned long long>(seen - first), static_cast<unsigned long long>(most),
-                     static_cast<unsigned long long>(live));
+    if (seen < first + 10 || meanwhile > live + 2 * each || most > 2 * (live + meanwhile + each) + meanwhile + each) {
+        std::fprintf(stderr, "%s: %llu collections, %llu bytes allocated in one of them, %llu while it was under way, %llu live, %llu a round\n",
+                     what, static_cast<unsigned long long>(seen - first), static_cast<unsigned long long>(most),
+                     static_cast<unsigned long long>(meanwhile), static_cast<unsigned long long>(live), static_cast<unsigned long long>(each));
         std::exit(1);
     }
 }

@@ -142,9 +142,12 @@ every heap class
   free ones, without a write to a cell. A size class takes the free cells of up to 64 places of such a page at
   a time (`take_cells`: their bits set in the page, their bytes counted for the pacing), and
   the inline allocation takes one of them: a bit found and cleared, the cell zeroed. What the classes have not
-  handed out they give back as a mark ends, before the sweep reads the bitmaps. A page that is full but for a
+  handed out they give back as a mark ends, before the sweep reads the bitmaps, and until then a mark passes them
+  over: a root may still name one that `release()` gave back. A page that is full but for a
   quarter or less is taken last, and while a sweep is under way a class has a few pages swept before it takes a
-  new one. Large objects (over 256 bytes) come from pages of a
+  new one. A page that a sweep finds with nothing left in it, whichever sweep took its last object, leaves its class and
+  waits for the next class that needs one, laid out for its size; at the end of the sweep those past what is live
+  (at least 1 MiB, the spares counted) go back, two in a slice, and the sweep stays open until they have. Large objects (over 1024 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the
@@ -656,6 +659,10 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   shaded as it goes in, and every element as it goes back into the list, since the mark under way may have traced
   either already (`tests/runtime/key_steps.cpp`). A million elements sort in the time they did. A host's
   C++ lambda with captures, which nothing can trace, still counts as an unrooted frame.
+- **A built-in that uses a generator up in dynamic code** (`list`, `tuple`, `set`, `sorted`, `sum`, `min`, `max`, `in`, `list.extend`, `set.update`;
+  `walked()` and `drained()` in `dynamic.cpp`) takes a safe point after each value, as what the runtime holds there is in roots. Before, nothing that the
+  generator dropped was freed until the call ended: 227 MB for the 80,000 permutations of a queens program that needs 19 MB, and half its time.
+  Not of these: a built-in that is called as a value (`f = list; f(gen)`), `xs += gen`, `dict(gen)` and `frozenset(gen)`, which free nothing until they end.
 - **The runtime's calls into script code** (`snakehead::Unrooted`, `errors.hpp`): a frame that
   runs script code while it holds references in no root counts as an unrooted frame while it
   lives, so the safe points under it do nothing; a fatal error past it puts the count back, as for a
@@ -1004,6 +1011,11 @@ and dropped 0.364 s to 0.360 s. What an object costs is the memory it is made in
   between live ones, and each run costs a call and a branch no processor foresees.
 - **`[x] * n` makes one list**, not the list of `x` first (`list<T>::filled`), where nothing `n` does can change `x`: the tree of
   lists from 0.351 s to 0.194 s.
+
+**Pages with nothing left in them** (0.4) were kept by their class for good where they died in two steps, as one object in 50 lived a
+phase longer than the rest: a program whose phases each make 32 MiB of a size of their own, 48 sizes, held 1.6 GB of them with nothing
+live. It holds 1 MiB. After 1.5 GB of objects of 512 bytes died at once, boxes of 1 ms give 25,000 pages back in about 110 boxes, none longer
+than 1.1 ms, the longest slice 0.08 ms (`gc_pages_that_die_in_two_steps_are_vacant`, `gc_vacant_pages_go_back_in_slices`).
 
 A page swept early, as its class takes it, is passed over when the sweep's turn comes to it, so that what was made in it since is not
 the sweep's to judge (`gc_a_vacant_page_taken_before_the_next_sweep_reaches_it`).

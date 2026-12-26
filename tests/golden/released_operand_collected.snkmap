@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 57 def collect(generation: int = 2) -> None:
+49 59 if generation < 0 or generation > 2:
+51 60 raise ValueError("invalid generation")
+54 61 _collect()
+file released_operand_collected.cppm released_operand_collected.py
+25 6 class Calls:
+file released_operand_collected.impl.cpp released_operand_collected.py
+25 7 def __init__(self) -> None:
+27 8 self.n = 0
+31 10 def same(self, v: int) -> int:
+35 11 self.n += 1
+36 12 gc.collect()
+37 13 return v
+f 32 38 10 same
+41 16 def product(a: int, k: Calls) -> int:
+45 17 total = 0
+46 18 for _ in range(3):
+50 19 q = a * a * k.same(a) * k.same(a)
+55 20 total += k.same(q)
+59 21 return total
+f 42 60 16 product
+63 24 def mixed(a: int, k: Calls) -> int:
+67 25 kept = [a + i for i in range(40)]
+75 26 x = a * a + k.same(a) * a - k.same(kept[3]) * (a + 1) * k.same(a)
+84 27 return x + sum(kept)
+f 64 85 24 mixed
+88 3 import gc
+92 30 k = Calls()
+95 31 print(product(2**80, k) == 3 * 2**320, mixed(2**90 + 7, k) % 1000003, k.n)
+f 89 111 1 <module>
+115 3 import gc

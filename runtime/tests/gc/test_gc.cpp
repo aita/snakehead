@@ -1082,18 +1082,32 @@ TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
 {
     snakehead::gc::Heap heap;
     snakehead::gc::Heap::Scope here(heap);
-    Holder keep;
-    for (int i = 0; i < 40000; ++i)
+    static const Type plain{0, nullptr};
+    Holder keep, held;
+    /* (as much stays live as is dropped: no more vacant pages than that are kept) */
+    constexpr std::uint64_t live = 80000;
+    for (std::uint64_t i = 0; i < live; ++i) {
+        Node *n = make<Node>();
+        n->left = held.node;
+        held.node = n;
+    }
+    for (std::uint64_t i = 0; i < live; ++i)
         make<Node>();
     full_collection();
-    CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+    CHECK_EQ(snakehead::gc::stats().live_objects, live);
     const auto pages = snakehead::gc::stats().pages;
     CHECK(pages > 20);
     /* a mark made due by objects of another size, and its end: a sweep with every page to come */
-    for (int i = 0; i < 1200; ++i)
-        make<Big>();
-    while (!snakehead::gc::sweeping())
-        CHECK(snakehead::gc::collect_step() == Status::ok);
+    for (int i = 0; i < 200000 && !snakehead::gc::sweeping(); ++i) {
+        void *cell = nullptr;  /* (over small_max: it takes no vacant page) */
+        CHECK(snakehead::gc::allocate(3000, &cell) == Status::ok);
+        const Type *type = &plain;
+        std::memcpy(cell, &type, sizeof type);
+        CHECK(snakehead::gc::adopt(cell, static_cast<Object *>(cell)) == Status::ok);
+        if (i % 100 == 99)
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+    }
+    CHECK(snakehead::gc::sweeping());
     constexpr std::uint64_t links = 20000;
     for (std::uint64_t i = 0; i < links; ++i) {
         Node *n = make<Node>();
@@ -1114,8 +1128,148 @@ TEST(gc_a_vacant_page_taken_before_the_next_sweep_reaches_it)
     }
     CHECK_EQ(at, 0u);
     keep.node = nullptr;
+    held.node = nullptr;
     full_collection();
     CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+}
+
+/* The pages of lists of one size, all dropped, serve the next size, and those past what is live go back: a program whose
+ * phases each have a size of their own does not keep the pages of every phase. */
+TEST(gc_vacant_pages_serve_another_size)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    static const Type plain{0, nullptr};
+    std::size_t most = 0;
+    for (std::size_t bytes = 272; bytes <= snakehead::gc::small_max; bytes += 16) {
+        for (std::size_t made = 0; made < std::size_t{8} << 20; made += bytes) {
+            void *cell = nullptr;
+            CHECK(snakehead::gc::allocate(bytes, &cell) == Status::ok);
+            bool zero = true;
+            for (std::size_t i = 0; i < bytes; ++i)
+                zero = zero && static_cast<unsigned char *>(cell)[i] == 0;
+            CHECK(zero);
+            std::memset(static_cast<char *>(cell) + sizeof(Object), 0xff, bytes - sizeof(Object));
+            const Type *type = &plain;
+            std::memcpy(cell, &type, sizeof type);
+            CHECK(snakehead::gc::adopt(cell, static_cast<snakehead::gc::Object *>(cell)) == Status::ok);
+        }
+        full_collection();
+        CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+        most = std::max(most, static_cast<std::size_t>(snakehead::gc::stats().pages));
+    }
+    CHECK(most * snakehead::gc::page_size <= std::size_t{12} << 20);
+}
+
+/* The same where one object in many outlives its phase: its page is not free as a whole at the phase's end, and is once
+ * that object dies too. (It then stayed with its class for good: 1.6 GB of pages with nothing in them.) */
+TEST(gc_pages_that_die_in_two_steps_are_vacant)
+{
+    static const Type plain{0, nullptr};
+    for (const std::size_t each : {std::size_t{1000}, std::size_t{50}}) {
+        snakehead::gc::Heap heap;
+        snakehead::gc::Heap::Scope here(heap);
+        struct Kept : Root {
+            std::vector<snakehead::gc::Object *> now, before;
+        } kept;
+        kept.trace_root = [](const Root *r, Tracer &t) noexcept {
+            for (const auto *v : {&static_cast<const Kept *>(r)->now, &static_cast<const Kept *>(r)->before})
+                for (snakehead::gc::Object *o : *v)
+                    t.mark(o);
+        };
+        CHECK(snakehead::gc::link_root(&kept) == Status::ok);
+        std::size_t most = 0;
+        for (std::size_t bytes = 16; bytes <= snakehead::gc::small_max; bytes += bytes < 256 ? 48 : 16) {
+            kept.before.swap(kept.now);
+            kept.now.clear();
+            std::size_t n = 0;
+            for (std::size_t made = 0; made < std::size_t{8} << 20; made += bytes, ++n) {
+                void *cell = nullptr;
+                CHECK(snakehead::gc::allocate(bytes, &cell) == Status::ok);
+                const Type *type = &plain;
+                std::memcpy(cell, &type, sizeof type);
+                CHECK(snakehead::gc::adopt(cell, static_cast<snakehead::gc::Object *>(cell)) == Status::ok);
+                if (n % each == 0)
+                    kept.now.push_back(static_cast<snakehead::gc::Object *>(cell));
+            }
+            full_collection();
+            most = std::max(most, static_cast<std::size_t>(snakehead::gc::stats().pages));
+        }
+        kept.now.clear();
+        kept.before.clear();
+        full_collection();
+        CHECK_EQ(snakehead::gc::stats().live_objects, 0u);
+        CHECK(snakehead::gc::stats().pages * snakehead::gc::page_size <= std::size_t{1} << 20);
+        /* (a phase's pages, those of the one before that hold an object, and what goes back at a sweep's end) */
+        CHECK(most * snakehead::gc::page_size <= std::size_t{28} << 20);
+        CHECK(!snakehead::gc::over_heap_limit());
+        snakehead::gc::unlink_root(&kept);
+    }
+}
+
+/* A root may name an object that release() gave back, until its slot is written again (a shadow frame's): no mark takes
+ * it for an object, neither while its class holds the cell nor after the cell is taken again with others; and the
+ * object made in it since is marked and traced as any. */
+struct Link : Object {  /* (no finalizer: release() takes none with one) */
+    static const Type info;
+    Link *left = nullptr;
+};
+void trace_link(Object *o, Tracer &t) noexcept { t.mark(static_cast<Link *>(o)->left); }
+const Type Link::info{sizeof(Link), trace_link};
+struct LinkHolder : Root {
+    Link *node = nullptr;
+    LinkHolder() noexcept
+    {
+        trace_root = [](const Root *r, Tracer &t) noexcept { t.mark(static_cast<const LinkHolder *>(r)->node); };
+        CHECK(snakehead::gc::link_root(this) == Status::ok);
+    }
+    ~LinkHolder() { snakehead::gc::unlink_root(this); }
+};
+
+TEST(gc_a_released_cell_that_a_root_names)
+{
+    snakehead::gc::Heap heap;
+    snakehead::gc::Heap::Scope here(heap);
+    LinkHolder stale, keep, found;
+    for (int round = 0; round < 3; ++round) {
+        /* (0: in the cells its class has now; 1: in a word it left; 2: the same, taken again while a mark is under way) */
+        stale.node = make<Link>();
+        void *const cell = stale.node;
+        for (int i = 0; i < (round == 0 ? 3 : 5000); ++i) {
+            Link *n = make<Link>();
+            n->left = keep.node;
+            keep.node = n;
+        }
+        const std::uint64_t live = [&] { std::uint64_t n = 0; for (Link *x = keep.node; x != nullptr; x = x->left) ++n; return n; }();
+        std::memset(static_cast<void *>(stale.node), 0xee, sizeof(Link));
+        snakehead::gc::release(stale.node);
+        if (round < 2) {
+            full_collection();
+            CHECK_EQ(snakehead::gc::stats().live_objects, live);
+            make<Link>();
+            full_collection();  /* (its class holds the cell, or others of its page) */
+            CHECK(snakehead::gc::stats().live_objects <= live + 1);
+        } else {
+            snakehead::gc::request_mark();
+            CHECK(snakehead::gc::collect_step() == Status::ok);
+            for (int i = 0; i < 20000 && found.node == nullptr; ++i) {
+                Link *child = make<Link>(), *n = make<Link>();
+                n->left = child;
+                if (static_cast<void *>(n) == cell)
+                    found.node = n;
+                if (i % 16 == 0)
+                    CHECK(snakehead::gc::collect_step() == Status::ok);
+            }
+            full_collection();
+            full_collection();
+            if (found.node != nullptr) {
+                Link *const child = found.node->left;
+                for (int i = 0; i < 5000; ++i)
+                    CHECK(static_cast<void *>(make<Link>()) != static_cast<void *>(child));
+            }
+        }
+        stale.node = nullptr;
+    }
 }
 
 /* Runs of pages of many lengths go back to the range and are taken again: each object's memory is
