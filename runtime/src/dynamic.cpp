@@ -72,6 +72,8 @@ std::int64_t len_of(const Any& a)
 {
     if (int_val(a) < Int(0))
         return raise_kind(FaultKind::ValueError, "__len__() should return >= 0"), 0;
+    if (int_val(a) > INT64_MAX)
+        return raise_kind(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer"), 0;
     return int_of(a);
 }
 double float_of(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : snakehead::to_float(int_val(a)); }

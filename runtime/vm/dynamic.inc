@@ -2192,11 +2192,14 @@ std::int64_t index_of(Word key);
 // what a __len__ gave, not below 0
 std::int64_t len_of(Word out)
 {
-    const std::int64_t n = index_of(out);
+    const bool large = any_kind(out) == A_INT && any_Int(out) != Int(any_Int(out).clamped());
+    const std::int64_t n = large ? any_Int(out).clamped() : index_of(out);
     if (raised())
         return 0;
     if (n < 0)
         return throw_text<ValueError>("__len__() should return >= 0"), 0;
+    if (large)
+        return throw_text<OverflowError>("cannot fit 'int' into an index-sized integer"), 0;
     return n;
 }
 
