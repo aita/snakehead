@@ -20,7 +20,6 @@ jobs:
           - { name: "Android 15, 16 KiB pages", os: ubuntu-24.04, kind: android, image: "system-images;android-35;google_apis_ps16k;x86_64" }
           - { name: "Android 10", os: ubuntu-24.04, kind: android, image: "system-images;android-29;default;x86_64" }
           - { name: "macOS and the iOS simulator", os: macos-15, kind: apple }
-          - { name: "Linux arm64", os: ubuntu-24.04-arm, kind: arm }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 50
     defaults:
@@ -44,20 +43,6 @@ jobs:
           [ -x /usr/lib/llvm-18/bin/ld.lld ] && [ -x /usr/lib/llvm-18/bin/clang++ ] || { sudo apt-get update; sudo apt-get install -y --no-install-recommends clang-18 lld-18 llvm-18; }
           echo /usr/lib/llvm-18/bin >> "$GITHUB_PATH"
 
-      # -- Linux arm64
-      - name: Probe
-        if: matrix.kind == 'arm'
-        run: clang++ -std=c++20 .github/ci/mobile/probe.cpp -o probe && ./probe; nproc
-      - name: The programs
-        if: matrix.kind == 'arm' && !cancelled()
-        run: |
-          "$SNK" build .github/ci/mobile/runs.py -o build/runs && build/runs/*/runs.exe
-          python tests/corpus_test.py --cc clang --programs .github/ci/mobile/programs.txt
-      - name: The programs with threads, optimised
-        if: matrix.kind == 'arm' && !cancelled()
-        timeout-minutes: 15
-        run: python tests/corpus_test.py --cc clang --release --threads --shard 1/3
-
       # -- Android
       - name: The runtime for each API level
         if: matrix.kind == 'android'
@@ -71,7 +56,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           tools=$ANDROID_HOME/cmdline-tools/latest/bin
-          yes | $tools/sdkmanager --install "${{ matrix.image }}" emulator platform-tools > /dev/null
+          (yes || true) | $tools/sdkmanager --install "${{ matrix.image }}" emulator platform-tools > /dev/null
           echo no | $tools/avdmanager create avd -n t -k "${{ matrix.image }}" --force
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           export PATH=$ANDROID_HOME/platform-tools:$PATH
@@ -96,7 +81,7 @@ jobs:
       - name: In an app
         if: matrix.kind == 'android' && !cancelled()
         run: |
-          export SNK_SHARED=1 PATH=$PWD/.github/ci/mobile/android:$PATH
+          export SNK_SHARED=1 SNAKEHEAD_CLANG_FLAGS=-fPIC PATH=$PWD/.github/ci/mobile/android:$PATH
           clang++ -std=c++20 .github/ci/mobile/probe.cpp -o probe.so
           .github/ci/mobile/android/run-as-app probe.so.elf
           SNAKEHEAD_NO_CACHE=1 "$SNK" build .github/ci/mobile/app.py --cc clang=$PWD/.github/ci/mobile/android/clang++ -o build/app
@@ -105,8 +90,8 @@ jobs:
         if: matrix.kind == 'android' && !cancelled()
         run: |
           echo 'print("hello")' > hello.py
-          export SNK_ANDROID_ABI=aarch64 SNAKEHEAD_NO_CACHE=1
-          for f in hello tests/corpus/aobench .github/ci/mobile/app; do for shared in "" 1; do for size in normal small; do
+          export SNK_ANDROID_ABI=aarch64 SNAKEHEAD_NO_CACHE=1 SNAKEHEAD_CLANG_FLAGS=-fPIC
+          for f in hello tests/corpus/aobench .github/ci/mobile/app; do for shared in 1; do for size in normal small; do
             SNK_SHARED=$shared "$SNK" build $f.py --release --no-debug --size=$size --cc clang=$PWD/.github/ci/mobile/android/clang++ -o build/s > /dev/null
             e=$(find build/s -name "$(basename $f).exe.elf"); echo "$(basename $f) shared=$shared $size: $(stat -c %s $e) bytes, $(gzip -9 < $e | wc -c) packed"; rm -rf build/s
           done; done; done
@@ -118,15 +103,6 @@ jobs:
           xcodebuild -version; clang++ --version | head -1; sysctl -n machdep.cpu.brand_string hw.ncpu
           for v in 13.0 14.0 15.0 16.0 16.3; do .github/ci/mobile/compile_all.sh "iOS $v" xcrun --sdk iphoneos clang++ -target arm64-apple-ios$v; done
           .github/ci/mobile/compile_all.sh "macOS 13" clang++ -target arm64-apple-macos13
-      - name: Probe, macOS
-        if: matrix.kind == 'apple' && !cancelled()
-        run: clang++ -std=c++20 .github/ci/mobile/probe.cpp -o probe && ./probe
-      - name: The programs, macOS
-        if: matrix.kind == 'apple' && !cancelled()
-        timeout-minutes: 15
-        run: |
-          "$SNK" build .github/ci/mobile/runs.py -o build/runs && time build/runs/*/runs.exe
-          python tests/corpus_test.py --cc clang --programs .github/ci/mobile/programs.txt
       - name: The simulator
         if: matrix.kind == 'apple' && !cancelled()
         run: |

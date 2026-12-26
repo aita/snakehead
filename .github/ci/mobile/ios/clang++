@@ -3,7 +3,7 @@
 # As ../android/clang++, for the iOS simulator: X.elf is the program, X a script that runs it with simctl spawn.
 tool=$(basename "$0")
 sdk=${SNK_SDK:-iphonesimulator}
-target=(-target "arm64-apple-ios${SNK_IOS:-16.0}$([ $sdk = iphonesimulator ] && echo -simulator)")
+target=(-target "arm64-apple-ios${SNK_IOS:-16.0}$([ $sdk = iphonesimulator ] && echo -simulator)" -isystem "$(cd "$(dirname "$0")" && pwd)/shim")
 link=1 out=
 args=("$@")
 for ((i = 0; i < $#; i++)); do
