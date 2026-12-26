@@ -119,10 +119,16 @@ let read_trees (srcs : source list) =
 
 (* An error's text without the advice at its end: the warning has its own *)
 let short_error msg =
-  (* (a function as the inference names its type) *)
+  (* a function as the inference names its type, and a type that it has not found (?ret12) *)
+  let rec after_name s i = if i < String.length s && (match s.[i] with 'a' .. 'z' | '0' .. '9' -> true | _ -> false) then after_name s (i + 1) else i in
   let msg = String.concat "" (match String.split_on_char '?' msg with
       | [] -> []
-      | first :: rest -> first :: List.map (fun s -> if String.starts_with ~prefix:"fn:" s then String.sub s 3 (String.length s - 3) else "?" ^ s) rest) in
+      | first :: rest -> first :: List.map (fun s ->
+          if String.starts_with ~prefix:"fn:" s then String.sub s 3 (String.length s - 3)
+          else match after_name s 0 with 0 -> "?" ^ s | n -> "a type not found" ^ String.sub s n (String.length s - n)) rest) in
+  let msg = match List.find_opt (fun (p, _) -> String.starts_with ~prefix:p msg) [ ("dict keys must be ", "dict"); ("set elements must be ", "set") ] with
+    | Some (_, what) -> Printf.sprintf "what the %s is given as its %s has no one type that such a %s takes" what (if what = "dict" then "keys" else "elements") what
+    | None -> msg in
   List.fold_left (fun msg advice ->
       let n = String.length advice in
       let rec at i = if i + n > String.length msg then msg else if String.sub msg i n = advice then String.sub msg 0 i else at (i + 1) in

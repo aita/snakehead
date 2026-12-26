@@ -405,3 +405,8 @@ print(E(1).n)
 def f(ws):  #! untyped
     return sorted(ws, key=lambda w: w[0])
 print(f(["b"]), f([(1, 2)]), f({"k": 1}))
+=== a_dict_of_anys
+def f() -> None:
+    d = {k: v for k, v in zip("abc", range(3))}  #! untyped what the dict is given as its keys has no one type
+    print(d["a"] + 1)
+f()
