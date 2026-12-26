@@ -2388,7 +2388,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     if (!has_table(v)) {
         if (exception ? exception_attr(v.object(), name, out) : number_attr(v, name, out))
             return true;
-        if (!has_builtin_method(type_name(v), name))
+        if (!(exception && name == "add_note") && !has_builtin_method(type_name(v), name))
             return false;
         NativeBound* b = make<NativeBound>();
         b->self = stored_new(b, v);
@@ -2434,6 +2434,13 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = Any::of_object(&NativeBound::descriptor, b);
         return true;
     }
+    if (exception && name == "add_note") {
+        NativeBound* b = make<NativeBound>();
+        b->self = stored_new(b, v);
+        b->name = stored_new(b, of_str(str(name)));
+        out = Any::of_object(&NativeBound::descriptor, b);
+        return true;
+    }
     return exception && exception_attr(v.object(), name, out);
 }
 
@@ -2456,6 +2463,12 @@ void no_new_attribute(std::string_view type, std::string_view name)
 {
     const std::string text = "'" + std::string(type) + "' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
     return raise_text<AttributeError>(text.data(), text.size());
+}
+
+// Whether v is an exception of CPython's own classes that has no attribute of this name for certain (exception_attr said no)
+bool lacks_attribute(const Any& v, std::string_view name)
+{
+    return v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && (name == "__notes__" || !name.starts_with("__"));
 }
 
 list<Any> values_of(const Any& v);
@@ -5198,6 +5211,14 @@ bool namedtuple_method(const Any& n, const ClassTable* t, const Spec& s, const A
     return false;
 }
 
+bool is_exception_value(const Any& v) { return v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor); }
+void add_note_of(const Any& e, const Any& note)
+{
+    if (note.kind() != Kind::Str)
+        return type_error("add_note() argument must be str, not " + std::string(type_name(note)));
+    exception_add_note(static_cast<BaseException*>(e.object()), str_of(note));
+}
+
 Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, bool held)
 {
     const std::string_view name = s.name;
@@ -5214,6 +5235,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         if (const ClassTable* t = namedtuple_table(self))
             if (Any out; namedtuple_method(self, t, s, args, out))
                 return out;
+        if (name == "add_note" && n == 1 && is_exception_value(self))
+            return add_note_of(self, args[0]), Any();
         return attribute_error(self, name), Any();
     }
     if (s.nkw == 0) {   // the commonest calls, the number of their arguments right, before the checks of the others
@@ -5315,10 +5338,22 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
     if (is_set(self))
         return set_method(self, name, args, n);
     if (is_iter(self) && std::string_view(self.type()->name) == "generator" && (name == "send" || name == "throw" || name == "close")) {
-        if (Any r; name == "send" && n == 1 && dyn_iter(self)->send(args[0], r))
+        if (name == "close")
+            return dyn_iter(self)->close(), Any();
+        if (name == "throw") {
+            const Any& e = args[0];
+            if (e.kind() == Kind::Type)   // (a class written in the call is made an exception by the compiler)
+                return type_error("throw() of a class that is a value is not supported in dynamic code yet: give it an exception"), Any();
+            if (e.object() == nullptr || known(e) || !is_instance(e.object(), &BaseException::descriptor))
+                return type_error("exceptions must be classes or instances deriving from BaseException, not " + std::string(type_name(e))), Any();
+            return dyn_iter(self)->throw_in(static_cast<BaseException*>(e.object()));
+        }
+        if (Any r; n == 1 && dyn_iter(self)->send(args[0], r))
             return raised() ? Any() : r;
-        return type_error(std::string(name) + "() of " + (name == "send" ? "this" : "a") + " generator by dynamic code is not supported yet"), Any();
+        return type_error("send() to this generator by dynamic code is not supported yet"), Any();
     }
+    if (name == "add_note" && n == 1 && is_exception_value(self))
+        return add_note_of(self, args[0]), Any();
     if (is_bound(self) && !name.starts_with("__"))
         return no_method_attribute(name), Any();
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
@@ -5576,7 +5611,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return attribute_error(x[0], attr), Any();
         }
         const bool type_object = x[0].kind() == Kind::Type;   // object_getattr knows a class's attributes
-        if (attr.starts_with("__") && !has_table(x[0]) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
+        if (attr.starts_with("__") && !has_table(x[0]) && !lacks_attribute(x[0], attr) && !type_object && !known(x[0]) && !is_seq(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !is_range(x[0]))
             return not_yet(std::string(name) + "() of a '" + type_name(x[0]) + "'"), Any();
         if (is("hasattr"))
             return Any::of_bool(false);
@@ -6320,6 +6355,10 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
     if (name == "__cause__" || name == "__context__") {
         const auto* const e = static_cast<const BaseException*>(o);
         out = box(static_cast<const Object*>(name == "__cause__" ? e->cause : e->context));
+        return true;
+    }
+    if (name == "__notes__" && static_cast<BaseException*>(o)->notes_ != nullptr) {   // (the list itself, which add_note() goes on with)
+        out = box_list<false>(exception_notes(static_cast<BaseException*>(o)), "list[str]");
         return true;
     }
     if (name == "__suppress_context__") {
@@ -7294,6 +7333,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (is_bound(x[0]) && !name.starts_with("__"))
             return no_method_attribute(name), Any();
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_range(x[0]) || (is_func(x[0]) && !name.starts_with("__")))
+            return attribute_error(x[0], name), Any();
+        if (lacks_attribute(x[0], name))
             return attribute_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
     case Op::SetAttr:
