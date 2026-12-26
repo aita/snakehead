@@ -130,6 +130,11 @@ class Gen:
                 self.names.append("i")
                 self.put(ind + 1, f"COUNT[0] += {self.expr(1)} % 11")
                 self.names.remove("i")
+            elif self.functions and r.random() < 0.7:
+                # (what a test by != leaves, passed on as it is)
+                p, f = r.choice(params), r.choice(sorted(self.functions))
+                self.put(ind, f"if {p} != {r.choice([0, 0, 1, 3, -1])}:")
+                self.put(ind + 1, f"COUNT[0] += {f}({', '.join([p, *('1' for _ in self.functions[f][1:])])}) % 11")
             else:
                 self.put(ind, "COUNT[0] += 1")
         self.put(ind, f"return {self.expr(2)}{result}")
@@ -199,28 +204,29 @@ class Gen:
             f = f"f{r.randrange(8)}"
             header = next(x for x in self.lines if x.startswith(f"def {f}("))
             params = re.findall(r"(\w+): int", header)
-            args = [str(r.choice([0, 1, 4, 7, 12])), *(self.atom() for _ in params[1:])]
+            # (a recursive one from above its end, which it alone comes to)
+            args = [str(r.choice([0, 1, 4, 7, 12] if f in self.functions else [3, 4, 7, 12])), *(self.atom() for _ in params[1:])]
             self.put(1, "try:")
             self.put(2, f"show({f!r}, {f}({', '.join(args)}))")
             self.put(1, "except ZeroDivisionError as e:")
-            self.put(2, "print(type(e).__name__)")
+            self.put(2, "print(e)")
         for f in sorted(self.values):
             header = next(x for x in self.lines if x.startswith(f"def {f}("))
             if header.count(": int") == 1:
                 self.put(1, "try:")
                 self.put(2, f"show('value', apply({f}, {r.choice([1, 5, 2**70])}))")
                 self.put(1, "except ZeroDivisionError as e:")
-                self.put(2, "print(type(e).__name__)")
+                self.put(2, "print(e)")
         self.put(1, "for o in objects:")
         for m, params in self.methods.items():
             self.put(2, "try:")
             self.put(3, f"show({m!r}, o.{m}({', '.join([str(r.choice([0, 2, 6])), *(self.atom() for _ in params[1:])])}))")
             self.put(2, "except ZeroDivisionError as e:")
-            self.put(3, "print(type(e).__name__)")
+            self.put(3, "print(e)")
         self.put(1, "try:")
         self.put(2, f"show('sum', sum(numbers({r.choice([2, 9])}, {self.atom()})))")
         self.put(1, "except ZeroDivisionError as e:")
-        self.put(2, "print(type(e).__name__)")
+        self.put(2, "print(e)")
         self.put(1, "print([o.v for o in objects], [o.w for o in objects], COUNT[0] % 1000003)")
         self.put(0, "main()")
         return "\n".join(self.lines) + "\n"
