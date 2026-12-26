@@ -667,7 +667,8 @@ void main()
               snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               snakehead::str, snakehead::shadow::ErasedWide, Root*, Money*, Euros*,
               snakehead::list<Euros*>, Point*, Pixel*, snakehead::list<Point*>, snakehead::str,
-              Shade, snakehead::str, snakehead::str, snakehead::str, snakehead::str);
+              Color, snakehead::str, snakehead::str, Shade, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str);
     snakehead::stack<Three> three_obj;
     snakehead::shadow::root<0>(snk_roots_, three_obj);
     snakehead::stack<Shown> shown_obj;
@@ -906,38 +907,53 @@ void main()
     snakehead::shadow::unroot<42>(snk_roots_);
     SNK_CHECK(178);
     snakehead::shadow::safe_point();
-    snakehead::print(Color::RED, snakehead::str(to_text(Color::GREEN)),
-                     snakehead::str(repr_text(Color::RED)), snakehead::format(Color::RED),
+    // L180: print(Color.RED, str(Color.GREEN), repr(Color.RED), f"{Color.RED}", format(Color.GREEN, ""), [Color.RED])
+    Color snk_u_2 = Color::RED;
+    snakehead::shadow::root<43>(snk_roots_, snk_u_2);
+    snakehead::str snk_u_3 = snakehead::str(to_text(Color::GREEN));
+    snakehead::shadow::root<44>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
+    snakehead::str tmp_1 = snakehead::str(repr_text(Color::RED));
+    snakehead::shadow::root<45>(snk_roots_, tmp_1);
+    SNK_CHECK(180);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u_2, snk_u_3, tmp_1, snakehead::format(Color::RED),
                      snakehead::format(Color::GREEN), snakehead::list<Color>{Color::RED});
+    snakehead::shadow::root<43>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<44>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<45>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
+    snakehead::shadow::unroot<45>(snk_roots_);
     SNK_CHECK(180);
     snakehead::shadow::safe_point();
     // L181: print(Shade.DARK, str(Shade.DARK), repr(Shade.DARK), f"{Shade.DARK}", format(Shade.DARK, ""), [Shade.DARK])
     Shade snk_h_print_arg0_181_4 = Shade::DARK;
-    snakehead::shadow::root<43>(snk_roots_, snk_h_print_arg0_181_4);
+    snakehead::shadow::root<46>(snk_roots_, snk_h_print_arg0_181_4);
     snakehead::str snk_h_print_arg1_181_4 = ::snk::str_repr_family::Shade_str_(Shade::DARK);
-    snakehead::shadow::root<44>(snk_roots_, snk_h_print_arg1_181_4);
+    snakehead::shadow::root<47>(snk_roots_, snk_h_print_arg1_181_4);
     snakehead::str snk_h_print_arg2_181_4 = snakehead::str(repr_text(Shade::DARK));
-    snakehead::shadow::root<45>(snk_roots_, snk_h_print_arg2_181_4);
+    snakehead::shadow::root<48>(snk_roots_, snk_h_print_arg2_181_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg3_181_4 = snakehead::format(::snk::str_repr_family::Shade_str_(Shade::DARK));
-    snakehead::shadow::root<46>(snk_roots_, snk_h_print_arg3_181_4);
+    snakehead::shadow::root<49>(snk_roots_, snk_h_print_arg3_181_4);
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_arg4_181_4 = snakehead::format(::snk::str_repr_family::Shade_str_(Shade::DARK));
-    snakehead::shadow::root<47>(snk_roots_, snk_h_print_arg4_181_4);
+    snakehead::shadow::root<50>(snk_roots_, snk_h_print_arg4_181_4);
     snakehead::shadow::safe_point();
     snakehead::list<Shade> snk_h_print_arg5_181_4{Shade::DARK};
     snakehead::str snk_h_print_text0_181_4 = ::snk::str_repr_family::Shade_str_(snk_h_print_arg0_181_4);
-    snakehead::shadow::unroot<43>(snk_roots_);
+    snakehead::shadow::unroot<46>(snk_roots_);
     snakehead::print(snk_h_print_text0_181_4, snk_h_print_arg1_181_4, snk_h_print_arg2_181_4,
                      snk_h_print_arg3_181_4, snk_h_print_arg4_181_4, snk_h_print_arg5_181_4);
-    snakehead::shadow::root<44>(snk_roots_, snk_h_print_arg1_181_4);
-    snakehead::shadow::root<45>(snk_roots_, snk_h_print_arg2_181_4);
-    snakehead::shadow::root<46>(snk_roots_, snk_h_print_arg3_181_4);
-    snakehead::shadow::root<47>(snk_roots_, snk_h_print_arg4_181_4);
-    snakehead::shadow::unroot<44>(snk_roots_);
-    snakehead::shadow::unroot<45>(snk_roots_);
-    snakehead::shadow::unroot<46>(snk_roots_);
+    snakehead::shadow::root<47>(snk_roots_, snk_h_print_arg1_181_4);
+    snakehead::shadow::root<48>(snk_roots_, snk_h_print_arg2_181_4);
+    snakehead::shadow::root<49>(snk_roots_, snk_h_print_arg3_181_4);
+    snakehead::shadow::root<50>(snk_roots_, snk_h_print_arg4_181_4);
     snakehead::shadow::unroot<47>(snk_roots_);
+    snakehead::shadow::unroot<48>(snk_roots_);
+    snakehead::shadow::unroot<49>(snk_roots_);
+    snakehead::shadow::unroot<50>(snk_roots_);
     SNK_CHECK(181);
     snakehead::shadow::safe_point();
     ::snk::str_repr_family::maybe(nullptr);

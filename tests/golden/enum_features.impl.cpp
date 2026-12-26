@@ -344,6 +344,7 @@ void main()
     snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg0_93_4);
     snakehead::str snk_h_print_arg1_93_4 = snakehead::str(repr_text(Suit::SPADES));
     snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg1_93_4);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
     snakehead::list<Suit> snk_h_print_arg2_93_4{Suit::HEARTS, Suit::SPADES};
     snakehead::shadow::root<37>(snk_roots_, snk_h_print_arg2_93_4);

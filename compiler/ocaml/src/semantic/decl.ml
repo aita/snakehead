@@ -2567,7 +2567,9 @@ let add_makers menv classes =
 
 (* A frozen dataclass whose objects may be held by value. Not a class of a dynamic module, whose
    names are Anys: they keep one object. (A typed module's goes into an Any in a box: snakehead::ValueBox)
-   Nor one whose own __eq__ may answer False of an object and itself (Own_eq). *)
+   Nor one whose own __eq__ may answer False of an object and itself (Own_eq), nor one with a __ne__ written in it, which
+   takes any object: a value has no box that keeps its class's methods. *)
+let writes_ne (c : A.classdef) = List.exists (fun (s : A.stmt) -> match s.s with A.FunctionDef { fname = "__ne__"; _ } -> true | _ -> false) c.cbody
 let may_be_value (c : cls) = c.frozen && c.base = None && not (Hashtbl.mem dynamic_mods c.cmod)
 
 (* Value structs, decided first from the field annotations alone, before class_members types
@@ -2591,7 +2593,7 @@ let early_value_structs menv classes =
                Some (n, (try ann_ty menv ann with Syntax.Diag.Error _ -> TAny))   (* class_members reports it *)
              | _ -> None) c.cbody)
       end) classes in
-  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c tys) fields classes;
+  List.iter2 (fun (cls, tys) (_, c, _) -> cls.value <- may_be_value cls && not (writes_ne c) && Own_eq.sure_of_itself c tys) fields classes;
   let changed = ref true in
   while !changed do
     changed := false;
@@ -2603,7 +2605,7 @@ let early_value_structs menv classes =
    class is a value only while that class stays one). *)
 let value_structs classes =
   let changed = ref true in
-  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
+  List.iter (fun (cls, c, _) -> cls.value <- may_be_value cls && not (writes_ne c) && Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) cls.fields)) classes;
   while !changed do
     changed := false;
     List.iter (fun (cls, _, _) ->
