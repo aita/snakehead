@@ -1230,7 +1230,7 @@ public:
         return repeated(from, rounds, count);
     }
     // [x] * n, with no list of the one element first
-    static SNAKEHEAD_INLINE list filled(const T& x, Int n)
+    static SNAKEHEAD_INLINE list filled(Int n, const T& x)
     {
         std::int64_t times;
         std::uint64_t count;

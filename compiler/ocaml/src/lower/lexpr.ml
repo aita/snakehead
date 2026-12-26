@@ -1589,7 +1589,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     (* [None] * n, of an element that n's evaluation cannot change: the one list, no display first *)
     let pre, xs = seq_k fx sx [ (x, "", false); (n, "", false) ] in
     let (cx, _), (cn, _) = match xs with [ x; n ] -> (x, n) | _ -> assert false in
-    (pre, C.Call (C.Id (cty list ^ "::filled"), [ cx; cn ]), KNone)
+    (pre, C.Call (C.Id (cty list ^ "::filled"), [ cn; cx ]), KNone)
   | Arith _ when low_mask fx.place e <> None ->
     (* only the low 64 bits are read: no intermediate is made, whatever its size *)
     let module B = Syntax.Bigint in
