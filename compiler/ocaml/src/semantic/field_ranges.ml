@@ -29,8 +29,19 @@ module Mine = Map.Make (struct type t = int * key let compare = compare end)
 
 type place = { settled : R.range; held : R.range }
 
-(* The fields proven, with their ranges. Lifetime: one program *)
+(* The fields proven, with their ranges; an int field that is not here may hold any int. Final from the end of [program]
+   (after the program's rewrites and before the lowering); each key names the class that declares the field, a generic's
+   own. Lifetime: one program *)
 let proven : place Keys.t ref = ref Keys.empty
+
+(* What a checker is given beside the table (docs/design/program-ranges.md, "For a checker"): every store of the program into a field of it. [what]: the
+   values that the statement stores, a part of the field's [held]; of an `x.f += v` those of the sum *)
+type store = { at : stmt; into : key; what : R.range }
+
+(* Controls, for the tests of a checker: the field whose [held] says one less at its upper end than was proven, and the
+   statement, by its id, whose store the walk does not see. No program is to be compiled with one *)
+let narrowed : key option ref = ref None
+let overlooked : int option ref = ref None
 
 let key (c : cls) (f : field) : key option =
   Option.map (fun (g : cls) -> (g.cmod, g.cname, f.fname)) (field_owner c f.fname)
@@ -70,7 +81,7 @@ let stored_by_name bodies =
   let expr (x : expr) = match x.e with
     | Call (Builtin { bk = Reflect _; _ }, _, _) -> raise Any_field
     | Call (Builtin { bk = Dyn spec; _ }, _, _) ->
-      if String.starts_with ~prefix:"setattr:" spec then Hashtbl.replace names (String.sub spec 8 (String.length spec - 8)) ()
+      if String.starts_with ~prefix:"setattr:" spec then Hashtbl.replace names (String.sub spec 8 (String.length spec - 8)) "dynamic code stores into an attribute of the name"
       else if List.exists (mentions spec) [ "setattr"; "__dict__"; "vars"; "exec"; "eval" ] then raise Any_field
     | _ -> () in
   List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
@@ -78,32 +89,44 @@ let stored_by_name bodies =
 
 let rec below (c : cls) = List.concat_map (fun d -> d :: below d) c.subclasses
 
-let candidates (p : program) bodies : place Keys.t =
-  match stored_by_name bodies with
-  | exception Any_field -> Keys.empty
-  | named ->
-    let classes = program_classes p in
-    List.iter (fun (c : cls) -> if is_protocol c then List.iter (fun (f : field) -> Hashtbl.replace named f.fname ()) c.fields) classes;
-    let plain (c : cls) =
-      c.ckind = CKPlain && not (c.dataclass || c.value || c.cbuiltin) && c.chost = None && c.tparams = [] && c.targs = [] && c.origin = None
-      && (not (Stdmods.is_std_module c.cmod))
-      && List.for_all (fun (b : cls) -> b.chost = None && not b.cbuiltin) (strict_ancestors c) in
-    let declares name (c : cls) = List.exists (fun (f : field) -> f.fname = name) (generic_of c).fields
-                                  || List.exists (fun (f : field) -> f.fname = name) (generic_of c).dfields in
-    List.fold_left (fun acc (c : cls) ->
-        if not (plain c) then acc
-        else
-          let kin = strict_ancestors c @ below c in
-          List.fold_left (fun acc (f : field) ->
-              let first = match f.fdefault with
-                | None -> Some (R.point B.zero)
-                | Some d -> Option.map (fun n -> R.hull (R.point B.zero) (R.point n)) (Types.const_big d) in
-              match first with
-              | Some r when f.fty = TInt && not (Hashtbl.mem named f.fname) && not (is_instance_attribute c f.fname)
-                            && not (is_defaultable c f.fname) && not (List.exists (declares f.fname) kin) ->
-                (* (zero: what the member holds before anything is stored) *)
-                Keys.add (c.cmod, c.cname, f.fname) { settled = r; held = r } acc
-              | _ -> acc) acc c.fields) Keys.empty classes
+(* Each int field that a class of the program declares: what it holds before the first store (zero, which the member
+   holds from the start, and the default), or why something but an assignment may write it *)
+let fields (p : program) bodies : (key * (R.range, string) result) list =
+  let classes = program_classes p in
+  let named = match stored_by_name bodies with
+    | exception Any_field -> None
+    | named ->
+      List.iter (fun (c : cls) -> if is_protocol c then List.iter (fun (f : field) -> Hashtbl.replace named f.fname "a Protocol has an attribute of the name") c.fields) classes;
+      Some named in
+  let kind (c : cls) =
+    if Stdmods.is_std_module c.cmod then Some "a class of the standard library"
+    else if c.cbuiltin || c.chost <> None then Some "a class of the host's, or a built-in one"
+    else if c.dataclass then Some "its __init__ is generated: a dataclass or a NamedTuple"
+    else if c.value then Some "a class held by value"
+    else if c.tparams <> [] || c.targs <> [] || c.origin <> None then Some "a generic class"
+    else if c.ckind <> CKPlain then Some "not an ordinary class"
+    else if List.exists (fun (b : cls) -> b.chost <> None || b.cbuiltin) (strict_ancestors c) then Some "below a class of the host's or a built-in one"
+    else None in
+  let declares name (c : cls) = List.exists (fun (f : field) -> f.fname = name) (generic_of c).fields
+                                || List.exists (fun (f : field) -> f.fname = name) (generic_of c).dfields in
+  List.concat_map (fun (c : cls) ->
+      let kind = kind c in
+      let kin = lazy (strict_ancestors c @ below c) in
+      List.filter_map (fun (f : field) ->
+          let first () = match f.fdefault with
+            | None -> Ok (R.point B.zero)
+            | Some d -> match Types.const_big d with Some n -> Ok (R.hull (R.point B.zero) (R.point n)) | None -> Error "a default that is no constant" in
+          if f.fty <> TInt then None
+          else Some ((c.cmod, c.cname, f.fname), match (kind, named) with
+            | Some why, _ -> Error why
+            | None, None -> Error "a setattr of a computed name, vars() or __dict__ in the program"
+            | None, Some named -> (
+              match Hashtbl.find_opt named f.fname with
+              | Some why -> Error why
+              | None ->
+                if is_instance_attribute c f.fname || is_defaultable c f.fname then Error "a value of the class itself, which an object's own hides"
+                else if List.exists (declares f.fname) (Lazy.force kin) then Error "a class above or below declares the name too"
+                else first ()))) c.fields) classes
 
 (* -- what runs nothing of the program's and cannot raise --------------------------------- *)
 
@@ -153,8 +176,8 @@ let named_object (o : expr) = match o.e with
   | _ -> None
 
 (* The values a body gives the fields, each place's hull, when they hold what [known] says before it.
-   [follow]: whether nothing sees a value before the body's own next step *)
-let written ~follow (known : place Keys.t) ((params : param list), (body : stmt list)) : place Keys.t =
+   [follow]: whether nothing sees a value before the body's own next step. [mark]: told of each store *)
+let written ?(mark = fun _ _ _ -> ()) ~follow (known : place Keys.t) ((params : param list), (body : stmt list)) : place Keys.t =
   let found = R.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
       ~fields:(fun c f -> if f.fty <> TInt then None else Option.bind (key c f) (fun k -> Option.map (fun p -> p.held) (Keys.find_opt k known))) in
   let out = ref Keys.empty in
@@ -262,12 +285,15 @@ let written ~follow (known : place Keys.t) ((params : param list), (body : stmt 
     | Unpack (vs, x) -> let ids = List.map (fun (v : var) -> v.vid) vs in Some (renamed ids (forget ids (after (quiet x))))
     | SetField (o, c, f, x) -> (
       let env = after (quiet x && quiet o && (match o.ty with TClass k -> not (is_protocol k) && k.chost = None | _ -> false)) in
-      match place c f with Some k -> Some (store env o k (ev env x)) | None -> Some env)
+      match place c f with Some k when !overlooked <> Some s.id -> let r = ev env x in mark s k r; Some (store env o k r) | _ -> Some env)
     | AugField (o, c, f, op, x) -> (
       let env = after (f.fty = TInt && x.ty = TInt && whole_op op x && quiet x && quiet_field o c f) in
       match place c f with
-      | Some k -> Some (store env o k (R.binop op (read env o k) (ev env x) ~exponent:(if op = A.Pow then R.const_exponent x else None)))
-      | None -> Some env)
+      | Some k when !overlooked <> Some s.id ->
+        let r = R.binop op (read env o k) (ev env x) ~exponent:(if op = A.Pow then R.const_exponent x else None) in
+        mark s k r;
+        Some (store env o k r)
+      | _ -> Some env)
     | ExprStmt x -> Some (after (quiet x))
     | If (c, a, b) ->
       let env = after (quiet c) in
@@ -358,11 +384,44 @@ let solve ~follow (first : place Keys.t) all : place Keys.t =
   let less = Keys.map (fun (p : place) -> { p with held = R.hull p.settled p.held }) (collect known) in
   if holds less then less else if holds known then known else Keys.empty
 
+(* Why no field of the program has a range, where none has *)
+let whole ~unseen =
+  if not !Syntax.Int_mode.bigint then Some "an int of a fixed size wraps: each field is a machine integer already"
+  else if unseen then Some "a host, or a module registered with one"
+  else if !program_reflects then Some "reflection"
+  else if !Class_consts.open_ended then Some "modules loaded while it runs"
+  else if !Hold.unseen_classes then Some "classes that are not seen here"
+  else None
+
+let follow () = (not !Syntax.Threads.on) || !Syntax.Threads.alone
+
 let program ~unseen (p : program) =
   proven := Keys.empty;
-  if !Syntax.Int_mode.bigint && not (unseen || !program_reflects || !Class_consts.open_ended || !Hold.unseen_classes) then begin
+  if whole ~unseen = None then begin
     let all = bodies p in
-    let first = candidates p all in
-    if not (Keys.is_empty first) then
-      proven := solve ~follow:((not !Syntax.Threads.on) || !Syntax.Threads.alone) first all
+    let first = List.fold_left (fun acc (k, r) -> match r with Ok r -> Keys.add k { settled = r; held = r } acc | Error _ -> acc) Keys.empty (fields p all) in
+    if not (Keys.is_empty first) then proven := solve ~follow:(follow ()) first all;
+    Option.iter (fun k -> proven := Keys.update k (Option.map (fun (p : place) ->
+        match p.held.hi with Fin n -> { p with held = R.make p.held.lo (Fin (B.pred n)) } | _ -> p)) !proven) !narrowed
   end
+
+(* -- for a checker ------------------------------------------------------------------------- *)
+
+(* What the fields of the table hold before the first store, and every store into one, once [program] has run *)
+let evidence (p : program) : (key * R.range) list * store list =
+  let all = bodies p in
+  let first = List.filter_map (fun (k, r) -> match r with Ok r when Keys.mem k !proven -> Some (k, r) | _ -> None) (fields p all) in
+  let found = ref [] in
+  let mark at into what = found := { at; into; what } :: !found in
+  List.iter (fun body -> ignore (written ~mark ~follow:(follow ()) !proven body)) all;
+  (first, List.rev !found)
+
+(* Each int field without a range, and why *)
+let left_out ~unseen (p : program) : (key * string) list =
+  let fields = fields p (bodies p) in
+  match whole ~unseen with
+  | Some why -> List.map (fun (k, _) -> (k, why)) fields
+  | None ->
+    List.filter_map (fun (k, r) ->
+        if Keys.mem k !proven then None
+        else Some (k, match r with Error why -> why | Ok _ -> "a value stored in it is not proven to be a small int")) fields

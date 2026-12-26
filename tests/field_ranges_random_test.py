@@ -306,6 +306,9 @@ def entered(frame, event, arg):
 """
 
 
+narrower: list[tuple[int, int]] = []   # of each program's fields with a range, those whose range less one at its upper end is found wrong
+
+
 def outside(args: argparse.Namespace, build: Path, seeds: range) -> tuple[list[str], int]:
     """The programs of [seeds] that store or show a value outside the ranges found, and how many fields have one."""
     listed = []
@@ -322,6 +325,18 @@ def outside(args: argparse.Namespace, build: Path, seeds: range) -> tuple[list[s
     subprocess.run([str(args.analyses), str(jobs)], check=True)
     failed = []
     fields = 0
+    # the table as a checker reads it: every store inside its field's range, and a store left out of the walk is missed
+    jobs.write_text("".join(line.replace(".found\n", ".fields\n") for line in listed), encoding="utf-8")
+    subprocess.run([str(args.analyses), "--fields", str(jobs)], check=True)
+    for seed in seeds:
+        said = (build / f"s{seed}.fields").read_text(encoding="utf-8")
+        n = re.search(r"^table: (\d+) fields, \d+ stores, 0 outside$", said, re.M)
+        controls = re.search(r"^controls: (\d+) narrower found, (\d+) overlooked found$", said, re.M)
+        if n is None or controls is None or controls[2] != n[1]:
+            failed.append(f"seed {seed}: {said[:200]}")
+        else:
+            narrower.append((int(controls[1]), int(n[1])))
+            (build / f"s{seed}.fields").unlink()
     for seed in seeds:
         src = build / f"s{seed}.py"
         found = src.with_suffix(".found").read_text(encoding="utf-8")
@@ -411,7 +426,7 @@ def main() -> int:
             for why in whys:
                 print("FAIL", why, flush=True)
         if args.stores:
-            print(f"the stores of {args.stores} programs: {fields} fields with a range")
+            print(f"the stores of {args.stores} programs: {fields} fields with a range; less one at the upper end, {sum(n for n, _ in narrower)} of {sum(n for _, n in narrower)} are found wrong")
     if not failed and args.count >= 10 and 0 in kinds.values():
         failed = 1
         print("FAIL the programs have fields of one kind only")
