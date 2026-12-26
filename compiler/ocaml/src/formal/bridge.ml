@@ -3407,8 +3407,14 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     (* a host method cannot re-enter script code (SPEC.md 5.2 B19) *)
     | ExprStmt { e = Call (Method { mhost = Some _; mname = "init"; _ }, { e = Self; _ } :: args, _); _ } ->
       seq (List.map expr args @ [ F.Fail ])
-    (* BaseException.__init__: it stores the arguments *)
-    | ExprStmt { e = Call (Builtin { info = { bcall = CFunc "snakehead::set_exception_args"; _ }; _ }, { e = Self; _ } :: args, _); _ } ->
+    (* BaseException.__init__, and a store to what an exception holds itself (args, code, value): they store the arguments *)
+    | ExprStmt { e = Call (Builtin { info = { bcall = CFunc f; _ }; _ }, { e = Self; _ } :: args, _); _ }
+      when f = "snakehead::set_exception_args" || String.starts_with ~prefix:"snakehead::exception_set_" f ->
+      seq (List.map expr args @ [ F.Fail ])
+    (* the same by name, in dynamic code: no property of the program has such a name in such a class *)
+    | ExprStmt { e = Call (Builtin { bk = Dyn op; _ }, { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Self; _ } ], _); _ } :: args, _); _ }
+      when String.starts_with ~prefix:"setattr:" op && Semantic.Decl.held_by_exception k (String.sub op 8 (String.length op - 8))
+           && find_method k (String.sub op 8 (String.length op - 8)) = None ->
       seq (List.map expr args @ [ F.Fail ])
     | If (_, a, b) -> seq (xs @ [ F.Choose (block k a, block k b) ])
     | While (_, b) -> seq (xs @ [ F.Loop (seq (block k b :: xs)) ])
@@ -3416,7 +3422,9 @@ let construction (c : cls) (number : string -> int) : F.cmd =
     | Try (b, hs, o, f) ->
       let handler = List.fold_right (fun (h : handler) rest -> F.Choose (block k h.hbody, rest)) hs F.Throw in
       F.Guard (block k b, handler, block k o, block k f)
-    | With (_, _, _, _, b) -> seq (xs @ [ F.Fail; F.Guard (block k b, F.Skip, F.Skip, F.Fail) ])
+    (* (an __exit__ that gives None lets the exception out) *)
+    | With (m, _, _, exit, b) ->
+      seq (xs @ [ F.Fail; F.Guard (block k b, (if exit_may_swallow m exit then F.Skip else F.Throw), F.Skip, F.Fail) ])
     | Return _ -> seq (xs @ [ F.Leave ])
     | Raise _ -> seq (xs @ [ F.Throw ])
     | Break | Continue -> F.Jump
