@@ -1906,13 +1906,22 @@ Word call_typed(Word fn, const Word* args, std::uint32_t n);
 #define call_typed call_value
 #endif
 
-// The keys of a list's elements, key(x) for each, until one raises (pending)
+// The keys of a list's elements, key(x) for each, until one raises (pending). The list is walked an element at a
+// time, as CPython walks it: a key that makes it longer or shorter is asked of what is there then (list.hpp's
+// list_max_by_ does the same on the C++ path)
 void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
 {
-    list_each(o, [&](Word w) { elems.append(w); });
-    const std::int64_t n = elems.size().value();
-    for (std::int64_t i = 0; i < n && !raised(); i++) {
-        Word x = elems.unchecked(i);
+    for (std::int64_t i = 0; !raised(); i++) {
+        Word x = wi(0);
+        const bool there = visit_list(o, [&](auto l) {
+            const auto at = l.at_now(i);
+            if (at)
+                x = to_w(*at);
+            return static_cast<bool>(at);
+        });
+        if (!there)
+            break;
+        elems.append(x);
         keys.append(call_typed(key, &x, 1));
     }
 }
