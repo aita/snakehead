@@ -8905,7 +8905,30 @@ and objects_function fs (fn : func) (args : A.expr list) =
 
 (* A call of a generic function: its type parameters are inferred from the arguments, in
    order, so that a lambda argument knows its parameter types from earlier arguments. *)
+(* A function of a standard module that typed code has of floats, where CPython's result takes the types of
+   its data (statistics.mean([1, 2, 3]) is 2): dynamic code's own (stdlib/_dyn_*.py), so a module with the marker is not typed *)
+and result_by_values loc (fn : func) =
+  if Stdmods.is_std_module fn.fmod && fn.fmod = "statistics"
+     && List.mem fn.name (Option.value (List.assoc_opt fn.fmod Syntax.Twins.names) ~default:[]) && not (Stdmods.in_std_module ()) then
+    ignore (known_when_run loc (Printf.sprintf "the type of what %s.%s() gives" fn.fmod fn.name))
+
+and range_parts fs (args : A.expr list) = match args with
+  | { desc = A.Call ({ desc = A.Name "range"; _ }, parts, []); loc } :: rest
+    when builtin_name fs "range" && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) parts) ->
+    let int n = a_int n loc in
+    (match parts with
+     | [ stop ] -> Some ([ int 0; stop; int 1 ] @ rest) | [ start; stop ] -> Some ([ start; stop; int 1 ] @ rest) | [ _; _; _ ] -> Some (parts @ rest) | _ -> None)
+  | _ -> None
+
 and generic_call fs loc (fn : func) (args : A.expr list) kws =
+  result_by_values loc fn;
+  let whole = Option.bind (Hashtbl.find_opt pctx.module_globals fn.fmod) (fun g -> Hashtbl.find_opt g ("_snk_" ^ fn.name ^ "_of_range")) in
+  match (if Dynamic.chooses fn.fmod fn.name then range_parts fs args else None), whole with
+  | Some args, Some (GFunc g) ->
+    (* random.choice(range(n)): no list of its items *)
+    let xs, order = bind_args ~floats:true fs loc g.fsig.params args kws in
+    mk (Call (Func g, xs, order)) g.fsig.ret loc
+  | _ ->
   match args with
   | ({ desc = A.Call _ | A.Subscript _ | A.Attribute _; _ } as a) :: rest
     when (fn.fmod = "bisect" || fn.fmod = "heapq") && !cur_mod <> fn.fmod && not (objects_path a)

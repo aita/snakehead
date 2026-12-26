@@ -13,6 +13,7 @@ dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
 dynamic_issubclass: decimal needs ints of any size
 dynamic_statistics: decimal needs ints of any size
+dynamic_statistics_ints: it imports statistics, which needs ints of any size
 dynamic_std_operators: decimal needs ints of any size
 enumerate_big_start: ints past 64 bits
 field_count_test: ints past 64 bits
@@ -31,8 +32,6 @@ int_big_conversions: ints past 64 bits
 int_bits: ints past 64 bits
 int_constants: a literal past 64 bits
 int_divide_big: ints past 64 bits
-released_int_shapes: ints past 64 bits
-released_int_slots: ints past 64 bits
 int_eager: ints past 64 bits
 int_eager_jobs: ints past 64 bits
 int_float_overflow: ints past 64 bits
@@ -79,6 +78,8 @@ range_computed_step: ints past 64 bits
 range_counter_division: ints past 64 bits
 range_nested_big: ints past 64 bits
 range_reversed_big: the bounds of its ranges wrap, and a list of 2**64 ints is made
+released_int_shapes: ints past 64 bits
+released_int_slots: ints past 64 bits
 set_constants_shared: ints past 64 bits
 set_text: ints past 64 bits
 shadow_math: it imports statistics, which needs ints of any size
