@@ -91,7 +91,7 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 425 217 raise ValueError("Cannot convert negative int")
 427 218 if leaf_size > 0xFFFFFFFF:
 429 219 raise OverflowError("leaf_size is too large")
-431 220 if node_offset >> (32 if big else 16) >> 32 > 0:   # (no literal of 2**64: an int may have 64 bits)
+431 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
 433 221 raise OverflowError("node_offset is too large")
 435 222 if node_depth < 0 or node_depth > 255:
 437 223 raise ValueError("node_depth must be between 0 and 255")
@@ -224,10 +224,10 @@ g 155
 214 31 print("no error")
 l 196 215
 217 33 print(type(e).__name__, e)
-l 216 220
-f 29 223 7 main
-226 3 import hashlib
-231 4 import hmac
-233 36 main()
-f 227 234 1 <module>
-238 3 import hashlib
+l 216 221
+f 29 224 7 main
+227 3 import hashlib
+232 4 import hmac
+234 36 main()
+f 228 235 1 <module>
+239 3 import hashlib

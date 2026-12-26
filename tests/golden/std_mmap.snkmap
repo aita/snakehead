@@ -3354,25 +3354,25 @@ l 658 659
 981 439 text = _text(format)
 983 440 size = _groups(text)[1]
 986 441 at = _index(offset)
-987 442 if not -(1 << 63) <= at < 1 << 63:
-993 443 raise OverflowError("Python int too large to convert to C ssize_t")
-997 444 b = _held(buffer)
-999 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1007 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1014 472 text = _text(format)
-1016 473 size = _groups(text)[1]
-1020 474 _count("pack_into", _expected(text), len(values))
-1022 475 index = _index(offset)
-1023 476 if not -(1 << 63) <= index < 1 << 63:
-1029 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1035 478 at = _into_start(len(buffer), index, size)
-1036 479 _write_bytes(buffer, at, size, b"")
-1037 480 _fill(text, buffer, at, values)
-1041 115 _AS_INT = 0  # its __index__()
-1044 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1045 117 _AS_BOOL = 2  # bool() of it, and of any value
-1046 118 _TYPE_NAME = 3  # the name of any value's type
-1051 115 _AS_INT = 0  # its __index__()
+987 442 if not -sys.maxsize - 1 <= at <= sys.maxsize:
+990 443 raise OverflowError("Python int too large to convert to C ssize_t")
+994 444 b = _held(buffer)
+996 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1004 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1011 472 text = _text(format)
+1013 473 size = _groups(text)[1]
+1017 474 _count("pack_into", _expected(text), len(values))
+1019 475 index = _index(offset)
+1020 476 if not -sys.maxsize - 1 <= index <= sys.maxsize:
+1023 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1029 478 at = _into_start(len(buffer), index, size)
+1030 479 _write_bytes(buffer, at, size, b"")
+1031 480 _fill(text, buffer, at, values)
+1035 115 _AS_INT = 0  # its __index__()
+1038 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1039 117 _AS_BOOL = 2  # bool() of it, and of any value
+1040 118 _TYPE_NAME = 3  # the name of any value's type
+1045 115 _AS_INT = 0  # its __index__()
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 32 14 ANY = 0       # ?

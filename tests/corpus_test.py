@@ -246,6 +246,7 @@ PROGRAMS += [
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
+    ("marked_enum", "tests/modules/marked_enum/marked_enum.py", "tests/modules/marked_enum/marked_enum.py", []),
     ("enum_crossing", "tests/modules/enum_crossing/enum_crossing.py", "tests/modules/enum_crossing/enum_crossing.py", []),
     # and a dynamic module's IntEnum and StrEnum in typed code
     ("enum_kinds", "tests/modules/enum_kinds/enum_kinds.py", "tests/modules/enum_kinds/enum_kinds.py", []),

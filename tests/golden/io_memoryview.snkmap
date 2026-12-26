@@ -2367,7 +2367,7 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 425 217 raise ValueError("Cannot convert negative int")
 427 218 if leaf_size > 0xFFFFFFFF:
 429 219 raise OverflowError("leaf_size is too large")
-431 220 if node_offset >> (32 if big else 16) >> 32 > 0:   # (no literal of 2**64: an int may have 64 bits)
+431 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
 433 221 raise OverflowError("node_offset is too large")
 435 222 if node_depth < 0 or node_depth > 255:
 437 223 raise ValueError("node_depth must be between 0 and 255")
@@ -4361,18 +4361,18 @@ l 399 419
 421 50 print(at, zlib.crc32(whole), zlib.crc32(big) == zlib.crc32(bytes(big)))
 f 218 427 28 read
 430 53 def in_memory(a: bytearray) -> None:
-441 54 v = memoryview(a)
-446 55 b = io.BytesIO()
-449 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
-457 57 b.seek(1)
-459 58 print(b.readinto(v[4:]), a.hex())
-467 59 v.release()
-468 60 for k in range(2):
-471 61 try:
-473 62 print(b.write(v) if k == 0 else b.readinto(v))
-l 472 485
-487 64 print(type(e).__name__, e)
-l 486 490
+440 54 v = memoryview(a)
+445 55 b = io.BytesIO()
+448 56 print(b.write(v[1:3]), b.write(a), b.getvalue().hex())
+456 57 b.seek(1)
+458 58 print(b.readinto(v[4:]), a.hex())
+466 59 v.release()
+467 60 for k in range(2):
+470 61 try:
+472 62 print(b.write(v) if k == 0 else b.readinto(v))
+l 471 484
+486 64 print(type(e).__name__, e)
+l 485 490
 f 431 493 53 in_memory
 496 67 def others(a: bytearray) -> None:
 510 68 v = memoryview(a)
