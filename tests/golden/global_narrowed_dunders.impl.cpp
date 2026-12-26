@@ -964,6 +964,7 @@ SNK_SMALL snakehead::Int enum_repr(snakehead::Int w)
     if (::snk::global_narrowed_dunders::cur != nullptr) {
         snakehead::str s = snakehead::str(repr_text(Mode::FAST));
         snakehead::shadow::root<0>(snk_roots_, s);
+        SNK_CHECK(390);
         snakehead::shadow::safe_point();
         // L391: return cur.k + len(s)
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 391);
