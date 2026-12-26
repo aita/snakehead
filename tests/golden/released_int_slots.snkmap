@@ -1,0 +1,117 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+25 19 def _collect() -> None: ...
+38 45 def collect(generation: int = 2) -> None:
+43 47 if generation < 0 or generation > 2:
+45 48 raise ValueError("invalid generation")
+49 49 _collect()
+file released_int_slots.cppm released_int_slots.py
+0 130 main()
+17 6 class A:
+32 14 class B(A):
+48 24 class C(B):
+64 34 class D(C):
+80 44 class Keep:
+98 74 class Five:
+114 83 class One:
+126 88 class Pages:
+file released_int_slots.impl.cpp released_int_slots.py
+0 130 main()
+19 7 def __init__(self, v: int) -> None:
+21 8 self.v = v
+25 10 def m(self) -> int:
+27 11 return self.v
+43 15 def __init__(self, v: int) -> None:
+48 16 super().__init__(v)
+49 17 self.b = v
+50 18 self.b2 = v
+f 44 51 15 __init__
+54 20 def m(self) -> int:
+56 21 return self.b + 1
+74 25 def __init__(self, v: int) -> None:
+79 26 super().__init__(v)
+81 27 self.c = v
+82 28 self.c2 = v
+f 75 83 25 __init__
+86 30 def m(self) -> int:
+88 31 return self.c + 2
+106 35 def __init__(self, v: int) -> None:
+111 36 super().__init__(v)
+113 37 self.d = v
+114 38 self.d2 = v
+f 107 115 35 __init__
+118 40 def m(self) -> int:
+120 41 return self.d + 3
+138 45 def __init__(self, many: bool) -> None:
+145 46 self.keep: list[A] = []
+147 47 self.many = many
+148 48 self.t: list[A] = []
+150 49 self.n = 0
+f 139 151 45 __init__
+154 51 def f(self, v: int) -> int:
+162 52 for i in range(70):
+168 53 self.keep.append(A(i))
+170 54 self.keep.append(B(i))
+174 55 if not self.many:
+176 56 self.keep.append(C(i))
+181 57 self.keep.append(D(i))
+188 58 if self.many:
+189 59 self.t = [A(i) for i in range(30000)]
+204 61 gc.collect()
+209 62 self.n = (self.n + 7) % len(self.keep)
+213 63 return v + self.keep[self.n].m() * 0
+f 155 217 51 f
+235 75 def __init__(self, v: int) -> None:
+237 76 self.a = v
+238 77 self.b = v
+239 78 self.c = v
+240 79 self.d = v
+241 80 self.e = v
+261 84 def __init__(self, v: int) -> None:
+263 85 self.a = v
+279 89 def __init__(self) -> None:
+286 90 self.pad: list[int] = []
+289 91 self.five: list[Five] = []
+291 92 self.one: list[One] = []
+f 280 293 89 __init__
+296 94 def f(self, v: int) -> int:
+298 95 return v + 1
+302 98 def heavy(self, q: int) -> int:
+311 99 self.pad = []
+314 100 gc.collect()
+316 101 gc.collect()
+318 102 self.five = [Five(i) for i in range(20000)]
+333 103 gc.collect()
+335 104 self.five = []
+337 105 gc.collect()
+339 106 self.one = [One(i) for i in range(20000)]
+354 107 gc.collect()
+356 108 self.one = []
+358 109 return q
+f 303 359 98 heavy
+376 66 def products(a: int, k: Keep, rounds: int) -> int:
+381 67 t = 0
+385 68 for _ in range(rounds):
+413 69 q = a * a * k.f(a) * k.f(a)
+421 70 t += k.f(q)
+429 68 for _ in range(rounds):
+434 69 q = a * a * k.f(a) * k.f(a)
+442 70 t += k.f(q)
+448 71 return t
+f 377 449 66 products
+452 112 def paged(a: int, k: Pages) -> int:
+457 113 t = 0
+463 114 for _ in range(3):
+469 115 k.pad = [a * a * a + j for j in range(300)]
+478 116 q = a * a * k.f(a) * k.f(a)
+481 117 t += k.heavy(q)
+486 118 return t
+f 453 487 112 paged
+490 121 def main() -> None:
+507 122 for e in range(20, 81, 10):
+515 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
+538 124 k = Pages()
+542 125 for e in (100, 300, 500, 600, 1300, 1500):
+551 126 print(e, paged(2**e, k) % 1000003)
+f 491 563 121 main

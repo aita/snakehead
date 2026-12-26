@@ -594,19 +594,24 @@ SNAKEHEAD_INLINE std::atomic<W>& word_ref(W& w) noexcept
 #if SNAKEHEAD_BIGINT
 // a big int's Big (a small one refers to nothing), as an edge: the word is the Big's address + 1,
 // which a collector that moves the Big rewrites (Tracer::tagged_edge; docs/design/moving_gc.md
-// 4.2a). The Int is the word alone.
+// 4.2a). The Int is the word alone. By its type (bigint.cpp; Tracer::mark_as): compiled code gives a
+// big int back at once where nothing reads it again (int.hpp, drop and own), and the slot or the
+// generator's field that held it keeps the address until it is written again.
 static_assert(sizeof(Int) == sizeof(bigint::word));
+namespace detail {
+void trace_big(Tracer& t, const Int& v) noexcept;
+}
 SNAKEHEAD_INLINE void trace(Tracer& t, const Int& v)
 {
 #if defined(SNAKEHEAD_THREADS)
-    // (another thread may be storing into the field)
-    const bigint::word w = detail::word_ref(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v))).load(std::memory_order_acquire);
-    if (bigint::is_big(w)) [[unlikely]]
-        t.mark(reinterpret_cast<const snakehead::gc::Object*>(static_cast<std::uintptr_t>(w - 1)));
-    return;
-#endif
+    // (another thread may be storing into the field: it is read once)
+    const Int now = Int::of_word(detail::word_ref(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v))).load(std::memory_order_acquire));
+    if (!now.is_small()) [[unlikely]]
+        detail::trace_big(t, now);
+#else
     if (!v.is_small()) [[unlikely]]
-        t.tagged_edge(*const_cast<bigint::word*>(reinterpret_cast<const bigint::word*>(&v)), 3, 1);
+        detail::trace_big(t, v);
+#endif
 }
 #else
 inline void trace(Tracer&, const Int&) {}

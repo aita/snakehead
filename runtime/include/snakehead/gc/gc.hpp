@@ -823,6 +823,27 @@ public:
         mark(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(field - tag)));
     }
 #endif
+    /* mark(o) where o, if it is still what the reference was made of, is an object of the type `t`:
+     * nothing happens for an address that is no longer one's. release() takes a cell back at once,
+     * while a slot of a compiled function's frame, or a field of a generator's, that held the object
+     * may keep its address until it is written again. By then the cell may hold an object of another
+     * type (one with a vtable has its header after it), or the page be laid out for cells of another
+     * size, the address in the middle of one. So the address must be the start of an allocated cell
+     * that holds `t` itself; what passes is an object of that type, which a mark may always keep. */
+    void mark_as(const Object *o, const Type *t) noexcept;
+    /* tagged_edge() of a reference to an object of the type `t`, which may be such an old one. */
+    void tagged_edge_as(std::int64_t &field, std::uint64_t mask, std::uint64_t tag, const Type *t) noexcept
+    {
+        auto &word = reinterpret_cast<std::uint64_t &>(field);
+        if ((word & mask) != tag)
+            return;
+#if defined(SNAKEHEAD_GC_MINI)
+        (void)t;  /* (its release() does nothing) */
+        tagged_edge_at(word, tag);
+#else
+        mark_as(reinterpret_cast<const Object *>(static_cast<std::uintptr_t>(word - tag)), t);
+#endif
+    }
     /* The calls of mark() and slot() so far: the work a time box counts. */
     std::uint64_t marks() const noexcept { return marks_; }
 
