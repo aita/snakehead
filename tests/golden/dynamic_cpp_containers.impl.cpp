@@ -522,8 +522,7 @@ void walks()
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list", {tmp_15});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(78);
     py::print(tmp_14, tmp_16);  SNK_CHECK_GC(78);
-    it = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(Int(10)), py::box(Int(20))})});
+    it = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(10)), py::box(Int(20))}));
             SNK_KEEP(it); SNK_CHECK_GC(79);
     // L80: print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]),
     //         min("bca"))

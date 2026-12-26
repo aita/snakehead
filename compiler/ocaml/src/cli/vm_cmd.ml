@@ -226,7 +226,6 @@ let vm_module ~(project : Semantic.Project.t) ~out file =
   Semantic.Front.loaded := Some (name, List.map snd files);
   Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else None);
   Semantic.Dynamic.forced := List.map snd files;
-  Semantic.Dynamic.full_generators := true;
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
   match Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root with
   | p ->

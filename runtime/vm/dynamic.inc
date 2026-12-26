@@ -5128,18 +5128,27 @@ void gen_ended(Word returned)
     snakehead::raise(stop);
 }
 
+// Whether what an Any sends g is of another type there (a YIELD whose value is an Any has 2 in C)
+bool converts_sent(const GenObj* g) { return g->state == G_SUSPENDED && g->send_reg != 0xffff && opC(g->fn->code[g->pc - 1]) != 2; }
+
+// ... and the Any v as that: the type of the variable the yield is assigned to
+Word sent_as(const GenObj* g, Word v)
+{
+    std::size_t k = 0;
+    while (k < g->fn->rtypes.size() && g->fn->rtypes[k].reg != g->send_reg)
+        k++;
+    if (k == g->fn->rtypes.size())
+        return throw_text<TypeError>("send() to this generator by dynamic code is not supported yet (assign the yield's value to a variable of its own)"), Word();
+    return dyn_convert(v, g->fn->image, g->fn->rtypes[k].type(), "send()", Given::Keep);
+}
+
 // g.send(v): v becomes what the yield gives, a value of the variable's type
 Word gen_send(GenObj* g, Word v)
 {
     if (g->state == G_CREATED && any_kind(v) != A_NONE)
         return throw_text<TypeError>("can't send non-None value to a just-started generator"), Word();
-    if (g->state == G_SUSPENDED && g->send_reg != 0xffff) {
-        std::size_t k = 0;
-        while (k < g->fn->rtypes.size() && g->fn->rtypes[k].reg != g->send_reg)
-            k++;
-        if (k == g->fn->rtypes.size())
-            return throw_text<TypeError>("send() to this generator by dynamic code is not supported yet (assign the yield's value to a variable of its own)"), Word();
-        v = dyn_convert(v, g->fn->image, g->fn->rtypes[k].type(), "send()", Given::Keep);
+    if (converts_sent(g)) {
+        v = sent_as(g, v);
         if (raised())
             return Word();
     }
@@ -6255,6 +6264,11 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             list_at<Word>(x[0].p).append(w);
         }
         return x[0];
+    }
+    if (name == "delegates") {   // how `yield from` runs an iterator (dynamic.cpp)
+        if (is_gen(x[0]))
+            return box_int(yields_anys(x[0].p) ? 2 : 1);
+        return box_int(script_class(x[0]) != nullptr ? 1 : 0);
     }
     if (name == "enum_twin") {   // (module, Enum, its members here by position): a typed module's (enum_twins)
         const std::string key = "<enum>" + as_str_text(x[0]) + "." + as_str_text(x[1]);

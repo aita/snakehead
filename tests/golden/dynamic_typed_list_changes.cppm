@@ -214,8 +214,8 @@ template <> inline void change<Int>(Any l, Int n)
             {l, py::box(Int(0)), py::box(Int(0)), Any(),
             py::box(std::pair<Any, Any>{py::box(n), py::box(n)})});  SNK_CHECK_GC(32);
     // L33: l[-1:] = iter([n, n + 1])
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(n), py::box(n + 1)})});  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
+    Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(n), py::box(n + 1)}));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
     py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_6});
             SNK_CHECK_GC(33);
     py::print(l);  SNK_CHECK_GC(34);
@@ -243,7 +243,7 @@ template <> inline void change<Int>(Any l, Int n)
             SNK_CHECK_GC(46);
     // L47: l.extend(x for x in [n])
     fn<Iterator<Any>*(Any)> _genexpr_47_12 = _genexpr_47_12_closure_0{};  SNK_KEEP(_genexpr_47_12);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(n)})});
+    Any tmp_11 = py::dyn::iterator_of(py::box(list<Any>{py::box(n)}));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(47);
     Iterator<Any>* result_1 = _genexpr_47_12(tmp_11);  SNK_KEEP(result_1); SNK_CHECK_GC(47);
     Any genexpr_47_12 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_47_12); SNK_GC();
@@ -330,8 +330,8 @@ template <> inline void change<double>(Any l, double n)
             {l, py::box(Int(0)), py::box(Int(0)), Any(),
             py::box(std::pair<Any, Any>{py::box(n), py::box(n)})});  SNK_CHECK_GC(32);
     // L33: l[-1:] = iter([n, n + 1])
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "iter",
-            {py::box(list<Any>{py::box(n), py::box(n + 1.0)})});  SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
+    Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>{py::box(n), py::box(n + 1.0)}));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(33);
     py::dyn::run(py::dyn::Op(45), "", {l, py::box(Int(-1)), Any(), Any(), tmp_6});
             SNK_CHECK_GC(33);
     py::print(l);  SNK_CHECK_GC(34);
@@ -359,7 +359,7 @@ template <> inline void change<double>(Any l, double n)
             SNK_CHECK_GC(46);
     // L47: l.extend(x for x in [n])
     fn<Iterator<Any>*(Any)> _genexpr_47_12 = _genexpr_47_12_closure_1{};  SNK_KEEP(_genexpr_47_12);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(list<Any>{py::box(n)})});
+    Any tmp_11 = py::dyn::iterator_of(py::box(list<Any>{py::box(n)}));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(47);
     Iterator<Any>* result_1 = _genexpr_47_12(tmp_11);  SNK_KEEP(result_1); SNK_CHECK_GC(47);
     Any genexpr_47_12 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_47_12); SNK_GC();

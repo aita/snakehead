@@ -451,8 +451,7 @@ void snk_h_top()
         comp.append(py::box(py::to_str(Int(i))), py::Asked{comp_own_1});  SNK_CHECK(68);
     }
 
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(comp)});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(68);
+    Any tmp_4 = py::dyn::iterator_of(py::box(comp));  SNK_KEEP(tmp_4); SNK_CHECK_GC(68);
     py::store_global(threads_dynamic_shared::NUMBERS, py::stored_global<Any>(tmp_4));
             SNK_CHECK(68);
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)

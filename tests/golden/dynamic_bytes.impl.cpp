@@ -657,7 +657,7 @@ void run(Any b)
     }
             SNK_KEEP(_dyn_v_146_4); SNK_CHECK(146);
     py::print(ba);  SNK_CHECK_GC(150);
-    it = py::dyn::run(py::dyn::Op(49), "iter", {b});  SNK_KEEP(it); SNK_CHECK_GC(151);
+    it = py::dyn::iterator_of(b);  SNK_KEEP(it); SNK_CHECK_GC(151);
     // L152: print(next(it), list(it))
     Any tmp_63 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_63); SNK_CHECK_GC(152);
     Any tmp_64 = py::dyn::run(py::dyn::Op(49), "list", {it});  SNK_KEEP(tmp_64); SNK_CHECK_GC(152);

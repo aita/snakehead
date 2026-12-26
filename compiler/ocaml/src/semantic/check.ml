@@ -599,6 +599,12 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Call ({ desc = A.Name n; _ }, [ x ], []) when n = Cdata_check.release_name -> Cdata_check.released loc (check_expr fs x)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Enum_twins.twin_call ->
     dyn "builtin:enum_twin" TNone loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.iterator_name ->
+    dyn "builtin:iter" TAny loc [ to_any a.loc (check_expr fs a) ]
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.delegates_name ->
+    dyn_to loc ~target:TInt (dyn "builtin:delegates" TAny loc [ check_expr fs a ])
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.as_generator_name ->
+    dyn_to loc ~target:(TGen (TAny, TAny, TAny)) (check_expr fs a)
   | A.Call ({ desc = A.Name n; _ }, args, []) when n = Dynamic.answer_name || n = Dynamic.peek_name ->
     dyn (if n = Dynamic.peek_name then "builtin:peek" else "builtin:answer") TAny loc (List.map (fun (a : A.expr) -> to_any a.loc (check_expr fs a)) args)
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && late_name () && builtin_name fs "vars") ->
@@ -13547,6 +13553,33 @@ and nested_generator fs loc (f : A.funcdef) =
   let fn = make_closure fs inner f.fname loc params fsig.ret [ mk_stmt (Return (Some call)) loc ] in
   [ mk_stmt (Assign (var, mk (Closure fn) var.vty loc)) loc ]
 
+(* `yield from g` of a value of dynamic code, any iterable. An iterator that takes what is sent or thrown is given it: a
+   generator of dynamic code runs inside this one, as a typed one does, another goes through one that does it as PEP 380 writes it
+   out ([delegate], _dyn_builtins.delegate_); the rest are walked. [target]: the name its result is for. *)
+and delegate_any fs (loc : A.loc) (g : A.expr) (delegate : A.expr) target =
+  let hid what = Printf.sprintf "_dyn_from_%s_%d_%d" what loc.line loc.col in
+  let name n = a_name (hid n) loc in
+  let e d = A.mk d loc and st s = { A.s; sloc = loc } in
+  let none = e (A.Constant A.None_) in
+  let set n v = st (A.Assign ([ name n ], v)) in
+  let let_ n v = st (A.AnnAssign (name n, a_name "Any" loc, Some v, true)) in
+  let has k = a_cmp (name "kind") A.Eq (a_int k loc) loc in
+  let asks = e (A.Compare (name "sent", [ A.IsNot ], [ none ])) in
+  let send = st (A.Expr (e (A.Call (e (A.Attribute (name "it", "send")), [ name "sent" ], [])))) in   (* (CPython's AttributeError) *)
+  let result = match target with
+    | Some (l, n, _) -> [ { A.s = A.Assign ([ A.mk (A.Name n) l ], name "result"); sloc = loc } ]
+    | None -> [] in
+  let inner = e (A.YieldFrom (a_call Dynamic.as_generator_name [ name "it" ] loc)) in
+  List.concat_map (check_stmt fs)
+    ((if target = None then [] else [ let_ "result" none ])
+     @ [ let_ "it" (a_call Dynamic.iterator_name [ g ] loc);
+       a_assign (hid "kind") (a_call Dynamic.delegates_name [ name "it" ] loc) loc;
+       a_if (has 1) [ set "it" (e (A.Call (delegate, [ name "it" ], []))) ] [] loc;
+       a_if (has 0)
+         [ st (A.For (name "value", name "it", [ st (A.Assign ([ name "sent" ], e (A.Yield (Some (name "value"))))); a_if asks [ send ] [] loc ], [])) ]
+         [ (match target with None -> st (A.Expr inner) | Some _ -> set "result" inner) ] loc ]
+     @ result)
+
 (* A suspension: yield, yield from or await as a statement, or as the whole value of an
    assignment to a name ([target]: the name, with its annotation when it is declared here),
    which takes what the generator was sent, the return value of the generator delegated to,
@@ -13591,8 +13624,18 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       one (Yield (x, bind sent)))
   | A.YieldFrom g -> (
     if coroutine then error v.loc "yield from in an async def is not supported: await the coroutine";
+    let g, delegate = match g.desc with
+      | A.Call ({ desc = A.Name n; _ }, [ g; d ], []) when n = Dynamic.from_name -> (g, Some d)
+      | _ -> (g, None) in
     match fs.gen_elt with
     | None -> error v.loc "yield outside a generator"
+    | Some TAny when dynamic_now () && (match fs.ret with TGen (_, TAny, _) -> true | _ -> false)
+                     && delegate <> None
+                     && (match (check_expr fs g).ty with TGen (TAny, TAny, _) -> false | _ -> true) ->
+      delegate_any fs v.loc g (Option.get delegate) target
+    (* (one whose result was inferred: an Any, for it to take what it is sent and hand on what its yields are thrown; Anys) *)
+    | Some _ when dynamic_now () && delegate <> None && not (hinted_ret fs) && (check_expr fs g).ty = TAny ->
+      error loc "the result of a generator that yields from an Any is not inferred: add a hint"
     | Some _ when dynamic_now () && target = None && (match (check_expr fs g).ty with TIter _ | TGen _ -> false | _ -> true) ->
       (* any iterable of dynamic code: each value yielded in turn (nothing is sent or thrown into it) *)
       let x = A.mk (A.Name (Printf.sprintf "_dyn_from_%d_%d" v.loc.line v.loc.col)) v.loc in

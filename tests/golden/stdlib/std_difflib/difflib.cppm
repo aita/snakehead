@@ -355,15 +355,18 @@ struct Differ : Object {
 
     SNK_SMALL Iterator<str>* compare(Any a, Any b);
 
-    SNK_SMALL Iterator<Any>* _dump(Any tag, Any x, Any lo, Any hi);
+    SNK_SMALL Generator<Any, Any, Any>* _dump(Any tag, Any x, Any lo, Any hi);
 
-    SNK_SMALL Iterator<Any>* _plain_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
+    SNK_SMALL Generator<Any, Any, Any>* _plain_replace(Any a, Any alo, Any ahi, Any b, Any blo,
+            Any bhi);
 
-    SNK_SMALL Iterator<Any>* _fancy_replace(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
+    SNK_SMALL Generator<Any, Any, Any>* _fancy_replace(Any a, Any alo, Any ahi, Any b, Any blo,
+            Any bhi);
 
-    SNK_SMALL Iterator<Any>* _fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
+    SNK_SMALL Generator<Any, Any, Any>* _fancy_helper(Any a, Any alo, Any ahi, Any b, Any blo,
+            Any bhi);
 
-    SNK_SMALL Iterator<Any>* _qformat(Any aline, Any bline, Any atags, Any btags);
+    SNK_SMALL Generator<Any, Any, Any>* _qformat(Any aline, Any bline, Any atags, Any btags);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -410,7 +413,7 @@ struct HtmlDiff : Object {
 
     void _split_line(Any data_list, Any line_num, Any text);
 
-    SNK_SMALL Iterator<Any>* _line_wrapper(Any diffs);
+    SNK_SMALL Generator<Any, Any, Any>* _line_wrapper(Any diffs);
 
     Any _collect_lines(Any diffs);
 
@@ -936,7 +939,7 @@ namespace snk::difflib {
 
 // L1445: def _line_iterator(diff_lines_iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _line_iterator final : Generator<Any, py::NoneType, py::NoneType> {
+struct _line_iterator final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1054,7 +1057,7 @@ struct _line_iterator final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L1531: def _line_pair_iterator(line_iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _line_pair_iterator final : Generator<Any, py::NoneType, py::NoneType> {
+struct _line_pair_iterator final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1107,12 +1110,13 @@ struct _line_pair_iterator final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L1558: def _mdiff(fromlines, tolines, context=None, linejunk=None, charjunk=IS_CHARACTER_JUNK):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct _mdiff final : Generator<Any, py::NoneType, py::NoneType> {
+struct _mdiff final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_send_1{"send"};
     Any fromlines;
     Any tolines;
     Any context;
@@ -1127,7 +1131,10 @@ struct _mdiff final : Generator<Any, py::NoneType, py::NoneType> {
     Any from_line;
     Any to_line;
     Any i;
-    Any _dyn_from_1599_8;
+    Any _dyn_from_it_1599_8;
+    Int _dyn_from_kind_1599_8;
+    Any _dyn_from_value_1599_8;
+    Any _dyn_from_sent_1599_8;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -1140,31 +1147,35 @@ struct _mdiff final : Generator<Any, py::NoneType, py::NoneType> {
     Any tmp_10;
     bool tmp_11;
     Iterator<str>* ndiff_1 = nullptr;
-    Any tmp_13;
-    Any tmp_15;
-    Any tmp_14;
-    std::pair<Any, Any> values_1;
-    bool tmp_16;
+    Any tmp_16;
     Any tmp_18;
-    Any tmp_19;
-    bool tmp_20;
-    bool tmp_21;
+    Any tmp_17;
+    std::pair<Any, Any> values_1;
+    bool tmp_19;
+    Any tmp_21;
     Any tmp_22;
-    Any tmp_23;
-    Any tmp_24;
+    bool tmp_23;
+    bool tmp_24;
     Any tmp_25;
     Any tmp_26;
-    Iterator<Any>* tmp_12 = nullptr;
-    bool tmp_27;
+    Any tmp_27;
     Any tmp_28;
-    std::tuple<Any, Any, Any> values_3;
-    bool tmp_29;
+    Any tmp_29;
+    Any tmp_12;
+    Any tmp_13;
+    Int tmp_14;
+    Iterator<Any>* tmp_15 = nullptr;
+    bool tmp_30;
     Any tmp_31;
-    Any tmp_30;
+    std::tuple<Any, Any, Any> values_3;
+    bool tmp_32;
+    Any tmp_34;
+    Any tmp_33;
     bool returning = false;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
+    Generator<Any, Any, Any>* inner_1 = nullptr;
     int tstate_2 = 0;
     BaseException* hexc_2 = nullptr;
     BaseException* hprev_2 = nullptr;
@@ -1247,7 +1258,7 @@ struct restore final : Generator<str, py::NoneType, py::NoneType> {
 
 // L915: def _dump(self, tag, x, lo, hi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Differ_Zudump final : Generator<Any, py::NoneType, py::NoneType> {
+struct Differ_Zudump final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1288,12 +1299,13 @@ struct Differ_Zudump final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L920: def _plain_replace(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Differ_Zuplain_replace final : Generator<Any, py::NoneType, py::NoneType> {
+struct Differ_Zuplain_replace final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_send_1{"send"};
     Differ* self = nullptr;
     Any a;
     Any alo;
@@ -1305,7 +1317,10 @@ struct Differ_Zuplain_replace final : Generator<Any, py::NoneType, py::NoneType>
     Any second;
     Any g;
     Any _dyn_g_931_8;
-    Any _dyn_from_932_12;
+    Any _dyn_from_it_932_12;
+    Int _dyn_from_kind_932_12;
+    Any _dyn_from_value_932_12;
+    Any _dyn_from_sent_932_12;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -1315,16 +1330,20 @@ struct Differ_Zuplain_replace final : Generator<Any, py::NoneType, py::NoneType>
     Any tmp_6;
     Any tmp_7;
     bool tmp_8;
-    Iterator<Any>* _dump_3 = nullptr;
-    Iterator<Any>* _dump_4 = nullptr;
-    Iterator<Any>* _dump_1 = nullptr;
-    Iterator<Any>* _dump_2 = nullptr;
+    Generator<Any, Any, Any>* _dump_3 = nullptr;
+    Generator<Any, Any, Any>* _dump_4 = nullptr;
+    Generator<Any, Any, Any>* _dump_1 = nullptr;
+    Generator<Any, Any, Any>* _dump_2 = nullptr;
     list<Any> _dyn_g_931_8_seq_1;
     py::iterator_of<list<Any>> _dyn_g_931_8_it_1;
-    Iterator<Any>* tmp_9 = nullptr;
+    Any tmp_9;
+    Any tmp_10;
+    Int tmp_11;
+    Iterator<Any>* tmp_12 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
+    Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zuplain_replace(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
 
@@ -1349,12 +1368,13 @@ struct Differ_Zuplain_replace final : Generator<Any, py::NoneType, py::NoneType>
 
 // L1026: def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Differ_Zufancy_helper final : Generator<Any, py::NoneType, py::NoneType> {
+struct Differ_Zufancy_helper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
+    static inline constinit const py::dyn::Site site_send_1{"send"};
     Differ* self = nullptr;
     Any a;
     Any alo;
@@ -1363,18 +1383,25 @@ struct Differ_Zufancy_helper final : Generator<Any, py::NoneType, py::NoneType> 
     Any blo;
     Any bhi;
     Any g;
-    Any _dyn_from_1036_8;
+    Any _dyn_from_it_1036_8;
+    Int _dyn_from_kind_1036_8;
+    Any _dyn_from_value_1036_8;
+    Any _dyn_from_sent_1036_8;
     Any tmp_1;
     bool tmp_2;
     bool tmp_4;
-    Iterator<Any>* _dump_2 = nullptr;
+    Generator<Any, Any, Any>* _dump_2 = nullptr;
     bool tmp_3;
-    Iterator<Any>* _dump_1 = nullptr;
-    Iterator<Any>* _plain_replace_1 = nullptr;
-    Iterator<Any>* tmp_5 = nullptr;
+    Generator<Any, Any, Any>* _dump_1 = nullptr;
+    Generator<Any, Any, Any>* _plain_replace_1 = nullptr;
+    Any tmp_5;
+    Any tmp_6;
+    Int tmp_7;
+    Iterator<Any>* tmp_8 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
+    Generator<Any, Any, Any>* inner_1 = nullptr;
 
     Differ_Zufancy_helper(Differ* self, Any a, Any alo, Any ahi, Any b, Any blo, Any bhi);
 
@@ -1412,7 +1439,7 @@ struct Differ_Zufancy_helper final : Generator<Any, py::NoneType, py::NoneType> 
 // '+ \tabcdefGhijkl\n'
 // '? \t ^ ^  ^\n'
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Differ_Zuqformat final : Generator<Any, py::NoneType, py::NoneType> {
+struct Differ_Zuqformat final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1452,7 +1479,7 @@ struct Differ_Zuqformat final : Generator<Any, py::NoneType, py::NoneType> {
 
 // L934: def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Differ_Zufancy_replace final : Generator<Any, py::NoneType, py::NoneType> {
+struct Differ_Zufancy_replace final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -1659,10 +1686,10 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     bool tmp_12;
     bool tmp_13;
     str tmp_14;
-    Iterator<Any>* _dump_3 = nullptr;
-    Iterator<Any>* _dump_2 = nullptr;
-    Iterator<Any>* _dump_1 = nullptr;
-    Iterator<Any>* _fancy_replace_1 = nullptr;
+    Generator<Any, Any, Any>* _dump_3 = nullptr;
+    Generator<Any, Any, Any>* _dump_2 = nullptr;
+    Generator<Any, Any, Any>* _dump_1 = nullptr;
+    Generator<Any, Any, Any>* _fancy_replace_1 = nullptr;
     Iterator<Any>* tmp_15 = nullptr;
     str tmp_16;
     Iterator<Any>* generator_1 = nullptr;
@@ -1698,7 +1725,7 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
 
 // L1872: def _line_wrapper(self,diffs):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct HtmlDiff_Zuline_wrapper final : Generator<Any, py::NoneType, py::NoneType> {
+struct HtmlDiff_Zuline_wrapper final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -2111,22 +2138,22 @@ inline const py::dyn::Method snk_dyn_Differ_methods_[] = {
          return py::dyn::from_iterator(static_cast<Differ*>(o)->compare(a[0], a[1])); }},
     {"_dump", snk_dyn_Differ_params2_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<Differ*>(o)->_dump(a[0], a[1], a[2], a[3])); }},
+         return py::dyn::from_generator(static_cast<Differ*>(o)->_dump(a[0], a[1], a[2], a[3])); }},
     {"_plain_replace", snk_dyn_Differ_params3_, 6,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(
+         return py::dyn::from_generator(
         static_cast<Differ*>(o)->_plain_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
     {"_fancy_replace", snk_dyn_Differ_params4_, 6,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(
+         return py::dyn::from_generator(
         static_cast<Differ*>(o)->_fancy_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
     {"_fancy_helper", snk_dyn_Differ_params5_, 6,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(
+         return py::dyn::from_generator(
         static_cast<Differ*>(o)->_fancy_helper(a[0], a[1], a[2], a[3], a[4], a[5])); }},
     {"_qformat", snk_dyn_Differ_params6_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3]));
+         return py::dyn::from_generator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3]));
         }},
 };
 inline const py::dyn::Param snk_dyn_Differ_init_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
@@ -2204,7 +2231,7 @@ inline const py::dyn::Method snk_dyn_HtmlDiff_methods_[] = {
          static_cast<HtmlDiff*>(o)->_split_line(a[0], a[1], a[2]); return Any(); }},
     {"_line_wrapper", snk_dyn_HtmlDiff_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<HtmlDiff*>(o)->_line_wrapper(a[0])); }},
+         return py::dyn::from_generator(static_cast<HtmlDiff*>(o)->_line_wrapper(a[0])); }},
     {"_collect_lines", snk_dyn_HtmlDiff_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<HtmlDiff*>(o)->_collect_lines(a[0]); }},

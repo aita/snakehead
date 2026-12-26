@@ -245,14 +245,12 @@ Any lambda_closure_7::operator()()
     SNK_DEF("<lambda>", 55, Any);  SNK_ROOTS((Any) boolop, (Any) tmp_2, (Any) tmp_3);
 
     // L55: iter(a) and e in iter(a)
-    Any boolop = py::dyn::run(py::dyn::Op(49), "iter", {py::box(a)});
-            SNK_KEEP(boolop); SNK_CHECK_GC(55);
+    Any boolop = py::dyn::iterator_of(py::box(a));  SNK_KEEP(boolop); SNK_CHECK_GC(55);
     // L55: iter(a) and e in iter(a)
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(55);
     if (tmp_1) {
         Any tmp_2 = py::box(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(55);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "iter", {py::box(a)});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
+        Any tmp_3 = py::dyn::iterator_of(py::box(a));  SNK_KEEP(tmp_3); SNK_CHECK_GC(55);
         bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, tmp_3}));
                 SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(55);
         boolop = py::box(tmp_4);  SNK_KEEP(boolop); SNK_GC();

@@ -7958,7 +7958,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 }
             }
             auto* g = static_cast<GenObj*>(resumed->type == &dyniter_class.gctype ? static_cast<DynIter*>(resumed)->src.p : resumed);
-            const Word sent = R[opC(ins)];
+            Word sent = R[opC(ins)];
+            if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
+                sent = sent_as(g, sent);
+                VM_RAISED();
+            }
             const bool throwing = mode == M_THROW || mode == M_FORTHROW;
             if (mode == M_FORTHROW)
                 mode = M_FOR;   // (its outcome's)

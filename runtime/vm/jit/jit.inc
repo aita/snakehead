@@ -588,6 +588,8 @@ std::uint64_t h_resume(Word* R, std::uint32_t ins, const std::uint32_t* ip, void
     auto* const g = static_cast<GenObj*>(o);
     const Func* const f = g->fn;
     const Word sent = R[opC(ins)];
+    if ((ip[1] & 0x100) != 0 && sent.u != 0 && converts_sent(g))
+        return 0;
     if (g->state == G_FINISHED && (mode == M_FOR || mode == M_FORANY)) {
         R[a].u = 0;
         R[a + 1] = wi(1);

@@ -3640,7 +3640,7 @@ and stmt fc (s : stmt) =
        (* (a global's or a captured variable's: the value sent into a temporary, then stored) *)
        let direct = x.vglobal = None && not x.boxed in
        let into_reg = if direct then reg_of loc fc x else temp loc fc in
-       abc fc "YIELD" r into_reg 1;
+       abc fc "YIELD" r into_reg (if x.vty = TAny then 2 else 1);
        (* a send type that cannot hold None: next() or a for loop resuming it is a TypeError *)
        let holds_none = match base_ty x.vty with
          | TNone | TOptional _ | TAny -> true
@@ -3663,18 +3663,20 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let top = here fc in
      abc fc "RESUME" t g sent;
-     word fc (1 lor 0x80);   (* what was sent to this generator, None or not, sent on *)
+     let sends = match base_ty e.ty with TGen (_, TAny, _) -> 2 | _ -> 1 in
+     word fc (1 lor 0x80 lor (if sends = 2 then 0x100 else 0));   (* what was sent to this generator, None or not, sent on *)
      let check = here fc in
      let jt = jump fc "JT" (t + 1) in
      let ystart = here fc in
      (* into the union this generator yields, each value of a generator of one of its members *)
      let inner = match base_ty e.ty with TIter y | TGen (y, _, _) -> y | _ -> TAny in
+     (* (2: what is sent is an Any, passed on as it is; the inner one converts it where its own is not: RESUME's bit 8) *)
      (if union_ok fc.yields && not (union_ok inner) then begin
         let b = temp loc fc in
         box_reg fc loc inner t b;
-        abc fc "YIELD" b sent 1
+        abc fc "YIELD" b sent sends
       end
-      else abc fc "YIELD" t sent 1);
+      else abc fc "YIELD" t sent sends);
      let yend = here fc in
      jump_to fc "LOOP" 0 top;
      (* closed while it waits here (close(), or dropped): the generator it delegates to is
