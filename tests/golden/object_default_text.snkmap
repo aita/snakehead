@@ -1,0 +1,36 @@
+snakehead-sourcemap 1
+file object_default_text.cppm object_default_text.py
+26 5 class Value:
+49 13 class Number(Value):
+64 21 class Named(Value):
+75 26 class V:
+93 31 class D:
+file object_default_text.impl.cpp object_default_text.py
+g 24
+g 30
+36 6 def show(self):
+41 7 return str(self)
+f 37 43 6 show
+46 9 def both(self):
+51 10 return f"{self}", repr(self)
+f 47 55 9 both
+58 5 class Value:
+f 59 67 5 __repr__
+70 14 def __init__(self, s):
+72 15 self.s = s
+76 17 def __str__(self):
+78 18 return self.s
+82 22 def __repr__(self):
+84 23 return "Named"
+g 88
+g 94
+100 26 class V:
+f 101 109 26 __repr__
+g 119
+g 128
+134 36 print(Number("7").show(), Named().show(), Number("8").both()[0], Number("8").both()[1][:27], Named().both())
+171 37 print(Value().show()[:26], repr([V()])[:23], str(D(V()))[:26], str({1: V()})[:26], len(str(V())) > 24)
+184 38 v = V()
+186 39 print(str(v) == repr(v) == f"{v}", str(v) == str(V()))
+f 135 200 1 <module>
+204 36 print(Number("7").show(), Named().show(), Number("8").both()[0], Number("8").both()[1][:27], Named().both())

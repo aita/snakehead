@@ -65,9 +65,33 @@ exception Load_again
    one program. *)
 let declared : Hir.field list ref = ref []
 
+(* The classes, by module and name, whose objects the program prints and that no class gives a text: object's __repr__,
+   <__main__.C object at 0x...>, written into them when the program is loaded again. Lifetime: one program. *)
+let printed_plain : (string * string, unit) Hashtbl.t = Hashtbl.create 4
+let print_plain (cs : Hir.cls list) =
+  let fresh = List.filter (fun (c : Hir.cls) -> not (Hashtbl.mem printed_plain (c.cmod, c.cname))) cs in
+  if fresh <> [] then (List.iter (fun (c : Hir.cls) -> Hashtbl.replace printed_plain (c.cmod, c.cname) ()) fresh; raise Load_again)
+(* (at the REPL's prompt every one without: a class whose objects the session has cannot get a method later) *)
+let all_plain = ref false
+let plain_texts ~md (m : A.module_) : A.module_ =
+  let own (s : A.stmt) = match s.s with A.FunctionDef f -> f.fname = "__repr__" | _ -> false in
+  let plain (c : A.classdef) =
+    Hashtbl.mem printed_plain (md, c.cname) || (!all_plain && c.bases = [] && c.cdecorators = [] && not (List.exists own c.cbody)) in
+  if Hashtbl.length printed_plain = 0 && not !all_plain then m
+  else { A.body = List.map (fun (s : A.stmt) -> match s.s with
+      | A.ClassDef c when plain c ->
+        let text = "\"<\" + type(self).__module__ + \".\" + type(self).__qualname__ + \" object at \" + hex(id(self)) + \">\"" in
+        let value = Syntax.Parse.expr_of_string text 0 (String.length text) s.sloc.line (- s.sloc.col) in
+        let arg = { A.name = "self"; annotation = None; aloc = s.sloc } in
+        let fargs = { A.posonlyargs = []; args = [ arg ]; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] } in
+        let def = { A.sloc = s.sloc; s = A.FunctionDef { A.fname = "__repr__"; fargs; body = [ { A.sloc = s.sloc; s = A.Return (Some value) } ]; decorators = [];
+                                                         returns = Some (A.mk (A.Name "str") s.sloc); type_params = []; is_async = false } } in
+        { s with s = A.ClassDef { c with cbody = c.cbody @ [ def ] } }
+      | _ -> s) m.body }
+
 let reset ~again =
   declared := [];
-  if not again then (Hashtbl.reset assigned; Hashtbl.reset Hir.instance_attributes);
+  if not again then (Hashtbl.reset assigned; Hashtbl.reset printed_plain; Hashtbl.reset Hir.instance_attributes);
   Hashtbl.reset class_only; Hashtbl.reset object_targets;
   Hashtbl.reset binders; Hashtbl.reset targets; Hashtbl.reset aliases; changeable := []
 

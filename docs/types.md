@@ -551,7 +551,7 @@ are rejected.
   `xs.count(x)`, `xs.remove(x)` and `==` on a `list[T]` compare by the `__eq__` of the class T
   stands for (they compared addresses before), and a generic class's `__repr__` may show values
   of its type parameters (`f"Box({self.xs!r})"`), which is checked where an instance is printed
-  (`tests/rejects/generic_repr_unprintable.py`). A generic body is checked once, so its effects
+  (`tests/cases/object_default_text.py`). A generic body is checked once, so its effects
   count the methods of every class the program gives as a type argument. A dataclass one of
   whose fields cannot be compared is compared as the same object there, with a
   `cpython-may-diff` warning at the class.

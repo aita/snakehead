@@ -691,6 +691,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
   Semantic.Dynamic.late_names := dynamic;
+  Semantic.Class_consts.all_plain := true;
   Semantic.Class_consts.open_ended := true;
   let dev_out, dev_in = Unix.open_process cmd in
   let device = { dev_out; dev_in; features = [] } in
