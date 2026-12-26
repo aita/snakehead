@@ -1460,7 +1460,9 @@ let evaluated (x : expr) =
   let given xs order =
     let a = Array.of_list xs in
     let first = List.filter (fun i -> i >= 0 && i < Array.length a) order in
-    List.map (Array.get a) (first @ List.filter (fun i -> not (List.mem i first)) (List.init (Array.length a) Fun.id)) in
+    let named = Array.make (Array.length a) false in   (* (a table's display has thousands) *)
+    List.iter (fun i -> named.(i) <- true) first;
+    List.map (Array.get a) (first @ List.filter (fun i -> not named.(i)) (List.init (Array.length a) Fun.id)) in
   match x.e with
   | Call (_, xs, order) -> given xs order
   | CallValue (c, xs, order) -> c :: given xs order
