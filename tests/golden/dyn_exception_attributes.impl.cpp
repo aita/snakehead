@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstddef>
 #include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -37,11 +38,9 @@ SNK_SMALL void WithInit::init_(Any code)
 }
 
 // L56: def value(self):
-SNK_SMALL Any Read::value()
+SNK_SMALL str Read::value()
 {
-    SNK_DEF("value", 56, Any);
-
-    return py::box(str("own"));
+    return "own";
 }
 
 // L20: def mark(e, name, v):
@@ -65,9 +64,8 @@ void main()
     static constinit const py::dyn::Site site_where_1{"where"};
     static constinit const py::dyn::Site site_where_2{"where"};
     static constinit const py::dyn::Site site_where_3{"where"};
-    Any e = py::dyn::unbound();  SNK_CHECK(26);
-            SNK_ROOTS(e, (Any) tmp_1, (WithInit*) withinit_1, (Any) tmp_2, (Below*) below_1,
-                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) _dyn_e_26_4, (str) held29,
+            SNK_ROOTS((Any) tmp_1, (WithInit*) withinit_1, (Any) tmp_2, (Below*) below_1,
+                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) e, (str) held29,
                     (Any) held29_2, (Any) held29_3, (Any) held29_4, (Any) held29_5, (Any) held29_6,
                     (Any) held29_7, (Any) held29_8, (Below*) below_2, (Any) e_1, (Any) mark_1,
                     (Any) tmp_4, (BaseException*) tmp_5, (Any) aug_item34_12, (Any) tmp_6,
@@ -88,8 +86,7 @@ void main()
     Any tmp_3 = py::box(below_1);  SNK_KEEP(tmp_3); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3};  SNK_KEEP(held);
-        for (Any _dyn_e_26_4 : held) {  SNK_KEEP(_dyn_e_26_4); SNK_GC_POLL(26);
-            e = _dyn_e_26_4;  SNK_KEEP(e);
+        for (Any e : held) {  SNK_KEEP(e); SNK_GC_POLL(26);
             py::dyn::setattr(site_note_1, e, py::box(str("n")));  SNK_CHECK(27);
             dyn_exception_attributes::mark(e, py::box(str("_che") + str("ck")),
                     py::box(list<Any>{py::box(Int(1))}));  SNK_CHECK(28);
@@ -207,29 +204,25 @@ void of_the_base()
     static constinit const py::dyn::Site site_add_note_2{"add_note"};
     static constinit const py::dyn::Site site_value_2{"value"};
     static constinit const py::dyn::Site site_errno_2{"errno"};
-    Any e = py::dyn::unbound();  SNK_CHECK(66);
-    Any i = py::dyn::unbound();  SNK_CHECK(66);
-    Any name = py::dyn::unbound();  SNK_CHECK(66);
-    Any v = py::dyn::unbound();  SNK_CHECK(66);
-            SNK_ROOTS(e, i, name, v, (Below*) below_1, (Any) tmp_1, (str) held72, (Any) held72_2,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (py::shadow::ErasedWide) held, (Any) item74_8, (py::shadow::ErasedWide) held_2,
-                    (Any) tmp_7, (Any) held77, (Any) tmp_10, (str) held77_2, (Any) held77_3,
-                    (py::shadow::ErasedWide) held_3, (Any) item78_8,
-                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (Any) tmp_12,
-                    (Any) held86, (Any) held86_2, (Any) object_dict_1, (Any) held86_3);
+    Any e = py::dyn::unbound();
+            SNK_ROOTS(e, (Below*) below_1, (Any) tmp_1, (str) held72, (Any) held72_2, (Any) name,
+                    (Any) v, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (py::shadow::ErasedWide) held, (Any) item74_8, (Any) tmp_7, (Any) held77,
+                    (Any) tmp_10, (str) held77_2, (Any) held77_3, (py::shadow::ErasedWide) held_2,
+                    (Any) item78_8, (py::shadow::ErasedWide) held_3, (Any) tmp_12, (Any) held86,
+                    (Any) held86_2, (Any) attributes_to_sort_1, (Any) held86_3);
     // L66: e = Below(1)
     Below* below_1 = py::init_rooted(py::make<Below>(), py::box(Int(1)));
             SNK_KEEP(below_1); SNK_CHECK_GC(66);
     e = py::box(below_1);  SNK_KEEP(e); SNK_GC();
-    for (std::int64_t _dyn_i_67_4 = 0; _dyn_i_67_4 < 2; ) {  SNK_GC_POLL(67);
-        const std::int64_t _dyn_i_67_4_end_1 = py::range_block_end(_dyn_i_67_4, 2, 1);
-        for (; _dyn_i_67_4 < _dyn_i_67_4_end_1; _dyn_i_67_4++) {  SNK_GC();
-            i = py::box(Int(_dyn_i_67_4));  SNK_KEEP(i);
+    for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(67);
+        const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             py::dyn::setattr(site_args_1, e,
-                    py::box(std::pair<Any, Any>{py::box(str("changed")), i}));  SNK_CHECK(68);
-            py::dyn::setattr(site_cause_1, e, py::box(py::exception_with<KeyError>(i)));
-                    SNK_CHECK(69);
+                    py::box(std::pair<Any, Any>{py::box(str("changed")), py::box(Int(i))}));
+                    SNK_CHECK(68);
+            py::dyn::setattr(site_cause_1, e,
+                    py::box(py::exception_with<KeyError>(py::box(Int(i)))));  SNK_CHECK(69);
             py::dyn::setattr(site_suppress_context_1, e, py::box(false));  SNK_CHECK(70);
             dyn_exception_attributes::show(e);  SNK_CHECK(71);
             // L72: print(repr(e.__cause__), e.__suppress_context__)
@@ -239,9 +232,11 @@ void of_the_base()
             Any held72_2 = py::dyn::getattr(site_suppress_context_2, e);
                     SNK_KEEP(held72_2); SNK_CHECK(72);
             py::print_in_turn(held72, held72_2);  SNK_DROP(held72, held72_2); SNK_CHECK(72);
-            py::dyn::setattr(site_free_1, e, i);  SNK_CHECK(73);
+            py::dyn::setattr(site_free_1, e, py::box(Int(i)));  SNK_CHECK(73);
         }
     }
+    Any name;  SNK_KEEP(name);
+    Any v;  SNK_KEEP(v);
     // L74: for name, v in [("args", [1, 2]), ("__cause__", None), ("__context__", KeyError("k")),
     //         ("__traceback__", None)]:
     //          mark(e, name[:3] + name[3:], v)
@@ -260,10 +255,12 @@ void of_the_base()
                 py::box(std::pair<Any, Any>{py::box(str("__traceback__")), Any()})};
                 SNK_KEEP(held); SNK_GC();
         for (Any item74_8 : held) {  SNK_KEEP(item74_8); SNK_GC_POLL(74);
-            auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item74_8, 2));  SNK_KEEP(held_2);
-            auto& [_dyn_name_74_4, _dyn_v_74_4] = held_2;  SNK_CHECK(74);
-            name = _dyn_name_74_4;  SNK_KEEP(name);
-            v = _dyn_v_74_4;  SNK_KEEP(v);
+            // L74: for name, v in [("args", [1, 2]), ("__cause__", None), ("__context__",
+            //         KeyError("k")), ("__traceback__", None)]:
+            std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item74_8, 2));
+                    SNK_CHECK(74);
+            name = values_1.first;  SNK_KEEP(name);
+            v = values_1.second;  SNK_KEEP(v);
             // L75: mark(e, name[:3] + name[3:], v)
             Any tmp_7 = py::dyn::getslice(name, Any(), py::box(Int(3)), Any());
                     SNK_KEEP(tmp_7); SNK_CHECK(75);
@@ -281,18 +278,20 @@ void of_the_base()
     Any held77_3 = py::dyn::getattr(site_suppress_context_3, e);  SNK_KEEP(held77_3); SNK_CHECK(77);
     py::print_in_turn(held77, held77_2, held77_3);  SNK_CHECK_GC(77);
     {
-        auto&& held_3 =
+        auto&& held_2 =
                 list<Any>{py::box(std::pair<Any, Any>{py::box(str("args")), py::box(Int(1))}),
                 py::box(std::pair<Any, Any>{py::box(str("__cause__")), py::box(Int(1))}),
                 py::box(std::pair<Any, Any>{py::box(str("__context__")), py::box(str("c"))}),
                 py::box(std::pair<Any, Any>{py::box(str("__traceback__")), py::box(Int(1))}),
                 py::box(std::pair<Any, Any>{py::box(str("__suppress_context__")),
-                py::box(Int(1))})};  SNK_KEEP(held_3); SNK_GC();
-        for (Any item78_8 : held_3) {  SNK_KEEP(item78_8); SNK_GC_POLL(78);
-            auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item78_8, 2));  SNK_KEEP(held_4);
-            auto& [_dyn_name_78_4, _dyn_v_78_4] = held_4;  SNK_CHECK(78);
-            name = _dyn_name_78_4;  SNK_KEEP(name);
-            v = _dyn_v_78_4;  SNK_KEEP(v);
+                py::box(Int(1))})};  SNK_KEEP(held_2); SNK_GC();
+        for (Any item78_8 : held_2) {  SNK_KEEP(item78_8); SNK_GC_POLL(78);
+            // L78: for name, v in [("args", 1), ("__cause__", 1), ("__context__", "c"),
+            //         ("__traceback__", 1), ("__suppress_context__", 1)]:
+            std::pair<Any, Any> values_2 = py::dyn::as_pair(py::dyn::unpacked(item78_8, 2));
+                    SNK_CHECK(78);
+            name = values_2.first;  SNK_KEEP(name);
+            v = values_2.second;  SNK_KEEP(v);
             SNK_TRY {
                 dyn_exception_attributes::mark(e, name, v);  SNK_CHECK(80);
             } SNK_EXCEPT(TypeError, x) {
@@ -302,11 +301,10 @@ void of_the_base()
             } SNK_END_TRY
         }
     }
-    auto held_5 = std::pair<Any, Any>{py::box(Int(3)), py::box(Int(4))};
-            SNK_KEEP(held_5); SNK_GC();
-    auto& [unpacked83, unpacked83_2] = held_5;
-    py::dyn::setattr(site_value_1, e, unpacked83);  SNK_CHECK(83);
-    py::dyn::setattr(site_errno_1, e, unpacked83_2);  SNK_CHECK(83);
+    auto held_3 = std::pair<Int, Int>{3, 4};  SNK_KEEP(held_3);
+    auto& [unpacked83, unpacked83_2] = held_3;
+    py::dyn::setattr(site_value_1, e, py::box(unpacked83));  SNK_CHECK_GC(83);
+    py::dyn::setattr(site_errno_1, e, py::box(unpacked83_2));  SNK_CHECK_GC(83);
     // L84: e.add_note = lambda t: print("mine", t)
     Any tmp_12 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
@@ -320,11 +318,12 @@ void of_the_base()
     // L86: print(e.value, e.errno, sorted(vars(e)))
     Any held86 = py::dyn::getattr(site_value_2, e);  SNK_KEEP(held86); SNK_CHECK(86);
     Any held86_2 = py::dyn::getattr(site_errno_2, e);  SNK_KEEP(held86_2); SNK_CHECK(86);
-    Any object_dict_1 = ::snk::_dyn_vars::object_dict(e);  SNK_KEEP(object_dict_1); SNK_CHECK(86);
-    Any held86_3 = py::dyn::run(py::dyn::Op(49), "sorted", {object_dict_1});
+    Any attributes_to_sort_1 = ::snk::_dyn_vars::attributes_to_sort(e);
+            SNK_KEEP(attributes_to_sort_1); SNK_CHECK(86);
+    Any held86_3 = py::dyn::run(py::dyn::Op(49), "sorted", {attributes_to_sort_1});
             SNK_KEEP(held86_3);
-            SNK_DROP(below_1, e, i, name, object_dict_1, held77, held77_2, held77_3);
-            SNK_DROP(tmp_10, tmp_12, tmp_4, tmp_5, v); SNK_CHECK_GC(86);
+            SNK_DROP(attributes_to_sort_1, below_1, e, name, held77, held77_2, held77_3, tmp_10);
+            SNK_DROP(tmp_12, tmp_4, tmp_5, v); SNK_CHECK_GC(86);
     py::print_in_turn(held86, held86_2, held86_3);
             SNK_DROP(held86, held86_2, held86_3); SNK_CHECK_GC(86);
 }
@@ -345,10 +344,8 @@ void of_an_os_error()
     static constinit const py::dyn::Site site_filename2_1{"filename2"};
     static constinit const py::dyn::Site site_args_1{"args"};
     static constinit const py::dyn::Site site_filename_3{"filename"};
-    Any e = py::dyn::unbound();  SNK_CHECK(90);
-    Any name = py::dyn::unbound();  SNK_CHECK(90);
-    Any v = py::dyn::unbound();  SNK_CHECK(90);
-            SNK_ROOTS(e, name, v, (Any) held92, (Any) held92_2, (Any) held92_3,
+    Any e = py::dyn::unbound();
+            SNK_ROOTS(e, (Any) held92, (Any) held92_2, (Any) held92_3,
                     (py::shadow::ErasedWide) held, (Any) item93_8, (py::shadow::ErasedWide) held_2,
                     (Any) held98, (Any) held98_2, (Any) held98_3, (Any) held98_4, (Any) held98_5,
                     (Any) held98_6);
@@ -370,14 +367,11 @@ void of_an_os_error()
                 SNK_KEEP(held); SNK_GC();
         for (Any item93_8 : held) {  SNK_KEEP(item93_8); SNK_GC_POLL(93);
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item93_8, 2));  SNK_KEEP(held_2);
-            auto& [_dyn_name_93_4, _dyn_v_93_4] = held_2;  SNK_CHECK(93);
-            name = _dyn_name_93_4;  SNK_KEEP(name);
-            v = _dyn_v_93_4;  SNK_KEEP(v);
+            auto& [name, v] = held_2;  SNK_CHECK(93);
             dyn_exception_attributes::mark(e, name, v);  SNK_CHECK(94);
             dyn_exception_attributes::show(e);  SNK_CHECK(95);
         }
     }
-            SNK_DROP(name, v);
     py::dyn::setattr(site_free_1, e, py::box(Int(1)));  SNK_CHECK_GC(96);
     py::dyn::setattr(site_errno_2, e, py::box(Int(6)));  SNK_CHECK_GC(97);
     // L98: print(e.errno, e.strerror, e.filename, e.filename2, e.args, vars(e))
@@ -412,12 +406,10 @@ void of_an_end()
     static constinit const py::dyn::Site site_code_5{"code"};
     static constinit const py::dyn::Site site_value_3{"value"};
     static constinit const py::dyn::Site site_value_4{"value"};
-    Any e = py::dyn::unbound();  SNK_CHECK(105);
-    Any x = py::dyn::unbound();  SNK_CHECK(105);
-    Any c = py::dyn::unbound();  SNK_CHECK(105);
-    Any r = py::dyn::unbound();  SNK_CHECK(105);
-            SNK_ROOTS(e, x, c, r, (Any) held108, (Any) held108_2, (Any) held108_3, (Any) held112,
-                    (Any) held112_2, (Any) held112_3, (Any) held112_4, (Any) held115,
+    Any e = py::dyn::unbound();
+    Any r = py::dyn::unbound();
+            SNK_ROOTS(e, r, (Any) held108, (Any) held108_2, (Any) held108_3, (Exit*) x,
+                    (Any) print_arg0, (Any) print_arg2, (Any) print_arg3, (Coded*) c, (Any) held115,
                     (Any) held115_2, (Any) held115_3, (str) tmp_1, (Any) held121, (Any) held121_2);
     e = py::box(py::exception_with<Ended>(py::box(Int(1))));  SNK_KEEP(e); SNK_GC();
     py::dyn::setattr(site_value_1, e, py::box(list<Any>{py::box(Int(2))}));  SNK_CHECK_GC(106);
@@ -432,32 +424,25 @@ void of_an_end()
             SNK_KEEP(held108_3); SNK_DROP(e); SNK_CHECK(108);
     py::print_in_turn(held108, held108_2, held108_3);
             SNK_DROP(held108, held108_2, held108_3); SNK_CHECK_GC(108);
-    x = py::box(py::exception_with<Exit>(py::box(str("text"))));  SNK_KEEP(x); SNK_GC();
-    py::dyn::setattr(site_free_1, x, py::box(Int(1)));  SNK_CHECK_GC(110);
-    static_cast<void>(py::dyn::is_a<WithInit>(x)
-            ? static_cast<void>(py::dyn::as_a<WithInit>(x)->code =
-            py::stored<Any>(py::dyn::as_a<WithInit>(x), py::box(Int(3))))
-            : py::dyn::setattr(site_code_2, x, py::box(Int(3))));  SNK_CHECK_GC(111);
+    Exit* x = py::exception_with<Exit>(py::box(str("text")));  SNK_KEEP(x); SNK_GC();
+    py::dyn::setattr(site_free_1, py::box(x), py::box(Int(1)));  SNK_CHECK_GC(110);
+    py::dyn::setattr(site_code_2, py::box(x), py::box(Int(3)));  SNK_CHECK_GC(111);
     // L112: print(x.code, x, x.args, vars(x))
-    Any held112 = py::dyn::is_a<WithInit>(x) ? py::dyn::as_a<WithInit>(x)->code
-            : py::dyn::getattr(site_code_3, x);  SNK_KEEP(held112); SNK_CHECK(112);
-    Any held112_2 = x;  SNK_KEEP(held112_2);
-    Any held112_3 = py::dyn::getattr(site_args_2, x);  SNK_KEEP(held112_3); SNK_CHECK(112);
-    Any held112_4 = ::snk::_dyn_vars::object_dict(x);
-            SNK_KEEP(held112_4); SNK_DROP(x); SNK_CHECK(112);
-    py::print_in_turn(held112, held112_2, held112_3, held112_4);
-            SNK_DROP(held112, held112_2, held112_3, held112_4); SNK_CHECK_GC(112);
-    c = py::box(py::exception_with<Coded>(py::box(Int(1))));  SNK_KEEP(c); SNK_GC();
-    static_cast<void>(py::dyn::is_a<WithInit>(c)
-            ? static_cast<void>(py::dyn::as_a<WithInit>(c)->code =
-            py::stored<Any>(py::dyn::as_a<WithInit>(c), py::box(Int(7))))
-            : py::dyn::setattr(site_code_4, c, py::box(Int(7))));  SNK_CHECK_GC(114);
+    Any print_arg0 = py::dyn::getattr(site_code_3, py::box(x));
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(112);
+    Any print_arg2 = py::dyn::getattr(site_args_2, py::box(x));
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(112);
+    Any print_arg3 = ::snk::_dyn_vars::object_dict(py::box(x));
+            SNK_KEEP(print_arg3); SNK_CHECK_GC(112);
+    py::print_in_turn(print_arg0, py::own_text_of_exception(x), print_arg2, print_arg3);
+            SNK_DROP(print_arg0, print_arg2, print_arg3, x); SNK_CHECK_GC(112);
+    Coded* c = py::exception_with<Coded>(py::box(Int(1)));  SNK_KEEP(c); SNK_GC();
+    py::dyn::setattr(site_code_4, py::box(c), py::box(Int(7)));  SNK_CHECK_GC(114);
     // L115: print(c.code, Coded.code, vars(c))
-    Any held115 = py::dyn::is_a<WithInit>(c) ? py::dyn::as_a<WithInit>(c)->code
-            : py::dyn::getattr(site_code_5, c);  SNK_KEEP(held115); SNK_CHECK(115);
+    Any held115 = py::dyn::getattr(site_code_5, py::box(c));  SNK_KEEP(held115); SNK_CHECK_GC(115);
     Any held115_2 = dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code;  SNK_KEEP(held115_2);
-    Any held115_3 = ::snk::_dyn_vars::object_dict(c);
-            SNK_KEEP(held115_3); SNK_DROP(c); SNK_CHECK(115);
+    Any held115_3 = ::snk::_dyn_vars::object_dict(py::box(c));
+            SNK_KEEP(held115_3); SNK_DROP(c); SNK_CHECK_GC(115);
     py::print_in_turn(held115, held115_2, held115_3);
             SNK_DROP(held115, held115_2, held115_3); SNK_CHECK_GC(115);
     r = py::box(py::exception_with<Read>(py::box(Int(1))));  SNK_KEEP(r); SNK_GC();
@@ -480,8 +465,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code = py::stored_global<Any>(Any());
-            SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code =
+            py::stored_global<Any>(py::dyn::unbound());
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code = py::stored_global<Any>(py::box(Int(5)));
             SNK_GC();
 
@@ -529,8 +515,9 @@ void Plain::trace_fields(py::Tracer& t) const
 const py::GcType Plain::gc_type{sizeof(Plain), &py::trace_object<Plain>, nullptr, false, 0,
         &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", &OSError::descriptor, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>, 3,
-        py::ancestors<BaseException, Exception, OSError>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<Plain>, 3, py::ancestors<BaseException, Exception, OSError>,
+        &Plain_table_};
 
 void WithInit::trace_fields(py::Tracer& t) const
 {
@@ -541,8 +528,9 @@ void WithInit::trace_fields(py::Tracer& t) const
 const py::GcType WithInit::gc_type{sizeof(WithInit), &py::trace_object<WithInit>, nullptr, false, 0,
         &WithInit::descriptor};
 const py::Descriptor WithInit::descriptor{"WithInit", &ValueError::descriptor, &WithInit::gc_type,
-        "__main__", py::type_id("__main__", "WithInit"), py::Kind::Class, 0,
-        py::object_offset_of<WithInit>, 3, py::ancestors<BaseException, Exception, ValueError>};
+        "__main__", py::type_id("__main__", "WithInit"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<WithInit>, 3, py::ancestors<BaseException, Exception, ValueError>,
+        &WithInit_table_};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -552,8 +540,9 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, WithInit::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &WithInit::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 4,
-        py::ancestors<BaseException, Exception, ValueError, WithInit>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<Below>, 4,
+        py::ancestors<BaseException, Exception, ValueError, WithInit>, &Below_table_};
 
 void Ended::trace_fields(py::Tracer& t) const
 {
@@ -563,8 +552,9 @@ void Ended::trace_fields(py::Tracer& t) const
 const py::GcType Ended::gc_type{sizeof(Ended), &py::trace_object<Ended>, nullptr, false, 0,
         &Ended::descriptor};
 const py::Descriptor Ended::descriptor{"Ended", &StopIteration::descriptor, &Ended::gc_type,
-        "__main__", py::type_id("__main__", "Ended"), py::Kind::Class, 0,
-        py::object_offset_of<Ended>, 3, py::ancestors<BaseException, Exception, StopIteration>};
+        "__main__", py::type_id("__main__", "Ended"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<Ended>, 3, py::ancestors<BaseException, Exception, StopIteration>,
+        &Ended_table_};
 
 void Exit::trace_fields(py::Tracer& t) const
 {
@@ -574,8 +564,8 @@ void Exit::trace_fields(py::Tracer& t) const
 const py::GcType Exit::gc_type{sizeof(Exit), &py::trace_object<Exit>, nullptr, false, 0,
         &Exit::descriptor};
 const py::Descriptor Exit::descriptor{"Exit", &SystemExit::descriptor, &Exit::gc_type, "__main__",
-        py::type_id("__main__", "Exit"), py::Kind::Class, 0, py::object_offset_of<Exit>, 2,
-        py::ancestors<BaseException, SystemExit>};
+        py::type_id("__main__", "Exit"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<Exit>, 2, py::ancestors<BaseException, SystemExit>, &Exit_table_};
 
 void Coded::trace_fields(py::Tracer& t) const
 {
@@ -585,8 +575,8 @@ void Coded::trace_fields(py::Tracer& t) const
 const py::GcType Coded::gc_type{sizeof(Coded), &py::trace_object<Coded>, nullptr, false, 0,
         &Coded::descriptor};
 const py::Descriptor Coded::descriptor{"Coded", &SystemExit::descriptor, &Coded::gc_type,
-        "__main__", py::type_id("__main__", "Coded"), py::Kind::Class, 0,
-        py::object_offset_of<Coded>, 2, py::ancestors<BaseException, SystemExit>};
+        "__main__", py::type_id("__main__", "Coded"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<Coded>, 2, py::ancestors<BaseException, SystemExit>, &Coded_table_};
 
 void Read::trace_fields(py::Tracer& t) const
 {
@@ -596,8 +586,9 @@ void Read::trace_fields(py::Tracer& t) const
 const py::GcType Read::gc_type{sizeof(Read), &py::trace_object<Read>, nullptr, false, 0,
         &Read::descriptor};
 const py::Descriptor Read::descriptor{"Read", &StopIteration::descriptor, &Read::gc_type,
-        "__main__", py::type_id("__main__", "Read"), py::Kind::Class, 0, py::object_offset_of<Read>,
-        3, py::ancestors<BaseException, Exception, StopIteration>};
+        "__main__", py::type_id("__main__", "Read"), py::Kind::Class, py::DescFlags::complete,
+        py::object_offset_of<Read>, 3, py::ancestors<BaseException, Exception, StopIteration>,
+        &Read_table_};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

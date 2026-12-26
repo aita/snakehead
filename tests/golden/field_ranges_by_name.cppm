@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::field_ranges_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::field_ranges_by_name
 
@@ -35,7 +35,7 @@ struct Box : Object {
     SNK_SMALL void init_();
 
     // L12: def turn(self):
-    SNK_SMALL Any turn();
+    SNK_SMALL Int turn();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,24 +53,19 @@ struct Other : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any boxes{};
+inline list<Any> boxes = list<Any>::of_object(nullptr);
 inline Any o{};
-inline Any _dyn_o_29_0{};
-inline bool snk_h_set_Zudyn_o_29_0{};
-inline Any _dyn_o_32_0{};
-inline bool snk_h_set_Zudyn_o_32_0{};
+inline bool snk_h_set_o{};
 inline Box* c{};
 
 // L24: def give(o, v):
-SNK_SMALL void give(Any o, Any v);
+SNK_SMALL void give(Any o, Int v);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, boxes);
     py::trace(tracer, o);
-    py::trace(tracer, _dyn_o_29_0);
-    py::trace(tracer, _dyn_o_32_0);
     py::trace(tracer, c);
 }
 
@@ -100,8 +95,8 @@ inline const py::dyn::Method snk_dyn_Box_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_();
         return Any(); }},
     {"turn", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Box*>(o)->turn();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Box*>(o)->turn()); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
         snk_dyn_Box_methods_, 2, nullptr, 0,

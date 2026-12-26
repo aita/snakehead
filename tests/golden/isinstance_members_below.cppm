@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -71,7 +72,7 @@ struct Cat : Animal {
 struct Rock : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int kg{};
+    std::int64_t kg{};
 
     // L29: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -32,7 +32,7 @@ export namespace snk::dynamic_deque_values {
 struct Hist : ::snk::_dyn_collections::deque {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int k{};
+    std::int64_t k{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L25: def __init__(self, n):
@@ -247,10 +247,8 @@ void snk_h_start();
 
 // the names of class Hist for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Hist_fields_[] = {
-    {"k", [](Object* o) -> Any { return py::box(static_cast<Hist*>(o)->k); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        py::set_field(static_cast<Hist*>(o), &Hist::k, &Hist::fields_set_, 0) =
-        py::stored<Int>(o, x); }, true, nullptr,
+    {"k", [](Object* o) -> Any { return py::box(Int(static_cast<Hist*>(o)->k)); }, nullptr, true,
+        nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Hist*>(o), &Hist::fields_set_,
         0); }},
 };

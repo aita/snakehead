@@ -6,6 +6,8 @@
 // does not read like the Python.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -16,7 +18,10 @@ import snakehead;
 namespace snk::dyn_exception_attributes {
 
 namespace py = snakehead;
-using py::Any, py::OSError, py::Object, py::StopIteration, py::SystemExit, py::ValueError;
+using py::Any, py::OSError, py::Object, py::StopIteration, py::SystemExit, py::ValueError, py::str;
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "code\000value\000";
 
 }  // namespace snk::dyn_exception_attributes
 
@@ -30,6 +35,16 @@ struct Plain : OSError {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Plain's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Plain_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L10: class WithInit(ValueError):
 struct WithInit : ValueError {
@@ -43,6 +58,23 @@ struct WithInit : ValueError {
 
     void trace_fields(py::Tracer& t) const;
 };
+// WithInit's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType WithInit_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member WithInit_members_[] =
+        {{0, py::MemberKind::Field, 1038, &WithInit_types_[0],
+        static_cast<std::uint32_t>(offsetof(WithInit, code) - py::object_offset_of<WithInit>), 0, 0,
+        0, 0, nullptr}};
+inline constexpr std::uint16_t WithInit_by_name_[] = {0};
+inline constexpr py::MemberRef WithInit_vars_[] = {{3, 0}};
+inline constexpr py::TypeTable WithInit_table_{reflect_pool_, WithInit_members_, WithInit_by_name_,
+        1, nullptr, nullptr, nullptr, 0, WithInit_vars_, 1, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L16: class Below(WithInit):
 struct Below : WithInit {
@@ -51,6 +83,17 @@ struct Below : WithInit {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Below's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::MemberRef Below_vars_[] = {{3, 0}};
+inline constexpr py::TypeTable Below_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, Below_vars_, 1, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L42: class Ended(StopIteration):
 struct Ended : StopIteration {
@@ -60,6 +103,16 @@ struct Ended : StopIteration {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Ended's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Ended_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L46: class Exit(SystemExit):
 struct Exit : SystemExit {
@@ -69,6 +122,16 @@ struct Exit : SystemExit {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Exit's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Exit_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L50: class Coded(SystemExit):
 struct Coded : SystemExit {
@@ -78,6 +141,16 @@ struct Coded : SystemExit {
 
     void trace_fields(py::Tracer& t) const;
 };
+// Coded's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Coded_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 // L54: class Read(StopIteration):
 struct Read : StopIteration {
@@ -86,10 +159,27 @@ struct Read : StopIteration {
     Any dyn_attrs_{};
 
     // L56: def value(self):
-    SNK_SMALL Any value();
+    SNK_SMALL str value();
 
     void trace_fields(py::Tracer& t) const;
 };
+// Read's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline Any Read_prop_value_get_(const Object* o) {
+         return py::box(reinterpret_cast<Read*>(reinterpret_cast<char*>(const_cast<Object*>(o)) -
+        py::object_offset_of<Read>)->value()); }
+inline constexpr py::PropertyAccess Read_prop_value_{&Read_prop_value_get_, true};
+inline constexpr py::Member Read_members_[] =
+        {{5, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &Read_prop_value_}};
+inline constexpr std::uint16_t Read_by_name_[] = {0};
+inline constexpr py::TypeTable Read_table_{reflect_pool_, Read_members_, Read_by_name_, 1, nullptr,
+        nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 inline Any snk_u_Zudyncls_CodedZd_code{};
 
@@ -198,7 +288,7 @@ inline const bool snk_dyn_Coded_registered_ = py::dyn::register_class(&snk_dyn_C
 
 // the names of class Read for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Read_attrs_[] = {
-    {"value", [](Object* o) -> Any { return static_cast<Read*>(o)->value(); },
+    {"value", [](Object* o) -> Any { return py::box(static_cast<Read*>(o)->value()); },
         &py::dyn::property_set},
 };
 inline const py::dyn::ClassTable snk_dyn_Read_{&Read::descriptor, nullptr, 0, nullptr, 0,
