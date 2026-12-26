@@ -122,24 +122,6 @@ let remark ~file (loc : Ast.loc) text =
     prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
   end
 
-(* A command-line option of the warnings, set: --pedantic, --no-pedantic, and for each tag
-   --no-NAME-warnings and --NAME-warnings=error|warn|off. false: not one. *)
-let warning_option arg =
-  let set tag m = command.modes <- (tag, m) :: List.remove_assoc tag command.modes; true in
-  match arg with
-  | "--pedantic" -> command.pedantic <- Some true; true
-  | "--no-pedantic" -> command.pedantic <- Some false; true
-  | _ ->
-    List.exists (fun k ->
-        let prefix = "--" ^ k.name ^ "-warnings=" in
-        if arg = "--no-" ^ k.name ^ "-warnings" then set k.tag Off
-        else if String.starts_with ~prefix arg then
-          let n = String.length prefix in
-          match mode_named (String.sub arg n (String.length arg - n)) with
-          | Some m -> set k.tag m
-          | None -> prerr_endline ("snakehead: error: " ^ arg ^ ": expected error, warn or off"); exit 2
-        else false) kinds
-
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
    per build, at its first site, with how many more sites it has; None: one warning per site. *)
 type warning = { wfile : string; wloc : Ast.loc; wtag : tag; what : string; hint : string; once : string option }

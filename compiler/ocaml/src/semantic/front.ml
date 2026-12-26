@@ -868,6 +868,7 @@ and load_unit ?(again = false) st (u : unit_) =
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
         Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
+        Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
         Syntax.Walrus.check parsed;
         Class_consts.one_meaning parsed;
         type_statements ~top:true parsed.body;

@@ -58,6 +58,20 @@ the other clocks in nanoseconds, and the modules `datetime`, `base64` and `binas
 `ipaddress` are with 64 too. The register
 VM has `big` only, the default (docs/design/integers.md, docs/design/int-size.md).
 
+A file can carry its options itself, in a comment among its first ten lines and before its first statement
+([design/source-options.md](design/source-options.md)):
+
+```python
+# snakehead: dynamic, pedantic
+# snakehead: no-bigint, gc=mini
+```
+
+The words are the command line's options without the dashes. `dynamic`, `pedantic` and the warnings' levels are of the module that
+has them. `int=`, `no-bigint` and `threads=racy` are of the program: the main file says them, and an imported module that has one
+is an error in a program compiled otherwise. How the program is built (`gc=`, `kind=`, `libs=`, `static-cxx`, `modules`...) counts in the main
+file alone. The profile (`release`), paths and tools are given on the command line or in the project file. The command line wins
+over the comment, and the comment over `snakehead.build`; `check --show-options` prints what holds and where it is from.
+
 `--dynamic` (`check`, `build`, `run`, `vm`, `cpp`, `hir`, `annotate`; or `build(dynamic=True)` in
 `snakehead.build`) takes every module of the program as dynamic code (SPEC.md 3.2), as if each had the
 line `# snakehead: dynamic`, so that a program written for CPython need not be changed. A module that would

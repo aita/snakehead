@@ -2,8 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided, not built** (checked 2026-12-25): that a `# snakehead:` comment takes compiler options, in 0.4. The
-rules below are the proposal it is built by.
+**Status: built** (2026-12-26, for 0.4). One table of the options, `compiler/ocaml/src/syntax/options.ml`, is what the command line
+(`Main.parse_opts`), the comment and the project file's `build(...)` take their names and values from; an option goes through
+`Main.take` whether the command line or the comment gives it. `tests/source_options_test.py` holds the two against each other.
 
 ```python
 # snakehead: dynamic, pedantic
@@ -13,8 +14,8 @@ import struct
 ...
 ```
 
-`snakehead run game.py` then does what `snakehead run --no-bigint --gc mini game.py` did, and one file carries how it is meant to
-be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any other word is passed over in silence.
+`snakehead run game.py` then does what `snakehead run --no-bigint --gc mini game.py` does, and one file carries how it is meant to
+be compiled.
 
 ## 1. How it is written
 
@@ -22,11 +23,12 @@ be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any 
   first statement (a docstring may stand above it). There may be several lines.
 - Then words with commas between them: the command line's long options without the dashes, `name` or `name=value`:
   `no-bigint`, `int=64`, `cpython-diff-warnings=error`. There is no second set of names. With the dashes it is an error that shows the word without them, as there is one
-  spelling (proposed). An option whose value itself has commas has a line
-  to itself.
+  spelling (proposed). A list goes on
+  over the commas: `kind=native, bytecode, gc=mini` gives two kinds.
 - **An unknown word is an error**, with the nearest one that exists, and so is a value the option does not take. So are two
   words that contradict each other.
 - `# snakehead: ignore[tag]` stays what it is: about its line, anywhere in the file.
+- One that stands on a line of its own further down does not count, and a warning says so.
 - Under CPython it is a comment.
 
 ## 2. Which options, and what they apply to
@@ -45,7 +47,8 @@ be compiled. Today the comment knows `dynamic` and `ignore[...]` alone, and any 
   development and to be given away: that is chosen at each build and is no property of the source.
 - **Why no paths or tools.** They belong to a machine and not to a program, and opening someone's file must not choose
   which program is started.
-- Installed packages and `stdlib/`: the rules of an imported module.
+- Installed packages and `stdlib/`: the rules of an imported module, but that the levels of their warnings stay the default,
+  whatever a comment of theirs says ([pedantic.md](pedantic.md), 4.2): their code is not the program's to mend.
 - The main file is the one the command names; with a host's own `main` it is the module of the project's entry.
 
 ## 3. Which one wins
@@ -54,14 +57,16 @@ The command line, then the comment, then the project file (`build(...)`), then t
 file another way with no edit. For `dynamic`, which only adds modules, all three add up; the opposite is not written, as
 today.
 
-`snakehead check --show-options FILE` prints each option that is not the default and where it came from.
+`snakehead check --show-options FILE` prints each option that is not the default and where it came from. (Not what the command
+prints or of the machine: those are on the command line before you.)
 
 ## 4. The register VM, the REPL, `vm --module`
 
 - `vm`, and `build` with `--kind=bytecode` or `bundle`, read the comments alike. An option the VM lacks (`no-bigint`, `int=`) is the
-  error it is on the command line.
-- A module compiled alone (`vm --module`) counts as imported: its demand is written into the image, and the program that
-  loads it refuses one that does not fit.
+  error it is on the command line. One about how C++ is built (`static-cxx`, `modules`) is passed over there, so that a file built both
+  ways may have it.
+- A module compiled alone (`vm --module`) needs nothing of its demand in the image, as was proposed: the VM has Python's int alone, so
+  another demand is an error when the module is compiled, and a program that loads modules cannot be compiled with another int.
 - The REPL reads the comments of the file it is given, not of what is typed.
 
 ## 5. Tests

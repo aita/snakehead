@@ -434,14 +434,15 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   program that was checked says where they are, and nothing is checked twice. A name that `isinstance()` or a pattern tested on
   every way to a place counts as tested there (`tested.ml`); the items of a tested dict or list are `Any`s again. Of `x.a.b` the first
   operation is reported. One on a name that `untyped` reports is not, unless that tag is off. Limits: `narrow()` takes a class
-  by its name (`narrow(list, x)`, not `narrow(list[int], x)`); after a test of several types (`isinstance(x, (int, float))`) `x + 1` is let
-  through, but its result is an `Any`.
+  by its name (`narrow(list, x)`, not `narrow(list[int], x)`); what a `defaultdict` or a `Counter` gives is an `Any`
+  whatever hint it has.
 - `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
   "Inference"), at the `def` of each. Where the program has an error, it is given
   before that, as it may explain it. Dynamic code gives none.
 - `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
   `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
-  always_raises="error")`, the tags with `_` for `-`.
+  always_raises="error")`, the tags with `_` for `-`; and for one module in the comment at its top,
+  `# snakehead: pedantic, cpython-diff-warnings=off` (usage.md). The option wins over the comment, and that over the project file.
 - **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
   ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
   undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`

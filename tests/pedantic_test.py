@@ -126,7 +126,7 @@ WRONG = [
     ('warnings("error")', [], "warnings(...) takes keyword arguments"),
     ('warnings(always_raises="off")\nwarnings(cpython_diff="off")', [], "warnings(...) may appear only once"),
     ('build(pedantic="yes")', [], "pedantic must be True or False"),
-    ("", ["--unused-ignore-warnings=yes"], "expected error, warn or off"),
+    ("", ["--unused-ignore-warnings=yes"], "takes error, warn or off, not "),
     ("", ["--pedantic-warnings=error"], "unknown option --pedantic-warnings=error"),
 ]
 
