@@ -40,7 +40,7 @@ void main()
     dict<str, double> ds = dict<str, double>{{"a", 1.5}};
     list<list<Int>> ys{list<Int>{1}, list<Int>{2}};
             SNK_ROOTS(xs, ds, ys, (str) k, (Int) item_1, (list<Int>) old_1, (list<Int>) item_5,
-                    (Int) item_6, (str) snk_u);
+                    (Int) item_6);
     for (std::int64_t n = 0; n < 10; ) {  SNK_GC_POLL(10);
         const std::int64_t n_end_1 = py::range_block_end(n, 10, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -85,9 +85,10 @@ void main()
                 }
             } SNK_EXCEPT_OF(Exception, (IndexError, KeyError, ValueError), e) {
                 // L25: print(n, type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_4 = py::exception_str(e);  SNK_CHECK(25);
-                py::print(n, snk_u, tmp_4);  SNK_DROP(snk_u); SNK_CHECK(25);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", n, print_arg1);  SNK_CHECK(25);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(25);
+                py::print(print_text2);  SNK_CHECK(25);
             } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
         }
     }

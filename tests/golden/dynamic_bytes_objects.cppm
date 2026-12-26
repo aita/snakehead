@@ -24,6 +24,8 @@ using py::Any, py::Int, py::Object, py::fn, py::str;
 
 export namespace snk::dynamic_bytes_objects {
 
+inline constexpr const char* snk_file_ = "dynamic_bytes_objects.py";
+
 // L5: class R:
 struct R : Object {
     static const py::GcType gc_type;
@@ -87,8 +89,23 @@ void t(fn<Any()> f);
 // L47: def iadd(x, y):
 SNK_SMALL Any iadd(Any x, R* y);
 
-// L52: def imul(x, y):
-SNK_SMALL Any imul(Any x, Any y);
+template <class T> Any imul(Any x, T y);
+
+template <> inline Any imul<R*>(Any x, R* y)
+{
+    SNK_DEF("imul", 52, Any);  SNK_ROOTS(x, y);
+
+    x = py::dyn::arith(py::dyn::Op(52), x, py::box(y));  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
+    return x;
+}
+
+template <> inline Any imul<Ix*>(Any x, Ix* y)
+{
+    SNK_DEF("imul", 52, Any);  SNK_ROOTS(x, y);
+
+    x = py::dyn::arith(py::dyn::Op(52), x, py::box(y));  SNK_KEEP(x); SNK_DROP(y); SNK_CHECK_GC(53);
+    return x;
+}
 
 // L60: lambda:
 struct lambda_closure_0 {

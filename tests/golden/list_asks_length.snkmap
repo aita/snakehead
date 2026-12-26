@@ -1,0 +1,66 @@
+snakehead-sourcemap 1
+file list_asks_length.cppm list_asks_length.py
+27 6 class L:
+file list_asks_length.impl.cpp list_asks_length.py
+26 7 def __init__(self, n: int) -> None:
+28 8 self.n = n
+32 10 def __len__(self) -> int:
+36 11 print("len")
+37 12 if self.n < 0:
+39 13 raise ValueError("no")
+41 14 return self.n
+f 33 42 10 __len__
+45 16 def __iter__(self) -> Iterator[int]:
+49 17 print("iter")
+50 18 return iter([2, 1])
+f 46 51 16 __iter__
+54 21 for n in [2, -1]:
+82 22 x = L(n)
+85 23 for k in range(9):
+91 24 print("--", n, k)
+94 25 try:
+116 26 if k == 0:
+119 27 print(list(x))
+l 131 135
+l 136 137
+159 28 elif k == 1:
+162 29 print(sorted(x))
+l 175 180
+l 181 182
+203 30 elif k == 2:
+206 31 print(tuple(x))
+l 213 218
+l 219 220
+239 32 elif k == 3:
+242 33 print(sorted(set(x)))
+l 250 255
+l 256 257
+274 34 elif k == 4:
+276 35 ys = [0]
+280 36 ys.extend(list(x))
+l 295 300
+l 301 302
+305 37 print(ys)
+317 38 elif k == 5:
+320 39 a, *b = x
+l 330 335
+l 336 337
+361 40 print(a, b)
+372 41 elif k == 6:
+375 42 print(list(x) + [5])
+l 390 396
+l 397 398
+408 43 elif k == 7:
+411 44 print(sum(x), max(x))
+l 421 428
+l 429 430
+l 444 457
+l 458 459
+473 46 print(",".join(str(i) for i in x), len(x))
+l 483 490
+l 491 492
+l 95 512
+514 48 print(e)
+l 513 516
+f 55 521 1 <module>
+525 21 for n in [2, -1]:

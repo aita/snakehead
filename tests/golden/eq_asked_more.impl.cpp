@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::eq_asked_more {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::ValueError, py::list, py::none, py::str;
+using py::Any, py::Int, py::Optional, py::TypeError, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_asked_more.py";
@@ -46,7 +46,7 @@ bool Num::eq_(Num* other)
 }
 
 // L16: def __hash__(self) -> int:
-SNK_SMALL Int Num::hash_()
+Int Num::hash_()
 {
     SNK_DEF("__hash__", 16, Int);
 
@@ -93,6 +93,19 @@ SNK_SMALL Optional<bool> Sub::snk_h_eq_object(Any other)
     // L25: return super().__eq__(other)
     Optional<bool> eq_object_1 = Num::snk_h_eq_object(other);  SNK_CHECK(25);
     return eq_object_1;
+}
+
+// L21: def __eq__(self, other: object) -> bool:
+Int Sub::hash_()
+{
+    SNK_DEF("__hash__", 21, Int);
+
+    // L21: def __eq__(self, other: object) -> bool:
+    //          print("Sub.eq", end=" ")
+    //          if isinstance(other, str):
+    //              return other == "sub"
+    //          return super().__eq__(other)
+    SNK_RAISE(py::exception_with<TypeError>(py::box(str("unhashable type: 'Sub'"))), 21);
 }
 
 // L33: def __init__(self, s: str) -> None:

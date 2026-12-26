@@ -21,124 +21,124 @@ l 55 68
 71 13 print(repr(e))
 l 70 75
 77 15 print("unbound", x)
-l 76 79
-l 38 80
-92 5 except Exception as e:
-l 81 94
-l 37 95
-96 16 try:
-98 17 print(e)
-l 97 100
-102 19 print("unbound", x)
-l 101 104
-f 26 105 2 f
-108 22 def g():
-112 23 try:
-116 24 raise ValueError("a")
-l 115 117
-118 25 except ValueError as e:
-120 26 for i in range(2):
-122 27 try:
-124 28 raise KeyError(i)
-l 123 125
-126 29 except KeyError as e:
-129 30 print(repr(e))
-l 127 131
-134 29 except KeyError as e:
-l 132 136
-l 126 137
-139 31 print("end")
-l 119 140
-148 25 except ValueError as e:
-l 141 150
-l 118 151
-f 109 152 22 g
-155 34 def h():
-159 35 try:
-162 36 raise ValueError("a")
-l 161 163
-164 37 except ValueError as e:
-166 38 try:
-168 39 raise KeyError("b") from e
-l 167 169
-170 40 except KeyError as e:
-173 41 print(repr(e.__cause__))
-l 171 176
-179 40 except KeyError as e:
-l 177 181
-l 170 182
-184 42 raise
-l 165 185
-192 37 except ValueError as e:
-l 186 194
-l 164 195
-f 156 196 34 h
-199 54 def k(n):
-204 55 try:
-209 56 raise ValueError("a")
-l 208 210
-211 57 except ValueError as e:
-213 58 try:
-215 59 print(e.args[0])
-221 60 raise KeyError("m")
-l 214 222
-230 62 if n:
-232 63 try:
-234 64 raise IndexError("i")
-l 233 235
-236 65 except IndexError as e:
-239 66 print(repr(e), repr(m))
-l 237 242
-245 65 except IndexError as e:
-l 243 247
-l 236 248
-251 68 print(repr(e))
-l 223 255
-256 69 try:
-258 70 print(repr(e))
-l 257 262
-264 72 print(x)
-l 263 266
-l 212 267
-284 57 except ValueError as e:
-l 268 286
-l 211 287
-f 200 288 54 k
-291 77 def m():
-295 78 try:
-298 79 raise ValueError("outer")
-l 297 299
-300 80 except Exception as e:
-302 81 try:
-304 82 raise KeyError("inner")
-l 303 305
-306 83 except Exception as e:
-309 84 print(repr(e))
-l 307 311
-314 83 except Exception as e:
-l 312 316
-l 306 317
-318 85 try:
-320 86 print(e)
-l 319 322
-324 88 print("unbound", x)
-l 323 326
-l 301 327
-337 80 except Exception as e:
-l 328 339
-l 300 340
-341 89 print("end")
-f 292 342 77 m
-345 45 f(1)
-350 46 f(0)
-351 47 g()
-352 48 try:
-353 49 h()
-l 353 354
-356 51 print(repr(e))
-l 355 358
-360 75 k(0)
-361 76 k(1)
-363 92 m()
-f 346 364 1 <module>
-368 45 f(1)
+l 76 80
+l 38 81
+93 5 except Exception as e:
+l 82 95
+l 37 96
+97 16 try:
+99 17 print(e)
+l 98 101
+103 19 print("unbound", x)
+l 102 106
+f 26 107 2 f
+110 22 def g():
+114 23 try:
+118 24 raise ValueError("a")
+l 117 119
+120 25 except ValueError as e:
+122 26 for i in range(2):
+124 27 try:
+126 28 raise KeyError(i)
+l 125 127
+128 29 except KeyError as e:
+131 30 print(repr(e))
+l 129 133
+136 29 except KeyError as e:
+l 134 138
+l 128 139
+141 31 print("end")
+l 121 142
+150 25 except ValueError as e:
+l 143 152
+l 120 153
+f 111 154 22 g
+157 34 def h():
+161 35 try:
+164 36 raise ValueError("a")
+l 163 165
+166 37 except ValueError as e:
+168 38 try:
+170 39 raise KeyError("b") from e
+l 169 171
+172 40 except KeyError as e:
+175 41 print(repr(e.__cause__))
+l 173 178
+181 40 except KeyError as e:
+l 179 183
+l 172 184
+186 42 raise
+l 167 187
+194 37 except ValueError as e:
+l 188 196
+l 166 197
+f 158 198 34 h
+201 54 def k(n):
+206 55 try:
+211 56 raise ValueError("a")
+l 210 212
+213 57 except ValueError as e:
+215 58 try:
+217 59 print(e.args[0])
+223 60 raise KeyError("m")
+l 216 224
+232 62 if n:
+234 63 try:
+236 64 raise IndexError("i")
+l 235 237
+238 65 except IndexError as e:
+241 66 print(repr(e), repr(m))
+l 239 244
+247 65 except IndexError as e:
+l 245 249
+l 238 250
+253 68 print(repr(e))
+l 225 257
+258 69 try:
+260 70 print(repr(e))
+l 259 264
+266 72 print(x)
+l 265 268
+l 214 269
+286 57 except ValueError as e:
+l 270 288
+l 213 289
+f 202 290 54 k
+293 77 def m():
+297 78 try:
+300 79 raise ValueError("outer")
+l 299 301
+302 80 except Exception as e:
+304 81 try:
+306 82 raise KeyError("inner")
+l 305 307
+308 83 except Exception as e:
+311 84 print(repr(e))
+l 309 313
+316 83 except Exception as e:
+l 314 318
+l 308 319
+320 85 try:
+322 86 print(e)
+l 321 324
+326 88 print("unbound", x)
+l 325 329
+l 303 330
+340 80 except Exception as e:
+l 331 342
+l 302 343
+344 89 print("end")
+f 294 345 77 m
+348 45 f(1)
+353 46 f(0)
+354 47 g()
+355 48 try:
+356 49 h()
+l 356 357
+359 51 print(repr(e))
+l 358 361
+363 75 k(0)
+364 76 k(1)
+366 92 m()
+f 349 367 1 <module>
+371 45 f(1)

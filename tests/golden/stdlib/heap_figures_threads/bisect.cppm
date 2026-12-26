@@ -72,7 +72,7 @@ template <class T> Int bisect_left(list<T> a, T x, Int lo = 0,
         //          end = mid
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(a.item(mid, item_1), 69);
-        if (item_1 < x) {
+        if (py::py_lt<T>(item_1, x)) {
             lo = py::small(mid.value() + 1);  SNK_KEEP(lo);
         } else {
             end = mid;  SNK_KEEP(end);

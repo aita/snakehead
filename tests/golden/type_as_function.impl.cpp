@@ -336,7 +336,7 @@ void snk_h_top()
             defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(74);
     Int aug_item75_0 = type_as_function::counts->snk_u_ZuZugetitem_Zu("b");  SNK_CHECK(75);
     aug_item75_0 += 2;
-    type_as_function::counts->snk_u_ZuZusetitem_Zu("b", aug_item75_0);  SNK_CHECK(75);
+    type_as_function::counts->snk_u_ZuZusetitem_Zu("b", aug_item75_0);
     py::print(type_as_function::counts->_as_dict().copy());  SNK_CHECK_GC(76);
     SNK_TRY {
         type_as_function::read_all<Int>(lambda_closure_22{}, "1 x");  SNK_CHECK(78);

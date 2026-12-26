@@ -31,8 +31,9 @@ void main()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) part_struct_buffer,
             (Int) part_struct_at, (bytes) tmp_1, (py::shadow::ErasedWide) held, (Int) print_arg1,
             (::snk::struct_::Struct*) print_arg2, (str) print_arg3, (str) print_arg4,
-            (Int) print_arg5, (bytes) part_struct_buffer_2, (bytearray) part_struct_out_2,
-            (bytes) part_struct_struct_3, (::snk::struct_::Struct*) struct_1, (str) f, (str) tmp_3);
+            (Int) print_arg5, (Int) print_arg6, (bytes) part_struct_buffer_2,
+            (bytearray) part_struct_out_2, (bytes) part_struct_struct_3,
+            (::snk::struct_::Struct*) struct_1, (str) f, (str) tmp_3);
 
     // L10: data = H.pack(b"abcd", 7)
     bytearray part_struct_out = bytearray::of_count(8);
@@ -64,9 +65,11 @@ void main()
             std::variant<bytes, str>{std::in_place_index<0>, py::bytes_literal<"<iq">()});
             SNK_KEEP(print_arg5); SNK_CHECK_GC(12);
     Int print_arg6 = ::snk::struct_::calcsize(
-            std::variant<bytes, str>{std::in_place_index<1>, "<h"});  SNK_CHECK(12);
+            std::variant<bytes, str>{std::in_place_index<1>, "<h"});
+            SNK_KEEP(print_arg6); SNK_CHECK(12);
+    py::print_with(" ", " ", a, print_arg1);  SNK_CHECK_GC(12);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2);
-    py::print(a, print_arg1, print_text2, print_arg3, print_arg4, print_arg5, print_arg6);
+    py::print(print_text2, print_arg3, print_arg4, print_arg5, print_arg6);
             SNK_DROP(print_arg3, print_arg4); SNK_CHECK_GC(12);
     // L13: print(struct.unpack(F, b"\x01\x02")[0] + 1, struct.pack(b"<h", 3),
     //         [struct.Struct("=i2H")])

@@ -149,8 +149,8 @@ void work(Any o, Any k, Any bad)
         bool tmp_20 = py::dyn::as_bool(
                 py::dyn::run(py::dyn::Op(20), "",
                 {tmp_19,
-                py::box(std::tuple<str, str, str, str, str>{"n", "000", "111", "222", "333"})}));
-                SNK_CHECK(36);
+                py::box(std::tuple<Any, Any, Any, Any, Any>{py::box(str("n")), py::box(str("000")),
+                py::box(str("111")), py::box(str("222")), py::box(str("333"))})}));  SNK_CHECK(36);
         if (tmp_20) {
             py::dyn::callmethod(site_append_5, bad, {py::box(str("name"))});  SNK_CHECK(37);
         }
@@ -243,16 +243,15 @@ void work(Any o, Any k, Any bad)
 void main()
 {
     SNK_DEF("main", 52, void);
+    SNK_ROOTS((Node*) o, (list<Any>) bad, (list<::snk::threading::Thread*>) comp,
+            (fn<void(Any, Any, Any)>) function, (Node*) item_1, (fn<void()>) _call3_1,
+            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2, (Any) snk_u,
+            (Int) snk_u_1, (str) tmp_1);
 
-    static constinit const py::dyn::Site site_start_1{"start"};
-    static constinit const py::dyn::Site site_join_1{"join"};
-            SNK_ROOTS((Node*) o, (list<Any>) bad, (list<Any>) comp,
-                    (fn<void(Any, Any, Any)>) function, (Node*) item_1, (fn<void()>) _call3_1,
-                    (::snk::threading::Thread*) thread_1, (list<Any>) ts, (Any) t, (Any) t_item_1,
-                    (Any) t_item_2, (Any) snk_u, (Int) snk_u_1, (str) tmp_1);
     Node* o = py::init_rooted(py::make<Node>(), py::box(Int(0)));  SNK_KEEP(o); SNK_CHECK_GC(53);
     list<Any> bad;  SNK_KEEP(bad);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(55);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -264,20 +263,19 @@ void main()
                     py::box(Int(k)), py::box(bad));  SNK_KEEP(_call3_1); SNK_DROP(function, item_1);
             ::snk::threading::Thread* thread_1 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
-                    Optional<str>{py::nothing}, "work");
-                    SNK_KEEP(thread_1); SNK_DROP(_call3_1); SNK_CHECK(55);
-            comp.append(py::box(thread_1));  SNK_DROP(thread_1); SNK_CHECK(55);
+                    Optional<str>{py::nothing}, "work");  SNK_DROP(_call3_1); SNK_CHECK(55);
+            comp.append(thread_1);
         }
     }
-    list<Any> ts = comp;  SNK_KEEP(ts);
-    Any t;  SNK_KEEP(t);
-    for (Any t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
+    list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts);
+    ::snk::threading::Thread* t;
+    for (::snk::threading::Thread* t_item_1 : ts) {  SNK_KEEP(t_item_1); SNK_GC();
         t = t_item_1;  SNK_KEEP(t); SNK_POLL(56);
-        py::dyn::callmethod(site_start_1, t, {});  SNK_CHECK(57);
+        t->start();  SNK_CHECK(57);
     }
-    for (Any t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
+    for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(58);
-        py::dyn::callmethod(site_join_1, t, {});  SNK_CHECK(59);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(59);
     }
     // L60: print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
     Any snk_u = py::box(bad.slice(0, 5));  SNK_KEEP(snk_u); SNK_GC();

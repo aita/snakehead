@@ -129,7 +129,7 @@ void attempt(Int k)
                     (py::dict_items<str, Int>) unpacked56_12,
                     (list<std::pair<str, Int>>) items56_12, (std::pair<str, Int>) part_item_7,
                     (list<Int>) unpacked58_12, (list<Int>) comp, (Int) x, (list<Int>) unpacked60_12,
-                    (str) tmp_1);
+                    (str) print_text1);
     tuple_of<Int> t = py::to_tuple(xs);  SNK_KEEP(t); SNK_GC();
     dict<str, Int> d = dict<str, Int>{{"a", 1}, {"b", 2}, {"c", 3}};  SNK_KEEP(d);
     list<Int> one{1};  SNK_KEEP(one);
@@ -440,8 +440,9 @@ void attempt(Int k)
         py::print("no error", k);  SNK_CHECK_GC(61);
     } SNK_EXCEPT(ValueError, err) {
         // L63: print(k, err)
-        str tmp_1 = py::exception_str(err);  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
-        py::print(k, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
+        py::print_with(" ", " ", k);  SNK_CHECK_GC(63);
+        str print_text1 = py::exception_str(err);  SNK_KEEP(print_text1); SNK_CHECK_GC(63);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(63);
     } SNK_END_TRY
 }
 

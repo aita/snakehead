@@ -80,6 +80,9 @@ struct Point {
     void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<Int, double> as_tuple_(const Point& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Point& o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const Point& a,
+        const Point& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L7: Empty = NamedTuple("Empty", []) Movie = TypedDict("Movie", {"title": str, "year": int})
 //         Partial = TypedDict("Partial", {"name": str, "size": int}, total=False) class

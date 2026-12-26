@@ -335,8 +335,7 @@ void attempt(Int k, Int n)
 // L143: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 143, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) sign, (Int) big_2, (str) snk_u);
+    SNK_DEF("main", 143, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) sign, (Int) big_2);
 
     {
         auto&& held = list<Int>{1, -1};  SNK_KEEP(held);
@@ -354,9 +353,10 @@ void main()
                     } SNK_EXCEPT_OF(Exception, (ValueError, IndexError, OverflowError, MemoryError),
                             e) {
                         // L150: print(k, sign, type(e).__name__, e)
-                        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                        str tmp_1 = py::exception_str(e);  SNK_CHECK(150);
-                        py::print(k, sign, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(150);
+                        str print_arg2 = py::type_attr_name(py::type_of(e));
+                        py::print_with(" ", " ", k, sign, print_arg2);  SNK_CHECK(150);
+                        str print_text3 = py::exception_str(e);  SNK_CHECK(150);
+                        py::print(print_text3);  SNK_CHECK(150);
                     } SNK_END_TRY
                 }
             }
@@ -2906,22 +2906,26 @@ void empty_pops()
 
     list<Int> xs;  SNK_ROOTS(xs, (bytearray) ba);
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
-    for (std::int64_t k = 0; k < 4; k++) {  SNK_GC();
-        SNK_TRY {
-            if (k == 0) {
-                xs.pop();  SNK_CHECK(170);
-            } else if (k == 1) {
-                xs.pop(3);  SNK_CHECK(172);
-            } else if (k == 2) {
-                ba.pop();  SNK_CHECK(174);
-            } else {
-                ba.pop(0);  SNK_CHECK(176);
-            }
-        } SNK_EXCEPT(IndexError, e) {
-            // L178: print(k, e)
-            str tmp_1 = py::exception_str(e);  SNK_CHECK(178);
-            py::print(k, tmp_1);  SNK_CHECK(178);
-        } SNK_END_TRY
+    for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(167);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_TRY {
+                if (k == 0) {
+                    xs.pop();  SNK_CHECK(170);
+                } else if (k == 1) {
+                    xs.pop(3);  SNK_CHECK(172);
+                } else if (k == 2) {
+                    ba.pop();  SNK_CHECK(174);
+                } else {
+                    ba.pop(0);  SNK_CHECK(176);
+                }
+            } SNK_EXCEPT(IndexError, e) {
+                // L178: print(k, e)
+                py::print_with(" ", " ", k);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(178);
+                py::print(print_text1);  SNK_CHECK(178);
+            } SNK_END_TRY
+        }
     }
 }
 

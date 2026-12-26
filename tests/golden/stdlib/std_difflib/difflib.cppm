@@ -1260,17 +1260,16 @@ struct Differ_Zudump final : Generator<Any, py::NoneType, py::NoneType> {
     Any i;
     Int _dyn_i_917_8;
     Any tmp_1;
-    Any tmp_4;
-    Int tmp_5;
+    Any tmp_5;
+    Int tmp_6;
     Int _dyn_i_917_8_from_1;
-    Any tmp_6;
-    Int tmp_7;
+    Any tmp_7;
+    Int tmp_8;
     Int _dyn_i_917_8_to_1;
     py::RangeLoop<true> _dyn_i_917_8_range_1;
-    Any snk_u;
-    Any tmp_2;
-    Any snk_u_1;
+    str tmp_2;
     Any tmp_3;
+    str tmp_4;
 
     Differ_Zudump(Differ* self, Any tag, Any x, Any lo, Any hi);
 
@@ -1583,7 +1582,7 @@ struct Differ_Zufancy_replace final : Generator<Any, py::NoneType, py::NoneType>
     bool tmp_65;
     bool tmp_68;
     bool tmp_71;
-    Any tmp_76;
+    str tmp_76;
     Any tmp_72;
     Any tmp_73;
     Any tmp_74;
@@ -1659,7 +1658,7 @@ struct Differ_compare final : Generator<str, py::NoneType, py::NoneType> {
     bool tmp_11;
     bool tmp_12;
     bool tmp_13;
-    Any tmp_14;
+    str tmp_14;
     Iterator<Any>* _dump_3 = nullptr;
     Iterator<Any>* _dump_2 = nullptr;
     Iterator<Any>* _dump_1 = nullptr;

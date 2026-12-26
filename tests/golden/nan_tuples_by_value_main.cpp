@@ -10,5 +10,5 @@ static constexpr snakehead::Function snk_module_{"<module>", "nan_tuples_by_valu
 
 int main(int argc, char** argv)
 {
-    return snakehead::run_main(snk::nan_tuples_by_value::snk_h_start, argc, argv, &snk_module_, 38);
+    return snakehead::run_main(snk::nan_tuples_by_value::snk_h_start, argc, argv, &snk_module_, 39);
 }

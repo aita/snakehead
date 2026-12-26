@@ -393,7 +393,7 @@ let rec hash_or_eq_below (c : cls) =
                                 || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") k.methods) (generic_of c).subclasses
 
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
-   runtime compares (a float nan, which CPython finds only as the same object, fails); a
+   runtime compares (a float nan by its bits); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
@@ -407,12 +407,11 @@ let rec hashable = function
         | TClass c -> hashed_by_fields c
         | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true
         | _ -> false) ts
-  | TTupleOf (TFloat | TFixed F32) -> false   (* (a nan in one: check_key looks at a fixed tuple's items only) *)
   | TTupleOf t -> hashable (TTuple [ t ])
   | TFrozenSet _ -> true   (* its elements are hashable already *)
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
-    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
+    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
   | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
   | TUnion ts ->
@@ -818,9 +817,13 @@ and type_param_bounds menv (tps : A.type_param list) =
   let plain (b : A.expr) =
     let t = ann_ty menv b in
     if has_type_var t then error b.loc "a bound that names a type parameter is not supported yet";
+    let rec one = function
+      | TInt | TFloat | TStr | TBool | TBytes | TByteArray | TClass _ -> true
+      | TTuple (_ :: _ as ts) -> List.for_all one ts
+      | _ -> false in
     (match t with
-     | TInt | TFloat | TStr | TBool | TBytes | TByteArray | TClass _ -> ()
-     | t -> error b.loc "a bound of type %s is not supported yet (a class, int, float, str, bool, bytes or bytearray is)" (ty_name t));
+     | t when one t -> ()
+     | t -> error b.loc "a bound of type %s is not supported yet (a class, int, float, str, bool, bytes, bytearray or a tuple of those is)" (ty_name t));
     t in
   List.filter_map (fun (t : A.type_param) ->
       match t.tbound with
@@ -1239,6 +1242,12 @@ let rec hinted_number (e : expr) = hinted_value e || match e.e with
   | Neg x -> hinted_number x
   | Arith (_, a, b) -> hinted_number a && hinted_number b
   | _ -> false
+(* Whether a function's parameters take whatever a call of dynamic code gives, and the variables of the nested defs
+   that do (assigned once: Check.nested_def) *)
+let takes_anys (ps : param list) =
+  List.for_all (fun p -> match p.pkind with VarArgs -> p.pty = TTupleOf TAny | KwArgs -> p.pty = TDict (TStr, TAny) | _ -> p.pty = TAny) ps
+let any_defs : (int, unit) Hashtbl.t = Hashtbl.create 8
+
 let to_any loc (e : expr) =
   if mixed_now () then begin
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
@@ -1252,6 +1261,9 @@ let to_any loc (e : expr) =
     (* (its parameters' names and defaults are known where it is made) *)
     | (Local _ | Field _ | Index _ | Call _ | CallValue _ | IfExp _ | Or _ | And _ | NotNone _ | UnionGet _), TFunc _ when not (hinted_value e) ->
       error loc "a %s made into an Any" (ty_name e.ty)
+    (* (star parameters of Anys are what any call gives them) *)
+    | Closure { fsig; _ }, _ when takes_anys fsig.params -> ()
+    | Local v, _ when Hashtbl.mem any_defs v.vid -> ()
     | _, TFunc (ps, _) when List.exists (fun p -> p <> TAny) ps -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | _ -> ()
   end;

@@ -464,22 +464,16 @@ Int Connection::setlimit(Int category, Int limit)
     SNK_LIB_FRAME(Int);
 
     Any old = py::dyn::unbound();  SNK_CHECK(938);
-            SNK_ROOTS_IN(py::ctx(), this, category, limit, old, (Int) value_1, (Any) snk_u_1,
-                    (Any) snk_u);
+            SNK_ROOTS_IN(py::ctx(), this, category, limit, old, (Int) value_1);
     _check_thread();  SNK_CHECK(950);
     _check_open();  SNK_CHECK(951);
     // L952: old = _limit(self._handle, category, max(-1, min(limit, 0x7FFFFFFF))) if 0 <= category
     //         <= 0xFFFF else -1
     Int value_1;  SNK_KEEP(value_1);
     if (0 <= category && category <= 65535) {
-        Any snk_u_1 = this->_handle;  SNK_KEEP(snk_u_1);
-        Any snk_u = py::box(Int(-1));  SNK_KEEP(snk_u);
-        Any tmp_1 = py::dyn::lesser(py::box(limit), py::box(Int(2147483647)));  SNK_CHECK(952);
-        Any tmp_2 = py::dyn::greater(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(952);
-        Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(952);
-        Int tmp_4 = py::sqlite3::limit(snk_u_1, category, tmp_3);
-                SNK_DROP(snk_u_1); SNK_CHECK(952);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        Int tmp_1 = py::sqlite3::limit(this->_handle, category,
+                py::max_of<Int>(-1, py::min_of<Int>(limit, 2147483647)));  SNK_CHECK(952);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         value_1 = Int(-1);  SNK_KEEP(value_1);
     }
@@ -487,15 +481,15 @@ Int Connection::setlimit(Int category, Int limit)
     old = py::box(value_1);  SNK_KEEP(old);
     // L953: if old < 0:
     //           raise ProgrammingError("'category' is out of bounds")
-    bool tmp_5 = py::dyn::lt(old, py::box(Int(0)));  SNK_CHECK(953);
-    if (tmp_5) {
+    bool tmp_2 = py::dyn::lt(old, py::box(Int(0)));  SNK_CHECK(953);
+    if (tmp_2) {
         // L954: raise ProgrammingError("'category' is out of bounds")
         SNK_RAISE(py::init_rooted(py::make<ProgrammingError>(), "'category' is out of bounds"),
                 954);
     }
     // L955: return old
-    Int tmp_6 = py::dyn::to_int(old);  SNK_CHECK(955);
-    return tmp_6;
+    Int tmp_3 = py::dyn::to_int(old);  SNK_CHECK(955);
+    return tmp_3;
 }
 
 // L957: def __enter__(self) -> Connection:

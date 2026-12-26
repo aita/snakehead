@@ -621,6 +621,15 @@ public:
 private:
     static void enter(Heap *h) noexcept
     {
+#if defined(SNAKEHEAD_GC_MINI_STEPS)
+        /* (one collector for them all: what a store and a safe point ask of the heap they are in goes along) */
+        const detail::State &from = detail::current->state;
+        h->state.marking = from.marking;
+        h->state.sweeping = from.sweeping;
+        h->state.partial = from.partial;
+        h->state.due_at = from.due_at;
+        h->state.to_step = from.to_step;
+#endif
         detail::current = h;
 #if !defined(SNAKEHEAD_GC_MINI)
         detail::set_step_due(true);  /* (this heap's may be: the next safe point asks it) */
@@ -1053,7 +1062,7 @@ inline void before_move(const Object *o) noexcept;
  * publish_at().) */
 inline void before_move_inside(const void *p) noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI)
+#if defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_MINI_STEPS)
     (void)p;
 #else
     const Object *o = detail::current->state.partial;
@@ -1069,7 +1078,7 @@ inline void before_move_inside(const void *p) noexcept
  * instead, or a program that sorts one list over and over would have no mark end.) */
 inline std::size_t mark_goes_on_from(const void *p) noexcept
 {
-#if !defined(SNAKEHEAD_GC_MINI)
+#if !defined(SNAKEHEAD_GC_MINI) || defined(SNAKEHEAD_GC_MINI_STEPS)
     const Object *o = detail::current->state.partial;
     if (o != nullptr && reinterpret_cast<std::uintptr_t>(p) - reinterpret_cast<std::uintptr_t>(o) < o->type->size) [[unlikely]]
         return detail::partial_from(*detail::current);
@@ -1085,7 +1094,11 @@ inline void mark_again(const void *p) noexcept
 }
 inline void before_move(const Object *o) noexcept
 {
-#if defined(SNAKEHEAD_GC_MINI)
+#if defined(SNAKEHEAD_GC_MINI_STEPS)
+    if (detail::current->state.partial == o) [[unlikely]]
+        detail::finish_partial(*detail::current);
+    return;
+#elif defined(SNAKEHEAD_GC_MINI)
     (void)o; /* the mini collector stops the world and traces whole objects */
     return;
 #endif

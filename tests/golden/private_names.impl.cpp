@@ -161,9 +161,10 @@ void run()
             SNK_CHECK_GC(64);
     D* d = py::init_rooted(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();
     // L66: print(d.total(), d)
-    Int snk_u_3 = d->total();
-    str _str_1 = d->str_();  SNK_DROP(d); SNK_CHECK(66);
-    py::print(snk_u_3, _str_1);  SNK_CHECK_GC(66);
+    Int print_arg0 = d->total();
+    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(66);
+    str print_text1 = d->str_();  SNK_DROP(d); SNK_CHECK(66);
+    py::print(print_text1);  SNK_CHECK_GC(66);
     py::print(q->snk_u_ZuQ_Zupriv, true);  SNK_DROP(q); SNK_CHECK_GC(67);
 }
 

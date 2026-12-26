@@ -361,19 +361,19 @@ file std_base64.impl.cpp std_base64.py
 202 18 try:
 204 19 print(text, base64.b32decode(text, fold, mapped))
 l 203 211
-213 21 print(text, e)
-l 212 216
-221 22 for text in [b"0A", b"0a", b"0", b"0G"]:
-227 23 try:
-229 24 print(base64.b16decode(text), base64.b16decode(text, True))
-l 228 235
-237 26 print(e)
-l 236 239
-242 27 for text in [b"~~~~~", b"ab,de", b"a", b"abcdefg"]:
-249 28 try:
-251 29 print(base64.b85decode(text))
-l 250 254
-256 31 print(e)
-l 255 258
-f 28 261 1 <module>
-265 2 import base64
+214 21 print(text, e)
+l 212 218
+223 22 for text in [b"0A", b"0a", b"0", b"0G"]:
+229 23 try:
+231 24 print(base64.b16decode(text), base64.b16decode(text, True))
+l 230 237
+239 26 print(e)
+l 238 241
+244 27 for text in [b"~~~~~", b"ab,de", b"a", b"abcdefg"]:
+251 28 try:
+253 29 print(base64.b85decode(text))
+l 252 256
+258 31 print(e)
+l 257 260
+f 28 263 1 <module>
+267 2 import base64

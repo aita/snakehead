@@ -55,7 +55,7 @@ export namespace snk::io_text {
 inline str PATH{};
 
 // L11: def fails(what: str, e: BaseException) -> None:
-SNK_SMALL void fails(str what, BaseException* e);
+void fails(str what, BaseException* e);
 
 // L15: def put(data: bytes) -> None:
 void put(bytes data);

@@ -1804,7 +1804,7 @@ coroutine's wrapper is too). A class of the module the driver names (`snk::mod::
 Handle and passed back) is an opaque type derived from `snakehead::Object`, as the VM's objects
 are. A generator the driver drops is closed by the VM when the driver's collection hands it over
 (`snakehead::set_generator_closer`: the runtime's close of a dropped generator calls the VM's for
-its objects). The mini collector has no incremental mark: in the collector's test mode, a host's
+its objects). The mini collector has no incremental mark (but for a trial, [mini-steps.md](mini-steps.md)): in the collector's test mode, a host's
 `collect_step()` collects whole every 64 steps, so a driver testing its steps sees collections.
 A call on a continuation line of its statement is reported on its own line, and an `__exit__`'s
 error on the `with`'s, as CPython's traceback does.

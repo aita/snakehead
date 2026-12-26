@@ -176,6 +176,7 @@ struct caught final : Generator<Int, py::NoneType, py::NoneType> {
     list<Int> xs;
     std::int64_t i = 0;
     IndexError* e = nullptr;
+    str snk_h_print_text1_67_12;
     str tmp_1;
     Int item_1;
     int tstate_1 = 0;

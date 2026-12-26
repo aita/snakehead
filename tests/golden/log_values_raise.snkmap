@@ -239,17 +239,17 @@ f 78 83 25 after
 165 40 print(k, "written", after())
 l 98 167
 169 42 print(k, "TypeError", e)
-l 168 171
-173 44 print(k, "SystemExit", e.code)
-l 172 175
-f 87 176 30 one
-179 47 def main() -> None:
-186 48 log.configure(sink=log.Text(sys.stdout, time=False))
-194 49 for k in range(4):
-200 50 for v in values(Leaves()):
-206 51 one(k, v)
-f 180 211 47 main
-214 8 from snakehead import log
-f 215 219 1 <module>
-237 47 def main() -> None:
-242 55 main()
+l 168 172
+174 44 print(k, "SystemExit", e.code)
+l 173 176
+f 87 177 30 one
+180 47 def main() -> None:
+187 48 log.configure(sink=log.Text(sys.stdout, time=False))
+195 49 for k in range(4):
+201 50 for v in values(Leaves()):
+207 51 one(k, v)
+f 181 212 47 main
+215 8 from snakehead import log
+f 216 220 1 <module>
+238 47 def main() -> None:
+243 55 main()

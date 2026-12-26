@@ -680,7 +680,8 @@ namespace {
 // A collection at a safe point, where every frame under way is rooted: the mini collector scans no stack for it
 struct RootsKnown {
 #if defined(SNAKEHEAD_GC_MINI)
-    RootsKnown() { snakehead::gc::mini::set_roots_known(true); }
+    // (but in a job: it runs on its caller's thread, whose C++ holds the Future it is of, and there is one heap)
+    RootsKnown() { snakehead::gc::mini::set_roots_known(&snakehead::gc::current_heap() == &snakehead::gc::default_heap()); }
     ~RootsKnown() { snakehead::gc::mini::set_roots_known(false); }
 #else
     RootsKnown() {}
@@ -851,6 +852,7 @@ bool collect_for(Int us)
     return !detail::collecting();
 }
 
+static std::size_t close_handed_over(std::size_t& budget);
 void heap::collect()
 {
     expect_clear();
@@ -875,6 +877,8 @@ void heap::collect()
         (void)host_step([] { return snakehead::gc::collect(); });
         snakehead::gc::set_unrooted_frames(depth);
     }
+    std::size_t unbounded = ~std::size_t{0};
+    (void)close_handed_over(unbounded);   // (the generators dropped inside a try or a with: their cleanups run here)
     if (detail::cleanups_wait(false))
         detail::run_cleanups(false);   // (the files let go of, closed)
     static_cast<void>(safepoint());   // (it may take a while: KeyboardInterrupt, as a sleep's)
@@ -928,9 +932,11 @@ void close_dropped(snakehead::gc::Object* o)
     g->state = -1;
 }
 
+}  // namespace
+
 // The handed-over generators taken: each closed while `budget` lasts (counted down), then only
 // marked finished, so that they are freed. How many were taken.
-std::size_t close_handed_over(std::size_t& budget)
+static std::size_t close_handed_over(std::size_t& budget)
 {
     std::size_t n = 0;
     while (snakehead::gc::Object* o = snakehead::gc::take_kept()) {
@@ -946,8 +952,6 @@ std::size_t close_handed_over(std::size_t& budget)
     }
     return n;
 }
-
-}  // namespace
 
 void set_generator_closer(const snakehead::gc::Type* type, void (*close)(snakehead::gc::Object* o, bool run))
 {

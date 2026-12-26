@@ -43,9 +43,6 @@ struct R : Object {
     // L17: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    // L7: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
     void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(R* o) { return py::hash_key(o->hash_()); }
@@ -65,9 +62,6 @@ struct U : Object {
 
     // L24: def __eq__(self, o):
     SNK_SMALL bool eq_(Any o);
-
-    // L21: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -128,7 +122,6 @@ inline const py::dyn::Field snk_dyn_R_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
 inline const py::dyn::Param snk_dyn_R_params1_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_R_params3_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_R_methods_[] = {
     {"__eq__", snk_dyn_R_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -139,9 +132,6 @@ inline const py::dyn::Method snk_dyn_R_methods_[] = {
     {"__hash__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<R*>(o)->hash_()); }},
-    {"_make", snk_dyn_R_params3_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<R*>(o)->_make(a[0]); }},
 };
 inline const py::dyn::Field snk_dyn_R_attrs_[] = {
     {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_eq::snk_u_Zudyncls_RZd_Zufields; },
@@ -155,7 +145,7 @@ inline const py::dyn::DataField snk_dyn_R_data_[] = {
     {"b", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 2,
-        snk_dyn_R_methods_, 4, snk_dyn_R_attrs_, 1, nullptr, snk_dyn_R_init_, 2,
+        snk_dyn_R_methods_, 3, snk_dyn_R_attrs_, 1, nullptr, snk_dyn_R_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
         if (py::raised()) return Any();
@@ -170,14 +160,10 @@ inline const py::dyn::Field snk_dyn_U_fields_[] = {
         static_cast<U*>(o)->a = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_U_params0_[] = {{"o", 0, false}};
-inline const py::dyn::Param snk_dyn_U_params1_[] = {{"iterable", 0, false}};
 inline const py::dyn::Method snk_dyn_U_methods_[] = {
     {"__eq__", snk_dyn_U_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<U*>(o)->eq_(a[0])); }},
-    {"_make", snk_dyn_U_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<U*>(o)->_make(a[0]); }},
 };
 inline const py::dyn::Field snk_dyn_U_attrs_[] = {
     {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_eq::snk_u_Zudyncls_UZd_Zufields; },
@@ -190,7 +176,7 @@ inline const py::dyn::DataField snk_dyn_U_data_[] = {
     {"a", 7},
 };
 inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1,
-        snk_dyn_U_methods_, 2, snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 1,
+        snk_dyn_U_methods_, 1, snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<U>(), a0_))); }, "U.__new__",

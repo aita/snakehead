@@ -291,45 +291,45 @@ l 662 663
 file bytes_words_small.cppm bytes_words_small.py
 file bytes_words_small.impl.cpp bytes_words_small.py
 27 6 def read(data: bytes, i: int) -> None:
-34 7 try:
-37 8 print(i, struct.unpack_from("<H", data, i)[0], struct.unpack_from(">h", data, i)[0], struct.unpack_from("<bB", data, i))
-74 9 print(i, struct.unpack_from("<i", data, i)[0], struct.unpack_from(">i", data, i)[0], struct.unpack_from("<I", data, i)[0])
-l 35 108
-110 11 print(i, e)
-l 109 112
-117 12 print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
-133 13 int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little", signed=True))
-140 12 print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
-141 13 int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little", signed=True))
-148 12 print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
-f 28 150 6 read
-153 16 def write(out: bytearray, i: int, v: int) -> None:
-160 17 try:
-162 18 struct.pack_into("<i", out, i, v)
-189 19 struct.pack_into(">Hh", out, i, v, v)
-l 161 223
-225 21 print(i, v, e)
-l 224 227
-228 22 print(out.hex())
-f 154 229 16 write
-232 25 def total(data: bytes) -> int:
-236 26 n = 0
-241 27 for i in range(0, len(data) - 3, 4):
-246 28 n ^= struct.unpack_from("<i", data, i)[0]
-251 29 n ^= int.from_bytes(data[i : i + 4], "little", signed=True)
-254 30 n = (n >> 1) ^ struct.unpack_from("<H", data, i)[0]
-260 31 return n
-f 233 261 25 total
-264 34 def main() -> None:
-269 35 data = bytes(i * 29 % 128 for i in range(24))
-279 36 for i in [0, 1, 19, 20, 21, 22, 23, 24, 25, -1, -2, -4, -24, -25, 2**31 - 5, -(2**31)]:
-303 37 read(data, i)
-306 38 for i in [0, 5, 8, 9, 12, -4, -12, -13]:
-322 39 for v in [0, 1, -1, 32767, 32768, 65536, 2**31 - 1, -(2**31)]:
-337 40 write(bytearray(b"\xee" * 12), i, v)
-344 41 print(total(data), total(b""), total(data[:7]))
-f 265 350 34 main
-353 3 import struct
-359 44 main()
-f 354 360 1 <module>
-364 3 import struct
+35 7 try:
+38 8 print(i, struct.unpack_from("<H", data, i)[0], struct.unpack_from(">h", data, i)[0], struct.unpack_from("<bB", data, i))
+75 9 print(i, struct.unpack_from("<i", data, i)[0], struct.unpack_from(">i", data, i)[0], struct.unpack_from("<I", data, i)[0])
+l 36 109
+111 11 print(i, e)
+l 110 114
+119 12 print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
+135 13 int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little", signed=True))
+142 12 print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
+143 13 int.from_bytes(data[i : i + 3], "big"), int.from_bytes(data[i : i + 4], "little", signed=True))
+150 12 print(i, int.from_bytes(data[i : i + 2], "little"), int.from_bytes(data[i : i + 2], "big", signed=True),
+f 28 152 6 read
+155 16 def write(out: bytearray, i: int, v: int) -> None:
+162 17 try:
+164 18 struct.pack_into("<i", out, i, v)
+191 19 struct.pack_into(">Hh", out, i, v, v)
+l 163 225
+227 21 print(i, v, e)
+l 226 230
+231 22 print(out.hex())
+f 156 232 16 write
+235 25 def total(data: bytes) -> int:
+239 26 n = 0
+244 27 for i in range(0, len(data) - 3, 4):
+249 28 n ^= struct.unpack_from("<i", data, i)[0]
+254 29 n ^= int.from_bytes(data[i : i + 4], "little", signed=True)
+257 30 n = (n >> 1) ^ struct.unpack_from("<H", data, i)[0]
+263 31 return n
+f 236 264 25 total
+267 34 def main() -> None:
+272 35 data = bytes(i * 29 % 128 for i in range(24))
+282 36 for i in [0, 1, 19, 20, 21, 22, 23, 24, 25, -1, -2, -4, -24, -25, 2**31 - 5, -(2**31)]:
+306 37 read(data, i)
+309 38 for i in [0, 5, 8, 9, 12, -4, -12, -13]:
+325 39 for v in [0, 1, -1, 32767, 32768, 65536, 2**31 - 1, -(2**31)]:
+340 40 write(bytearray(b"\xee" * 12), i, v)
+347 41 print(total(data), total(b""), total(data[:7]))
+f 268 353 34 main
+356 3 import struct
+362 44 main()
+f 357 363 1 <module>
+367 3 import struct

@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_set_changed_by_eq {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_set_changed_by_eq
 
@@ -43,7 +43,7 @@ struct K : Object {
 inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline list<Any> ACT = list<Any>::of_object(nullptr);
+inline Any ACT{};
 
 // L25: lambda:
 struct lambda_closure_0 {
@@ -133,7 +133,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L20: ACT = [] def main():
+// L0: class K:
 void snk_h_start();
 
 // the names of class K for dynamic code (snakehead::dyn::ClassTable)

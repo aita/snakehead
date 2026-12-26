@@ -2040,10 +2040,6 @@ stat_result* stat(std::variant<::snk::snakehead_files::PathLike*, Int, str> path
     return _stat_1;
 }
 
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
-
 // L222: def put(name: str, value: str) -> None:
 void put(str name, str value)
 {
@@ -2092,10 +2088,6 @@ void remove(str name)
         SNK_RAISE(os_error_1, 234);
     }
 }
-
-}  // namespace snk::snakehead_osbase
-
-namespace snk::snakehead_osbase {
 
 // ../../stdlib/snakehead_osbase.py's top, which the initialisation runs.
 void snk_h_top()

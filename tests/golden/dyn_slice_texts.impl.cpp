@@ -23,7 +23,8 @@ constexpr const char* snk_file_ = "dyn_slice_texts.py";
 // L7: def each(x):
 void each(Any x)
 {
-    SNK_DEF("each", 7, void);  SNK_ROOTS(x, (Any) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4);
+    SNK_DEF("each", 7, void);
+    SNK_ROOTS(x, (Any) tmp_1, (str) print_text1, (str) print_text1_2, (str) print_text1_3);
 
     SNK_TRY {
         // L9: print(x[1:2])
@@ -32,8 +33,9 @@ void each(Any x)
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     } SNK_EXCEPT(TypeError, e) {
         // L11: print("read:", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print("read:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print_with(" ", " ", "read:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(11);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(11);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(45), "",
@@ -41,16 +43,18 @@ void each(Any x)
                 SNK_CHECK_GC(13);
     } SNK_EXCEPT(TypeError, e) {
         // L15: print("store:", e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-        py::print("store:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(15);
+        py::print_with(" ", " ", "store:");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(15);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(15);
     } SNK_END_TRY
     SNK_TRY {
         py::dyn::run(py::dyn::Op(47), "", {x, py::box(Int(1)), py::box(Int(2)), Any()});
                 SNK_CHECK_GC(17);
     } SNK_EXCEPT(TypeError, e) {
         // L19: print("del:", e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(19);
-        py::print("del:", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(19);
+        py::print_with(" ", " ", "del:");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(19);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(19);
     } SNK_END_TRY
 }
 

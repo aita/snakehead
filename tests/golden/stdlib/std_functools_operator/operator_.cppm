@@ -42,42 +42,42 @@ export namespace snk::operator_ {
 // Same as a < b.
 template <class T> bool lt(T a, T b)
 {
-    return a < b;
+    return py::py_lt<T>(a, b);
 }
 
 // L31: def le[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a <= b.
 template <class T> bool le(T a, T b)
 {
-    return a <= b;
+    return py::py_le<T>(a, b);
 }
 
 // L36: def eq[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a == b.
 template <class T> bool eq(T a, T b)
 {
-    return a == b;
+    return py::py_eq<T>(a, b);
 }
 
 // L41: def ne[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a != b.
 template <class T> bool ne(T a, T b)
 {
-    return a != b;
+    return !py::py_eq<T>(a, b);
 }
 
 // L46: def ge[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a >= b.
 template <class T> bool ge(T a, T b)
 {
-    return a >= b;
+    return py::py_ge<T>(a, b);
 }
 
 // L51: def gt[T: Ordered](a: T, b: T, /) -> bool:
 // Same as a > b.
 template <class T> bool gt(T a, T b)
 {
-    return a > b;
+    return py::py_gt<T>(a, b);
 }
 
 // L56: def add[T: (int, float, str)](a: T, b: T, /) -> T:
@@ -220,7 +220,7 @@ template <class T> Int countOf(list<T> a, T b)
 {
     std::int64_t n = 0;
     for (T x : a) {
-        if (x == b) {
+        if (py::py_eq<T>(x, b)) {
             n += 1;
         }
     }
@@ -235,7 +235,7 @@ template <class T> Int indexOf(list<T> a, T b)
 
     std::int64_t i = 0;
     for (T x : a) {
-        if (x == b) {
+        if (py::py_eq<T>(x, b)) {
             return py::small(i);
         }
         i += 1;

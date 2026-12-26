@@ -32,7 +32,7 @@ class Handler: heap
   def format(record: Any) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes record
   def emit(record: Any) -> None: virtual; may raise NotImplementedError; noalloc; overridden in logging.StreamHandler, logging.NullHandler
   def handle(record: Any) -> None: virtual; may raise NotImplementedError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError; may allocate; escapes record; overridden in logging.NullHandler
-  def handleError(record: Any, error: Exception) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes record, error
+  def handleError(record: Any, error: Exception) -> None: may raise RecursionError, ZeroDivisionError, TypeError, ValueError, AttributeError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes record
 class StreamHandler(Handler): heap
   field stream: Any
   def __init__(stream: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes stream

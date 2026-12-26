@@ -50,10 +50,10 @@ f 82 91 43 steps
 129 59 raises(x)
 l 129 130
 132 61 print(type(e).__name__, e)
-l 131 135
-136 62 for y in [0.0, nan]:
-140 63 print(answers(x, y))
-f 95 146 51 main
-149 4 BIG = 9223372036.0
-170 51 def main() -> None:
-175 67 main()
+l 131 136
+137 62 for y in [0.0, nan]:
+141 63 print(answers(x, y))
+f 95 147 51 main
+150 4 BIG = 9223372036.0
+171 51 def main() -> None:
+176 67 main()

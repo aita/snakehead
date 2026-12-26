@@ -37,7 +37,7 @@ class Match: heap
   def start(group: int | str) -> int: may raise IndexError; may allocate; escapes group
   def end(group: int | str) -> int: may raise IndexError; may allocate; escapes group
   def span(group: int | str) -> tuple[int, int]: may raise IndexError; may allocate; escapes group
-  def expand(template: AnyStr) -> AnyStr: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate; escapes template
+  def expand(template: AnyStr) -> AnyStr: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate; escapes template
   def _expand(t: _Template[AnyStr]) -> AnyStr: may raise IndexError; may allocate
   def regs() -> tuple[tuple[int, int], ...]: may raise IndexError; may allocate
   def lastgroup() -> str | None: may raise RuntimeError; noalloc
@@ -55,22 +55,22 @@ class Pattern: heap
   field _states: list[State]
   def __init__(pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None: may raise IndexError, ValueError, MemoryError, RuntimeError, KeyboardInterrupt, RecursionError, KeyError; may allocate; escapes pattern, flags, code, groups, names
   def groupindex() -> dict[str, int]: may allocate
-  def _state(string: AnyStr, pos: int, endpos: int) -> State: may raise KeyError, ValueError, MemoryError; may allocate; escapes pos, endpos
+  def _state(string: AnyStr, pos: int, endpos: int) -> State: may raise OverflowError, KeyError, MemoryError; may allocate; escapes pos, endpos
   def _left(st: State) -> None: may allocate; escapes st
   def _found(string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]: may raise IndexError; may allocate; escapes self, string, pos, endpos
-  def match(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
-  def fullmatch(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
-  def search(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
+  def match(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise OverflowError, KeyError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
+  def fullmatch(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise OverflowError, KeyError, MemoryError, Exception, IndexError, RuntimeError; may allocate; escapes self, string, pos, endpos
+  def search(string: AnyStr, pos: int, endpos: int) -> Match[AnyStr] | None: may raise OverflowError, KeyError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
   def finditer(string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: may allocate; escapes self, string, pos, endpos
-  def findall(string: AnyStr, pos: int, endpos: int) -> list[Any]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
+  def findall(string: AnyStr, pos: int, endpos: int) -> list[Any]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, KeyError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
   def _counted(right: bool) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError; noalloc
-  def _findall_texts(string: AnyStr, pos: int, endpos: int) -> list[AnyStr]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
-  def _findall_groups(string: AnyStr, pos: int, endpos: int) -> list[tuple[AnyStr, ...]]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
-  def split(string: AnyStr, maxsplit: int) -> list[AnyStr | Any]: may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string
-  def _split_texts(string: AnyStr, maxsplit: int) -> list[AnyStr]: may raise RecursionError, KeyboardInterrupt, RuntimeError, KeyError, ValueError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string
-  def sub(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> AnyStr: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate; escapes self, repl, string
-  def subn(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> tuple[AnyStr, int]: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate; escapes self, repl, string
-  def _template(repl: AnyStr) -> _Template[AnyStr]: may raise ValueError, IndexError, UnicodeEncodeError, re.PatternError, LookupError, UnicodeDecodeError, AssertionError; may allocate; escapes repl
+  def _findall_texts(string: AnyStr, pos: int, endpos: int) -> list[AnyStr]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, KeyError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
+  def _findall_groups(string: AnyStr, pos: int, endpos: int) -> list[tuple[AnyStr, ...]]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, KeyError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string, pos, endpos
+  def split(string: AnyStr, maxsplit: int) -> list[AnyStr | Any]: may raise OverflowError, KeyError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes string
+  def _split_texts(string: AnyStr, maxsplit: int) -> list[AnyStr]: may raise ValueError, RecursionError, KeyboardInterrupt, RuntimeError, OverflowError, KeyError, MemoryError, Exception, IndexError, TypeError; may allocate; escapes string
+  def sub(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> AnyStr: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, OverflowError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate; escapes self, repl, string
+  def subn(repl: Callable[[Match[AnyStr]], AnyStr] | AnyStr, string: AnyStr, count: int) -> tuple[AnyStr, int]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError, OverflowError, KeyError, MemoryError, Exception, RuntimeError, TypeError; may allocate; escapes self, repl, string
+  def _template(repl: AnyStr) -> _Template[AnyStr]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate; escapes repl
   def __eq__(other: Pattern[AnyStr]) -> bool: noalloc
   def __hash__() -> int: may allocate
   def __repr__() -> str: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
@@ -89,6 +89,6 @@ const _MAXTEMPLATES: int = 512
 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]: may raise RuntimeError, KeyError; noalloc
 def _compile[AnyStr](pattern: AnyStr, flags: int) -> Pattern[AnyStr]: may raise KeyboardInterrupt, IndexError, re.PatternError, ValueError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, flags
 def _make[AnyStr](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]: may raise KeyboardInterrupt, IndexError, re.PatternError, ValueError, TypeError, KeyError, RecursionError, UnicodeEncodeError, AssertionError, LookupError, UnicodeDecodeError, RuntimeError, MemoryError, OverflowError, ZeroDivisionError; may allocate; escapes pattern, text, flags
-def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise KeyError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
+def Pattern_finditer[AnyStr](self: Pattern[AnyStr], string: AnyStr, pos: int, endpos: int) -> Iterator[Match[AnyStr]]: generator; may raise OverflowError, KeyError, MemoryError, Exception, IndexError, RuntimeError, TypeError; may allocate; escapes self, string, pos, endpos
 def $init() -> None: may allocate
-cpp-interface cb3cef5ad45780e5dc0f030b455e08ee
+cpp-interface cb42714d66ee3ae6bc47d3c46d0d47c5

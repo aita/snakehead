@@ -71,7 +71,8 @@ void main()
 {
     SNK_DEF("main", 23, void);
     SNK_ROOTS((ValueError*) snk_u, (KeyError*) snk_u_1, (OSError*) cause,
-            (py::shadow::ErasedWide) held, (str) tmp_1, (ValueError*) plain);
+            (py::shadow::ErasedWide) held, (BaseException*) print_arg1, (str) print_text1,
+            (ValueError*) plain);
 
     SNK_TRY {
         SNK_TRY {
@@ -168,10 +169,12 @@ void main()
         } SNK_END_TRY
     } SNK_EXCEPT(KeyError, again) {
         // L80: print(again.__cause__ is again, again.__context__)
-        bool snk_u_2 = py::same_object(py::exception_cause(again), again);  SNK_GC();
-        str tmp_1 = py::exception_str_or_none(py::exception_context(again));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(80);
-        py::print(snk_u_2, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(80);
+        bool print_arg0 = py::same_object(py::exception_cause(again), again);  SNK_GC();
+        BaseException* print_arg1 = py::exception_context(again);  SNK_KEEP(print_arg1); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_GC();
+        str print_text1 = py::exception_str_or_none(print_arg1);
+                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(80);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(80);
     } SNK_END_TRY
     ValueError* plain = py::exception_with<ValueError>(py::box(str("never raised")));
             SNK_KEEP(plain); SNK_GC();

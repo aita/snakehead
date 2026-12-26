@@ -204,9 +204,9 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
             SNK_KEEP(k); SNK_GC();
     py::print(k);  SNK_CHECK_GC(37);
     Iterator<Int>* unpacked38_4 = py::make<star_targets::gen>(5);  SNK_KEEP(unpacked38_4);
-    // L38: *o, q = gen(5)
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
+    // L38: gen(5)
     Iterator<Int>* generator_1 = unpacked38_4;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(38);
         comp.append(elt);
@@ -222,7 +222,6 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     list<Int> o = items38_4.slice(0, -1);  SNK_KEEP(o); SNK_GC();
     Int q = items38_4[-1];  SNK_KEEP(q);
     py::print(o, q);  SNK_CHECK_GC(39);
-    // L40: *w, z = range(3)
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t elt_2 = 0; elt_2 < 3; elt_2++) {  SNK_GC();
         comp_2.append(py::small(elt_2));
@@ -370,7 +369,7 @@ void targets()
 void short_(list<Int> xs)
 {
     SNK_DEF("short", 68, void);
-    SNK_ROOTS(xs, (list<Int>) unpacked70_8, (Int) a, (Int) b, (list<Int>) c, (str) tmp_1);
+    SNK_ROOTS(xs, (list<Int>) unpacked70_8, (Int) a, (Int) b, (list<Int>) c, (str) print_text1);
 
     SNK_TRY {
         list<Int> unpacked70_8 = xs;  SNK_KEEP(unpacked70_8);
@@ -387,8 +386,9 @@ void short_(list<Int> xs)
         py::print(a, b, c);  SNK_DROP(c); SNK_CHECK_GC(71);
     } SNK_EXCEPT(ValueError, e) {
         // L73: print("ValueError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
-        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(73);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(73);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 
@@ -407,9 +407,9 @@ void main()
     star_targets::short_(list<Int>{1});  SNK_CHECK(81);
     star_targets::short_(list<Int>{1, 2});  SNK_CHECK(82);
     Iterator<Int>* unpacked83_4 = py::make<star_targets::gen>(0);  SNK_KEEP(unpacked83_4);
-    // L83: a, *b = gen(0)
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
+    // L83: gen(0)
     Iterator<Int>* generator_1 = unpacked83_4;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);
         comp.append(elt);

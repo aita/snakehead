@@ -513,7 +513,7 @@ void main()
             (Resource*) h, (File*) file_2, (Resource*) self_result_4, (File*) tmp_7,
             (Resource*) resource_1, (Resource*) h_1, (list<str>) snk_u_8, (list<str>) snk_u_9,
             (list<str>) comp_2, (str) x, (typing_self::File_lines*) File_lines_1, (Tree*) t,
-            (Int) total_1);
+            (Int) print_arg0, (Tree*) print_arg1);
 
     py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
     // L139: c = Circle().set_scale(2.0).set_radius(5)
@@ -666,10 +666,11 @@ void main()
             py::init_rooted(py::make<Tree>(), 4, nullptr, nullptr), nullptr));
             SNK_KEEP(t); SNK_GC();
     // L160: print(t.total(), t.copy())
-    Int total_1 = t->total();  SNK_KEEP(total_1); SNK_CHECK(160);
-    Tree* copy_1 = t->copy();  SNK_DROP(t); SNK_CHECK(160);
-    str _str_1 = copy_1->str_();  SNK_CHECK(160);
-    py::print(total_1, _str_1);  SNK_CHECK_GC(160);
+    Int print_arg0 = t->total();  SNK_KEEP(print_arg0); SNK_CHECK(160);
+    Tree* print_arg1 = t->copy();  SNK_KEEP(print_arg1); SNK_DROP(t); SNK_CHECK(160);
+    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(160);
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(160);
+    py::print(print_text1);  SNK_CHECK_GC(160);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

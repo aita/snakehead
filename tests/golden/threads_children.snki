@@ -10,7 +10,7 @@ class Waits(threading.Thread): heap
   field child: Popen[bytes]
   field code: int
   def __init__(child: Popen[bytes]) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes child
-  def run() -> None: may raise Exception, ValueError, OverflowError, subprocess.TimeoutExpired, BaseException, RecursionError; may allocate
+  def run() -> None: may raise OverflowError, Exception, subprocess.TimeoutExpired, ValueError, BaseException, RecursionError; may allocate
 def garbage(turns: int) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, MemoryError, OverflowError, ValueError, subprocess.SubprocessError, TypeError, AttributeError, Exception, subprocess.TimeoutExpired, BaseException, io.UnsupportedOperation, UnicodeEncodeError, LookupError, IndexError, UnicodeDecodeError, OSError, ZeroDivisionError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, ImportError, KeyboardInterrupt, RecursionError, subprocess.SubprocessError, AttributeError, subprocess.TimeoutExpired, BaseException, io.UnsupportedOperation, UnicodeEncodeError, OSError, ZeroDivisionError; may allocate

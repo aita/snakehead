@@ -1,0 +1,28 @@
+snakehead-interface 1
+module _bz2 (../../stdlib/_bz2.py)
+imports 
+def _failure(reply: Any) -> int: may raise Exception; may allocate
+def _message(reply: Any) -> str: may raise Exception; noalloc
+def _data(reply: Any) -> bytes: may raise Exception; noalloc
+def _ended(reply: Any) -> bool: may raise Exception; noalloc
+def _left(reply: Any) -> int: may raise Exception; may allocate
+def _made(reply: Any) -> Any: may raise Exception; noalloc; escapes reply
+def _open_compress(level: int) -> Any: may allocate
+def _open_decompress() -> Any: may allocate
+def _compress(stream: Any, data: bytes, finish: bool) -> Any: may raise Exception; may allocate; escapes stream
+def _decompress(stream: Any, data: bytes, max_length: int) -> Any: may raise Exception; may allocate; escapes stream
+def _check(reply: Any) -> None: may raise Exception, OSError, ValueError, MemoryError; may allocate
+class BZ2Compressor: heap
+  field _stream: Any
+  def __init__(compresslevel: int) -> None: may raise ValueError, Exception, OSError, MemoryError; may allocate
+  def compress(data: bytes) -> bytes: may raise Exception, OSError, ValueError, MemoryError; may allocate
+  def flush() -> bytes: may raise Exception, OSError, ValueError, MemoryError; may allocate
+class BZ2Decompressor: heap
+  field _stream: Any
+  field _input: bytes
+  field eof: bool
+  field needs_input: bool
+  field unused_data: bytes
+  def __init__() -> None: may raise Exception, OSError, ValueError, MemoryError; may allocate
+  def decompress(data: bytes, max_length: int) -> bytes: may raise OverflowError, EOFError, Exception, OSError, ValueError, MemoryError; may allocate; escapes data
+cpp-interface 1c91a039af2e05043eb0678acf10c75c

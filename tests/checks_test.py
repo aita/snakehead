@@ -2,7 +2,8 @@
 """The range proofs: tests/checks/*.py against their *.txt, the
 expected `snakehead check --checks` output (each list index that keeps its bounds check, and why); and
 the ordinary classes held by value (`snakehead check --values`) of the programs of tests/cases that
-tests/checks/values has a *.txt for.
+tests/checks/values has a *.txt for; and the types found for names without hints, with how many are Anys
+(`snakehead check --show-inferred`), of those that tests/checks/inferred has one for.
 
     python tests/checks_test.py [--update] [--snakehead PATH]
 """
@@ -24,6 +25,7 @@ def main() -> int:
     checks = ROOT / "tests" / "checks"
     files = [(f, "--checks", f.with_suffix(".txt")) for f in sorted(checks.glob("*.py"))]
     files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--values", t) for t in sorted((checks / "values").glob("*.txt"))]
+    files += [(ROOT / "tests" / "cases" / f"{t.stem}.py", "--show-inferred", t) for t in sorted((checks / "inferred").glob("*.txt"))]
     for f, report, expected in files:
         r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", report, f.name], capture_output=True, text=True, cwd=f.parent,
                            env={**os.environ, "SNAKEHEAD_VALUE_CLASSES": "check"})

@@ -157,42 +157,42 @@ f 237 291 75 uses
 566 176 print({"text1": 5}[t])
 l 310 572
 574 178 print(k, type(e).__name__, e)
-l 573 577
-f 295 580 99 errors
-584 181 def passed(x: int) -> None:
-589 183 try:
-591 184 print(length(text(x)))
-l 590 595
-596 186 print("TypeError")
-l 596 597
-598 187 try:
-600 188 s: str = text(x)
-604 189 print(s.upper())
-l 599 605
-606 191 print("raised")
-l 606 607
-608 192 try:
-610 193 print(pick(x).upper())
-l 609 612
-613 195 print("raised")
-l 613 614
-f 585 615 181 passed
-618 198 def main() -> None:
-627 199 uses(1)
-628 200 uses(-1)
-629 201 errors(1)
-630 202 errors(-1)
-631 203 generic(1)
-632 204 passed(1)
-633 205 generic(-1)
-634 206 passed(-1)
-635 207 xs = [text(i) for i in range(-1, 2)]
-646 208 print(xs, [x for x in xs if x is not None])
-654 209 print(list(names(3)))
-663 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
-667 211 for k, v in d.items():
-671 212 print(k, v)
-675 213 print(d["a"].upper(), d.get("b"))
-682 214 ys: list[str | None] = [text(0), text(-1)]
-685 215 print(ys)
-f 619 686 198 main
+l 573 578
+f 295 581 99 errors
+585 181 def passed(x: int) -> None:
+590 183 try:
+592 184 print(length(text(x)))
+l 591 596
+597 186 print("TypeError")
+l 597 598
+599 187 try:
+601 188 s: str = text(x)
+605 189 print(s.upper())
+l 600 606
+607 191 print("raised")
+l 607 608
+609 192 try:
+611 193 print(pick(x).upper())
+l 610 613
+614 195 print("raised")
+l 614 615
+f 586 616 181 passed
+619 198 def main() -> None:
+628 199 uses(1)
+629 200 uses(-1)
+630 201 errors(1)
+631 202 errors(-1)
+632 203 generic(1)
+633 204 passed(1)
+634 205 generic(-1)
+635 206 passed(-1)
+636 207 xs = [text(i) for i in range(-1, 2)]
+647 208 print(xs, [x for x in xs if x is not None])
+655 209 print(list(names(3)))
+664 210 d: dict[str, str | Any] = {"a": text(1), "b": None}
+668 211 for k, v in d.items():
+672 212 print(k, v)
+676 213 print(d["a"].upper(), d.get("b"))
+683 214 ys: list[str | None] = [text(0), text(-1)]
+686 215 print(ys)
+f 620 687 198 main

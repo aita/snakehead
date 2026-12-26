@@ -330,6 +330,16 @@ let rec gives_value (body : A.stmt list) =
       | _ when List.exists yields (Ast_walk.own_exprs s) -> true
       | _ -> List.exists gives_value (Ast_walk.blocks s)) body
 
+(* The methods that give None alone and that another class's overrides with one that gives a value (Decl.overrides
+   finds them): by the module's path and the def's place. Their result is an Any, for what calls one may get the
+   other's. [found]: whether this load found more, for which the program is loaded again. Lifetime: one program
+   (Front.load_program). *)
+let gives_more : (string * (int * int), unit) Hashtbl.t = Hashtbl.create 4
+let found_more = ref false
+let may_give_more path (at : A.loc) =
+  let key = (path, Anys.at at) in
+  if Hashtbl.mem gives_more key then false else (Hashtbl.replace gives_more key (); found_more := true; true)
+
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
@@ -349,7 +359,7 @@ let note_module (m : A.module_) =
   Typed_loops.start_module !nodes;
   speaks_of_bytes := !found
 
-let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
+let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
   let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
@@ -371,14 +381,18 @@ let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A
   let fargs = { a with posonlyargs = posonly; args; vararg = Option.map (fun x -> ann (hide x)) a.vararg;
                        kwonlyargs = List.map ann a.kwonlyargs; kwarg = Option.map (fun x -> ann (hide x)) a.kwarg } in
   let falls = ref [] in
+  (* (at the REPL's prompt a later chunk's class may override any: a call looks a plain method up by its
+     name, and the others give an Any for it) *)
+  let more = (Hashtbl.mem gives_more (!path, Anys.at at) || (!Class_consts.open_ended && not looked_up && not (returns_value f.body)))
+             && (match f.returns with None | Some { desc = A.Constant A.None_; _ } -> true | _ -> false) in
   let returns = match f.returns with
-    | Some r -> Some r
-    | None when not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
-    | None ->
+    | Some r when not more -> Some r
+    | None when not more && not (is_any (Anys.Result (!path, Anys.at at)) || (is_method && dunder_ret f.fname <> None)) -> None
+    | _ ->
       let loc = { A.no_loc with line = 0 } in
       let t = match (if is_method then dunder_ret f.fname else None) with
         | Some t -> t
-        | None -> if returns_value ~only_yield:true f.body then (if gives_value f.body || !full_generators then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
+        | None -> if more then "Any" else if returns_value ~only_yield:true f.body then (if gives_value f.body || !full_generators then "Generator" else "Iterator") else if returns_value f.body then "Any" else "None" in
       (* a path past the end of a function that returns values elsewhere returns None *)
       (match List.rev f.body with
        | [] | { A.s = A.Return _ | A.Raise _; _ } :: _ -> ()
@@ -400,6 +414,9 @@ let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A
       local_declaration loc n) declared in
   let unpacked = List.map (fun (x : A.arg) ->
       { A.s = A.AnnAssign (A.mk (A.Name x.name) x.aloc, any_ann x.aloc, Some (A.mk (A.Name (packed_name x.name)) x.aloc), true); sloc = x.aloc }) packed in
+  (* (a body of `...` gives None, as one of pass) *)
+  let body = if not more then body else
+      List.map (fun (s : A.stmt) -> match s.s with A.Expr { desc = A.Constant A.Ellipsis; _ } -> { s with s = A.Pass } | _ -> s) body in
   { f with fargs; returns; body = unpacked @ decls @ body @ !falls }
 
 (* the fields whose types are inferred *)
@@ -432,7 +449,9 @@ and cls (c : A.classdef) : A.classdef =
       match s.s with
       | A.FunctionDef f ->
         let static = List.exists (fun (d : A.expr) -> match d.desc with A.Name "staticmethod" -> true | _ -> false) f.decorators in
-        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~may_lack ~class_fields:annotated f) }
+        let looked_up = is_dunder f.fname || not (List.exists (fun (d : A.expr) -> match d.desc with
+            | A.Name ("property" | "staticmethod" | "classmethod") -> true | _ -> false) f.decorators) in
+        { s with s = A.FunctionDef (func ~at:s.sloc ~is_method:(not static) ~looked_up ~may_lack ~class_fields:annotated f) }
       | A.ClassDef k -> { s with s = A.ClassDef (cls k) }
       | _ -> s) c.cbody in
   { c with cbody }
@@ -820,7 +839,7 @@ let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_ap
    is the argument *)
 let omitted = Names.hidden "omitted"
 
-let constant_default = Def_defaults.literal
+let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> Def_defaults.is_hidden n | _ -> false)
 
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false

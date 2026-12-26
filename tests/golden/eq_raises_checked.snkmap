@@ -23,20 +23,20 @@ f 71 77 24 check
 100 31 print(a == Strict(-1))
 l 99 102
 104 33 print("caught", e)
-l 103 106
-107 34 try:
-109 35 r = a != Strict(0)
-111 36 print("no", r)
-l 108 112
-114 38 print("caught", e)
-l 113 116
-118 39 print(a == Strict(1), a != Strict(2))
-121 40 try:
-123 41 print(check(a, Strict(1)), check(a, Strict(-5)))
-l 122 128
-130 43 print("caught in call", e)
-l 129 132
-134 44 print(a == Strict(-2) or True)
-f 81 136 28 main
-139 47 main()
-f 140 144 1 <module>
+l 103 107
+108 34 try:
+110 35 r = a != Strict(0)
+112 36 print("no", r)
+l 109 113
+115 38 print("caught", e)
+l 114 118
+120 39 print(a == Strict(1), a != Strict(2))
+123 40 try:
+125 41 print(check(a, Strict(1)), check(a, Strict(-5)))
+l 124 130
+132 43 print("caught in call", e)
+l 131 135
+137 44 print(a == Strict(-2) or True)
+f 81 139 28 main
+142 47 main()
+f 143 147 1 <module>

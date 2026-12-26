@@ -275,9 +275,9 @@ void main()
     SNK_DEF("main", 120, void);
     SNK_ROOTS((py::stack<A>) a_obj, (dict<Int, Int>) shared, (Int) ints_1, (Int) ints_2,
             (Int) strs_1, (Int) objects_1, (Int) objects_2, (A*) print_arg0, (A*) print_arg1,
-            (Int) by_class_1, (Int) by_class_2, (Int) grown_1, (Int) grown_2,
-            (frozenset<str>) tmp_1, (frozenset<str>) tmp_2, (frozenset<str>) tmp_3, (Int) pair_1,
-            (Int) pair_2, (Int) pair_or_str_1, (Int) pair_or_str_2, (Int) pair_or_str_3);
+            (A*) print_arg2, (Int) by_class_1, (Int) by_class_2, (Int) grown_1, (Int) grown_2,
+            (Int) pair_1, (Int) pair_2, (Int) pair_or_str_1, (Int) pair_or_str_2,
+            (Int) pair_or_str_3);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     dict<Int, Int> shared = dict<Int, Int>{{1, 2}};  SNK_KEEP(shared);
@@ -319,11 +319,13 @@ void main()
             dict<Int, A*>{{1, py::init_rooted(py::make<A>(), 1)}}});
             SNK_KEEP(print_arg1); SNK_CHECK_GC(125);
     A* print_arg2 = union_containers_narrowed::first(Optional<dict<Int, A*>>{py::nothing});
-            SNK_CHECK(125);
+            SNK_KEEP(print_arg2); SNK_CHECK(125);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(125);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(125);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(125);
-    str print_text2 = print_arg2->str_();  SNK_CHECK(125);
-    py::print(print_text0, print_text1, print_text2);  SNK_CHECK_GC(125);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(125);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(125);
+    py::print(print_text2);  SNK_CHECK_GC(125);
     // L126: print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
     Int by_class_1 = union_containers_narrowed::by_class(
             std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<1>,
@@ -358,32 +360,29 @@ void main()
             union_containers_narrowed::set_or_int(
             std::variant<Int, set<Int>>{std::in_place_index<0>, 5}));  SNK_CHECK_GC(128);
     // L129: print(frozen(frozenset(["a"])), frozen(None))
-    frozenset<str> tmp_1 = py::frozenset_of(list<str>{"a"});  SNK_KEEP(tmp_1); SNK_CHECK_GC(129);
-    bool frozen_1 = union_containers_narrowed::frozen(Optional<frozenset<str>>{py::some, tmp_1});
-            SNK_DROP(tmp_1); SNK_CHECK(129);
+    bool frozen_1 = union_containers_narrowed::frozen(
+            Optional<frozenset<str>>{py::some, py::frozenset_of(list<str>{"a"})});
+            SNK_CHECK_GC(129);
     bool frozen_2 = union_containers_narrowed::frozen(Optional<frozenset<str>>{py::nothing});
             SNK_CHECK(129);
     py::print(frozen_1, frozen_2);  SNK_GC();
-    // L130: print(frozen_or_str(frozenset(["a"])), frozen_or_str("a"), frozen_or_str(None))
-    frozenset<str> tmp_2 = py::frozenset_of(list<str>{"a"});  SNK_KEEP(tmp_2); SNK_CHECK_GC(130);
     py::print(union_containers_narrowed::frozen_or_str(
-            std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<0>, tmp_2}),
+            std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<0>,
+            py::frozenset_of(list<str>{"a"})}),
             union_containers_narrowed::frozen_or_str(
             std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<1>, "a"}),
             union_containers_narrowed::frozen_or_str(
             std::variant<frozenset<str>, str, std::monostate>{std::in_place_index<2>}));
-            SNK_DROP(tmp_2); SNK_CHECK_GC(130);
-    // L131: print(either_set(frozenset({"a", "b"})), either_set({1}), either_set(None))
-    frozenset<str> tmp_3 = py::frozenset_of(set<str>{"a", "b"});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(131);
+            SNK_CHECK_GC(130);
     py::print(union_containers_narrowed::either_set(
-            std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<0>, tmp_3}),
+            std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<0>,
+            py::frozenset_of(set<str>{"a", "b"})}),
             union_containers_narrowed::either_set(
             std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<1>,
             set<Int>{1}}),
             union_containers_narrowed::either_set(
             std::variant<frozenset<str>, set<Int>, std::monostate>{std::in_place_index<2>}));
-            SNK_DROP(tmp_3); SNK_CHECK_GC(131);
+            SNK_CHECK_GC(131);
     // L132: print(same({1, 2}, {2, 1}), same({1}, {2}), same({1}, 1))
     bool same_1 = union_containers_narrowed::same(
             std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1, 2}},

@@ -1694,12 +1694,12 @@ and compare fc loc (o : A.cmpop) (a : expr) (b : expr) d =
      | TDict _ -> abc fc "DIN" d rx rc
      | TStr -> abc fc "SIN" d rx rc
      | TTuple ts when List.for_all (fun t -> Hir.equal_ty (base_ty t) (base_ty a.ty)) ts ->
-       (* in a fixed tuple: == with each item in turn, the first equal one ending it *)
+       (* in a fixed tuple: == with each item in turn (itself first: EQT's bit), the first equal one ending it *)
        let t = temp loc fc in
        let ends = List.mapi (fun i _ ->
            abc fc "TGET" t rc i;
-           abc fc "EQT" t rx t;
-           word fc (type_index loc a.ty);
+           abc fc "EQT" t t rx;
+           word fc (type_index loc a.ty lor (1 lsl 30));
            let jf = jump fc "JF" t in
            abc fc "LOADB" d 1 0;
            let j = jump fc "JMP" 0 in
@@ -4759,7 +4759,7 @@ let write_image ?exports ~entry () =
   let im = !img in
   let b = Buffer.create 4096 in
   u32 b 0x43424853;
-  u16 b 32;
+  u16 b 33;
   u16 b (match exports with None -> 0 | Some _ -> if !verified then 1 else 2);   (* (1 a module's, 2 a program's with its table of modules) *)
   let consts = items im.consts in
   u32 b (List.length consts);

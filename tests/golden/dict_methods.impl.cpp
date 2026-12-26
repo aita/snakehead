@@ -24,8 +24,7 @@ import snakehead;
 namespace snk::dict_methods {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Optional, py::dict, py::frozenset, py::list, py::none, py::set,
-        py::str;
+using py::Generator, py::Int, py::Optional, py::dict, py::list, py::none, py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dict_methods.py";
@@ -104,10 +103,9 @@ void main()
                     (dict<str, Point>) points, (Optional<Point>) p, (dict<str, list<Int>>) lists,
                     (Optional<list<Int>>) l, (dict<str, Int>) d, (dict<str, Int>) e, (list<Int>) xs,
                     (set<Int>) s, (list<Int>) snk_u, (set<Int>) tmp_1, (set<Int>) tmp_2,
-                    (list<Int>) snk_u_1, (frozenset<Int>) tmp_3, (set<Int>) tmp_4,
-                    (list<Int>) snk_u_2, (set<Int>) tmp_5, (set<Int>) comp, (Int) elt,
-                    (dict_methods::gen*) gen_1, (set<Int>) empty, (dict<str, Int>) ed,
-                    (dict<str, Int>) base, (dict<str, Int>) other);
+                    (list<Int>) snk_u_1, (set<Int>) tmp_3, (list<Int>) snk_u_2, (set<Int>) tmp_4,
+                    (set<Int>) comp, (Int) elt, (dict_methods::gen*) gen_1, (set<Int>) empty,
+                    (dict<str, Int>) ed, (dict<str, Int>) base, (dict<str, Int>) other);
     py::print(dict_methods::union_text_(counts.get_or_none("a")),
             dict_methods::union_text_(counts.get_or_none("z")));  SNK_CHECK_GC(31);
     py::print(counts.keys_view().list(), counts.values_view().list());  SNK_CHECK_GC(33);
@@ -166,12 +164,12 @@ void main()
     // L77: print(sorted(set(s)), sorted(set(frozenset([5, 6]))), sorted(set(tuple(xs))))
     set<Int> tmp_2 = py::set_of(s);  SNK_KEEP(tmp_2); SNK_DROP(s); SNK_CHECK_GC(77);
     list<Int> snk_u_1 = tmp_2.sorted();  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2); SNK_GC();
-    frozenset<Int> tmp_3 = py::frozenset_of(list<Int>{5, 6});  SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
-    set<Int> tmp_4 = py::set_of(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(77);
-    list<Int> snk_u_2 = tmp_4.sorted();  SNK_KEEP(snk_u_2); SNK_DROP(tmp_4); SNK_GC();
-    set<Int> tmp_5 = py::set_of(py::to_tuple(xs));  SNK_KEEP(tmp_5); SNK_DROP(xs); SNK_CHECK_GC(77);
-    py::print(snk_u_1, snk_u_2, tmp_5.sorted());
-            SNK_DROP(snk_u_1, snk_u_2, tmp_5); SNK_CHECK_GC(77);
+    set<Int> tmp_3 = py::set_of(py::frozenset_of(list<Int>{5, 6}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(77);
+    list<Int> snk_u_2 = tmp_3.sorted();  SNK_KEEP(snk_u_2); SNK_DROP(tmp_3); SNK_GC();
+    set<Int> tmp_4 = py::set_of(py::to_tuple(xs));  SNK_KEEP(tmp_4); SNK_DROP(xs); SNK_CHECK_GC(77);
+    py::print(snk_u_1, snk_u_2, tmp_4.sorted());
+            SNK_DROP(snk_u_1, snk_u_2, tmp_4); SNK_CHECK_GC(77);
     // L78: print(sorted(set(gen(4))))
     set<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);

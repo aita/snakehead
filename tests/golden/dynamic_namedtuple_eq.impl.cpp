@@ -73,24 +73,6 @@ SNK_SMALL Int R::hash_()
     return tmp_2;
 }
 
-// L7: NamedTuple
-SNK_SMALL Any R::_make(Any iterable)
-{
-    SNK_DEF("_make", 7, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L7: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(7);
-    return tmp_3;
-}
-
 // (the __init__ @dataclass generates)
 void U::init_(Int a)
 {
@@ -103,28 +85,10 @@ SNK_SMALL bool U::eq_(Any o)
     return true;
 }
 
-// L21: NamedTuple
-SNK_SMALL Any U::_make(Any iterable)
-{
-    SNK_DEF("_make", 21, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L21: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(21);
-    return tmp_3;
-}
-
 // L28: def show(f):
 void show(fn<Any()> f)
 {
-    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (Any) result_1, (str) snk_u, (str) tmp_1);
+    SNK_DEF("show", 28, void);  SNK_ROOTS(f, (Any) result_1, (str) print_arg0, (str) print_text1);
 
     SNK_TRY {
         // L30: print(f())
@@ -132,9 +96,10 @@ void show(fn<Any()> f)
         py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(30);
     } SNK_EXCEPT_OF(Exception, (TypeError, IndexError), e) {
         // L32: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(32);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(32);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(32);
     } SNK_END_TRY
 }
 
@@ -195,7 +160,8 @@ void main()
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {r});  SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
     bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {py::box(str("b")), r}));
             SNK_CHECK_GC(38);
-    Any tmp_10 = py::dyn::add(r, py::box(std::tuple<Int>{2}));  SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
+    Any tmp_10 = py::dyn::add(r, py::box(std::tuple<Any>{py::box(Int(2))}));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(38);
     Any tmp_11 = py::dyn::mul(r, py::box(Int(2)));  SNK_KEEP(tmp_11); SNK_CHECK_GC(38);
     Any tmp_12 = py::dyn::getattr(site_fields_1, r);  SNK_KEEP(tmp_12); SNK_CHECK(38);
     Any tmp_13 = py::dyn::callmethod(site_asdict_1, r, {});  SNK_KEEP(tmp_13); SNK_CHECK(38);

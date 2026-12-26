@@ -33,41 +33,41 @@ f 236 242 30 <lambda>
 263 27 print(next(k))
 l 262 265
 267 29 print("StopIteration", e)
-l 266 269
-271 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
-275 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
-f 246 301 23 nexts
-304 42 def main() -> None:
-318 43 nexts()
-319 44 g = inside([1, 2, 3])
-321 45 print(next(g), next(g))
-324 46 try:
-326 47 print(next(g))
-l 325 328
-330 49 print("RuntimeError", e)
-l 329 332
-333 50 xs = [0, 1, 2, 3]
-334 51 for how in range(9):
-337 52 try:
-338 53 if how == 0:
-341 54 for x in map(f, xs): print(x)
-348 55 elif how == 1: print(list(map(f, xs)))
-360 56 elif how == 2:
-363 57 for y in filter(p, xs): print(y)
-370 58 elif how == 3: print([a + 1 for a in map(f, xs)])
-382 59 elif how == 4:
-383 60 m = map(f, xs)
-386 61 print(next(m), next(m), next(m, -1))
-390 62 elif how == 5:
-391 63 for i, z in enumerate(map(f, xs)): print(i, z)
-405 64 elif how == 6:
-408 65 for u, w in zip(map(f, xs), xs): print(u, w)
-419 66 elif how == 7: print(sum(map(f, xs)))
-433 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-455 68 print("after", how)
-l 338 456
-458 70 print(how, type(e).__name__, e)
-l 457 461
-f 305 464 42 main
-467 73 main()
-f 468 472 1 <module>
+l 266 270
+272 30 m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
+276 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
+f 246 302 23 nexts
+305 42 def main() -> None:
+319 43 nexts()
+320 44 g = inside([1, 2, 3])
+322 45 print(next(g), next(g))
+325 46 try:
+327 47 print(next(g))
+l 326 329
+331 49 print("RuntimeError", e)
+l 330 334
+335 50 xs = [0, 1, 2, 3]
+336 51 for how in range(9):
+339 52 try:
+340 53 if how == 0:
+343 54 for x in map(f, xs): print(x)
+350 55 elif how == 1: print(list(map(f, xs)))
+362 56 elif how == 2:
+365 57 for y in filter(p, xs): print(y)
+372 58 elif how == 3: print([a + 1 for a in map(f, xs)])
+384 59 elif how == 4:
+385 60 m = map(f, xs)
+388 61 print(next(m), next(m), next(m, -1))
+392 62 elif how == 5:
+393 63 for i, z in enumerate(map(f, xs)): print(i, z)
+407 64 elif how == 6:
+410 65 for u, w in zip(map(f, xs), xs): print(u, w)
+421 66 elif how == 7: print(sum(map(f, xs)))
+435 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+457 68 print("after", how)
+l 340 458
+460 70 print(how, type(e).__name__, e)
+l 459 464
+f 306 467 42 main
+470 73 main()
+f 471 475 1 <module>

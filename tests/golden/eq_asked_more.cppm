@@ -44,7 +44,7 @@ struct Num : Object {
     virtual bool eq_(Num* other);
 
     // L16: def __hash__(self) -> int:
-    SNK_SMALL Int hash_();
+    virtual Int hash_();
 
     // L9: def __eq__(self, other: object) -> bool:
     virtual Optional<bool> snk_h_eq_object(Any other);
@@ -65,8 +65,13 @@ struct Sub : Num {
     // L21: def __eq__(self, other: object) -> bool:
     SNK_SMALL Optional<bool> snk_h_eq_object(Any other) override;
 
+    // L21: def __eq__(self, other: object) -> bool:
+    Int hash_() override;
+
     void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(Sub* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(Sub* a, Sub* b) { return py::py_eq(a, b); }
 
 // L28: class Below(Num):
 struct Below : Num {

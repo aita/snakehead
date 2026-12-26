@@ -511,13 +511,11 @@ str lambda_closure_20::operator()()
 
 str lambda_closure_21::operator()()
 {
-    SNK_DEF("<lambda>", 88, str);
-    SNK_ROOTS((py::stack<::snk::gzip::GzipFile>) gzipfile_obj, (::snk::gzip::GzipFile*) gzipfile_1);
+    SNK_DEF("<lambda>", 88, str);  SNK_ROOTS((::snk::gzip::GzipFile*) gzipfile_1);
 
-    py::stack<::snk::gzip::GzipFile> gzipfile_obj;  SNK_KEEP(gzipfile_obj);
     // L88: repr(gzip.GzipFile("x", "rt"))
     ::snk::gzip::GzipFile* gzipfile_1 =
-            py::init_rooted(gzipfile_obj.make(),
+            py::init_rooted(py::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, "x"}, Optional<str>{py::some, "rt"}, 9, nullptr,
             Optional<double>{py::nothing});  SNK_KEEP(gzipfile_1); SNK_CHECK_GC(88);
@@ -526,13 +524,11 @@ str lambda_closure_21::operator()()
 
 str lambda_closure_22::operator()()
 {
-    SNK_DEF("<lambda>", 88, str);
-    SNK_ROOTS((py::stack<::snk::gzip::GzipFile>) gzipfile_obj, (::snk::gzip::GzipFile*) gzipfile_1);
+    SNK_DEF("<lambda>", 88, str);  SNK_ROOTS((::snk::gzip::GzipFile*) gzipfile_1);
 
-    py::stack<::snk::gzip::GzipFile> gzipfile_obj;  SNK_KEEP(gzipfile_obj);
     // L88: repr(gzip.GzipFile("x", "zb"))
     ::snk::gzip::GzipFile* gzipfile_1 =
-            py::init_rooted(gzipfile_obj.make(),
+            py::init_rooted(py::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, "x"}, Optional<str>{py::some, "zb"}, 9, nullptr,
             Optional<double>{py::nothing});  SNK_KEEP(gzipfile_1); SNK_CHECK_GC(88);
@@ -550,9 +546,7 @@ void main()
             SNK_ROOTS_GROUPS(
                     (wrong, g,
                     (py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-                    (py::stack<::snk::pathlib::Path>) path_obj,
-                    (py::stack<::snk::bz2::BZ2File>) bz2file_obj,
-                    (py::stack<::snk::bz2::BZ2File>) bz2file_obj_1, (bytes) compress_1,
+                    (py::stack<::snk::pathlib::Path>) path_obj, (bytes) compress_1,
                     (::snk::gzip::GzipFile*) gzipfile_1, (bytes) compress_2,
                     (::snk::bz2::BZ2File*) bz2file_1, (bytes) compress_3,
                     (::snk::lzma::LZMAFile*) lzmafile_1, (bytes) compress_4,
@@ -578,9 +572,9 @@ void main()
                     (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) folder,
                     (::snk::pathlib::Path*) path_1, (::snk::pathlib::Path*) path, (list<str>) lines,
                     (::snk::io::TextIOWrapper*) t, (::snk::io::TextIOWrapper*) tmp_4,
-                    (::snk::io::TextIOWrapper*) t_1),
-                    ((::snk::io::TextIOWrapper*) tmp_5, (::snk::io::TextIOWrapper*) t_2,
-                    (::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) t_3,
+                    (::snk::io::TextIOWrapper*) t_1, (::snk::io::TextIOWrapper*) tmp_5,
+                    (::snk::io::TextIOWrapper*) t_2),
+                    ((::snk::io::TextIOWrapper*) tmp_6, (::snk::io::TextIOWrapper*) t_3,
                     (list<str>) comp, (str) line,
                     (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
                     (::snk::gzip::GzipFile*) tmp_7, (::snk::gzip::GzipFile*) gz, (bytes) read_3,
@@ -612,14 +606,12 @@ void main()
                     (::snk::io::BufferedReader*) plain_2, (Int) fileno_3,
                     (::snk::bz2::BZ2File*) closed, (::snk::bz2::BZ2File*) bz2file_2,
                     (::snk::bz2::BZ2File*) closed_2,
-                    (::snk::compression::zstd::ZstdFile*) closed_zstd),
-                    ((::snk::compression::zstd::ZstdFile*) zstdfile_3,
-                    (::snk::compression::zstd::ZstdFile*) closed_zstd_1, (str) mode_2));
+                    (::snk::compression::zstd::ZstdFile*) closed_zstd,
+                    (::snk::compression::zstd::ZstdFile*) zstdfile_3,
+                    (::snk::compression::zstd::ZstdFile*) closed_zstd_1), ((str) mode_2));
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
     py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
-    py::stack<::snk::bz2::BZ2File> bz2file_obj;  SNK_KEEP(bz2file_obj);
-    py::stack<::snk::bz2::BZ2File> bz2file_obj_1;  SNK_KEEP(bz2file_obj_1);
     // L57: reading("gzip", gzip.GzipFile(fileobj=io.BytesIO(gzip.compress(TEXT, mtime=0))))
     bytes compress_1 = ::snk::_gzip::compress(std_compressed_files::TEXT_, 9,
             Optional<double>{py::some, 0.0});  SNK_KEEP(compress_1); SNK_CHECK_GC(57);
@@ -1241,7 +1233,7 @@ void main()
             for (; turn < turn_end_1; turn++) {  SNK_GC();
                 SNK_TRY {
                     if (turn == 0) {
-                        py::init_rooted(bz2file_obj.make(),
+                        py::init_rooted(py::make<::snk::bz2::BZ2File>(),
                                 std::variant<::snk::snakehead_files::PathLike*,
                                 ::snk::io::BinaryBase_*,
                                 str>{std::in_place_index<0>,
@@ -1281,7 +1273,7 @@ void main()
                                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_17); SNK_CHECK(137);
                         tmp_17->close();  SNK_DROP(tmp_17); SNK_CHECK(137);
                     } else if (turn == 3) {
-                        py::init_rooted(bz2file_obj_1.make(),
+                        py::init_rooted(py::make<::snk::bz2::BZ2File>(),
                                 std::variant<::snk::snakehead_files::PathLike*,
                                 ::snk::io::BinaryBase_*,
                                 str>{std::in_place_index<0>,

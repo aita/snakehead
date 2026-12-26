@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_list_of_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_list_of_tuples
 
@@ -27,7 +27,7 @@ export namespace snk::dynamic_list_of_tuples {
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items{};
+    Any items{};
     Any dyn_attrs_{};
 
     // L60: def __init__(self, a):
@@ -108,9 +108,7 @@ void snk_h_start();
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Q_fields_[] = {
-    {"items", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->items); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<Q*>(o)->items = py::stored<list<Any>>(o, x); }},
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Q*>(o)->items; }),
 };
 inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
 inline const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};

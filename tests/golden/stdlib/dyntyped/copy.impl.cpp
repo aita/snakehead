@@ -65,7 +65,6 @@
 // copyreg and no weak references.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -192,7 +191,8 @@ Any _reduced(Any x, Any how)
     Any reductor = py::dyn::unbound();  SNK_CHECK(100);
     Any name = py::dyn::unbound();  SNK_CHECK(100);
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
-                    (str) _dyn_name_107_4, (Any) tmp_3, (Any) snk_u, (Any) tmp_5);
+                    (str) _dyn_name_107_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
+                    (str) tmp_8);
     reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce_ex__")), Any()});
             SNK_KEEP(reductor); SNK_CHECK(101);
     if (!reductor.is_none()) {
@@ -221,14 +221,17 @@ Any _reduced(Any x, Any how)
             if (tmp_4) {
                 // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
                 //         type(x), name))
-                Any snk_u = py::box(str("un(%s)copyable object of type %s: it defines %s()"));
-                        SNK_KEEP(snk_u);
-                Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {x});
+                str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
                         SNK_KEEP(tmp_5); SNK_CHECK(109);
-                Any snk_u_1 = py::box(std::tuple<Any, Any, Any>{how, tmp_5, name});
-                        SNK_DROP(tmp_5);
-                Any tmp_6 = py::dyn::mod(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(109);
-                SNK_RAISE(py::exception_with<Error>(tmp_6), 109);
+                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "type", {x});
+                        SNK_KEEP(tmp_6); SNK_CHECK(109);
+                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
+                        SNK_KEEP(tmp_7); SNK_CHECK(109);
+                str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
+                        SNK_KEEP(tmp_8); SNK_CHECK(109);
+                SNK_RAISE(py::exception_with<Error>(
+                        py::box(py::format("un(", tmp_5, ")copyable object of type ", tmp_7,
+                        ": it defines ", tmp_8, "()"))), 109);
             }
                     SNK_DROP(tmp_3);
         }

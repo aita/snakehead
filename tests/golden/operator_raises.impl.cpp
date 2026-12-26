@@ -102,7 +102,7 @@ Money* total(list<Money*> parts)
 void show(list<Money*> parts)
 {
     SNK_DEF("show", 43, void);
-    SNK_ROOTS(parts, (Money*) t, (Int) snk_u, (str) snk_u_1, (str) tmp_1);
+    SNK_ROOTS(parts, (Money*) t, (Int) snk_u, (str) snk_u_1, (str) print_text1);
 
     SNK_TRY {
         Money* t = operator_raises::total(parts);  SNK_KEEP(t); SNK_CHECK_GC(45);
@@ -116,8 +116,9 @@ void show(list<Money*> parts)
         py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(Mismatch, e) {
         // L48: print("mismatch:", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print("mismatch:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        py::print_with(" ", " ", "mismatch:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(48);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(48);
     } SNK_FINALLY {
         py::print("done");  SNK_GC();
     } SNK_END_TRY

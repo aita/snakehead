@@ -4,13 +4,13 @@ join: noraise; may allocate: line 17 allocates a list
 ended: noraise; may allocate: line 21 allocates a str
 only: noraise; may allocate: line 25 allocates a list
 total: noraise; may allocate: line 29 makes an int that has no range (`sum(a)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-pop: may raise IndexError, KeyError, ValueError; noalloc
+pop: may raise IndexError, KeyError; noalloc
 Row.__init__: noraise; may allocate: line 38 allocates a list
 Row.with_: noraise; may allocate: line 41 allocates the tuple of *args
 Wide.__init__: noraise; may allocate: line 46 allocates the tuple of *args
 plain_calls: noraise; may allocate: line 51 allocates the tuple of *args
 renew: noraise; may allocate: line 60 appends to a list, which can allocate
 keywords: noraise; may allocate: line 66 allocates the tuple of *args
-main: may raise IndexError, KeyError, ValueError; may allocate: line 74 allocates a list
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 94 calls main, which allocates a list (line 74)
-$start: may raise IndexError, KeyError, ValueError; may allocate: line 94 calls $init, which calls main, which allocates a list (line 74)
+main: may raise IndexError, KeyError; may allocate: line 74 allocates a list
+$init: may raise IndexError, KeyError; may allocate: line 94 calls main, which allocates a list (line 74)
+$start: may raise IndexError, KeyError; may allocate: line 94 calls $init, which calls main, which allocates a list (line 74)

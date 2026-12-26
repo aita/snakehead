@@ -17,26 +17,26 @@ file value_classes_kept.cppm value_classes_kept.py
 285 121 class NeverList:
 305 132 class NeverTuple:
 325 143 class Key:
-340 148 class Member:
-395 157 class Seen:
-407 162 class Anything:
-419 167 class Generic1:
-431 172 class Typed:
-443 177 class SetByName:
-456 182 class Made:
-464 187 class Base:
-479 195 class Below(Base):
-490 200 class Self1:
-505 209 class Aliased:
-520 218 class Next:
-533 224 class Text:
-546 237 def each(n: int) -> Iterator[Counted]:
-571 229 def pick(a: T, b: T) -> T:
-573 230 return a
-580 243 def named(o: Named) -> int:
-584 244 return o.x
-f 581 585 243 named
-615 361 make: Callable[[int], Made] = Made
+341 148 class Member:
+397 157 class Seen:
+409 162 class Anything:
+421 167 class Generic1:
+433 172 class Typed:
+445 177 class SetByName:
+458 182 class Made:
+466 187 class Base:
+481 195 class Below(Base):
+492 200 class Self1:
+507 209 class Aliased:
+522 218 class Next:
+535 224 class Text:
+548 237 def each(n: int) -> Iterator[Counted]:
+573 229 def pick(a: T, b: T) -> T:
+575 230 return a
+582 243 def named(o: Named) -> int:
+586 244 return o.x
+f 583 587 243 named
+617 361 make: Callable[[int], Made] = Made
 file value_classes_kept.impl.cpp value_classes_kept.py
 30 11 def __init__(self, x: int) -> None:
 32 12 self.x = x

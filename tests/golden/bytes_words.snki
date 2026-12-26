@@ -2,10 +2,10 @@ snakehead-interface 1
 module bytes_words (bytes_words.py)
 imports struct_
 def total(data: bytes) -> tuple[int, int, int]: may raise KeyboardInterrupt, RecursionError; noalloc; escapes data
-def past_the_end(data: bytes) -> int: may raise ValueError, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate
+def past_the_end(data: bytes) -> int: may raise ValueError, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def at(data: bytes, i: int) -> None: may raise ValueError, UnicodeEncodeError, RecursionError; may allocate; escapes data, i
 def add(out: bytearray, n: int) -> None: may raise ValueError, struct.error, KeyboardInterrupt, RecursionError; may allocate
-def put(out: bytearray, i: int, v: int) -> None: may raise ValueError, Exception, UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes i, v
+def put(out: bytearray, i: int, v: int) -> None: may raise ValueError, Exception, RecursionError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes i, v
 class Order: heap
   field data: bytes
   field n: int

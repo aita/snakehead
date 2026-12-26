@@ -246,7 +246,7 @@ void huge(Int x)
     SNK_DEF("huge", 71, void);
 
     std::int64_t a = static_cast<std::int64_t>(x.low_bits() & 9223372036854775807ULL);
-            SNK_ROOTS((str) tmp_1);
+            SNK_ROOTS((str) print_text1);
     SNK_TRY {
         // L74: print(float(a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a * a))
         double value_1{};
@@ -255,8 +255,9 @@ void huge(Int x)
         py::print(value_1);  SNK_GC();
     } SNK_EXCEPT(OverflowError, e) {
         // L76: print("OverflowError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-        py::print("OverflowError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(76);
+        py::print_with(" ", " ", "OverflowError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(76);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(76);
     } SNK_END_TRY
 }
 

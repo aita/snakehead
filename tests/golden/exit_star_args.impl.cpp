@@ -103,9 +103,9 @@ void main()
     SNK_DEF("main", 46, void);
     SNK_ROOTS((py::stack<Swallows>) swallows_obj, (py::stack<Swallows>) swallows_obj_1,
             (py::stack<Outer>) outer_obj, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (str) tmp_1,
-            (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_2,
-            (py::shadow::ErasedWide) held_6, (str) tmp_3);
+            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (str) print_text1,
+            (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_1,
+            (py::shadow::ErasedWide) held_6, (str) tmp_2);
 
     py::stack<Swallows> swallows_obj;  SNK_KEEP(swallows_obj);
     py::stack<Swallows> swallows_obj_1;  SNK_KEEP(swallows_obj_1);
@@ -134,8 +134,9 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(KeyError, e) {
         // L55: print("left", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
-        py::print("left", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(55);
+        py::print_with(" ", " ", "left");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(55);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(55);
     } SNK_END_TRY
     {
         auto&& held_4 = swallows_obj.make();  SNK_KEEP(held_4); SNK_GC();
@@ -156,8 +157,8 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(OSError, e) {
         // L62: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(62);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(62);
     } SNK_END_TRY
     SNK_TRY {
         {
@@ -170,8 +171,8 @@ void main()
                 SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
         // L67: print(repr(e))
-        str tmp_3 = py::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(67);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(67);
+        str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
     } SNK_END_TRY
 }
 

@@ -66,7 +66,7 @@ class Cell: heap
 def change(xs: list[Pt], c: Cell) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
 def show(p: Pt, k: int, q: Pt) -> None: may raise ValueError, RecursionError; noalloc
 def order() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
 cpp-interface bb3a0c263478e4d4b9c855eb471f1a96

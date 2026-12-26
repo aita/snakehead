@@ -109,12 +109,11 @@ void main()
             SNK_ROOTS(text, (Any) v, (str) dumps_1, (str) dumps_2, (str) dumps_3, (Any) snk_u,
                     (dict<str, Any>) tmp_1, (dict<str, Any>) tmp_2, (Any) item_1, (str) dumps_4,
                     (str) dumps_5, (str) dumps_6, (Any) loads_1, (str) dumps_7, (str) bad,
-                    (py::shadow::ErasedWide) held, (str) bad_item_1, (str) print_arg0,
-                    (str) print_arg4, (Int) print_arg5, (Int) print_arg6, (Int) print_arg7,
-                    (str) wide, (Any) loads_2, (str) dumps_8, (Any) loads_3, (str) dumps_9,
-                    (py::shadow::ErasedWide) held_2, (str) bad_item_2, (str) print_arg0_2,
-                    (Int) print_arg4_2, (list<Any>) loop, (str) tmp_3, (str) tmp_5, (Any) tmp_7,
-                    (str) dumps_10, (str) dumps_11, (str) dumps_12);
+                    (py::shadow::ErasedWide) held, (str) bad_item_1, (str) print_arg4,
+                    (Int) print_arg5, (Int) print_arg6, (Int) print_arg7, (str) wide, (Any) loads_2,
+                    (str) dumps_8, (Any) loads_3, (str) dumps_9, (py::shadow::ErasedWide) held_2,
+                    (str) bad_item_2, (Int) print_arg4_2, (list<Any>) loop, (str) tmp_3,
+                    (str) tmp_5, (Any) tmp_7, (str) dumps_10, (str) dumps_11, (str) dumps_12);
     Any v = ::snk::json::loads(text, Any(), Any(), Any(), Any(), Any(), Any(), dict<str, Any>());
             SNK_KEEP(v); SNK_DROP(text); SNK_CHECK_GC(25);
     // L26: print(total(v))
@@ -189,14 +188,15 @@ void main()
                 py::print("no error");
             } SNK_EXCEPT(::snk::json::decoder::JSONDecodeError, e) {
                 // L38: print(repr(bad), "->", e, "|", e.msg, e.pos, e.lineno, e.colno)
-                str print_arg0 = py::repr(bad);  SNK_KEEP(print_arg0);
+                str print_arg0 = py::repr(bad);
                 str print_arg4 = e->msg;  SNK_KEEP(print_arg4);
                 Int print_arg5 = e->pos;  SNK_KEEP(print_arg5);
                 Int print_arg6 = e->lineno;  SNK_KEEP(print_arg6);
                 Int print_arg7 = e->colno;  SNK_KEEP(print_arg7);
+                py::print_with(" ", " ", print_arg0, "->");  SNK_CHECK(38);
                 str print_text2 = py::exception_str(e);  SNK_CHECK(38);
-                py::print(print_arg0, "->", print_text2, "|", print_arg4, print_arg5, print_arg6,
-                        print_arg7);  SNK_DROP(print_arg0, print_arg4); SNK_CHECK(38);
+                py::print(print_text2, "|", print_arg4, print_arg5, print_arg6, print_arg7);
+                        SNK_DROP(print_arg4); SNK_CHECK(38);
             } SNK_END_TRY
         }
     }
@@ -235,11 +235,11 @@ void main()
                 py::print("no error");
             } SNK_EXCEPT(::snk::json::decoder::JSONDecodeError, e) {
                 // L47: print(repr(bad), "->", e, "|", e.pos)
-                str print_arg0_2 = py::repr(bad);  SNK_KEEP(print_arg0_2);
+                str print_arg0_2 = py::repr(bad);
                 Int print_arg4_2 = e->pos;  SNK_KEEP(print_arg4_2);
+                py::print_with(" ", " ", print_arg0_2, "->");  SNK_CHECK(47);
                 str print_text2_2 = py::exception_str(e);  SNK_CHECK(47);
-                py::print(print_arg0_2, "->", print_text2_2, "|", print_arg4_2);
-                        SNK_DROP(print_arg0_2); SNK_CHECK(47);
+                py::print(print_text2_2, "|", print_arg4_2);  SNK_CHECK(47);
             } SNK_END_TRY
         }
     }

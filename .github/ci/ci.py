@@ -290,9 +290,9 @@ JOBS = [
     corpus("msvc", FULL, MSVC, "--cc", "msvc", machines=4),
     corpus("msvc-modules", FULL, MSVC, "--cc", "msvc", "--modules", machines=4),
     Job("threads-msvc", FULL, MSVC, [
-        py("tests/corpus_test.py", "--cc", "msvc", "--threads"),
-        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release"),
-    ]),
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads", sharded=True),
+        py("tests/corpus_test.py", "--cc", "msvc", "--threads", "--release", sharded=True),
+    ], 3),  # (link-time code generation: an hour on one machine)
     # WebAssembly: Emscripten, run by node
     Job("build-wasm", FULL, WASM, [
         py("tests/ffi_test.py", "--cc", "wasm"),
