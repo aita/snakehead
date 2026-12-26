@@ -86,6 +86,11 @@ jobs:
     if: contains(needs.plan.outputs.systems, 'ubuntu-24.04')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    outputs:   # (its last step: the plan without what has passed already)
+      carried: ${{ steps.carry.outcome }}
+      test: ${{ steps.carry.outputs.test }}
+      windows: ${{ steps.carry.outputs.windows }}
+      later: ${{ steps.carry.outputs.later }}
     env:
       SYSTEM: ubuntu-24.04
       DUNE: opam exec -- dune
@@ -190,6 +195,19 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+      # On a push and for a release: the plan without what has passed already for the same files (ci.py, "results that carry
+      # over"). Not a job of its own, which would wait for a machine; where the results cannot be looked up, all run
+      - name: Carried results
+        id: carry
+        if: runner.os == 'Linux' && needs.plan.outputs.carry == 'true'
+        continue-on-error: true
+        run: python3 .github/ci/ci.py carry build/image
+        env:
+          CI_TEST: ${{ needs.plan.outputs.test }}
+          CI_WINDOWS: ${{ needs.plan.outputs.windows }}
+          CI_LATER: ${{ needs.plan.outputs.later }}
+          GH_TOKEN: ${{ github.token }}
+
   # (a job of its own, for which the Linux jobs do not wait)
   compiler-windows:
     name: Compiler (Windows)
@@ -202,45 +220,16 @@ jobs:
       DUNE: opam exec -- dune
     steps: *build
 
-  # On a push and for a release: the plan without what has passed already for the same files (ci.py, "results that carry over")
-  carry:
-    name: Carried results
-    needs: [plan, compiler]
-    if: ${{ !cancelled() && needs.plan.outputs.carry == 'true' }}   # (a compiler that does not build stops its own tests)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    outputs:
-      test: ${{ steps.carry.outputs.test }}
-      windows: ${{ steps.carry.outputs.windows }}
-      later: ${{ steps.carry.outputs.later }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.compiler.result == 'success'
-        with:
-          name: image-ubuntu-24.04
-          path: build/images
-      - id: carry
-        run: python3 .github/ci/ci.py carry build/images
-        env:
-          CI_TEST: ${{ needs.plan.outputs.test }}
-          CI_WINDOWS: ${{ needs.plan.outputs.windows }}
-          CI_LATER: ${{ needs.plan.outputs.later }}
-          GH_TOKEN: ${{ github.token }}
-
   test:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, carry]
-    # (where the results could not be looked up, all run)
+    needs: [plan, compiler]
     if: >-
       ${{ !cancelled() && needs.compiler.result == 'success' && needs.plan.outputs.test != ''
-          && (needs.carry.result != 'success' || needs.carry.outputs.test != '') }}
+          && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.test != '') }}
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.plan.outputs.test_parallel) }}
-      matrix: ${{ fromJSON(needs.carry.result == 'success' && needs.carry.outputs.test || needs.plan.outputs.test) }}
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test || needs.plan.outputs.test) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
     defaults:
@@ -422,15 +411,14 @@ jobs:
 
   windows:
     name: ${{ matrix.title }}
-    needs: [plan, compiler-windows, carry]
-    # (where the results could not be looked up, all run)
+    needs: [plan, compiler, compiler-windows]
     if: >-
       ${{ !cancelled() && needs.compiler-windows.result == 'success' && needs.plan.outputs.windows != ''
-          && (needs.carry.result != 'success' || needs.carry.outputs.windows != '') }}
+          && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.windows != '') }}
     strategy:
       fail-fast: false
       max-parallel: ${{ fromJSON(needs.plan.outputs.windows_parallel) }}
-      matrix: ${{ fromJSON(needs.carry.result == 'success' && needs.carry.outputs.windows || needs.plan.outputs.windows) }}
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.windows || needs.plan.outputs.windows) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: ${{ matrix.repeat > 1 && 350 || 60 }}
     defaults:
@@ -441,15 +429,15 @@ jobs:
   # A release's other jobs, once the push set is green (ci.py, matrix)
   later:
     name: ${{ matrix.title }}
-    needs: [plan, compiler, compiler-windows, carry, test, windows]
+    needs: [plan, compiler, compiler-windows, test, windows]
     # (the push set green, or all of it carried)
     if: >-
-      ${{ !cancelled() && needs.plan.outputs.later != '' && (needs.carry.result != 'success' || needs.carry.outputs.later != '')
+      ${{ !cancelled() && needs.plan.outputs.later != '' && (needs.compiler.outputs.carried != 'success' || needs.compiler.outputs.later != '')
           && needs.compiler.result == 'success' && needs.compiler-windows.result == 'success'
-          && (needs.test.result == 'success' || (needs.carry.result == 'success' && needs.carry.outputs.test == '')) }}
+          && (needs.test.result == 'success' || (needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.test == '')) }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.carry.result == 'success' && needs.carry.outputs.later || needs.plan.outputs.later) }}
+      matrix: ${{ fromJSON(needs.compiler.outputs.carried == 'success' && needs.compiler.outputs.later || needs.plan.outputs.later) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     defaults:
@@ -460,7 +448,7 @@ jobs:
   # One status for the whole run, and one list of what failed
   result:
     name: CI result
-    needs: [plan, compiler, compiler-windows, carry, test, windows, later]
+    needs: [plan, compiler, compiler-windows, test, windows, later]
     if: always() && needs.plan.result != 'skipped'
     runs-on: ubuntu-24.04
     timeout-minutes: 5

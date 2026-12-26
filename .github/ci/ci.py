@@ -582,8 +582,8 @@ def carry(images: Path) -> int:
 def green(needs: dict[str, dict[str, Any]]) -> bool:
     """Whether a run is green, from ci.yml's `needs`: each stage passed, or was left out because every result of it was carried
     (or there was nothing in it). A stage that was skipped for any other reason is no pass."""
-    plan, looked = needs["plan"], needs["carry"]
-    if plan["result"] != "success" or looked["result"] not in ("success", "skipped", "failure"):
+    plan, looked = needs["plan"], needs["compiler"].get("outputs", {})
+    if plan["result"] != "success":
         return False
     for compiler, system in (("compiler", LINUX), ("compiler-windows", WINDOWS)):
         if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
@@ -591,7 +591,7 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
             return False
     for stage in STAGES:
         planned = plan["outputs"].get(stage, "")
-        left = looked["outputs"].get(stage, "") if planned and looked["result"] == "success" else planned
+        left = looked.get(stage, "") if planned and looked.get("carried") == "success" else planned
         if needs[stage]["result"] != ("success" if left else "skipped"):
             print(f"{stage}: {needs[stage]['result']}")
             return False

@@ -268,8 +268,8 @@ def carried(tmp: Path) -> None:
         systems = both if "windows" in planned or "later" in planned else linux
         run = dict(zip(("compiler", "compiler-windows", "test", "windows", "later"), ({"s": "success", "-": "skipped", "f": "failure", "c": "cancelled"}[c] for c in results)))
         return {"plan": {"result": "success", "outputs": {"systems": systems, **{s: "some" if s in planned.split() else "" for s in ci.STAGES}}},
-                "carry": {"result": looked, "outputs": {s: "some" if s in left.split() else "" for s in ci.STAGES}},
-                **{job: {"result": result, "outputs": {}} for job, result in run.items()}}
+                **{job: {"result": result, "outputs": {"carried": looked, **{s: "some" if s in left.split() else "" for s in ci.STAGES}} if job == "compiler" else {}}
+                   for job, result in run.items()}}
 
     for what, run, green in [
             ("a push", needs("test windows", "ssss-"), True), ("one that fails", needs("test windows", "ssfs-"), False), ("one that fails on Windows", needs("test windows", "sssf-"), False),
