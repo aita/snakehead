@@ -4,8 +4,8 @@
    Every class with an __init__ is made in two phases, so a method a subclass overrides, called
    while a base's __init__ runs, runs the override; and `self` may escape a base's __init__ (a
    method called on it, `self` passed on or stored, a dataclass's __post_init__) and be read
-   after that __init__ raised. The checker makes __init__ assign every new field at its top level
-   before `self` is used (Decl.init_shape), so within one class no field is read before it is
+   after that __init__ raised. The checker makes __init__ assign every new field on every path
+   before `self` is used (Decl.init_shape, Defassign.check_meth), so within one class no field is read before it is
    set. What that rule does not cover is a field a subclass's __init__ assigns:
 
    - after super().__init__(), when the base's construction lets `self` be seen: the override,
@@ -79,10 +79,31 @@ let rec construction_sees_self (c : cls) =
 
 let rec has_return (s : stmt) = (match s.s with Return _ -> true | _ -> false) || List.exists (List.exists has_return) (stmt_blocks s)
 
+let distinct xs = List.rev (List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) [] xs)
+
+(* The fields of self that a statement assigns, in its blocks too, where they first come. *)
+let rec set_fields (s : stmt) =
+  match s.s with
+  | SetField ({ e = Self; _ }, _, f, _) -> [ f.fname ]
+  | _ -> distinct (List.concat_map (List.concat_map set_fields) (stmt_blocks s))
+
+(* Whether the paths through a statement that end in it assign the fields for which [fresh] holds in one order:
+   the branches of an if do, or raise. *)
+let rec one_order fresh (s : stmt) =
+  let all b = distinct (List.filter fresh (List.concat_map set_fields b)) in
+  let raises = List.exists (fun (s : stmt) -> match s.s with Raise _ -> true | _ -> false) in
+  match s.s with
+  | If (_, a, b) ->
+    List.for_all (one_order fresh) (a @ b) && (raises a || raises b || all a = all b)
+  | With (_, _, _, _, b) -> List.for_all (one_order fresh) b
+  | _ -> List.for_all (fun b -> all b = []) (stmt_blocks s)
+
 (* The fields of [c]'s own that may be read before they are set:
 
    - late fields: assigned after super().__init__() (or a statement that may run it), whose construction lets `self` be seen, or
-     after a `return`;
+     after a `return` (in the statement that has one, too);
+   - in a program that reflects, fields that the paths through __init__ assign in different orders: the object records
+     which it was (vars() below);
    - fields whose own __init__ never assigns them at all. CPython's @dataclass(init=False) class
      writes its own __init__, and a field it leaves out is not in the object's __dict__ (CPython
      reads a class attribute where one exists, else raises AttributeError); the compiled object
@@ -99,11 +120,13 @@ let late_fields (c : cls) =
     let base_sees = match c.base with Some b when not b.cbuiltin && b.chost = None -> construction_sees_self b | Some b -> b.chost <> None | None -> false in
     let after_super = ref false and returned = ref false and unset = ref [] and seen = ref [] in
     List.iter (fun (s : stmt) ->
-        (match s.s with
-         | SetField ({ e = Self; _ }, _, f, _) when not (List.mem f.fname !seen) ->
-           seen := f.fname :: !seen;
-           if (!after_super && base_sees) || !returned then unset := f.fname :: !unset
-         | _ -> ());
+        let block = stmt_blocks s <> [] in
+        let fresh f = List.exists (fun (g : field) -> g.fname = f) c.fields && not (List.mem f !seen) in
+        let late = ((!after_super || (block && runs_base_init s)) && base_sees) || !returned || (block && has_return s)
+                   || (block && !program_reflects && not (one_order fresh s)) in
+        let fs = List.filter fresh (set_fields s) in
+        seen := fs @ !seen;
+        if late then unset := fs @ !unset;
         (* under an if, a loop or a try too: it may have run *)
         if runs_base_init s then after_super := true;
         if has_return s then returned := true) m.mbody;
@@ -233,7 +256,7 @@ let init_order (c : cls) =
           match s.s with
           | SetField ({ e = Self; _ }, _, f, _) -> add acc f.fname
           | _ when is_base_init s -> List.fold_left add acc (base ())
-          | _ -> acc) [] m.mbody
+          | _ -> List.fold_left add acc (List.filter (fun n -> List.exists (fun (f : field) -> f.fname = n) g.fields) (set_fields s))) [] m.mbody
     | None when g.dataclass ->
       (* not a field outside __init__ with a constant default: the generated __init__ leaves it *)
       List.fold_left add (base ()) (List.filter_map (fun (f : field) -> if class_attribute_only g f.fname then None else Some f.fname) (dc_fields g))
@@ -433,7 +456,7 @@ let rec vars_order ?(nested = false) (c : cls) : string list =
         | SetField ({ e = Self; _ }, _, f, _) -> add acc f.fname
         | _ when is_base_init s -> base_order acc
         | _ when nested -> List.fold_left (List.fold_left inner) acc (stmt_blocks s)
-        | _ -> acc) [] m.mbody in
+        | _ -> List.fold_left add acc (List.filter own (set_fields s))) [] m.mbody in
     let rec all (k : cls) = (match k.base with Some b when has_table b -> all b | _ -> []) @ List.map (fun (f : field) -> f.fname) k.fields in
     (* a field no path of the construction sets comes last: only a write after it sets it, and
        CPython's __dict__ puts it after the others. A class with fields that may be read before

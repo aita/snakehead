@@ -132,6 +132,32 @@ let note_unbound_globals (init : func) =
   List.iter (fun ((v : var), loc) -> if v.vglobal <> None then Hashtbl.replace unbound_globals v.vid loc)
     (unbinds ~leaving:true init.body)
 
+(* The fields that the __init__ being checked assigns first below its top level (in an if's
+   branches, a with, a try): by name, an id beside the locals' and the place of the first
+   assignment. Decl.init_shape sees to the others. *)
+let fields : (string, int * Syntax.Ast.loc) Hashtbl.t = Hashtbl.create 8
+
+(* [self] used before a field of it is there: an error, but in a class of dynamic code, whose fields then have
+   their set bits (as Decl.init_shape does) *)
+let init_class : cls option ref = ref None
+let too_early loc text =
+  match !init_class with
+  | Some c when !dynamic_fn && c.ckind = CKPlain && not c.dataclass -> (generic_of c).init_skipped <- true
+  | _ -> Syntax.Diag.error loc "%s: assign the fields first in __init__" text
+
+let field_id (f : field) = Option.map fst (Hashtbl.find_opt fields f.fname)
+
+(* [self] handed on, where [set] is assigned: it has every field. *)
+let whole_self set loc =
+  if not !quiet && Hashtbl.fold (fun _ (id, _) found -> found || not (S.mem id set)) fields false then
+    too_early loc "self is used before every field is assigned"
+
+let read_field set loc (f : field) =
+  match field_id f with
+  | Some id when not !quiet && not (S.mem id set) ->
+    too_early loc (Printf.sprintf "self.%s may be read before it is assigned" f.fname)
+  | _ -> ()
+
 (* A read, where [set] is assigned. *)
 let rec read (set : S.t) (e : expr) =
   match e.e with
@@ -174,7 +200,14 @@ let rec read (set : S.t) (e : expr) =
    order they run (Hir.evaluated), each after what the earlier ones assign (`:=`). *)
 let rec expr (set : S.t) (e : expr) : S.t =
   match e.e with
-  | Local _ | Closure _ -> read set e; set
+  | Local _ -> read set e; set
+  | Closure f -> read set e; if f.captures_self <> None then whole_self set e.loc; set
+  | Self -> whole_self set e.loc; set
+  | Field ({ e = Self; _ }, _, f) -> read_field set e.loc f; set
+  (* its static and class methods read no field; the base's __init__ sets its own *)
+  | Call (Method m, { e = Self; _ } :: xs, order) when Hashtbl.length fields > 0 && (is_class_level m || is_host_accessor m || m.mname = "__init__") ->
+    (* (the arguments' places in the order, less self's) *)
+    List.fold_left expr set (evaluated { e with e = Call (Method m, xs, List.filter_map (fun i -> if i = 0 then None else Some (i - 1)) order) })
   | Comp (b, _) -> assigned_or set (block [ (set, []) ] b)
   | And _ | Or _ | Not _ -> let t, f = cond set e in S.inter t f
   | IfExp (c, a, b) -> let t, f = cond set c in S.inter (expr t a) (expr f b)
@@ -226,6 +259,10 @@ and stmt (st : state) (s : stmt) : state =
     | Assign (_, x) when is_unbound_value x -> st
     | Assign (v, x) -> add v (e x)
     | ExprStmt { e = Call (Builtin { bk = AssertFail; _ }, xs, _); _ } -> ignore (es xs); []   (* assert_never(): unreachable *)
+    | SetField ({ e = Self; _ }, _, f, x) ->
+      let st = match x.e with Self -> st | _ -> e x in   (* (`self.next = self` stores what nothing reads yet) *)
+      (match field_id f with Some id -> List.map (fun (s, k) -> (S.add id s, k)) st | None -> st)
+    | AugField ({ e = Self; _ }, _, f, _, x) -> read_field set s.sloc f; e x
     | SetField _ | SetIndex _ | AugField _ | AugIndex _ | ExprStmt _ | BaseInit _ -> es (stmt_operands s)
     | AugLocal (v, _, x) -> es [ mk (Local v) v.vty s.sloc; x ]
     | Unpack (vs, x) -> List.fold_left (fun acc v -> add v acc) (e x) vs
@@ -337,11 +374,36 @@ let check_func (f : func) =
   let st = Fun.protect ~finally:(fun () -> init_of := None; dynamic_fn := false) (fun () -> block [ (assigned, []) ] f.body) in
   if f.generator = None then check_end ~ret:f.fsig.ret ~loc:f.floc_ ~what:f.name st
 
+(* The fields of [m]'s class, an __init__, that it assigns below its top level before any
+   statement of the top level does. *)
+let note_fields (m : meth) =
+  Hashtbl.reset fields;
+  init_class := Some m.mcls;
+  let own = (generic_of m.mcls).fields and at_top = Hashtbl.create 8 in
+  let rec note top (s : stmt) =
+    (match s.s with
+     | SetField ({ e = Self; _ }, _, f, _) when List.exists (fun (g : field) -> g.fname = f.fname) own && not (is_instance_attribute m.mcls f.fname) ->
+       if top then Hashtbl.replace at_top f.fname ()
+       else if not (Hashtbl.mem at_top f.fname || Hashtbl.mem fields f.fname) then
+         Hashtbl.replace fields f.fname (-1 - Hashtbl.length fields, s.sloc)
+     | _ -> ());
+    List.iter (List.iter (note false)) (stmt_blocks s) in
+  List.iter (note true) m.mbody
+
 let check_meth (m : meth) =
   if m.mcls.ckind = CKProtocol then () else
   let () = dynamic_fn := Hashtbl.mem Types.dynamic_mods m.mcls.cmod in
   note_free m.mcls.cmod m.mbody;
   captured_here := S.empty;
-  let st = Fun.protect ~finally:(fun () -> dynamic_fn := false) (fun () -> block [ (params m.msig.params, []) ] m.mbody) in
+  if m.mname = "__init__" then note_fields m;
+  let st = Fun.protect ~finally:(fun () -> dynamic_fn := false; Hashtbl.reset fields) (fun () ->
+      let st = block [ (params m.msig.params, []) ] m.mbody in
+      let set = assigned st in
+      (* (the first of them, by its place) *)
+      let missing = if st = [] then [] else Hashtbl.fold (fun f (id, loc) acc -> if S.mem id set then acc else (loc, f) :: acc) fields [] in
+      (match List.sort compare missing with
+       | (loc, f) :: _ -> Syntax.Diag.error loc "self.%s is assigned only on some paths: every path through __init__ must assign every field" f
+       | [] -> ());
+      st) in
   (* __exit__ -> bool too, as mypy asks (a missing return): its end returns None, a false *)
   if m.mname <> "__init__" then check_end ~ret:m.msig.ret ~loc:m.mloc ~what:m.mname st
