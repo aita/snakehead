@@ -2605,7 +2605,7 @@ and field_access fs loc (b : expr) attr =
       let narrower = find_method c ("_snk_narrow_" ^ attr) in
       match (match narrower with Some _ -> narrower | None -> find_method c attr) with
       | Some _ when stored_over fs b c attr -> dyn ("getattr:" ^ attr) TAny loc [ b ]
-      | Some m when not (dynamic_now ()) && own_value_over c attr && not (is_class_object fs b) && not (is_class_level m)
+      | Some m when not (dynamic_now ()) && own_value_over ~named:true c attr && not (is_class_object fs b) && not (is_class_level m)
                     && (not (is_property m) || Dynamic.is_class_stored attr) ->
         error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be read from typed code yet: call it" c.cname attr
       | Some m when is_property m && implicit_meth m ->
@@ -7836,13 +7836,18 @@ and typed_stored_call fs loc f (b : expr) (c : cls) attr args kws =
   let own = object_method_call fs loc f b c attr args kws in
   match own.e with
   | _ when is_class_object fs b || for_dynamic (fun () -> unboxable b.ty <> None) -> own
-  | Call (Method m, o :: xs, _) when m.mname = attr && List.length xs = List.length args && kws = []
-                                     && for_dynamic (fun () -> dyn_boxable xs) && (own.ty = TNone || own.ty = TAny || unboxable own.ty = None) ->
+  | Call (Method _, o :: _, _)
+    when List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws
+         && (own.ty = TNone || own.ty = TAny || for_dynamic (fun () -> unboxable own.ty = None))
+         && (let given = List.map (check_expr fs) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in for_dynamic (fun () -> dyn_boxable given)) ->
+    (* (the arguments as the call writes them: the value found has parameters and defaults of its own) *)
+    let given = List.map (check_expr fs) (args @ List.map (fun (k : A.keyword) -> k.value) kws) in
+    let names = if kws = [] then "" else "/" ^ String.concat "," (List.map (fun (k : A.keyword) -> Option.get k.arg) kws) in
     for_dynamic (fun () ->
-        let x = dyn ("callmethod:" ^ attr) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) xs) in
+        let x = dyn ("callmethod:" ^ attr ^ names) TAny loc (to_any loc o :: List.map (fun (x : expr) -> to_any x.loc x) given) in
         if own.ty = TNone || own.ty = TAny then x else dyn_to loc ~target:own.ty x)
-  | Call (Method _, _, _) when not !Dynamic.late_names ->
-    error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called this way from typed code yet (give every argument, by position)" c.cname attr
+  | Call (Method _, _, _) when own_value_over ~named:true c attr && not !Dynamic.late_names ->
+    error loc "%s.%s, which dynamic code of the program gives objects another value of, cannot be called with such arguments, or for such a result, from typed code yet" c.cname attr
   | _ -> own
 
 (* The call of such a method: CPython has looked it up before the arguments run, which may store another *)

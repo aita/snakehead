@@ -316,6 +316,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 - In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
   it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- `setattr(o, name, f)` in dynamic code, with a name made as the program runs, may put a value over a method. Typed code calls that value, but
+  where it reads the method without calling it, takes the object as a Protocol, or calls it with arguments or for a result that it cannot pass
+  through the look-up, it has the class's own method. With a name that the program writes these are compile-time errors.
 - In dynamic code the AttributeError of a method that the object does not have comes after the call's arguments ran
   (`o.nothing(f())` runs `f`); CPython raises it before them.
 - `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True

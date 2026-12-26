@@ -892,14 +892,12 @@ let member_of_union ~target (t : ty) =
    each use a dynamic operation (Dyn) that only the register VM runs. *)
 let dynamic_mods : (string, unit) Hashtbl.t = Hashtbl.create 4
 
-(* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name]: dynamic code stores that
-   name, and [c] or a class above it is dynamic code's, or one below gives it (an object whose first class is typed code's takes no
-   new attribute) *)
-let own_value_over (c : cls) name =
+(* Whether an object of [c] may have a value of its own, or of a class below, where [c] has the method [name] (Dynamic.given) *)
+let own_value_over ?(named = false) (c : cls) name =
   let dynamic (c : cls) = Hashtbl.mem dynamic_mods c.cmod in
   let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
   Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
-  && (above c || Dynamic.given_below c.cname name)
+  && Dynamic.given ~first:(above c) ~named c.cname name
 
 let rec conform_error (c : cls) (p : cls) : string option =
   if c == p then None
@@ -919,7 +917,7 @@ let rec conform_error (c : cls) (p : cls) : string option =
     let meth_err (pm : meth) =
       match find_method c pm.mname with
       | None -> Some (Printf.sprintf "it has no method %s" pm.mname)
-      | Some _ when own_value_over c pm.mname ->
+      | Some _ when own_value_over ~named:true c pm.mname ->
         Some (Printf.sprintf "an object may have another value for its method %s, which dynamic code of the program stores: a call through a Protocol does not look it up yet" pm.mname)
       | Some cm ->
         let cps = List.map (fun q -> member_ty c q.pty) cm.msig.params and cr = member_ty c cm.msig.ret in

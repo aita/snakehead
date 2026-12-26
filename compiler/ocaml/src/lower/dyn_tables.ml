@@ -28,9 +28,7 @@ let dynamic (c : cls) = Hashtbl.mem Semantic.Types.dynamic_mods c.cmod && not c.
 
 let reached = Dyn_conv.reached
 
-(* Whether objects of [c] keep the attributes set after __init__ in [c]'s own dyn_attrs_: the root
-   of a chain of plain classes (no exception, no dataclass that is frozen or has slots), as Vmgen.carries_attrs. *)
-let carries_extras (c : cls) = dynamic c && c.base = None && not (c.dataclass && (c.frozen || c.dslots)) && c.tparams = []
+let carries_extras = Dyn_conv.carries_extras
 
 let box_text = Dyn_conv.box_text
 let lent_text = Dyn_conv.lent_text
