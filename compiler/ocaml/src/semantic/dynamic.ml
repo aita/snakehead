@@ -1893,6 +1893,45 @@ let built_in_values ~std ~known (body : A.stmt list) =
    @ (if !delegates then [ import (A.ImportFrom (Some built_ins_module, [ alias "delegate_" (Some delegate_name) ], 0)) ] else []))
 
 (* [note] is given the tree with the rewrites above made, whose names may still be typed (Anys.trees) *)
+(* case Node(a, b) of a class of the module with a __match_args__ = ("op", "args") of its own, or its base's: Node(op=a, args=b) *)
+let own_match_args (body : A.stmt list) =
+  let classes = Hashtbl.create 8 in
+  let rec note (s : A.stmt) = match s.s with
+    | A.ClassDef c ->
+      let base = match c.bases with { A.desc = A.Name b; _ } :: _ -> Some b | _ -> None in
+      let names = List.find_map (fun (b : A.stmt) -> match b.s with
+          | A.Assign ([ { desc = A.Name "__match_args__"; _ } ], { desc = A.Tuple xs; _ }) | A.AnnAssign ({ desc = A.Name "__match_args__"; _ }, _, Some { desc = A.Tuple xs; _ }, _) ->
+            let text (x : A.expr) = match x.desc with A.Constant (A.Str n) -> Some n | _ -> None in
+            if List.for_all (fun x -> text x <> None) xs then Some (List.filter_map text xs) else None
+          | _ -> None) c.cbody in
+      Hashtbl.replace classes c.cname (names, base)
+    | _ -> List.iter (List.iter note) (Ast_walk.blocks s) in
+  List.iter note body;
+  let rec names_of n = match Hashtbl.find_opt classes n with
+    | Some (Some names, _) -> Some names
+    | Some (None, Some b) when b <> n -> names_of b
+    | _ -> None in
+  if not (Hashtbl.fold (fun _ (names, _) any -> any || names <> None) classes false) then body
+  else begin
+    let rec pattern (p : A.pattern) = { p with p = (match p.p with
+        | A.MatchSequence ps -> A.MatchSequence (List.map pattern ps)
+        | A.MatchMapping (ks, ps, rest) -> A.MatchMapping (ks, List.map pattern ps, rest)
+        | A.MatchAs (q, n) -> A.MatchAs (Option.map pattern q, n)
+        | A.MatchOr ps -> A.MatchOr (List.map pattern ps)
+        | A.MatchClass (c, ps, ks, qs) ->
+          let ps = List.map pattern ps and qs = List.map pattern qs in
+          (match (match c.desc with A.Name n -> names_of n | _ -> None) with
+           | Some names when List.length ps <= List.length names -> A.MatchClass (c, [], List.filteri (fun i _ -> i < List.length ps) names @ ks, ps @ qs)
+           | _ -> A.MatchClass (c, ps, ks, qs))
+        | q -> q) } in
+    let rec stmt (s : A.stmt) = match s.s with
+      | A.FunctionDef f -> { s with s = A.FunctionDef { f with body = List.map stmt f.body } }
+      | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map stmt c.cbody } }
+      | A.Match (e, cases) -> { s with s = A.Match (e, List.map (fun (c : A.match_case) -> { c with pattern = pattern c.pattern; mbody = List.map stmt c.mbody }) cases) }
+      | _ -> Ast_walk.map_blocks (List.map stmt) s in
+    List.map stmt body
+  end
+
 (* getattr(x, "__dict__") and getattr(x, "__class__"): the attribute, which the compiler gives; with a value for where there is
    none, object_dict_or of stdlib/_dyn_vars.py *)
 let special_getattrs (body : A.stmt list) =
@@ -1914,7 +1953,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   note_stores ~std:(Stdmods.in_dir p) m.body;
   if not (Stdmods.in_dir p) then note_given m.body;
   let body, tuples = named_tuples m.body in
-  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names (if Stdmods.in_dir p then body else computed_handlers (special_getattrs body))))))))))))) in
+  let body, built_in = built_in_values ~std:(Stdmods.in_dir p || !late_names) ~known (base_inits (enums (own_built_ins (union_aliases (cached_properties (decorated_methods (subclass_hooks ~std:(Stdmods.in_dir p) (if Stdmods.in_dir p then body else starred_lambdas (named_factories (builtin_bases (except_names (if Stdmods.in_dir p then body else computed_handlers (special_getattrs (own_match_args body)))))))))))))) in
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
