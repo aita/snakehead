@@ -253,7 +253,20 @@ ASCII, so that no other hash saves registers for a call. Instructions of `hash()
 
 **Whole programs**, `--release`, a random secret against the fixed seed before it, in instructions and, for the best of 30 runs, milliseconds:
 
-(The figures follow with the last measurement.)
+| millions of instructions (ms) | gcc 13 | clang 18 |
+|---|---|---|
+| 60 dicts of 2,000 strs built | 73.6 → 58.8 (6.39 → 5.45) | 58.0 → 47.5 (5.45 → 4.86) |
+| 200,000 finds, strs of 8 bytes | 53.0 → 43.2 (5.31 → 4.68) | 42.4 → 35.2 (4.87 → 3.67) |
+| 100,000 finds, strs of 50 bytes | 57.2 → 24.7 (6.39 → 2.96) | 37.4 → 21.5 (6.32 → 2.96) |
+| words counted | 30.4 → 29.1 (3.94 → 3.76) | 28.6 → 27.2 (3.16 → 3.08) |
+| 100,000 finds, bytes | 30.7 → 22.0 (3.30 → 2.81) | 29.8 → 19.2 (3.21 → 2.93) |
+| `dict[tuple[str, int], int]` | 24.4 → 24.1 (3.32 → 3.54) | 19.2 → 17.7 (2.98 → 2.76) |
+| sets of strs filled | 103.4 → 103.8 (11.42 → 11.73) | 92.6 → 92.5 (7.11 → 7.21) |
+| dynamic code: dicts and sets of strs | 63.5 → 62.8 (6.53 → 6.06) | 56.4 → 53.2 (5.03 → 5.02) |
+| a dict of ints | 34.2 → 34.2 (3.26 → 3.19) | 20.9 → 20.9 (2.78 → 2.78) |
+| `print("hello")` | 2.1 → 2.2 (1.59 → 1.55) | 2.1 → 2.1 (1.57 → 1.63) |
+
+No program takes more than 0.4% more instructions; the times vary by some percent between runs.
 
 **Drawing it.** At the first hash of a str or a bytes in the process, not at the start: a program that hashes none pays nothing, and a host that fills a dict before `main` is served too. The core tests whether its first word is there (it is never zero when it is) and
 asks the C++ layer for it if not (an upcall); that test is in the figures above. The layer (`snk_rt_hash_secret`, `builtins.cpp`) draws 48 bytes under a lock, stores the first word last, with release, and every reader loads it with acquire. The secret belongs to the runtime, so every module of a program and its host share it, reloaded ones too. The
