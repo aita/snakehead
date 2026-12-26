@@ -42,19 +42,24 @@ def names(matrix: str) -> set[str]:
     return {e["job"] for e in json.loads(matrix)["include"]} if matrix else set()
 
 
+def first(outputs: dict[str, str]) -> set[str]:
+    """The jobs a plan runs at once."""
+    return names(outputs["test"]) | names(outputs["windows"])
+
+
 def sets(tmp: Path) -> None:
     push, full = plan(tmp, "0.4", "x"), plan(tmp, "work", "x\n\nCI-Jobs: full")
-    every = names(full["matrix"])
-    part = {n for n in names(push["matrix"]) if n.startswith("sample-")}   # (their programs are in the other jobs, with all others)
-    expect("corpus-clang" in names(push["matrix"]) and "corpus-msvc" not in names(push["matrix"]) and push["later"] == "", "a push to 0.4 is the push set")
+    every = first(full)
+    part = {n for n in first(push) if n.startswith("sample-")}   # (their programs are in the other jobs, with all others)
+    expect("corpus-clang" in first(push) and "corpus-msvc" not in first(push) and push["later"] == "", "a push to 0.4 is the push set")
     expect(push["whole"] == "false" and full["whole"] == "true" and full["later"] == "", "the full set at once may be tagged, a push may not")
     release = plan(tmp, "0.4", "Version 0.4.0\n\nCI-Jobs: release")
-    expect(bool(part) and names(release["matrix"]) == names(push["matrix"]) - part and names(release["matrix"]) | names(release["later"]) == every and release["whole"] == "true",
+    expect(bool(part) and first(release) == first(push) - part and first(release) | names(release["later"]) == every and release["whole"] == "true",
            "a release is the push set, then all the others")
-    expect(names(plan(tmp, "0.4", "x\n\nCI-Jobs: corpus-gcc")["matrix"]) == names(push["matrix"]), "on a release branch no push has less than the push set")
-    expect(names(plan(tmp, "work", "x\n\nCI-Jobs: corpus-gcc")["matrix"]) == {"corpus-gcc"}, "on another branch a job by name")
-    nights = [names(plan(tmp, "0.4", "", f"night-{k}")["matrix"]) for k in (1, 2, 3)]
-    expect(names(push["matrix"]) - part | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
+    expect(first(plan(tmp, "0.4", "x\n\nCI-Jobs: corpus-gcc")) == first(push), "on a release branch no push has less than the push set")
+    expect(first(plan(tmp, "work", "x\n\nCI-Jobs: corpus-gcc")) == {"corpus-gcc"}, "on another branch a job by name")
+    nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
+    expect(first(push) - part | nights[0] | nights[1] | nights[2] == every, "the pushes and three nights have every job")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
@@ -256,21 +261,26 @@ def carried(tmp: Path) -> None:
     finally:
         setattr(ci, "artifacts", here)
 
-    def needs(test: str, later_jobs: str, looked: str = "skipped", plan: str = "success", compiler: str = "success", **outputs: str) -> dict[str, dict[str, object]]:
-        planned = {"matrix": "all", "later": outputs.pop("planned", "")}
-        return {"plan": {"result": plan, "outputs": planned}, "compiler": {"result": compiler, "outputs": {}}, "carry": {"result": looked, "outputs": outputs},
-                "test": {"result": test, "outputs": {}}, "later": {"result": later_jobs, "outputs": {}}}
+    both, linux = '["ubuntu-24.04", "windows-2022"]', '["ubuntu-24.04"]'
+
+    def needs(planned: str, results: str, looked: str = "skipped", left: str = "") -> dict[str, dict[str, object]]:
+        """[planned], [left]: the stages with something to run; [results]: of the two compilers, test, windows and later."""
+        systems = both if "windows" in planned or "later" in planned else linux
+        run = dict(zip(("compiler", "compiler-windows", "test", "windows", "later"), ({"s": "success", "-": "skipped", "f": "failure", "c": "cancelled"}[c] for c in results)))
+        return {"plan": {"result": "success", "outputs": {"systems": systems, **{s: "some" if s in planned.split() else "" for s in ci.STAGES}}},
+                "carry": {"result": looked, "outputs": {s: "some" if s in left.split() else "" for s in ci.STAGES}},
+                **{job: {"result": result, "outputs": {}} for job, result in run.items()}}
 
     for what, run, green in [
-            ("a push", needs("success", "skipped"), True), ("one that fails", needs("failure", "skipped"), False), ("one stopped", needs("cancelled", "skipped"), False),
-            ("tests that did not run", needs("skipped", "skipped"), False), ("a release", needs("success", "success", planned="more"), True),
-            ("a release whose later jobs did not run", needs("success", "skipped", planned="more"), False),
-            ("a release all carried", needs("skipped", "skipped", "success", planned="more", matrix="", later=""), True),
-            ("a release with the push set carried", needs("skipped", "success", "success", planned="more", matrix="", later="some"), True),
-            ("a release whose carried jobs are said to be none, and are not run", needs("success", "skipped", "success", planned="more", matrix="some", later="some"), False),
-            ("a lookup that failed, and all run", needs("success", "success", "failure", planned="more"), True),
-            ("a lookup that failed, and nothing run", needs("skipped", "skipped", "failure", planned="more"), False),
-            ("no compiler", needs("success", "skipped", compiler="failure"), False)]:
+            ("a push", needs("test windows", "ssss-"), True), ("one that fails", needs("test windows", "ssfs-"), False), ("one that fails on Windows", needs("test windows", "sssf-"), False),
+            ("one stopped", needs("test windows", "sscs-"), False), ("tests that did not run", needs("test windows", "ss-s-"), False), ("Linux alone", needs("test", "s-s--"), True),
+            ("no compiler", needs("test windows", "fs-s-"), False), ("no compiler on Windows", needs("test windows", "sfs--"), False),
+            ("a release", needs("test later", "sss-s"), True), ("a release whose later jobs did not run", needs("test later", "sss--"), False),
+            ("a release all carried", needs("test later", "ss---", "success"), True),
+            ("a release with the push set carried", needs("test later", "ss--s", "success", "later"), True),
+            ("a release whose jobs were left to run, and did not", needs("test later", "sss--", "success", "test later"), False),
+            ("a lookup that failed, and all run", needs("test later", "sss-s", "failure"), True),
+            ("a lookup that failed, and nothing run", needs("test later", "ss---", "failure"), False)]:
         expect(ci.green(run) == green, f"{what} is {'green' if green else 'red'}")
 
 

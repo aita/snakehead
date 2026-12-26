@@ -29,6 +29,10 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 **night** has `front-end-slow`, `selfhost`, `corpus-msvc-modules`, `corpus-wasm` and the small jobs every time; `corpus-msvc`, `threads-*`,
 `corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved.
 
+**Measured** (the first run of the push set, 2026-12-26): 139 minutes of machine and 29 of waiting, part of it behind other runs, not 79 and 11. The Linux
+compiler took 1 minute, but every job waited for Windows' (6); `loading`, `build-clang` and `formal-corpus` took 15 each. So Linux no longer waits for Windows, those three are
+divided or, of `loading`, left to the night but for a part, and `corpus-clang` has four machines.
+
 ## What is found later
 
 16 of the 21 failed full runs of `0.3`, `0.4` and `main` had a failure in a job of the push tier. Programs that failed on another toolchain or variant

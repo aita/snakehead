@@ -64,7 +64,7 @@ NIGHT = "night"                  # every night on which the branch moved: what o
 TURN = ("night-1", "night-2", "night-3")   # one of these a night, beside NIGHT: about as long as each other
 BY_HAND = "by hand"              # in no set: runs only where its name is asked for
 FULL, RELEASE = "full", "release"          # all but BY_HAND: at once, or PUSH first
-AT_NIGHT = 15                    # machines a night takes of the 20 that GitHub gives at once
+AT_NIGHT = (10, 5)               # machines a night takes of the 20 that GitHub gives at once: Linux, Windows
 
 LINUX, WINDOWS = "ubuntu-24.04", "windows-2022"
 
@@ -164,7 +164,7 @@ JOBS = [
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
-    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus")]),
+    Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 2),
     Job("formal-hint-free", PUSH, FORMAL, [py("tests/formal_test.py", "--hint-free")]),
     Job("proofs", NIGHT, ROCQ, [py("tests/formal_proofs_test.py")]),
     # Linux, clang 18
@@ -183,12 +183,14 @@ JOBS = [
         py("tests/cache_test.py"),
         py("tests/debug_test.py"),
         py("tests/notices_test.py"),
-        py("tests/native_test.py", "--fetch"),
-        py("tests/stubgen_test.py"),
         py("tests/argv_test.py"),
         py("tests/output_test.py"),
-        py("tests/log_env_test.py"),
         py("tests/header_depth_test.py", "--layout", "gcc"),
+    ]),
+    Job("programs-clang", PUSH, DEBUG, [
+        py("tests/native_test.py", "--fetch"),
+        py("tests/stubgen_test.py"),
+        py("tests/log_env_test.py"),
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
@@ -205,11 +207,13 @@ JOBS = [
     ]),
     # modules loaded while a program runs: the same as CPython, and damaged images under AddressSanitizer
     Job("loading", PUSH, LLVM, [
+        py("tests/loading_test.py", "--fuzz", "5000"),
+        py("tests/loading_test.py", "--compiled", "--fuzz", "2000", "--corpus", "2", SNAKEHEAD_VM_JIT="1"),   # (programs compiled to C++, which hold the VM)
+    ]),
+    Job("loading-checks", NIGHT, LLVM, [
         py("tests/loading_test.py", "--fuzz", "20000"),
         py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
         py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
-        # the same with programs compiled to C++, which hold the VM
-        py("tests/loading_test.py", "--compiled", "--fuzz", "2000", "--corpus", "2", SNAKEHEAD_VM_JIT="1"),
         py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
     ]),
@@ -234,7 +238,7 @@ JOBS = [
     ]),
     expect("clang", PUSH, LLVM),
     expect("clang-stress", NIGHT, LLVM, "--stress"),
-    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=3),
+    corpus("clang", PUSH, LLVM, "--cc", "clang", machines=4),
     corpus("clang-modules", TURN[0], LLVM, "--cc", "clang", "--modules", machines=3),
     # two checks in one build: every proven range checked where it runs, and every store through the store entry, a shared
     # cycle at the end (tests/planted_test.py: each still finds its fault beside the other). The programs with threads,
@@ -390,6 +394,13 @@ def requested() -> str:
     return words if os.environ.get("CI_BRANCH", "") not in RELEASE_BRANCHES or words in SETS else PUSH
 
 
+STAGES = ("test", "windows", "later")   # (ci.yml's jobs that run these: a matrix each, "" for one with nothing in it)
+
+
+def matrix_text(entries: list[dict[str, Any]]) -> str:
+    return json.dumps({"include": entries}) if entries else ""
+
+
 def matrix() -> int:
     words = requested()
     jobs, repeat = select(words)
@@ -402,19 +413,19 @@ def matrix() -> int:
 
     # a release: what is after the push set waits for it, and does not run if it fails
     staged = RELEASE in words.split() and any(j.set == PUSH for j in jobs)
-    first = entries([j for j in jobs if not staged or j.set == PUSH])
+    first = [j for j in jobs if not staged or j.set == PUSH]
     later = entries([j for j in jobs if staged and j.set != PUSH])
     # whether a commit that passes this run may be tagged: every job of every set is in it
     whole = {j.name for j in jobs} >= {j.name for j in select(FULL)[0]}
     outputs = {"systems": json.dumps(sorted({j.tools.os for j in jobs})),
-               "matrix": json.dumps({"include": first}),
-               "later": json.dumps({"include": later}) if later else "",
+               **{stage: matrix_text(entries([j for j in first if j.tools.os == system])) for stage, system in (("test", LINUX), ("windows", WINDOWS))},
+               "later": matrix_text(later),
                "sample": json.dumps(any(j.set == SAMPLE for j in jobs)),
                "carry": json.dumps(bool(set(words.split()) & set(CARRYING)) and repeat == 1),
                "whole": json.dumps(whole),
-               "parallel": str(AT_NIGHT if set(words.split()) & set(TURN) else 256)}
+               **{f"{stage}_parallel": str(AT_NIGHT[i] if set(words.split()) & set(TURN) else 256) for i, stage in enumerate(("test", "windows"))}}
     write_outputs(outputs)
-    print("\n".join([*(str(e["title"]) for e in first), *(f"{e['title']} (later)" for e in later)]))
+    print("\n".join([*(str(e["title"]) for e in entries(first)), *(f"{e['title']} (later)" for e in later)]))
     return 0
 
 
@@ -443,7 +454,7 @@ UNSEEN = (
 UNSEEN_BY_PROGRAMS = re.compile(
     r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
-FETCHES = ("build-clang", "build-msvc", "ship-linux")   # (from the network: never carried)
+FETCHES = ("programs-clang", "build-msvc", "ship-linux")   # (from the network: never carried)
 
 
 @cache
@@ -540,6 +551,10 @@ def verdict(name: str) -> tuple[str, str]:
 def carry(images: Path) -> int:
     """The matrices of the plan without the parts that have passed already, and a line for each of those."""
     known = {f.stem: f.read_text(encoding="utf-8").strip() for f in images.rglob("*.txt")}
+    # (Windows' compiler takes minutes, for which the Linux jobs do not wait: its image is the last one that a run saw)
+    if WINDOWS not in known and (seen := artifacts(f"image-{WINDOWS}")):
+        with zipfile.ZipFile(io.BytesIO(api(f"artifacts/{seen[0]['id']}/zip"))) as z:
+            known[WINDOWS] = z.read(z.namelist()[0]).decode().strip()
     jobs = {j.name: j for j in JOBS}
     outputs, rows = {}, []
 
@@ -549,12 +564,12 @@ def carry(images: Path) -> int:
             return entry, "", ""
         return (entry, *verdict(part_name(job.name, entry["shard"]) + "-" + key(job, entry["shard"], known[entry["os"]])))
 
-    for which, text in (("matrix", os.environ["CI_MATRIX"]), ("later", os.environ["CI_LATER"])):
+    for which, text in ((stage, os.environ[f"CI_{stage.upper()}"]) for stage in STAGES):
         with ThreadPoolExecutor(8) as pool:
             looked = list(pool.map(look, json.loads(text)["include"] if text else []))
         rows += [f"| {e['title']} | {'carried from ' + why if how == 'passed' else 'runs here' + (f': flaky, {why}' if how else '')} |" for e, how, why in looked]
         left = [e for e, how, _ in looked if how != "passed"]
-        outputs[which] = json.dumps({"include": left}) if left else ""
+        outputs[which] = matrix_text(left)
     text = "\n".join(["| job | its result |", "|---|---|", *rows])
     print(text)
     write_outputs(outputs)
@@ -568,11 +583,15 @@ def green(needs: dict[str, dict[str, Any]]) -> bool:
     """Whether a run is green, from ci.yml's `needs`: each stage passed, or was left out because every result of it was carried
     (or there was nothing in it). A stage that was skipped for any other reason is no pass."""
     plan, looked = needs["plan"], needs["carry"]
-    if plan["result"] != "success" or needs["compiler"]["result"] != "success" or looked["result"] not in ("success", "skipped", "failure"):
+    if plan["result"] != "success" or looked["result"] not in ("success", "skipped", "failure"):
         return False
-    for stage, which in (("test", "matrix"), ("later", "later")):
-        planned = plan["outputs"].get(which, "")
-        left = looked["outputs"].get(which, "") if planned and looked["result"] == "success" else planned
+    for compiler, system in (("compiler", LINUX), ("compiler-windows", WINDOWS)):
+        if needs[compiler]["result"] != ("success" if system in json.loads(plan["outputs"]["systems"]) else "skipped"):
+            print(f"{compiler}: {needs[compiler]['result']}")
+            return False
+    for stage in STAGES:
+        planned = plan["outputs"].get(stage, "")
+        left = looked["outputs"].get(stage, "") if planned and looked["result"] == "success" else planned
         if needs[stage]["result"] != ("success" if left else "skipped"):
             print(f"{stage}: {needs[stage]['result']}")
             return False
