@@ -1,0 +1,6 @@
+ways: noraise; noalloc
+sizes: noraise; noalloc
+Edge.__init__: noraise; noalloc
+Edge.turn: noraise; noalloc
+$init: noraise; may allocate: line 37 allocates a Edge object (its field way is a Way | None)
+$start: noraise; may allocate: line 32 calls $init, which allocates a Edge object (its field way is a Way | None) (line 37)

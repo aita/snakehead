@@ -3954,6 +3954,13 @@ and compare_checked fs loc ops xs =
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
     order_check loc c;
     mk (Compare (op, x, y)) TBool loc
+  (* ... or None *)
+  | [ (A.Is | A.IsNot) as op ], [ x; y ]
+    when (let member (t : ty) = match t with
+          | TEnum e | TOptional (TEnum e) | TMaybe (TEnum e) | TUnion ([ TEnum e; TNone ] | [ TNone; TEnum e ]) -> Some e
+          | _ -> None in
+        (match (x.ty, y.ty) with TEnum _, TEnum _ -> false | _ -> true) && match (member x.ty, member y.ty) with Some a, Some b -> a == b | _ -> false) ->
+    compare_checked fs loc [ (if op = A.Is then A.Eq else A.NotEq) ] xs
   | [ (A.Is | A.IsNot | A.Eq | A.NotEq) as op ], [ ({ ty = TEnum en; _ } as x); y ]
     when en.ekind = EPlain || equal_ty x.ty y.ty ->
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
