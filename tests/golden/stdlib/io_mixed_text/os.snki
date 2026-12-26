@@ -5,5 +5,5 @@ def mkdir(path: PathLike | str, mode: int) -> None: may raise Exception, ValueEr
 def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt; may allocate; escapes name, mode
 def unlink(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def remove(path: PathLike | str) -> None: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 cpp-interface acb970339dcbd95511eb8a8cefc734f4

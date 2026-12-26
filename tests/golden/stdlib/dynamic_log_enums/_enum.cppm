@@ -15,6 +15,7 @@
 module;
 
 #include <cstdint>
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _enum;
@@ -41,46 +42,37 @@ struct Enum : Object {
     Any _value_{};
     Any _sort_order_{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // (object.__ne__: not __eq__, which a __ne__ below overrides)
     virtual bool ne_(Any other);
 
-    // L13: def __init__(self, member_name_, member_value_):
-    SNK_SMALL void init_(Any member_name_, Any member_value_);
+    void init_(Any member_name_, Any member_value_);
 
-    // L19: def name(self) -> str:
     SNK_SMALL str name();
 
-    // L23: def value(self):
     SNK_SMALL Any value();
 
-    // L26: def __repr__(self):
     virtual str repr_();
 
-    // L29: def __str__(self):
     virtual str str_();
 
-    // L32: def __hash__(self):
     virtual Int hash_();
 
-    // L35: def __copy__(self):
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
-    // L38: def __deepcopy__(self, memo):
     SNK_SMALL Any snk_u_ZuZudeepcopy_Zu(Any memo);
 
-    // L42: def _add_(members, member):
     static Any _add_(Any members, Any member);
 
-    // L55: def _auto_(members):
-    static Any _auto_(Any members);
+    virtual Any _auto_(Any members, Any name, Any start);
 
     void trace_fields(py::Tracer& t) const;
 };
 inline std::uint64_t hash_key(Enum* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Enum* a, Enum* b) { return py::py_eq(a, b); }
 
-// L74: class IntEnum(Enum):
+// L78: class IntEnum(Enum):
 // Its members are ints: what an int does is done with their values (and the runtime takes one
 // where an int is expected: enum_prim).
 struct IntEnum : Enum {
@@ -89,175 +81,175 @@ struct IntEnum : Enum {
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    // L78: def __str__(self):
+    // L82: def __str__(self):
     SNK_SMALL str str_() override;
 
-    // L81: def __format__(self, spec):
+    // L85: def __format__(self, spec):
     SNK_SMALL str format_(str spec);
 
-    // L84: def __int__(self):
+    // L88: def __int__(self):
     SNK_SMALL Int snk_u_ZuZuint_Zu();
 
-    // L87: def __index__(self):
+    // L91: def __index__(self):
     SNK_SMALL Int snk_u_ZuZuindex_Zu();
 
-    // L90: def __float__(self):
+    // L94: def __float__(self):
     SNK_SMALL double snk_u_ZuZufloat_Zu();
 
-    // L93: def __bool__(self):
+    // L97: def __bool__(self):
     SNK_SMALL bool snk_u_ZuZubool_Zu();
 
-    // L96: def __hash__(self):
+    // L100: def __hash__(self):
     SNK_SMALL Int hash_() override;
 
-    // L99: def __neg__(self):
+    // L103: def __neg__(self):
     SNK_SMALL Any snk_u_ZuZuneg_Zu();
 
-    // L102: def __pos__(self):
+    // L106: def __pos__(self):
     SNK_SMALL Any snk_u_ZuZupos_Zu();
 
-    // L105: def __invert__(self):
+    // L109: def __invert__(self):
     SNK_SMALL Any snk_u_ZuZuinvert_Zu();
 
-    // L108: def __abs__(self):
+    // L112: def __abs__(self):
     SNK_SMALL Any snk_u_ZuZuabs_Zu();
 
-    // L111: def __trunc__(self):
+    // L115: def __trunc__(self):
     SNK_SMALL Any snk_u_ZuZutrunc_Zu();
 
-    // L114: def __floor__(self):
+    // L118: def __floor__(self):
     SNK_SMALL Any snk_u_ZuZufloor_Zu();
 
-    // L117: def __ceil__(self):
+    // L121: def __ceil__(self):
     SNK_SMALL Any snk_u_ZuZuceil_Zu();
 
-    // L120: def __round__(self, ndigits=None):
+    // L124: def __round__(self, ndigits=None):
     SNK_SMALL Any snk_u_ZuZuround_Zu(Any ndigits = Any());
 
-    // L123: def __eq__(self, other):
+    // L127: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    // L126: def __ne__(self, other):
+    // L130: def __ne__(self, other):
     SNK_SMALL bool ne_(Any other) override;
 
-    // L129: def __lt__(self, other):
+    // L133: def __lt__(self, other):
     bool snk_u_ZuZult_Zu(Any other);
 
-    // L132: def __le__(self, other):
+    // L136: def __le__(self, other):
     bool snk_u_ZuZule_Zu(Any other);
 
-    // L135: def __gt__(self, other):
+    // L139: def __gt__(self, other):
     bool snk_u_ZuZugt_Zu(Any other);
 
-    // L138: def __ge__(self, other):
+    // L142: def __ge__(self, other):
     bool snk_u_ZuZuge_Zu(Any other);
 
-    // L141: def __add__(self, other):
+    // L145: def __add__(self, other):
     Any operator+(Any other);
 
-    // L144: def __radd__(self, other):
+    // L148: def __radd__(self, other):
     SNK_SMALL Any snk_u_ZuZuradd_Zu(Any other);
 
-    // L147: def __sub__(self, other):
+    // L151: def __sub__(self, other):
     Any operator-(Any other);
 
-    // L150: def __rsub__(self, other):
+    // L154: def __rsub__(self, other):
     SNK_SMALL Any snk_u_ZuZursub_Zu(Any other);
 
-    // L153: def __mul__(self, other):
+    // L157: def __mul__(self, other):
     SNK_SMALL Any operator*(Any other);
 
-    // L156: def __rmul__(self, other):
+    // L160: def __rmul__(self, other):
     SNK_SMALL Any snk_u_ZuZurmul_Zu(Any other);
 
-    // L159: def __truediv__(self, other):
+    // L163: def __truediv__(self, other):
     Any operator/(Any other);
 
-    // L162: def __rtruediv__(self, other):
+    // L166: def __rtruediv__(self, other):
     SNK_SMALL Any snk_u_ZuZurtruediv_Zu(Any other);
 
-    // L165: def __floordiv__(self, other):
+    // L169: def __floordiv__(self, other):
     Any snk_u_ZuZufloordiv_Zu(Any other);
 
-    // L168: def __rfloordiv__(self, other):
+    // L172: def __rfloordiv__(self, other):
     SNK_SMALL Any snk_u_ZuZurfloordiv_Zu(Any other);
 
-    // L171: def __mod__(self, other):
+    // L175: def __mod__(self, other):
     Any snk_u_ZuZumod_Zu(Any other);
 
-    // L174: def __rmod__(self, other):
+    // L178: def __rmod__(self, other):
     SNK_SMALL Any snk_u_ZuZurmod_Zu(Any other);
 
-    // L177: def __pow__(self, other):
+    // L181: def __pow__(self, other):
     Any snk_u_ZuZupow_Zu(Any other);
 
-    // L180: def __rpow__(self, other):
+    // L184: def __rpow__(self, other):
     SNK_SMALL Any snk_u_ZuZurpow_Zu(Any other);
 
-    // L183: def __lshift__(self, other):
+    // L187: def __lshift__(self, other):
     Any snk_u_ZuZulshift_Zu(Any other);
 
-    // L186: def __rlshift__(self, other):
+    // L190: def __rlshift__(self, other):
     SNK_SMALL Any snk_u_ZuZurlshift_Zu(Any other);
 
-    // L189: def __rshift__(self, other):
+    // L193: def __rshift__(self, other):
     Any snk_u_ZuZurshift_Zu(Any other);
 
-    // L192: def __rrshift__(self, other):
+    // L196: def __rrshift__(self, other):
     SNK_SMALL Any snk_u_ZuZurrshift_Zu(Any other);
 
-    // L195: def __and__(self, other):
+    // L199: def __and__(self, other):
     Any snk_u_ZuZuand_Zu(Any other);
 
-    // L198: def __rand__(self, other):
+    // L202: def __rand__(self, other):
     SNK_SMALL Any snk_u_ZuZurand_Zu(Any other);
 
-    // L201: def __or__(self, other):
+    // L205: def __or__(self, other):
     Any snk_u_ZuZuor_Zu(Any other);
 
-    // L204: def __ror__(self, other):
+    // L208: def __ror__(self, other):
     SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
 
-    // L207: def __xor__(self, other):
+    // L211: def __xor__(self, other):
     Any snk_u_ZuZuxor_Zu(Any other);
 
-    // L210: def __rxor__(self, other):
+    // L214: def __rxor__(self, other):
     SNK_SMALL Any snk_u_ZuZurxor_Zu(Any other);
 
-    // L213: def __divmod__(self, other):
+    // L217: def __divmod__(self, other):
     SNK_SMALL Any snk_u_ZuZudivmod_Zu(Any other);
 
-    // L216: def __rdivmod__(self, other):
+    // L220: def __rdivmod__(self, other):
     SNK_SMALL Any snk_u_ZuZurdivmod_Zu(Any other);
 
-    // L220: def real(self):
+    // L224: def real(self):
     SNK_SMALL Any real();
 
-    // L224: def imag(self):
+    // L228: def imag(self):
     SNK_SMALL Any imag();
 
-    // L228: def numerator(self):
+    // L232: def numerator(self):
     SNK_SMALL Any numerator();
 
-    // L232: def denominator(self):
+    // L236: def denominator(self):
     SNK_SMALL Any denominator();
 
-    // L235: def conjugate(self):
+    // L239: def conjugate(self):
     SNK_SMALL Any conjugate();
 
-    // L238: def is_integer(self):
+    // L242: def is_integer(self):
     SNK_SMALL Any is_integer();
 
-    // L241: def as_integer_ratio(self):
+    // L245: def as_integer_ratio(self):
     SNK_SMALL Any as_integer_ratio();
 
-    // L244: def bit_length(self):
+    // L248: def bit_length(self):
     SNK_SMALL Any bit_length();
 
-    // L247: def bit_count(self):
+    // L251: def bit_count(self):
     SNK_SMALL Any bit_count();
 
-    // L250: def to_bytes(self, *args, **kwds):
+    // L254: def to_bytes(self, *args, **kwds):
     SNK_SMALL Any to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
     void trace_fields(py::Tracer& t) const;
@@ -265,7 +257,7 @@ struct IntEnum : Enum {
 inline std::uint64_t hash_key(IntEnum* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(IntEnum* a, IntEnum* b) { return py::py_eq(a, b); }
 
-// L254: class StrEnum(Enum):
+// L258: class StrEnum(Enum):
 // Its members are strs, as an IntEnum's are ints.
 struct StrEnum : Enum {
     static const py::GcType gc_type;
@@ -273,196 +265,200 @@ struct StrEnum : Enum {
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
-    // L257: def __str__(self):
+    // L262: def _auto_(members, name, start):
+    // auto(): the member's name in lower case.
+    SNK_SMALL Any _auto_(Any members, Any name, Any start) override;
+
+    // L266: def __str__(self):
     SNK_SMALL str str_() override;
 
-    // L260: def __format__(self, spec):
+    // L269: def __format__(self, spec):
     SNK_SMALL str format_(str spec);
 
-    // L263: def __hash__(self):
+    // L272: def __hash__(self):
     SNK_SMALL Int hash_() override;
 
-    // L266: def __len__(self):
+    // L275: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu();
 
-    // L269: def __iter__(self):
+    // L278: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L272: def __contains__(self, part):
+    // L281: def __contains__(self, part):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any part);
 
-    // L275: def __getitem__(self, key):
+    // L284: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key);
 
-    // L278: def __eq__(self, other):
+    // L287: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
-    // L281: def __ne__(self, other):
+    // L290: def __ne__(self, other):
     SNK_SMALL bool ne_(Any other) override;
 
-    // L284: def __lt__(self, other):
+    // L293: def __lt__(self, other):
     SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    // L287: def __le__(self, other):
+    // L296: def __le__(self, other):
     SNK_SMALL bool snk_u_ZuZule_Zu(Any other);
 
-    // L292: def __gt__(self, other):
+    // L301: def __gt__(self, other):
     SNK_SMALL bool snk_u_ZuZugt_Zu(Any other);
 
-    // L295: def __ge__(self, other):
+    // L304: def __ge__(self, other):
     SNK_SMALL bool snk_u_ZuZuge_Zu(Any other);
 
-    // L300: def __add__(self, other):
+    // L309: def __add__(self, other):
     SNK_SMALL Any operator+(Any other);
 
-    // L303: def __radd__(self, other):
+    // L312: def __radd__(self, other):
     SNK_SMALL Any snk_u_ZuZuradd_Zu(Any other);
 
-    // L306: def __mul__(self, n):
+    // L315: def __mul__(self, n):
     SNK_SMALL Any operator*(Any n);
 
-    // L309: def __rmul__(self, n):
+    // L318: def __rmul__(self, n):
     SNK_SMALL Any snk_u_ZuZurmul_Zu(Any n);
 
-    // L312: def __mod__(self, args):
+    // L321: def __mod__(self, args):
     SNK_SMALL Any snk_u_ZuZumod_Zu(Any args);
 
-    // L315: def capitalize(self, *args, **kwds):
+    // L324: def capitalize(self, *args, **kwds):
     SNK_SMALL Any capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L318: def casefold(self, *args, **kwds):
+    // L327: def casefold(self, *args, **kwds):
     SNK_SMALL Any casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L321: def center(self, *args, **kwds):
+    // L330: def center(self, *args, **kwds):
     SNK_SMALL Any center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L324: def count(self, *args, **kwds):
+    // L333: def count(self, *args, **kwds):
     SNK_SMALL Any count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L327: def encode(self, *args, **kwds):
+    // L336: def encode(self, *args, **kwds):
     SNK_SMALL Any encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L330: def endswith(self, *args, **kwds):
+    // L339: def endswith(self, *args, **kwds):
     SNK_SMALL Any endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L333: def expandtabs(self, *args, **kwds):
+    // L342: def expandtabs(self, *args, **kwds):
     SNK_SMALL Any expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L336: def find(self, *args, **kwds):
+    // L345: def find(self, *args, **kwds):
     SNK_SMALL Any find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L339: def format(self, *args, **kwds):
+    // L348: def format(self, *args, **kwds):
     SNK_SMALL Any format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L342: def format_map(self, *args, **kwds):
+    // L351: def format_map(self, *args, **kwds):
     SNK_SMALL Any format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L345: def index(self, *args, **kwds):
+    // L354: def index(self, *args, **kwds):
     SNK_SMALL Any index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L348: def isalnum(self, *args, **kwds):
+    // L357: def isalnum(self, *args, **kwds):
     SNK_SMALL Any isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L351: def isalpha(self, *args, **kwds):
+    // L360: def isalpha(self, *args, **kwds):
     SNK_SMALL Any isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L354: def isascii(self, *args, **kwds):
+    // L363: def isascii(self, *args, **kwds):
     SNK_SMALL Any isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L357: def isdecimal(self, *args, **kwds):
+    // L366: def isdecimal(self, *args, **kwds):
     SNK_SMALL Any isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L360: def isdigit(self, *args, **kwds):
+    // L369: def isdigit(self, *args, **kwds):
     SNK_SMALL Any isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L363: def isidentifier(self, *args, **kwds):
+    // L372: def isidentifier(self, *args, **kwds):
     SNK_SMALL Any isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L366: def islower(self, *args, **kwds):
+    // L375: def islower(self, *args, **kwds):
     SNK_SMALL Any islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L369: def isnumeric(self, *args, **kwds):
+    // L378: def isnumeric(self, *args, **kwds):
     SNK_SMALL Any isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L372: def isprintable(self, *args, **kwds):
+    // L381: def isprintable(self, *args, **kwds):
     SNK_SMALL Any isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L375: def isspace(self, *args, **kwds):
+    // L384: def isspace(self, *args, **kwds):
     SNK_SMALL Any isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L378: def istitle(self, *args, **kwds):
+    // L387: def istitle(self, *args, **kwds):
     SNK_SMALL Any istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L381: def isupper(self, *args, **kwds):
+    // L390: def isupper(self, *args, **kwds):
     SNK_SMALL Any isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L384: def join(self, *args, **kwds):
+    // L393: def join(self, *args, **kwds):
     SNK_SMALL Any join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L387: def ljust(self, *args, **kwds):
+    // L396: def ljust(self, *args, **kwds):
     SNK_SMALL Any ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L390: def lower(self, *args, **kwds):
+    // L399: def lower(self, *args, **kwds):
     SNK_SMALL Any lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L393: def lstrip(self, *args, **kwds):
+    // L402: def lstrip(self, *args, **kwds):
     SNK_SMALL Any lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L396: def partition(self, *args, **kwds):
+    // L405: def partition(self, *args, **kwds):
     SNK_SMALL Any partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L399: def removeprefix(self, *args, **kwds):
+    // L408: def removeprefix(self, *args, **kwds):
     SNK_SMALL Any removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L402: def removesuffix(self, *args, **kwds):
+    // L411: def removesuffix(self, *args, **kwds):
     SNK_SMALL Any removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L405: def replace(self, *args, **kwds):
+    // L414: def replace(self, *args, **kwds):
     SNK_SMALL Any replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L408: def rfind(self, *args, **kwds):
+    // L417: def rfind(self, *args, **kwds):
     SNK_SMALL Any rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L411: def rindex(self, *args, **kwds):
+    // L420: def rindex(self, *args, **kwds):
     SNK_SMALL Any rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L414: def rjust(self, *args, **kwds):
+    // L423: def rjust(self, *args, **kwds):
     SNK_SMALL Any rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L417: def rpartition(self, *args, **kwds):
+    // L426: def rpartition(self, *args, **kwds):
     SNK_SMALL Any rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L420: def rsplit(self, *args, **kwds):
+    // L429: def rsplit(self, *args, **kwds):
     SNK_SMALL Any rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L423: def rstrip(self, *args, **kwds):
+    // L432: def rstrip(self, *args, **kwds):
     SNK_SMALL Any rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L426: def split(self, *args, **kwds):
+    // L435: def split(self, *args, **kwds):
     SNK_SMALL Any split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L429: def splitlines(self, *args, **kwds):
+    // L438: def splitlines(self, *args, **kwds):
     SNK_SMALL Any splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L432: def startswith(self, *args, **kwds):
+    // L441: def startswith(self, *args, **kwds):
     SNK_SMALL Any startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L435: def strip(self, *args, **kwds):
+    // L444: def strip(self, *args, **kwds):
     SNK_SMALL Any strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L438: def swapcase(self, *args, **kwds):
+    // L447: def swapcase(self, *args, **kwds):
     SNK_SMALL Any swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L441: def title(self, *args, **kwds):
+    // L450: def title(self, *args, **kwds):
     SNK_SMALL Any title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L444: def translate(self, *args, **kwds):
+    // L453: def translate(self, *args, **kwds):
     SNK_SMALL Any translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L447: def upper(self, *args, **kwds):
+    // L456: def upper(self, *args, **kwds):
     SNK_SMALL Any upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
-    // L450: def zfill(self, *args, **kwds):
+    // L459: def zfill(self, *args, **kwds):
     SNK_SMALL Any zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
 
     void trace_fields(py::Tracer& t) const;
@@ -470,26 +466,37 @@ struct StrEnum : Enum {
 inline std::uint64_t hash_key(StrEnum* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(StrEnum* a, StrEnum* b) { return py::py_eq(a, b); }
 
-// L65: def plain(v):
+// L69: def plain(v):
 // An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is.
 SNK_SMALL Any plain(Any v);
 
-// L70: def number(v) -> bool:
+// L74: def number(v) -> bool:
 SNK_SMALL bool number(Any v);
 
 // the names of class Enum for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Enum_fields_[] = {
-    py::dyn::any_field("_name_", [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_name_; }),
-    py::dyn::any_field("_value_", [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_value_;
-        }),
-    py::dyn::any_field("_sort_order_",
-        [](Object* o) -> Any* { return &static_cast<Enum*>(o)->_sort_order_; }),
+    {"_name_", [](Object* o) -> Any { return static_cast<Enum*>(o)->_name_; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Enum*>(o), &Enum::_name_,
+        &Enum::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Enum*>(o), &Enum::fields_set_,
+        0); }},
+    {"_value_", [](Object* o) -> Any { return static_cast<Enum*>(o)->_value_; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Enum*>(o), &Enum::_value_,
+        &Enum::fields_set_, 1) = py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Enum*>(o), &Enum::fields_set_,
+        1); }},
+    {"_sort_order_", [](Object* o) -> Any { return static_cast<Enum*>(o)->_sort_order_; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Enum*>(o), &Enum::_sort_order_,
+        &Enum::fields_set_, 2) = py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Enum*>(o), &Enum::fields_set_,
+        2); }},
 };
 inline const py::dyn::Param snk_dyn_Enum_params0_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const py::dyn::Param snk_dyn_Enum_params5_[] = {{"memo", 0, false}};
 inline const py::dyn::Param snk_dyn_Enum_params6_[] = {{"members", 0, false}, {"member", 0, false}};
-inline const py::dyn::Param snk_dyn_Enum_params7_[] = {{"members", 0, false}};
+inline const py::dyn::Param snk_dyn_Enum_params7_[] =
+        {{"members", 0, false}, {"name", 0, false}, {"start", 0, false}};
 inline const py::dyn::Method snk_dyn_Enum_methods_[] = {
     {"__init__", snk_dyn_Enum_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -512,9 +519,9 @@ inline const py::dyn::Method snk_dyn_Enum_methods_[] = {
     {"_add_", snk_dyn_Enum_params6_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Enum*>(o)->_add_(a[0], a[1]); }, true},
-    {"_auto_", snk_dyn_Enum_params7_, 1,
+    {"_auto_", snk_dyn_Enum_params7_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Enum*>(o)->_auto_(a[0]); }, true},
+         return static_cast<Enum*>(o)->_auto_(a[0], a[1], a[2]); }, true},
 };
 inline const py::dyn::Field snk_dyn_Enum_attrs_[] = {
     {"name", [](Object* o) -> Any { return py::box(static_cast<Enum*>(o)->name()); },
@@ -568,7 +575,7 @@ inline const py::dyn::Param snk_dyn_IntEnum_params44_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_IntEnum_params45_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_IntEnum_params46_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_IntEnum_params52_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Method snk_dyn_IntEnum_methods_[] = {
     {"__str__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -754,10 +761,11 @@ inline const py::dyn::ClassTable snk_dyn_IntEnum_{&IntEnum::descriptor, nullptr,
 inline const bool snk_dyn_IntEnum_registered_ = py::dyn::register_class(&snk_dyn_IntEnum_);
 
 // the names of class StrEnum for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_StrEnum_params1_[] = {{"spec", 0, false}};
-inline const py::dyn::Param snk_dyn_StrEnum_params5_[] = {{"part", 0, false}};
-inline const py::dyn::Param snk_dyn_StrEnum_params6_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_StrEnum_params7_[] = {{"other", 0, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params0_[] =
+        {{"members", 0, false}, {"name", 0, false}, {"start", 0, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params2_[] = {{"spec", 0, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params6_[] = {{"part", 0, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params7_[] = {{"key", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params8_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params9_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params10_[] = {{"other", 0, false}};
@@ -765,106 +773,110 @@ inline const py::dyn::Param snk_dyn_StrEnum_params11_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params12_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params13_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params14_[] = {{"other", 0, false}};
-inline const py::dyn::Param snk_dyn_StrEnum_params15_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params15_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params16_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_StrEnum_params17_[] = {{"args", 0, false}};
-inline const py::dyn::Param snk_dyn_StrEnum_params18_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params17_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_StrEnum_params18_[] = {{"args", 0, false}};
 inline const py::dyn::Param snk_dyn_StrEnum_params19_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params20_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params21_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params22_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params23_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params24_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params25_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params26_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params27_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params28_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params29_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params30_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params31_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params32_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params33_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params34_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params35_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params36_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params37_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params38_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params39_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params40_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params41_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params42_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params43_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params44_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params45_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params46_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params47_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params48_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params49_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params50_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params51_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params52_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params53_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params54_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params55_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params56_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params57_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params58_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params59_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params60_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params61_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params62_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Param snk_dyn_StrEnum_params63_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
+inline const py::dyn::Param snk_dyn_StrEnum_params64_[] =
+        {{"_dyn_args", 3, false}, {"_dyn_kwds", 4, true}};
 inline const py::dyn::Method snk_dyn_StrEnum_methods_[] = {
+    {"_auto_", snk_dyn_StrEnum_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<StrEnum*>(o)->_auto_(a[0], a[1], a[2]); }, true},
     {"__str__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->str_()); }},
-    {"__format__", snk_dyn_StrEnum_params1_, 1,
+    {"__format__", snk_dyn_StrEnum_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<StrEnum*>(o)->format_(a0_)); }},
@@ -877,226 +889,226 @@ inline const py::dyn::Method snk_dyn_StrEnum_methods_[] = {
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->snk_u_ZuZuiter_Zu(); }},
-    {"__contains__", snk_dyn_StrEnum_params5_, 1,
+    {"__contains__", snk_dyn_StrEnum_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
-    {"__getitem__", snk_dyn_StrEnum_params6_, 1,
+    {"__getitem__", snk_dyn_StrEnum_params7_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
-    {"__eq__", snk_dyn_StrEnum_params7_, 1,
+    {"__eq__", snk_dyn_StrEnum_params8_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->eq_(a[0])); }},
-    {"__ne__", snk_dyn_StrEnum_params8_, 1,
+    {"__ne__", snk_dyn_StrEnum_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->ne_(a[0])); }},
-    {"__lt__", snk_dyn_StrEnum_params9_, 1,
+    {"__lt__", snk_dyn_StrEnum_params10_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->snk_u_ZuZult_Zu(a[0])); }},
-    {"__le__", snk_dyn_StrEnum_params10_, 1,
+    {"__le__", snk_dyn_StrEnum_params11_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->snk_u_ZuZule_Zu(a[0])); }},
-    {"__gt__", snk_dyn_StrEnum_params11_, 1,
+    {"__gt__", snk_dyn_StrEnum_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->snk_u_ZuZugt_Zu(a[0])); }},
-    {"__ge__", snk_dyn_StrEnum_params12_, 1,
+    {"__ge__", snk_dyn_StrEnum_params13_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<StrEnum*>(o)->snk_u_ZuZuge_Zu(a[0])); }},
-    {"__add__", snk_dyn_StrEnum_params13_, 1,
+    {"__add__", snk_dyn_StrEnum_params14_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->operator+(a[0]); }},
-    {"__radd__", snk_dyn_StrEnum_params14_, 1,
+    {"__radd__", snk_dyn_StrEnum_params15_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->snk_u_ZuZuradd_Zu(a[0]); }},
-    {"__mul__", snk_dyn_StrEnum_params15_, 1,
+    {"__mul__", snk_dyn_StrEnum_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->operator*(a[0]); }},
-    {"__rmul__", snk_dyn_StrEnum_params16_, 1,
+    {"__rmul__", snk_dyn_StrEnum_params17_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->snk_u_ZuZurmul_Zu(a[0]); }},
-    {"__mod__", snk_dyn_StrEnum_params17_, 1,
+    {"__mod__", snk_dyn_StrEnum_params18_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<StrEnum*>(o)->snk_u_ZuZumod_Zu(a[0]); }},
-    {"capitalize", snk_dyn_StrEnum_params18_, 2,
+    {"capitalize", snk_dyn_StrEnum_params19_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->capitalize(a0_, a1_); }},
-    {"casefold", snk_dyn_StrEnum_params19_, 2,
+    {"casefold", snk_dyn_StrEnum_params20_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->casefold(a0_, a1_); }},
-    {"center", snk_dyn_StrEnum_params20_, 2,
+    {"center", snk_dyn_StrEnum_params21_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->center(a0_, a1_); }},
-    {"count", snk_dyn_StrEnum_params21_, 2,
+    {"count", snk_dyn_StrEnum_params22_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->count(a0_, a1_); }},
-    {"encode", snk_dyn_StrEnum_params22_, 2,
+    {"encode", snk_dyn_StrEnum_params23_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->encode(a0_, a1_); }},
-    {"endswith", snk_dyn_StrEnum_params23_, 2,
+    {"endswith", snk_dyn_StrEnum_params24_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->endswith(a0_, a1_); }},
-    {"expandtabs", snk_dyn_StrEnum_params24_, 2,
+    {"expandtabs", snk_dyn_StrEnum_params25_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->expandtabs(a0_, a1_); }},
-    {"find", snk_dyn_StrEnum_params25_, 2,
+    {"find", snk_dyn_StrEnum_params26_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->find(a0_, a1_); }},
-    {"format", snk_dyn_StrEnum_params26_, 2,
+    {"format", snk_dyn_StrEnum_params27_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->format(a0_, a1_); }},
-    {"format_map", snk_dyn_StrEnum_params27_, 2,
+    {"format_map", snk_dyn_StrEnum_params28_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->format_map(a0_, a1_); }},
-    {"index", snk_dyn_StrEnum_params28_, 2,
+    {"index", snk_dyn_StrEnum_params29_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->index(a0_, a1_); }},
-    {"isalnum", snk_dyn_StrEnum_params29_, 2,
+    {"isalnum", snk_dyn_StrEnum_params30_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isalnum(a0_, a1_); }},
-    {"isalpha", snk_dyn_StrEnum_params30_, 2,
+    {"isalpha", snk_dyn_StrEnum_params31_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isalpha(a0_, a1_); }},
-    {"isascii", snk_dyn_StrEnum_params31_, 2,
+    {"isascii", snk_dyn_StrEnum_params32_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isascii_(a0_, a1_); }},
-    {"isdecimal", snk_dyn_StrEnum_params32_, 2,
+    {"isdecimal", snk_dyn_StrEnum_params33_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isdecimal(a0_, a1_); }},
-    {"isdigit", snk_dyn_StrEnum_params33_, 2,
+    {"isdigit", snk_dyn_StrEnum_params34_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isdigit(a0_, a1_); }},
-    {"isidentifier", snk_dyn_StrEnum_params34_, 2,
+    {"isidentifier", snk_dyn_StrEnum_params35_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isidentifier(a0_, a1_); }},
-    {"islower", snk_dyn_StrEnum_params35_, 2,
+    {"islower", snk_dyn_StrEnum_params36_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->islower(a0_, a1_); }},
-    {"isnumeric", snk_dyn_StrEnum_params36_, 2,
+    {"isnumeric", snk_dyn_StrEnum_params37_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isnumeric(a0_, a1_); }},
-    {"isprintable", snk_dyn_StrEnum_params37_, 2,
+    {"isprintable", snk_dyn_StrEnum_params38_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isprintable(a0_, a1_); }},
-    {"isspace", snk_dyn_StrEnum_params38_, 2,
+    {"isspace", snk_dyn_StrEnum_params39_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isspace(a0_, a1_); }},
-    {"istitle", snk_dyn_StrEnum_params39_, 2,
+    {"istitle", snk_dyn_StrEnum_params40_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->istitle(a0_, a1_); }},
-    {"isupper", snk_dyn_StrEnum_params40_, 2,
+    {"isupper", snk_dyn_StrEnum_params41_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->isupper(a0_, a1_); }},
-    {"join", snk_dyn_StrEnum_params41_, 2,
+    {"join", snk_dyn_StrEnum_params42_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->join(a0_, a1_); }},
-    {"ljust", snk_dyn_StrEnum_params42_, 2,
+    {"ljust", snk_dyn_StrEnum_params43_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->ljust(a0_, a1_); }},
-    {"lower", snk_dyn_StrEnum_params43_, 2,
+    {"lower", snk_dyn_StrEnum_params44_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->lower(a0_, a1_); }},
-    {"lstrip", snk_dyn_StrEnum_params44_, 2,
+    {"lstrip", snk_dyn_StrEnum_params45_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->lstrip(a0_, a1_); }},
-    {"partition", snk_dyn_StrEnum_params45_, 2,
+    {"partition", snk_dyn_StrEnum_params46_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->partition(a0_, a1_); }},
-    {"removeprefix", snk_dyn_StrEnum_params46_, 2,
+    {"removeprefix", snk_dyn_StrEnum_params47_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->removeprefix(a0_, a1_); }},
-    {"removesuffix", snk_dyn_StrEnum_params47_, 2,
+    {"removesuffix", snk_dyn_StrEnum_params48_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->removesuffix(a0_, a1_); }},
-    {"replace", snk_dyn_StrEnum_params48_, 2,
+    {"replace", snk_dyn_StrEnum_params49_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->replace(a0_, a1_); }},
-    {"rfind", snk_dyn_StrEnum_params49_, 2,
+    {"rfind", snk_dyn_StrEnum_params50_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->rfind(a0_, a1_); }},
-    {"rindex", snk_dyn_StrEnum_params50_, 2,
+    {"rindex", snk_dyn_StrEnum_params51_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->rindex(a0_, a1_); }},
-    {"rjust", snk_dyn_StrEnum_params51_, 2,
+    {"rjust", snk_dyn_StrEnum_params52_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->rjust(a0_, a1_); }},
-    {"rpartition", snk_dyn_StrEnum_params52_, 2,
+    {"rpartition", snk_dyn_StrEnum_params53_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->rpartition(a0_, a1_); }},
-    {"rsplit", snk_dyn_StrEnum_params53_, 2,
+    {"rsplit", snk_dyn_StrEnum_params54_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->rsplit(a0_, a1_); }},
-    {"rstrip", snk_dyn_StrEnum_params54_, 2,
+    {"rstrip", snk_dyn_StrEnum_params55_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->rstrip(a0_, a1_); }},
-    {"split", snk_dyn_StrEnum_params55_, 2,
+    {"split", snk_dyn_StrEnum_params56_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->split(a0_, a1_); }},
-    {"splitlines", snk_dyn_StrEnum_params56_, 2,
+    {"splitlines", snk_dyn_StrEnum_params57_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->splitlines(a0_, a1_); }},
-    {"startswith", snk_dyn_StrEnum_params57_, 2,
+    {"startswith", snk_dyn_StrEnum_params58_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->startswith(a0_, a1_); }},
-    {"strip", snk_dyn_StrEnum_params58_, 2,
+    {"strip", snk_dyn_StrEnum_params59_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->strip(a0_, a1_); }},
-    {"swapcase", snk_dyn_StrEnum_params59_, 2,
+    {"swapcase", snk_dyn_StrEnum_params60_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->swapcase(a0_, a1_); }},
-    {"title", snk_dyn_StrEnum_params60_, 2,
+    {"title", snk_dyn_StrEnum_params61_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->title(a0_, a1_); }},
-    {"translate", snk_dyn_StrEnum_params61_, 2,
+    {"translate", snk_dyn_StrEnum_params62_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->translate(a0_, a1_); }},
-    {"upper", snk_dyn_StrEnum_params62_, 2,
+    {"upper", snk_dyn_StrEnum_params63_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->upper(a0_, a1_); }},
-    {"zfill", snk_dyn_StrEnum_params63_, 2,
+    {"zfill", snk_dyn_StrEnum_params64_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
         if (py::raised()) return Any(); return static_cast<StrEnum*>(o)->zfill(a0_, a1_); }},
@@ -1104,7 +1116,7 @@ inline const py::dyn::Method snk_dyn_StrEnum_methods_[] = {
 inline const py::dyn::Param snk_dyn_StrEnum_init_[] =
         {{"member_name_", 0, false}, {"member_value_", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_StrEnum_{&StrEnum::descriptor, nullptr, 0,
-        snk_dyn_StrEnum_methods_, 64, nullptr, 0, nullptr, snk_dyn_StrEnum_init_, 2,
+        snk_dyn_StrEnum_methods_, 65, nullptr, 0, nullptr, snk_dyn_StrEnum_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<StrEnum>(), a[0], a[1]))); },
         "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<StrEnum>};

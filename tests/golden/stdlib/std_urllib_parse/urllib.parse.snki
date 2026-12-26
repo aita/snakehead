@@ -2,7 +2,7 @@ snakehead-interface 1
 module urllib.parse (../../stdlib/urllib/parse.py)
 imports 
 def _encode(s: str, encoding: str, errors: str) -> bytes: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes s, encoding
-def _decode(data: bytes, encoding: str, errors: str) -> str: may raise UnicodeDecodeError, LookupError, ValueError; may allocate; escapes encoding
+def _decode(data: bytes, encoding: str, errors: str) -> str: may raise UnicodeDecodeError, UnicodeEncodeError, LookupError, ValueError; may allocate; escapes encoding
 def quote_from_bytes(bs: bytes, safe: str) -> str: may raise ValueError, IndexError; may allocate
 def quote(string: bytes | str, safe: str, encoding: str | None, errors: str | None) -> str: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate; escapes string, encoding
 def quote_plus(string: bytes | str, safe: str, encoding: str | None, errors: str | None) -> str: may raise UnicodeEncodeError, LookupError, ValueError, TypeError, IndexError; may allocate; escapes string, encoding

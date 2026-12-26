@@ -1,0 +1,17 @@
+snakehead-interface 1
+module dynamic_enum_call (dynamic_enum_call.py)
+imports _enum
+class Thing(_enum.Enum): heap
+class Colour(_enum.Enum): heap
+class Size(_enum.IntEnum): heap
+class Word(_enum.StrEnum): heap
+class Pair(_enum.Enum): heap
+class Mapped(_enum.Enum): heap
+class Named(_enum.Enum): heap
+class Loud(_enum.Enum): heap
+  def shout() -> str: may raise AttributeError, TypeError, RecursionError; may allocate
+class Animal(Loud): heap
+class Tag(_enum.StrEnum): heap
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface a88e782b71a82d71edc09693e3d23a01

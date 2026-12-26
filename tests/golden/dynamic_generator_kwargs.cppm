@@ -299,11 +299,11 @@ void snk_h_start();
 
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_S_params0_[] =
-        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"b", 2, true}, {"_dyn_kw", 4, false}};
-inline const py::dyn::Param snk_dyn_S_params1_[] = {{"_dyn_kw", 4, false}};
-inline const py::dyn::Param snk_dyn_S_params2_[] = {{"_dyn_kw", 4, false}};
+        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"b", 2, true}, {"_dyn_kw", 4, true}};
+inline const py::dyn::Param snk_dyn_S_params1_[] = {{"_dyn_kw", 4, true}};
+inline const py::dyn::Param snk_dyn_S_params2_[] = {{"_dyn_kw", 4, true}};
 inline const py::dyn::Param snk_dyn_S_params3_[] = {{"_dyn_kw", 4, false}};
-inline const py::dyn::Param snk_dyn_S_params4_[] = {{"_dyn_a", 3, false}, {"_dyn_kw", 4, false}};
+inline const py::dyn::Param snk_dyn_S_params4_[] = {{"_dyn_a", 3, false}, {"_dyn_kw", 4, true}};
 inline const py::dyn::Method snk_dyn_S_methods_[] = {
     {"g", snk_dyn_S_params0_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -338,7 +338,7 @@ inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Param snk_dyn_T_params0_[] =
-        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"_dyn_kw", 4, false}};
+        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"_dyn_kw", 4, true}};
 inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"g", snk_dyn_T_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

@@ -96,11 +96,12 @@ void snk_h_top()
                     (list<Any>) comp_6, (py::shadow::ErasedWide) held_4, (Any) i_2, (Any) held17,
                     (Any) held17_2, (Any) held17_3, (Any) held17_4, (Any) held17_5, (Any) held17_6,
                     (Any) held17_7, (Any) held17_8, (Any) held17_9, (Any) held17_10, (Any) tmp_4,
-                    (E*) self_1, (Any) _dyncls_E_members_1, (Any) tmp_5, (Any) _add_1, (E*) self_2,
-                    (Any) _dyncls_E_members_2, (Any) member_name, (Any) _dyncls_E_A_1, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) _add_2, (E*) self_3, (Any) _dyncls_E_members_3,
-                    (Any) member_name_1, (Int) sum_of_comp, (py::shadow::ErasedWide) held_5,
-                    (Int) A, (Any) member_value, (Any) tmp_9, (Any) _add_3, (Any) tmp_10);
+                    (E*) self_1, (Any) _dyncls_E_members_1, (E*) e_1, (Any) tmp_5, (Any) _add_1,
+                    (E*) self_2, (Any) _dyncls_E_members_2, (Any) member_name, (Any) _dyncls_E_A_1,
+                    (Any) tmp_6, (Any) tmp_7, (E*) e_2, (Any) tmp_8, (Any) _add_2, (E*) self_3,
+                    (Any) _dyncls_E_members_3, (Any) member_name_1, (Int) sum_of_comp,
+                    (py::shadow::ErasedWide) held_5, (Int) A, (Any) member_value, (E*) e_3,
+                    (Any) tmp_9, (Any) _add_3, (Any) tmp_10);
     dynamic_class_scope::snk_u_Zudyncls_CZd_x = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
     list<Any> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu8_8 = 0; ZuZu8_8 < 2; ZuZu8_8++) {  SNK_GC();
@@ -210,8 +211,9 @@ void snk_h_top()
     E* self_1 = py::class_object<E>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_E_members_1 = dynamic_class_scope::snk_u_Zudyncls_EZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_E_members_1);
-    Any tmp_5 = py::box(py::init(py::make<E>(), py::box(str("A")), py::box(Int(1))));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
+    E* e_1 = py::init_rooted(py::make<E>(), py::box(str("A")), py::box(Int(1)));
+            SNK_KEEP(e_1); SNK_CHECK_GC(19);
+    Any tmp_5 = py::box(e_1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
     Any _add_1 = E::_add_(_dyncls_E_members_1, tmp_5);  SNK_KEEP(_add_1); SNK_CHECK(19);
     dynamic_class_scope::snk_u_Zudyncls_EZd_A = py::stored_global<Any>(_add_1);  SNK_CHECK(19);
     dynamic_class_scope::snk_h_set_Zudyncls_EZd_A = true;
@@ -221,12 +223,10 @@ void snk_h_top()
             SNK_KEEP(_dyncls_E_members_2);
     Any member_name = py::box(str("B"));  SNK_KEEP(member_name); SNK_GC();
     Any _dyncls_E_A_1 = dynamic_class_scope::snk_u_Zudyncls_EZd_A;  SNK_KEEP(_dyncls_E_A_1);
-    Any tmp_6 = py::dyn::is_a<::snk::_enum::Enum>(_dyncls_E_A_1)
-            ? py::dyn::as_a<::snk::_enum::Enum>(_dyncls_E_A_1)->_value_
-            : py::dyn::getattr(site_value_1, _dyncls_E_A_1);  SNK_KEEP(tmp_6); SNK_CHECK(20);
+    Any tmp_6 = py::dyn::getattr(site_value_1, _dyncls_E_A_1);  SNK_KEEP(tmp_6); SNK_CHECK(20);
     Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
-    Any tmp_8 = py::box(py::init(py::make<E>(), member_name, tmp_7));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(20);
+    E* e_2 = py::init_rooted(py::make<E>(), member_name, tmp_7);  SNK_KEEP(e_2); SNK_CHECK_GC(20);
+    Any tmp_8 = py::box(e_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(20);
     Any _add_2 = E::_add_(_dyncls_E_members_2, tmp_8);  SNK_KEEP(_add_2); SNK_CHECK(20);
     dynamic_class_scope::snk_u_Zudyncls_EZd_B = py::stored_global<Any>(_add_2);  SNK_CHECK(20);
     dynamic_class_scope::snk_h_set_Zudyncls_EZd_B = true;
@@ -243,19 +243,20 @@ void snk_h_top()
         }
     }
     Any member_value = py::box(sum_of_comp);  SNK_KEEP(member_value); SNK_GC();
-    Any tmp_9 = py::box(py::init(py::make<E>(), member_name_1, member_value));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
+    E* e_3 = py::init_rooted(py::make<E>(), member_name_1, member_value);
+            SNK_KEEP(e_3); SNK_CHECK_GC(21);
+    Any tmp_9 = py::box(e_3);  SNK_KEEP(tmp_9); SNK_CHECK_GC(21);
     Any _add_3 = E::_add_(_dyncls_E_members_3, tmp_9);  SNK_KEEP(_add_3); SNK_CHECK(21);
     dynamic_class_scope::snk_u_Zudyncls_EZd_D = py::stored_global<Any>(_add_3);  SNK_CHECK(21);
     dynamic_class_scope::snk_h_set_Zudyncls_EZd_D = true;
     // L22: print(list(E))
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list", {py::box(&E::descriptor)});
             SNK_KEEP(tmp_10); SNK_DROP(_add_1, _add_2, _add_3, _dyncls_E_A_1, _dyncls_E_members_1);
-            SNK_DROP(_dyncls_E_members_2, _dyncls_E_members_3, member_name, member_name_1);
-            SNK_DROP(member_value, result_1, result_2, self_1, self_2, self_3, comp_3, comp_4);
-            SNK_DROP(comp_5, comp_6, comp, comp_2, held17_2, held17_3, held17_4, held17_5);
-            SNK_DROP(held17_6, held17_7, held17_8, held17_9, held17_10, held17, tmp_1, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(22);
+            SNK_DROP(_dyncls_E_members_2, _dyncls_E_members_3, e_1, e_2, e_3, member_name);
+            SNK_DROP(member_name_1, member_value, result_1, result_2, self_1, self_2, self_3);
+            SNK_DROP(comp_3, comp_4, comp_5, comp_6, comp, comp_2, held17_2, held17_3);
+            SNK_DROP(held17_4, held17_5, held17_6, held17_7, held17_8, held17_9, held17_10, held17);
+            SNK_DROP(tmp_1, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(22);
     py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(22);
 }
 

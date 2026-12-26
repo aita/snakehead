@@ -1,0 +1,9 @@
+snakehead-interface 1
+module struct_size_unset (struct_size_unset.py)
+imports struct_
+class S(struct_.Struct): heap
+  def __init__(x: str) -> None: may raise ValueError, AttributeError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, RecursionError; may allocate; escapes x
+def main() -> None: may raise AttributeError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, RecursionError, OverflowError, ValueError, MemoryError, IndexError, Exception, BufferError; may allocate
+def $init() -> None: may raise AttributeError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, RecursionError, OverflowError, ValueError, MemoryError, IndexError, Exception, BufferError; may allocate
+def $start() -> None: may raise AttributeError, UnicodeEncodeError, struct.error, TypeError, ZeroDivisionError, RecursionError, OverflowError, ValueError, MemoryError, IndexError, Exception, BufferError; may allocate
+cpp-interface 9649bf3cac9c487d4df9609c97d6d463

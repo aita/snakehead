@@ -44,8 +44,8 @@ class Future: heap
   def set_exception(exception: BaseException | None) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, TypeError, concurrent.futures._base.InvalidStateError, KeyError, BaseException, UnicodeEncodeError, LookupError, Exception, RecursionError, io.UnsupportedOperation, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self, exception
 def _install[T](fs: list[Future[T]], waiter: _Waiter[T]) -> list[Future[T]]: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError; may allocate; escapes waiter
 def _remove[T](fs: list[Future[T]], waiter: _Waiter[T]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, KeyError; may allocate; escapes waiter
-def _distinct[T](fs: Iterator[Future[T]]) -> list[Future[T]]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate
-def as_completed[T](fs: Iterator[Future[T]], timeout: float | None) -> Iterator[Future[T]]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate; escapes fs, timeout
+def _distinct[T](fs: Iterator[Future[T]]) -> list[Future[T]]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError, KeyError, AssertionError; may allocate
+def as_completed[T](fs: Iterator[Future[T]], timeout: float | None) -> Iterator[Future[T]]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError, KeyError, AssertionError; may allocate; escapes fs, timeout
 class DoneAndNotDoneFutures: heap
   field done: set[Future[T]]
   field not_done: set[Future[T]]
@@ -54,7 +54,7 @@ class DoneAndNotDoneFutures: heap
   def __iter__() -> Iterator[set[Future[T]]]: may allocate; escapes self
   def __len__() -> int: noalloc
   def __getitem__(i: int) -> set[Future[T]]: may raise IndexError; may allocate
-def wait[T](fs: Iterator[Future[T]], timeout: float | None, return_when: str) -> DoneAndNotDoneFutures[T]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, TimeoutError, KeyError, AssertionError; may allocate
+def wait[T](fs: Iterator[Future[T]], timeout: float | None, return_when: str) -> DoneAndNotDoneFutures[T]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError, KeyError, AssertionError; may allocate
 def DoneAndNotDoneFutures___iter__[T](self: DoneAndNotDoneFutures[T]) -> Iterator[set[Future[T]]]: generator; noalloc; escapes self
 def $init() -> None: may allocate
 cpp-interface aa72e4961160404a330832a2c3c8c4e0

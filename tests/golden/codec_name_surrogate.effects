@@ -1,0 +1,4 @@
+tell: may raise LookupError; may allocate: line 6 allocates a bytes
+main: may raise LookupError; may allocate: line 16 calls tell, which allocates a bytes (line 6)
+$init: may raise LookupError; may allocate: line 23 calls main, which calls tell, which allocates a bytes (line 6)
+$start: may raise LookupError; may allocate: line 23 calls $init, which calls main, which calls tell, which allocates a bytes (line 6)

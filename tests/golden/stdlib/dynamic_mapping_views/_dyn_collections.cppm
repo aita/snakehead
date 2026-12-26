@@ -1037,7 +1037,7 @@ inline const py::dyn::Param snk_dyn_ChainMap_params3_[] = {{"key", 0, false}, {"
 inline const py::dyn::Param snk_dyn_ChainMap_params7_[] = {{"key", 0, false}};
 inline const py::dyn::Param snk_dyn_ChainMap_params13_[] = {{"other", 0, false}};
 inline const py::dyn::Param snk_dyn_ChainMap_params14_[] =
-        {{"m", 0, true}, {"_dyn_kwargs", 4, false}};
+        {{"m", 0, true}, {"_dyn_kwargs", 4, true}};
 inline const py::dyn::Param snk_dyn_ChainMap_params15_[] =
         {{"iterable", 1, false}, {"value", 1, true}};
 inline const py::dyn::Param snk_dyn_ChainMap_params18_[] = {{"key", 0, false}, {"value", 0, false}};

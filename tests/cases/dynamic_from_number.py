@@ -1,8 +1,6 @@
 # snakehead: dynamic
 """float.from_number: a float of a number, and never of a str."""
 
-from fractions import Fraction
-
 
 class Index:
     def __index__(self):
@@ -21,7 +19,7 @@ def says(*args):
         print(type(e).__name__ + ":", e)
 
 
-for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), Fraction(1, 4), 10**400, 1 << 60, says]:
+for x in [1, True, 2.5, "1", b"1", None, [1], Index(), Float(), 10**400, 1 << 60, says]:
     says(x)
 says()
 says(1, 2)

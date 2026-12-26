@@ -33,7 +33,7 @@ void t0()
     SNK_ROOTS((Int) part_struct_value5, (bytearray) part_struct_out, (bytes) part_struct_struct,
             (bytes) b, (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (bytes) tmp_2,
             (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (Int) tmp_6, (bytes) tmp_7,
-            (std::tuple<Int, bytes, Int, Int, Int>) part_struct_struct_3, (Int) snk_u,
+            (std::tuple<Int, bytes, Int, Int, Int>) part_struct_struct_3, (Int) attribute_value_11,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (Int) part_struct_value5_2, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (Int) tmp_11, (bytes) tmp_12,
@@ -102,10 +102,20 @@ void t0()
         std::tuple<Int, bytes, Int, Int, Int> part_struct_struct_3 =
                 std::tuple<Int, bytes, Int, Int, Int>{tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};
                 SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_7);
-        Int snk_u = std_struct_layouts::S0->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_11 = std_struct_layouts::S0;
+        Int attribute_value_11;  SNK_KEEP(attribute_value_11);
+        if (py::field_is_set(attribute_of_11, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_11, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 36);
+            attribute_value_11 = py::get_field(attribute_of_11, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_11);
+        } else {
+            attribute_value_11 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_11);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@ b2sH2Q0x"});  SNK_CHECK(36);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_11, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(36);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L38: print(type(e).__name__, e)
@@ -290,9 +300,9 @@ void t1()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (bytes) part_struct_buffer, (Int) part_struct_at, (bytes) tmp_1,
             (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (bytes) tmp_3,
-            (std::pair<bytes, double>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
-            (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (bytes) tmp_5,
+            (std::pair<bytes, double>) part_struct_struct_3, (Int) attribute_value_9,
+            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
+            (str) print_arg0_2, (bytearray) part_struct_buffer_4, (bytes) tmp_5,
             (std::pair<bytes, double>) part_struct_struct_4, (str) tmp_7,
             (std::pair<bytes, double>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::pair<bytes, double>>) part_struct_all, (Int) part_struct_record_from_1,
@@ -332,10 +342,20 @@ void t1()
                 SNK_DROP(part_struct_buffer_2);
         std::pair<bytes, double> part_struct_struct_3 = std::pair<bytes, double>{tmp_3, tmp_4};
                 SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_3);
-        Int snk_u = std_struct_layouts::S1->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S1;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 61);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@s1d"});  SNK_CHECK(61);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(61);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L63: print(type(e).__name__, e)
@@ -480,7 +500,7 @@ void t2()
     SNK_DEF("t2", 81, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (Int) part_struct_at, (Int) tmp_1, (bytes) tmp_2, (Int) part_struct_at_2, (Int) tmp_3,
-            (bytes) tmp_4, (std::pair<Int, bytes>) part_struct_struct_3, (Int) snk_u,
+            (bytes) tmp_4, (std::pair<Int, bytes>) part_struct_struct_3, (Int) attribute_value_9,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (Int) tmp_5, (bytes) tmp_6,
             (std::pair<Int, bytes>) part_struct_struct_4, (str) tmp_7, (str) tmp_8,
@@ -524,10 +544,20 @@ void t2()
                 SNK_KEEP(tmp_4); SNK_GC();
         std::pair<Int, bytes> part_struct_struct_3 = std::pair<Int, bytes>{tmp_3, tmp_4};
                 SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_4);
-        Int snk_u = std_struct_layouts::S2->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S2;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 86);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">I1p"});  SNK_CHECK(86);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(86);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L88: print(type(e).__name__, e)
@@ -674,7 +704,7 @@ void t3()
             (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2,
             (bytes) tmp_3, (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (Int) tmp_5,
             (Int) tmp_6, (bytes) tmp_7, (std::tuple<Int, Int, bytes, Int>) part_struct_struct_3,
-            (Int) snk_u, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
             (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (Int) tmp_9, (Int) tmp_10, (bytes) tmp_11,
             (std::tuple<Int, Int, bytes, Int>) part_struct_struct_4, (str) tmp_13, (str) tmp_14,
@@ -733,10 +763,20 @@ void t3()
         std::tuple<Int, Int, bytes, Int> part_struct_struct_3 =
                 std::tuple<Int, Int, bytes, Int>{tmp_5, tmp_6, tmp_7, tmp_8};
                 SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_7);
-        Int snk_u = std_struct_layouts::S3->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S3;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 111);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">2qp 0Ql"});  SNK_CHECK(111);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(111);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L113: print(type(e).__name__, e)
@@ -913,9 +953,9 @@ void t4()
 {
     SNK_DEF("t4", 131, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<double, Int, Int, Int, double, double>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<double, Int, Int, Int, double, double>) part_struct_struct_3,
+            (Int) attribute_value_11, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<double, Int, Int, Int, double, double>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<double, Int, Int, Int, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -976,10 +1016,20 @@ void t4()
         std::tuple<double, Int, Int, Int, double, double> part_struct_struct_3 =
                 std::tuple<double, Int, Int, Int, double, double>{tmp_7, tmp_8, tmp_9, tmp_10,
                 tmp_11, tmp_12};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S4->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_11 = std_struct_layouts::S4;
+        Int attribute_value_11;  SNK_KEEP(attribute_value_11);
+        if (py::field_is_set(attribute_of_11, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_11, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 136);
+            attribute_value_11 = py::get_field(attribute_of_11, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_11);
+        } else {
+            attribute_value_11 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_11);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "< d3L2f"});  SNK_CHECK(136);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_11, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(136);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L138: print(type(e).__name__, e)
@@ -1162,8 +1212,8 @@ void t5()
 {
     SNK_DEF("t5", 156, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0, (list<Int>) comp,
-            (bytearray) buf, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<Int>) part_struct_struct_3, (Int) attribute_value_9, (str) print_arg0,
+            (list<Int>) comp, (bytearray) buf, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<Int>) part_struct_struct_4, (str) tmp_1, (str) tmp_2, (std::tuple<Int>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<Int>>) part_struct_all, (Int) part_struct_record_from_1,
@@ -1195,10 +1245,20 @@ void t5()
         std::tuple<Int> part_struct_struct_3 =
                 std::tuple<Int>{py::structs::read_int(part_struct_buffer_2, part_struct_at_2, 2,
                 true)};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S5->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S5;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 161);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "h0h"});  SNK_CHECK(161);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(161);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L163: print(type(e).__name__, e)
@@ -1329,9 +1389,9 @@ void t6()
 {
     SNK_DEF("t6", 181, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<double, double, Int, Int, double>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<double, double, Int, Int, double>) part_struct_struct_3,
+            (Int) attribute_value_11, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<double, double, Int, Int, double>) part_struct_struct_4, (str) tmp_16,
             (str) tmp_17, (std::tuple<double, double, Int, Int, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -1385,10 +1445,20 @@ void t6()
         std::tuple<double, double, Int, Int, double> part_struct_struct_3 =
                 std::tuple<double, double, Int, Int, double>{tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};
                 SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S6->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_11 = std_struct_layouts::S6;
+        Int attribute_value_11;  SNK_KEEP(attribute_value_11);
+        if (py::field_is_set(attribute_of_11, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_11, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 186);
+            attribute_value_11 = py::get_field(attribute_of_11, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_11);
+        } else {
+            attribute_value_11 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_11);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=2fil1d"});  SNK_CHECK(186);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_11, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(186);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L188: print(type(e).__name__, e)
@@ -1561,7 +1631,7 @@ void t7()
 {
     SNK_DEF("t7", 206, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::pair<Int, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
+            (std::pair<Int, Int>) part_struct_struct_3, (Int) attribute_value_9, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4, (std::pair<Int, Int>) part_struct_struct_5,
             (str) tmp_7, (str) tmp_8, (std::pair<Int, Int>) x, (list<Int>) comp_2,
@@ -1599,10 +1669,20 @@ void t7()
         Int tmp_4 = py::structs::read_int(part_struct_buffer_2, part_struct_at_2 + 2, 1, false);
         std::pair<Int, Int> part_struct_struct_3 = std::pair<Int, Int>{tmp_3, tmp_4};
                 SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S7->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S7;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 211);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "!0f0cHb 0I"});  SNK_CHECK(211);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(211);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L213: print(type(e).__name__, e)
@@ -1753,9 +1833,9 @@ void t8()
 {
     SNK_DEF("t8", 231, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<Int, double, double, double>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<Int, double, double, double>) part_struct_struct_3,
+            (Int) attribute_value_10, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<Int, double, double, double>) part_struct_struct_4, (str) tmp_13,
             (str) tmp_14, (std::tuple<Int, double, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -1804,10 +1884,20 @@ void t8()
         std::tuple<Int, double, double, double> part_struct_struct_3 =
                 std::tuple<Int, double, double, double>{tmp_5, tmp_6, tmp_7, tmp_8};
                 SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S8->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S8;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 236);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<q 3d"});  SNK_CHECK(236);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(236);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L238: print(type(e).__name__, e)
@@ -1968,7 +2058,7 @@ void t9()
     SNK_DEF("t9", 256, void);
     SNK_ROOTS((Int) part_struct_value2, (bytearray) part_struct_out, (bytes) part_struct_struct,
             (bytes) b, (std::tuple<bool, Int, Int, Int, Int, Int, Int>) part_struct_struct_3,
-            (Int) snk_u, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (Int) attribute_value_10, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
             (bytearray) part_struct_buffer_3, (Int) part_struct_value2_2, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4,
             (std::tuple<bool, Int, Int, Int, Int, Int, Int>) part_struct_struct_5, (str) tmp_22,
@@ -2035,10 +2125,20 @@ void t9()
         std::tuple<bool, Int, Int, Int, Int, Int, Int> part_struct_struct_3 =
                 std::tuple<bool, Int, Int, Int, Int, Int, Int>{tmp_8, tmp_9, tmp_10, tmp_11, tmp_12,
                 tmp_13, tmp_14};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S9->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S9;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 261);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=? 0i3Q2L L"});  SNK_CHECK(261);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(261);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L263: print(type(e).__name__, e)
@@ -2260,8 +2360,8 @@ void t10()
 {
     SNK_DEF("t10", 281, void);
     SNK_ROOTS((Int) part_struct_value2, (bytearray) part_struct_out, (bytes) part_struct_struct,
-            (bytes) b, (std::pair<double, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
-            (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
+            (bytes) b, (std::pair<double, Int>) part_struct_struct_3, (Int) attribute_value_10,
+            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (Int) part_struct_value2_2, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::pair<double, Int>) part_struct_struct_4, (str) tmp_7, (str) tmp_8,
             (std::pair<double, Int>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
@@ -2303,10 +2403,20 @@ void t10()
         Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 8, 8, true);
         std::pair<double, Int> part_struct_struct_3 = std::pair<double, Int>{tmp_3, tmp_4};
                 SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S10->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S10;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 286);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@fQ"});  SNK_CHECK(286);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(286);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L288: print(type(e).__name__, e)
@@ -2457,11 +2567,11 @@ void t11()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) _char_1, (bytes) part_struct_struct, (bytes) b,
             (bytes) part_struct_buffer, (Int) part_struct_at,
             (std::tuple<bytes>) part_struct_struct_2, (bytes) part_struct_buffer_2,
-            (Int) part_struct_at_2, (std::tuple<bytes>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (bytes) _char_2, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (std::tuple<bytes>) part_struct_struct_4, (str) tmp_1, (std::tuple<bytes>) x,
-            (list<Int>) comp_2, (bytes) part_struct_buffer_5,
+            (Int) part_struct_at_2, (std::tuple<bytes>) part_struct_struct_3,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (bytes) _char_2, (str) print_arg0_2,
+            (bytearray) part_struct_buffer_4, (std::tuple<bytes>) part_struct_struct_4, (str) tmp_1,
+            (std::tuple<bytes>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<bytes>>) part_struct_all, (Int) part_struct_record_from_1,
             (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
             (Int) part_struct_record_big_1, (Iterator<std::tuple<bytes>>*) part_struct_struct_5,
@@ -2493,10 +2603,20 @@ void t11()
         std::tuple<bytes> part_struct_struct_3 =
                 std::tuple<bytes>{py::structs::read_bytes(part_struct_buffer_2, part_struct_at_2,
                 1)};  SNK_KEEP(part_struct_struct_3); SNK_DROP(part_struct_buffer_2); SNK_GC();
-        Int snk_u = std_struct_layouts::S11->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S11;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 311);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=1c"});  SNK_CHECK(311);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(311);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L313: print(type(e).__name__, e)
@@ -2632,13 +2752,14 @@ void t12()
 {
     SNK_DEF("t12", 331, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::pair<double, double>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
-            (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::pair<double, double>) part_struct_struct_4,
-            (str) tmp_7, (std::pair<double, double>) x, (list<Int>) comp_2,
-            (bytes) part_struct_buffer_5, (list<std::pair<double, double>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (std::pair<double, double>) part_struct_struct_3, (Int) attribute_value_10,
+            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
+            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::pair<double, double>) part_struct_struct_4, (str) tmp_7,
+            (std::pair<double, double>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
+            (list<std::pair<double, double>>) part_struct_all, (Int) part_struct_record_from_1,
+            (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
+            (Int) part_struct_record_big_1,
             (Iterator<std::pair<double, double>>*) part_struct_struct_5,
             (Iterator<std::pair<double, double>>*) generator_1, (str) tmp_12);
 
@@ -2670,10 +2791,20 @@ void t12()
         double tmp_4 = py::structs::read_float(part_struct_buffer_2, part_struct_at_2 + 8, 8, true);
         std::pair<double, double> part_struct_struct_3 = std::pair<double, double>{tmp_3, tmp_4};
                 SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S12->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S12;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 336);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "1e d"});  SNK_CHECK(336);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(336);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L338: print(type(e).__name__, e)
@@ -2818,10 +2949,10 @@ void t13()
             (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3,
             (bytes) tmp_4, (bytes) tmp_6, (bytes) part_struct_buffer_2, (Int) part_struct_at_2,
             (Int) tmp_7, (Int) tmp_8, (Int) tmp_9, (bytes) tmp_10, (bytes) tmp_12,
-            (std::tuple<Int, Int, Int, bytes, double, bytes>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4, (Int) tmp_13, (Int) tmp_14,
-            (Int) tmp_15, (bytes) tmp_16, (bytes) tmp_18,
+            (std::tuple<Int, Int, Int, bytes, double, bytes>) part_struct_struct_3,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (Int) tmp_13, (Int) tmp_14, (Int) tmp_15, (bytes) tmp_16, (bytes) tmp_18,
             (std::tuple<Int, Int, Int, bytes, double, bytes>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<Int, Int, Int, bytes, double, bytes>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -2889,10 +3020,20 @@ void t13()
         std::tuple<Int, Int, Int, bytes, double, bytes> part_struct_struct_3 =
                 std::tuple<Int, Int, Int, bytes, double, bytes>{tmp_7, tmp_8, tmp_9, tmp_10, tmp_11,
                 tmp_12};  SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_10, tmp_12);
-        Int snk_u = std_struct_layouts::S13->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S13;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 361);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<3I p f0I2s"});  SNK_CHECK(361);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(361);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L363: print(type(e).__name__, e)
@@ -3084,7 +3225,7 @@ void t14()
 {
     SNK_DEF("t14", 381, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<double>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
+            (std::tuple<double>) part_struct_struct_3, (Int) attribute_value_10, (str) print_arg0,
             (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
             (bytearray) part_struct_buffer_4, (std::tuple<double>) part_struct_struct_4,
             (str) tmp_1, (std::tuple<double>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
@@ -3119,10 +3260,20 @@ void t14()
         std::tuple<double> part_struct_struct_3 =
                 std::tuple<double>{py::structs::read_float(part_struct_buffer_2, part_struct_at_2,
                 4, true)};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S14->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S14;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 386);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "<f"});  SNK_CHECK(386);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(386);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L388: print(type(e).__name__, e)
@@ -3258,9 +3409,9 @@ void t15()
 {
     SNK_DEF("t15", 406, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_3,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<Int, Int, Int, Int, double, double>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<Int, Int, Int, Int, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -3317,10 +3468,20 @@ void t15()
         std::tuple<Int, Int, Int, Int, double, double> part_struct_struct_3 =
                 std::tuple<Int, Int, Int, Int, double, double>{tmp_7, tmp_8, tmp_9, tmp_10, tmp_11,
                 tmp_12};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S15->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S15;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 411);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@3Bb 2e"});  SNK_CHECK(411);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(411);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L413: print(type(e).__name__, e)
@@ -3500,13 +3661,14 @@ void t16()
 {
     SNK_DEF("t16", 431, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::pair<double, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
-            (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::pair<double, Int>) part_struct_struct_4,
-            (str) tmp_7, (str) tmp_8, (std::pair<double, Int>) x, (list<Int>) comp_2,
-            (bytes) part_struct_buffer_5, (list<std::pair<double, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (std::pair<double, Int>) part_struct_struct_3, (Int) attribute_value_9,
+            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
+            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::pair<double, Int>) part_struct_struct_4, (str) tmp_7, (str) tmp_8,
+            (std::pair<double, Int>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
+            (list<std::pair<double, Int>>) part_struct_all, (Int) part_struct_record_from_1,
+            (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
+            (Int) part_struct_record_big_1,
             (Iterator<std::pair<double, Int>>*) part_struct_struct_5,
             (Iterator<std::pair<double, Int>>*) generator_1, (str) tmp_13);
 
@@ -3537,10 +3699,20 @@ void t16()
         Int tmp_4 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 4, 4, true);
         std::pair<double, Int> part_struct_struct_3 = std::pair<double, Int>{tmp_3, tmp_4};
                 SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S16->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S16;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 436);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@ fI"});  SNK_CHECK(436);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(436);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L438: print(type(e).__name__, e)
@@ -3688,9 +3860,10 @@ void t17()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (bytes) part_struct_buffer, (Int) part_struct_at, (Int) tmp_1, (bytes) tmp_3,
             (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (Int) tmp_7, (bytes) tmp_9,
-            (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4, (Int) tmp_13, (bytes) tmp_15,
+            (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_3,
+            (Int) attribute_value_10, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (Int) tmp_13, (bytes) tmp_15,
             (std::tuple<Int, double, bytes, Int, Int, Int>) part_struct_struct_4, (str) tmp_19,
             (str) tmp_20, (std::tuple<Int, double, bytes, Int, Int, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -3755,10 +3928,20 @@ void t17()
         std::tuple<Int, double, bytes, Int, Int, Int> part_struct_struct_3 =
                 std::tuple<Int, double, bytes, Int, Int, Int>{tmp_7, tmp_8, tmp_9, tmp_10, tmp_11,
                 tmp_12};  SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_9);
-        Int snk_u = std_struct_layouts::S17->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S17;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 461);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "= Le1s3i"});  SNK_CHECK(461);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(461);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L463: print(type(e).__name__, e)
@@ -3951,9 +4134,10 @@ void t18()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (bytes) part_struct_buffer, (Int) part_struct_at, (bytes) tmp_2,
             (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (bytes) tmp_7,
-            (std::tuple<double, bytes, double, double, double>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4, (bytes) tmp_12,
+            (std::tuple<double, bytes, double, double, double>) part_struct_struct_3,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (bytes) tmp_12,
             (std::tuple<double, bytes, double, double, double>) part_struct_struct_4, (str) tmp_16,
             (std::tuple<double, bytes, double, double, double>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -4008,10 +4192,20 @@ void t18()
         std::tuple<double, bytes, double, double, double> part_struct_struct_3 =
                 std::tuple<double, bytes, double, double, double>{tmp_6, tmp_7, tmp_8, tmp_9,
                 tmp_10};  SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_7);
-        Int snk_u = std_struct_layouts::S18->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S18;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 486);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">ep3f0i"});  SNK_CHECK(486);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(486);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L488: print(type(e).__name__, e)
@@ -4187,10 +4381,11 @@ void t19()
             (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (bytes) tmp_6, (bytes) tmp_7,
             (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (Int) tmp_8, (Int) tmp_9,
             (Int) tmp_10, (Int) tmp_11, (bytes) tmp_13, (bytes) tmp_14,
-            (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (bytes) _char_3, (bytes) _char_4, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
-            (Int) tmp_15, (Int) tmp_16, (Int) tmp_17, (Int) tmp_18, (bytes) tmp_20, (bytes) tmp_21,
+            (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) part_struct_struct_3,
+            (Int) attribute_value_10, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (bytes) _char_3, (bytes) _char_4, (str) print_arg0_2,
+            (bytearray) part_struct_buffer_4, (Int) tmp_15, (Int) tmp_16, (Int) tmp_17,
+            (Int) tmp_18, (bytes) tmp_20, (bytes) tmp_21,
             (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) part_struct_struct_4, (str) tmp_22,
             (str) tmp_23, (std::tuple<Int, Int, Int, Int, bool, bytes, bytes>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
@@ -4269,10 +4464,20 @@ void t19()
         std::tuple<Int, Int, Int, Int, bool, bytes, bytes> part_struct_struct_3 =
                 std::tuple<Int, Int, Int, Int, bool, bytes, bytes>{tmp_8, tmp_9, tmp_10, tmp_11,
                 tmp_12, tmp_13, tmp_14};  SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_13, tmp_14);
-        Int snk_u = std_struct_layouts::S19->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_10 = std_struct_layouts::S19;
+        Int attribute_value_10;  SNK_KEEP(attribute_value_10);
+        if (py::field_is_set(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_10, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 511);
+            attribute_value_10 = py::get_field(attribute_of_10, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_10);
+        } else {
+            attribute_value_10 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_10);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "! 1b3l?2c"});  SNK_CHECK(511);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_10, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(511);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L513: print(type(e).__name__, e)
@@ -4487,9 +4692,9 @@ void t20()
 {
     SNK_DEF("t20", 531, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<bool, bool, bool, Int, Int, Int, Int>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<bool, bool, bool, Int, Int, Int, Int>) part_struct_struct_3,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<bool, bool, bool, Int, Int, Int, Int>) part_struct_struct_5, (str) tmp_22,
             (str) tmp_23, (std::tuple<bool, bool, bool, Int, Int, Int, Int>) x, (list<Int>) comp_2,
             (bytes) part_struct_buffer_5,
@@ -4548,10 +4753,20 @@ void t20()
         std::tuple<bool, bool, bool, Int, Int, Int, Int> part_struct_struct_3 =
                 std::tuple<bool, bool, bool, Int, Int, Int, Int>{tmp_8, tmp_9, tmp_10, tmp_11,
                 tmp_12, tmp_13, tmp_14};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S20->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S20;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 536);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "=3?H2LI"});  SNK_CHECK(536);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(536);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L538: print(type(e).__name__, e)
@@ -4763,7 +4978,7 @@ void t21()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (bytes) part_struct_buffer, (Int) part_struct_at, (bytes) tmp_1,
             (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (bytes) tmp_6,
-            (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_3, (Int) snk_u,
+            (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_3, (Int) attribute_value_9,
             (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
             (str) print_arg0_2, (bytearray) part_struct_buffer_4, (bytes) tmp_11,
             (std::tuple<bytes, Int, Int, Int, Int>) part_struct_struct_4, (str) tmp_16,
@@ -4821,10 +5036,20 @@ void t21()
         std::tuple<bytes, Int, Int, Int, Int> part_struct_struct_3 =
                 std::tuple<bytes, Int, Int, Int, Int>{tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};
                 SNK_KEEP(part_struct_struct_3); SNK_DROP(tmp_6);
-        Int snk_u = std_struct_layouts::S21->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S21;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 561);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, ">2p3HH"});  SNK_CHECK(561);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(561);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L563: print(type(e).__name__, e)
@@ -5001,9 +5226,9 @@ void t22()
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
             (bytes) part_struct_buffer, (Int) part_struct_at,
             (std::tuple<bytes>) part_struct_struct_2, (bytes) part_struct_buffer_2,
-            (Int) part_struct_at_2, (std::tuple<bytes>) part_struct_struct_3, (Int) snk_u,
-            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
-            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (Int) part_struct_at_2, (std::tuple<bytes>) part_struct_struct_3,
+            (Int) attribute_value_9, (str) print_arg0, (list<Int>) comp, (bytearray) buf,
+            (bytearray) part_struct_buffer_3, (str) print_arg0_2, (bytearray) part_struct_buffer_4,
             (std::tuple<bytes>) part_struct_struct_4, (str) tmp_1, (std::tuple<bytes>) x,
             (list<Int>) comp_2, (bytes) part_struct_buffer_5,
             (list<std::tuple<bytes>>) part_struct_all, (Int) part_struct_record_from_1,
@@ -5035,10 +5260,20 @@ void t22()
         std::tuple<bytes> part_struct_struct_3 =
                 std::tuple<bytes>{py::structs::read_bytes(part_struct_buffer_2, part_struct_at_2,
                 0)};  SNK_KEEP(part_struct_struct_3); SNK_DROP(part_struct_buffer_2); SNK_GC();
-        Int snk_u = std_struct_layouts::S22->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S22;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 586);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "0s"});  SNK_CHECK(586);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(586);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L588: print(type(e).__name__, e)
@@ -5169,13 +5404,14 @@ void t23()
 {
     SNK_DEF("t23", 606, void);
     SNK_ROOTS((bytearray) part_struct_out, (bytes) part_struct_struct, (bytes) b,
-            (std::tuple<Int, Int, Int>) part_struct_struct_3, (Int) snk_u, (str) print_arg0,
-            (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3, (str) print_arg0_2,
-            (bytearray) part_struct_buffer_4, (std::tuple<Int, Int, Int>) part_struct_struct_4,
-            (str) tmp_10, (str) tmp_11, (std::tuple<Int, Int, Int>) x, (list<Int>) comp_2,
-            (bytes) part_struct_buffer_5, (list<std::tuple<Int, Int, Int>>) part_struct_all,
-            (Int) part_struct_record_from_1, (Int) part_struct_record_to_1,
-            (py::RangeLoop<true>) part_struct_record_range_1, (Int) part_struct_record_big_1,
+            (std::tuple<Int, Int, Int>) part_struct_struct_3, (Int) attribute_value_9,
+            (str) print_arg0, (list<Int>) comp, (bytearray) buf, (bytearray) part_struct_buffer_3,
+            (str) print_arg0_2, (bytearray) part_struct_buffer_4,
+            (std::tuple<Int, Int, Int>) part_struct_struct_4, (str) tmp_10, (str) tmp_11,
+            (std::tuple<Int, Int, Int>) x, (list<Int>) comp_2, (bytes) part_struct_buffer_5,
+            (list<std::tuple<Int, Int, Int>>) part_struct_all, (Int) part_struct_record_from_1,
+            (Int) part_struct_record_to_1, (py::RangeLoop<true>) part_struct_record_range_1,
+            (Int) part_struct_record_big_1,
             (Iterator<std::tuple<Int, Int, Int>>*) part_struct_struct_5,
             (Iterator<std::tuple<Int, Int, Int>>*) generator_1, (str) tmp_18);
 
@@ -5212,10 +5448,20 @@ void t23()
         Int tmp_6 = py::structs::read_uint(part_struct_buffer_2, part_struct_at_2 + 8, 2, true);
         std::tuple<Int, Int, Int> part_struct_struct_3 =
                 std::tuple<Int, Int, Int>{tmp_4, tmp_5, tmp_6};  SNK_KEEP(part_struct_struct_3);
-        Int snk_u = std_struct_layouts::S23->size;  SNK_KEEP(snk_u);
+        ::snk::struct_::Struct* attribute_of_9 = std_struct_layouts::S23;
+        Int attribute_value_9;  SNK_KEEP(attribute_value_9);
+        if (py::field_is_set(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0)) {
+            SNK_REQUIRE(py::field_set_ok(attribute_of_9, &::snk::struct_::Struct::fields_set_, 0,
+                    "size"), 611);
+            attribute_value_9 = py::get_field(attribute_of_9, &::snk::struct_::Struct::size,
+                    &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_9);
+        } else {
+            attribute_value_9 = ::snk::struct_::snk_h_class_StructZd_size;
+                    SNK_KEEP(attribute_value_9);
+        }
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, "@x2H0d 0IH"});  SNK_CHECK(611);
-        py::print(part_struct_struct_3, snk_u, calcsize_1);
+        py::print(part_struct_struct_3, attribute_value_9, calcsize_1);
                 SNK_DROP(part_struct_struct_3); SNK_CHECK_GC(611);
     } SNK_EXCEPT_OF(Exception, (::snk::struct_::error, OverflowError), e) {
         // L613: print(type(e).__name__, e)

@@ -113,7 +113,7 @@ inline const py::dyn::Param snk_dyn_Money_params1_[] = {{"o", 0, false}, {"more"
 inline const py::dyn::Param snk_dyn_Money_params2_[] = {{"o", 0, true}};
 inline const py::dyn::Param snk_dyn_Money_params3_[] = {{"_dyn_o", 3, false}};
 inline const py::dyn::Param snk_dyn_Money_params4_[] =
-        {{"o", 0, false}, {"_dyn_rest", 3, false}, {"_dyn_named", 4, false}};
+        {{"o", 0, false}, {"_dyn_rest", 3, false}, {"_dyn_named", 4, true}};
 inline const py::dyn::Method snk_dyn_Money_methods_[] = {
     {"__init__", snk_dyn_Money_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

@@ -588,9 +588,7 @@ void made_again()
             Any held110 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
                     ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->format)
                     : py::dyn::getattr(site_format_1, s);  SNK_KEEP(held110); SNK_CHECK(110);
-            Any held110_2 = py::dyn::is_exactly<::snk::struct_::Struct>(s)
-                    ? py::box(py::dyn::as_a<::snk::struct_::Struct>(s)->size)
-                    : py::dyn::getattr(site_size_1, s);  SNK_KEEP(held110_2); SNK_CHECK(110);
+            Any held110_2 = py::dyn::getattr(site_size_1, s);  SNK_KEEP(held110_2); SNK_CHECK(110);
             Any held110_3 = py::dyn::callmethod(site_pack_1, s, {py::box(Int(1)), py::box(Int(2))});
                     SNK_KEEP(held110_3); SNK_CHECK(110);
             py::print_in_turn(held110, held110_2, held110_3);

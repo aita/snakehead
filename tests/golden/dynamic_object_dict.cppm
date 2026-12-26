@@ -154,7 +154,7 @@ inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 2
 inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 // the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Bag_params0_[] = {{"_dyn_kw", 4, false}};
+inline const py::dyn::Param snk_dyn_Bag_params0_[] = {{"_dyn_kw", 4, true}};
 inline const py::dyn::Param snk_dyn_Bag_params2_[] = {{"o", 0, false}};
 inline const py::dyn::Method snk_dyn_Bag_methods_[] = {
     {"__init__", snk_dyn_Bag_params0_, 1,
@@ -168,7 +168,7 @@ inline const py::dyn::Method snk_dyn_Bag_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Bag*>(o)->eq_(a[0])); }},
 };
-inline const py::dyn::Param snk_dyn_Bag_init_[] = {{"_dyn_kw", 4, false}};
+inline const py::dyn::Param snk_dyn_Bag_init_[] = {{"_dyn_kw", 4, true}};
 inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, nullptr, 0, snk_dyn_Bag_methods_, 3,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; },
         snk_dyn_Bag_init_, 1,

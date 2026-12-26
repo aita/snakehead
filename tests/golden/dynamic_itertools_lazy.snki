@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dynamic_itertools_lazy (dynamic_itertools_lazy.py)
+imports copy itertools _dyn_itertools
+class Held: heap
+def numbers(name: str, end: int | None) -> Iterator[int]: generator; may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes name, end
+def untyped(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes x
+def says(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes f, _dyn_args
+def again() -> Iterator[int]: generator; may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, AssertionError, copy.Error, RecursionError, UnicodeEncodeError, RuntimeError; may allocate
+def odd(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface ad24c6bcc77dd7f94fddf99a55f57404

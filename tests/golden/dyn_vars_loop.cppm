@@ -191,14 +191,14 @@ void snk_h_init();
 void snk_h_start();
 
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_N_params0_[] = {{"_dyn_kw", 4, false}};
+inline const py::dyn::Param snk_dyn_N_params0_[] = {{"_dyn_kw", 4, true}};
 inline const py::dyn::Method snk_dyn_N_methods_[] = {
     {"__init__", snk_dyn_N_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
         static_cast<N*>(o)->init_(a0_); return Any(); }},
 };
-inline const py::dyn::Param snk_dyn_N_init_[] = {{"_dyn_kw", 4, false}};
+inline const py::dyn::Param snk_dyn_N_init_[] = {{"_dyn_kw", 4, true}};
 inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, snk_dyn_N_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; },
         snk_dyn_N_init_, 1,

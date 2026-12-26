@@ -1,0 +1,90 @@
+snakehead-sourcemap 1
+file dynamic_self_by_name.cppm dynamic_self_by_name.py
+29 5 class A:
+56 27 class B:
+69 32 class C:
+96 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 166
+167 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 170
+171 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 174
+175 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 178
+179 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 182
+183 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 186
+187 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 204
+205 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 225
+226 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+file dynamic_self_by_name.impl.cpp dynamic_self_by_name.py
+27 6 def func(self, **kw):
+32 7 return kw
+f 28 33 6 func
+36 9 def two(self, a, **kw):
+41 10 return a, kw
+f 37 42 9 two
+45 13 def made(cls, **kw):
+50 14 return kw
+f 46 51 13 made
+54 17 def free(**kw):
+59 18 return kw
+f 55 60 17 free
+63 20 def only(self, /, **kw):
+68 21 return kw
+f 64 69 20 only
+72 23 def __call__(self, **kw):
+77 24 return kw
+f 73 78 23 __call__
+81 28 def __init__(self, **kw):
+86 29 self.kw = kw
+f 82 87 28 __init__
+90 33 def __init__(self, /, **kw):
+95 34 self.kw = kw
+f 91 96 33 __init__
+99 37 def plain(**kw):
+104 38 return kw
+f 100 105 37 plain
+108 41 def says(f, **kw):
+114 42 try:
+116 43 print(f(**kw))
+l 115 122
+123 45 print("TypeError:", e)
+l 123 124
+f 109 125 41 says
+127 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+f 128 137 57 <lambda>
+f 140 147 57 <lambda>
+f 150 157 57 <lambda>
+f 160 169 57 <lambda>
+f 172 179 57 <lambda>
+f 182 189 57 <lambda>
+192 0 
+213 48 says(B, self=1)
+215 49 a = A()
+217 50 f = a.func
+226 51 for g in [f, a.two, a.made, A.made, a.free, a.only, a, plain]:
+g 243
+244 51 for g in [f, a.two, a.made, A.made, a.free, a.only, a, plain]:
+253 52 says(g, self=23)
+257 53 says(g, cls=1)
+261 54 says(g, a=1, self=2)
+266 55 says(g, a=1, kw=3)
+273 56 print(C(self=1, cls=2).kw, B(kw=1).kw, a.func(kw=2))
+288 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 291
+292 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 296
+297 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 301
+302 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+309 58 try:
+311 59 print(call())
+l 310 314
+316 61 print(e)
+l 315 318
+f 193 321 1 <module>
+325 0 
