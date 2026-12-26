@@ -102,6 +102,13 @@ def program(dynamic: bool) -> str:
                  ["INTS", "[0, 1, 5, 40, 61, 62, 63, 64, 100]"])
         function("shift_error", [("a", "int"), ("n", "int")], "int", ["return a << n"], ["INTS", "[-1]"])
         function("funary", [("a", "float")], "float", ["return -a + abs(a) * 2.0 - (-(a * 1.0))"], ["FLOATS"])
+        for k, op in enumerate(COMPARE):
+            function(f"mixed{k}", [("a", "int"), ("b", "float")], "int",
+                     ["r = 0", f"if a {op} b:", "    r += 1", f"if (a + 0) {op} b:", "    r += 2", f"if a {op} (b * 1.0):", "    r += 4",
+                      f"if (a + 0) {op} (b * 1.0):", "    r += 8", f"if b {op} a:", "    r += 16", f"if (b * 1.0) {op} (a + 0):", "    r += 32",
+                      f"x = a {op} b", f"y = b {op} (a + 0)", "if x:", "    r += 64", "if y:", "    r += 128", f"while (a > 0) {op} b:", "    r += 256", "    break",
+                      "return r"], ["INTS + EXACT", "FLOATS + LARGE"])
+        function("power", [("a", "float"), ("b", "float")], "float", ["x = abs(a) ** b", "return x + abs(a * 1.0) ** (b * 1.0)"], ["FLOATS", "FLOATS"])
         function("root", [("a", "float")], "float", ["return math.sqrt(a) + math.sqrt(a * 1.0)"], ["FLOATS"])
         function("trunc", [("a", "float")], "int", ["return int(a) + int(a * 1.0)"], ["FLOATS"])
         function("floats_of", [("a", "int")], "float", ["return float(a) + float(a + 1)"], ["INTS"])
@@ -118,6 +125,9 @@ def program(dynamic: bool) -> str:
         function("steps", [("a", "int"), ("n", "int")], "int", ["t = 0", "for i in range(a, a + n):", "    t += i % 5", "for i in range(a + n, a, -1):",
                                                                 "    t += i % 7", "return t"], ["[0, -3, 2**47 - 2, 2**62 - 3]", "[0, 1, 5]"])
     out.append(f"INTS{ann('list[int]')} = [{', '.join(map(str, INTS))}]")
+    if not dynamic:   # (an int and a float side by side where a float has no longer every int)
+        out.append(f"EXACT: list[int] = [{', '.join(str(s * 2**53 + d) for s in (1, -1) for d in (-2, -1, 0, 1, 2))}]")
+        out.append(f"LARGE: list[float] = [{', '.join(f'{s}{x}' for s in ('', '-') for x in (f'{2.0**53 - 1}', f'{2.0**53}', f'{2.0**53 + 2}', f'{2.0**62}', f'{2.0**63}'))}]")
     out.append(f"FLOATS{ann('list[float]')} = [{', '.join(FLOATS)}]")
     return "\n".join(out + calls) + "\n"
 

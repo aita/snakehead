@@ -36,7 +36,7 @@ extern int J_nframes;
 extern u32 J_interrupt;
 extern u32 J_return_count;
 extern W* J_regs_used;
-extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[];
+extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
@@ -190,6 +190,20 @@ FUNARY(M) FUNARY(F)
     STENCIL(NAME##_##B_##C_) { t = i64{F_##B_(B) OP F_##C_(C)} << 1; REG(A).i = t; NEXT; }
 VARIANTS_F(FCOMPARE, EQF, ==) VARIANTS_F(FCOMPARE, NEF, !=) VARIANTS_F(FCOMPARE, LTF, <)
 VARIANTS_F(FCOMPARE, LEF, <=) VARIANTS_F(FCOMPARE, GTF, >) VARIANTS_F(FCOMPARE, GEF, >=)
+// an int (B) against a float (C), as doubles where the int is one exactly: up to 2**53; past it KEEP's helper compares
+// them exactly. A nan is unequal to all, and neither less nor greater
+#define MIXED(B_, C_, NAME, OP) \
+    STENCIL(NAME##_##B_##C_) \
+    { \
+        const i64 b = I_##B_(B); \
+        if (unlikely((b & 1) != 0 || static_cast<u64>(b) + (u64{1} << 54) > (u64{1} << 55))) \
+            SLOW; \
+        t = i64{to_double(b >> 1) OP F_##C_(C)} << 1; \
+        REG(A).i = t; \
+        NEXT; \
+    }
+#define MIXEDS(NAME, OP) MIXED(M, M, NAME, OP) MIXED(M, F, NAME, OP) MIXED(T, M, NAME, OP) MIXED(T, F, NAME, OP)
+MIXEDS(IEQF, ==) MIXEDS(INEF, !=) MIXEDS(ILTF, <) MIXEDS(ILEF, <=) MIXEDS(IGTF, >) MIXEDS(IGEF, >=)
 // math.sqrt(R[A]) into R[A]
 #define SQRT(B_) \
     STENCIL(SQRT_##B_) \
@@ -361,6 +375,25 @@ STENCIL(KEEP)
     t = REG(A).i;
     NEXT;
 }
+// ... whose result is a float: it is in f, and what t holds stays
+STENCIL(KEEPF)
+{
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    if (unlikely(J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, nullptr) != 0))
+        return H64(J_RAISED);
+    f = REG(A).f;
+    NEXT;
+}
+// ... of an instruction that writes no register: what t holds stays too
+STENCIL(KEEPS)
+{
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    if (unlikely(J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, nullptr) != 0))
+        return H64(J_RAISED);
+    NEXT;
+}
 // an int operation whose fast path did not take it, by the runtime's own; what f holds stays
 STENCIL(ARITH)
 {
@@ -476,6 +509,28 @@ STENCIL(SETFK_F) { *reinterpret_cast<double*>(static_cast<char*>(REG(A).p) + H(O
 STENCIL(SETF_M) { BARRIER; const i64 v = REG(C).i; fields(REG(A).p)->i = v; NEXT; }
 STENCIL(SETF_T) { BARRIER; fields(REG(A).p)->i = t; NEXT; }
 STENCIL(SETF_F) { fields(REG(A).p)->f = f; NEXT; }
+// a field that its class records the writes of (GETFC, SETFS): the cell holds the class and the word of the object
+// with the field's bit J_P, which says that it is set. The rest (the class's default, an error, the first
+// write) is KEEP's helper's, which fills the cell
+AI bool is_set(const void* o)
+{
+    const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place;
+    const u64* const w = static_cast<const u64*>(o);
+    return ((*w ^ place) << 16) == 0 && (w[place >> 48] & H64(J_P)) != 0;
+}
+#define FIELD_SET(B_) \
+    STENCIL(GETFC_##B_) { void* const o = P_##B_(B); if (unlikely(!is_set(o))) SLOW; t = fields(o)->i; REG(A).i = t; NEXT; }
+FIELD_SET(M) FIELD_SET(T)
+STENCIL(SETFS)
+{
+    void* const o = REG(A).p;
+    BARRIER;
+    if (unlikely(!is_set(o)))
+        SLOW;
+    fields(o)->i = REG(C).i;
+    t = REG(A).i;
+    NEXT;
+}
 
 // an index's word into the elements' offset (its word is twice the index); false: leave
 AI bool place(const L* l, i64 w, i64* at)
@@ -545,7 +600,7 @@ LISTSET_IF(LSETW_TF, ANY_CHANGE, t, *reinterpret_cast<double*>(d + at * 4) = f)
         L* const l = static_cast<L*>(REG(A).p); \
         const std::size_t n = l->size; \
         if (REFUSED || unlikely(n == l->capacity)) \
-            EXIT; \
+            SLOW; \
         char* const d = static_cast<char*>(l->data); \
         STORE; \
         l->size = n + 1; \
@@ -849,6 +904,17 @@ AI unsigned char* any_byte(u64 b, u64 i, bool changes)
         k += n;
     return static_cast<u64>(k) < static_cast<u64>(n) ? data + k : nullptr;
 }
+// ... of a tuple (its fields J_OFS from the object)
+AI const W* tuple_item(u64 b, u64 i)
+{
+    if (!is_ref(b) || !is_int48(i) || *reinterpret_cast<const u64*>(b) != NEAR(J_tuple_type))
+        return nullptr;
+    const i64 n = static_cast<i64>(reinterpret_cast<const TupleHead*>(b)->n);
+    i64 k = payload(i);
+    if (unlikely(k < 0))
+        k += n;
+    return static_cast<u64>(k) < static_cast<u64>(n) ? reinterpret_cast<const W*>(b + H(OFS)) + k : nullptr;
+}
 #define DGETITEM(B_, C_) \
     STENCIL(DGETITEM_##B_##C_) \
     { \
@@ -858,10 +924,14 @@ AI unsigned char* any_byte(u64 b, u64 i, bool changes)
         if (likely(l != nullptr)) { \
             t = static_cast<const i64*>(l->data)[at]; \
         } else { \
-            const unsigned char* const c = any_byte(b, i, false); \
-            if (c == nullptr) \
-                SLOW; \
-            t = static_cast<i64>(int_tag | *c); \
+            if (const W* const w = tuple_item(b, i); w != nullptr) { \
+                t = w->i; \
+            } else { \
+                const unsigned char* const c = any_byte(b, i, false); \
+                if (c == nullptr) \
+                    SLOW; \
+                t = static_cast<i64>(int_tag | *c); \
+            } \
         } \
         REG(A).i = t; \
         NEXT; \
@@ -901,6 +971,65 @@ STENCIL(DAPPEND)
     BARRIER;
     static_cast<u64*>(l->data)[n] = x[1].u;
     l->size = n + 1;
+    t = 0;
+    REG(A).i = 0;
+    NEXT;
+}
+// s.add(v) of a set (its type J_P), by the VM's function; a class's own add is FILL's
+STENCIL(DSETADD)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != H64(J_P)))
+        SLOW;
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    if (unlikely(J_helper(R, static_cast<u32>(H64(J_INS)), reinterpret_cast<const void*>(H64(J_IM)), ip, nullptr) != 0))
+        return H64(J_RAISED);
+    FORGET();
+    t = REG(A).i;
+    NEXT;
+}
+// b[i] and b[i] = v of typed code, of a bytes or a bytearray (the natives b.get and b.set: the window R[A], the result in
+// its place); what is out of range is the native's
+AI unsigned char* typed_byte(u64 b, i64 w, bool changes)
+{
+    const u64 type = *reinterpret_cast<const u64*>(b);
+    unsigned char* data;
+    u64 n;
+    if (type == NEAR(J_bytearray_type)) {
+        L* const l = reinterpret_cast<L*>(b);
+        data = static_cast<unsigned char*>(l->data);
+        n = l->size;
+    } else if (!changes && likely(type == NEAR(J_bytes_type))) {
+        n = reinterpret_cast<const u64*>(b)[1];
+        data = reinterpret_cast<unsigned char*>(b) + 16;
+    } else {
+        return nullptr;
+    }
+    if (unlikely((w & 1) != 0))
+        return nullptr;
+    i64 k = w >> 1;
+    if (unlikely(k < 0))
+        k += static_cast<i64>(n);
+    return likely(static_cast<u64>(k) < n) ? data + k : nullptr;
+}
+STENCIL(BGET)
+{
+    const W* const x = &REG(A);
+    const unsigned char* const c = typed_byte(x[0].u, x[1].i, false);
+    if (unlikely(c == nullptr))
+        SLOW;
+    t = i64{*c} * 2;
+    REG(A).i = t;
+    NEXT;
+}
+STENCIL(BSET)
+{
+    const W* const x = &REG(A);
+    unsigned char* const c = (x[2].u & ~u64{510}) == 0 ? typed_byte(x[0].u, x[1].i, true) : nullptr;
+    if (unlikely(c == nullptr))
+        SLOW;
+    *c = static_cast<unsigned char>(x[2].u >> 1);
     t = 0;
     REG(A).i = 0;
     NEXT;
@@ -1022,8 +1151,57 @@ STENCIL(DCALL)
     { \
         const u64 b = U_##B_(B); \
         if (unlikely(!is_int48(b))) \
-            EXIT; \
+            SLOW; \
         t = payload(b) * 2; \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(UNBOX_FLOAT_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_float(b))) \
+            SLOW; \
+        f = as_double(b); \
+        REG(A).f = f; \
+        NEXT; \
+    } \
+    STENCIL(UNBOX_BOOL_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely((b & ~u64{1}) != 6)) \
+            SLOW; \
+        t = static_cast<i64>(b - 6) * 2; \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    /* an object whose type is J_P: itself */ \
+    STENCIL(UNBOX_TYPE_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != H64(J_P))) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    /* isinstance() of an Any: what is a number of 48 bits, a float, a bool or None is known at once */ \
+    STENCIL(ANYIS_INT_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(is_ref(b))) \
+            SLOW; \
+        t = i64{is_int48(b) || (b & ~u64{1}) == 6} << 1; \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    STENCIL(ANYIS_FLOAT_##B_) { t = i64{is_float(U_##B_(B))} << 1; REG(A).i = t; NEXT; } \
+    STENCIL(ANYIS_BOOL_##B_) { t = i64{(U_##B_(B) & ~u64{1}) == 6} << 1; REG(A).i = t; NEXT; } \
+    STENCIL(ANYIS_TYPE_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (is_ref(b) && unlikely(*reinterpret_cast<const u64*>(b) != H64(J_P))) \
+            SLOW; \
+        t = i64{is_ref(b)} << 1; \
         REG(A).i = t; \
         NEXT; \
     } \
@@ -1031,7 +1209,7 @@ STENCIL(DCALL)
     { \
         double x; \
         if (unlikely(!number(U_##B_(B), &x))) \
-            EXIT; \
+            SLOW; \
         f = x; \
         REG(A).f = f; \
         NEXT; \

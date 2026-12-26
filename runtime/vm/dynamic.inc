@@ -4703,6 +4703,9 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         } else if (is_a_dict(v.p) && (n == 2 || n == 3) && name == "get") {
             const Word* x = dict_a(v).find(AnyKey{args[1]});
             return x != nullptr ? *x : n == 3 ? args[2] : wp(nullptr);
+        } else if (n == 2 && name == "add" && v.p->type == &set_class.gctype) {   // (a set made of a generator adds so)
+            set_add(v.p, args[1]);
+            return wp(nullptr);
         }
     }
     if (const VClass* c = script_class(v)) {
