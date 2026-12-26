@@ -11,6 +11,7 @@ dynamic_none.py:45: self.d: dict[str, int] | None
 dynamic_none.py:46: self.n: int | None
 dynamic_none.py:47: self.m: int | None
 dynamic_none.py:48: self.s: str | None
+dynamic_none.py:49: self.pt: tuple[int, int] | None
 dynamic_none.py:50: self.f: float | None
 dynamic_none.py:51: self.item: Item | None
 dynamic_none.py:52: self.call: Callable[[Any], Any] | None
@@ -106,4 +107,4 @@ dynamic_none.py:348: def Box.loop(self) -> None
 dynamic_none.py:354: def Box.show(self) -> None
 dynamic_none.py:368: def tried(name: str, f: Callable[[], Any]) -> None
 dynamic_none.py:376: def run(box: Box) -> None
-dynamic_none.py: 213 names without hints: 95 are Any (parameters 6 of 13, results 87 of 182, locals 0 of 3, fields 2 of 14, module variables 0 of 1), 2 hold Any items
+dynamic_none.py: 213 names without hints: 94 are Any (parameters 6 of 13, results 87 of 182, locals 0 of 3, fields 1 of 14, module variables 0 of 1), 2 hold Any items

@@ -953,7 +953,7 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   conditional expression, an operand of `+`, `or` or `max()`, `Check.known_part`; a function with no `return x`
   gives None at once), a partial type settled by its first
   use (`xs = [None] * n`: a list of `T | None`; `x = None`, `xs = []`, `{}`, `set()`, a parameter whose default is None, an empty container
-  passed where another call gives the type). While a partial type is unsettled, a statement
+  passed where another call gives the type, or to a function that calls itself, whose body does). While a partial type is unsettled, a statement
   that fails is left out (and its blocks still checked); the first such error is reported if
   the run ends without settling it.
 - **Hints.** Each function's distinct instances become its forms, tried in order where the final

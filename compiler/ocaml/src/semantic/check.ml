@@ -3196,6 +3196,10 @@ and check_operands ~direct fs loc op (a : expr) (b : expr) =
     | Str s when not (dyn_boxable [ a; b ]) -> percent_format fs loc s b
     | _ when dyn_boxable [ a; b ] -> dyn "mod" TAny loc [ a; b ]   (* dynamic code: formatted when it runs *)
     | _ -> error loc "%% formatting needs a literal format string here")
+  (* a container whose type its first use settles (`seen | {n}` of an empty seen): the other's *)
+  | (TSet x, TSet y | TDict (x, _), TDict (y, _) | TList x, TList y) when !Implicit.active && op = (match a.ty with TList _ -> A.Add | _ -> A.BitOr) && Implicit.mentions_placeholder x <> Implicit.mentions_placeholder y ->
+    if Implicit.mentions_placeholder x then mk (Arith (op, a, b)) (expect_ty loc ~target:a.ty b).ty loc
+    else mk (Arith (op, a, b)) (expect_ty loc ~target:b.ty a).ty loc
   | TList x, TList y when op = A.Add && equal_ty x y -> mk (Arith (A.Add, a, b)) a.ty loc
   | TTuple xs, TTuple ys when op = A.Add -> mk (Arith (A.Add, a, b)) (TTuple (xs @ ys)) loc
   | (TTupleOf t, (TTupleOf _ | TTuple _) | TTuple _, TTupleOf t) when op = A.Add ->
@@ -10700,7 +10704,7 @@ and parse_ty ~at menv text =
 
 (* The argument types of a call of an implicit template: a written parameter's type (the
    argument checked against it), the argument's own type, or a default's where it is left out. *)
-and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr list) (kws : A.keyword list) : ty list =
+and implicit_args ?(fkey = "") ?(body = []) fs loc name (params : param list) (args : A.expr list) (kws : A.keyword list) : ty list =
   let n = List.length params in
   if List.length args > n then error loc "%s takes %d argument(s), not %d" name n (List.length args);
   List.iter (fun (a : A.expr) -> match a.desc with
@@ -10714,7 +10718,8 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
         | Some a -> Some a
         | None -> Option.map (fun (k : A.keyword) -> k.value) (List.find_opt (fun (k : A.keyword) -> k.arg = Some p.pname) kws) in
       match given with
-      | Some ({ desc = A.List [] | A.Dict ([], []); _ } as a) when Implicit.is_placeholder p.pty && fkey <> "" -> (
+      | Some a when Implicit.is_placeholder p.pty && fkey <> "" && empty_container a && not (nones a)
+                    && (match a.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> builtin_name fs n | _ -> true) -> (
         (* an empty container: its type from another call of the function *)
         let k = "arg@" ^ fkey ^ "#" ^ string_of_int i in
         match Implicit.find_partial k with
@@ -10726,6 +10731,11 @@ and implicit_args ?(fkey = "") fs loc name (params : param list) (args : A.expr 
               else None) !Implicit.order in
           match other with
           | Some t -> Implicit.set_partial k (ty_name t); ignore (check_expr fs ~expected:t a); t
+          (* (one that calls itself: what its body puts into it, as with a name's `xs = []`; no name here for a hint) *)
+          | None when calls_itself name body ->
+            (match partial_value fs a ~key:k ~stmt:a.loc ~target:"" with
+             | Some x -> x.ty
+             | None -> error a.loc "cannot infer the type of the empty container passed to %s" name)
           | None ->
             Hashtbl.replace Implicit.wanted (fkey, i) k;
             incr Implicit.unresolved;
@@ -10796,6 +10806,13 @@ and template_instance loc ~fkey ~name ~menv ~mod_name ~(self_cls : cls option) ~
       r)
 
 (* Whether a function's body has a `return x` or ends in a raise (what follows no path gives nothing) *)
+and calls_itself name (body : A.stmt list) =
+  let rec expr (e : A.expr) = (match e.desc with
+      | A.Call ({ desc = A.Name n | A.Attribute (_, n); _ }, _, _) -> n = name
+      | _ -> false) || List.exists expr (W.children e) in
+  let rec stmt (s : A.stmt) = List.exists expr (W.own_exprs s) || List.exists (List.exists stmt) (W.blocks s) in
+  List.exists stmt body
+
 and gives_value (body : A.stmt list) =
   let rec returns (s : A.stmt) = match s.s with
     | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
@@ -10974,7 +10991,7 @@ and reuse_instance key : ty option =
       Some r)
 
 and implicit_call fs loc (fn : func) args kws =
-  let tys = implicit_args ~fkey:(fn.fmod ^ "." ^ fn.name) fs loc fn.name fn.fsig.params args kws in
+  let tys = implicit_args ~fkey:(fn.fmod ^ "." ^ fn.name) ~body:fn.fast.body fs loc fn.name fn.fsig.params args kws in
   let r = template_instance loc ~fkey:(fn.fmod ^ "." ^ fn.name) ~name:fn.name ~menv:(module_menv fs fn.fmod) ~mod_name:fn.fmod ~self_cls:None
       ~in_init:false ~body:fn.fast.body ~params:fn.fsig.params ~is_gen:(fn.generator <> None) ~declared:fn.fsig.ret tys in
   mk (Call (Func fn, [], [])) r loc
@@ -11024,7 +11041,7 @@ and given_by_family fs loc (m : meth) tys : ty option =
 (* A call of an implicit method: its instance, and the same instance of each override (an
    override family shares one signature). *)
 and implicit_method_call fs loc (b : expr) (m : meth) args kws =
-  let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) fs loc m.mname m.msig.params args kws in
+  let tys = implicit_args ~fkey:((generic_of m.mcls).cmod ^ "." ^ m.mcls.cname ^ "." ^ m.mname) ~body:m.mast.body fs loc m.mname m.msig.params args kws in
   let r = instantiate_method fs loc m tys in
   (* the family: the topmost definition of the name and every override below it *)
   let rec up (c : cls) = match c.base with
@@ -11112,7 +11129,7 @@ and partial_value ?(none_first = false) fs (value : A.expr) ~key ~(stmt : A.loc)
       | A.Dict _ | A.Call ({ desc = A.Name "dict"; _ }, _, _) -> TDict (part "key", part "value")
       | _ -> TSet (part "elt") in
     let whole = if none_first then or_none t else t in
-    if not (Implicit.mentions_placeholder t) then
+    if not (Implicit.mentions_placeholder t) && target <> "" then
       Implicit.hints := (!cur_mod, stmt, target, whole, (match Implicit.current () with Some i -> i.key | None -> "")) :: !Implicit.hints;
     if none_first then Some (mk None_ whole value.loc)
     else if not (Implicit.mentions_placeholder t) then begin
@@ -11333,6 +11350,7 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
   deleted_assign fs st;
   match st.s with
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
+  | A.Expr { desc = A.Constant A.Ellipsis; _ } -> one Pass   (* (`def f(self): ...` gives None, as one of pass) *)
   | A.Expr ({ desc = A.Call (f, args, kws); _ } as e) when W.is_super_init st -> (
     match star_held fs loc f args kws with
     | Some (pre, args, kws) -> pre @ super_init fs loc { st with s = A.Expr { e with desc = A.Call (f, args, kws) } }
