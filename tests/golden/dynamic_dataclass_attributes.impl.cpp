@@ -9,8 +9,6 @@
 //         leaves them out.
 module;
 
-#include <cstddef>
-#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -18,12 +16,14 @@ module;
 module dynamic_dataclass_attributes;
 
 import snakehead;
+import _dyn_dataclasses;
 import copy;
 
 namespace snk::dynamic_dataclass_attributes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::Object, py::TypeError, py::list, py::str;
+using py::Any, py::AttributeError, py::Int, py::Iterator, py::Object, py::TypeError, py::dict,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_dataclass_attributes.py";
 
@@ -202,10 +202,12 @@ void generated(G* o)
     static constinit const py::dyn::Site site_zz_1{"zz"};
     static constinit const py::dyn::Site site_kind_1{"kind"};
     static constinit const py::dyn::Site site_kind_2{"kind"};
+    static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS(o, (py::stack<G>) g_obj, (Any) c, (Any) d, (Any) r, (Any) print_arg1,
                     (Any) print_arg2, (Any) print_arg3, (Any) print_arg4, (str) print_text0,
-                    (G*) tcall_value, (list<Any>) comp, (list<py::reflect::DcField*>) tmp_1,
-                    (py::reflect::DcField*) x, (Any) snk_u, (const py::Descriptor*) tcall_type);
+                    (G*) tcall_value, (list<Any>) comp, (Any) x, (Any) fields_1,
+                    (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1, (Any) snk_u,
+                    (const py::Descriptor*) tcall_type);
     py::stack<G> g_obj;  SNK_KEEP(g_obj);
     Any c = py::dyn::unbound();  SNK_KEEP(c); SNK_CHECK(48);
     Any d = py::dyn::unbound();  SNK_KEEP(d); SNK_CHECK(48);
@@ -213,7 +215,8 @@ void generated(G* o)
     dynamic_dataclass_attributes::sets(py::box(o));  SNK_CHECK_GC(48);
     c = ::snk::copy::copy(py::box(o));  SNK_KEEP(c); SNK_CHECK_GC(49);
     d = ::snk::copy::deepcopy(py::box(o), Any());  SNK_KEEP(d); SNK_CHECK_GC(50);
-    r = py::box(py::init_rooted(py::make<G>(), 3, o->xs));  SNK_KEEP(r); SNK_GC();
+    r = ::snk::_dyn_dataclasses::replace(py::box(o), dict<str, Any>{{"h", py::box(Int(3))}});
+            SNK_KEEP(r); SNK_CHECK_GC(51);
     // L52: print(o, c.zz, d.kind, r.kind, hasattr(r, "zz"))
     Any print_arg1 = py::dyn::getattr(site_zz_1, c);  SNK_KEEP(print_arg1); SNK_CHECK(52);
     Any print_arg2 = py::dyn::getattr(site_kind_1, d);  SNK_KEEP(print_arg2); SNK_CHECK(52);
@@ -229,11 +232,19 @@ void generated(G* o)
     G* tcall_value = nullptr;
     // L53: print([x.name for x in fields(o)], o == type(o)(), c == o)
     list<Any> comp;  SNK_KEEP(comp);
-    list<py::reflect::DcField*> tmp_1 = py::reflect::dc_fields(o);
+    Any x;  SNK_KEEP(x);
+    Any fields_1 = ::snk::_dyn_dataclasses::fields(py::box(o));
+            SNK_KEEP(fields_1); SNK_CHECK_GC(53);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {fields_1}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    for (py::reflect::DcField* x : tmp_1) {  SNK_KEEP(x); SNK_GC_POLL(53);
-        comp.append(py::box(x->name));  SNK_CHECK(53);
+    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
+    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(53);
+        Any tmp_2 = py::dyn::is_exactly<::snk::_dyn_dataclasses::Field>(x)
+                ? py::dyn::as_a<::snk::_dyn_dataclasses::Field>(x)->name
+                : py::dyn::getattr(site_name_1, x);  SNK_CHECK(53);
+        comp.append(tmp_2);  SNK_CHECK(53);
     }
+            SNK_KEEP(x); SNK_CHECK(53);
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     const py::Descriptor* tcall_type = py::type_of(o);  SNK_KEEP(tcall_type);
     if (tcall_type == &G::descriptor) {
@@ -246,11 +257,11 @@ void generated(G* o)
                 "a class derived from G that this call does not know (calling a type[G] makes the program's classes known where it is checked)"))),
                 53);
     }
-            SNK_DROP(d, r, comp, print_arg1, print_arg2, print_arg3, print_arg4, print_text0);
-            SNK_DROP(tcall_type, tmp_1);
+            SNK_DROP(d, fields_1, generator_1, r, comp, print_arg1, print_arg2, print_arg3);
+            SNK_DROP(print_arg4, print_text0, tcall_type, x, tmp_1);
     bool snk_u_1 = o->eq_(tcall_value);  SNK_DROP(tcall_value);
-    bool tmp_2 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
-    py::print(snk_u, snk_u_1, tmp_2);  SNK_DROP(snk_u); SNK_CHECK_GC(53);
+    bool tmp_3 = py::dyn::eq(c, py::box(o));  SNK_DROP(c, o); SNK_CHECK_GC(53);
+    py::print(snk_u, snk_u_1, tmp_3);  SNK_DROP(snk_u); SNK_CHECK_GC(53);
 }
 
 // L74: def swap(o):
@@ -294,7 +305,7 @@ void refused(Any o)
             } SNK_EXCEPT(AttributeError, e) {
                 // L93: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
-                py::print(print_arg0, py::text_of_exception(e));
+                py::print(print_arg0, py::own_text_of_exception(e));
                         SNK_DROP(print_arg0); SNK_CHECK(93);
             } SNK_END_TRY
         }
@@ -324,6 +335,7 @@ void snk_h_top()
     py::stack<M> m_obj_2;  SNK_KEEP(m_obj_2);
 
     ::snk::copy::snk_h_init();
+    ::snk::_dyn_dataclasses::snk_h_init();  SNK_CHECK_GC(6);
     dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_kind = py::stored_global<Any>(Any());
             SNK_GC();
     dynamic_dataclass_attributes::snk_u_Zudyncls_LZd_level = py::stored_global<Any>(Any());
@@ -450,11 +462,7 @@ void L::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType L::gc_type{sizeof(L), &py::trace_object<L>, nullptr, false, 0, &L::descriptor};
-const py::Descriptor L::descriptor{"L", nullptr, &L::gc_type, "__main__",
-        py::type_id("__main__", "L"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<L>, 0, nullptr,
-        &L_table_};
+SNK_CLASS_TABLES(L, "L", "__main__");
 static const bool L_repr_registered_ =
         py::register_object_repr(&L::descriptor,
         [](Object* o) -> str { return static_cast<L*>(o)->repr_(); });
@@ -468,9 +476,8 @@ void M::trace_fields(py::Tracer& t) const
 const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, L::gc_type.finalize, false, 0,
         &M::descriptor};
 const py::Descriptor M::descriptor{"M", &L::descriptor, &M::gc_type, "__main__",
-        py::type_id("__main__", "M"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<M>, 1,
-        py::ancestors<L>, &M_table_};
+        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>, 1,
+        py::ancestors<L>};
 static const bool M_repr_registered_ =
         py::register_object_repr(&M::descriptor,
         [](Object* o) -> str { return static_cast<M*>(o)->repr_(); });
@@ -480,11 +487,7 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
-const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-        py::type_id("__main__", "P"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<P>, 0, nullptr,
-        &P_table_};
+SNK_CLASS_TABLES(P, "P", "__main__");
 
 void G::trace_fields(py::Tracer& t) const
 {
@@ -493,11 +496,7 @@ void G::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType G::gc_type{sizeof(G), &py::trace_object<G>, nullptr, false, 0, &G::descriptor};
-const py::Descriptor G::descriptor{"G", nullptr, &G::gc_type, "__main__",
-        py::type_id("__main__", "G"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<G>, 0, nullptr,
-        &G_table_};
+SNK_CLASS_TABLES(G, "G", "__main__");
 static const bool G_repr_registered_ =
         py::register_object_repr(&G::descriptor,
         [](Object* o) -> str { return static_cast<G*>(o)->repr_(); });
@@ -508,21 +507,13 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
-const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
-        &A_table_};
+SNK_CLASS_TABLES(A, "A", "__main__");
 
 void F::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
-const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
-        py::type_id("__main__", "F"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<F>, 0, nullptr,
-        &F_table_};
+SNK_CLASS_TABLES(F, "F", "__main__");
 
 }  // namespace snk::dynamic_dataclass_attributes

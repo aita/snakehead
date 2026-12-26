@@ -108,6 +108,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/_dyn_itertools.py: Modules/itertoolsmodule.c (docstrings). Changes: written in Python.
 - snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager and _GeneratorContextManager). Changes: dynamic code; no functools.wraps.
 - snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictReader and DictWriter). Changes: dynamic code; the formatting parameters are written out.
+- snakehead/stdlib/_dyn_dataclasses.py: Lib/dataclasses.py (asdict, astuple, fields, replace and is_dataclass). Changes: dynamic code; the fields are asked of the runtime.
 - snakehead/stdlib/_dyn_re.py: Lib/re/__init__.py and Modules/_sre/sre.c (the functions and the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: dynamic code; each class holds one of stdlib/re.
 - snakehead/stdlib/re/__init__.py: Lib/re/__init__.py and Modules/_sre/sre.c (the methods of Pattern and Match with their docstrings; Copyright (c) 1997-2001 by Secret Labs AB). Changes: type annotations; Pattern and Match written in Python in the Snakehead subset, generic over str and bytes; a cache for each of the two; no Scanner, no pickling.
 - snakehead/stdlib/re/_constants.py: Lib/re/_constants.py and Modules/_sre/sre_constants.h (Copyright (c) 1998-2001 by Secret Labs AB). Changes: plain ints written out, with lists of their names, instead of named int objects made from a list; functions instead of the replacement dicts.

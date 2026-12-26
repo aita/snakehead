@@ -913,7 +913,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path ast else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
-      let twin m = match Syntax.Twins.of_std m with Some t -> Some t | None -> enum_twin st m in
+      (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
+      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) then Syntax.Twins.module_ ~twin ~absolute ast else ast in

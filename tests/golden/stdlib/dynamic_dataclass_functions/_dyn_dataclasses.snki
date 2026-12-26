@@ -1,0 +1,21 @@
+snakehead-interface 1
+module _dyn_dataclasses (../../stdlib/_dyn_dataclasses.py)
+imports copy
+class Field: heap
+  field name: Any
+  field init: Any
+  field repr: Any
+  field compare: Any
+  field kw_only: Any
+  def __init__(name: Any, options: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes name, options
+  def __repr__() -> str: may raise TypeError; noalloc
+def _names(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes obj
+def is_dataclass(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes obj
+def fields(class_or_instance: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes class_or_instance
+def _asdict_inner(obj: Any, dict_factory: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes obj, dict_factory
+def asdict(obj: Any, dict_factory: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes obj, dict_factory
+def _astuple_inner(obj: Any, tuple_factory: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes obj, tuple_factory
+def astuple(obj: Any, tuple_factory: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes obj, tuple_factory
+def replace(obj: Any, _dyn_changes: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes obj, _dyn_changes
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+cpp-interface eeba8871e36ed06b33ae55ac53082b58

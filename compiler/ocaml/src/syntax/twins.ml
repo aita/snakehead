@@ -28,6 +28,7 @@ let names = [
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
   ("contextlib", [ "contextmanager"; "GeneratorContextManager" ]);
   ("math", [ "prod" ]);
+  ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);
   ("itertools", [ "accumulate"; "chain"; "groupby"; "starmap"; "zip_longest" ]);

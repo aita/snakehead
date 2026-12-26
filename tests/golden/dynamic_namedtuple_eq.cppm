@@ -141,8 +141,8 @@ inline const py::dyn::Field snk_dyn_R_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_R_init_[] = {{"a", 0, false}, {"b", 0, true}};
 inline const py::dyn::DataField snk_dyn_R_data_[] = {
-    {"a", 7},
-    {"b", 7},
+    {"a", 15},
+    {"b", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 2,
         snk_dyn_R_methods_, 3, snk_dyn_R_attrs_, 1, nullptr, snk_dyn_R_init_, 2,
@@ -173,7 +173,7 @@ inline const py::dyn::Field snk_dyn_U_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_U_init_[] = {{"a", 0, false}};
 inline const py::dyn::DataField snk_dyn_U_data_[] = {
-    {"a", 7},
+    {"a", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, snk_dyn_U_fields_, 1,
         snk_dyn_U_methods_, 1, snk_dyn_U_attrs_, 1, nullptr, snk_dyn_U_init_, 1,

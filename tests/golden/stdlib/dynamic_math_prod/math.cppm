@@ -16,8 +16,10 @@
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
 // argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
-// taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
-// depends on the arguments': int or float).
+// taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
+//         where
+// CPython gives the int 1. Not yet: sumprod() (a result whose type depends on the arguments': int
+//         or float).
 //
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
@@ -88,17 +90,17 @@ SNK_SMALL bool isinf(double x);
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-// L598: def fsum(seq: Iterable[float], /) -> float:
+// L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
 double fsum(Iterator<double>* seq);
 
-// L671: def factorial(n: int, /) -> int:
+// L685: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n);
 
-// L785: def perm(n: int, k: int | None = None, /) -> int:
+// L799: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates

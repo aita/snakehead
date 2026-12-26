@@ -6599,6 +6599,24 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     }
     if (name == "typename")   // type(x).__name__
         return of_str(str(std::string_view(any_type_name(x[0]))));
+    if (name == "dataclass_fields") {   // the fields of a dataclass or of an object of one: each its name and its options (dynamic.hpp, DataField); None of another
+        const VClass* c = script_class(x[0]);
+        if (is_typebox(x[0]))
+            for (const auto& [n, k] : linker.classes)
+                if (k->descp == reinterpret_cast<const Descriptor*>(fields_of(x[0].p)[0].p))
+                    c = k;
+        if (c != nullptr && !c->namedtuple && !c->is_dataclass && (c->dataclass_eq || c->dataclass_repr))
+            return throw_text<TypeError>("the fields of a '" + short_name(c) + "' object, of a class of a loaded module, are not known to Snakehead yet"), Word();
+        if (c == nullptr || c->namedtuple || !c->is_dataclass)
+            return wi(static_cast<std::int64_t>(anyw::none));
+        list<Word> out;
+        for (const VClass::Listed& f : c->listed) {
+            out.append(of_str(str(std::string_view(c->fields[f.index]))));
+            // (the image's options: 1 init, 2 repr, 4 compare, 32 kw_only)
+            out.append(box_int((f.opts & 2) / 2 | (f.opts & 4) / 2 | (f.opts & 1) * 8 | (f.opts & 32) / 2));
+        }
+        return wp(out.object());
+    }
     if (name == "fspath")   // an object's __fspath__(), where a function takes a str or an os.PathLike[str]
         return has_method(x[0], "__fspath__") ? dyn_callmethod(x, 1, "__fspath__") : x[0];
     if (name == "typeis")   // type(x) is T: by the type's name

@@ -188,14 +188,14 @@ inline const py::dyn::Method snk_dyn_Point_methods_[] = {
 };
 inline const py::dyn::Param snk_dyn_Point_init_[] = {{"x", 0, false}};
 inline const py::dyn::DataField snk_dyn_Point_data_[] = {
-    {"x", 7},
+    {"x", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Point_fields_, 1,
         snk_dyn_Point_methods_, 1, nullptr, 0, nullptr, snk_dyn_Point_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_))); },
-        "Point.__init__", 39, snk_dyn_Point_data_, 1, &py::dyn::clone_object<Point>};
+        "Point.__init__", 167, snk_dyn_Point_data_, 1, &py::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 
 }  // namespace snk::dynamic_operator_defaults

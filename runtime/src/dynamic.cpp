@@ -5807,6 +5807,19 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         return Any::of_bool(callable(x[0]));
     if (is("typename"))   // type(x).__name__
         return of_str(str(std::string_view(type_name(x[0]))));
+    if (is("dataclass_fields")) {   // the fields of a dataclass or of an object of one: each its name and its options (DataField); None of another
+        const Descriptor* d = x[0].kind() == Kind::Type ? x[0].type_value() : x[0].object() != nullptr && !known(x[0]) ? x[0].type() : nullptr;
+        for (; d != nullptr; d = d->base)
+            if (const ClassTable* t = table_of(d); t != nullptr && (t->generated & data_class) != 0) {
+                list<Any> out;
+                for (std::uint16_t i = 0; i < t->ndata; i++) {
+                    out.append(of_str(str(t->data[i].name)));
+                    out.append(Any::of_int(t->data[i].in));
+                }
+                return list_any(out);
+            }
+        return Any();
+    }
     if (is("fspath"))
         return fspath(x[0]);
     if (is("typeis"))   // type(x) is T: by the type's name

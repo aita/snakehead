@@ -5,9 +5,9 @@ fabs: noraise; noalloc
 isnan: noraise; noalloc
 isinf: noraise; noalloc
 isfinite: noraise; noalloc
-fsum: may raise ValueError, OverflowError; may allocate: line 603 allocates a list
-factorial: may raise ValueError, OverflowError; may allocate: line 678 may make an int outside the small range ([1, 2**63]), a big int, which allocates
-perm: may raise ValueError, OverflowError; may allocate: line 798 calls factorial, which may make an int outside the small range ([1, 2**63]), a big int, which allocates (line 678)
+fsum: may raise ValueError, OverflowError; may allocate: line 617 allocates a list
+factorial: may raise ValueError, OverflowError; may allocate: line 692 may make an int outside the small range ([1, 2**63]), a big int, which allocates
+perm: may raise ValueError, OverflowError; may allocate: line 812 calls factorial, which may make an int outside the small range ([1, 2**63]), a big int, which allocates (line 692)
 $init: may raise ValueError; noalloc
 [../../stdlib/_dyn_math.py]
 prod: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 runs a dynamic operation, which may do anything

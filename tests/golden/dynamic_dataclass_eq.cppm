@@ -177,14 +177,14 @@ inline const py::dyn::Field snk_dyn_P_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_P_init_[] = {{"v", 0, false}, {"n", 0, false}};
 inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"v", 7},
-    {"n", 7},
+    {"v", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0], a[1]))); },
-        "P.__init__", 39, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+        "P.__init__", 167, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
@@ -194,15 +194,15 @@ inline const py::dyn::Field snk_dyn_Q_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"v", 0, false}, {"n", 0, false}};
 inline const py::dyn::DataField snk_dyn_Q_data_[] = {
-    {"v", 7},
-    {"n", 7},
+    {"v", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, nullptr, 0,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
         snk_dyn_Q_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::init(py::make<Q>(), a[0], a[1]))); },
-        "Q.__init__", 3, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+        "Q.__init__", 131, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
 inline const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 // the names of class L for dynamic code (snakehead::dyn::ClassTable)
@@ -250,8 +250,8 @@ inline const py::dyn::Field snk_dyn_N_attrs_[] = {
 };
 inline const py::dyn::Param snk_dyn_N_init_[] = {{"v", 0, false}, {"n", 0, false}};
 inline const py::dyn::DataField snk_dyn_N_data_[] = {
-    {"v", 7},
-    {"n", 7},
+    {"v", 15},
+    {"n", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 2,
         snk_dyn_N_methods_, 1, snk_dyn_N_attrs_, 1, nullptr, snk_dyn_N_init_, 2,

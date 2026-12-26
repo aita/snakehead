@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-46 365 def gamma(x: float, /) -> float:
-59 371 def lgamma(x: float, /) -> float:
-71 46 inf: Final = float("inf")
-79 47 nan: Final = float("nan")
-85 46 inf: Final = float("inf")
+48 365 def gamma(x: float, /) -> float:
+61 371 def lgamma(x: float, /) -> float:
+73 46 inf: Final = float("inf")
+81 47 nan: Final = float("nan")
+87 46 inf: Final = float("inf")
 file std_math_gamma.cppm std_math_gamma.py
 file std_math_gamma.impl.cpp std_math_gamma.py
 25 6 def main() -> None:

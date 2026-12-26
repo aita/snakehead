@@ -9577,26 +9577,26 @@ l 1745 1746
 2096 2 """configparser: INI files.
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-48 380 def _floor(x: float, /) -> int: ...
-65 399 def floor(x: int | float, /) -> int:
-69 404 if isinstance(x, int):
-70 405 return x
-73 406 return _floor(x)
-79 438 def fabs(x: float, /) -> float:
-89 492 def _frexp_mantissa(x: float, /) -> float: ...
-95 496 def _frexp_exponent(x: float, /) -> int: ...
-109 499 def frexp(x: float, /) -> tuple[float, int]:
-111 505 return (_frexp_mantissa(x), _frexp_exponent(x))
-119 509 def _modf_fraction(x: float, /) -> float: ...
-125 513 def _modf_integer(x: float, /) -> float: ...
-138 516 def modf(x: float, /) -> tuple[float, float]:
-140 521 return (_modf_fraction(x), _modf_integer(x))
-145 552 def isnan(x: float, /) -> bool:
-152 558 def isinf(x: float, /) -> bool:
-159 564 def isfinite(x: float, /) -> bool:
-165 46 inf: Final = float("inf")
-173 47 nan: Final = float("nan")
-179 46 inf: Final = float("inf")
+50 380 def _floor(x: float, /) -> int: ...
+67 399 def floor(x: int | float, /) -> int:
+71 404 if isinstance(x, int):
+72 405 return x
+75 406 return _floor(x)
+81 438 def fabs(x: float, /) -> float:
+91 492 def _frexp_mantissa(x: float, /) -> float: ...
+97 496 def _frexp_exponent(x: float, /) -> int: ...
+111 499 def frexp(x: float, /) -> tuple[float, int]:
+113 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+121 509 def _modf_fraction(x: float, /) -> float: ...
+127 513 def _modf_integer(x: float, /) -> float: ...
+140 516 def modf(x: float, /) -> tuple[float, float]:
+142 521 return (_modf_fraction(x), _modf_integer(x))
+147 552 def isnan(x: float, /) -> bool:
+154 558 def isinf(x: float, /) -> bool:
+161 564 def isfinite(x: float, /) -> bool:
+167 46 inf: Final = float("inf")
+175 47 nan: Final = float("nan")
+181 46 inf: Final = float("inf")
 file datetime.cppm ../../stdlib/datetime.py
 131 709 class timedelta:
 211 901 class IsoCalendarDate(NamedTuple):

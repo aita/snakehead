@@ -113,8 +113,8 @@ inline const py::dyn::Field snk_dyn_J_fields_[] = {
 };
 inline const py::dyn::Param snk_dyn_J_init_[] = {{"a", 0, false}, {"t", 0, true}};
 inline const py::dyn::DataField snk_dyn_J_data_[] = {
-    {"a", 7},
-    {"t", 7},
+    {"a", 15},
+    {"t", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 2, nullptr, 0,
         nullptr, 0, nullptr, snk_dyn_J_init_, 2,
@@ -122,7 +122,7 @@ inline const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 2
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<J>(), a[0], a1_))); },
-        "J.__init__", 39, snk_dyn_J_data_, 2, &py::dyn::clone_object<J>};
+        "J.__init__", 167, snk_dyn_J_data_, 2, &py::dyn::clone_object<J>};
 inline const bool snk_dyn_J_registered_ = py::dyn::register_class(&snk_dyn_J_);
 
 // the names of class E for dynamic code (snakehead::dyn::ClassTable)

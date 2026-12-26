@@ -239,7 +239,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     (* (a field's default_factory: the value it makes, a new one each call) *)
     let ctor_default (p : param) =
       if not (Semantic.Decl.is_factory_default p.pdefault) then p.pdefault
-      else Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) c.dfields) (fun f -> f.fopts.ffactory_x) in
+      else
+        let rec made (k : cls) = if k.dataclass then Hir.dc_fields k else match k.base with Some b -> made b | None -> [] in   (* (its own, or a base's) *)
+        Option.bind (List.find_opt (fun (f : field) -> f.fname = p.pname) (made c)) (fun f -> f.fopts.ffactory_x) in
     let lents = Semantic.Given.ctor_lents c cparams in
     let cargs = List.mapi (fun i (p : param) ->
         let a = Printf.sprintf "a[%d]" i in
@@ -269,9 +271,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
       then Printf.sprintf "&snakehead::dyn::clone_object<%s>" cn else "nullptr" in
     let data = if c.dataclass then dc_fields c else [] in
     let bits xs = List.fold_left (fun n (b, on) -> if on then n lor b else n) 0 xs in
-    let generated = bits [ (64, not (Semantic.Decl.has_dict c)) ] lor if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen) ] in
+    let generated = bits [ (64, not (Semantic.Decl.has_dict c)) ] lor if not c.dataclass then 0 else bits [ (1, c.drepr); (2, c.deq); (4, c.dhash); (8, c.dorder); (16, is_namedtuple c); (32, c.frozen); (128, not (is_namedtuple c)) ] in
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
-        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f) ])) data) in
+        Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
     let lines =
       [ Printf.sprintf "// the names of class %s for %s (snakehead::dyn::ClassTable)" c.cname (if purpose = Dynamic_code then "dynamic code" else "a host") ]

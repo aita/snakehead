@@ -16,8 +16,10 @@
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
 // argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
 // arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
-// taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
-// depends on the arguments': int or float).
+// taken is converted, as CPython converts it. prod() gives what its items are: of no floats 1.0,
+//         where
+// CPython gives the int 1. Not yet: sumprod() (a result whose type depends on the arguments': int
+//         or float).
 //
 // Adapted from CPython 3.14's Modules/mathmodule.c: fsum() (math_fsum, after Shewchuk and Raymond
 // Hettinger's msum recipe), isqrt() (math_isqrt, Mark Dickinson's algorithm), isclose()
@@ -170,7 +172,7 @@ SNK_SMALL bool isfinite(double x)
     return py::math::isfinite(x);
 }
 
-// L598: def fsum(seq: Iterable[float], /) -> float:
+// L612: def fsum(seq: Iterable[float], /) -> float:
 // Return an accurate floating-point sum of values in the iterable seq.
 //
 // Assumes IEEE-754 floating-point arithmetic.
@@ -188,7 +190,7 @@ double fsum(Iterator<double>* seq)
     double yr;
     double lo;
     std::int64_t n;
-    // L606: for item in seq:
+    // L620: for item in seq:
     //           x = item
     //           xsave = x
     //           i = 0
@@ -227,7 +229,7 @@ double fsum(Iterator<double>* seq)
         x = item;
         double xsave = x;
         std::int64_t i = 0;
-        // L610: for j in range(len(partials)):
+        // L624: for j in range(len(partials)):
         //           y = partials[j]
         //           if fabs(x) < fabs(y):
         //               x, y = y, x
@@ -252,7 +254,7 @@ double fsum(Iterator<double>* seq)
             for (; j_range_1.next(j_big_1); ) {  SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1);
                 y = partials.unchecked(j_big_1.value());
                 if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L613: x, y = y, x
+                    // L627: x, y = y, x
                     std::pair<double, double> values_2 = std::pair<double, double>{y, x};
                     x = values_2.first;
                     y = values_2.second;
@@ -270,7 +272,7 @@ double fsum(Iterator<double>* seq)
             for (std::int64_t j = j_a_1; j < j_b_1; j++) {
                 y = partials.unchecked(j);
                 if (py::math::fabs(x) < py::math::fabs(y)) {
-                    // L613: x, y = y, x
+                    // L627: x, y = y, x
                     std::pair<double, double> values_1 = std::pair<double, double>{y, x};
                     x = values_1.first;
                     y = values_1.second;
@@ -289,9 +291,9 @@ double fsum(Iterator<double>* seq)
         if (x != 0.0) {
             if (!py::math::isfinite(x)) {
                 if (py::math::isfinite(xsave)) {
-                    // L626: raise OverflowError("intermediate overflow in fsum")
+                    // L640: raise OverflowError("intermediate overflow in fsum")
                     SNK_RAISE(py::exception_with<OverflowError>(
-                            py::box(str("intermediate overflow in fsum"))), 626);
+                            py::box(str("intermediate overflow in fsum"))), 640);
                 }
                 if (py::math::isinf(xsave)) {
                     inf_sum += xsave;
@@ -307,13 +309,13 @@ double fsum(Iterator<double>* seq)
                 n += 1;
             }
         }
-        partials.erase_slice(n, nullptr);  SNK_CHECK(637);
+        partials.erase_slice(n, nullptr);  SNK_CHECK(651);
     }
-            SNK_DROP(generator_1); SNK_CHECK(606);
+            SNK_DROP(generator_1); SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
-            // L640: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 640);
+            // L654: raise ValueError("-inf + inf in fsum")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 654);
         }
         return special_sum;
     }
@@ -347,7 +349,7 @@ double fsum(Iterator<double>* seq)
     return hi;
 }
 
-// L671: def factorial(n: int, /) -> int:
+// L685: def factorial(n: int, /) -> int:
 // Find n!.
 Int factorial(Int n)
 {
@@ -356,17 +358,17 @@ Int factorial(Int n)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (n < 0) {
-        // L674: raise ValueError("factorial() not defined for negative values")
+        // L688: raise ValueError("factorial() not defined for negative values")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("factorial() not defined for negative values"))), 674);
+                py::box(str("factorial() not defined for negative values"))), 688);
     }
     if (n > std::int64_t{9223372036854775807}) {
-        // L676: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+        // L690: raise OverflowError("factorial() argument should not exceed 9223372036854775807")
         SNK_RAISE(py::exception_with<OverflowError>(
-                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 676);
+                py::box(str("factorial() argument should not exceed 9223372036854775807"))), 690);
     }
     Int r = 1;  SNK_KEEP(r);
-    // L678: for i in range(2, n + 1):
+    // L692: for i in range(2, n + 1):
     //           r *= i
     Int i_from_1 = Int(2);  SNK_KEEP(i_from_1);
     Int i_to_1 = n + 1;  SNK_KEEP(i_to_1); SNK_DROP(n);
@@ -390,7 +392,7 @@ Int factorial(Int n)
     return r;
 }
 
-// L785: def perm(n: int, k: int | None = None, /) -> int:
+// L799: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates
@@ -408,25 +410,25 @@ Int perm(Int n, Optional<Int> k)
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (k == none) {
-        // L798: return factorial(n)
-        Int factorial_1 = math::factorial(n);  SNK_CHECK(798);
+        // L812: return factorial(n)
+        Int factorial_1 = math::factorial(n);  SNK_CHECK(812);
         return factorial_1;
     }
     if (n < 0) {
-        // L800: raise ValueError("n must be a non-negative integer")
+        // L814: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                800);
+                814);
     }
     if (*k < 0) {
-        // L802: raise ValueError("k must be a non-negative integer")
+        // L816: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                802);
+                816);
     }
     if (*k > n) {
         return 0;
     }
     Int r = 1;  SNK_KEEP(r);
-    // L807: for i in range(k):
+    // L821: for i in range(k):
     //           r *= n - i
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = *k;  SNK_KEEP(i_to_1); SNK_DROP(k);

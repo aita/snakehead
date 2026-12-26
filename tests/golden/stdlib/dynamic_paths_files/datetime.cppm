@@ -1030,9 +1030,9 @@ inline const py::dyn::Method snk_dyn_IsoCalendarDate_methods_[] = {
 inline const py::dyn::Param snk_dyn_IsoCalendarDate_init_[] =
         {{"year", 0, false}, {"week", 0, false}, {"weekday", 0, false}};
 inline const py::dyn::DataField snk_dyn_IsoCalendarDate_data_[] = {
-    {"year", 7},
-    {"week", 7},
-    {"weekday", 7},
+    {"year", 15},
+    {"week", 15},
+    {"weekday", 15},
 };
 inline const py::dyn::ClassTable snk_dyn_IsoCalendarDate_{&IsoCalendarDate::descriptor,
         snk_dyn_IsoCalendarDate_fields_, 3, snk_dyn_IsoCalendarDate_methods_, 1, nullptr, 0,

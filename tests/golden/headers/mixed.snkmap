@@ -1,56 +1,56 @@
 snakehead-sourcemap 1
 file math.hpp ../../stdlib/math.py
 file math.cpp ../../stdlib/math.py
-40 54 def sqrt(x: float, /) -> float:
-53 66 def exp(x: float, /) -> float:
-69 87 def _log(x: float, /) -> float: ...
-81 90 def _ln(x: int | float) -> float:
-85 93 if isinstance(x, int):
-87 94 return _log_int(x, 0)
-91 95 return _log(x)
-96 99 def _log2(x: float, /) -> float: ...
-106 103 def _log10(x: float, /) -> float: ...
-117 106 def _log_by(x: float, which: int) -> float:
-122 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
-143 111 def _log_int(x: int, which: int) -> float:
-147 114 if x <= 0:
-149 115 raise ValueError("expected a positive input")
-151 116 e = _bit_length(x)
-152 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
-154 118 return _log_by(float(x), which)
-159 119 m = x >> (e - 64)
-160 120 if m << (e - 64) != x:
-161 121 m |= 1   # (what is cut off, for the rounding of float(m))
-164 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
-186 138 def log(x: int | float, base: int | float | None = None, /) -> float:
-190 144 if base is None:
-192 145 return _ln(x)
-196 146 return _ln(x) / _ln(base)
-205 153 def log2(x: int | float, /) -> float:
-209 155 if isinstance(x, int):
-211 156 return _log_int(x, 1)
-215 157 return _log2(x)
-221 190 def sin(x: float, /) -> float:
-234 196 def cos(x: float, /) -> float:
-249 217 def acos(x: float, /) -> float:
-265 371 def lgamma(x: float, /) -> float:
-281 380 def _floor(x: float, /) -> int: ...
-291 384 def _ceil(x: float, /) -> int: ...
-308 399 def floor(x: int | float, /) -> int:
-312 404 if isinstance(x, int):
-313 405 return x
-316 406 return _floor(x)
-324 413 def ceil(x: int | float, /) -> int:
-328 418 if isinstance(x, int):
-329 419 return x
-332 420 return _ceil(x)
-338 438 def fabs(x: float, /) -> float:
-345 564 def isfinite(x: float, /) -> bool:
-356 712 def _bit_length(n: int) -> int:
-358 714 return n.bit_length()
-366 46 inf: Final = float("inf")
-374 47 nan: Final = float("nan")
-380 46 inf: Final = float("inf")
+42 54 def sqrt(x: float, /) -> float:
+55 66 def exp(x: float, /) -> float:
+71 87 def _log(x: float, /) -> float: ...
+83 90 def _ln(x: int | float) -> float:
+87 93 if isinstance(x, int):
+89 94 return _log_int(x, 0)
+93 95 return _log(x)
+98 99 def _log2(x: float, /) -> float: ...
+108 103 def _log10(x: float, /) -> float: ...
+119 106 def _log_by(x: float, which: int) -> float:
+124 108 return _log(x) if which == 0 else _log2(x) if which == 1 else _log10(x)
+145 111 def _log_int(x: int, which: int) -> float:
+149 114 if x <= 0:
+151 115 raise ValueError("expected a positive input")
+153 116 e = _bit_length(x)
+154 117 if e <= 1023 or (e == 1024 and x >> 970 < 2**54 - 1):
+156 118 return _log_by(float(x), which)
+161 119 m = x >> (e - 64)
+162 120 if m << (e - 64) != x:
+163 121 m |= 1   # (what is cut off, for the rounding of float(m))
+166 122 return _log_by(float(m) / 2.0**64, which) + _log_by(2.0, which) * float(e)
+188 138 def log(x: int | float, base: int | float | None = None, /) -> float:
+192 144 if base is None:
+194 145 return _ln(x)
+198 146 return _ln(x) / _ln(base)
+207 153 def log2(x: int | float, /) -> float:
+211 155 if isinstance(x, int):
+213 156 return _log_int(x, 1)
+217 157 return _log2(x)
+223 190 def sin(x: float, /) -> float:
+236 196 def cos(x: float, /) -> float:
+251 217 def acos(x: float, /) -> float:
+267 371 def lgamma(x: float, /) -> float:
+283 380 def _floor(x: float, /) -> int: ...
+293 384 def _ceil(x: float, /) -> int: ...
+310 399 def floor(x: int | float, /) -> int:
+314 404 if isinstance(x, int):
+315 405 return x
+318 406 return _floor(x)
+326 413 def ceil(x: int | float, /) -> int:
+330 418 if isinstance(x, int):
+331 419 return x
+334 420 return _ceil(x)
+340 438 def fabs(x: float, /) -> float:
+347 564 def isfinite(x: float, /) -> bool:
+358 726 def _bit_length(n: int) -> int:
+360 728 return n.bit_length()
+368 46 inf: Final = float("inf")
+376 47 nan: Final = float("nan")
+382 46 inf: Final = float("inf")
 file random.hpp ../../stdlib/random.py
 80 96 class Random:
 159 591 class _Shared(Random):
