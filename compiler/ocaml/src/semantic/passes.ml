@@ -501,6 +501,7 @@ let analyse ?(trial = false) (p : program) =
   hashed_type_args p;
   compared_functions p;
   check_hashed p;
+  Any_args.program p;
   Ordered_args.program p ~order_check:Check.order_check;
   check_type_args p;
   definite_assignment p;
