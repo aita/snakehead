@@ -92,7 +92,7 @@ Not for the mini collector, one-threaded hosts and WebAssembly. Weeks **[e]**.
 
 1. The time outside the collector, which is all of CD's and two thirds of Havlak's: the entry of functions on a cycle, the error flag, a list's first
    block (Havlak makes two empty lists a node, and a block for each that is used), the zeroing done twice in a constructor.
-2. The floor of 4 MiB (an hour, and its tests).
+2. The floor of 4 MiB (an hour, and its tests). **Built** (memory.md, "When a mark starts").
 3. Then marking on another thread, if Havlak and programs like it are still the ones that matter: first the cost of the one-word fields
    on programs without threads, which takes a day to measure.
 4. No generation, moving or not.

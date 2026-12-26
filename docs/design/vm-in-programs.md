@@ -242,7 +242,7 @@ A tree program (`Node`s with two fields) that drops 200 trees of 8,191 objects b
 | `nbody.py` | 1.00 | |
 | `aobench.py` | 1.19 | |
 
-**When a mark starts.** As in a compiled program since 0.4 (memory.md, "When a mark starts"): once twice what is live was allocated, at least 2 MiB.
+**When a mark starts.** As in a compiled program since 0.4 (memory.md, "When a mark starts"): once twice what is live was allocated, at least 4 MiB.
 Measured before that, with a mark after once what is live: with 1 MiB at least `bintrees.py` was at 0.89 and `dyn.py` at 0.96, as their marks came too often. A higher
 floor is no better: the heap then leaves the cache, and what the others gain is lost (the mean of the seven programs: 1.10, 1.12, 1.10, 1.08 and 1.05
 with 1, 2, 4, 8 and 16 MiB, on a processor with 2 MiB of second-level cache for each core).

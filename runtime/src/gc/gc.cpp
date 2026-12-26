@@ -719,17 +719,28 @@ constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
 
 /* A mark is due once this many times what is live was allocated: 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
  * pace of 0.3, with less memory and more marks). */
-double pace() noexcept
+struct Pace {
+    double times = 2.0;
+    bool given = false;
+};
+const Pace &pace_said() noexcept
 {
-    static const double times = [] {
+    static const Pace said = [] {
         const char *text = std::getenv("SNAKEHEAD_GC_PACE");
         if (text == nullptr || *text == '\0')
-            return 2.0;
+            return Pace{};
         char *end = nullptr;
         const double given = std::strtod(text, &end);
-        return *end == '\0' && given >= 0.25 && given <= 16.0 ? given : 2.0;
+        return *end == '\0' && given >= 0.25 && given <= 16.0 ? Pace{given, true} : Pace{};
     }();
-    return times;
+    return said;
+}
+double pace() noexcept { return pace_said().times; }
+/* What counts as live when less is, in this heap: twice mark_floor in the program's own, so that its first mark waits for
+ * 4 MiB; a thread's or a job's is one of many, and SNAKEHEAD_GC_PACE counts in MiB. */
+std::uint64_t floor_of(const Heap &h) noexcept
+{
+    return &h == &detail::the_default_heap.heap && !pace_said().given ? 2 * mark_floor : mark_floor;
 }
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
@@ -1604,9 +1615,9 @@ void sweep_page(Records &r, PageHeader *pg) noexcept
 }
 
 /* What is live, as the limit takes it. */
-std::uint64_t live_floor(const Records &r) noexcept
+std::uint64_t live_floor(const Heap &h, const Records &r) noexcept
 {
-    return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
+    return std::max(r.totals.live_bytes, floor_of(h));
 }
 
 /* What the room of a mark and of a sweep is a half of: what was live, less what was allocated during
@@ -1746,7 +1757,7 @@ void end_sweep(Heap &h, Records &r) noexcept
          * live now (at least 1 MiB), and to what the limit leaves beside it: the rest goes back to the
          * system, a few per slice, the sweep going on until it has. */
         const std::uint64_t floor = r.sweep_bytes > spare_floor ? r.sweep_bytes : spare_floor;
-        const double left = r.settings.heap_limit * static_cast<double>(live_floor(r)) - static_cast<double>(r.sweep_bytes);
+        const double left = r.settings.heap_limit * static_cast<double>(live_floor(h, r)) - static_cast<double>(r.sweep_bytes);
         const std::uint64_t cap = left < static_cast<double>(floor) ? static_cast<std::uint64_t>(std::max(left, 0.0)) : floor;
         for (auto it = r.spares.end(); r.reusable_bytes > cap && it != r.spares.begin();) {
             --it;
@@ -1922,13 +1933,14 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
-/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap.
+/* How much is allocated before a mark: pace() times what is live, and at least 4 MiB in the program's own heap (as many MiB
+ * as SNAKEHEAD_GC_PACE says, where it does).
  * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
 std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
 {
     const double times = pace();
     const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
-    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(mark_floor)));
+    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(floor_of(h))));
 }
 
 void start_mark(Heap &h, Records &r) noexcept
@@ -2199,7 +2211,7 @@ double own_pressure(const Heap &h, const Records &r) noexcept
 {
     const double heap = static_cast<double>(r.totals.live_bytes + (detail::allocated(h.state) - r.allocated_at_cycle) +
                                             r.reusable_bytes + r.stale_bytes + r.vacant.size() * page_size);
-    return heap / (r.settings.heap_limit * static_cast<double>(live_floor(r)));
+    return heap / (r.settings.heap_limit * static_cast<double>(live_floor(h, r)));
 }
 
 /* A mark is due once mark_after() was allocated, or

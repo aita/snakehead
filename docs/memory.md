@@ -108,7 +108,7 @@ every heap class
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
-- A mark starts once twice as much was allocated as is live, and at least 2 MiB ("When a mark starts", below), and advances a part
+- A mark starts once twice as much was allocated as is live, and at least 4 MiB ("When a mark starts", below), and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
   steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
   stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
@@ -881,11 +881,11 @@ depth 18 takes about 5% longer (1.90 and 1.94 s, then 1.99 and 2.03 s); aobench,
 host that calls `collect_step()` are the same within the noise.
 
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
-heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 2 MiB; a
+heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 4 MiB; a
 thread's or a job's own for 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
 much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less
-is less memory and more marks. The mini collector has another way (a full arena) and does not read it.
+is less memory and more marks (2 is then a mark after 2 MiB). The mini collector has another way (a full arena) and does not read it.
 
 | release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2, the default |
 |---|---|---|
@@ -898,6 +898,10 @@ is less memory and more marks. The mini collector has another way (a full arena)
 | nothing but short-lived objects | 28 ms, 14 MB | 31 ms, 14 MB |
 | 32 threads; 400 jobs, each with garbage of its own | 36 ms; 63 ms, 14 MB | 37 ms; 62 ms, 14 MB |
 | the register VM: the graph; `bintrees.py` 14 | 5.65 s, 58 MB; 143 ms | 5.24 s, 87 MB; 117 ms |
+
+(These with a small heap's wait at 2 MiB, as it was first.) Against that, 4 MiB: trees of lists dropped at once (Storage of the language
+benchmarks) 187 to 161 ms, 502 to 451 on the register VM; a linked list built and dropped 341 to 328; Havlak's loops 256 to 250, its 71 MB the
+same; 3 million objects of which 1,000 live, 21 ms before and after; 14 MB of peak memory, the program's own, in each of the others.
 
 The pauses stay what they were: at a safe point of `bench/threads/pauses.py` 0.11 ms in the middle and 0.16 to 0.18 at the 99th
 percentile with both, and 2.07 ms at the longest of `collect_within(2 ms)`. A floor alone was worse: with 16 MiB and once what is live, the small

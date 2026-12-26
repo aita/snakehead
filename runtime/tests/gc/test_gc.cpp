@@ -683,14 +683,14 @@ const Type Dropped::info{sizeof(Dropped), &trace_dropped, &count_dropped, true, 
 constexpr std::size_t many_dropped = 10000;
 
 /* many_dropped dropped generators, each holding a node, then garbage enough for a mark to be
- * due (at least 1 MiB allocated). */
+ * due (at least 4 MiB allocated). */
 void drop_many() noexcept
 {
     for (std::size_t i = 0; i < many_dropped; ++i) {
         Dropped *d = make<Dropped>();
         d->held = make<Node>();
     }
-    for (std::size_t i = 0; i < 70000; ++i)
+    for (std::size_t i = 0; i < 140000; ++i)
         (void)make<Node>();
 }
 
@@ -886,9 +886,9 @@ TEST(gc_churn)
     CHECK(snakehead::gc::add_root_tracer(&trace_table, &table) == Status::ok);
     int made = 0;
     std::uint64_t serial = 0;
-    for (int step = 0; step < 6000; ++step) {
+    for (int step = 0; step < 14000; ++step) {
         /* the last 1500 steps in test mode: every mark checked */
-        snakehead::gc::set_test_mode(step >= 4500);
+        snakehead::gc::set_test_mode(step >= 12500);
         /* garbage: a chain, a large object and a polymorphic one */
         Node *g = make<Node>();
         for (int i = 0; i < 6; ++i) {
