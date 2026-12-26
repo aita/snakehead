@@ -1,6 +1,6 @@
 snakehead-interface 1
 module datetime_divided (datetime_divided.py)
 imports datetime
-def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, UnicodeEncodeError, NameError, TypeError, KeyboardInterrupt, RecursionError; may allocate
-def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, UnicodeEncodeError, NameError, TypeError, KeyboardInterrupt, RecursionError; may allocate
-cpp-interface 5080c823e2635dd4b8a66d7c83c738b2
+def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, UnicodeEncodeError, NameError, KeyboardInterrupt, RecursionError; may allocate
+def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, UnicodeEncodeError, NameError, KeyboardInterrupt, RecursionError; may allocate
+cpp-interface 5b5a6444571ec859d4250b526e2c1e6f

@@ -8333,6 +8333,11 @@ and dunder fs loc (b : expr) (c : cls) name (args : A.expr list) ~order =
     else List.mapi (fun i (a : A.expr) -> (a.loc, check ~expected:(member_ty c (List.nth m.msig.params i).pty) a)) args in
   dunder_of fs loc b c name xs ~order
 
+and by_operand (c : cls) name (t : ty) =
+  let n = Printf.sprintf "_%s_by_%s" (String.sub name 2 (String.length name - 4))
+      (match t with TClass k -> k.cname | TInt -> "int" | TFloat -> "float" | _ -> "") in
+  if find_method c n = None then None else Some n
+
 (* The same, the arguments checked. *)
 and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~order =
   let m = Option.get (find_method c name) in
@@ -8340,6 +8345,9 @@ and dunder_of fs loc (b : expr) (c : cls) name (args : (A.loc * expr) list) ~ord
   if implicit_meth m then
     mk (Call (Method m, b :: List.map snd args, order)) (instantiate_method fs loc m (List.map (fun (_, (x : expr)) -> x.ty) args)) loc
   else match method_overloads c m with
+  (* (an overload whose operand's class is known, which a standard class has as a method of its own: _sub_by_date) *)
+  | Some _ when Stdmods.is_std_module m.mcls.cmod && not m.mvirtual && (match args with [ (_, x) ] -> by_operand c name x.ty <> None | _ -> false) ->
+    dunder_of fs loc b c (Option.get (by_operand c name (snd (List.hd args)).ty)) args ~order
   | Some sigs -> method_overload_call fs loc c m sigs (List.map snd args) [] (fun xs _ -> mk (Call (Method m, b :: xs, order)))
   | None -> begin
     let xs = List.mapi (fun i (at, (x : expr)) ->

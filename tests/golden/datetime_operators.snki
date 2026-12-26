@@ -3,4 +3,4 @@ module datetime_operators (datetime_operators.py)
 imports datetime
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, MemoryError, Exception; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, RecursionError, MemoryError, Exception; may allocate
-cpp-interface 0c6d8b62218cf7e5b4296903ae6317f4
+cpp-interface 814cc76c3a7996f2e46950fa50e5ec91

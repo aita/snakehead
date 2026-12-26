@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 

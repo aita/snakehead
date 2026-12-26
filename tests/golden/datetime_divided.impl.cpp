@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -30,7 +29,7 @@ void snk_h_top()
             (::snk::datetime::timedelta*) timedelta_3, (::snk::datetime::timedelta*) timedelta_4,
             (py::shadow::ErasedWide) held, (::snk::datetime::timedelta*) td_item_1,
             (list<str>) comp, (py::shadow::ErasedWide) held_2, (::snk::datetime::timedelta*) td_1,
-            (::snk::datetime::timedelta*) tmp_1);
+            (::snk::datetime::timedelta*) _truediv_by_float_1);
 
     ::snk::datetime::snk_h_init();  SNK_CHECK_GC(2);
 
@@ -103,19 +102,12 @@ void snk_h_top()
                     };
                     return py::of_rows<list<double>>(snk_rows_);
                 }();  SNK_KEEP(held_2);
-                for (double x_2 : held_2) {  SNK_GC_POLL(5);
+                for (double x : held_2) {  SNK_GC_POLL(5);
                     ::snk::datetime::timedelta* td_1 = datetime_divided::td;  SNK_KEEP(td_1);
-                    std::variant<double, ::snk::datetime::timedelta*> _truediv_1 =
-                            td_1->operator/(std::visit(
-                            [](const auto& x) {
-                             return std::variant<double, Int, ::snk::datetime::timedelta*>{
-                            std::in_place_type<std::decay_t<decltype(x)>>, x}; },
-                            std::variant<double, Int>{std::in_place_index<0>, x_2}));
-                            SNK_DROP(td_1); SNK_CHECK(5);
-                    ::snk::datetime::timedelta* tmp_1 =
-                            py::overload_member<1>(_truediv_1, "timedelta.__truediv__", "timedelta",
-                            "float|timedelta");  SNK_KEEP(tmp_1); SNK_CHECK(5);
-                    str _str_1 = tmp_1->str_();  SNK_DROP(tmp_1); SNK_CHECK(5);
+                    ::snk::datetime::timedelta* _truediv_by_float_1 = td_1->_truediv_by_float(x);
+                            SNK_KEEP(_truediv_by_float_1); SNK_DROP(td_1); SNK_CHECK(5);
+                    str _str_1 = _truediv_by_float_1->str_();
+                            SNK_DROP(_truediv_by_float_1); SNK_CHECK(5);
                     comp.append(_str_1);
                 }
             }

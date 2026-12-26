@@ -883,7 +883,14 @@ class timedelta:
     def __floordiv__(self, other: int) -> timedelta: ...
     def __floordiv__(self, other: timedelta | int) -> timedelta | int:
         if isinstance(other, timedelta):
-            return self._to_microseconds() // other._to_microseconds()
+            return self._floordiv_by_timedelta(other)
+        return self._floordiv_by_int(other)
+
+    # (of an operand whose type is known, the compiler calls these)
+    def _floordiv_by_timedelta(self, other: timedelta) -> int:
+        return self._to_microseconds() // other._to_microseconds()
+
+    def _floordiv_by_int(self, other: int) -> timedelta:
         return timedelta(0, 0, self._to_microseconds() // other)
 
     @overload
@@ -891,12 +898,20 @@ class timedelta:
     @overload
     def __truediv__(self, other: int | float) -> timedelta: ...
     def __truediv__(self, other: timedelta | int | float) -> timedelta | float:
-        usec = self._to_microseconds()
         if isinstance(other, timedelta):
-            return usec / other._to_microseconds()
+            return self._truediv_by_timedelta(other)
         if isinstance(other, float):
-            return timedelta(0, 0, _divided(usec, other))
-        return timedelta(0, 0, _divide_and_round(usec, other))
+            return self._truediv_by_float(other)
+        return self._truediv_by_int(other)
+
+    def _truediv_by_timedelta(self, other: timedelta) -> float:
+        return self._to_microseconds() / other._to_microseconds()
+
+    def _truediv_by_float(self, other: float) -> timedelta:
+        return timedelta(0, 0, _divided(self._to_microseconds(), other))
+
+    def _truediv_by_int(self, other: int) -> timedelta:
+        return timedelta(0, 0, _divide_and_round(self._to_microseconds(), other))
 
     def __mod__(self, other: timedelta) -> timedelta:
         return timedelta(0, 0, self._to_microseconds() % other._to_microseconds())
@@ -1129,8 +1144,14 @@ class date:
     def __sub__(self, other: date | timedelta) -> date | timedelta:
         """Subtract two dates, or a date and a timedelta."""
         if isinstance(other, timedelta):
-            return self + timedelta(-other.days)
+            return self._sub_by_timedelta(other)
+        return self._sub_by_date(other)
+
+    def _sub_by_date(self, other: date) -> timedelta:
         return timedelta(self.toordinal() - other.toordinal())
+
+    def _sub_by_timedelta(self, other: timedelta) -> date:
+        return self + timedelta(-other.days)
 
 
 def _floor_seconds(timestamp: int | float) -> int:
@@ -1937,7 +1958,13 @@ class datetime:
     def __sub__(self, other: datetime | timedelta) -> datetime | timedelta:
         """Subtract two datetimes, or a datetime and a timedelta."""
         if isinstance(other, timedelta):
-            return self + -other
+            return self._sub_by_timedelta(other)
+        return self._sub_by_datetime(other)
+
+    def _sub_by_timedelta(self, other: timedelta) -> datetime:
+        return self + -other
+
+    def _sub_by_datetime(self, other: datetime) -> timedelta:
         base = (self._naive_seconds() - other._naive_seconds()) * _US + (
             self._microsecond - other._microsecond)
         if self._tzinfo is other._tzinfo:
