@@ -1942,7 +1942,7 @@ let widened_union loc ts us =
 let spreads_as t u =
   equal_ty t u || (match (t, u) with TClass c, TClass d -> subclass d c | _ -> false)
 
-(* An experiment, SNAKEHEAD_FLOW_CONVERT=1 (docs/design/flow-types.md, 10): whether the flow of types has proved that the
+(* (docs/design/flow-types.md, 10; SNAKEHEAD_FLOW_CONVERT=0: without it.) Whether the flow of types has proved that the
    expression at a place of a module gives nothing but values of a type (Flow). An Any there is then read as that type
    where only the type was seen, in place of making an Any of the name it goes to. *)
 let proved : (string -> A.loc -> ty -> bool) ref = ref (fun _ _ _ -> false)
@@ -1960,7 +1960,13 @@ let read_as_proved ~target (e : expr) =
   let default = !Def_defaults.checking <> None
                 || (match e.e with Local v -> Def_defaults.is_hidden v.vname || String.starts_with ~prefix:Syntax.Made.dyn_default v.vname | _ -> false) in
   match bk with
-  | Some bk when not default && !proved !cur_mod e.loc target -> incr converted; Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
+  | Some bk when not default && !proved !cur_mod e.loc target ->
+    incr converted;
+    (* (in a program with Enums of dynamic code the read takes an IntEnum's member as its int, a StrEnum's as its str) *)
+    let e = match target with
+      | (TInt | TStr) when Hashtbl.mem dynamic_mods "_enum" -> dyn "builtin:exact" TAny e.loc [ e; mk (Str (ty_name target)) TStr e.loc ]
+      | _ -> e in
+    Some (Builtin_facts.call_ bk target e.loc [ e ] [ 0 ])
   | _ -> (if !Dynamic.why then prerr_endline (Printf.sprintf "flow: not proved a %s at %s:%d:%d: %s" (ty_name target) !cur_mod e.loc.line (e.loc.col + 1) (!proved_why !cur_mod e.loc))); None
 
 let rec expect_ty (loc : A.loc) ~target (e : expr) =

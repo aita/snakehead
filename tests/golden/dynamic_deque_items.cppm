@@ -19,7 +19,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_items {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::set, py::str;
 
 }  // namespace snk::dynamic_deque_items
 
@@ -59,22 +59,21 @@ struct Q_bfs final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     static inline constinit const py::dyn::Site site_get_1{"get"};
-    static inline constinit const py::dyn::Site site_add_1{"add"};
     Q* self = nullptr;
     Any g;
     Int s;
-    Any seen;
     Any n;
     Any m;
     ::snk::_dyn_collections::deque* q = nullptr;
+    set<Int> seen;
     Any _dyn_m_28_12;
     ::snk::_dyn_collections::deque* deque_1 = nullptr;
-    Any tmp_1;
     Int _len_1;
     Any popleft_1;
-    Any tmp_2;
+    Any tmp_1;
     py::dyn::Loop loop_1;
-    bool tmp_3;
+    Int tmp_2;
+    Int tmp_3;
 
     Q_bfs(Q* self, Any g, Int s);
 

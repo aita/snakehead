@@ -321,32 +321,37 @@ void main()
 
     static constinit const py::dyn::Site site_cache_info_1{"cache_info"};
     static constinit const py::dyn::Site site_cache_info_2{"cache_info"};
-            SNK_ROOTS((list<str>) held93, (Any) held93_2, (Any) held93_3, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_4, (Any) tmp_5);
-    double n = py::parse_float("nan");  SNK_CHECK_GC(84);
-    nan_containers_dynamic::dicts(n);  SNK_CHECK(85);
-    nan_containers_dynamic::sets(py::box(n));  SNK_CHECK_GC(86);
-    nan_containers_dynamic::lists(py::box(n));  SNK_CHECK_GC(87);
+    Any n = py::dyn::unbound();
+            SNK_ROOTS(n, (list<str>) held93, (Any) held93_2, (Any) held93_3, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_6, (Any) tmp_7);
+    // L84: n = float("nan")
+    double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(84);
+    n = py::box(tmp_1);  SNK_KEEP(n); SNK_GC();
+    // L85: dicts(n)
+    double tmp_2 = py::unbox_float(n, nullptr);  SNK_CHECK_GC(85);
+    nan_containers_dynamic::dicts(tmp_2);  SNK_CHECK(85);
+    nan_containers_dynamic::sets(n);  SNK_CHECK(86);
+    nan_containers_dynamic::lists(n);  SNK_CHECK(87);
     // L88: half(n)
     SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_half, py::FaultKind::NameError,
             "name 'half' is not defined"), 88);  SNK_GC();
-    py::dyn::call(nan_containers_dynamic::half, {py::box(n)});  SNK_CHECK_GC(88);
+    py::dyn::call(nan_containers_dynamic::half, {n});  SNK_CHECK(88);
     // L89: half(n)
     SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_half, py::FaultKind::NameError,
             "name 'half' is not defined"), 89);  SNK_GC();
-    py::dyn::call(nan_containers_dynamic::half, {py::box(n)});  SNK_CHECK_GC(89);
+    py::dyn::call(nan_containers_dynamic::half, {n});  SNK_CHECK(89);
     // L90: pair(n, 1)
     SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
             "name 'pair' is not defined"), 90);  SNK_GC();
-    py::dyn::call(nan_containers_dynamic::pair, {py::box(n), py::box(Int(1))});  SNK_CHECK_GC(90);
+    py::dyn::call(nan_containers_dynamic::pair, {n, py::box(Int(1))});  SNK_CHECK_GC(90);
     // L91: pair(n, 1)
     SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
             "name 'pair' is not defined"), 91);  SNK_GC();
-    py::dyn::call(nan_containers_dynamic::pair, {py::box(n), py::box(Int(1))});  SNK_CHECK_GC(91);
+    py::dyn::call(nan_containers_dynamic::pair, {n, py::box(Int(1))});  SNK_CHECK_GC(91);
     // L92: pair(n, 2)
     SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_pair, py::FaultKind::NameError,
             "name 'pair' is not defined"), 92);  SNK_GC();
-    py::dyn::call(nan_containers_dynamic::pair, {py::box(n), py::box(Int(2))});  SNK_CHECK_GC(92);
+    py::dyn::call(nan_containers_dynamic::pair, {n, py::box(Int(2))});  SNK_CHECK_GC(92);
     // L93: print(calls, half.cache_info(), pair.cache_info())
     list<str> held93 = nan_containers_dynamic::calls;  SNK_KEEP(held93);
     SNK_REQUIRE(py::var_is_set(nan_containers_dynamic::snk_h_set_half, py::FaultKind::NameError,
@@ -359,19 +364,17 @@ void main()
             SNK_KEEP(held93_3); SNK_CHECK(93);
     py::print_in_turn(held93, held93_2, held93_3);  SNK_CHECK_GC(93);
     // L94: print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(n)});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(n)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(94);
-    bool tmp_3 = py::dyn::eq(tmp_1, tmp_2);  SNK_CHECK(94);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))})});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(94);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(std::pair<Any, Any>{py::box(n), py::box(Int(1))})});
-            SNK_KEEP(tmp_5); SNK_DROP(held93, held93_2, held93_3, tmp_1, tmp_2); SNK_CHECK_GC(94);
-    bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(94);
-    py::print(tmp_3, tmp_6);  SNK_GC();
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {n});  SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash", {n});  SNK_KEEP(tmp_4); SNK_CHECK_GC(94);
+    bool tmp_5 = py::dyn::eq(tmp_3, tmp_4);  SNK_CHECK(94);
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hash",
+            {py::box(std::pair<Any, Any>{n, py::box(Int(1))})});  SNK_KEEP(tmp_6); SNK_CHECK_GC(94);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hash",
+            {py::box(std::pair<Any, Any>{n, py::box(Int(1))})});
+            SNK_KEEP(tmp_7); SNK_DROP(n, held93, held93_2, held93_3, tmp_3, tmp_4);
+            SNK_CHECK_GC(94);
+    bool tmp_8 = py::dyn::eq(tmp_6, tmp_7);  SNK_DROP(tmp_6, tmp_7); SNK_CHECK(94);
+    py::print(tmp_5, tmp_8);  SNK_GC();
 }
 
 // nan_containers_dynamic.py's top, which the initialisation runs.

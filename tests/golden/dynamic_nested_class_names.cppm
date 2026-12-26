@@ -26,7 +26,7 @@ export namespace snk::dynamic_nested_class_names {
 struct snk_u_OuterZpItemZpDeep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    Int v{};
     Any dyn_attrs_{};
 
     // L16: def __init__(self, v):
@@ -163,8 +163,9 @@ void snk_h_start();
 
 // the names of class Outer.Item.Deep for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_snk_u_OuterZpItemZpDeep_fields_[] = {
-    py::dyn::any_field("v",
-        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpItemZpDeep*>(o)->v; }),
+    {"v", [](Object* o) -> Any { return py::box(static_cast<snk_u_OuterZpItemZpDeep*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_u_OuterZpItemZpDeep*>(o)->v = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_snk_u_OuterZpItemZpDeep_params0_[] = {{"v", 0, false}};
 inline const py::dyn::Method snk_dyn_snk_u_OuterZpItemZpDeep_methods_[] = {

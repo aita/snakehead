@@ -23,45 +23,30 @@ using py::Any, py::list, py::str, py::tuple_of;
 constexpr const char* snk_file_ = "dynamic_override_defaults.py";
 
 // L7: def label(self):
-SNK_SMALL Any A::label()
+SNK_SMALL str A::label()
 {
-    SNK_DEF("label", 7, Any);
-
-    return py::box(str("A"));
+    return "A";
 }
 
 // L12: def label(self, end="."):
-SNK_SMALL Any B::label(Any end)
+SNK_SMALL str B::label(str end)
 {
-    SNK_DEF("label", 12, Any);  SNK_ROOTS(end, (Any) tmp_1);
-
-    // L13: return "B" + end
-    Any tmp_1 = py::dyn::add(py::box(str("B")), end);
-            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(13);
-    return tmp_1;
+    return "B" + end;
 }
 
 // L17: def label(self, end="!"):
-SNK_SMALL Any C::label(Any end)
+SNK_SMALL str C::label(str end)
 {
-    SNK_DEF("label", 17, Any);  SNK_ROOTS(end, (Any) tmp_1);
-
-    // L18: return "C" + end
-    Any tmp_1 = py::dyn::add(py::box(str("C")), end);
-            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(18);
-    return tmp_1;
+    return "C" + end;
 }
 
 // L22: def label(self, end="?", *more):
-SNK_SMALL Any D::label(Any end, tuple_of<Any> _dyn_more)
+SNK_SMALL str D::label(str end, tuple_of<Any> _dyn_more)
 {
-    SNK_DEF("label", 22, Any);  SNK_ROOTS(end, (Any) tmp_1);
+    SNK_DEF("label", 22, str);
 
-    Any more = py::box(_dyn_more);  SNK_GC();
-    // L23: return "D" + end
-    Any tmp_1 = py::dyn::add(py::box(str("D")), end);
-            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(23);
-    return tmp_1;
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(end);
+    return "D" + end;
 }
 
 // L26: def show(s):

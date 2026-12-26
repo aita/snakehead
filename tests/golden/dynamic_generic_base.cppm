@@ -81,7 +81,7 @@ struct C : B {
 };
 
 // L22: def f(o):
-Any f(B* o);
+std::tuple<Int, Int, bool, Int> f(B* o);
 
 // dynamic_generic_base.py's top, which the initialisation runs.
 void snk_h_top();

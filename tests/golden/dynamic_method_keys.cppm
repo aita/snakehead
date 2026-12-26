@@ -55,7 +55,7 @@ struct B : Object {
 void of_class(const py::Descriptor* c, const py::Descriptor* d);
 
 // L33: def of_values(xs, ys, o, n):
-void of_values(Any xs, Any ys, Any o, Any n);
+void of_values(Any xs, Any ys, A* o, Int n);
 
 // dynamic_method_keys.py's top, which the initialisation runs.
 void snk_h_top();

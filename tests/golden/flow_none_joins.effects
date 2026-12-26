@@ -1,5 +1,5 @@
 Node.__init__: noraise; noalloc
-Node.last: may raise TypeError; noalloc
+Node.last: may raise AttributeError, TypeError; noalloc
 Owner.__init__: noraise; noalloc
 Owner.add: may raise AttributeError, TypeError; may allocate: line 26 allocates a Node object (it escapes: stored in a field at line 29)
 Owner.find: noraise; noalloc

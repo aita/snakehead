@@ -551,7 +551,7 @@ SNK_SMALL Any other(Any self, Any a)
 }
 
 // L125: def k(o):
-Any k(P* o)
+SNK_SMALL Any k(Any o)
 {
     SNK_DEF("k", 125, Any);
 
@@ -559,11 +559,11 @@ Any k(P* o)
     static constinit const py::dyn::Site site_x_2{"x"};
             SNK_ROOTS(o, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     // L126: return o.x(3), hasattr(o, "x"), callable(o.x)
-    Any tmp_1 = py::dyn::callmethod(site_x_1, py::box(o), {py::box(Int(3))});
+    Any tmp_1 = py::dyn::callmethod(site_x_1, o, {py::box(Int(3))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(126);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("x"))});
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {o, py::box(str("x"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(126);
-    Any tmp_3 = py::dyn::getattr(site_x_2, py::box(o));  SNK_KEEP(tmp_3); SNK_CHECK_GC(126);
+    Any tmp_3 = py::dyn::getattr(site_x_2, o);  SNK_KEEP(tmp_3); SNK_CHECK(126);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "callable", {tmp_3});
             SNK_KEEP(tmp_4); SNK_DROP(o, tmp_3); SNK_CHECK_GC(126);
     return py::box(std::tuple<Any, Any, Any>{tmp_1, tmp_2, tmp_4});
@@ -1243,13 +1243,15 @@ void snk_h_top()
     }
 
     // L129: print(k(S()), k(T()))
-    Any held129 = dynamic_class_lambdas::k(py::make<S>());  SNK_KEEP(held129); SNK_CHECK(129);
+    Any held129 = dynamic_class_lambdas::k(py::box(py::make<S>()));
+            SNK_KEEP(held129); SNK_CHECK_GC(129);
 
-    Any held129_2 = dynamic_class_lambdas::k(py::make<T>());  SNK_KEEP(held129_2); SNK_CHECK(129);
+    Any held129_2 = dynamic_class_lambdas::k(py::box(py::make<T>()));
+            SNK_KEEP(held129_2); SNK_CHECK_GC(129);
 
     py::print_in_turn(held129, held129_2);  SNK_DROP(held129_2, held129); SNK_CHECK_GC(129);
     SNK_TRY {
-        dynamic_class_lambdas::k(py::make<V>());  SNK_CHECK(131);
+        dynamic_class_lambdas::k(py::box(py::make<V>()));  SNK_CHECK_GC(131);
     } SNK_EXCEPT(TypeError, e) {
         // L133: print(e)
         str tmp_28 = py::exception_str(e);  SNK_KEEP(tmp_28); SNK_CHECK_GC(133);

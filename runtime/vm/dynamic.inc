@@ -6964,6 +6964,12 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return wp(out.object());
     }
+    if (name == "exact") {   // x, whose type is the int or the str that the second names, and no Enum's member
+        const AnyKind k = any_kind(x[0]);
+        if (as_str(x[1]).view() == "int" ? k == A_INT : k == A_OBJ && x[0].p->type == &StrObject::gc_type)
+            return x[0];
+        return throw_text<TypeError>("expected " + std::string(as_str(x[1]).view()) + ", got " + std::string(any_tp_name(x[0]))), Word();
+    }
     if (name == "fspath")   // an object's __fspath__(), where a function takes a str or an os.PathLike[str]
         return has_method(x[0], "__fspath__") ? dyn_callmethod(x, 1, "__fspath__") : x[0];
     if (name == "typeis")   // type(x) is T: by the type's name

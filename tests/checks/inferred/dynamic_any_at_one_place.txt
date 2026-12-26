@@ -1,13 +1,22 @@
 dynamic_any_at_one_place.py:8: def Ix.__init__(self, v: int) -> None
 dynamic_any_at_one_place.py:16: def show(f: Callable[[], Any]) -> None
-dynamic_any_at_one_place.py:24: def Buf.__init__(self, n: int) -> None
-dynamic_any_at_one_place.py:30: def Buf.at(self, i: Any) -> Any
-dynamic_any_at_one_place.py:33: def Buf.item(self, i: Any) -> Any
-dynamic_any_at_one_place.py:36: def Buf.ch(self, i: Any) -> str
-dynamic_any_at_one_place.py:39: def Buf.by(self, i: Any) -> int
-dynamic_any_at_one_place.py:56: def Buf.fill(self, lo: int, hi: int, v: Any) -> Any
+dynamic_any_at_one_place.py:24: def Buf.__init__(self: Buf, n: int) -> None
+dynamic_any_at_one_place.py:27: self.t: str
+dynamic_any_at_one_place.py:28: self.raw: bytes
+dynamic_any_at_one_place.py:30: def Buf.at(self: Buf, i: Any) -> Any
+dynamic_any_at_one_place.py:33: def Buf.item(self: Buf, i: Any) -> Any
+dynamic_any_at_one_place.py:36: def Buf.ch(self: Buf, i: Any) -> str
+dynamic_any_at_one_place.py:39: def Buf.by(self: Buf, i: Any) -> int
+dynamic_any_at_one_place.py:42: def Buf.put(self: Buf, i: Any, v: Any) -> Any
+dynamic_any_at_one_place.py:46: def Buf.put1(self: Buf, v: Any) -> Any
+dynamic_any_at_one_place.py:50: def Buf.cut(self: Buf, lo: Any, hi: Any) -> Any
+dynamic_any_at_one_place.py:53: def Buf.cut3(self: Buf, lo: Any, hi: Any, st: Any) -> Any
+dynamic_any_at_one_place.py:56: def Buf.fill(self: Buf, lo: int, hi: int, v: Any) -> Any
+dynamic_any_at_one_place.py:60: def Buf.add(self: Buf, i: Any, v: Any) -> Any
+dynamic_any_at_one_place.py:64: def Buf.add1(self: Buf, v: Any) -> Any
+dynamic_any_at_one_place.py:68: def Buf.has(self: Buf, v: Any) -> tuple[bool, bool, bool]
 dynamic_any_at_one_place.py:75: c: Buf
 ../../stdlib/json/decoder.py: 76 names without hints: 76 are Any (parameters 21 of 21, results 7 of 7, locals 34 of 34, fields 7 of 7, module variables 7 of 7), 0 hold Any items
 ../../stdlib/json/encoder.py: 65 names without hints: 64 are Any (parameters 20 of 20, results 7 of 8, locals 23 of 23, fields 13 of 13, module variables 1 of 1), 0 hold Any items
 ../../stdlib/json/__init__.py: 33 names without hints: 33 are Any (parameters 24 of 24, results 2 of 2, locals 2 of 2, module variables 5 of 5), 0 hold Any items
-dynamic_any_at_one_place.py: 66 names without hints: 54 are Any (parameters 17 of 22, results 33 of 36, fields 2 of 5, module variables 2 of 3), 1 hold Any items
+dynamic_any_at_one_place.py: 66 names without hints: 53 are Any (parameters 17 of 22, results 32 of 36, fields 2 of 5, module variables 2 of 3), 1 hold Any items

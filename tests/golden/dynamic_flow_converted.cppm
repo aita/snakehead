@@ -21,18 +21,13 @@ import snakehead;
 namespace snk::dynamic_flow_converted {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Object;
 
 }  // namespace snk::dynamic_flow_converted
 
 export namespace snk::dynamic_flow_converted {
 
-inline constexpr const char* snk_file_ = "dynamic_flow_converted.py";
-
-struct Queue;
-template <class T> Queue* start(T state_, Any work);
-template <> inline Queue* start<Int>(Int state_, Any work);
-template <> inline Queue* start<bool>(bool state_, Any work);
+Any start(Any state_, Any work);
 Any held_in(Any d);
 
 // L7: class Node:
@@ -71,7 +66,7 @@ struct Queue : Object {
 
     SNK_SMALL void init_(Any first, Any state_);
 
-    Any add(Node* node);
+    Any add(Any node);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,11 +76,11 @@ struct Queue : Object {
 struct Even : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    Any n{};
     Any dyn_attrs_{};
 
     // L42: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    SNK_SMALL void init_(Any n);
 
     // L45: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
@@ -94,41 +89,28 @@ struct Even : Object {
 };
 
 inline Any NO_NODE{};
-inline Int snk_u_Zudyndef_with_defaultZd_k{};
+inline Any snk_u_Zudyndef_with_defaultZd_k{};
 
 // L49: def idle(state, work):
-SNK_SMALL Queue* idle(Int state_, Any work);
+SNK_SMALL Any idle(Any state_, Any work);
 
-template <class T> SNK_SMALL Queue* start(T state_, Any work);
-
-template <> inline Queue* start<Int>(Int state_, Any work)
-{
-    SNK_DEF("start", 53, Queue*);
-
-    return py::init(py::make<Queue>(), work, py::box(state_));
-}
-
-template <> inline Queue* start<bool>(bool state_, Any work)
-{
-    SNK_DEF("start", 53, Queue*);
-
-    return py::init(py::make<Queue>(), work, py::box(state_));
-}
+// L53: def start(state, work):
+SNK_SMALL Any start(Any state_, Any work);
 
 // L57: def pick(n):
-Any pick(Int n);
+Any pick(Any n);
 
 // L61: def scale(x):
 SNK_SMALL Any scale(Any x);
 
 // L65: def chain(items):
-Any chain(list<Int> items);
+Any chain(Any items);
 
 // L74: def first_of(n):
 SNK_SMALL Any first_of(Any n);
 
 // L78: def three():
-SNK_SMALL Int three();
+SNK_SMALL Any three();
 
 // L82: def with_default(d, k=three()):
 SNK_SMALL Any with_default(Any d, Any k = Any::of_type(&py::dyn::omitted));
@@ -156,7 +138,9 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L19: NO_NODE = None class Queue:
+// L0: """Values that come out of dynamic code and go to names that were seen with one type: ints
+//         and bools and floats stay what they are, an object stays the same object, and None is
+//         None.""" class Node:
 void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
@@ -207,8 +191,7 @@ inline const py::dyn::Method snk_dyn_Queue_methods_[] = {
          static_cast<Queue*>(o)->init_(a[0], a[1]); return Any(); }},
     {"add", snk_dyn_Queue_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
-        return static_cast<Queue*>(o)->add(a0_); }},
+         return static_cast<Queue*>(o)->add(a[0]); }},
 };
 inline const py::dyn::Param snk_dyn_Queue_init_[] = {{"first", 0, false}, {"state", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Queue_{&Queue::descriptor, snk_dyn_Queue_fields_, 2,
@@ -222,17 +205,14 @@ inline const bool snk_dyn_Queue_registered_ = py::dyn::register_class(&snk_dyn_Q
 
 // the names of class Even for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Even_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<Even*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Even*>(o)->n = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Even*>(o)->n; }),
 };
 inline const py::dyn::Param snk_dyn_Even_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Param snk_dyn_Even_params1_[] = {{"other", 0, false}};
 inline const py::dyn::Method snk_dyn_Even_methods_[] = {
     {"__init__", snk_dyn_Even_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Even*>(o)->init_(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Even*>(o)->init_(a[0]);
+        return Any(); }},
     {"__eq__", snk_dyn_Even_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Even*>(o)->eq_(a[0])); }},
@@ -241,9 +221,8 @@ inline const py::dyn::Param snk_dyn_Even_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Even_{&Even::descriptor, snk_dyn_Even_fields_, 1,
         snk_dyn_Even_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Even*>(o)->dyn_attrs_; }, snk_dyn_Even_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Even>(), a0_))); },
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Even>(), a[0]))); },
         "Even.__init__", 0, nullptr, 0, &py::dyn::clone_object<Even>};
 inline const bool snk_dyn_Even_registered_ = py::dyn::register_class(&snk_dyn_Even_);
 

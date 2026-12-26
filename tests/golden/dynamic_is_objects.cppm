@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_is_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_is_objects
 
@@ -29,7 +29,7 @@ export namespace snk::dynamic_is_objects {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any v{};
+    Int v{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self, v):
@@ -59,7 +59,7 @@ SNK_SMALL Int f();
 SNK_SMALL Int g();
 
 // L32: def find(items, wanted):
-Int find(list<Any> items, Any wanted);
+Int find(Any items, Any wanted);
 
 // L39: def main():
 void main();
@@ -76,7 +76,9 @@ void snk_h_start();
 
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    py::dyn::any_field("v", [](Object* o) -> Any* { return &static_cast<Box*>(o)->v; }),
+    {"v", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Box*>(o)->v = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
 inline const py::dyn::Method snk_dyn_Box_methods_[] = {

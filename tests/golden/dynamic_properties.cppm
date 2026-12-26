@@ -58,7 +58,7 @@ inline Any p{};
 inline Any q{};
 
 // L15: def f(o):
-SNK_SMALL Any f(Any o);
+SNK_SMALL Int f(P* o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

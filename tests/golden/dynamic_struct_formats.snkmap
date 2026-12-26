@@ -404,12 +404,12 @@ f 245 267 72 packed
 269 55 lambda: struct.unpack("<HH", b"abc"),
 f 270 282 55 <lambda>
 284 56 lambda: struct.unpack_from("<H", data, 100),
-f 285 302 56 <lambda>
-304 57 lambda: struct.unpack("<%dH" % 3, data),
-f 305 336 57 <lambda>
-338 58 lambda: struct.unpack("<Hy", data),
-f 339 348 58 <lambda>
-351 5 import struct
+f 285 301 56 <lambda>
+303 57 lambda: struct.unpack("<%dH" % 3, data),
+f 304 335 57 <lambda>
+337 58 lambda: struct.unpack("<Hy", data),
+f 338 347 58 <lambda>
+350 5 import struct
 369 7 HEAD = struct.Struct("<4sHH")
 375 8 FMT = "<hh"
 378 34 data = struct.pack("<4sHHhhhh", b"abcd", 1, 2, -3, 4, 5, -6)
@@ -443,10 +443,10 @@ l 511 515
 517 63 print(type(e).__name__, e)
 l 516 520
 525 76 print(join([(1, 2), (3, -4)], [[1, 2], [3, 4]]), packed([1, 2, 3]), packed((5, 6)))
-540 77 try:
-542 78 print(join([(1, 2, 3)], []))
-l 541 546
-548 80 print(e)
-l 547 550
-f 352 551 1 <module>
-555 5 import struct
+535 77 try:
+537 78 print(join([(1, 2, 3)], []))
+l 536 541
+543 80 print(e)
+l 542 545
+f 351 546 1 <module>
+550 5 import struct

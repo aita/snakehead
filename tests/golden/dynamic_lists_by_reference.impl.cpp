@@ -73,12 +73,12 @@ void Q::init_(Int a)
 }
 
 // L127: def add(self, x):
-SNK_SMALL void Q::add(Any x)
+SNK_SMALL void Q::add(Int x)
 {
     SNK_DEF("add", 127, void);
 
-    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this);
-    py::dyn::callmethod(site_append_1, this->items, {x});  SNK_CHECK_GC(128);
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(this, x);
+    py::dyn::callmethod(site_append_1, this->items, {py::box(x)});  SNK_DROP(x); SNK_CHECK_GC(128);
 }
 
 // L24: def grow(l, v):
@@ -355,7 +355,7 @@ void snk_h_top()
     dynamic_lists_by_reference::snk_h_set_q = true;
     // L136: q.add(7)
     Q* q_2 = dynamic_lists_by_reference::q;  SNK_KEEP(q_2);
-    q_2->add(py::box(Int(7)));  SNK_DROP(q_2); SNK_CHECK_GC(136);
+    q_2->add(7);  SNK_DROP(q_2); SNK_CHECK(136);
     // L137: q.items[0] = None
     Any snk_u = Any();  SNK_KEEP(snk_u); SNK_GC();
     Q* q_3 = dynamic_lists_by_reference::q;  SNK_KEEP(q_3);

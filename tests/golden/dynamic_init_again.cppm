@@ -25,8 +25,8 @@ export namespace snk::dynamic_init_again {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
-    Any y{};
+    Int x{};
+    Int y{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self, x, y=2):
@@ -58,8 +58,12 @@ void snk_h_start();
 
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_A_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<A*>(o)->x; }),
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<A*>(o)->y; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<A*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"y", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<A*>(o)->y = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}, {"y", 0, true}};
 inline const py::dyn::Method snk_dyn_A_methods_[] = {

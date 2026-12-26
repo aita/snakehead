@@ -3,14 +3,18 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built in part** (checked 2026-12-26). Built: the solver, with the tests of locals (section 5) and the
-objects of container classes kept apart by the place that makes them (section 7); its types tried on the names
-that the present inference leaves `Any` (section 4). Not built: the types of section 7 carried to the checker,
+objects of container classes kept apart by the place that makes them (section 7); its types are the hints of a
+program's first load (section 9), an `Any` whose type it has proved is read as that type (section 10), and what stays an `Any`
+is tried once more (section 4). Not built: the types of section 7 carried to the checker,
 special methods and library functions that call back followed rather than left open, closed sets of classes in
 the checker and in the C++ (section 8).
 
 The types of a program without hints are found today by the checker's errors, in the order of the program
 ([dynamic-speed.md](dynamic-speed.md), section 2). What that loses is told there in section 9. This pass finds
 them from the program's flows instead, before the checker runs, and without regard to the order of its definitions.
+
+**The default since 0.4**: sections 9 and 10, both. `SNAKEHEAD_FLOW_FIRST=0` and `SNAKEHEAD_FLOW_CONVERT=0` turn them off, each by
+itself; then the order is that of section 4. `SNAKEHEAD_FLOW=off` is without the solver altogether.
 
 ## 1. What is solved
 
@@ -95,7 +99,7 @@ found once: in the first load (`Front.load_program_once`), where the modules wit
 ordinary ones, after the unreached functions are left out and before the inference runs. Only for a program with
 dynamic code that is seen whole.
 
-**The present inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
+**With `SNAKEHEAD_FLOW_FIRST=0` the inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
 names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
 those names out of the set of `Any`s and the solver's type as their hint (`Front.load_program`, `typed_more`).
 `Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--show-inferred`, in
@@ -336,15 +340,17 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    test. A set over the cap is an `Any`, as today. Classes used as containers are not split into generic ones:
    measured, that was slower.
 
-## 9. The solver first: an experiment
+## 9. The solver first
 
-`SNAKEHEAD_FLOW_FIRST=1` turns the order round (off by default, for measuring): the solver runs in the first load, every
-name for which it has one type gets that hint at once, and the inference finds the rest. The checker judges as ever. A
+The first load is that of an ordinary program, without hints of the solver's: a program that passes it is the same with
+the marker as without, which SPEC.md 3.2 says and `tests/marker_test.py` holds. The solver runs in it too. Where the load does not
+pass, nothing of it is kept, and in the next one every name for which the solver has one type gets that hint at once, and the inference finds the rest. The checker judges as ever. A
 hinted name that an error or an `Any` reaches loses its hint in the next load; one that is an `Any` at the end is tried
 once more, as in section 4. A program that ends with every name of a module an `Any` is loaded again in today's order.
 `SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away.
 
-**Measured** (2026-12-26), same compiler, today's order and the turned one. Seconds are `check`'s user time.
+**Measured** (2026-12-26) without section 10, same compiler, the order of section 4 ("today's" below) and this one ("turned"),
+when the hints were in the first load already. Seconds are `check`'s user time.
 
 | programs | loads | seconds | names left `Any` |
 |---|---|---|---|
@@ -362,7 +368,7 @@ once more, as in section 4. A program that ends with every name of a module an `
 - No program ran otherwise than under CPython (`corpus_test.py`, the dynamic and flow cases). One that compiles today was
   refused (`numeric_class.py` with the marker). Since then a program that the turned order refuses is loaded in today's.
 
-**Why it does not pay yet.** The solver mostly has the type, and the checker cannot use it. Of are-we-fast-yet's 3,061
+**Why it did not pay by itself.** The solver mostly has the type, and the checker cannot use it. Of are-we-fast-yet's 3,061
 sets 59 are open and 112 hold two to four types, yet 454 names end as `Any`s. One name without a type gives its `Any` to a
 hinted one, "an Any value where only T was seen", and the hints go in waves, one load each. Today's order lets the
 `Any`s spread first and tries the hints together, which is why it needs fewer loads.
@@ -399,9 +405,9 @@ blame and the second chance) have no work left. `Infer` itself can only go when 
 a host, `register=` and loaded modules too, for which the solver has no whole program to look at; it also serves
 code without the marker. That is not near.
 
-## 10. An `Any` that the solver knows: a second experiment
+## 10. An `Any` that the solver knows
 
-`SNAKEHEAD_FLOW_CONVERT=1` (off by default) is item 1 of section 9. The solver keeps what each expression gives, by its place
+This is item 1 of section 9. The solver keeps what each expression gives, by its place
 in the source. Where the checker would refuse "an Any value where only T was seen" and make the name an `Any`, it now asks
 whether the solver has proved that this expression gives a T and nothing else, and then reads the `Any` as a T.
 
@@ -409,16 +415,23 @@ whether the solver has proved that this expression gives a T and nothing else, a
   Not lists, dicts, sets and tuples: reading one as a typed one makes a copy, and a change to it would be lost.
 - **The test when it runs** is exact and gives the value itself. An `int` is not taken for a `float` nor a `bool` for an `int`, which the
   conversion for written hints does (`1` becomes `1.0`). If the proof were wrong, the program would end in a TypeError
-  ("expected int, got float") where CPython goes on. It would never go on with another value.
+  ("expected int, got float") where CPython goes on. It would never go on with another value. In a program with Enums the read
+  of an int takes an `IntEnum`'s member for its int, and that of a str a `StrEnum`'s, so there the value's type is tested first
+  (`builtin:exact`).
+- **What the proof rests on** is each rule of the solver for a built-in, a method and an operator. One that forgets a value it
+  may give back (the start of `sum`, the default of `next`, what the callable of `iter(f, end)` gives, `round(x, None)`, `True & True`, a
+  property that `hasattr` asks) was a hint too narrow before, which the checker refused, and is a TypeError now. So a call
+  with a keyword or a number of arguments that the rule does not know is anything. `tests/flow_random_test.py` writes programs of such
+  calls and compares them with CPython; `tests/cases/dynamic_flow_proofs.py` has those that were wrong.
+- **A name that `:=` binds** anywhere in a function is not narrowed by a test in it: `x is not None and ((x := x.next) is None or f(x))`.
 
-**Measured** (2026-12-26), today's order and both switches together (`SNAKEHEAD_FLOW_FIRST=1` too):
+**Measured** (2026-12-26), the order of section 4 and sections 9 and 10 together:
 
 | programs | loads | seconds of `check` | names left `Any` |
 |---|---|---|---|
-| are-we-fast-yet, 14 | 115, 79 | 4.6, 3.5 | 454, 405 of 1,933 |
-| pyperformance, 5 | 37, 30 | 2.1, 2.0 | 61, 51 of 395 |
-| `tests/flow`, the shapes without hints, 44 | 298, 268 | 3.9, 3.6 | 950, 926 of 1,466 |
-| `tests/cases/dyn*.py`, 207 | 1,412, 1,484 | no difference beyond the noise | 10,028, 9,950 of 11,844 |
+| are-we-fast-yet, 14 | 115, 89 | 4.6, 3.5 | 454, 405 of 1,934 |
+| pyperformance, 5 | 37, 34 | 2.1, 1.9 | 61, 51 of 395 |
+| `tests/flow`, the shapes without hints, 44 | 299, 313 | 3.8, 3.7 | 950, 926 of 1,466 |
 | programs that import `json`, `re`, `argparse`; duum | the same | the same | the same: section 9, item 2 |
 
 | instructions | today | both | |
@@ -435,16 +448,13 @@ whether the solver has proved that this expression gives a T and nothing else, a
 | its fannkuch | 513.9M | 526.4M | +2% |
 
 - **The conversion alone** does little (454 `Any`s to 443, loads 115 to 114): in today's order the `Any`s have spread before
-  the solver's types are there. It is what the turned order lacked: its waves are gone. DeltaBlue takes 20 loads where section 9
-  had 88, pyperformance's richards 5 where it had 20.
+  the solver's types are there. It is what the turned order lacked: its waves are gone. DeltaBlue takes 22 loads where section 9
+  had 88, pyperformance's richards 6 where it had 20.
 - **`_NO_WORK = None`** cost Richards six times its instructions at first, with four names left `Any`. With every other name hinted, nothing
   tells the inference the type of a variable that is `None` alone, so it was an `Any` in every comparison. It has the hint `None`
   now, and `x == _NO_WORK` is a test of identity where no class has an `__eq__`. So the count of `Any`s does not tell the speed: one name
   in a loop weighs more than fifty beside it.
 
-Against CPython with both switches on: the 240 dynamic, flow and `None` cases print the same; no case is refused that compiles today
-(`marker_test.py`: 10 of 1,093 compile to other C++, as their names without hints get other types).
-
-**What is left before it could be the default**: nqueens and fannkuch, which lose a little (fannkuch has two names more as
-`Any`s); the cases, whose loads rise by 5%; the programs the solver leaves alone; and the whole corpus, compiled programs of every
-kind and not the dynamic ones alone, with the switches on.
+**What it costs**: nqueens and fannkuch lose a little (fannkuch has two names more as `Any`s), and a small program that is no ordinary one
+takes a load more.
+The programs that the solver leaves alone (section 9, item 2) are as before.

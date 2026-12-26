@@ -155,6 +155,7 @@ JOBS = [
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
+        py("tests/flow_random_test.py", "--count", "60"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),

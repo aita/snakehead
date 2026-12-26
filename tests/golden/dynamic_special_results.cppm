@@ -28,7 +28,7 @@ struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any n{};
-    Int i{};
+    Any i{};
     Any dyn_attrs_{};
 
     // L13: def __init__(self, n):
@@ -125,9 +125,7 @@ void snk_h_start();
 // the names of class A for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_A_fields_[] = {
     py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<A*>(o)->n; }),
-    {"i", [](Object* o) -> Any { return py::box(static_cast<A*>(o)->i); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<A*>(o)->i = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("i", [](Object* o) -> Any* { return &static_cast<A*>(o)->i; }),
 };
 inline const py::dyn::Param snk_dyn_A_params0_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_A_methods_[] = {

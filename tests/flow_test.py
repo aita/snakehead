@@ -5,7 +5,7 @@
 
 The solver gives every parameter, local, result, field and module variable of a program a set of types, and a
 set must be an upper bound: a value of another type there, in any run, is a wrong program that nothing else
-would notice. So for each program of tests/cases, tests/corpus and tests/flow (programs without hints of the
+would notice. So for each program of tests/cases, tests/corpus, tests/vm/cases and tests/flow (programs without hints of the
 shapes of are-we-fast-yet; --awfy: that suite itself, fetched as bench/awfy fetches it):
 
 1. tests/flow/record.py runs it under CPython and notes the type of each name's values (`type(v).__name__`);
@@ -111,7 +111,7 @@ def check(snakehead: Path, path: Path, tmp: str) -> tuple[str, int, list[str]]:
         return "FAIL", 0, ["the solver took more than 120 s"]
     if isinstance(sets, str):
         return ("FAIL", 0, [sets[5:]]) if sets.startswith("FAIL") else (sets, 0, [])
-    out = Path(tmp) / (path.parent.name + "_" + path.stem + ".rec")
+    out = Path(tmp) / ("_".join(path.with_suffix("").parts[-3:]) + ".rec")
     try:
         subprocess.run([sys.executable, RECORD, out, path], capture_output=True, timeout=60, env=PY_ENV, cwd=tmp, stdin=subprocess.DEVNULL)
     except subprocess.TimeoutExpired:
@@ -232,7 +232,7 @@ def main() -> int:
     ap.add_argument("names", nargs="*")
     a = ap.parse_args()
     shapes = sorted((HERE / "flow").glob("shape_*.py"))
-    paths = [*shapes, *sorted((HERE / "cases").glob("*.py")), *sorted((HERE / "corpus").glob("*.py"))]
+    paths = [*shapes, *sorted((HERE / "cases").glob("*.py")), *sorted((HERE / "corpus").glob("*.py")), *sorted((HERE / "vm" / "cases").glob("*.py"))]
     paths = [p for p in paths if not a.names or p.name in a.names or p.stem in a.names]
     paths = a.shard.of(paths) if not a.names else paths
     failed = 0

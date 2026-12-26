@@ -156,13 +156,13 @@ SNK_SMALL Any rd(bytes d, Any fmt)
 }
 
 // L9: def g(F):
-Any g(Any F)
+Any g(str F)
 {
-    SNK_DEF("g", 9, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("g", 9, Any);  SNK_ROOTS(F, (Any) rd_1);
 
     // L9: return rd(D, F)
-    Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, F);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(9);
+    Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, py::box(F));
+            SNK_KEEP(rd_1); SNK_DROP(F); SNK_CHECK_GC(9);
     return rd_1;
 }
 
@@ -269,13 +269,13 @@ Any k(str F)
     return result_1;
 }
 
-Any inner_closure_2::operator()(Any F)
+Any inner_closure_2::operator()(str F)
 {
-    SNK_DEF("inner", 23, Any);  SNK_ROOTS((Any) rd_1);
+    SNK_DEF("inner", 23, Any);  SNK_ROOTS(F, (Any) rd_1);
 
     // L23: return rd(D, F)
-    Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, F);
-            SNK_KEEP(rd_1); SNK_CHECK_GC(23);
+    Any rd_1 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, py::box(F));
+            SNK_KEEP(rd_1); SNK_DROP(F); SNK_CHECK_GC(23);
     return rd_1;
 }
 
@@ -284,11 +284,10 @@ Any l()
 {
     SNK_DEF("l", 22, Any);
 
-    fn<Any(Any)> inner = inner_closure_2{};  SNK_ROOTS(inner, (Any) result_1, (Any) result_2);
+    fn<Any(str)> inner = inner_closure_2{};  SNK_ROOTS(inner, (Any) result_1, (Any) result_2);
     // L24: return inner(), inner("<i")
-    Any result_1 = inner(py::box(str("<b")));  SNK_KEEP(result_1); SNK_CHECK_GC(24);
-    Any result_2 = inner(py::box(str("<i")));
-            SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(24);
+    Any result_1 = inner("<b");  SNK_KEEP(result_1); SNK_CHECK_GC(24);
+    Any result_2 = inner("<i");  SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(24);
     return py::box(std::pair<Any, Any>{result_1, result_2});
 }
 
@@ -442,9 +441,9 @@ void snk_h_top()
 
     dynamic_struct_scopes::F = py::stored_global<str>("<h");
     // L10: print(g("<i"), g(F))
-    Any held10 = dynamic_struct_scopes::g(py::box(str("<i")));  SNK_KEEP(held10); SNK_CHECK_GC(10);
-    Any held10_2 = dynamic_struct_scopes::g(py::box(dynamic_struct_scopes::F));
-            SNK_KEEP(held10_2); SNK_CHECK_GC(10);
+    Any held10 = dynamic_struct_scopes::g("<i");  SNK_KEEP(held10); SNK_CHECK(10);
+    Any held10_2 = dynamic_struct_scopes::g(dynamic_struct_scopes::F);
+            SNK_KEEP(held10_2); SNK_CHECK(10);
     py::print_in_turn(held10, held10_2);  SNK_DROP(held10_2, held10); SNK_CHECK_GC(10);
     dynamic_struct_scopes::snk_u_Zudyncls_CZd_F = py::stored_global<Any>(py::box(str("<i")));
             SNK_GC();

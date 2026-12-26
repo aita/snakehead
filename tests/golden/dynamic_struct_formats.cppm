@@ -143,7 +143,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
 }
 
 // L72: def packed(xs):
-Any packed(Any xs);
+bytes packed(Any xs);
 
 // L55: lambda:
 struct lambda_closure_0 {

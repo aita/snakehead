@@ -284,6 +284,8 @@ python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` cha
 python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type that a name holds under CPython is outside the solver's set for it;
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)
+python tests/flow_random_test.py [--count N --seed S] [--cc] [--off]  # random built-in calls and operators whose values go through a field of several
+                                                    # types to names of one, against CPython: what the flow of types proves of them
 python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against
                                                     # CPython: on the VM, and N of them compiled; what differs or is refused is listed, and the lists only shrink
 python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython

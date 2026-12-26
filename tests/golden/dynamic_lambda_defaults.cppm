@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_lambda_defaults {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Any, py::Int, py::Object, py::list;
 
 }  // namespace snk::dynamic_lambda_defaults
 
@@ -119,7 +119,7 @@ struct lambda_closure_5 {
 };
 
 // L6: def loop(n):
-Any loop(Int n);
+std::tuple<list<Int>, list<Int>, list<Int>> loop(Int n);
 
 // L19: =v
 struct lambda_closure_6 {

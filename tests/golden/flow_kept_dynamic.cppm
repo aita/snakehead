@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::flow_kept_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list;
+using py::Any, py::Object, py::dict, py::list, py::str;
 
 }  // namespace snk::flow_kept_dynamic
 
@@ -30,14 +30,14 @@ export namespace snk::flow_kept_dynamic {
 struct Sheets : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any parts{};
+    dict<str, str> parts{};
     list<Any> names{};
     Any cache{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L8: def __init__(self, parts, early=False):
-    void init_(Any parts, bool early = false);
+    void init_(dict<str, str> parts, bool early = false);
 
     // L16: def get(self, k):
     SNK_SMALL Any get(Any k);
@@ -81,9 +81,13 @@ void snk_h_start();
 
 // the names of class Sheets for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Sheets_fields_[] = {
-    {"parts", [](Object* o) -> Any { return static_cast<Sheets*>(o)->parts; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Sheets*>(o), &Sheets::parts,
-        &Sheets::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"parts", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Sheets*>(o)->parts); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, str>(v, "dict[str, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        py::set_field(static_cast<Sheets*>(o), &Sheets::parts, &Sheets::fields_set_, 0) =
+        py::stored<dict<str, str>>(o, x); }, false, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Sheets*>(o),
         &Sheets::fields_set_, 0); }},
     {"names", [](Object* o) -> Any { return py::box(static_cast<Sheets*>(o)->names); },
@@ -103,9 +107,12 @@ inline const py::dyn::Param snk_dyn_Sheets_params1_[] = {{"k", 0, false}};
 inline const py::dyn::Method snk_dyn_Sheets_methods_[] = {
     {"__init__", snk_dyn_Sheets_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+         const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); });
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
-        static_cast<Sheets*>(o)->init_(a[0], a1_); return Any(); }},
+        static_cast<Sheets*>(o)->init_(a0_, a1_); return Any(); }},
     {"get", snk_dyn_Sheets_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Sheets*>(o)->get(a[0]); }},
@@ -116,9 +123,12 @@ inline const py::dyn::ClassTable snk_dyn_Sheets_{&Sheets::descriptor, snk_dyn_Sh
         [](Object* o) -> Any* { return &static_cast<Sheets*>(o)->dyn_attrs_; },
         snk_dyn_Sheets_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
+         const auto a0_ = py::dyn::to_dict_by<str, str>(a[0], "dict[str, str]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); });
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[1])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sheets>(), a[0], a1_)));
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sheets>(), a0_, a1_)));
         }, "Sheets.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sheets>};
 inline const bool snk_dyn_Sheets_registered_ = py::dyn::register_class(&snk_dyn_Sheets_);
 

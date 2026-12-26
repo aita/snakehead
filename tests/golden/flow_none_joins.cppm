@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::flow_none_joins {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Int, py::Object, py::str;
 
 }  // namespace snk::flow_none_joins
 
@@ -33,7 +33,6 @@ struct Node : Object {
     Int value{};
     py::member<Node> next{};
     py::member<Owner> owner{};
-    Any dyn_attrs_{};
 
     // L8: def __init__(self, value):
     SNK_SMALL void init_(Int value);
@@ -50,7 +49,6 @@ struct Owner : Object {
     static const py::Descriptor descriptor;
     str name{};
     py::member<Node> first{};
-    Any dyn_attrs_{};
 
     // L21: def __init__(self, name):
     SNK_SMALL void init_(str name);
@@ -87,75 +85,5 @@ void snk_h_init();
 
 // L43: latest = None def note(node):
 void snk_h_start();
-
-// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Node_fields_[] = {
-    {"value", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->value); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<Node*>(o)->value = py::stored<Int>(o, x); }, true},
-    {"next", [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Node*>(o)->next));
-        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
-        if (py::raised()) return; static_cast<Node*>(o)->next = x; }},
-    {"owner",
-        [](Object* o) -> Any { return py::box(static_cast<Owner*>(static_cast<Node*>(o)->owner)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Owner>(v, true);
-        if (py::raised()) return; static_cast<Node*>(o)->owner = x; }},
-};
-inline const py::dyn::Param snk_dyn_Node_params0_[] = {{"value", 0, false}};
-inline const py::dyn::Method snk_dyn_Node_methods_[] = {
-    {"__init__", snk_dyn_Node_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Node*>(o)->init_(a0_); return Any(); }},
-    {"last", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Node*>(o)->last()); }},
-};
-inline const py::dyn::Param snk_dyn_Node_init_[] = {{"value", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 3,
-        snk_dyn_Node_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },
-        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
-inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
-
-// the names of class Owner for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Owner_fields_[] = {
-    {"name", [](Object* o) -> Any { return py::box(static_cast<Owner*>(o)->name); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Owner*>(o)->name = py::stored<str>(o, x); }, true},
-    {"first",
-        [](Object* o) -> Any { return py::box(static_cast<Node*>(static_cast<Owner*>(o)->first)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node>(v, true);
-        if (py::raised()) return; static_cast<Owner*>(o)->first = x; }},
-};
-inline const py::dyn::Param snk_dyn_Owner_params0_[] = {{"name", 0, false}};
-inline const py::dyn::Param snk_dyn_Owner_params1_[] = {{"value", 0, false}};
-inline const py::dyn::Param snk_dyn_Owner_params2_[] = {{"value", 0, false}};
-inline const py::dyn::Method snk_dyn_Owner_methods_[] = {
-    {"__init__", snk_dyn_Owner_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
-        static_cast<Owner*>(o)->init_(a0_); return Any(); }},
-    {"add", snk_dyn_Owner_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Owner*>(o)->add(a0_)); }},
-    {"find", snk_dyn_Owner_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<Owner*>(o)->find(a0_)); }},
-};
-inline const py::dyn::Param snk_dyn_Owner_init_[] = {{"name", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Owner_{&Owner::descriptor, snk_dyn_Owner_fields_, 2,
-        snk_dyn_Owner_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Owner*>(o)->dyn_attrs_; }, snk_dyn_Owner_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Owner>(), a0_))); },
-        "Owner.__init__", 0, nullptr, 0, &py::dyn::clone_object<Owner>};
-inline const bool snk_dyn_Owner_registered_ = py::dyn::register_class(&snk_dyn_Owner_);
 
 }  // namespace snk::flow_none_joins

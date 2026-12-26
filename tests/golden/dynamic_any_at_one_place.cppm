@@ -91,7 +91,7 @@ struct Buf : Object {
     SNK_SMALL Any add1(Any v);
 
     // L68: def has(self, v):
-    Any has(Any v);
+    SNK_SMALL std::tuple<bool, bool, bool> has(Any v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -379,7 +379,7 @@ inline const py::dyn::Method snk_dyn_Buf_methods_[] = {
          return static_cast<Buf*>(o)->add1(a[0]); }},
     {"has", snk_dyn_Buf_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Buf*>(o)->has(a[0]); }},
+         return py::box(static_cast<Buf*>(o)->has(a[0])); }},
 };
 inline const py::dyn::Param snk_dyn_Buf_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Buf_{&Buf::descriptor, snk_dyn_Buf_fields_, 4,

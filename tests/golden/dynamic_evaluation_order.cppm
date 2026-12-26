@@ -26,7 +26,7 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::str, py::tu
 export namespace snk::dynamic_evaluation_order {
 
 struct Bag;
-Any grow(Any xs, str x);
+str grow(Any xs, str x);
 
 // L5: class Square:
 struct Square : Object {
@@ -39,10 +39,10 @@ struct Square : Object {
     SNK_SMALL void init_(Int n);
 
     // L9: def label(self, sep="=", end="."):
-    virtual Any label(Any sep = py::box(str("=")), Any end = py::box(str(".")));
+    virtual str label(str sep = "=", str end = ".");
 
     // L9: def label(self, sep="=", end="."):
-    virtual Any snk_h_dflt_label(Int snk_h_mask, Any sep, Any end);
+    virtual str snk_h_dflt_label(Int snk_h_mask, str sep, str end);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -53,10 +53,10 @@ struct Tile : Square {
     static const py::Descriptor descriptor;
 
     // L14: def label(self, sep="~", end="!"):
-    SNK_SMALL Any label(Any sep = py::box(str("~")), Any end = py::box(str("!"))) override;
+    SNK_SMALL str label(str sep = "~", str end = "!") override;
 
     // L14: def label(self, sep="~", end="!"):
-    Any snk_h_dflt_label(Int snk_h_mask, Any sep, Any end) override;
+    SNK_SMALL str snk_h_dflt_label(Int snk_h_mask, str sep, str end) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -154,10 +154,10 @@ struct Bag_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L18: def show(s):
-void show(Square* s);
+SNK_SMALL void show(Square* s);
 
 // L27: def grow(xs, x):
-SNK_SMALL Any grow(Any xs, str x);
+SNK_SMALL str grow(Any xs, str x);
 
 // L32: def only(*a, start="", end=""):
 SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any start = py::box(str("")), Any end = py::box(str("")));
@@ -217,9 +217,10 @@ inline const py::dyn::Method snk_dyn_Square_methods_[] = {
         static_cast<Square*>(o)->init_(a0_); return Any(); }},
     {"label", snk_dyn_Square_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("="))) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("."))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Square*>(o)->Square::label(a0_, a1_); }},
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("=") : py::dyn::to_str(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(".") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Square*>(o)->Square::label(a0_, a1_)); }},
 };
 inline const py::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,
@@ -237,9 +238,9 @@ inline const py::dyn::Param snk_dyn_Tile_params0_[] = {{"sep", 0, true}, {"end",
 inline const py::dyn::Method snk_dyn_Tile_methods_[] = {
     {"label", snk_dyn_Tile_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(str("~"))) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("!"))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Tile*>(o)->label(a0_, a1_); }},
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("~") : py::dyn::to_str(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("!") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<Tile*>(o)->label(a0_, a1_)); }},
 };
 inline const py::dyn::Param snk_dyn_Tile_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Tile_{&Tile::descriptor, nullptr, 0, snk_dyn_Tile_methods_,

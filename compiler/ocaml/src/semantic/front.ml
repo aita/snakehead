@@ -3176,7 +3176,7 @@ let reset_generic_tables () =
   Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
   Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
 
-(* The order turned round (Flow.first, an experiment) did not do for the program, which is loaded in the present one;
+(* The order with the solver first (Flow.first) did not do for the program, which is loaded in the present one;
    the loads it took already, for SNAKEHEAD_FLOW_STATS *)
 exception Turned_gave_up
 let extra_loads = ref 0
@@ -3190,7 +3190,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset (); Late_fields.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
-  Flow.all_names := Flow.first () && not (Flow.off ()); Anys.flow_first := !Flow.all_names;
+  Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
@@ -3198,6 +3198,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought;
   let runs = ref 0 in
+  (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
+     Where it does not, the solver's hints come into the next) *)
+  let hints_wait = ref (Flow.first () && not (Flow.off ())) in
   let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   (* whether the statement of a failure, or its message, speaks of an attribute `.f` *)
   let speaks (file, (l : A.loc), m, _) f =
@@ -3263,6 +3266,14 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         go true
       end else
       if Late_fields.rejects speaks (List.rev !Anys.failures) || Late_fields.more Anys.trees then begin
+        once_more ();
+        go false
+      end else
+      if !hints_wait && !Flow.solved then begin
+        hints_wait := false;
+        if !Dynamic.why then
+          List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%s:%d:%d: not an ordinary program: %s" f l.line (l.col + 1) m)) (List.rev !Anys.failures);
+        Flow.all_names := true; Anys.flow_first := true;
         once_more ();
         go false
       end else

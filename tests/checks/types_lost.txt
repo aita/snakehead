@@ -1,17 +1,37 @@
-16 programs lose every type
+36 programs lose every type
+dyn_init_calls_method: the field types of Reg depend on each other
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
+dynamic_chained_assignment: a T made into an Any would be another object
 dynamic_class_names: an Any value where only T was seen
+dynamic_declined_by_name: calling __eq__ directly is not supported
 dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
 dynamic_except_as_nested: e is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause
+dynamic_flow_converted: an Any value where only T was seen
 dynamic_generator_kwargs: an Any value where only T was seen
 dynamic_itertools_held: a T made into an Any would be another object
 dynamic_itertools_of_generators: a T made into an Any would be another object
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied
+dynamic_return_print: calling __setitem__ directly is not supported
+dynamic_sort_changed: a T made into an Any
+dynamic_struct_parameters: an Any value where only T was seen
+dynamic_struct_unset: use() reads module variable LATE, which is assigned only later in the module's top: CPython raises NameError here (assign LATE before this line)
 dynamic_unassigned_globals: A.__str__() reads module variable tag, which is assigned only later in the module's top: CPython raises NameError here (assign tag before this line)
-dynoverride: an Any value where only T was seen
+dynearly: expected Callable[[], list[int]], got Callable[[], Any]
+dynoverride: unknown type Item
+enum_imports: an Enum's method takes self first
+flow_function_fields: a T made into an Any
+flow_kept_dynamic: a T made into an Any
+nan_elements_dynamic: an Any value where only T was seen
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
+vm_dynamic_defaults: an Any value where only T was seen
+vm_dynamic_methods_stored_places: a T is not supported yet (ints, floats, strs, bools and tuples of those are)
 vm_dynamic_named_tuples: a T made into an Any would be copied
-vm_dynamic_set_comprehensions: a T made into an Any would be copied
+vm_dynamic_one_tuple: an Any value where only T was seen
+vm_dynamic_set_comprehensions: set elements must be int, float, str, bool, an Enum, a fixed-width number, a tuple of those, a frozenset, an object by its __hash__ or its identity, or a union of int, str, bool, None, plain Enums and frozen dataclasses, or of classes that share a base's __eq__ yet
+vm_dynamic_sets: a T made into an Any would be copied
+vm_dynamic_typed_loops_names: b may be unbound here
+vm_dynamic_unpack_typed_lists: a T made into an Any would be copied
+vm_dynamic_values: an Any value where only T was seen
 vm_generator_kwargs_dynamic: an Any value where only T was seen

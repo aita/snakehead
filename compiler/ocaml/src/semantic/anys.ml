@@ -291,7 +291,7 @@ let flow_blame : (key list list -> key list) ref = ref (fun _ -> [])
 (* (whether the type tried is one that a call from dynamic code converts to exactly: a built-in type, a class, None) *)
 let flow_plain : (key -> bool) ref = ref (fun _ -> false)
 let upgrading = ref false
-(* (the order turned round, an experiment: the hints are there from the first load, and names are added beside them) *)
+(* (the solver comes first: its hints are there from the first load, and names are added beside them) *)
 let flow_first = ref false
 (* (the names that an Any reached beside their hint: without it in the next load, and tried again at the end) *)
 let flow_postponed : key list ref = ref []

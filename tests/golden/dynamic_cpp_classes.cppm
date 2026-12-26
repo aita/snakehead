@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_cpp_classes {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_cpp_classes
 
@@ -62,7 +62,7 @@ struct Money : Object {
     SNK_SMALL str str_();
 
     // L44: def scaled(self, k, *, rounding="down"):
-    Any scaled(Any k, Any rounding = py::box(str("down")));
+    Money* scaled(Any k, str rounding = "down");
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -73,7 +73,7 @@ inline bool key_equal(Money* a, Money* b) { return py::py_eq(a, b); }
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items{};
+    Any items{};
     Any dyn_attrs_{};
 
     // L50: def __init__(self):
@@ -129,7 +129,7 @@ struct Shape : Object {
     Any describe();
 
     // L93: def area(self):
-    virtual Any area();
+    virtual Int area();
 
     // L96: def __repr__(self):
     SNK_SMALL str repr_();
@@ -143,7 +143,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL Any area() override;
+    SNK_SMALL Int area() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -232,8 +232,9 @@ inline const py::dyn::Method snk_dyn_Money_methods_[] = {
          return py::box(static_cast<Money*>(o)->str_()); }},
     {"scaled", snk_dyn_Money_params10_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str("down"))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Money*>(o)->scaled(a[0], a1_); }},
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("down")
+        : py::dyn::to_str(a[1])); if (py::raised()) return Any();
+        return py::box(static_cast<Money*>(o)->scaled(a[0], a1_)); }},
 };
 inline const py::dyn::Field snk_dyn_Money_attrs_[] = {
     {"rate", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_MoneyZd_rate; },
@@ -255,9 +256,7 @@ inline const bool snk_dyn_Money_registered_ = py::dyn::register_class(&snk_dyn_M
 
 // the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Bag_fields_[] = {
-    {"items", [](Object* o) -> Any { return py::box(static_cast<Bag*>(o)->items); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<Bag*>(o)->items = py::stored<list<Any>>(o, x); }},
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Bag*>(o)->items; }),
 };
 inline const py::dyn::Param snk_dyn_Bag_params1_[] = {{"x", 0, false}, {"times", 0, true}};
 inline const py::dyn::Param snk_dyn_Bag_params3_[] = {{"x", 0, false}};
@@ -330,7 +329,7 @@ inline const py::dyn::Method snk_dyn_Shape_methods_[] = {
          return static_cast<Shape*>(o)->describe(); }},
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Shape*>(o)->Shape::area(); }},
+         return py::box(static_cast<Shape*>(o)->Shape::area()); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Shape*>(o)->repr_()); }},
@@ -359,7 +358,7 @@ inline const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_S
 inline const py::dyn::Method snk_dyn_Square_methods_[] = {
     {"area", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Square*>(o)->area(); }},
+         return py::box(static_cast<Square*>(o)->area()); }},
 };
 inline const py::dyn::Field snk_dyn_Square_attrs_[] = {
     {"sides", [](Object* ) -> Any { return dynamic_cpp_classes::snk_u_Zudyncls_SquareZd_sides; },
