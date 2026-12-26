@@ -6,6 +6,7 @@ import gzip
 import io
 import json
 import lzma
+import os
 import random
 from dataclasses import dataclass
 
@@ -142,6 +143,7 @@ def main() -> None:
     f.close()
     with lzma.open(name) as g:
         print(g.read())
+    os.remove(name)
 
     b = io.BytesIO()
     z = Zipped(b)

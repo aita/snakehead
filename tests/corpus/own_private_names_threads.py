@@ -2,6 +2,7 @@
 # The same as own_private_names.py, where threads are: CPython's own private name (queue.Queue._put), which a program's method
 # replaces, beside a class for which that name is ours alone (io.FileIO), and the fields that threads.hpp finds by their names
 import io
+import os
 import queue
 import threading
 
@@ -35,6 +36,7 @@ def main() -> None:
     f.close()
     with open("own_private_names.txt") as g:
         print(g.read())
+    os.remove("own_private_names.txt")
 
     w = Worker()
     print(w._done)

@@ -5,6 +5,7 @@ import copy
 import gzip
 import io
 import lzma
+import os
 import random
 from dataclasses import asdict, astuple, dataclass, fields, replace
 
@@ -120,6 +121,7 @@ def main() -> None:
     f.close()
     with lzma.open(name) as g:
         print(g.read())
+    os.remove(name)
 
     b = io.BytesIO()
     z = Zipped(b)
