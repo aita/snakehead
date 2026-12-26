@@ -85,18 +85,20 @@ SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 void tr(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tr", 31, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) r, (str) print_arg0);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
+    Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L33: r = f(*a)
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        Any r = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(r); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
-        py::print(r);  SNK_DROP(r); SNK_CHECK_GC(34);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
+                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
+        r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
+        py::print(r);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();

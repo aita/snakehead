@@ -36,19 +36,19 @@ Holder* pick(Holder* v);
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    str name{};
+    Any name{};
     list<Any> items{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(str name);
 
-    SNK_SMALL str alone();
+    SNK_SMALL Any alone();
 
     Any swap(Any other);
 
-    Any many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
+    list<Any> many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
 
-    SNK_SMALL Any defaulted(Any a, Any b = Any(), Any c = py::box(str("c")));
+    SNK_SMALL list<Any> defaulted(Any a, Any b = Any(), Any c = py::box(str("c")));
 
     SNK_SMALL Any snk_u_ZuZucall_Zu(Any x);
 
@@ -66,7 +66,7 @@ struct Holder : Object {
     SNK_SMALL void init_();
 
     // L82: def drop(self, x):
-    SNK_SMALL str drop(Node* x);
+    SNK_SMALL Any drop(Any x);
 
     // L87: def fire(self):
     SNK_SMALL Any fire();
@@ -176,9 +176,7 @@ void snk_h_start();
 
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Node_fields_[] = {
-    {"name", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->name); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
-        static_cast<Node*>(o)->name = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Node*>(o)->name; }),
     {"items", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->items); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
         static_cast<Node*>(o)->items = py::stored<list<Any>>(o, x); }},
@@ -196,8 +194,8 @@ inline const py::dyn::Method snk_dyn_Node_methods_[] = {
          const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
         static_cast<Node*>(o)->init_(a0_); return Any(); }},
     {"alone", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Node*>(o)->alone()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Node*>(o)->alone();
+        }},
     {"swap", snk_dyn_Node_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Node*>(o)->swap(a[0]); }},
@@ -206,12 +204,13 @@ inline const py::dyn::Method snk_dyn_Node_methods_[] = {
          const auto a1_ = py::dyn::to_tuple(a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("z"))) : a[2]);
         const auto a3_ = py::dyn::to_dict(a[3]); if (py::raised()) return Any();
-        return static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_); }},
+        return py::box(static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_)); }},
     {"defaulted", snk_dyn_Node_params4_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("c"))) : a[2]);
-        if (py::raised()) return Any(); return static_cast<Node*>(o)->defaulted(a[0], a1_, a2_); }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<Node*>(o)->defaulted(a[0], a1_, a2_)); }},
     {"__call__", snk_dyn_Node_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Node*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
@@ -237,8 +236,7 @@ inline const py::dyn::Method snk_dyn_Holder_methods_[] = {
         return Any(); }},
     {"drop", snk_dyn_Holder_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
-        return py::box(static_cast<Holder*>(o)->drop(a0_)); }},
+         return static_cast<Holder*>(o)->drop(a[0]); }},
     {"fire", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Holder*>(o)->fire(); }},

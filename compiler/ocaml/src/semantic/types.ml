@@ -1317,8 +1317,13 @@ let to_any loc (e : expr) =
     if copied e.ty && not (fresh e || hinted_value e) then error loc "a %s made into an Any would be copied" (ty_name e.ty);
     match (e.e, e.ty) with
     (* (its identity: `is`, and a repr that leads back to it, see a new one each time) *)
+    (* (the hidden parameter of a `*args`: its one use is this, for the name that the body has) *)
+    | Local v, TTupleOf TAny when String.starts_with ~prefix:"_dyn_" v.vname && not (String.exists (fun c -> c >= '0' && c <= '9') v.vname) -> ()
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) && plain_tuple e.ty && not !identity_asked -> tuples_made := true
     | _, (TTuple _ | TTupleOf _) when not (fresh e || hinted_value e) -> error loc "a %s made into an Any would be another object" (ty_name e.ty)
+    (* (what a hint gives is copied, as docs/differences.md says) *)
+    | FuncRef f, TFunc _ when not (Hashtbl.mem mixed_mods f.fmod) -> ()
+    | BoundMethod (_, m), TFunc _ when not (Hashtbl.mem mixed_mods m.mcls.cmod) -> ()
     | _, TFunc (_, r) when copied r -> error loc "a function of %s made into an Any" (ty_name e.ty)
     | FuncRef f, _ -> Anys.reach (Value f.name)
     | BoundMethod (_, m), _ -> Anys.reach (Called m.mname)

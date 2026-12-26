@@ -25,15 +25,15 @@ export namespace snk::dynamic_packed_arguments {
 struct Log : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any name{};
+    str name{};
     Any parts{};
     Any dyn_attrs_{};
 
     // L24: def __init__(self, name, *parts):
-    SNK_SMALL void init_(Any name, tuple_of<Any> _dyn_parts);
+    SNK_SMALL void init_(str name, tuple_of<Any> _dyn_parts);
 
     // L28: def add(self, *parts):
-    SNK_SMALL Any add(tuple_of<Any> _dyn_parts);
+    SNK_SMALL Int add(tuple_of<Any> _dyn_parts);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -72,7 +72,9 @@ void snk_h_start();
 
 // the names of class Log for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Log_fields_[] = {
-    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Log*>(o)->name; }),
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Log*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Log*>(o)->name = py::stored<str>(o, x); }, true},
     py::dyn::any_field("parts", [](Object* o) -> Any* { return &static_cast<Log*>(o)->parts; }),
 };
 inline const py::dyn::Param snk_dyn_Log_params0_[] = {{"name", 0, false}, {"_dyn_parts", 3, false}};
@@ -80,20 +82,20 @@ inline const py::dyn::Param snk_dyn_Log_params1_[] = {{"_dyn_parts", 3, false}};
 inline const py::dyn::Method snk_dyn_Log_methods_[] = {
     {"__init__", snk_dyn_Log_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        static_cast<Log*>(o)->init_(a[0], a1_); return Any(); }},
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_tuple(a[1]);
+        if (py::raised()) return Any(); static_cast<Log*>(o)->init_(a0_, a1_); return Any(); }},
     {"add", snk_dyn_Log_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-        return static_cast<Log*>(o)->add(a0_); }},
+        return py::box(static_cast<Log*>(o)->add(a0_)); }},
 };
 inline const py::dyn::Param snk_dyn_Log_init_[] = {{"name", 0, false}, {"_dyn_parts", 3, false}};
 inline const py::dyn::ClassTable snk_dyn_Log_{&Log::descriptor, snk_dyn_Log_fields_, 2,
         snk_dyn_Log_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Log*>(o)->dyn_attrs_; }, snk_dyn_Log_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Log>(), a[0], a1_))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init(py::make<Log>(), a0_, a1_))); },
         "Log.__init__", 0, nullptr, 0, &py::dyn::clone_object<Log>};
 inline const bool snk_dyn_Log_registered_ = py::dyn::register_class(&snk_dyn_Log_);
 

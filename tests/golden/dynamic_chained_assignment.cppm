@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_chained_assignment {
 
 namespace py = snakehead;
-using py::Any, py::Object;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_chained_assignment
 
@@ -33,17 +33,17 @@ struct C : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any c{};
 inline Any g{};
+inline C* c{};
 
 // L5: def f(o, k):
-void f(Any o, Any k);
+void f(Any o, Int k);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, c);
     py::trace(tracer, g);
+    py::trace(tracer, c);
 }
 
 // dynamic_chained_assignment.py's top, which the initialisation runs.

@@ -5,10 +5,10 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 32 68 return len(obj)
 file dynamic_packed_arguments.cppm dynamic_packed_arguments.py
 25 23 class Log:
-g 82
-83 23 class Log:
-g 86
-87 23 class Log:
+g 84
+85 23 class Log:
+g 88
+89 23 class Log:
 file dynamic_packed_arguments.impl.cpp dynamic_packed_arguments.py
 24 24 def __init__(self, name, *parts):
 29 25 self.name = name
@@ -32,15 +32,15 @@ f 108 112 14 total
 120 20 return xs
 f 116 121 18 two
 124 0 
-134 33 xs = [1, 2]
-137 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 143
-144 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-g 155
-156 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
-166 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
-178 36 print(total(1), total(1, 2, 3))
-183 37 log = Log("a", 1, "two")
-188 38 print(log.add(), log.add(3, None), log.parts, log.name)
-f 125 196 1 <module>
-200 0 
+133 33 xs = [1, 2]
+136 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 142
+143 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+g 154
+155 34 print(tries(two, xs, 5), xs, tries(len, xs), tries(list))
+165 35 print(named(1), named(1, "b", 2.5), named("x", 3, sep="-", k=1, j=None))
+177 36 print(total(1), total(1, 2, 3))
+182 37 log = Log("a", 1, "two")
+187 38 print(log.add(), log.add(3, None), log.parts, log.name)
+f 125 193 1 <module>
+197 0 

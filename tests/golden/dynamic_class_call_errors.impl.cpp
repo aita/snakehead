@@ -37,14 +37,6 @@ SNK_SMALL void C::init_(Any x, Any y)
     this->y = py::stored<Any>(this, y);
 }
 
-// L33: def m(self):
-SNK_SMALL Any F::m()
-{
-    SNK_DEF("m", 33, Any);
-
-    return py::box(Int(1));
-}
-
 // (the __init__ @dataclass generates)
 void G::init_(Int a, Int b)
 {
@@ -65,25 +57,6 @@ void N::init_(Int a, Any b)
 {
     this->a = py::stored<Int>(this, a);
     this->b = py::stored<Any>(this, b);
-}
-
-// L52: NamedTuple
-SNK_SMALL Any N::_make(Any iterable)
-{
-    SNK_DEF("_make", 52, Any);
-
-    Any made = py::dyn::unbound();
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-
-    made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
-
-    // L52: NamedTuple
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK_GC(52);
-    return tmp_3;
 }
 
 // L52: NamedTuple
@@ -119,29 +92,22 @@ void main()
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_name_2{"__name__"};
-    Any c = py::dyn::unbound();
-    Any args = py::dyn::unbound();
-    Any kw = py::dyn::unbound();
-            SNK_ROOTS(c, args, kw, (py::shadow::ErasedWide) held, (Any) _dyn_c_68_4,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_args_69_8, (Any) tmp_1, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_3,
-                    (Any) _dyn_kw_70_12, (Any) tmp_6, (Any) held73, (Any) print_arg0);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) c, (py::shadow::ErasedWide) held_2,
+                    (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (py::shadow::ErasedWide) held_3, (Any) kw, (Any) tmp_6, (Any) held73,
+                    (Any) print_arg0);
     {
         auto&& held = list<Any>{py::box(&A::descriptor), py::box(&B::descriptor),
                 py::box(&C::descriptor), py::box(&D::descriptor), py::box(&E::descriptor),
                 py::box(&F::descriptor), py::box(&G::descriptor), py::box(&H::descriptor),
                 py::box(&I::descriptor), py::box(&N::descriptor), py::box(&X::descriptor),
                 py::box(&Y::descriptor)};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_c_68_4 : held) {  SNK_KEEP(_dyn_c_68_4); SNK_GC_POLL(68);
-            c = _dyn_c_68_4;  SNK_KEEP(c);
+        for (Any c : held) {  SNK_KEEP(c); SNK_GC_POLL(68);
             {
-                auto&& held_2 = list<Any>{py::box(std::tuple<>{}),
-                        py::box(std::tuple<Any>{py::box(Int(1))}),
-                        py::box(std::tuple<Any, Any, Any, Any, Any>{py::box(Int(1)),
-                        py::box(Int(2)), py::box(Int(3)), py::box(Int(4)), py::box(Int(5))})};
+                auto&& held_2 = list<Any>{py::box(std::tuple<>{}), py::box(std::tuple<Int>{1}),
+                        py::box(std::tuple<Int, Int, Int, Int, Int>{1, 2, 3, 4, 5})};
                         SNK_KEEP(held_2);
-                for (Any _dyn_args_69_8 : held_2) {  SNK_KEEP(_dyn_args_69_8); SNK_GC_POLL(69);
-                    args = _dyn_args_69_8;  SNK_KEEP(args);
+                for (Any args : held_2) {  SNK_KEEP(args); SNK_GC_POLL(69);
                     // L70: for kw in ({}, {"zz": 1}, {"a": 5}, {"x": 5}, {"X": 1}):
                     //          try:
                     //              c(*args, **kw)
@@ -161,9 +127,7 @@ void main()
                     {
                         auto&& held_3 = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5};
                                 SNK_KEEP(held_3);
-                        for (Any _dyn_kw_70_12 : held_3) {
-                                    SNK_KEEP(_dyn_kw_70_12); SNK_GC_POLL(70);
-                            kw = _dyn_kw_70_12;  SNK_KEEP(kw);
+                        for (Any kw : held_3) {  SNK_KEEP(kw); SNK_GC_POLL(70);
                             SNK_TRY {
                                 // L72: c(*args, **kw)
                                 Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
