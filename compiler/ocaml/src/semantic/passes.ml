@@ -33,8 +33,13 @@ let definite_assignment (p : program) =
   let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
+          (* (each of a generic function's instances: in its body, which has them one after the other, what follows one
+             that always returns is not reached) *)
+          | IFunc { mono = _ :: _ as instances; _ } -> List.iter (fun (_, g) -> Defassign.check_func g) instances
           | IFunc f -> Defassign.check_func f
-          | IClass c -> List.iter Defassign.check_meth c.methods
+          | IClass c ->
+            List.iter (fun (me : meth) ->
+                List.iter Defassign.check_meth (if me.mmono = [] then [ me ] else List.map snd me.mmono)) c.methods
           | IConst _ | IEnum _ -> ()) m.items;
       List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
       List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules in

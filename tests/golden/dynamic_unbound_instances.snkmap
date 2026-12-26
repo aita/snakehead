@@ -1,0 +1,69 @@
+snakehead-sourcemap 1
+file dynamic_unbound_instances.cppm dynamic_unbound_instances.py
+30 23 class Box:
+40 24 def pick(self, x, bind):
+46 25 if bind:
+48 26 y = [x]
+50 27 try:
+52 28 return y
+l 51 55
+57 30 return x
+l 56 59
+60 27 try:
+f 41 63 24 pick
+65 24 def pick(self, x, bind):
+71 25 if bind:
+73 26 y = [x]
+75 27 try:
+77 28 return y
+l 76 80
+82 30 return x
+l 81 84
+85 27 try:
+f 66 88 24 pick
+92 5 def maybe(x, bind):
+98 6 if bind:
+100 7 y = x
+103 8 try:
+105 9 return y
+l 104 108
+111 11 return str(e)
+l 109 114
+115 8 try:
+f 93 118 5 maybe
+120 5 def maybe(x, bind):
+126 6 if bind:
+128 7 y = x
+131 8 try:
+133 9 return y
+l 132 136
+139 11 return str(e)
+l 137 142
+143 8 try:
+f 121 146 5 maybe
+150 14 def last(xs):
+156 15 for x in xs:
+158 16 found = x
+161 17 try:
+163 18 return found
+l 162 166
+168 20 return "none"
+l 167 170
+171 17 try:
+f 151 174 14 last
+176 14 def last(xs):
+182 15 for x in xs:
+184 16 found = x
+187 17 try:
+189 18 return found
+l 188 192
+194 20 return "none"
+l 193 196
+197 17 try:
+f 177 200 14 last
+file dynamic_unbound_instances.impl.cpp dynamic_unbound_instances.py
+24 33 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
+53 34 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+65 35 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+f 25 71 1 <module>
+75 33 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
