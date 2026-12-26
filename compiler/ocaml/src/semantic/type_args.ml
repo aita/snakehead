@@ -36,11 +36,11 @@ let show () =
   | Some c -> if not (List.memq c !showing) then showing := c :: !showing; true
   | None -> false
 
-(* Where an object with a __repr__ of its class's own is printed: the module, the place and the class
-   (Passes finds the instances of generic classes whose __repr__ that may run). *)
+(* Where an instance of a generic class with a __repr__ of its own is printed: the module, the
+   place and the instance. *)
 let printed : (string * A.loc * cls) list ref = ref []
 
-let print loc (c : cls) = printed := (!cur_mod, loc, c) :: !printed
+let print loc (c : cls) = if c.targs <> [] then printed := (!cur_mod, loc, c) :: !printed
 
 let reset () =
   classes := []; compared := false; in_repr := None; showing := []; printed := []
