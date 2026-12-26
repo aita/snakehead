@@ -6589,7 +6589,14 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
     match x.ty with
     | TClass c | TOptional (TClass c) when not c.value -> instance_of fs loc x c t
     | _ ->
-    let matches (m : ty) = match t.A.desc with A.Name n -> isinstance_names fs n m | _ -> false in
+    let asked = match t.A.desc with A.Name n -> (match global_of fs n with Some (GClass d) when d.tparams = [] -> Some d | _ -> None) | _ -> None in
+    (* a class that members lie below holds of each of those, where none lies above it *)
+    let of_below = match asked, x.ty with
+      | Some d, TUnion ts -> not (List.exists (function TClass c -> generic_of c != d && subclass d (generic_of c) | _ -> false) ts)
+      | _ -> false in
+    let matches (m : ty) = match t.A.desc with
+      | A.Name n -> isinstance_names fs n m || (of_below && match asked, m with Some d, TClass c -> subclass (generic_of c) d | _ -> false)
+      | _ -> false in
     let ts = match x.ty with
       | TUnion ts -> ts
       (* a value already of that type (a union narrowed to it: a match statement's literal
@@ -12268,7 +12275,7 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
   (* the test runs again after any pass: anything may have run before it (Narrow.frames) *)
   bump ();
   counted ();
-  let brk = ref !code_ran and cont = ref !code_ran in
+  let brk = ref !code_ran and cont = ref !code_ran and at_test = ref [] in
   let c, b = within (FLoop { brk; cont }) (fun () ->
       (* (what was told of its fields is of the first test's alone) *)
       List.iter (fun n -> match lookup_local fs n with
@@ -12289,9 +12296,21 @@ and check_while fs loc (test : A.expr) (body : A.stmt list) (orelse : A.stmt lis
       fs.loops <- fs.loops + 1;
       let b = check_block fs body in
       fs.loops <- fs.loops - 1;
+      at_test := saved;
       fs.narrowed <- kill_assigned fs saved body;
       (c, b)) in
   join [ !brk; !cont ];
+  (* a loop that no `break` leaves ends where its test does not hold, and nothing runs between: what that narrows holds after it *)
+  let rec breaks (s : A.stmt) = match s.s with
+    | A.Break -> true
+    | A.For _ | A.While _ | A.FunctionDef _ | A.ClassDef _ -> false
+    | _ -> List.exists (List.exists breaks) (W.blocks s) in
+  if not (List.exists breaks body) then begin
+    let after = fs.narrowed in
+    fs.narrowed <- !at_test;
+    let ends = snd (narrowings fs c) in
+    fs.narrowed <- ends @ after
+  end;
   (* under a host that drives the program collect_for() gives False each time *)
   if exists_expr (fun x -> match x.e with Call (Builtin { info = { bcall = CFunc "snakehead::collect_for"; _ }; _ }, _, _) -> true | _ -> false) c then
     Syntax.Diag.warn Syntax.Diag.May_diff test.loc ~hint:"call it once a frame, or count the turns: for _ in range(100): if collect_for(us): break"

@@ -96,7 +96,7 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
         return "nothing";
     }
             SNK_ROOTS(n, s, k, (str) label_1, (str) value_1, (str) label_2, (str) label_3,
-                    (str) tmp_1);
+                    (str) value_2);
     if (py::truthy(s) && py::truthy(k)) {
         // L47: return n.label() + s.upper() + str(k + 1)
         str label_1 = n->label();  SNK_KEEP(label_1); SNK_CHECK_GC(47);
@@ -117,8 +117,9 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
             SNK_GC();
     // L52: return n.label() + s + str(k)
     str label_3 = n->label();  SNK_KEEP(label_3); SNK_DROP(n); SNK_CHECK(52);
-    str tmp_1 = str(bool_values::union_text_(k));  SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(52);
-    return py::format(label_3, *s, tmp_1);
+    str value_2 = py::format(label_3, *s, *k);
+            SNK_KEEP(value_2); SNK_DROP(k, label_3, s); SNK_CHECK_GC(52);
+    return value_2;
 }
 
 // L55: def main() -> None:

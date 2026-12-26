@@ -209,10 +209,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   tests the type too, unless the function's body is that test and no more, and where the two differ it raises `TypeError`; mypy trusts the
   function and CPython goes on. So `def is_short(x: object) -> TypeIs[str]: return isinstance(x, str) and len(x) < 4` raises for a
   long str (`tests/expect/raise/type_is_wrong.py`): its result is a `bool`, not a `TypeIs[str]`. In dynamic code nothing is tested.
-- A loop's exit does not narrow: after `while isinstance(v, int): ...`, mypy takes `v` as a str
-  and Snakehead still as the union (`tests/rejects/narrowing_after_while.py`). Test it again after
-  the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
-  is left out.)
+- The exit of a loop that has a `break` does not narrow: after `while v is None: ...` with a `break` where `v` was just
+  assigned, mypy takes `v` as what both ways out leave, and Snakehead as the union. Test it again after the loop.
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
   with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
