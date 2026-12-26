@@ -42,8 +42,7 @@ void lines(Int size)
                     ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
                     ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_1,
                     (::snk::io::TextIOWrapper*) f, (str) _,
-                    (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1,
-                    (str) print_text2);
+                    (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1);
     SNK_TRY {
         // L14: with open(PATH, "r", size, "utf-8") as f:
         //          for _ in f:
@@ -71,10 +70,7 @@ void lines(Int size)
                     SNK_KEEP(_); SNK_CHECK(15);
         } SNK_END_WITH  SNK_PASS();
     } SNK_EXCEPT(UnicodeDecodeError, e) {
-        // L18: print(size, n, e)
-        py::print_with(" ", " ", size, n);  SNK_CHECK_GC(18);
-        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(18);
-        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(18);
+        py::print(size, n, py::text_of_exception(e));  SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 

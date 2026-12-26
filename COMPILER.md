@@ -98,17 +98,21 @@ experiment (made to measure, not a part of a release); dropped.
 | Threads: an owner for shared objects | dropped | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
 | A moving mini collector: mostly-copying compaction | built in part | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
 | The mini collector in short steps: a mark and a sweep beside the program | a trial | [docs/design/mini-steps.md](docs/design/mini-steps.md) |
+| `gc.freeze()`: a scene that no collection looks at | a trial | [docs/design/freeze.md](docs/design/freeze.md) |
 | Arenas: memory given back at one moment, and what a precise collection does for a scene already | proposed | [docs/design/arenas.md](docs/design/arenas.md) |
 | Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
 | Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
 | A baseline JIT for the register VM (on by default on x86-64 Linux) | built | [docs/design/jit.md](docs/design/jit.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
+| Faster than PyPy and Node, without hints: what it takes | proposed | [docs/design/faster-than-node.md](docs/design/faster-than-node.md) |
 | Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
 | The runtime's core in mini-C++: its first parts, conventions and measurements | built | [docs/design/c-core.md](docs/design/c-core.md) |
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
+| Compiler options written in the source | decided, not built | [docs/design/source-options.md](docs/design/source-options.md) |
+| A C compiler that lowers to MIR | planned | [docs/design/c-compiler.md](docs/design/c-compiler.md) |
 | MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
 | Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
@@ -117,6 +121,8 @@ experiment (made to measure, not a part of a release); dropped.
 | One grammar for two parsers: polypact | built | [docs/design/parser-generator.md](docs/design/parser-generator.md) |
 | The host API: containers, operators, parameters | built | [docs/design/host-api.md](docs/design/host-api.md) |
 | snakehead.ffi in the register VM: what it would take | proposed | [docs/design/ffi.md](docs/design/ffi.md) |
+| C++ libraries bound with nanobind or pybind11, without CPython | planned | [docs/design/cpp-bindings.md](docs/design/cpp-bindings.md) |
+| CPython's libraries, through a linked CPython | planned, an experiment for 0.5 | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
@@ -127,6 +133,7 @@ experiment (made to measure, not a part of a release); dropped.
 | `snakehead.log`: a log library, and `logging` over it | built in part | [docs/design/log.md](docs/design/log.md) |
 | Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
+| Plugins of the compiler: checks and rewrites of a project's own | proposed | [docs/design/plugins.md](docs/design/plugins.md) |
 | Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
 | `snakehead.types`: which ready-made types, and what of Rust's traits | built in part | [docs/design/types-module.md](docs/design/types-module.md) |

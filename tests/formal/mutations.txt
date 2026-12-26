@@ -1,4 +1,4 @@
-a raise left out: 174 refused, 0 silent, 85 of no effect
+a raise left out: 174 refused, 0 silent, 86 of no effect
 another return type: 396 refused, 0 silent, 0 of no effect
 another parameter type: 414 refused, 0 silent, 4 of no effect
 a parameter lent: 184 refused, 3 silent, 74 of no effect

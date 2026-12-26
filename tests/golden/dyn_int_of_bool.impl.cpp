@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dyn_int_of_bool;
@@ -62,24 +63,37 @@ SNK_SMALL str g(Any a)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) f_1, (Any) f_2, (Any) f_3, (Int) snk_u, (Any) f_4, (Any) f_5, (str) g_1,
-            (str) g_2, (str) g_3, (str) g_4);
+    SNK_ROOTS((Any) held16, (Any) held16_2, (Any) held16_3, (Any) held16_5, (Any) held16_6,
+            (str) g_1, (str) g_2, (str) g_3, (str) g_4);
 
     // L16: print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
 
-    Any f_1 = dyn_int_of_bool::f(py::box(true));  SNK_KEEP(f_1); SNK_CHECK_GC(16);
-    Any f_2 = dyn_int_of_bool::f(py::box(false));  SNK_KEEP(f_2); SNK_CHECK_GC(16);
-    Any f_3 = dyn_int_of_bool::f(py::box(Int(3)));  SNK_KEEP(f_3); SNK_CHECK_GC(16);
-    Int snk_u = Int(true);  SNK_KEEP(snk_u);
-    Any f_4 =
-            dyn_int_of_bool::f(
+    Any held16 = dyn_int_of_bool::f(py::box(true));  SNK_KEEP(held16); SNK_CHECK_GC(16);
+
+    Any held16_2 = dyn_int_of_bool::f(py::box(false));  SNK_KEEP(held16_2); SNK_CHECK_GC(16);
+
+    Any held16_3 = dyn_int_of_bool::f(py::box(Int(3)));  SNK_KEEP(held16_3); SNK_CHECK_GC(16);
+
+    std::int64_t held16_4 = Int(true).value();
+
+    Any held16_5 = dyn_int_of_bool::f(
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }())));
-            SNK_KEEP(f_4); SNK_CHECK_GC(16);
-    Any f_5 = dyn_int_of_bool::f(py::box(str("x")));  SNK_KEEP(f_5); SNK_CHECK_GC(16);
-    py::print(f_1, f_2, f_3, snk_u, f_4, f_5);  SNK_DROP(f_1, f_2, f_3, f_4, f_5); SNK_CHECK_GC(16);
+            SNK_KEEP(held16_5); SNK_CHECK_GC(16);
+
+    Any held16_6 = dyn_int_of_bool::f(py::box(str("x")));  SNK_KEEP(held16_6); SNK_CHECK_GC(16);
+
+    py::print_with(" ", " ", held16);  SNK_DROP(held16); SNK_CHECK_GC(16);
+
+    py::print_with(" ", " ", held16_2);  SNK_DROP(held16_2); SNK_CHECK_GC(16);
+
+    py::print_with(" ", " ", held16_3, held16_4);  SNK_DROP(held16_3); SNK_CHECK_GC(16);
+
+    py::print_with(" ", " ", held16_5);  SNK_DROP(held16_5); SNK_CHECK_GC(16);
+
+    py::print_with(" ", "\n", held16_6);  SNK_DROP(held16_6); SNK_CHECK_GC(16);
     // L17: print(g(True), g(False), g(7), g(2.0))
     str g_1 = dyn_int_of_bool::g(py::box(true));  SNK_KEEP(g_1); SNK_CHECK_GC(17);
     str g_2 = dyn_int_of_bool::g(py::box(false));  SNK_KEEP(g_2); SNK_CHECK_GC(17);

@@ -343,60 +343,61 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     dynamic_genexp_stop::xs = py::stored_global<list<Int>>(list<Int>{1, 2});
-            SNK_ROOTS((Any) tried_1, (Any) tried_2, (Any) tried_3, (Any) tried_4, (Any) tried_5,
-                    (Any) tried_6, (Any) tried_7, (Any) tried_8, (Any) tried_9, (Any) tried_10,
-                    (Any) tried_11, (Int) sum_of_comp, (Int) x);
+            SNK_ROOTS((Any) held20, (Any) held21, (Any) held22, (Any) held23, (Any) held26,
+                    (Any) held27, (Any) held28, (Any) held29, (Any) held32, (Any) held33,
+                    (Any) held34, (Int) sum_of_comp, (Int) x, (Int) held35);
     // L19: print(
     //          tried(lambda: sum(stop(x) for x in xs)),
     //          tried(lambda: list(stop(x) for x in xs)),
     //          tried(lambda: set(stop(x) for x in xs)),
     //          tried(lambda: tuple(stop(x) for x in xs)),
     //      )
-    Any tried_1 = dynamic_genexp_stop::tried(lambda_closure_0{});
-            SNK_KEEP(tried_1); SNK_CHECK_GC(20);
-    Any tried_2 = dynamic_genexp_stop::tried(lambda_closure_1{});  SNK_KEEP(tried_2); SNK_CHECK(21);
-    Any tried_3 = dynamic_genexp_stop::tried(lambda_closure_2{});  SNK_KEEP(tried_3); SNK_CHECK(22);
-    Any tried_4 = dynamic_genexp_stop::tried(lambda_closure_3{});  SNK_KEEP(tried_4); SNK_CHECK(23);
-    py::print(
-            py::line_arg(tried_1),
-            py::line_arg(tried_2),
-            py::line_arg(tried_3),
-            py::line_arg(tried_4));  SNK_DROP(tried_1, tried_2, tried_3, tried_4); SNK_CHECK_GC(23);
+    Any held20 = dynamic_genexp_stop::tried(lambda_closure_0{});
+            SNK_KEEP(held20); SNK_CHECK_GC(19);
+    Any held21 = dynamic_genexp_stop::tried(lambda_closure_1{});  SNK_KEEP(held21); SNK_CHECK(19);
+    Any held22 = dynamic_genexp_stop::tried(lambda_closure_2{});  SNK_KEEP(held22); SNK_CHECK(19);
+    Any held23 = dynamic_genexp_stop::tried(lambda_closure_3{});  SNK_KEEP(held23); SNK_CHECK(19);
+    py::print_with(" ", " ", held20);  SNK_DROP(held20); SNK_CHECK_GC(19);
+    py::print_with(" ", " ", held21);  SNK_DROP(held21); SNK_CHECK_GC(19);
+    py::print_with(" ", " ", held22);  SNK_DROP(held22); SNK_CHECK_GC(19);
+    py::print_with(" ", "\n", held23);  SNK_DROP(held23); SNK_CHECK_GC(19);
     // L25: print(
     //          tried(lambda: sorted(stop(x) for x in xs)),
     //          tried(lambda: min(stop(x) for x in xs)),
     //          tried(lambda: any(stop(x) for x in xs)),
     //          tried(lambda: all(stop(x) for x in xs)),
     //      )
-    Any tried_5 = dynamic_genexp_stop::tried(lambda_closure_4{});  SNK_KEEP(tried_5); SNK_CHECK(26);
-    Any tried_6 = dynamic_genexp_stop::tried(lambda_closure_5{});  SNK_KEEP(tried_6); SNK_CHECK(27);
-    Any tried_7 = dynamic_genexp_stop::tried(lambda_closure_6{});  SNK_KEEP(tried_7); SNK_CHECK(28);
-    Any tried_8 = dynamic_genexp_stop::tried(lambda_closure_7{});  SNK_KEEP(tried_8); SNK_CHECK(29);
-    py::print(
-            py::line_arg(tried_5),
-            py::line_arg(tried_6),
-            py::line_arg(tried_7),
-            py::line_arg(tried_8));  SNK_DROP(tried_5, tried_6, tried_7, tried_8); SNK_CHECK_GC(29);
+    Any held26 = dynamic_genexp_stop::tried(lambda_closure_4{});  SNK_KEEP(held26); SNK_CHECK(25);
+    Any held27 = dynamic_genexp_stop::tried(lambda_closure_5{});  SNK_KEEP(held27); SNK_CHECK(25);
+    Any held28 = dynamic_genexp_stop::tried(lambda_closure_6{});  SNK_KEEP(held28); SNK_CHECK(25);
+    Any held29 = dynamic_genexp_stop::tried(lambda_closure_7{});  SNK_KEEP(held29); SNK_CHECK(25);
+    py::print_with(" ", " ", held26);  SNK_DROP(held26); SNK_CHECK_GC(25);
+    py::print_with(" ", " ", held27);  SNK_DROP(held27); SNK_CHECK_GC(25);
+    py::print_with(" ", " ", held28);  SNK_DROP(held28); SNK_CHECK_GC(25);
+    py::print_with(" ", "\n", held29);  SNK_DROP(held29); SNK_CHECK_GC(25);
     // L31: print(
     //          tried(lambda: max(stop(x) for x in xs)),
     //          tried(lambda: [stop(x) for x in xs]),
     //          tried(lambda: ",".join(str(stop(x)) for x in xs)),
     //          sum(x for x in xs),
     //      )
-    Any tried_9 = dynamic_genexp_stop::tried(lambda_closure_8{});  SNK_KEEP(tried_9); SNK_CHECK(32);
-    Any tried_10 = dynamic_genexp_stop::tried(lambda_closure_9{});
-            SNK_KEEP(tried_10); SNK_CHECK(33);
-    Any tried_11 = dynamic_genexp_stop::tried(lambda_closure_10{});
-            SNK_KEEP(tried_11); SNK_CHECK(34);
+    Any held32 = dynamic_genexp_stop::tried(lambda_closure_8{});  SNK_KEEP(held32); SNK_CHECK(31);
+    Any held33 = dynamic_genexp_stop::tried(lambda_closure_9{});  SNK_KEEP(held33); SNK_CHECK(31);
+    Any held34 = dynamic_genexp_stop::tried(lambda_closure_10{});  SNK_KEEP(held34); SNK_CHECK(31);
+    // L31: print(
+    //          tried(lambda: max(stop(x) for x in xs)),
+    //          tried(lambda: [stop(x) for x in xs]),
+    //          tried(lambda: ",".join(str(stop(x)) for x in xs)),
+    //          sum(x for x in xs),
+    //      )
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Int x : dynamic_genexp_stop::xs) {  SNK_KEEP(x); SNK_POLL(35);
         sum_of_comp += x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
-    py::print(
-            py::line_arg(tried_9),
-            py::line_arg(tried_10),
-            py::line_arg(tried_11), sum_of_comp);
-            SNK_DROP(tried_10, tried_11, tried_9); SNK_CHECK_GC(34);
+    Int held35 = sum_of_comp;  SNK_KEEP(held35);
+    py::print_with(" ", " ", held32);  SNK_DROP(held32); SNK_CHECK_GC(31);
+    py::print_with(" ", " ", held33);  SNK_DROP(held33); SNK_CHECK_GC(31);
+    py::print_with(" ", "\n", held34, held35);  SNK_DROP(held34); SNK_CHECK_GC(31);
 }
 
 // The module's initialisation (dynamic_genexp_stop.py's top): it runs once, at the first import of

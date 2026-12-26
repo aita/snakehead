@@ -29,13 +29,12 @@ constexpr const char* snk_file_ = "io_binary.py";
 // L7: def fails(what: str, e: BaseException) -> None:
 void fails(str what, BaseException* e)
 {
-    SNK_DEF("fails", 7, void);  SNK_ROOTS(what, e, (str) print_arg1, (str) print_text2);
+    SNK_DEF("fails", 7, void);  SNK_ROOTS(what, e, (str) print_arg1);
 
     // L8: print(what, type(e).__name__, e)
     str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
-    py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1, what); SNK_CHECK_GC(8);
-    str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_DROP(e); SNK_CHECK_GC(8);
-    py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(8);
+    py::print(what, print_arg1, py::text_of_exception(e));
+            SNK_DROP(e, print_arg1, what); SNK_CHECK_GC(8);
 }
 
 // L11: def writing(path: str) -> None:

@@ -129,56 +129,56 @@ f 343 365 50 fin
 374 82 return o.__exit__(1, "two", [3])
 f 369 378 81 callit
 381 142 def keep(k: Keep):
-385 143 for i in range(400):
-386 144 with k:
-388 145 raise ValueError("n" * i)
-l 386 390
-393 146 print(len(k.seen), k.seen[3])
-396 147 try:
-397 148 with k:
-l 397 398
-l 397 399
-401 151 print(e)
-l 400 403
-f 382 404 142 keep
-407 0 
-429 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-448 67 go(W(r))
-451 68 go(V(r))
-456 69 print(noexc(W(3)))
-460 70 print(noexc(V(T())) is None)
-464 71 print(fin(W(1)))
-468 72 print(list(gen(W("x"))))
-l 473 477
-l 478 479
-481 73 try:
-483 74 print(list(gen(W(T()))))
-l 488 492
-l 493 494
-l 482 496
-498 76 print(repr(e), repr(e.__context__))
-l 497 502
-503 77 w = W(5)
-506 78 print(w.__exit__(None, None, None))
-511 85 print(callit(W(7)), callit(V("s")))
-517 116 with Mixed() as three:
-524 117 print(three)
-526 118 raise OSError(2, "no")
-l 520 527
-529 116 with Mixed() as three:
-530 119 with Bools():
-534 120 raise KeyError(1)
-l 532 535
+386 143 for i in range(400):
+387 144 with k:
+389 145 raise ValueError("n" * i)
+l 387 391
+394 146 print(len(k.seen), k.seen[3])
+399 147 try:
+400 148 with k:
+l 400 401
+l 400 402
+404 151 print(e)
+l 403 406
+f 382 407 142 keep
+410 0 
+432 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+451 67 go(W(r))
+454 68 go(V(r))
+459 69 print(noexc(W(3)))
+463 70 print(noexc(V(T())) is None)
+467 71 print(fin(W(1)))
+471 72 print(list(gen(W("x"))))
+l 476 480
+l 481 482
+484 73 try:
+486 74 print(list(gen(W(T()))))
+l 491 495
+l 496 497
+l 485 499
+501 76 print(repr(e), repr(e.__context__))
+l 500 505
+506 77 w = W(5)
+509 78 print(w.__exit__(None, None, None))
+514 85 print(callit(W(7)), callit(V("s")))
+524 116 with Mixed() as three:
+531 117 print(three)
+533 118 raise OSError(2, "no")
+l 527 534
+536 116 with Mixed() as three:
 537 119 with Bools():
-538 121 try:
-539 122 with Bools(), Nones():
-546 123 raise IndexError("i")
-l 544 547
-549 122 with Bools(), Nones():
-l 541 550
-l 539 553
-555 125 print(e)
-l 554 557
-560 154 keep(Keep())
-f 408 562 1 <module>
-566 0 
+541 120 raise KeyError(1)
+l 539 542
+544 119 with Bools():
+545 121 try:
+546 122 with Bools(), Nones():
+553 123 raise IndexError("i")
+l 551 554
+556 122 with Bools(), Nones():
+l 548 557
+l 546 560
+562 125 print(e)
+l 561 564
+567 154 keep(Keep())
+f 411 569 1 <module>
+573 0 

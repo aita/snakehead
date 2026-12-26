@@ -456,6 +456,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     value; of another, read it into a local.
   - Dynamic code reads them by the same hidden methods, which every class has in a program with a
     dynamic module (in the VM; in C++ such a read stops as not run yet).
+  - `cls.x = v` in a class method assigns the class's own constant where no class of the program derives from it
+    (`Check.only_class`; `tests/cases/class_method_attributes.py`); of a class with one below it, and `D.x = v` of a constant that a base of `D` binds, an
+    error: CPython would give the class an attribute of its own.
+  - A descriptor (a class with `__get__`, `__set__`, `__delete__` or `__set_name__`) is an error, as `__getattr__` is: nothing would call it.
   - Reflection lists them as ClassVars; `getattr` with a computed name reads the numbers, and is
     the `TypeError` of row 18 for another value.
 - **`__slots__`** in a class body (`tests/cases/class_slots.py`): a tuple or a list of names written out, or one

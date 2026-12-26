@@ -222,7 +222,7 @@ void attempt(Int k, Int a)
 // L48: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 48, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a);
+    SNK_DEF("main", 48, void);  SNK_ROOTS((py::shadow::ErasedWide) held, (Int) a, (str) print_arg2);
 
     {
         auto&& held = list<Int>{5, py::int_constant<std::int64_t{4611686018427387904}>(),
@@ -244,10 +244,9 @@ void main()
                     } SNK_EXCEPT_OF(Exception, (OverflowError, ValueError, MemoryError, KeyError),
                             e) {
                         // L54: print(k, a, type(e).__name__, e)
-                        str print_arg2 = py::type_attr_name(py::type_of(e));
-                        py::print_with(" ", " ", k, a, print_arg2);  SNK_CHECK(54);
-                        str print_text3 = py::exception_str(e);  SNK_CHECK(54);
-                        py::print(print_text3);  SNK_CHECK(54);
+                        str print_arg2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg2);
+                        py::print(k, a, print_arg2, py::text_of_exception(e));
+                                SNK_DROP(print_arg2); SNK_CHECK(54);
                     } SNK_END_TRY
                 }
             }

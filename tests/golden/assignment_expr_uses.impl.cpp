@@ -269,14 +269,14 @@ void main()
 {
     SNK_DEF("main", 117, void);
     SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Sub>) sub_obj, (Box<Int>*) b, (Int) swap_1,
-            (Int) total_1, (list<Int>) ident_1, (Mode) m, (V) v, (Base*) o, (Base*) h,
-            (Sub*) walrus129_11, (Any) z, (list<Int>) comp, (Int) elt,
+            (Int) total_1, (list<Int>) ident_1, (Mode) m, (V) v, (V) held123_2, (V) held123_3,
+            (Base*) o, (Base*) h, (Sub*) walrus129_11, (Any) z, (list<Int>) comp, (Int) elt,
             (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
             (Int) early_1, (str) loop_else_1, (str) t, (std::variant<Int, str>) u,
             (std::pair<Int, Int>) tup, (std::pair<Int, str>) pair, (py::shadow::ErasedWide) held,
             (fn<Int(Int)>) f, (Int) result_1, (bytes) by, (bytes) held_read152_10, (set<Int>) st,
             (set<Int>) held_read154_17, (dict<str, Int>) dd, (Int) tmp_1, (str) value_1,
-            (str) tmp_2, (str) value_2, (str) en, (str) value_3, (str) snk_u_6);
+            (str) tmp_2, (str) value_2, (str) en, (str) value_3, (str) snk_u_4);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
@@ -303,13 +303,19 @@ void main()
     a = 1;
     V v{a, py::small(a + 1)};  SNK_KEEP(v);
     // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
+    // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
     V walrus123_11{v.y, v.x};
     v = walrus123_11;  SNK_KEEP(v);
-    Int snk_u = walrus123_11.x;
+    Int held123 = walrus123_11.x;
+    // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
     V held_read123_32 = v;
+    V held123_2 = held_read123_32;  SNK_KEEP(held123_2);
+    // L123: print((v := V(v.y, v.x)).x, v, V(5, (v := V(9, 9)).x), v)
     v = {9, 9};  SNK_KEEP(v);
-    V snk_u_1 = V{5, v.x};
-    py::print(snk_u, held_read123_32, snk_u_1, v);  SNK_DROP(v); SNK_CHECK_GC(123);
+    V held123_3{5, v.x};  SNK_KEEP(held123_3);
+    py::print_with(" ", " ", held123);  SNK_CHECK_GC(123);
+    py::print_with(" ", " ", held123_2);  SNK_DROP(held123_2); SNK_CHECK_GC(123);
+    py::print_with(" ", "\n", held123_3, v);  SNK_DROP(held123_3, v); SNK_CHECK_GC(123);
     Base* o;
     // L124: if isinstance((o := make(1)), Sub):
     //           print(o.only())
@@ -403,10 +409,10 @@ void main()
     double held_read150_10 = fl;
     double walrus150_16 = 1.5;
     fl = walrus150_16;
-    double snk_u_2 = held_read150_10 + walrus150_16;
+    double snk_u = held_read150_10 + walrus150_16;
     fl = 2.5;
-    double snk_u_3 = fl * 2.0;
-    py::print(snk_u_2, snk_u_3);  SNK_GC();
+    double snk_u_1 = fl * 2.0;
+    py::print(snk_u, snk_u_1);  SNK_GC();
     bytes by = py::bytes_literal<"ab">();  SNK_KEEP(by); SNK_GC();
     // L152: print(by + (by := b"c") + by)
     bytes held_read152_10 = by;  SNK_KEEP(held_read152_10);
@@ -445,19 +451,19 @@ void main()
     // L159: print(not (g := False), g, (g := True) and g)
     bool walrus159_15 = false;
     g = walrus159_15;
-    bool snk_u_4 = !walrus159_15;
+    bool snk_u_2 = !walrus159_15;
     bool held_read159_28 = g;
     g = true;
-    bool snk_u_5 = g && g;
-    py::print(snk_u_4, held_read159_28, snk_u_5);  SNK_GC();
+    bool snk_u_3 = g && g;
+    py::print(snk_u_2, held_read159_28, snk_u_3);  SNK_GC();
     std::int64_t nn;
     str en;  SNK_KEEP(en);
     // L160: print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
     nn = 3;
     str value_3 = str("x") * nn;  SNK_KEEP(value_3); SNK_CHECK_GC(160);
-    str snk_u_6 = py::format(value_3, nn);  SNK_KEEP(snk_u_6); SNK_DROP(value_3); SNK_GC();
+    str snk_u_4 = py::format(value_3, nn);  SNK_KEEP(snk_u_4); SNK_DROP(value_3); SNK_GC();
     en = "!\n";  SNK_KEEP(en);
-    py::print_with(" ", en, snk_u_6);  SNK_DROP(snk_u_6); SNK_CHECK_GC(160);
+    py::print_with(" ", en, snk_u_4);  SNK_DROP(snk_u_4); SNK_CHECK_GC(160);
     py::print(en == "!\n");  SNK_DROP(en); SNK_GC();
 }
 

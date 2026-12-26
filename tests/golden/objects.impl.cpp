@@ -233,9 +233,7 @@ void main()
     bool print_arg0_2 = p->eq_(q);
     bool print_arg1_2 = !p->eq_(q);
     bool print_arg2 = p->eq_(py::init_rooted(point_obj.make(), 2, 1));  SNK_GC();
-    py::print_with(" ", " ", print_arg0_2, print_arg1_2, print_arg2);  SNK_GC();
-    str print_text3 = p->str_();  SNK_CHECK(73);
-    py::print(print_text3);  SNK_CHECK_GC(73);
+    py::print(print_arg0_2, print_arg1_2, print_arg2, py::text_of(p));  SNK_CHECK_GC(73);
     Segment* seg = py::init_rooted(py::make<Segment>(), p, py::init_rooted(py::make<Point>(), 3, 4),
             1.0);  SNK_KEEP(seg); SNK_GC();
     Segment* other = py::init_rooted(segment_obj.make(), py::init_rooted(py::make<Point>(), 1, 2),

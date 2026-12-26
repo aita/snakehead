@@ -25,8 +25,7 @@ constexpr const char* snk_file_ = "expandtabs_overflow.py";
 // L4: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 4, void);
-    SNK_ROOTS((str) tmp_1, (str) print_text1, (str) tmp_2, (str) print_text1_2);
+    SNK_DEF("main", 4, void);  SNK_ROOTS((str) tmp_1, (str) tmp_2);
 
     SNK_TRY {
         // L6: print("a\tb".expandtabs(2**63 - 1))
@@ -34,10 +33,7 @@ void main()
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(6);
     } SNK_EXCEPT(OverflowError, e) {
-        // L8: print("OverflowError", e)
-        py::print_with(" ", " ", "OverflowError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(8);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(8);
+        py::print("OverflowError", py::text_of_exception(e));  SNK_CHECK_GC(8);
     } SNK_END_TRY
     SNK_TRY {
         // L10: print("ab".expandtabs(-2**31 - 1))
@@ -45,10 +41,7 @@ void main()
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
         py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(10);
     } SNK_EXCEPT(OverflowError, e) {
-        // L12: print("OverflowError", e)
-        py::print_with(" ", " ", "OverflowError");  SNK_GC();
-        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(12);
-        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(12);
+        py::print("OverflowError", py::text_of_exception(e));  SNK_CHECK_GC(12);
     } SNK_END_TRY
     py::print(py::repr(str("a\tb").expandtabs(-std::int64_t{2147483648})));  SNK_CHECK_GC(13);
 }

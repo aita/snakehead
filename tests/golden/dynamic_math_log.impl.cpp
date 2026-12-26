@@ -28,16 +28,20 @@ constexpr const char* snk_file_ = "dynamic_math_log.py";
 // L7: def show(f, *a):
 void show(Any f, tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("show", 7, void);  SNK_ROOTS(f, _dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("show", 7, void);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) held9, (Any) tmp_1, (Any) tmp_2, (Any) held9_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     SNK_TRY {
         // L9: print(a, f(*a))
+        Any held9 = a;  SNK_KEEP(held9);
+        // L9: print(a, f(*a))
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {a});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(9);
-        py::print(a, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(9);
+        Any held9_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
+                SNK_KEEP(held9_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(9);
+        py::print_with(" ", " ", held9);  SNK_DROP(held9); SNK_CHECK_GC(9);
+        py::print_with(" ", "\n", held9_2);  SNK_DROP(held9_2); SNK_CHECK_GC(9);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {
         py::print(a, py::type_attr_name(py::type_of(e)));  SNK_CHECK_GC(11);
     } SNK_END_TRY
@@ -54,7 +58,7 @@ void main()
             SNK_ROOTS(h, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (std::tuple<Any, Any, Any>) values_1, (Any) two, (Any) ten,
                     (py::shadow::ErasedWide) held, (Any) _dyn_args_16_4, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_6, (Any) tmp_7, (Any) held23, (Any) held23_2, (Any) tmp_8,
                     (py::shadow::ErasedWide) held_2, (Any) overload_arg0, (Any) overload_arg1,
                     (Any) overload_arg0_2, (Any) overload_arg1_2, (Any) overload_arg0_3,
                     (Any) overload_arg1_3, (Any) overload_arg0_4);
@@ -147,13 +151,16 @@ void main()
             SNK_CHECK_GC(21);
     dynamic_math_log::show(ten, tuple_of<Any>{py::box(str("1"))});  SNK_CHECK_GC(22);
     // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+    // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map",
             {h, py::box(list<Any>{py::box(Int(1)), py::box(Int(8))}),
             py::box(list<Any>{py::box(Int(2)), py::box(Int(2))})});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(23);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});  SNK_KEEP(tmp_8); SNK_CHECK_GC(23);
-    Any tmp_9 = py::dyn::getattr(site_name_1, h);  SNK_KEEP(tmp_9); SNK_CHECK(23);
-    Any tmp_10 =
+    Any held23 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
+            SNK_KEEP(held23); SNK_CHECK_GC(23);
+    Any held23_2 = py::dyn::getattr(site_name_1, h);  SNK_KEEP(held23_2); SNK_CHECK(23);
+    // L23: print(list(map(h, [1, 8], [2, 2])), h.__name__, h is [math.log][0])
+    Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_math_log::snk_h_called_log_of_math>,
             fn<Any(Any, Any)>>(dynamic_math_log::snk_h_called_log_of_math,
             []() -> const py::dyn::FuncInfo* {
@@ -163,13 +170,13 @@ void main()
              const auto a1_ = (py::dyn::missing(a[1])
             ? static_cast<Any>(py::box(str(std::string_view("\000not given", 10)))) : a[1]);
             if (py::raised()) return Any(); return f(a[0], a1_); });
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(23);
-    bool tmp_11 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {h, list<Any>{tmp_10}.unchecked(0)}));
-            SNK_DROP(args, h, ten, tmp_1, tmp_10, tmp_2, tmp_3, tmp_7); SNK_DROP(two, values_1);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(23);
+    bool held23_3 = py::dyn::as_bool(
+            py::dyn::run(py::dyn::Op(21), "", {h, list<Any>{tmp_8}.unchecked(0)}));
+            SNK_DROP(args, h, ten, tmp_1, tmp_2, tmp_3, tmp_7, tmp_8); SNK_DROP(two, values_1);
             SNK_CHECK_GC(23);
-    py::print(tmp_8, tmp_9, tmp_11);  SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(23);
+    py::print_with(" ", " ", held23);  SNK_DROP(held23); SNK_CHECK_GC(23);
+    py::print_with(" ", "\n", held23_2, held23_3);  SNK_DROP(held23_2); SNK_CHECK_GC(23);
     auto held_2 =
             py::dyn::as_pair(py::dyn::unpacked(py::box(list<Any>{py::box(Int(9)), py::box(3.0)}),
             2));  SNK_KEEP(held_2); SNK_GC();
@@ -181,20 +188,20 @@ void main()
         Any overload_arg1 = b;  SNK_KEEP(overload_arg1);
         double value_2;
         if (py::any_is_int(overload_arg1)) {
-            Int tmp_12 = py::dyn::to_int(overload_arg0);  SNK_CHECK(25);
-            std::variant<double, Int> x = std::variant<double, Int>{std::in_place_index<1>, tmp_12};
-            Int tmp_13 = py::dyn::to_int(overload_arg1);  SNK_CHECK(25);
+            Int tmp_9 = py::dyn::to_int(overload_arg0);  SNK_CHECK(25);
+            std::variant<double, Int> x = std::variant<double, Int>{std::in_place_index<1>, tmp_9};
+            Int tmp_10 = py::dyn::to_int(overload_arg1);  SNK_CHECK(25);
             double log_1 = ::snk::math::log(x,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_13});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_10});
                     SNK_CHECK(25);
             value_2 = log_1;
         } else {
-            Int tmp_14 = py::dyn::to_int(overload_arg0);  SNK_CHECK(25);
+            Int tmp_11 = py::dyn::to_int(overload_arg0);  SNK_CHECK(25);
             std::variant<double, Int> x_1 =
-                    std::variant<double, Int>{std::in_place_index<1>, tmp_14};
-            double tmp_15 = py::dyn::to_float(overload_arg1);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<1>, tmp_11};
+            double tmp_12 = py::dyn::to_float(overload_arg1);  SNK_CHECK(25);
             double log_2 = ::snk::math::log(x_1,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_15});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_12});
                     SNK_CHECK(25);
             value_2 = log_2;
         }
@@ -205,21 +212,21 @@ void main()
         Any overload_arg1 = b;  SNK_KEEP(overload_arg1);
         double value_3;
         if (py::any_is_int(overload_arg1)) {
-            double tmp_16 = py::dyn::to_float(overload_arg0);  SNK_CHECK(25);
+            double tmp_13 = py::dyn::to_float(overload_arg0);  SNK_CHECK(25);
             std::variant<double, Int> x_2 =
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_16};
-            Int tmp_17 = py::dyn::to_int(overload_arg1);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_13};
+            Int tmp_14 = py::dyn::to_int(overload_arg1);  SNK_CHECK(25);
             double log_3 = ::snk::math::log(x_2,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_17});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_14});
                     SNK_CHECK(25);
             value_3 = log_3;
         } else {
-            double tmp_18 = py::dyn::to_float(overload_arg0);  SNK_CHECK(25);
+            double tmp_15 = py::dyn::to_float(overload_arg0);  SNK_CHECK(25);
             std::variant<double, Int> x_3 =
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_18};
-            double tmp_19 = py::dyn::to_float(overload_arg1);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_15};
+            double tmp_16 = py::dyn::to_float(overload_arg1);  SNK_CHECK(25);
             double log_4 = ::snk::math::log(x_3,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_19});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_16});
                     SNK_CHECK(25);
             value_3 = log_4;
         }
@@ -235,21 +242,21 @@ void main()
         Any overload_arg1_2 = a;  SNK_KEEP(overload_arg1_2);
         double value_5;
         if (py::any_is_int(overload_arg1_2)) {
-            Int tmp_20 = py::dyn::to_int(overload_arg0_2);  SNK_CHECK(25);
+            Int tmp_17 = py::dyn::to_int(overload_arg0_2);  SNK_CHECK(25);
             std::variant<double, Int> x_4 =
-                    std::variant<double, Int>{std::in_place_index<1>, tmp_20};
-            Int tmp_21 = py::dyn::to_int(overload_arg1_2);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<1>, tmp_17};
+            Int tmp_18 = py::dyn::to_int(overload_arg1_2);  SNK_CHECK(25);
             double log_5 = ::snk::math::log(x_4,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_21});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_18});
                     SNK_CHECK(25);
             value_5 = log_5;
         } else {
-            Int tmp_22 = py::dyn::to_int(overload_arg0_2);  SNK_CHECK(25);
+            Int tmp_19 = py::dyn::to_int(overload_arg0_2);  SNK_CHECK(25);
             std::variant<double, Int> x_5 =
-                    std::variant<double, Int>{std::in_place_index<1>, tmp_22};
-            double tmp_23 = py::dyn::to_float(overload_arg1_2);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<1>, tmp_19};
+            double tmp_20 = py::dyn::to_float(overload_arg1_2);  SNK_CHECK(25);
             double log_6 = ::snk::math::log(x_5,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_23});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_20});
                     SNK_CHECK(25);
             value_5 = log_6;
         }
@@ -260,21 +267,21 @@ void main()
         Any overload_arg1_2 = a;  SNK_KEEP(overload_arg1_2);
         double value_6;
         if (py::any_is_int(overload_arg1_2)) {
-            double tmp_24 = py::dyn::to_float(overload_arg0_2);  SNK_CHECK(25);
+            double tmp_21 = py::dyn::to_float(overload_arg0_2);  SNK_CHECK(25);
             std::variant<double, Int> x_6 =
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_24};
-            Int tmp_25 = py::dyn::to_int(overload_arg1_2);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_21};
+            Int tmp_22 = py::dyn::to_int(overload_arg1_2);  SNK_CHECK(25);
             double log_7 = ::snk::math::log(x_6,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_25});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_22});
                     SNK_CHECK(25);
             value_6 = log_7;
         } else {
-            double tmp_26 = py::dyn::to_float(overload_arg0_2);  SNK_CHECK(25);
+            double tmp_23 = py::dyn::to_float(overload_arg0_2);  SNK_CHECK(25);
             std::variant<double, Int> x_7 =
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_26};
-            double tmp_27 = py::dyn::to_float(overload_arg1_2);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_23};
+            double tmp_24 = py::dyn::to_float(overload_arg1_2);  SNK_CHECK(25);
             double log_8 = ::snk::math::log(x_7,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_27});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_24});
                     SNK_CHECK(25);
             value_6 = log_8;
         }
@@ -290,21 +297,21 @@ void main()
         Any overload_arg1_3 = a;  SNK_KEEP(overload_arg1_3);
         double value_8;
         if (py::any_is_int(overload_arg1_3)) {
-            Int tmp_28 = py::dyn::to_int(overload_arg0_3);  SNK_CHECK(25);
+            Int tmp_25 = py::dyn::to_int(overload_arg0_3);  SNK_CHECK(25);
             std::variant<double, Int> x_8 =
-                    std::variant<double, Int>{std::in_place_index<1>, tmp_28};
-            Int tmp_29 = py::dyn::to_int(overload_arg1_3);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<1>, tmp_25};
+            Int tmp_26 = py::dyn::to_int(overload_arg1_3);  SNK_CHECK(25);
             double log_9 = ::snk::math::log(x_8,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_29});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_26});
                     SNK_CHECK(25);
             value_8 = log_9;
         } else {
-            Int tmp_30 = py::dyn::to_int(overload_arg0_3);  SNK_CHECK(25);
+            Int tmp_27 = py::dyn::to_int(overload_arg0_3);  SNK_CHECK(25);
             std::variant<double, Int> x_9 =
-                    std::variant<double, Int>{std::in_place_index<1>, tmp_30};
-            double tmp_31 = py::dyn::to_float(overload_arg1_3);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<1>, tmp_27};
+            double tmp_28 = py::dyn::to_float(overload_arg1_3);  SNK_CHECK(25);
             double log_10 = ::snk::math::log(x_9,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_31});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_28});
                     SNK_CHECK(25);
             value_8 = log_10;
         }
@@ -315,21 +322,21 @@ void main()
         Any overload_arg1_3 = a;  SNK_KEEP(overload_arg1_3);
         double value_9;
         if (py::any_is_int(overload_arg1_3)) {
-            double tmp_32 = py::dyn::to_float(overload_arg0_3);  SNK_CHECK(25);
+            double tmp_29 = py::dyn::to_float(overload_arg0_3);  SNK_CHECK(25);
             std::variant<double, Int> x_10 =
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_32};
-            Int tmp_33 = py::dyn::to_int(overload_arg1_3);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_29};
+            Int tmp_30 = py::dyn::to_int(overload_arg1_3);  SNK_CHECK(25);
             double log_11 = ::snk::math::log(x_10,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_33});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_30});
                     SNK_CHECK(25);
             value_9 = log_11;
         } else {
-            double tmp_34 = py::dyn::to_float(overload_arg0_3);  SNK_CHECK(25);
+            double tmp_31 = py::dyn::to_float(overload_arg0_3);  SNK_CHECK(25);
             std::variant<double, Int> x_11 =
-                    std::variant<double, Int>{std::in_place_index<0>, tmp_34};
-            double tmp_35 = py::dyn::to_float(overload_arg1_3);  SNK_CHECK(25);
+                    std::variant<double, Int>{std::in_place_index<0>, tmp_31};
+            double tmp_32 = py::dyn::to_float(overload_arg1_3);  SNK_CHECK(25);
             double log_12 = ::snk::math::log(x_11,
-                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_35});
+                    std::variant<double, Int, std::monostate>{std::in_place_index<0>, tmp_32});
                     SNK_CHECK(25);
             value_9 = log_12;
         }
@@ -342,13 +349,13 @@ void main()
     Any overload_arg0_4 = a;  SNK_KEEP(overload_arg0_4);
     double value_10;
     if (py::any_is_int(overload_arg0_4)) {
-        Int tmp_36 = py::dyn::to_int(overload_arg0_4);  SNK_CHECK(25);
-        double log_13 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<1>, tmp_36},
+        Int tmp_33 = py::dyn::to_int(overload_arg0_4);  SNK_CHECK(25);
+        double log_13 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<1>, tmp_33},
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(25);
         value_10 = log_13;
     } else {
-        double tmp_37 = py::dyn::to_float(overload_arg0_4);  SNK_CHECK(25);
-        double log_14 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, tmp_37},
+        double tmp_34 = py::dyn::to_float(overload_arg0_4);  SNK_CHECK(25);
+        double log_14 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, tmp_34},
                 std::variant<double, Int, std::monostate>{std::in_place_index<2>});  SNK_CHECK(25);
         value_10 = log_14;
     }

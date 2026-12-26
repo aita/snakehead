@@ -277,8 +277,8 @@ void main()
             (Int) x_7, (Int) part_next_11, (list<Int>) comp_12, (py::shadow::ErasedWide) held_7,
             (Int) x_8), ((Int) y, (next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12,
             (list<Int>) comp_13, (py::shadow::ErasedWide) held_8, (Int) x_9,
-            (list<Int>) fail_list_2, (Int) y_2, (Int) part_next_13, (str) print_text1_3,
-            (list<double>) comp_14, (py::shadow::ErasedWide) held_9));
+            (list<Int>) fail_list_2, (Int) y_2, (Int) part_next_13, (list<double>) comp_14,
+            (py::shadow::ErasedWide) held_9));
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
@@ -552,10 +552,7 @@ void main()
             } SNK_EXCEPT(StopIteration) {
                 py::print("stop");
             } SNK_EXCEPT(RuntimeError, e) {
-                // L110: print("runtime", e)
-                py::print_with(" ", " ", "runtime");
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(110);
-                py::print(print_text1_2);  SNK_CHECK(110);
+                py::print("runtime", py::text_of_exception(e));  SNK_CHECK(110);
             } SNK_END_TRY
         }
     }
@@ -618,10 +615,7 @@ void main()
                 SNK_DROP(comp_13);
         py::print(part_next_13);  SNK_CHECK_GC(113);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L115: print("runtime", e)
-        py::print_with(" ", " ", "runtime");  SNK_GC();
-        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(115);
-        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(115);
+        py::print("runtime", py::text_of_exception(e));  SNK_CHECK_GC(115);
     } SNK_END_TRY
     double f = 0.5;
     // L117: g: float = next((x for x in [f] if x > 1), 0.0)

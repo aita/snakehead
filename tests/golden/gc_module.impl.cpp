@@ -19,7 +19,7 @@ import gc;
 namespace snk::gc_module {
 
 namespace py = snakehead;
-using py::Int, py::ValueError, py::list, py::none, py::str;
+using py::Int, py::ValueError, py::list, py::none;
 
 constexpr const char* snk_file_ = "gc_module.py";
 
@@ -170,10 +170,7 @@ void main()
             SNK_TRY {
                 ::snk::gc::collect(generation);  SNK_CHECK(67);
             } SNK_EXCEPT(ValueError, e) {
-                // L69: print("ValueError:", e)
-                py::print_with(" ", " ", "ValueError:");
-                str print_text1 = py::exception_str(e);  SNK_CHECK(69);
-                py::print(print_text1);  SNK_CHECK(69);
+                py::print("ValueError:", py::text_of_exception(e));  SNK_CHECK(69);
             } SNK_END_TRY
         }
     }

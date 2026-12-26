@@ -227,7 +227,7 @@ void main()
             (Iterator<Int>*) ys, (Iterator<Any>*) generator_3,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_4,
             (Iterator<Int>*) part_pool_result_4, (Iterator<Int>*) results, (Int) x,
-            (Iterator<Int>*) generator_4, (str) print_text1_2,
+            (Iterator<Int>*) generator_4,
             (dict<::snk::concurrent::futures::_base::Future<Int>*, Int>) comp_4,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_5,
             (dict<::snk::concurrent::futures::_base::Future<Int>*, Int>) by, (Int) sum_of_comp,
@@ -414,10 +414,7 @@ void main()
             }
                     SNK_KEEP(x); SNK_DROP(generator_4); SNK_CHECK(60);
         } SNK_EXCEPT(IndexError, e) {
-            // L63: print("IndexError:", e)
-            py::print_with(" ", " ", "IndexError:");  SNK_GC();
-            str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(63);
-            py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(63);
+            py::print("IndexError:", py::text_of_exception(e));  SNK_CHECK_GC(63);
         } SNK_END_TRY
         dict<::snk::concurrent::futures::_base::Future<Int>*, Int> comp_4;  SNK_KEEP(comp_4);
         for (std::int64_t n = 0; n < 4; ) {  SNK_GC_POLL(64);

@@ -232,7 +232,7 @@ void dicts(double n)
     dict<double, Int> d = dict<double, Int>{{1.0, 1}};
     d.set(n, 2);
             SNK_ROOTS(d, (Int) snk_u, (Int) item_2, (Optional<Int>) snk_u_1, (Int) snk_u_3,
-                    (Int) tmp_1, (str) print_text1, (dict<std::pair<double, Int>, str>) t);
+                    (Int) tmp_1, (dict<std::pair<double, Int>, str>) t);
     SNK_REQUIRE(d.update(n, py::aug_add{}, 5), 42);  SNK_GC();
     // L43: print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
     Int snk_u = py::len(d);  SNK_KEEP(snk_u);
@@ -256,10 +256,7 @@ void dicts(double n)
         SNK_REQUIRE(d.item(n, item_3), 47);
         py::print(item_3);  SNK_CHECK_GC(47);
     } SNK_EXCEPT(KeyError, e) {
-        // L49: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(49);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(49);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(49);
     } SNK_END_TRY
     d.set(n, 4);
     d.erase(n);  SNK_CHECK_GC(51);
@@ -280,7 +277,7 @@ void sets(double n)
 {
     SNK_DEF("sets", 58, void);
 
-    set<double> s = set<double>{n, 1.0};  SNK_ROOTS(s, (str) print_text1);
+    set<double> s = set<double>{n, 1.0};  SNK_ROOTS(s);
     s.add(n);  SNK_GC();
     py::print(py::len(s), s.contains(n), py::py_eq(s, set<double>{1.0, n}), s & set<double>{n},
             py::len(s | set<double>{n, 3.0}), py::len(set<double>{n, n}));  SNK_CHECK_GC(61);
@@ -291,10 +288,7 @@ void sets(double n)
     SNK_TRY {
         s.remove(n);  SNK_CHECK_GC(66);
     } SNK_EXCEPT(KeyError, e) {
-        // L68: print("KeyError", e)
-        py::print_with(" ", " ", "KeyError");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
+        py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(68);
     } SNK_END_TRY
 }
 

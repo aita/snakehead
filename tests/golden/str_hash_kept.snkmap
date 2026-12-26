@@ -1408,10 +1408,10 @@ f 60 116 6 grown
 209 41 print(d)
 211 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
 215 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
-228 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
-245 45 sys.stdout.flush()
-f 120 248 28 main
-251 3 import sys
-257 48 main()
-f 252 258 1 <module>
-262 3 import sys
+231 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
+249 45 sys.stdout.flush()
+f 120 252 28 main
+255 3 import sys
+261 48 main()
+f 256 262 1 <module>
+266 3 import sys

@@ -37,8 +37,7 @@ constexpr const char* snk_file_ = "os_pread.py";
 void shown(str name, fn<std::variant<bytes, Int>()> call)
 {
     SNK_DEF("shown", 14, void);
-    SNK_ROOTS(name, call, (std::variant<bytes, Int>) result_1, (Optional<Int>) print_arg2,
-            (str) print_text3);
+    SNK_ROOTS(name, call, (std::variant<bytes, Int>) result_1, (Optional<Int>) print_arg2);
 
     SNK_TRY {
         // L16: print(name, call())
@@ -47,10 +46,8 @@ void shown(str name, fn<std::variant<bytes, Int>()> call)
     } SNK_EXCEPT(OSError, e) {
         // L18: print(name, "OSError", e.errno, e)
         Optional<Int> print_arg2 = py::os_error_errno(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(18);
-        py::print_with(" ", " ", name, "OSError", os_pread::union_text_(print_arg2));
+        py::print(name, "OSError", os_pread::union_text_(print_arg2), py::text_of_exception(e));
                 SNK_DROP(print_arg2); SNK_CHECK_GC(18);
-        str print_text3 = py::exception_str(e);  SNK_KEEP(print_text3); SNK_CHECK_GC(18);
-        py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 

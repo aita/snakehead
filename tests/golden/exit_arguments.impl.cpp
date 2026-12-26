@@ -176,9 +176,9 @@ void main()
 {
     SNK_DEF("main", 41, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (str) print_text1, (py::shadow::ErasedWide) held_4,
-            (Int) n, (exit_arguments::numbers*) numbers_1,
-            (Generator<Int, py::NoneType, py::NoneType>*) g, (Int) tmp_1);
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) n,
+            (exit_arguments::numbers*) numbers_1, (Generator<Int, py::NoneType, py::NoneType>*) g,
+            (Int) tmp_1);
 
     {
         auto&& held = py::init(py::make<Manager>(), "swallow");  SNK_KEEP(held);
@@ -205,10 +205,7 @@ void main()
         }
                 SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
-        // L50: print("outside", e)
-        py::print_with(" ", " ", "outside");  SNK_GC();
-        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(50);
-        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(50);
+        py::print("outside", py::text_of_exception(e));  SNK_CHECK_GC(50);
     } SNK_END_TRY
     {
         auto&& held_4 = py::make<Quiet>();  SNK_KEEP(held_4);

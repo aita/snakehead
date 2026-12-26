@@ -20,10 +20,10 @@ file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 63 20 b = bytearray()
 64 21 b.append(big)
 l 36 67
-69 23 print(what, e)
-l 68 72
-f 26 73 3 show
-76 26 for i in range(7):
-88 27 show(i)
-f 77 92 1 <module>
-96 26 for i in range(7):
+68 23 print(what, e)
+l 68 69
+f 26 70 3 show
+73 26 for i in range(7):
+85 27 show(i)
+f 74 89 1 <module>
+93 26 for i in range(7):

@@ -3,23 +3,23 @@ file dyn_slice_texts.cppm dyn_slice_texts.py
 26 3 class Plain:
 file dyn_slice_texts.impl.cpp dyn_slice_texts.py
 24 7 def each(x):
-29 8 try:
-31 9 print(x[1:2])
-l 30 34
-36 11 print("read:", e)
-l 35 39
-40 12 try:
-41 13 x[1:2] = [1]
-l 41 44
-46 15 print("store:", e)
-l 45 49
-50 16 try:
-51 17 del x[1:2]
-l 51 53
-55 19 print("del:", e)
-l 54 58
-f 25 59 7 each
-62 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
-100 23 each(v)
-f 63 104 1 <module>
-108 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+28 8 try:
+30 9 print(x[1:2])
+l 29 33
+34 11 print("read:", e)
+l 34 35
+36 12 try:
+37 13 x[1:2] = [1]
+l 37 40
+41 15 print("store:", e)
+l 41 42
+43 16 try:
+44 17 del x[1:2]
+l 44 46
+47 19 print("del:", e)
+l 47 48
+f 25 49 7 each
+52 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:
+90 23 each(v)
+f 53 94 1 <module>
+98 22 for v in [5, 1.5, None, "abc", (1, 2), {1}, Plain(), range(3), b"abc", True, frozenset({1})]:

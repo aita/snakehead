@@ -1,0 +1,106 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 124 def bind_(name, names, kinds, given, defaults, args, keywords, module):
+37 125 """The arguments of super().m(*args, **kwds), one for each of the method's parameters: `kinds` a
+83 128 kwds = {}
+91 129 for part in keywords:
+102 130 for key in part:
+110 131 if key in kwds:
+115 132 raise TypeError(f"{module}{name}() got multiple values for keyword argument '{key}'")
+126 133 kwds[key] = part[key]
+132 134 values = list(defaults)
+133 135 have = [c == "1" for c in given]
+146 136 positional = [i for i, c in enumerate(kinds) if c in "pn"]
+169 137 for i, value in zip(positional, args):
+179 138 values[i] = value
+180 139 have[i] = True
+191 140 if "*" in kinds:
+195 141 values[kinds.index("*")] = tuple(args[len(positional):])
+210 142 elif len(args) > len(positional):
+214 143 least = len([i for i in positional if given[i] == "0"]) + 1
+231 144 most = len(positional) + 1
+235 145 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+253 146 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+265 147 rest = {}
+278 148 for key in kwds:
+283 149 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+314 150 if at:
+318 151 if at[0] in positional[:len(args)]:
+328 152 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+338 153 values[at[0]] = kwds[key]
+342 154 have[at[0]] = True
+350 155 elif "K" in kinds:
+354 156 rest[key] = kwds[key]
+358 158 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+372 159 if "K" in kinds:
+376 160 values[kinds.index("K")] = rest
+380 161 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+389 162 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+427 163 if missing:
+431 164 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+464 165 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+483 166 return values
+file dyn_none_values.cppm dyn_none_values.py
+27 4 class B:
+45 18 class S(B):
+59 26 class T(S):
+70 41 class U(T):
+g 98
+99 41 class U(T):
+g 101
+102 41 class U(T):
+g 104
+105 41 class U(T):
+g 119
+120 41 class U(T):
+g 122
+123 41 class U(T):
+g 136
+137 41 class U(T):
+g 150
+151 41 class U(T):
+file dyn_none_values.impl.cpp dyn_none_values.py
+25 5 def bench(self):
+30 6 raise NotImplementedError
+f 26 31 5 bench
+34 8 def verify(self, r):
+39 9 raise NotImplementedError
+f 35 40 8 verify
+43 11 def loop(self, n):
+50 12 for _ in range(n):
+65 13 if not self.verify(self.bench()):
+71 14 return False
+81 13 if not self.verify(self.bench()):
+87 14 return False
+92 15 return True
+f 44 93 11 loop
+96 19 def verify(self, r):
+100 20 print("v", r)
+f 97 101 19 verify
+104 22 def bench(self):
+108 23 print("b")
+f 105 109 22 bench
+112 27 def go(self, xs):
+127 28 for x in xs:
+133 29 if self.verify(super().bench()) or self.verify(self.bench()):
+148 30 return 1
+154 31 return self.verify(super().bench()), self.verify(super().bench()), [super().verify(*xs), super().verify(*xs)]
+f 113 194 27 go
+197 42 def many(self, k):
+201 43 a = super().bench()
+213 44 b = super().bench()
+218 45 if k and not super().verify(super().bench()):
+226 46 a = [super().verify(i) for i in range(k)]
+262 47 while k and super().verify(show(show(k))) is None:
+276 48 k -= 1
+280 49 return a, b, super().bench() or show(show(1)) or self.verify(super().bench())
+f 198 300 42 many
+303 37 def show(x):
+307 38 print("s", x)
+f 304 308 37 show
+311 0 
+323 34 print(S().loop(2), T().go([1]))
+333 52 print(U().many(2), U().many(0))
+f 312 340 1 <module>
+344 0 

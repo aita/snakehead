@@ -84,16 +84,16 @@ file gc.impl.cpp ../../stdlib/gc.py
 32 19 def _collect() -> None: ...
 40 23 def _hold(held: bool, /) -> None: ...
 46 27 def _held() -> bool: ...
-57 30 def enable() -> None:
-59 32 _hold(False)
-64 35 def disable() -> None:
-66 37 _hold(True)
-71 40 def isenabled() -> bool:
-73 42 return not _held()
-78 45 def collect(generation: int = 2) -> None:
-82 47 if generation < 0 or generation > 2:
-84 48 raise ValueError("invalid generation")
-87 49 _collect()
+57 42 def enable() -> None:
+59 44 _hold(False)
+64 47 def disable() -> None:
+66 49 _hold(True)
+71 52 def isenabled() -> bool:
+73 54 return not _held()
+78 57 def collect(generation: int = 2) -> None:
+82 59 if generation < 0 or generation > 2:
+84 60 raise ValueError("invalid generation")
+87 61 _collect()
 file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
 32 15 class HeapInfo:
 file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py

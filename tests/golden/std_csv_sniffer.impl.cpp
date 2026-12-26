@@ -121,10 +121,10 @@ void main()
             (str) sample_item_1, (str) snk_u_3, (str) attribute_value_23, (str) snk_u_4,
             (Optional<str>) attribute_value_24, (str) attribute_value_27, (Int) attribute_value_28,
             (list<list<str>>) comp_5, (list<str>) elt_5, (list<str>) tmp_3,
-            (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5, (str) attribute_value_30,
-            (str) tmp_4, (list<str>) pieces, (str) attribute_value_36, (str) snk_u_7,
-            (Optional<str>) attribute_value_37),
-            ((list<list<str>>) comp_6, (list<str>) elt_6, (list<str>) tmp_5,
+            (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_5, (str) print_arg0,
+            (str) print_arg0_2, (str) attribute_value_30, (str) tmp_4, (list<str>) pieces,
+            (str) attribute_value_36), ((str) snk_u_7, (Optional<str>) attribute_value_37,
+            (list<list<str>>) comp_6, (list<str>) elt_6, (list<str>) tmp_5,
             (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_6));
 
     py::stack<::snk::csv::DictWriter> dictwriter_obj;  SNK_KEEP(dictwriter_obj);
@@ -487,16 +487,14 @@ void main()
                 py::print(has_header_1);
             } SNK_EXCEPT(::snk::csv::_core::Error, e) {
                 // L76: print(repr(sample), e)
-                str print_arg0 = py::repr(sample);
-                py::print_with(" ", " ", print_arg0);  SNK_CHECK(76);
-                str print_text1 = py::exception_str(e);  SNK_CHECK(76);
-                py::print(print_text1);  SNK_CHECK(76);
+                str print_arg0 = py::repr(sample);  SNK_KEEP(print_arg0);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK(76);
             } SNK_EXCEPT(ValueError, e) {
                 // L78: print(repr(sample), e)
-                str print_arg0_2 = py::repr(sample);
-                py::print_with(" ", " ", print_arg0_2);  SNK_CHECK(78);
-                str print_text1_2 = py::exception_str(e);  SNK_CHECK(78);
-                py::print(print_text1_2);  SNK_CHECK(78);
+                str print_arg0_2 = py::repr(sample);  SNK_KEEP(print_arg0_2);
+                py::print(print_arg0_2, py::text_of_exception(e));
+                        SNK_DROP(print_arg0_2); SNK_CHECK(78);
             } SNK_EXCEPT(StopIteration) {
                 py::print("stop");
             } SNK_END_TRY
@@ -644,20 +642,11 @@ void main()
                         SNK_DROP(Reader_snk_iterate_6, elt_6); SNK_CHECK(97);
                 py::print(comp_6);  SNK_DROP(comp_6); SNK_CHECK(97);
             } SNK_EXCEPT(::snk::csv::_core::Error, e) {
-                // L99: print(n, e)
-                py::print_with(" ", " ", n);
-                str print_text1_3 = py::exception_str(e);  SNK_CHECK(99);
-                py::print(print_text1_3);  SNK_CHECK(99);
+                py::print(n, py::text_of_exception(e));  SNK_CHECK(99);
             } SNK_EXCEPT(ValueError, e) {
-                // L101: print(n, e)
-                py::print_with(" ", " ", n);
-                str print_text1_4 = py::exception_str(e);  SNK_CHECK(101);
-                py::print(print_text1_4);  SNK_CHECK(101);
+                py::print(n, py::text_of_exception(e));  SNK_CHECK(101);
             } SNK_EXCEPT(TypeError, e) {
-                // L103: print(n, e)
-                py::print_with(" ", " ", n);
-                str print_text1_5 = py::exception_str(e);  SNK_CHECK(103);
-                py::print(print_text1_5);  SNK_CHECK(103);
+                py::print(n, py::text_of_exception(e));  SNK_CHECK(103);
             } SNK_EXCEPT(StopIteration) {
                 py::print("stop");
             } SNK_END_TRY

@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file none_values_in_line.cppm none_values_in_line.py
+0 22 main()
+27 5 class Base:
+39 10 class Sub(Base):
+g 55
+56 10 class Sub(Base):
+g 69
+70 10 class Sub(Base):
+file none_values_in_line.impl.cpp none_values_in_line.py
+0 22 main()
+25 6 def note(self):
+29 7 print("base")
+f 26 30 6 note
+33 11 def note(self):
+38 12 print([super().note(), super().note()])
+f 34 44 11 note
+47 15 def main():
+56 16 ys = [3, 1, 2]
+59 17 print(ys.insert(-1, 8), ys, ys.reverse(), ys, ys.sort())
+74 18 print([Sub().note(), Sub().note()])
+f 48 80 15 main

@@ -30,12 +30,12 @@ void main()
 {
     SNK_DEF("main", 6, void);
     SNK_ROOTS((Int) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (bytes) tmp_5, (Int) print_arg0,
-            (Int) print_arg1, (str) print_arg2, (bytes) print_arg3, (bytes) tmp_6,
-            (str) print_text5, (str) tmp_7, (Int) tmp_8, (Int) tmp_9, (str) tmp_10, (Int) tmp_11,
-            (Int) tmp_12, (str) tmp_13, (str) tmp_14, (str) tmp_15, (str) tmp_16, (Int) tmp_17,
-            (Int) tmp_18, (str) tmp_19, (str) tmp_20, (Int) tmp_21, (Int) tmp_22, (str) tmp_23,
-            (str) tmp_24, (str) tmp_25, (Int) tmp_26, (Int) tmp_27, (str) tmp_28, (str) tmp_29,
-            (str) tmp_30, (Int) tmp_31, (Int) tmp_32, (str) tmp_33, (str) tmp_34);
+            (Int) print_arg1, (str) print_arg2, (bytes) print_arg3, (bytes) tmp_6, (str) tmp_7,
+            (Int) tmp_8, (Int) tmp_9, (str) tmp_10, (Int) tmp_11, (Int) tmp_12, (str) tmp_13,
+            (str) tmp_14, (str) tmp_15, (str) tmp_16, (Int) tmp_17, (Int) tmp_18, (str) tmp_19,
+            (str) tmp_20, (Int) tmp_21, (Int) tmp_22, (str) tmp_23, (str) tmp_24, (str) tmp_25,
+            (Int) tmp_26, (Int) tmp_27, (str) tmp_28, (str) tmp_29, (str) tmp_30, (Int) tmp_31,
+            (Int) tmp_32, (str) tmp_33, (str) tmp_34);
 
     SNK_TRY {
         py::bytes_literal<"\377">().decode_utf8();  SNK_CHECK_GC(8);
@@ -61,10 +61,8 @@ void main()
         // L14: print(e.start, e.end, e.reason, e.object, len(e.object), e)
         bytes tmp_6 = py::unicode_error_decode_object(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
         std::int64_t print_arg4 = py::len(tmp_6).value();  SNK_DROP(tmp_6);
-        py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4);
-                SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(14);
-        str print_text5 = py::exception_str(e);  SNK_KEEP(print_text5); SNK_CHECK_GC(14);
-        py::print(print_text5);  SNK_DROP(print_text5); SNK_CHECK_GC(14);
+        py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
+                py::text_of_exception(e));  SNK_DROP(print_arg2, print_arg3); SNK_CHECK_GC(14);
     } SNK_END_TRY
     SNK_TRY {
         py::bytes_literal<"ok\200\201">().decode_ascii();  SNK_CHECK_GC(16);

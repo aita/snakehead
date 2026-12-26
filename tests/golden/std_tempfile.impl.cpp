@@ -71,12 +71,11 @@ void main()
             (::snk::tempfile::NamedTextFile*) tmp_4, (::snk::io::TextIOWrapper*) t, (str) name_2,
             (Int) snk_u, (str) name_3, (::snk::tempfile::NamedTextFile*) tmp_5,
             (::snk::io::TextIOWrapper*) only, (::snk::tempfile::NamedBinaryFile*) tmp_6,
-            (::snk::io::BufferedRandom*) bytes_only, (str) print_arg0, (str) print_text1,
-            (str) print_arg0_2, (str) print_text1_2, (list<str>) print_arg1, (str) print_text0,
-            (::snk::tempfile::NamedTextFile*) kept, (::snk::tempfile::NamedBinaryFile*) late,
-            (::snk::tempfile::NamedBinaryFile*) closed, (::snk::io::BufferedRandom*) tmp_7,
-            (::snk::io::BufferedRandom*) g, (::snk::io::TextIOWrapper*) tmp_8,
-            (::snk::io::TextIOWrapper*) h, (str) d,
+            (::snk::io::BufferedRandom*) bytes_only, (str) print_arg0, (str) print_arg0_2,
+            (list<str>) print_arg1, (str) print_text0, (::snk::tempfile::NamedTextFile*) kept,
+            (::snk::tempfile::NamedBinaryFile*) late, (::snk::tempfile::NamedBinaryFile*) closed,
+            (::snk::io::BufferedRandom*) tmp_7, (::snk::io::BufferedRandom*) g,
+            (::snk::io::TextIOWrapper*) tmp_8, (::snk::io::TextIOWrapper*) h, (str) d,
             (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1, (str) d_1, (str) snk_u_2,
             (
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
@@ -318,9 +317,8 @@ void main()
                 // L53: print(type(e).__name__, e)
                 str print_arg0 = py::type_attr_name(py::type_of(e));
                         SNK_KEEP(print_arg0); SNK_GC();
-                py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(53);
-                str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(53);
-                py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(53);
+                py::print(print_arg0, py::text_of_exception(e));
+                        SNK_DROP(print_arg0); SNK_CHECK_GC(53);
             } SNK_END_TRY
             SNK_TRY {
                 bytes_only->read(Optional<Int>{py::some, -1});  SNK_CHECK(55);
@@ -328,10 +326,8 @@ void main()
                 // L57: print(type(e).__name__, e)
                 str print_arg0_2 = py::type_attr_name(py::type_of(e));
                         SNK_KEEP(print_arg0_2); SNK_GC();
-                py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(57);
-                str print_text1_2 = py::exception_str(e);
-                        SNK_KEEP(print_text1_2); SNK_CHECK_GC(57);
-                py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(57);
+                py::print(print_arg0_2, py::text_of_exception(e));
+                        SNK_DROP(print_arg0_2); SNK_CHECK_GC(57);
             } SNK_END_TRY
         } SNK_END_WITH  SNK_PASS();
     } SNK_END_WITH  SNK_PASS();

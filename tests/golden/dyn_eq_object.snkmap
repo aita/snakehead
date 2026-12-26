@@ -41,17 +41,17 @@ f 90 99 25 __hash__
 115 33 return other == "yes"
 f 103 117 30 __eq__
 120 36 def ask(x, values):
-125 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
-f 121 147 36 ask
-150 0 
-164 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
-176 41 x = Named("one")
-178 42 ask(x, values)
-180 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
-189 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
-216 45 ask(Louder("one"), ["one", 3, None])
-220 46 print(Louder("two") in ["one", "two"])
-228 47 d = Declines()
-230 48 ask(d, ["yes", "no", 1, None, d])
-f 151 237 1 <module>
-241 0 
+126 37 print([x == v for v in values], [v == x for v in values], [x != v for v in values])
+f 121 152 36 ask
+155 0 
+169 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+181 41 x = Named("one")
+183 42 ask(x, values)
+185 43 print(x == "one", "one" == x, x != "one", x == 3, x == Named("two"))
+194 44 print(x in ["two", "one"], x in {"one": 1}, "one" in {x: 1}, {"one": 7}[x], x in {"one"}, [None, "one"].index(x), ["one", x].count("one"))
+232 45 ask(Louder("one"), ["one", 3, None])
+236 46 print(Louder("two") in ["one", "two"])
+244 47 d = Declines()
+246 48 ask(d, ["yes", "no", 1, None, d])
+f 156 253 1 <module>
+257 0 
