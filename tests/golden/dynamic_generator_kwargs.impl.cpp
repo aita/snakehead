@@ -712,7 +712,7 @@ bool T_g::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_held30_19_18 = tuple_of<Any>::of(py::spread(tmp_7));  SNK_GC();
+        snk_h_held30_19_5 = tuple_of<Any>::of(py::spread(tmp_7));  SNK_GC();
         tmp_8 = py::dyn::getitem(_super_args_30_19, py::box(Int(2)));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 30);  SNK_GC();
@@ -731,7 +731,7 @@ bool T_g::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        g_1 = self->S::g(tmp_4, snk_h_held30_19_18, tmp_8, tmp_10);  SNK_GC();
+        g_1 = self->S::g(tmp_4, snk_h_held30_19_5, tmp_8, tmp_10);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 30);  SNK_GC();
             state = -1;
@@ -1054,7 +1054,7 @@ void T_g::trace_fields(py::Tracer& t) const
     py::trace(t, this->_super_args_30_19);
     py::trace(t, this->snk_h_part_none_30_19);
     py::trace(t, this->snk_h_from_it);
-    py::trace(t, this->snk_h_held30_19_18);
+    py::trace(t, this->snk_h_held30_19_5);
     py::trace(t, this->name);
     py::trace(t, this->names);
     py::trace(t, this->kinds);

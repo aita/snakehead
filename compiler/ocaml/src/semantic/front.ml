@@ -3288,6 +3288,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
       if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
+      (* (the order with the solver first is given up for that: now, and not after the loads that it still takes) *)
+      if !Flow.all_names && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false then raise Turned_gave_up;
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       ignore (lay_back None);
       go false in
