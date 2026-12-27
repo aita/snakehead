@@ -1658,7 +1658,10 @@ let solve (units : unit_in list) =
 (* The name CPython's type() has for a value *)
 let set_text = function
   | Top -> "*"
-  | Of s -> String.concat "," (List.sort_uniq compare (List.map type_name (S.elements s)))
+  | Of s ->
+    (* (a function of our library, which may be a class, a built-in or a kept object's method in CPython's: itertools.islice, random.choice) *)
+    let shown = function Fn f when (fn_of f).u.std -> "library_function" | a -> type_name a in
+    String.concat "," (List.sort_uniq compare (List.map shown (S.elements s)))
 
 (* SNAKEHEAD_FLOW_SHOW=1: every name of the reached functions with its set, a line each, for the tests that
    compare them with what CPython holds there (tests/flow_test.py):
