@@ -370,9 +370,11 @@ SNK_SMALL Any Q::snk_u_ZuZureversed_Zu()
 }
 
 // L92: def x(self, a):
-Any P::x(Any a)
+Any P::x(Int a)
 {
-    return a;
+    SNK_DEF("x", 92, Any);
+
+    return py::box(a);
 }
 
 // L95: def y(self):
@@ -382,11 +384,11 @@ SNK_SMALL str P::y()
 }
 
 // L113: def x(self, a):
-SNK_SMALL Any U::x(Any a)
+SNK_SMALL Any U::x(Int a)
 {
     SNK_DEF("x", 113, Any);
 
-    return py::box(std::pair<Any, Any>{py::box(str("U")), a});
+    return py::box(std::pair<Any, Any>{py::box(str("U")), py::box(a)});
 }
 
 // L20: def f(o):
@@ -1827,8 +1829,9 @@ static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 static const py::dyn::Param snk_dyn_P_params0_[] = {{"a", 0, false}};
 static const py::dyn::Method snk_dyn_P_methods_[] = {
     {"x", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<P*>(o)->P::x(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<P*>(o)->P::x(a0_); }},
     {"y", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->y()); }},
@@ -1873,8 +1876,9 @@ static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 static const py::dyn::Param snk_dyn_U_params0_[] = {{"a", 0, false}};
 static const py::dyn::Method snk_dyn_U_methods_[] = {
     {"x", snk_dyn_U_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->x(a[0]);
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<U*>(o)->x(a0_); }},
 };
 static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
         nullptr, 0, nullptr, nullptr, 0,

@@ -1,0 +1,70 @@
+snakehead-sourcemap 1
+file dynamic_array_types.cppm dynamic_array_types.py
+32 9 class Row(object):
+71 64 array = lambda code, xs: ["not", "one"]
+file dynamic_array_types.impl.cpp dynamic_array_types.py
+30 15 def __init__(self, n):
+36 16 self.items = array("d", [0]) * n
+40 17 self.fill(n)
+f 31 41 15 __init__
+44 19 def fill(self, n):
+53 20 self.marks = array("i", range(n))
+58 21 self.kind = array(self.KIND, [1])
+f 45 63 19 fill
+66 23 def total(self):
+74 24 t = 0.0
+78 25 for x in self.items:
+79 26 t += x
+83 27 for i in range(len(self.marks)):
+99 28 t += self.marks[i] * self.PART + self.HALF
+132 29 return t
+f 67 134 23 total
+137 32 def grow(a, x):
+151 33 a.append(x)
+152 34 a.extend([x, x])
+153 35 a.insert(0, x)
+154 36 last = a.pop()
+155 37 a.reverse()
+157 38 return a, last, a.index(x), a.count(x), a.tolist(), a[1:], a + a, a * 2, 2 * a
+f 138 168 32 grow
+171 41 def through(xs):
+176 42 out = []
+187 43 for x in xs:
+189 44 out.append(x)
+192 45 first, *rest = xs
+200 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
+f 172 221 41 through
+224 49 def mixed(k):
+230 50 a = array("d", [1, 2])
+232 51 b = array("i", [1, 2])
+234 52 c = a if k else b
+237 53 d = [a, b][k]
+252 54 c[0] = 5
+253 55 c *= 2
+256 56 return c, d, c[0], d[0], c == d
+f 225 260 49 mixed
+263 59 def later(code):
+268 60 return array(code, [1, 2])[0]
+f 264 275 59 later
+277 64 array = lambda code, xs: ["not", "one"]
+f 278 282 64 <lambda>
+285 63 def shadowed():
+289 64 array = lambda code, xs: ["not", "one"]
+292 65 return array("d", [1])[0]
+f 286 298 63 shadowed
+301 0 
+315 10 KIND = "d"
+317 11 WIDE = 4
+320 12 HALF = WIDE // 2
+325 13 PART = 1.0 / float(WIDE)
+333 68 row = Row(3)
+335 69 row.items[1] = 2
+337 70 row.items[0] += 1
+343 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+358 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+373 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 302 387 1 <module>
+391 0 
+g 449
+g 453
+g 457

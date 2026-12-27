@@ -76,13 +76,13 @@ SNK_SMALL Any Registry::missing()
 }
 
 // L10: def add(cls, by=1):
-Any Counter::add(Int by)
+Int Counter::add(Int by)
 {
-    SNK_DEF("add", 10, Any);
+    SNK_DEF("add", 10, Int);
 
     static constinit const py::dyn::Site site_label_1{"label"};
     static constinit const py::dyn::Site site_total_1{"total"};
-            SNK_ROOTS(this, by, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(this, by, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Int) tmp_5);
     // L11: cls.total += by
     Any tmp_1 = py::dyn::iadd(class_method_attributes::snk_u_Zudyncls_CounterZd_total, py::box(by));
             SNK_KEEP(tmp_1); SNK_DROP(by); SNK_CHECK_GC(11);
@@ -98,7 +98,8 @@ Any Counter::add(Int by)
     // L13: return cls.total
     Any tmp_4 = py::dyn::getattr(site_total_1, py::box(py::type_of(this)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
-    return tmp_4;
+    Int tmp_5 = py::unbox_int(tmp_4, nullptr);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(13);
+    return tmp_5;
 }
 
 // L16: def reset(cls):
@@ -114,13 +115,13 @@ void Counter::reset()
 }
 
 // L24: def get(cls):
-Any Single::get()
+Single* Single::get()
 {
-    SNK_DEF("get", 24, Any);
+    SNK_DEF("get", 24, Single*);
 
     static constinit const py::dyn::Site site_one_1{"_one"};
     static constinit const py::dyn::Site site_one_2{"_one"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(this, (Any) tmp_1, (Single*) tmp_2);
     // L25: if cls._one is None:
     //          cls._one = cls()
     Any tmp_1 = py::dyn::getattr(site_one_1, py::box(py::type_of(this)));
@@ -131,7 +132,7 @@ Any Single::get()
     }
             SNK_DROP(tmp_1); SNK_GC();
     // L27: return cls._one
-    Any tmp_2 = py::dyn::getattr(site_one_2, py::box(py::type_of(this)));
+    Single* tmp_2 = py::dyn::object_attr<Single>(site_one_2, py::box(py::type_of(this)), true);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(27);
     return tmp_2;
 }
@@ -148,12 +149,12 @@ void main()
     SNK_DEF("main", 55, void);
 
     static constinit const py::dyn::Site site_label_1{"label"};
-            SNK_ROOTS((Any) held56, (Any) held56_2, (Any) held56_3, (Any) held56_4, (Any) get_1,
-                    (Any) get_2, (str) tmp_2, (Any) held63, (Any) held63_2, (Any) held63_3,
-                    (str) tmp_3);
+            SNK_ROOTS((Int) held56, (Int) held56_2, (Any) held56_3, (Any) held56_4, (Single*) get_1,
+                    (Single*) get_2, (str) tmp_1, (Any) held63, (Any) held63_2, (Any) held63_3,
+                    (str) tmp_2);
     // L56: print(Counter.add(), Counter.add(4), Counter.total, Counter().label)
-    Any held56 = py::class_object<Counter>()->add(1);  SNK_KEEP(held56); SNK_CHECK_GC(56);
-    Any held56_2 = py::class_object<Counter>()->add(4);  SNK_KEEP(held56_2); SNK_CHECK_GC(56);
+    Int held56 = py::class_object<Counter>()->add(1);  SNK_KEEP(held56); SNK_CHECK_GC(56);
+    Int held56_2 = py::class_object<Counter>()->add(4);  SNK_KEEP(held56_2); SNK_CHECK_GC(56);
     Any held56_3 = class_method_attributes::snk_u_Zudyncls_CounterZd_total;  SNK_KEEP(held56_3);
     Any held56_4 = py::dyn::getattr(site_label_1, py::box(py::make<Counter>()));
             SNK_KEEP(held56_4); SNK_CHECK_GC(56);
@@ -162,15 +163,14 @@ void main()
     py::print(class_method_attributes::snk_u_Zudyncls_CounterZd_total,
             class_method_attributes::snk_u_Zudyncls_CounterZd_label);  SNK_CHECK_GC(58);
     // L59: print(Single.get() is Single.get(), type(Single._one).__name__)
-    Any get_1 = py::class_object<Single>()->get();  SNK_KEEP(get_1); SNK_CHECK_GC(59);
-    Any get_2 = py::class_object<Single>()->get();  SNK_KEEP(get_2); SNK_CHECK_GC(59);
-    bool tmp_1 = py::dyn::is_same(get_1, get_2);  SNK_CHECK_GC(59);
-    str tmp_2 =
+    Single* get_1 = py::class_object<Single>()->get();  SNK_KEEP(get_1); SNK_CHECK_GC(59);
+    Single* get_2 = py::class_object<Single>()->get();  SNK_KEEP(get_2); SNK_CHECK_GC(59);
+    bool snk_u = py::same_object(get_1, get_2);
+    str tmp_1 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename",
             {class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone}));
-            SNK_KEEP(tmp_2); SNK_DROP(get_1, get_2, held56, held56_2, held56_3, held56_4);
-            SNK_CHECK_GC(59);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
+            SNK_KEEP(tmp_1); SNK_DROP(get_1, get_2, held56_3, held56_4); SNK_CHECK_GC(59);
+    py::print(snk_u, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(59);
     py::class_object<Registry>()->add(1);  SNK_CHECK_GC(60);
     py::class_object<Shares>()->add(2);  SNK_CHECK_GC(61);
     py::class_object<Own>()->add(3);  SNK_CHECK_GC(62);
@@ -186,8 +186,8 @@ void main()
         py::class_object<Own>()->missing();  SNK_CHECK_GC(65);
     } SNK_EXCEPT(AttributeError, e) {
         // L67: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(67);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(67);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(67);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(67);
     } SNK_END_TRY
 }
 
@@ -311,7 +311,8 @@ static const py::dyn::Method snk_dyn_Counter_methods_[] = {
     {"add", snk_dyn_Counter_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
-        if (py::raised()) return Any(); return static_cast<Counter*>(o)->add(a0_); }, true},
+        if (py::raised()) return Any(); return py::box(static_cast<Counter*>(o)->add(a0_)); },
+        true},
     {"reset", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Counter*>(o)->reset();
         return Any(); }, true},
@@ -338,8 +339,8 @@ static const bool snk_dyn_Counter_registered_ = py::dyn::register_class(&snk_dyn
 // the names of class Single for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Single_methods_[] = {
     {"get", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Single*>(o)->get();
-        }, true},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Single*>(o)->get()); }, true},
 };
 static const py::dyn::Field snk_dyn_Single_attrs_[] = {
     {"_one", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone; },

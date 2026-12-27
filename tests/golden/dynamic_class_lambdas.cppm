@@ -137,7 +137,7 @@ struct P : Object {
     Any dyn_attrs_{};
 
     // L92: def x(self, a):
-    virtual Any x(Any a);
+    virtual Any x(Int a);
 
     // L95: def y(self):
     SNK_SMALL str y();
@@ -167,7 +167,7 @@ struct U : T {
     static const py::Descriptor descriptor;
 
     // L113: def x(self, a):
-    SNK_SMALL Any x(Any a) override;
+    SNK_SMALL Any x(Int a) override;
 
     void trace_fields(py::Tracer& t) const;
 };
