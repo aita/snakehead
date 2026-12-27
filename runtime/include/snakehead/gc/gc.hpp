@@ -710,9 +710,11 @@ private:
     const Type *word_;
 };
 inline void replace_type(TypeWord &word, const Type *t) noexcept { word.replace(t); }
+inline const Type *type_beside(const TypeWord &word) noexcept { return word.get_beside(); }
 #else
 using TypeWord = const Type *;
 inline void replace_type(TypeWord &word, const Type *t) noexcept { word = t; }
+inline const Type *type_beside(const TypeWord &word) noexcept { return word; }
 #endif
 
 /* The header every heap object starts with (after a vtable pointer, for a type
