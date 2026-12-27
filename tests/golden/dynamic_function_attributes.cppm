@@ -9,6 +9,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_function_attributes;
@@ -19,6 +20,8 @@ namespace snk::dynamic_function_attributes {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object;
+
+Any snk_h_called_floor_of_math(Any x);
 
 }  // namespace snk::dynamic_function_attributes
 
@@ -33,12 +36,23 @@ struct Has : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L85: class counted:
+struct snk_u_by_classZpZflocalsZgZpcounted : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline Any snk_u_Zudyn_attr_benchZddata{};
 inline Any snk_u_Zudyn_attr_benchZdruns{};
 inline Any snk_u_Zudyn_attr_fibZdcache{};
 inline Any snk_u_Zudyn_attr_countZdof{};
 inline Any snk_u_Zudyncls_HasZd_n{};
 inline Any snk_u_Zudyn_attr_countZdn{};
+inline Any snk_u_Zudyn_attr_countedZddata{};
+inline Any snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data{};
 inline bool snk_h_set_Zudyn_attr_fibZdcache{};
 inline bool snk_h_set_Zudyncls_HasZd_n{};
 inline Int snk_u_Zudyn_Zudyn_attr_countZdn_66_0{};
@@ -63,6 +77,10 @@ Any snk_u_Zudyn_attr_countZdnZdof(Any other = Any(), Any has_other = py::box(fal
 
 // L0: """Attributes of a module's functions.""" def bench(n):
 Any snk_u_Zudyn_attr_countZdofZdof(Any other = Any(), Any has_other = py::box(false),
+        Any there = py::box(false));
+
+// L0: """Attributes of a module's functions.""" def bench(n):
+Any snk_u_Zudyn_attr_countedZddataZdof(Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
 
 // L0: """Attributes of a module's functions.""" def bench(n):
@@ -95,6 +113,26 @@ Any outer();
 // L57: def shadowed(count):
 SNK_SMALL Any shadowed(Any count);
 
+// L71: def counted():
+SNK_SMALL Any counted();
+
+// L78: def by_import():
+Any by_import();
+
+// L84: def by_class():
+SNK_SMALL Any by_class();
+
+}  // namespace snk::dynamic_function_attributes
+
+namespace snk::dynamic_function_attributes {
+
+// L81: counted
+Any snk_h_called_floor_of_math(Any x);
+
+}  // namespace snk::dynamic_function_attributes
+
+export namespace snk::dynamic_function_attributes {
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
@@ -104,6 +142,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyn_attr_countZdof);
     py::trace(tracer, snk_u_Zudyncls_HasZd_n);
     py::trace(tracer, snk_u_Zudyn_attr_countZdn);
+    py::trace(tracer, snk_u_Zudyn_attr_countedZddata);
+    py::trace(tracer, snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data);
     py::trace(tracer, snk_u_Zudyn_Zudyn_attr_countZdn_66_0);
 }
 
@@ -131,5 +171,28 @@ inline const py::dyn::ClassTable snk_dyn_Has_{&Has::descriptor, nullptr, 0, null
          return py::box(static_cast<const Object*>(py::make<Has>())); }, "Has", 0, nullptr, 0,
         &py::dyn::clone_object<Has>};
 inline const bool snk_dyn_Has_registered_ = py::dyn::register_class(&snk_dyn_Has_);
+
+// the names of class by_class.<locals>.counted for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_attrs_[] = {
+    {"data",
+        [](Object* ) -> Any {
+         return dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data; },
+        [](Object* ,
+        const Any& v) {
+         dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data},
+};
+inline const py::dyn::ClassTable snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_{
+        &snk_u_by_classZpZflocalsZgZpcounted::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<snk_u_by_classZpZflocalsZgZpcounted*>(
+        o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::make<snk_u_by_classZpZflocalsZgZpcounted>())); }, "by_class.<locals>.counted", 0,
+        nullptr, 0, &py::dyn::clone_object<snk_u_by_classZpZflocalsZgZpcounted>};
+inline const bool snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_by_classZpZflocalsZgZpcounted_);
 
 }  // namespace snk::dynamic_function_attributes

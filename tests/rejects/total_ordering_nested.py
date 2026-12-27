@@ -1,4 +1,4 @@
-# error: 6:6: functools.total_ordering of f.<locals>.A, which has no __eq__, is not supported yet
+# error: 6:6: the class A, defined in a function, has a decorator, which would run once and not in each call of the function: not supported yet (define it in the module)
 import functools
 
 

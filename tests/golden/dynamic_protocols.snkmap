@@ -58,6 +58,6 @@ f 108 120 64 g
 155 60 def f(x: HasArea, ys: list[HasArea] = []):
 157 68 for x in (Sq(2), Ex(), 3, None, "a", Lazy()):
 168 69 print(isinstance(x, HasArea), isinstance(x, Named), isinstance(x, (int, Sq)))
-230 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
-f 124 239 1 <module>
-243 0 
+233 70 print(f(Sq(3), [Ex()]), Lazy().area(), HasArea.__name__, g(Bag()), typing.cast(HasArea, Sq(1)).area())
+f 124 242 1 <module>
+246 0 

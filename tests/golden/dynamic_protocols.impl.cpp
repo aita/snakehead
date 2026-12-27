@@ -124,10 +124,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Lazy>) lazy_obj, (py::stack<Sq>) sq_obj, (py::shadow::ErasedWide) held,
-            (Any) x_item_1, (Any) x_1, (Any) boolop, (Any) x_2, (Any) boolop_2, (Any) x_3,
-            (Any) held69, (Any) x_4, (Any) boolop_3, (Any) x_5, (Any) boolop_4, (Any) x_6,
-            (Any) x_7, (list<Any>) f_1, (Any) held70, (Any) held70_2, (Int) held70_3,
-            (Int) held70_4);
+            (Any) x_item_1, (Any) x_1, (Any) boolop, (Any) x_2, (Any) tmp_3, (Any) boolop_2,
+            (Any) x_3, (Any) held69, (Any) x_4, (Any) boolop_3, (Any) x_5, (Any) tmp_7,
+            (Any) boolop_4, (Any) x_6, (Any) tmp_9, (Any) x_7, (list<Any>) f_1, (Any) held70,
+            (Any) held70_2, (Int) held70_3, (Int) held70_4);
 
     py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
     py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
@@ -173,44 +173,47 @@ void snk_h_top()
             bool tmp_2 = py::dyn::truth(boolop);  SNK_CHECK(69);
             if (!tmp_2) {
                 Any x_2 = dynamic_protocols::x;  SNK_KEEP(x_2);
-                Any boolop_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {x_2, py::box(str("area"))});  SNK_KEEP(boolop_2); SNK_CHECK(69);
-                bool tmp_3 = py::dyn::truth(boolop_2);  SNK_CHECK(69);
-                if (tmp_3) {
+                Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr",
+                        {x_2, py::box(str("area")), Any()});  SNK_KEEP(tmp_3); SNK_CHECK(69);
+                Any boolop_2 = py::box(!tmp_3.is_none());  SNK_KEEP(boolop_2);
+                bool tmp_4 = py::dyn::truth(boolop_2);  SNK_CHECK(69);
+                if (tmp_4) {
                     Any x_3 = dynamic_protocols::x;  SNK_KEEP(x_3);
                     boolop_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
                             {x_3, py::box(str("sides"))});
                             SNK_KEEP(boolop_2); SNK_DROP(x_3); SNK_CHECK(69);
                 }
-                        SNK_DROP(x_2);
+                        SNK_DROP(tmp_3, x_2);
                 boolop = boolop_2;  SNK_KEEP(boolop); SNK_DROP(boolop_2);
             }
             Any held69 = boolop;  SNK_KEEP(held69);
             Any x_4 = dynamic_protocols::x;  SNK_KEEP(x_4);
-            bool tmp_4 = py::dyn::as_bool(
+            bool tmp_5 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance",
                     {x_4, py::box(&Named::descriptor)}));  SNK_CHECK(69);
-            Any boolop_3 = py::box(tmp_4);  SNK_KEEP(boolop_3);
-            bool tmp_5 = py::dyn::truth(boolop_3);  SNK_CHECK(69);
-            if (!tmp_5) {
+            Any boolop_3 = py::box(tmp_5);  SNK_KEEP(boolop_3);
+            bool tmp_6 = py::dyn::truth(boolop_3);  SNK_CHECK(69);
+            if (!tmp_6) {
                 Any x_5 = dynamic_protocols::x;  SNK_KEEP(x_5);
-                Any boolop_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                        {x_5, py::box(str("area"))});  SNK_KEEP(boolop_4); SNK_CHECK(69);
-                bool tmp_6 = py::dyn::truth(boolop_4);  SNK_CHECK(69);
-                if (tmp_6) {
+                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "getattr",
+                        {x_5, py::box(str("area")), Any()});  SNK_KEEP(tmp_7); SNK_CHECK(69);
+                Any boolop_4 = py::box(!tmp_7.is_none());  SNK_KEEP(boolop_4);
+                bool tmp_8 = py::dyn::truth(boolop_4);  SNK_CHECK(69);
+                if (tmp_8) {
                     Any x_6 = dynamic_protocols::x;  SNK_KEEP(x_6);
-                    boolop_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                            {x_6, py::box(str("name"))});  SNK_KEEP(boolop_4); SNK_CHECK(69);
-                    bool tmp_7 = py::dyn::truth(boolop_4);  SNK_CHECK(69);
-                    if (tmp_7) {
+                    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "getattr",
+                            {x_6, py::box(str("name")), Any()});  SNK_KEEP(tmp_9); SNK_CHECK(69);
+                    boolop_4 = py::box(!tmp_9.is_none());  SNK_KEEP(boolop_4);
+                    bool tmp_10 = py::dyn::truth(boolop_4);  SNK_CHECK(69);
+                    if (tmp_10) {
                         Any x_7 = dynamic_protocols::x;  SNK_KEEP(x_7);
                         boolop_4 = py::dyn::run(py::dyn::Op(49), "hasattr",
                                 {x_7, py::box(str("sides"))});
                                 SNK_KEEP(boolop_4); SNK_DROP(x_7); SNK_CHECK(69);
                     }
-                            SNK_DROP(x_6);
+                            SNK_DROP(tmp_9, x_6);
                 }
-                        SNK_DROP(x_5);
+                        SNK_DROP(tmp_7, x_5);
                 boolop_3 = boolop_4;  SNK_KEEP(boolop_3); SNK_DROP(boolop_4);
             }
                     SNK_DROP(boolop, x_1, x_4);

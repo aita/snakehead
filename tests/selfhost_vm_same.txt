@@ -296,6 +296,7 @@ dynamic_dataclass_attributes
 dynamic_dataclass_eq
 dynamic_dataclass_functions
 dynamic_dataclass_text
+dynamic_declared_only
 dynamic_declined_by_name
 dynamic_decorated_names
 dynamic_decorated_qualnames
@@ -427,6 +428,7 @@ dynamic_properties
 dynamic_property_called
 dynamic_protocol_classes
 dynamic_protocol_modules
+dynamic_protocol_none_member
 dynamic_protocol_values
 dynamic_protocols
 dynamic_protocols_import
@@ -698,6 +700,7 @@ generator_local_rename_collision
 generator_made_for_loop
 generator_method_later
 generator_nested
+generator_nested_closures
 generator_over_enum
 generator_range_edge
 generator_regions
@@ -1066,6 +1069,7 @@ optional_equals_none
 optional_scalar_repr
 optional_subclass
 optional_truth
+optional_tuple_as_sequence
 or_and_values
 or_nested
 or_operand_read_once
@@ -1558,6 +1562,7 @@ vm_dynamic_frozen_store
 vm_dynamic_frozenset
 vm_dynamic_function_groups
 vm_dynamic_function_identity
+vm_dynamic_generator_closures
 vm_dynamic_generators
 vm_dynamic_generic_methods
 vm_dynamic_getitem_params
@@ -1578,6 +1583,7 @@ vm_dynamic_late_fields
 vm_dynamic_late_fields_mixed
 vm_dynamic_late_fields_shown
 vm_dynamic_library
+vm_dynamic_list_inplace_reflected
 vm_dynamic_list_method_values
 vm_dynamic_lists_filled
 vm_dynamic_live
@@ -1628,6 +1634,7 @@ vm_dynamic_special_attrs
 vm_dynamic_special_attrs_more
 vm_dynamic_spread
 vm_dynamic_spread_order
+vm_dynamic_star_beside_tuple
 vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_std_iterables

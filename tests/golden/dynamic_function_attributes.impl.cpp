@@ -10,11 +10,13 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_function_attributes;
 
 import snakehead;
+import math;
 
 namespace snk::dynamic_function_attributes {
 
@@ -146,6 +148,37 @@ Any snk_u_Zudyn_attr_countZdofZdof(Any other, Any has_other, Any there)
         SNK_RAISE(
                 py::with_cause(py::exception_with<AttributeError>(
                 py::box(str("'function' object has no attribute 'of'"))), nullptr), 0);
+    } SNK_END_TRY
+    return result;
+}
+
+// L0: """Attributes of a module's functions.""" def bench(n):
+Any snk_u_Zudyn_attr_countedZddataZdof(Any other, Any has_other, Any there)
+{
+    SNK_DEF("_dyn_attr_counted$data$of", 0, Any);
+
+    Any result = {};
+    Any found = py::dyn::unbound();  SNK_ROOTS(other, has_other, there, result, found);
+    SNK_TRY {
+        found = dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata;  SNK_KEEP(found);
+        // L0:
+        bool tmp_1 = py::dyn::truth(there);  SNK_CHECK_GC(0);
+        if (tmp_1) {
+            result = py::box(true);  SNK_KEEP(result); SNK_GC();
+            return;
+        }
+        result = found;  SNK_KEEP(result);
+    } SNK_EXCEPT(NameError) {
+        // L0:
+        bool tmp_2 = py::dyn::truth(has_other);  SNK_CHECK_GC(0);
+        if (tmp_2) {
+            result = other;  SNK_KEEP(result);
+            return;
+        }
+        // L0:
+        SNK_RAISE(
+                py::with_cause(py::exception_with<AttributeError>(
+                py::box(str("'function' object has no attribute 'data'"))), nullptr), 0);
     } SNK_END_TRY
     return result;
 }
@@ -334,6 +367,63 @@ SNK_SMALL Any shadowed(Any count)
     return tmp_1;
 }
 
+// L71: def counted():
+SNK_SMALL Any counted()
+{
+    SNK_DEF("counted", 71, Any);
+
+    return py::box(Int(0));
+}
+
+// L78: def by_import():
+Any by_import()
+{
+    SNK_DEF("by_import", 78, Any);
+
+    ::snk::math::snk_h_init();  SNK_CHECK(79);
+
+    // L81: return counted(2.5), hasattr(counted, "data")
+    Int floor_1 = ::snk::math::floor(std::variant<double, Int>{std::in_place_index<0>, 2.5});
+            SNK_CHECK(81);  SNK_ROOTS(floor_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any tmp_1 = py::box(floor_1);  SNK_KEEP(tmp_1); SNK_GC();
+    Any tmp_2 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_function_attributes::snk_h_called_floor_of_math>,
+            fn<Any(Any)>>(dynamic_function_attributes::snk_h_called_floor_of_math,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
+            static constexpr py::dyn::FuncInfo info{"floor", ps, 1}; return &info; }(),
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_2, py::box(str("data"))});
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(81);
+    return py::box(std::pair<Any, Any>{tmp_1, tmp_3});
+}
+
+// L84: def by_class():
+SNK_SMALL Any by_class()
+{
+    return dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data;
+}
+
+}  // namespace snk::dynamic_function_attributes
+
+namespace snk::dynamic_function_attributes {
+
+// L81: counted
+Any snk_h_called_floor_of_math(Any x)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
+
+    // L81: counted
+
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {x});  SNK_CHECK(81);
+    return tmp_1;
+}
+
+}  // namespace snk::dynamic_function_attributes
+
+namespace snk::dynamic_function_attributes {
+
 // dynamic_function_attributes.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -351,13 +441,18 @@ void snk_h_top()
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_function_attributes::snk_u_Zudyn_attr_countZdn =
             py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data =
+            py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((Any) held14, (Any) held14_2, (Any) held25, (Any) held25_2, (str) tmp_1,
                     (Any) tmp_2, (Any) held31, (Any) _dyn_attr_fibcacheof_1, (Int) held31_2,
                     (Any) held31_3, (Any) _dyn_attr_fibcacheof_2, (Any) held31_4, (str) tmp_3,
                     (Any) held54, (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held65,
                     (list<Any>) comp, (Any) held65_2, (py::shadow::ErasedWide) held,
                     (Int) snk_u_Zudyn_Zudyn_attr_countZdn_66_0_item_1,
-                    (Int) _dyn_dyn_attr_countn_66_0_1);
+                    (Int) _dyn_dyn_attr_countn_66_0_1, (Any) held91, (Any) held91_2, (Any) held91_3,
+                    (Any) held91_4);
 
     dynamic_function_attributes::snk_u_Zudyn_attr_benchZddata = py::stored_global<Any>(Any());
             SNK_GC();
@@ -469,6 +564,25 @@ void snk_h_top()
             py::print(count_2);  SNK_CHECK(67);
         }
     }
+
+    dynamic_function_attributes::snk_u_Zudyn_attr_countedZddata =
+            py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
+    dynamic_function_attributes::snk_u_Zudyncls_by_classZpZflocalsZgZpcountedZd_data =
+            py::stored_global<Any>(py::box(str("the class's")));  SNK_GC();
+
+    // L91: print(counted.data, by_import(), by_class(), counted.data)
+    Any held91 = dynamic_function_attributes::snk_u_Zudyn_attr_countedZddataZdof(Any(),
+            py::box(false), py::box(false));  SNK_KEEP(held91); SNK_CHECK_GC(91);
+
+    Any held91_2 = dynamic_function_attributes::by_import();  SNK_KEEP(held91_2); SNK_CHECK(91);
+
+    Any held91_3 = dynamic_function_attributes::by_class();  SNK_KEEP(held91_3);
+
+    Any held91_4 = dynamic_function_attributes::snk_u_Zudyn_attr_countedZddataZdof(Any(),
+            py::box(false), py::box(false));  SNK_KEEP(held91_4); SNK_CHECK_GC(91);
+
+    py::print_in_turn(held91, held91_2, held91_3, held91_4);
+            SNK_DROP(held91_2, held91_3, held91_4, held91); SNK_CHECK_GC(91);
 }
 
 // The module's initialisation (dynamic_function_attributes.py's top): it runs once, at the first
@@ -507,6 +621,13 @@ void Has::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Has, "Has", "__main__");
+
+void snk_u_by_classZpZflocalsZgZpcounted::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(snk_u_by_classZpZflocalsZgZpcounted, "by_class.<locals>.counted", "__main__");
 
 void start_closure_0::trace_fields(py::Tracer&) const {}
 
