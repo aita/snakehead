@@ -1,0 +1,131 @@
+snakehead-sourcemap 1
+file dynamic_class_attributes_given.cppm dynamic_class_attributes_given.py
+26 3 class P_0:
+38 7 class A_0(P_0): pass
+46 8 class B_0(P_0): pass
+54 12 class P_1:
+66 15 class A_1(P_1): pass
+74 16 class B_1(P_1): pass
+82 20 class C_1(P_1): pass
+90 24 class M_2:
+102 26 class N_2(M_2): pass
+110 30 class Reg_3:
+125 36 class R1_3(Reg_3): pass
+133 37 class R2_3(Reg_3): total = 100
+143 53 cls.make = lambda self, x: (type(self).__name__, x)
+149 48 class Model_4:
+161 55 class U_4(Model_4): a = 1
+169 56 class V_4(Model_4): a = 1; b = 2
+177 60 class P_5:
+189 67 class P_6:
+198 69 class A_6(P_6): pass
+206 74 class P_7:
+215 81 class P_8:
+227 87 class P_9:
+236 92 class Plugin_10:
+247 98 class A_10(Plugin_10, name="alpha"): pass
+255 99 class B_10(Plugin_10): x = 1
+g 389
+390 99 class B_10(Plugin_10): x = 1
+g 441
+442 99 class B_10(Plugin_10): x = 1
+g 508
+509 99 class B_10(Plugin_10): x = 1
+g 544
+545 99 class B_10(Plugin_10): x = 1
+g 547
+548 99 class B_10(Plugin_10): x = 1
+g 625
+626 99 class B_10(Plugin_10): x = 1
+g 706
+707 99 class B_10(Plugin_10): x = 1
+g 774
+775 99 class B_10(Plugin_10): x = 1
+g 811
+812 99 class B_10(Plugin_10): x = 1
+file dynamic_class_attributes_given.impl.cpp dynamic_class_attributes_given.py
+24 6 def inc(cls): cls.count += 1; return cls.count
+f 25 43 6 inc
+46 14 def setup(cls, v): cls.value = v
+f 47 53 14 setup
+56 25 def go(self): type(self).seen = 1; return self.seen
+f 57 66 25 go
+69 34 def add(cls, k): cls.items[k] = cls.__name__; cls.total += 1; return cls
+f 70 93 34 add
+96 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
+f 97 113 35 bump
+116 51 def build(cls):
+122 52 cls.fields = [k for k in ("a", "b") if hasattr(cls, k)]
+137 53 cls.make = lambda self, x: (type(self).__name__, x)
+g 142
+143 53 cls.make = lambda self, x: (type(self).__name__, x)
+146 54 return cls
+f 117 147 51 build
+150 63 def inc(cls): cls.n += 1; return cls.n
+f 151 169 63 inc
+172 83 def __init__(self): P_8.n += 1; type(self).n += 1; self.__class__.n += 1
+f 173 204 83 __init__
+207 53 cls.make = lambda self, x: (type(self).__name__, x)
+f 208 215 53 <lambda>
+218 94 def __init_subclass__(cls, name=None, **kw):
+231 95 super().__init_subclass__(**kw)
+247 96 cls.name = name or cls.__name__.lower()
+257 97 Plugin_10.plugins.append(cls)
+f 219 260 94 __init_subclass__
+263 44 def each(cs): return [c.total for c in cs]
+f 264 275 44 each
+278 77 def f(c): c.n = 9
+f 279 284 77 f
+287 0 
+386 4 count = 0
+389 7 class A_0(P_0): pass
+394 8 class B_0(P_0): pass
+399 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
+412 14 def setup(cls, v): cls.value = v
+417 15 class A_1(P_1): pass
+422 16 class B_1(P_1): pass
+426 17 A_1.setup(1); B_1.setup(2)
+429 18 print(A_1.value, B_1.value, hasattr(P_1, "value"))
+437 19 P_1.setup(3)
+439 20 class C_1(P_1): pass
+444 21 print(C_1.value, C_1().value, A_1().value)
+452 25 def go(self): type(self).seen = 1; return self.seen
+457 26 class N_2(M_2): pass
+462 27 print(N_2().go(), N_2.seen, hasattr(M_2, "seen"))
+470 31 items = {}
+473 32 total = 0
+476 35 def bump(self): self.__class__.total += 10; type(self).last = "b"
+481 36 class R1_3(Reg_3): pass
+495 37 class R2_3(Reg_3): total = 100
+503 38 R1_3.add("a").add("b"); R2_3.add("c")
+509 39 print(Reg_3.items, Reg_3.total, R1_3.total, R2_3.total, R1_3().total)
+519 40 R1_3().bump(); R2_3().bump(); print(Reg_3.total, R1_3.total, R2_3.total, R1_3.last, hasattr(Reg_3, "last"), hasattr(Reg_3(), "last"), R1_3().last)
+541 41 R1_3.total = 7; R1_3.fresh = [1]; print(R1_3.total, R1_3().fresh, hasattr(Reg_3, "fresh"))
+553 42 o = R1_3(); o.total = "own"; print(o.total, R1_3.total); R1_3.total += 1; print(o.total, R1_3().total)
+573 43 setattr(R2_3, "last", 5); print(R2_3.last, getattr(R2_3, "nope", None))
+583 45 print(each([Reg_3, R1_3, R2_3]))
+587 49 fields = None
+590 54 return cls
+594 55 class U_4(Model_4): a = 1
+606 56 class V_4(Model_4): a = 1; b = 2
+621 57 print(U_4.build().fields, V_4.build().fields, Model_4.fields, U_4().make(3))
+634 61 n = 0
+637 64 print(P_5.inc(), P_5.inc(), P_5.n, P_5().n, P_5().inc())
+645 68 n = 0
+648 69 class A_6(P_6): pass
+652 70 A_6.n = 5
+654 71 print(P_6.n, A_6.n, A_6().n, P_6().n); P_6.n = 7; print(A_6.n, P_6.n)
+669 75 n = 0
+676 76 P_7.n += 1; P_7.m = 3; print(P_7.n, P_7.m, P_7().m)
+691 78 f(P_7); print(P_7.n)
+696 82 n = 0
+698 84 P_8(); print(P_8.n)
+704 88 pass
+708 89 setattr(P_9, "z", 4); print(P_9.z, P_9().z, getattr(P_9, "z"))
+718 93 plugins = []
+721 97 Plugin_10.plugins.append(cls)
+726 98 class A_10(Plugin_10, name="alpha"): pass
+732 99 class B_10(Plugin_10): x = 1
+743 100 print([p.name for p in Plugin_10.plugins], A_10.name, B_10().name, len(Plugin_10.plugins))
+f 288 777 1 <module>
+781 0 
