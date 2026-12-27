@@ -74,7 +74,7 @@ Where the solver stops following, it must take everything as possible:
 | a class that has left, or an object of it and the program calls what may be anything | its `__init__` may be called with anything |
 | a container that has left | its items hold anything, and what it holds, now or later, has left with it. One that is only in a place that holds anything, among the program's own code: its items hold anything |
 | `x.name`, `x.name(...)`, `x.name = v` of an `x` that may be anything | every field and class attribute of that name leaves, every method of that name may be called with anything, `v` is in every field of the name |
-| the methods that the runtime calls of itself (`__eq__`, `__getitem__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
+| the methods that the runtime calls of itself (`__eq__`, `__contains__`, `write` ...) once an object of the class exists | their parameters hold anything, their results leave (`run`, `keys`, `close` and the like are called without arguments) |
 | an operator's own method (`__add__`, `__radd__`, `__iadd__` ...) | it gets what the operand is, at each operator that meets an object of its class. Where an operand may be anything, every method of the operator's name may be called with anything; so may those of an object that has left |
 | `__iter__` and `__next__` | they run; what they give goes to what iterates the object, and leaves where the object has left or anything is iterated |
 | an object that is in a place that holds anything, and goes no further than the program's own code | what that code does by a name is done to it (the row on `x.name`). It has left once anything but numbers, strs and the like, or a container that holds only those, is given to code that is not followed: an iterator, a function's result, an object's attribute may lead to it (`Flow.goes`) |
@@ -198,6 +198,10 @@ conditional expressions, `and`/`or`; arithmetic of built-in types; list, set, di
 comprehensions; indexing and slicing; `for` over lists, sets, dicts, tuples, strs and ranges; the methods of lists,
 dicts, sets and strs; `len`, `min`, `max`, `sum`, `sorted`, `list`, `set`, `enumerate`, `zip`, `map`, `filter`,
 `iter`, `next`, `reversed`, `type`, generators with `yield` and `yield from`, iteration by `__iter__` and `__next__` or by `__getitem__`;
+`__getitem__` and `__setitem__` of a class where an index is, with what the index and the value hold there; with ints where something goes through
+an object without an `__iter__` (a loop, `in`, `any`, `str.join` ...); with anything once an object of the class has left, or is in a place that
+holds anything while such a place is indexed or gone through;
+`array.array`, whose typecode says for good whether its items are ints or floats, so that nothing put into one has to be followed;
 operators and comparisons of objects by their methods, where `NotImplemented` hands on to the other operand's; the methods of
 `bytes` and `bytearray`; `copy.copy` and `copy.deepcopy`, which give what they are given where no class of the program says how it is copied;
 the object that an `except` clause names (one of the program's classes below the ones it lists, and `!E` for a built-in

@@ -668,7 +668,12 @@ and widen_at (file, (l : A.loc), (msg : string)) =
         let named = List.filter (function Local (_, _, n) -> has ("for parameter " ^ n ^ " of") | _ -> false) (params fn) in
         named ::
         if has "without returning" || has "result" then [ result fn; result fn @ params fn; function_names fn ]
-        else [ params fn @ result fn; function_names fn ]
+        else
+          (* "m overrides C.m with a different signature": then C's own *)
+          let overridden = List.filter (fun g -> match g.cls with
+              | Some c -> g.f.fname = fn.f.fname && has (" overrides " ^ c ^ "." ^ g.f.fname ^ " with a different signature")
+              | None -> false) all in
+          [ params fn @ result fn; List.concat_map (fun g -> params g @ result g) overridden; function_names fn ]
       | Some ({ s = A.ClassDef _; _ }, _) -> []
       | Some (s, fns) ->
         let es = W.own_exprs s in
