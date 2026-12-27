@@ -36,7 +36,7 @@ struct Vec : Object {
     Any dyn_attrs_{};
 
     // L6: def __init__(self, size=0, fill=None):
-    SNK_SMALL void init_(Any size = py::box(Int(0)), Any fill = Any());
+    SNK_SMALL void init_(Int size = 0, Any fill = Any());
 
     // L9: def grow(self, by=2, fill=None):
     SNK_SMALL Int grow(Int by = 2, Optional<str> fill = Optional<str>{py::nothing});

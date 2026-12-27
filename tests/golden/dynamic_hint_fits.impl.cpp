@@ -73,14 +73,13 @@ SNK_SMALL Int size(list<Int> xs)
 }
 
 // L85: def twice(w):
-SNK_SMALL str twice(Any w)
+SNK_SMALL str twice(str w)
 {
-    SNK_DEF("twice", 85, str);  SNK_ROOTS(w, (Any) tmp_1, (str) tmp_2);
+    SNK_DEF_LEAF("twice", 85, str);
 
     // L86: return w * 2
-    Any tmp_1 = py::dyn::mul(w, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_DROP(w); SNK_CHECK_GC(86);
-    str tmp_2 = py::unbox_str(tmp_1, nullptr);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(86);
-    return tmp_2;
+    str value_1 = w * 2;  SNK_CHECK(86);
+    return value_1;
 }
 
 // L89: def go(o, w):
@@ -186,26 +185,28 @@ void snk_h_top()
     dynamic_hint_fits::late = py::stored_global<S*>(py::make<S>());
     // L94: late.send = twice
     Any tmp_8 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(Any)>>(
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(str)>>(
             dynamic_hint_fits::twice,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
-            [](const fn<str(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(94);
+            [](const fn<str(str)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(94);
     py::dyn::setattr(site_send_1, py::box(dynamic_hint_fits::late), tmp_8);  SNK_CHECK_GC(94);
     dynamic_hint_fits::named = py::stored_global<S*>(py::make<S>());
     // L96: setattr(named, "send", twice)
     Any snk_u = py::box(dynamic_hint_fits::named);  SNK_KEEP(snk_u); SNK_GC();
     Any snk_u_1 = py::box(str("send"));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_9 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(Any)>>(
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(str)>>(
             dynamic_hint_fits::twice,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
-            [](const fn<str(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(96);
+            [](const fn<str(str)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(96);
     py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_9});  SNK_CHECK_GC(96);
     dynamic_hint_fits::word = py::stored_global<str>("a");
     // L98: print(late.send(word), named.send(word), Given(twice).send(word), Text().send(word),
@@ -215,13 +216,14 @@ void snk_h_top()
     Any held98_2 = py::dyn::callmethod(site_send_3, py::box(dynamic_hint_fits::named),
             {py::box(dynamic_hint_fits::word)});  SNK_KEEP(held98_2); SNK_CHECK_GC(98);
     Any tmp_10 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(Any)>>(
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_hint_fits::twice>, fn<str(str)>>(
             dynamic_hint_fits::twice,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"w", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
-            [](const fn<str(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });
+            [](const fn<str(str)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });
             SNK_KEEP(tmp_10); SNK_DROP(snk_u, snk_u_1, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(98);
     Any held98_3 = py::dyn::callmethod(site_send_4, py::box(py::init(py::make<Given>(), tmp_10)),
             {py::box(dynamic_hint_fits::word)});

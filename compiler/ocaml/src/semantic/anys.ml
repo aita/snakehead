@@ -319,15 +319,15 @@ let rec add ks =
        (* (an error: the names of the step that have no hint of the solver's are Anys, as ever; a step of none but
           names with one is theirs, and they lose it) *)
        | Stopped _ -> (others <> [] && add_ others) || (mine <> [] && (others = [] || !hints_too) && (flow_postponed := mine @ !flow_postponed; true))
-       | No_call_seen | By (Read _ | Called _) -> flow_postponed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_postponed; add_ others
+       | No_call_seen | By (Read _ | Called _ | Value _) -> flow_postponed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_postponed; add_ others
        | _ -> flow_postponed := mine @ !flow_postponed; add_ others)
     | c ->
       let mine, others = List.partition (fun k -> !flow_live k) (List.filter (fun k -> not (Hashtbl.mem names k)) ks) in
       (match c with
        (* (no call seen, a dynamic operation that reaches a method by its name: the solver saw those calls, and
-          the call converts its arguments, where the type is one that it converts to exactly. A function that is a
-          value in an Any is called with Anys) *)
-       | No_call_seen | By (Read _ | Called _) -> flow_blamed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_blamed
+          the call converts its arguments, where the type is one that it converts to exactly. So with a function that is a
+          value in an Any: what calls it there is among them, or its parameters would hold anything) *)
+       | No_call_seen | By (Read _ | Called _ | Value _) -> flow_blamed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_blamed
        | _ -> flow_blamed := mine @ !flow_blamed);
       if others <> [] then flow_failed := true;
       if why && (mine <> [] || others <> []) then

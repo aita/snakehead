@@ -1,0 +1,136 @@
+snakehead-sourcemap 1
+file dynamic_index_apart_typed.cppm dynamic_index_apart_typed.py
+28 8 class Flat(object):
+53 26 class Rows(Flat):
+81 49 class Below(Rows):
+92 56 class Early:
+file dynamic_index_apart_typed.impl.cpp dynamic_index_apart_typed.py
+26 9 def __init__(self, w, h):
+30 10 self.width = w
+31 11 self.height = h
+34 12 self.data = array("d", [0]) * (w * h)
+f 27 40 9 __init__
+43 14 def __getitem__(self, at):
+47 15 x, y = at
+49 16 return self.data[y * self.width + x]
+f 44 57 14 __getitem__
+60 18 def __setitem__(self, at, v):
+64 19 x, y = at
+66 20 self.data[y * self.width + x] = v
+f 61 73 18 __setitem__
+76 22 def size(self):
+81 23 return self.width * self.height
+f 77 85 22 size
+88 27 def __init__(self, w, h):
+92 28 self.width = w
+93 29 self.height = h
+94 30 self.data = [array("d", [0]) * w for y in range(h)]
+f 89 130 27 __init__
+133 32 def __getitem__(self, at):
+138 34 return self.data[at[1]][at[0]]
+f 134 143 32 __getitem__
+146 32 def __getitem__(self, at):
+151 36 return self.data[at]
+f 147 154 32 __getitem__
+157 38 def __setitem__(self, at, v):
+162 40 self.data[at[1]][at[0]] = v
+f 158 165 38 __setitem__
+168 38 def __setitem__(self, at, v):
+172 42 self.data[at] = v
+f 169 173 38 __setitem__
+176 44 def copy_from(self, other):
+186 45 for a, b in zip(self.data, other.data):
+193 46 a[:] = b
+f 177 196 44 copy_from
+199 52 def first(self):
+204 53 return self[0][0] + self.data[0][1]
+f 200 212 52 first
+215 57 def __init__(self):
+217 58 self.pairs = 0
+218 59 self.ones = 0
+222 61 def __getitem__(self, key):
+226 62 self.pairs += 1 if isinstance(key, tuple) else 0
+227 66 a, b = key
+228 67 return a * 100 + b
+f 223 229 61 __getitem__
+232 61 def __getitem__(self, key):
+236 62 self.pairs += 1 if isinstance(key, tuple) else 0
+237 64 self.ones += 1
+239 65 return "row " + str(key)
+f 233 241 61 __getitem__
+244 70 def fill(m, w, h):
+251 71 for y in range(h):
+264 72 for x in range(w):
+276 73 m[x, y] = x + y * 10.0
+f 245 299 70 fill
+302 76 def swap(m, i, j):
+306 77 m[i], m[j] = m[j], m[i]
+f 303 310 76 swap
+313 80 def total(m, w, h):
+317 81 t = 0.0
+321 82 for y in range(h):
+334 83 for x in range(w):
+346 84 t = t * 0.5 + m[x, y]
+365 85 return t
+f 314 366 80 total
+369 88 def change(m):
+374 89 m[1][0] += 3
+380 90 m[1, 1] = m[1, 1] + 4
+382 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+387 92 m[len(m[0]) - 2] = m[0]
+392 93 return x + a + b
+f 370 393 88 change
+396 96 def picks(m, up):
+400 97 k = 1 if up else 0
+402 98 t = sum([c * 2 for c in m[k]])
+413 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
+f 397 436 96 picks
+439 102 r = Rows(3, 2)
+451 103 f = Flat(3, 2)
+455 104 b = Below(3, 2)
+459 105 fill(r, 3, 2)
+460 106 fill(f, 3, 2)
+461 107 b.copy_from(r)
+462 108 swap(r, 0, 1)
+463 109 swap(b, 1, 0)
+466 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
+484 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
+497 112 top = r[0]
+502 113 r[0] = r[1]
+508 114 r[1] = top
+510 115 e = Early()
+512 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
+521 117 try:
+523 118 print(r[7])
+l 522 526
+528 120 print(ex)
+l 527 530
+531 121 try:
+533 122 print(r[7, 0])
+l 532 536
+538 124 print(ex)
+l 537 540
+f 440 541 1 <module>
+545 102 r = Rows(3, 2)
+g 644
+645 102 r = Rows(3, 2)
+g 648
+649 102 r = Rows(3, 2)
+g 655
+656 102 r = Rows(3, 2)
+g 662
+663 102 r = Rows(3, 2)
+g 694
+695 102 r = Rows(3, 2)
+g 698
+699 102 r = Rows(3, 2)
+g 705
+706 102 r = Rows(3, 2)
+g 712
+713 102 r = Rows(3, 2)
+g 727
+728 102 r = Rows(3, 2)
+g 748
+749 102 r = Rows(3, 2)
+g 751
+752 102 r = Rows(3, 2)

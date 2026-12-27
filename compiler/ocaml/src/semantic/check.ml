@@ -8380,6 +8380,8 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
     | None -> attr
     | Some n -> (
       match b.ty with
+      (* (an index's method has no name to be called by as it is written, and the solver's sets are of the program with the two apart) *)
+      | t when Apart.is_copy attr && (match t with TClass c | TOptional (TClass c) -> find_method c attr = None | _ -> true) -> raise Class_consts.Together
       | TAny -> Const_params.keep_general n; raise Class_consts.Load_again
       | TClass c | TOptional (TClass c) | TType (TClass c) when find_method c attr <> None -> attr
       | _ -> n) in
@@ -13635,6 +13637,17 @@ and check_for_known fs loc (target : A.expr) (iter : A.expr) (source_body : A.st
     let es = if t = TAny && not (dyn_boxable xs) then List.map (fun (x : A.expr) -> to_any x.loc (as_bound (check_expr fs ~expected:TAny x))) elts   (* (a display is an Any's object from the start) *)
       else List.map (fun (x : expr) -> expect_ty x.loc ~target:t x) xs in
     loop t (fun var b -> ForList (var, mk (ListLit es) (TList t) iter.loc, b))
+  (* for a, b in zip(xs, ys) of dynamic code, all of them lists and arrays of types that are known: the pairs are the loop's alone,
+     so they need be no objects *)
+  | A.Call ({ desc = A.Name "zip"; _ }, (_ :: _ as args), [])
+    when mixed_now () && builtin_name fs "zip"
+         && (match target.desc with
+             | A.Tuple ts -> List.compare_lengths ts args = 0 && List.for_all (fun (t : A.expr) -> match t.desc with A.Name _ -> true | _ -> false) ts
+             | _ -> false)
+         && List.for_all (fun (a : A.expr) -> match a.desc with
+             | A.Name _ | A.Attribute _ -> (match (as_bound (check_expr fs a)).ty with TList t -> t <> TAny && not (Implicit.mentions_placeholder t) | TArray _ -> true | _ -> false)
+             | _ -> false) args ->
+    for_iterate fs iter loop (builtin_zip fs iter.loc args [])
   | _ when Cdata_check.any () && Cdata_check.is_array (check_expr fs iter).ty ->
     (* an array of C's: each item when the loop comes to it, as cffi's iterator reads them *)
     let n = Hidden.prop_object iter.loc and k = Hidden.count iter.loc in

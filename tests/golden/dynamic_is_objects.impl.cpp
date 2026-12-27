@@ -25,13 +25,9 @@ using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 constexpr const char* snk_file_ = "dynamic_is_objects.py";
 
 // L8: def __init__(self, v):
-SNK_SMALL void Box::init_(Any v)
+SNK_SMALL void Box::init_(Int v)
 {
-    SNK_DEF("__init__", 8, void);
-
-    // L9: self.v = v
-    Int tmp_1 = py::unbox_int(v, nullptr);  SNK_CHECK(9);
-    this->v = py::stored<Int>(this, tmp_1);
+    this->v = py::stored<Int>(this, v);
 }
 
 // L16: def same(a, b):
@@ -123,14 +119,14 @@ void main()
 
     std::uint64_t row_room = 0;
     Any xs = py::dyn::unbound();
-            SNK_ROOTS(xs, (Box*) x, (Box*) y, (Lid*) z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (list<Any>) things, (Any) a, (str) row, (Any) b, (Any) a_1,
-                    (Any) b_1, (Any) a_2, (Any) b_2, (Int) find_1, (Int) find_2, (Int) find_3,
-                    (Any) items, (Box*) box_1, (Int) find_4, (Box*) w);
-    Box* x = py::init(py::make<Box>(), py::box(Int(1)));  SNK_KEEP(x); SNK_CHECK_GC(40);
-    Box* y = py::init(py::make<Box>(), py::box(Int(1)));  SNK_KEEP(y); SNK_CHECK_GC(41);
-    Lid* z = py::init(py::make<Lid>(), py::box(Int(1)));  SNK_KEEP(z); SNK_CHECK_GC(42);
+    Box* x = py::init(py::make<Box>(), 1);
+    Box* y = py::init(py::make<Box>(), 1);
+    Lid* z = py::init(py::make<Lid>(), 1);
+            SNK_ROOTS(xs, x, y, z, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+                    (list<Any>) things, (Any) a, (str) row, (Any) b, (Any) a_1, (Any) b_1,
+                    (Any) a_2, (Any) b_2, (Int) find_1, (Int) find_2, (Int) find_3, (Int) find_4,
+                    (Box*) w);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
     // L44: things = [x, y, z, None, True, False, "a", xs, [1], f, g, Box, Lid]
     Any tmp_1 = py::box(x);  SNK_KEEP(tmp_1); SNK_GC();
@@ -214,10 +210,8 @@ void main()
             SNK_KEEP(find_2); SNK_DROP(xs); SNK_CHECK_GC(52);
     Int find_3 = dynamic_is_objects::find(py::box(things), py::box(&Lid::descriptor));
             SNK_KEEP(find_3); SNK_CHECK_GC(52);
-    Any items = py::box(things);  SNK_KEEP(items); SNK_DROP(things); SNK_GC();
-    Box* box_1 = py::init(py::make<Box>(), py::box(Int(1)));  SNK_KEEP(box_1); SNK_CHECK_GC(52);
-    Int find_4 = dynamic_is_objects::find(items, py::box(box_1));
-            SNK_KEEP(find_4); SNK_DROP(box_1, items); SNK_CHECK_GC(52);
+    Int find_4 = dynamic_is_objects::find(py::box(things), py::box(py::init(py::make<Box>(), 1)));
+            SNK_KEEP(find_4); SNK_DROP(things); SNK_CHECK_GC(52);
     py::print(find_1, find_2, find_3, find_4);  SNK_CHECK_GC(52);
     Box* w = x;  SNK_KEEP(w);
     w->v = 7;
@@ -286,23 +280,26 @@ static const py::dyn::Field snk_dyn_Box_fields_[] = {
 static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
 static const py::dyn::Method snk_dyn_Box_methods_[] = {
     {"__init__", snk_dyn_Box_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Box*>(o)->init_(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
         snk_dyn_Box_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
 static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 // the names of class Lid for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Lid_init_[] = {{"v", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Lid_{&Lid::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
         nullptr, snk_dyn_Lid_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lid>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lid>(), a0_))); },
         "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lid>};
 static const bool snk_dyn_Lid_registered_ = py::dyn::register_class(&snk_dyn_Lid_);
 
