@@ -12575,7 +12575,8 @@ and consumer fs (cs : comp_state) loc make =
 (* After an inner loop of any() or all(): the outer one breaks too once the answer is known *)
 and comp_done (cs : comp_state) loc =
   let one s = [ mk_stmt s loc ] in
-  let res = Option.get !(cs.cs_result) in
+  (* (none: the items of the inner loop have no type yet, and its body was not checked) *)
+  let res = match !(cs.cs_result) with Some r -> r | None -> error loc "this comprehension has no element" in
   if cs.cs_kind = `First then
     one (If (mk (Compare (A.Gt, call_builtin Len TInt loc [ mk (Local res) res.vty loc ], mk (Int 0L) TInt loc)) TBool loc, [ mk_stmt Break loc ], []))
   else
