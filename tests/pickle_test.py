@@ -211,8 +211,8 @@ def edges(program: str, args: argparse.Namespace, shvm: Path, out: Path, env: di
         text.write_text(runs[0][1].stdout, encoding="utf-8")
     failures = 0
     for engine, run in runs:
-        # (what an attribute of an Enum's says is each engine's own)
-        want, got = ([line for line in t.splitlines() if not line.startswith("an Enum's member")] for t in (text.read_text(encoding="utf-8"), run.stdout))
+        # (each engine refuses these in its own words: a typed Enum in a field, and a class that compiled code alone holds by value)
+        want, got = ([line for line in t.splitlines() if not line.startswith(("an Enum's member", "a value before its attributes raises UnpicklingError"))] for t in (text.read_text(encoding="utf-8"), run.stdout))
         failures += run.returncode != 0 or want != got
         print(f"{program}, {engine}: " + (f"as {program}.txt" if run.returncode == 0 and want == got else f"FAIL\n{run.stderr[-2000:]}"
               + "\n".join(f"- {a}\n+ {b}" for a, b in zip(want, got) if a != b)))
