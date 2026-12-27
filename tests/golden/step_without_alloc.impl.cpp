@@ -333,7 +333,6 @@ void Runtime::init_(Int k, Op* o, list<Op*> os, list<Int> ns)
             SNK_KEEP(tmp_3); SNK_DROP(ns); SNK_CHECK_GC(182);
     py::print(tmp_1, tmp_2, tmp_3);  SNK_CHECK_GC(182);
     // L183: print(o, f"{o}")
-    // L183: print(o, f"{o}")
     str _format_1 = o->format_("");  SNK_CHECK(183);
     str print_arg1 = py::format(_format_1);  SNK_KEEP(print_arg1); SNK_GC();
     py::print(py::text_of(o), print_arg1);  SNK_DROP(o, print_arg1); SNK_CHECK_GC(183);

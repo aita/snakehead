@@ -86,7 +86,14 @@ f 161 168 87 __lt__
 176 91 return self.off() + n
 f 172 178 90 __add__
 181 38 def run(b: Base) -> None:
-196 39 print(
+196 40 b.ident(Item(1)),
+198 41 b.count(2),
+199 42 b.count(2, 5),
+200 43 b.count(2, step=7),
+201 44 b.name(None),
+202 45 b.maybe(1.5),
+203 46 b.size,
+204 39 print(
 209 48 b.note("t")
 f 182 210 38 run
 213 51 def named(b: Base) -> str:

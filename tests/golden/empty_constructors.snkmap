@@ -40,8 +40,8 @@ f 73 81 24 mean
 124 46 seen.add("q")
 126 47 print(ys, table, seen, label(), label("b", 2, True))
 133 48 print(joined(["a", "b"]), repr(joined([])), mean([1.0, 2.0]), mean([]))
-142 49 print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
-157 50 make: Callable[[], str] = str
-160 51 print(repr(make()), not bool())
-f 90 161 1 <module>
-165 13 def label(name: str = str(), n: int = int(), on: bool = bool()) -> str:
+141 49 print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
+155 50 make: Callable[[], str] = str
+158 51 print(repr(make()), not bool())
+f 90 159 1 <module>
+163 13 def label(name: str = str(), n: int = int(), on: bool = bool()) -> str:

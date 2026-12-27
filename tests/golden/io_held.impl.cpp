@@ -106,7 +106,6 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
                         SNK_DROP(got); SNK_CHECK(16);
             } SNK_EXCEPT(UnicodeDecodeError, e) {
                 // L18: print(" ", e, len(e.object))
-                // L18: print(" ", e, len(e.object))
                 bytes tmp_3 = py::unicode_error_decode_object(e);  SNK_CHECK(18);
                 std::int64_t print_arg2 = py::len(tmp_3).value();
                 py::print(" ", py::text_of_exception(e), print_arg2);  SNK_CHECK(18);

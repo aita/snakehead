@@ -673,9 +673,9 @@ g 642
 713 27 h = Hist(2)
 716 28 for i in range(4): h.append(i)
 727 29 print(h, h.k, isinstance(h, deque), h.maxlen)
-734 30 import copy
-736 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
-747 32 print(len(c) - len(d), e[0] == d, e[0] is d)
-756 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
-f 447 805 1 <module>
-809 3 from collections import deque
+733 30 import copy
+735 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
+746 32 print(len(c) - len(d), e[0] == d, e[0] is d)
+755 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
+f 447 804 1 <module>
+808 3 from collections import deque

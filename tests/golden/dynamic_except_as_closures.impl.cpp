@@ -48,7 +48,6 @@ void f()
         SNK_TRY {
             s->value = py::stored<Any>(s, py::box(s_2));  SNK_GC();
             // L11: print(s, rd())
-            // L11: print(s, rd())
             Any result_1 = rd();  SNK_KEEP(result_1); SNK_CHECK_GC(11);
             py::print_in_turn(py::text_of_exception(s_2), result_1);
                     SNK_DROP(result_1); SNK_CHECK_GC(11);

@@ -76,13 +76,9 @@ void options(dict<Int, Int> given)
                 SNK_KEEP(info); SNK_CHECK(21);
         // L22: print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) ==
         //         len(packed))
-        // L22: print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) ==
-        //         len(packed))
         bytes decompress_1 = ::snk::_zstd::decompress(packed, Any(),
                 Optional<dict<Int, Int>>{py::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(22);
         std::int64_t print_arg1 = py::len(decompress_1).value();  SNK_DROP(decompress_1);
-        // L22: print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) ==
-        //         len(packed))
         Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(22);
         bool print_arg3 = get_frame_size_1 == py::len(packed);  SNK_DROP(packed);
         py::print(numbers, print_arg1, py::text_of(info), print_arg3);
@@ -366,17 +362,11 @@ void main()
                     //         len(packed))
                     std::int64_t print_arg0 = py::len(data).value();
                     bytes print_arg2 = packed.slice(0, 4);  SNK_KEEP(print_arg2);
-                    // L83: print(len(data), level, packed[:4], zstd.decompress(packed) == data,
-                    //         zstd.get_frame_info(packed), zstd.get_frame_size(packed) ==
-                    //         len(packed))
                     bytes decompress_1 = ::snk::_zstd::decompress(packed, Any(),
                             Optional<dict<Int, Int>>{py::nothing});  SNK_CHECK(83);
                     bool print_arg3 = decompress_1 == data;
                     ::snk::_zstd::FrameInfo* print_arg4 = ::snk::_zstd::get_frame_info(packed);
                             SNK_KEEP(print_arg4); SNK_CHECK(83);
-                    // L83: print(len(data), level, packed[:4], zstd.decompress(packed) == data,
-                    //         zstd.get_frame_info(packed), zstd.get_frame_size(packed) ==
-                    //         len(packed))
                     Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(83);
                     bool print_arg5 = get_frame_size_1 == py::len(packed);
                     py::print(print_arg0, level, print_arg2, print_arg3, py::text_of(print_arg4),

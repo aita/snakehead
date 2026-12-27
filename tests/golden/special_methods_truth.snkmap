@@ -547,9 +547,9 @@ f 79 83 30 opt
 219 54 f["a"] += 1.5
 223 55 print(f)
 226 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
-239 57 print(c.most_common(1)[0][0], c)
-f 97 245 34 main
-248 3 from collections import deque, Counter, defaultdict
-252 60 main()
-f 249 253 1 <module>
-257 3 from collections import deque, Counter, defaultdict
+238 57 print(c.most_common(1)[0][0], c)
+f 97 244 34 main
+247 3 from collections import deque, Counter, defaultdict
+251 60 main()
+f 248 252 1 <module>
+256 3 from collections import deque, Counter, defaultdict

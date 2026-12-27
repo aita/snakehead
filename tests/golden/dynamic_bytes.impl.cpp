@@ -528,7 +528,6 @@ void run(Any b)
             SNK_CHECK_GC(123);
     r->tag = py::stored<bytes>(r, py::bytes_literal<"new">());  SNK_GC();
     // L125: print(r.tag[0], r)
-    // L125: print(r.tag[0], r)
     Int item_1{};
     SNK_REQUIRE(r->tag.item(0, item_1), 125);  SNK_KEEP(item_1);
     std::int64_t print_arg0 = item_1.value();

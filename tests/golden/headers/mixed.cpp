@@ -251,7 +251,6 @@ void main()
     }
     // L101: print("items", len(items), s, items[-1])
     std::int64_t print_arg1 = py::len(items).value();
-    // L101: print("items", len(items), s, items[-1])
     Item* item_1 = nullptr;
     SNK_REQUIRE(items.item(-1, item_1), 101);
     Item* print_arg3 = item_1;  SNK_KEEP(print_arg3);

@@ -2628,8 +2628,8 @@ g 175
 202 34 tried(c.popitem)
 206 35 o = OrderedDict(a=1)
 213 36 o["o"] = o
-219 37 print(o, list(o.keys()))
-232 38 q = deque([1.0, "a"])
-239 39 print(1.0 in q, q.count("a"), q)
-f 71 246 1 <module>
-250 4 import datetime
+218 37 print(o, list(o.keys()))
+230 38 q = deque([1.0, "a"])
+237 39 print(1.0 in q, q.count("a"), q)
+f 71 244 1 <module>
+248 4 import datetime

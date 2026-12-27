@@ -648,7 +648,6 @@ void snk_h_top()
                                 SNK_DROP(held86, held86_2); SNK_CHECK(86);
                     } SNK_EXCEPT(Exception, e) {
                         // L88: print(f.__name__, type(e).__name__, e)
-                        // L88: print(f.__name__, type(e).__name__, e)
                         Any f_3 = dynamic_none_operands::f;
                         Any print_arg0 = py::dyn::getattr(site_name_2, f_3);
                                 SNK_KEEP(print_arg0); SNK_CHECK(88);

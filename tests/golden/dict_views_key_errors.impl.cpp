@@ -125,7 +125,6 @@ void snk_h_top()
         py::print(f_2);  SNK_CHECK_GC(36);
     } SNK_EXCEPT(ValueError, e) {
         // L38: print(e, len(d))
-        // L38: print(e, len(d))
         Int tmp_4 = py::len(dict_views_key_errors::d);  SNK_CHECK(38);
         std::int64_t print_arg1 = tmp_4.value();
         py::print(py::text_of_exception(e), print_arg1);  SNK_CHECK_GC(38);

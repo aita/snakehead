@@ -201,44 +201,44 @@ l 199 200
 203 23 child = cm.new_child()
 205 24 child["a"] = 100
 207 25 print(child, child["a"], cm["a"], child.parents, child.parents == cm, len(child.maps))
-221 26 print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
-230 27 copy = cm.copy()
-231 28 copy["a"] = -1
-233 29 print(copy["a"], cm["a"], copy.maps[1] is high)
-239 30 del cm["c"]
-241 31 print(cm["c"], cm.pop("a"), cm)
-244 32 for bad in range(3):
-247 33 try:
-248 34 if bad == 0:
-249 35 del cm["c"]
-250 36 elif bad == 1:
-251 37 cm.pop("d")
-254 39 print(cm["nope"])
-l 248 257
-259 42 print(str(e).strip("'\"").split(":")[0])
-l 258 263
-267 43 print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
-270 44 cm.update({"f": 6})
-272 45 print(cm.popitem(), cm)
-274 46 cm.clear()
-276 47 print(cm, len(cm))
-278 48 try:
-279 49 cm.popitem()
-l 279 280
-282 51 print(e)
-l 281 284
-287 52 print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d": 4})
-296 53 merged = cm | {"g": 7}
-298 54 cm |= {"h": 8}
-299 55 print(merged, cm)
-300 56 empty: ChainMap[int, str] = ChainMap()
-304 57 print(empty, bool(empty), len(empty), list(empty))
-l 312 316
-l 317 318
-322 58 empty[1] = "one"
-324 59 print(empty, collections.ChainMap({1: 2}))
-f 29 329 6 show
-332 2 import collections
-336 62 show()
-f 333 337 1 <module>
-341 2 import collections
+219 26 print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
+228 27 copy = cm.copy()
+229 28 copy["a"] = -1
+231 29 print(copy["a"], cm["a"], copy.maps[1] is high)
+237 30 del cm["c"]
+239 31 print(cm["c"], cm.pop("a"), cm)
+242 32 for bad in range(3):
+245 33 try:
+246 34 if bad == 0:
+247 35 del cm["c"]
+248 36 elif bad == 1:
+249 37 cm.pop("d")
+252 39 print(cm["nope"])
+l 246 255
+257 42 print(str(e).strip("'\"").split(":")[0])
+l 256 261
+265 43 print(cm.setdefault("c", 9), cm.setdefault("e", 5), cm)
+268 44 cm.update({"f": 6})
+270 45 print(cm.popitem(), cm)
+272 46 cm.clear()
+274 47 print(cm, len(cm))
+276 48 try:
+277 49 cm.popitem()
+l 277 278
+280 51 print(e)
+l 279 282
+285 52 print(dict(cm), dict(cm) == {"b": 20, "c": 30, "d": 4}, cm == {"b": 20, "c": 30, "d": 4})
+294 53 merged = cm | {"g": 7}
+296 54 cm |= {"h": 8}
+297 55 print(merged, cm)
+298 56 empty: ChainMap[int, str] = ChainMap()
+302 57 print(empty, bool(empty), len(empty), list(empty))
+l 309 313
+l 314 315
+319 58 empty[1] = "one"
+321 59 print(empty, collections.ChainMap({1: 2}))
+f 29 326 6 show
+329 2 import collections
+333 62 show()
+f 330 334 1 <module>
+338 2 import collections

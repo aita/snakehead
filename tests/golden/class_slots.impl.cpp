@@ -175,16 +175,12 @@ void main()
     P* p = py::init(p_obj.make(), 1, 2);  SNK_KEEP(p); SNK_GC();
     p->x += 4;
     // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
-    // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     Q* q_1 = py::init(q_obj.make());  SNK_KEEP(q_1); SNK_CHECK_GC(97);
     std::int64_t print_arg1 = q_1->z;  SNK_DROP(q_1);
-    // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     Q* q_2 = py::init(q_obj_1.make());  SNK_KEEP(q_2); SNK_CHECK_GC(97);
     str print_arg2 = q_2->tell();  SNK_KEEP(print_arg2); SNK_DROP(q_2);
-    // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     Free* free_1 = py::init(free_obj.make());  SNK_KEEP(free_1); SNK_CHECK_GC(97);
     str print_arg3 = free_1->more;  SNK_KEEP(print_arg3); SNK_DROP(free_1);
-    // L97: print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
     One* one_1 = py::init_rooted(one_obj.make());  SNK_KEEP(one_1); SNK_CHECK_GC(97);
     list<Int> print_arg4 = one_1->only;  SNK_KEEP(print_arg4); SNK_DROP(one_1);
     Int print_arg5 = empty_obj.make()->f();  SNK_KEEP(print_arg5); SNK_GC();

@@ -369,7 +369,6 @@ void main()
             SNK_DROP(pl, print_arg2); SNK_CHECK_GC(105);
     Custom* c = py::init(custom_obj.make(), "cu", 7);  SNK_KEEP(c); SNK_CHECK_GC(106);
     // L107: print(c, c.depth, c.describe())
-    // L107: print(c, c.depth, c.describe())
     SNK_REQUIRE(py::field_set_ok(c, &Custom::fields_set_, 0, "depth"), 107);
     Int print_arg1_2 = py::get_field(c, &Custom::depth, &Custom::fields_set_, 0, "depth");
             SNK_KEEP(print_arg1_2);

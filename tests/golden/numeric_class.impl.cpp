@@ -563,33 +563,19 @@ void snk_h_top()
     //          b.longer(b.twice()),
     //      )
     Vec<Int>* print_arg0 = numeric_class::a->operator+(numeric_class::a);
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(72);
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(73);
     Vec<double>* print_arg1 = numeric_class::b->operator-(numeric_class::b);
-            SNK_KEEP(print_arg1); SNK_CHECK(72);
+            SNK_KEEP(print_arg1); SNK_CHECK(74);
     Vec<Int>* print_arg2 = numeric_class::a->snk_u_ZuZuneg_Zu();
-            SNK_KEEP(print_arg2); SNK_CHECK(72);
-    Vec<Int>* print_arg3 = numeric_class::a->scale(3);  SNK_KEEP(print_arg3); SNK_CHECK(72);
+            SNK_KEEP(print_arg2); SNK_CHECK(75);
+    Vec<Int>* print_arg3 = numeric_class::a->scale(3);  SNK_KEEP(print_arg3); SNK_CHECK(76);
     double print_arg4 = numeric_class::b->dot(numeric_class::b);
-    Vec<Int>* print_arg5 = numeric_class::a->twice();  SNK_KEEP(print_arg5); SNK_CHECK(72);
+    Vec<Int>* print_arg5 = numeric_class::a->twice();  SNK_KEEP(print_arg5); SNK_CHECK(78);
     bool print_arg6 = numeric_class::a->eq_(numeric_class::a);
     bool print_arg7 = numeric_class::a->eq_(py::init(vec_obj.make(), 1, 3));  SNK_GC();
-    Int print_arg8 =
-            numeric_class::a->x;  SNK_KEEP(print_arg8);
-    // L72: print(
-    //          a + a,
-    //          b - b,
-    //          -a,
-    //          a.scale(3),
-    //          b.dot(b),
-    //          a.twice(),
-    //          a == a,
-    //          a == Vec(1, 3),
-    //          a.x,
-    //          b.longer(b.twice()),
-    //      )
+    Int print_arg8 = numeric_class::a->x;  SNK_KEEP(print_arg8);
     Vec<double>* twice_1 = numeric_class::b->twice();  SNK_CHECK(82);
-    bool print_arg9 = numeric_class::b->longer(
-            py::line_arg(twice_1));  SNK_CHECK(82);
+    bool print_arg9 = numeric_class::b->longer(twice_1);  SNK_CHECK(82);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
             py::text_of(print_arg3), print_arg4, py::text_of(print_arg5), print_arg6, print_arg7,
             print_arg8, print_arg9);
@@ -625,10 +611,8 @@ void snk_h_top()
     numeric_class::q->step();  SNK_CHECK(90);
     // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
     Vec<std::int32_t>* print_arg0_4 = numeric_class::q->at;  SNK_KEEP(print_arg0_4);
-    // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
     Vec<std::int32_t>* push_1 = numeric_class::q->push();  SNK_CHECK(91);
     std::int64_t print_arg1_4 = static_cast<std::int64_t>(push_1->dot(numeric_class::q->at));
-    // L91: print(q.at, q.push().dot(q.at), Grid().cells[0].twice())
     Grid* grid_1 = py::init_rooted(grid_obj.make());  SNK_KEEP(grid_1); SNK_CHECK_GC(91);
     Vec<std::uint8_t>* item_1 = nullptr;
     SNK_REQUIRE(grid_1->cells.item(0, item_1), 91);  SNK_KEEP(item_1); SNK_DROP(grid_1);
@@ -636,7 +620,6 @@ void snk_h_top()
             SNK_KEEP(print_arg2_4); SNK_DROP(item_1); SNK_CHECK(91);
     py::print(py::text_of(print_arg0_4), print_arg1_4, py::text_of(print_arg2_4));
             SNK_DROP(print_arg0_4, print_arg2_4); SNK_CHECK_GC(91);
-    // L92: print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
     // L92: print(total([a, a.twice()], Vec(0, 0)), total([b], b), Vec(10**20, 1).twice())
     Vec<Int>* twice_2 = numeric_class::a->twice();  SNK_KEEP(twice_2); SNK_CHECK(92);
     Vec<Int>* print_arg0_5 = numeric_class::total<Int>(list<Vec<Int>*>{numeric_class::a, twice_2},

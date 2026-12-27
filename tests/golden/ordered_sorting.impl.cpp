@@ -175,21 +175,14 @@ void snk_h_top()
     //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
     //      )
     Int print_arg0 = ordered_sorting::outer<Int>(list<Int>{3, 1, 2});
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(92);
-    // L92: print(
-    //          outer([3, 1, 2]),
-    //          outer(vs).tag,
-    //          outer(["b", "a"]),
-    //          outer([D(1, "x"), D(0, "y"), D(1, "a")]),
-    //      )
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(93);
     V* outer_1 = ordered_sorting::outer<V*>(ordered_sorting::vs);  SNK_CHECK(94);
-    str print_arg1 =
-            outer_1->tag;  SNK_KEEP(print_arg1);
+    str print_arg1 = outer_1->tag;  SNK_KEEP(print_arg1);
     str print_arg2 = ordered_sorting::outer<str>(list<str>{"b", "a"});
-            SNK_KEEP(print_arg2); SNK_CHECK(92);
+            SNK_KEEP(print_arg2); SNK_CHECK(95);
     D* print_arg3 = ordered_sorting::outer<D*>(
             list<D*>{py::init_rooted(py::make<D>(), 1, "x"), py::init_rooted(py::make<D>(), 0, "y"),
-            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK_GC(92);
+            py::init_rooted(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK_GC(96);
     py::print(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3));
             SNK_DROP(print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(92);
     // L98: lo, hi = ends(vs)

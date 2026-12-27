@@ -725,7 +725,6 @@ void snk_h_top()
     }
     // L29: print(h, h.k, isinstance(h, deque), h.maxlen)
     Hist* print_arg0 = dynamic_deque_values::h;  SNK_KEEP(print_arg0);
-    // L29: print(h, h.k, isinstance(h, deque), h.maxlen)
     SNK_REQUIRE(py::field_set_ok(dynamic_deque_values::h, &Hist::fields_set_, 0, "k"), 29);
     std::int64_t print_arg1 = py::get_field(dynamic_deque_values::h, &Hist::k, &Hist::fields_set_,
             0, "k");

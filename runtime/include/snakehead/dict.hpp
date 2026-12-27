@@ -2225,7 +2225,7 @@ std::string to_text(const dict<K, V>& given)
     const detail::text_guard<K, V> guard(given.object());
     if (guard.running())
         return "{...}";
-    const dict<K, V> d = given.stable();
+    const dict<K, V> d = given;   // (itself, with threads too: each step takes one entry under its lock)
     const shadow::Kept<dict<K, V>> kept(d);
     std::string out = "{";
     bool first = true;

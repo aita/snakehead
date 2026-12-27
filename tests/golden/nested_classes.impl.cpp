@@ -367,13 +367,10 @@ void main()
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(135);
     }
     // L136: print(t.root.total(), t.root, list(t.values()))
-    // L136: print(t.root.total(), t.root, list(t.values()))
     SNK_REQUIRE(py::not_none_attr_ok(t->root, "total"), 136);
     Int print_arg0 = py::not_none(t->root)->total();  SNK_KEEP(print_arg0); SNK_CHECK(136);
-    // L136: print(t.root.total(), t.root, list(t.values()))
     SNK_REQUIRE(py::not_none_ok(t->root, "field 'root' of 'Tree'", "Tree.Node"), 136);  SNK_GC();
     snk_u_TreeZpNode* print_arg1 = py::not_none(t->root);  SNK_KEEP(print_arg1);
-    // L136: print(t.root.total(), t.root, list(t.values()))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     nested_classes::Tree_values* Tree_values_1 = py::make<nested_classes::Tree_values>(t);
@@ -399,7 +396,6 @@ void main()
     snk_u_TreeZpNode* n = py::init_rooted(tree_node_obj.make(), 5,
             py::init_rooted(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
             SNK_KEEP(n); SNK_GC();
-    // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     bool eq_1 =
             n->eq_(py::init_rooted(tree_node_obj_1.make(), 5,
@@ -457,8 +453,6 @@ void main()
     const py::Descriptor* print_arg3_3 = &snk_u_ShapeZpPointZpUnit::descriptor;
             SNK_KEEP(print_arg3_3);
     list<Int> print_arg5_2 = nested_classes::snk_h_class_ShapeZd_sizes;  SNK_KEEP(print_arg5_2);
-    // L150: print(Shape.Kind, Shape.Point, Circle.Center, Shape.Point.Unit, Shape.DEFAULT,
-    //         Shape.sizes, [k for k in Shape.Kind])
     list<snk_u_ShapeZpKind> comp_2;  SNK_KEEP(comp_2);
     {
         auto&& held = enum_members_(snk_u_ShapeZpKind{});  SNK_KEEP(held); SNK_GC();
@@ -517,7 +511,6 @@ void main()
     conf->more.set("x", py::init_rooted(py::make<snk_u_ConfZpDb>(), "h", 1));  SNK_GC();
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
     bool print_arg1_4 = conf->db->eq_(py::init_rooted(conf_db_obj.make(), "h", 3));  SNK_GC();
-    // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
     Int item_1{};
     SNK_REQUIRE(
             (dict<snk_u_ConfZpDb*, Int>{{conf->db, 1}}.item(

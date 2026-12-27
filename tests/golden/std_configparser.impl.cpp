@@ -86,7 +86,6 @@ void basics()
     str print_arg2 = s->snk_u_ZuZugetitem_Zu("HOST");  SNK_KEEP(print_arg2); SNK_CHECK(39);
     str print_arg3 = s->snk_u_ZuZugetitem_Zu("url");  SNK_KEEP(print_arg3); SNK_CHECK(39);
     str print_arg4 = s->snk_u_ZuZugetitem_Zu("path");  SNK_KEEP(print_arg4); SNK_CHECK(39);
-    // L39: print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
     str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_CHECK(39);
     str print_arg5 = py::repr(_getitem_1);  SNK_KEEP(print_arg5); SNK_GC();
     str print_arg6 = s->name();  SNK_KEEP(print_arg6);

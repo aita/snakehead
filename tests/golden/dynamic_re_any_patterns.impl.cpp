@@ -153,7 +153,6 @@ void snk_h_top()
     dynamic_re_any_patterns::q->append(py::box(str("a")));  SNK_CHECK_GC(18);
     // L19: print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
     ::snk::_dyn_collections::deque* print_arg0 = dynamic_re_any_patterns::q;  SNK_KEEP(print_arg0);
-    // L19: print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
     Any compile_1 = ::snk::_dyn_re::compile(py::box(str("a")), enum_value_(::snk::re::I));
             SNK_KEEP(compile_1); SNK_CHECK_GC(19);
     Any tmp_4 = py::dyn::callmethod(site_match_2, compile_1, {py::box(str("A"))});

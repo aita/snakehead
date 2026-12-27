@@ -429,9 +429,9 @@ f 140 181 9 f
 239 18 print(f(deque(), "a")); print(f(deque([1, 2]), None))
 253 19 print(f(deque("abc", 2), 3.5))
 260 30 q = Q().push(1).push("a")
-267 31 print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
-289 32 q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
-299 33 print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
-314 34 print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
-f 185 329 1 <module>
-333 3 from collections import deque
+266 31 print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
+284 32 q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
+293 33 print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
+305 34 print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
+f 185 320 1 <module>
+324 3 from collections import deque

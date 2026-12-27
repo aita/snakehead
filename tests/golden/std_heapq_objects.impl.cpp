@@ -378,36 +378,20 @@ void snk_h_top()
     //          heapq.heappushpop(jobs, Job(0, "p")),
     //          heapq.heappushpop(jobs, Job(-0, "z")),
     //      )
-    // L49: print(
-    //          heapq.heapreplace(jobs, Job(4, "r")),
-    //          heapq.heappushpop(jobs, Job(0, "p")),
-    //          heapq.heappushpop(jobs, Job(-0, "z")),
-    //      )
     Job* item = py::init(py::make<Job>(), 4, "r");
     fn<bool(Job*, Job*)> less = lambda_closure_1{};
     Job* print_arg0 = ::snk::heapq::_heapreplace_objects<Job*>(std_heapq_objects::jobs, item, less);
-            SNK_KEEP(print_arg0); SNK_CHECK(49);
-    // L49: print(
-    //          heapq.heapreplace(jobs, Job(4, "r")),
-    //          heapq.heappushpop(jobs, Job(0, "p")),
-    //          heapq.heappushpop(jobs, Job(-0, "z")),
-    //      )
+            SNK_KEEP(print_arg0); SNK_CHECK(50);
     Job* item_1 = py::init(py::make<Job>(), 0, "p");
     fn<bool(Job*, Job*)> less_1 = lambda_closure_2{};
     Job* print_arg1 = ::snk::heapq::_heappushpop_objects<Job*>(std_heapq_objects::jobs, item_1,
-            less_1);  SNK_KEEP(print_arg1); SNK_CHECK(49);
-    // L49: print(
-    //          heapq.heapreplace(jobs, Job(4, "r")),
-    //          heapq.heappushpop(jobs, Job(0, "p")),
-    //          heapq.heappushpop(jobs, Job(-0, "z")),
-    //      )
+            less_1);  SNK_KEEP(print_arg1); SNK_CHECK(51);
     Job* item_2 = py::init(py::make<Job>(), -0, "z");
     fn<bool(Job*, Job*)> less_2 = lambda_closure_3{};
     Job* print_arg2 = ::snk::heapq::_heappushpop_objects<Job*>(std_heapq_objects::jobs, item_2,
-            less_2);  SNK_KEEP(print_arg2); SNK_CHECK(49);
+            less_2);  SNK_KEEP(print_arg2); SNK_CHECK(52);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));
             SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(49);
-    // L54: print(jobs[0], len(jobs))
     // L54: print(jobs[0], len(jobs))
     Job* item_3 = nullptr;
     SNK_REQUIRE(std_heapq_objects::jobs.item(0, item_3), 54);

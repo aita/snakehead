@@ -317,7 +317,6 @@ void snk_h_top()
     Item* print_arg3 = default_values_computed::c->n(
             default_values_computed::snk_h_default_CZd_nZd_item);
             SNK_KEEP(print_arg3); SNK_CHECK(79);
-    // L79: print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
     Item* n_1 = default_values_computed::c->n(default_values_computed::snk_h_default_CZd_nZd_item);
             SNK_KEEP(n_1); SNK_CHECK(79);
     Item* n_2 = default_values_computed::c->n(default_values_computed::snk_h_default_CZd_nZd_item);

@@ -194,13 +194,13 @@ void run(Base* b)
     //          b.size,
     //      )
     Item* print_arg0 = b->ident(py::init(py::make<Item>(), 1));
-            SNK_KEEP(print_arg0); SNK_CHECK_GC(39);
-    Int print_arg1 = b->count(2, 1);  SNK_KEEP(print_arg1); SNK_CHECK(39);
-    Int print_arg2 = b->count(2, 5);  SNK_KEEP(print_arg2); SNK_CHECK(39);
-    Int print_arg3 = b->count(2, 7);  SNK_KEEP(print_arg3); SNK_CHECK(39);
-    str print_arg4 = b->name(nullptr);  SNK_KEEP(print_arg4); SNK_CHECK(39);
-    Optional<Int> print_arg5 = b->maybe(1.5);  SNK_KEEP(print_arg5); SNK_CHECK(39);
-    Int print_arg6 = b->size();  SNK_KEEP(print_arg6); SNK_CHECK(39);
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(40);
+    Int print_arg1 = b->count(2, 1);  SNK_KEEP(print_arg1); SNK_CHECK(41);
+    Int print_arg2 = b->count(2, 5);  SNK_KEEP(print_arg2); SNK_CHECK(42);
+    Int print_arg3 = b->count(2, 7);  SNK_KEEP(print_arg3); SNK_CHECK(43);
+    str print_arg4 = b->name(nullptr);  SNK_KEEP(print_arg4); SNK_CHECK(44);
+    Optional<Int> print_arg5 = b->maybe(1.5);  SNK_KEEP(print_arg5); SNK_CHECK(45);
+    Int print_arg6 = b->size();  SNK_KEEP(print_arg6); SNK_CHECK(46);
     str print_text0 = print_arg0->str_();
             SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(39);
     py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4,

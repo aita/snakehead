@@ -301,33 +301,28 @@ void snk_h_top()
     timedelta* print_arg3 = operators_dates::t->operator*(
             std::variant<double, Int>{std::in_place_index<0>, 1.5});
             SNK_KEEP(print_arg3); SNK_CHECK(102);
-    // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     std::variant<Int, timedelta*> _floordiv_1 =
             operators_dates::t->snk_u_ZuZufloordiv_Zu(
             std::variant<Int, timedelta*>{std::in_place_index<1>, operators_dates::t});
             SNK_CHECK(102);
     Int print_arg4 = py::overload_member<0>(_floordiv_1, "timedelta.__floordiv__", "int",
             "int|timedelta");  SNK_KEEP(print_arg4); SNK_CHECK_GC(102);
-    // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     std::variant<Int, timedelta*> _floordiv_2 =
             operators_dates::t->snk_u_ZuZufloordiv_Zu(
             std::variant<Int, timedelta*>{std::in_place_index<0>, 2});  SNK_CHECK(102);
     timedelta* print_arg5 = py::overload_member<1>(_floordiv_2, "timedelta.__floordiv__",
             "timedelta", "int|timedelta");  SNK_KEEP(print_arg5); SNK_CHECK_GC(102);
-    // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     std::variant<double, timedelta*> _truediv_1 =
             operators_dates::t->operator/(
             std::variant<double, timedelta*>{std::in_place_index<1>, operators_dates::t});
             SNK_CHECK(102);
     double print_arg6 = py::overload_member<0>(_truediv_1, "timedelta.__truediv__", "float",
             "float|timedelta");  SNK_CHECK_GC(102);
-    // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     std::variant<double, timedelta*> _truediv_2 =
             operators_dates::t->operator/(
             std::variant<double, timedelta*>{std::in_place_index<0>, 2.0});  SNK_CHECK(102);
     timedelta* print_arg7 = py::overload_member<1>(_truediv_2, "timedelta.__truediv__", "timedelta",
             "float|timedelta");  SNK_KEEP(print_arg7); SNK_CHECK_GC(102);
-    // L102: print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
     timedelta* _add_1 = operators_dates::t->operator+(operators_dates::t);  SNK_CHECK(102);
     bool print_arg8 = operators_dates::t->snk_u_ZuZult_Zu(_add_1);  SNK_CHECK(102);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2),
@@ -340,21 +335,18 @@ void snk_h_top()
             SNK_KEEP(print_arg0_2); SNK_CHECK(103);
     date* print_arg1_2 = operators_dates::d->snk_u_ZuZuradd_Zu(operators_dates::t);
             SNK_KEEP(print_arg1_2); SNK_CHECK(103);
-    // L103: print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
     std::variant<date*, timedelta*> _sub_1 =
             operators_dates::d->operator-(
             std::variant<date*, timedelta*>{std::in_place_index<1>, operators_dates::t});
             SNK_CHECK(103);
     date* print_arg2_2 = py::overload_member<0>(_sub_1, "date.__sub__", "date", "date|timedelta");
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(103);
-    // L103: print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
     std::variant<date*, timedelta*> _sub_2 =
             operators_dates::d->operator-(
             std::variant<date*, timedelta*>{std::in_place_index<0>, py::init(date_obj.make(), 1)});
             SNK_KEEP(_sub_2); SNK_CHECK_GC(103);
     timedelta* print_arg3_2 = py::overload_member<1>(_sub_2, "date.__sub__", "timedelta",
             "date|timedelta");  SNK_KEEP(print_arg3_2); SNK_DROP(_sub_2); SNK_CHECK_GC(103);
-    // L103: print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
     std::variant<date*, timedelta*> _sub_3 =
             operators_dates::d->operator-(
             std::variant<date*, timedelta*>{std::in_place_index<0>,
@@ -370,7 +362,6 @@ void snk_h_top()
         timedelta* print_arg0_3 = operators_dates::t->snk_u_ZuZurmul_Zu(
                 std::variant<double, Int>{std::in_place_index<0>, 2.5});
                 SNK_KEEP(print_arg0_3); SNK_CHECK(105);
-        // L105: print(2.5 * t, (t + t) * 2)
         timedelta* _add_2 = operators_dates::t->operator+(operators_dates::t);
                 SNK_KEEP(_add_2); SNK_CHECK(105);
         timedelta* print_arg1_3 = _add_2->operator*(

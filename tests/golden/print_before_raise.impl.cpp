@@ -117,7 +117,6 @@ void snk_h_top()
                         Int k_1 = print_before_raise::k;  SNK_KEEP(k_1);
                         if (k_1 == 0) {
                             // L32: print("a", a, "b", b, "c")
-                            // L32: print("a", a, "b", b, "c")
                             X* b_1 = print_before_raise::b;
                             X* print_arg3 = b_1;  SNK_KEEP(print_arg3);
                             py::print_with(" ", " ", "a");
@@ -137,7 +136,6 @@ void snk_h_top()
                             Int k_2 = print_before_raise::k;  SNK_KEEP(k_2);
                             if (k_2 == 1) {
                                 // L34: print("a", 1, a, b, sep="-", end="!\n")
-                                // L34: print("a", 1, a, b, sep="-", end="!\n")
                                 X* b_2 = print_before_raise::b;
                                 X* print_arg3_2 = b_2;  SNK_KEEP(print_arg3_2);
                                 py::print_with("-", "-", "a", 1);
@@ -156,19 +154,15 @@ void snk_h_top()
                                 Int k_3 = print_before_raise::k;  SNK_KEEP(k_3);
                                 if (k_3 == 2) {
                                     // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
-                                    // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     X* a_3 = print_before_raise::a;
                                     X* print_arg0 = a_3;  SNK_KEEP(print_arg0);
                                     Int print_arg1 = print_before_raise::ev(3);
                                             SNK_KEEP(print_arg1); SNK_CHECK(36);
-                                    // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     X* b_3 = print_before_raise::b;
                                     X* print_arg2 = b_3;  SNK_KEEP(print_arg2);
-                                    // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     Int ev_1 = print_before_raise::ev(4);  SNK_CHECK(36);
                                     str print_sep = py::to_str(ev_1);
                                             SNK_KEEP(print_sep); SNK_CHECK(36);
-                                    // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     Int ev_2 = print_before_raise::ev(5);  SNK_CHECK(36);
                                     str value_1 = py::format(ev_2, "\n");  SNK_CHECK(36);
                                     str print_end = value_1;  SNK_KEEP(print_end);
@@ -184,7 +178,6 @@ void snk_h_top()
                                     Int k_4 = print_before_raise::k;  SNK_KEEP(k_4);
                                     if (k_4 == 3) {
                                         // L38: print(a, b, file=sys.stdout)
-                                        // L38: print(a, b, file=sys.stdout)
                                         X* b_4 = print_before_raise::b;
                                         X* print_arg1_2 = b_4;  SNK_KEEP(print_arg1_2);
                                         // L38: print(a, b, file=sys.stdout)
@@ -192,7 +185,6 @@ void snk_h_top()
                                         py::print(py::text_of(a_4), py::text_of(print_arg1_2));
                                                 SNK_DROP(a_4, print_arg1_2); SNK_CHECK(38);
                                     } else {
-                                        // L40: print(f"{a}{b}", b)
                                         // L40: print(f"{a}{b}", b)
                                         X* a_5 = print_before_raise::a;
                                         str _format_1 = a_5->format_("");  SNK_CHECK(40);

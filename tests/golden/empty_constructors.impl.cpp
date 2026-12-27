@@ -138,13 +138,11 @@ void snk_h_top()
     double mean_2 = empty_constructors::mean(list<double>());  SNK_CHECK_GC(48);
     py::print(joined_1, snk_u, mean_1, mean_2);  SNK_CHECK_GC(48);
     // L49: print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
-    // L49: print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t ZuZu49_6 = 0; ZuZu49_6 < 2; ZuZu49_6++) {  SNK_GC();
         comp.append("");
     }
     list<str> print_arg0 = comp;  SNK_KEEP(print_arg0);
-    // L49: print([str() for _ in range(2)], sum([[1], [2]], list[int]()), Totals())
     list<list<Int>> part_sum_items{list<Int>{1}, list<Int>{2}};  SNK_KEEP(part_sum_items);
     list<Int> part_sum_of;  SNK_KEEP(part_sum_of);
     for (list<Int> part_sum_item : part_sum_items) {  SNK_KEEP(part_sum_item); SNK_GC_POLL(49);

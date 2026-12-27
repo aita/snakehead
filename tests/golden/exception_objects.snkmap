@@ -66,25 +66,25 @@ f 76 158 47 show
 236 85 raise Two(3, "y")
 l 235 238
 240 87 print(type(caught).__name__, caught, repr(caught))
-263 88 if isinstance(caught, Two):
-264 89 print(caught.b, len(caught.args))
-l 239 267
-268 90 try:
-270 91 {"a": 1}["missing"]
-l 269 272
-274 93 print(k, repr(k), len(k.args))
-l 273 278
-279 94 try:
-281 95 [1][5]
-l 280 283
-285 97 print(i, repr(i))
-l 284 288
-289 98 zero = len(e.args) - 2
-290 99 try:
-292 100 print(1 // zero)
-l 291 295
-297 102 print(z, repr(z))
-l 296 300
-f 162 301 54 main
-304 105 main()
-f 305 309 1 <module>
+262 88 if isinstance(caught, Two):
+263 89 print(caught.b, len(caught.args))
+l 239 266
+267 90 try:
+269 91 {"a": 1}["missing"]
+l 268 271
+273 93 print(k, repr(k), len(k.args))
+l 272 277
+278 94 try:
+280 95 [1][5]
+l 279 282
+284 97 print(i, repr(i))
+l 283 287
+288 98 zero = len(e.args) - 2
+289 99 try:
+291 100 print(1 // zero)
+l 290 294
+296 102 print(z, repr(z))
+l 295 299
+f 162 300 54 main
+303 105 main()
+f 304 308 1 <module>

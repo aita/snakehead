@@ -37,7 +37,6 @@ void show(::snk::collections::Counter<str>* c)
             SNK_ROOTS(c, print_arg1, (Int) print_arg2, (list<str>) comp, (str) elt,
                     (Iterator<str>*) generator_1, (list<str>) print_arg3);
     Int print_arg2 = c->total();  SNK_KEEP(print_arg2); SNK_GC();
-    // L8: print(c, len(c), c.total(), list(c))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_1 = c->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_1);
@@ -323,7 +322,6 @@ void main()
     Int print_arg2_2 = ints->snk_u_ZuZugetitem_Zu(99);  SNK_KEEP(print_arg2_2);
     Int print_arg3_2 = py::list_sum(ints->_dict().values_view().list());
             SNK_KEEP(print_arg3_2); SNK_GC();
-    // L50: print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
     Iterator<Int>* generator_2 = ints->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_2);
@@ -357,13 +355,11 @@ void main()
         }
     }
     // L56: print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
-    // L56: print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
     list<Int> comp_5 = py::range_list(0, 3, 1);  SNK_KEEP(comp_5); SNK_GC();
     ::snk::collections::Counter<Int>* print_arg1_3 =
             py::init_rooted(counter_obj_12.make(), py::iter_list(comp_5),
             Optional<dict<Int, Int>>{py::nothing});
             SNK_KEEP(print_arg1_3); SNK_DROP(comp_5); SNK_CHECK_GC(56);
-    // L56: print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
     list<Int> comp_6;  SNK_KEEP(comp_6);
     for (std::int64_t i_2 = 0; i_2 < 5; i_2++) {  SNK_GC();
         comp_6.append(py::small(py::mod64(i_2, 2)));

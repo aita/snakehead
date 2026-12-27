@@ -592,10 +592,10 @@ f 182 199 53 minmax
 258 99 for it in items:
 259 100 s += it.weight
 262 101 print("items", len(items), s, items[-1])
-269 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-270 103 print("flag", flag, not flag)
-f 203 271 72 main
-274 4 import random
-f 275 279 1 <module>
-297 72 def main() -> None:
-302 107 main()
+268 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+269 103 print("flag", flag, not flag)
+f 203 270 72 main
+273 4 import random
+f 274 278 1 <module>
+296 72 def main() -> None:
+301 107 main()

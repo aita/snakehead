@@ -370,8 +370,6 @@ void main()
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(136);
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
     //         Card(2, "a"), Card(3, "a")))
-    // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
-    //         Card(2, "a"), Card(3, "a")))
     Version* clamp_1 = ordered_objects::clamp<Version*>(py::init(py::make<Version>(), 7, ""),
             py::init(py::make<Version>(), 1, ""), py::init(py::make<Version>(), 5, ""));
             SNK_CHECK(137);

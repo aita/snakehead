@@ -174,19 +174,16 @@ void reads(::snk::mmap::mmap* m)
                     (Int) seek_3, (Int) seek_4, (bytes) read_4, (Int) find_9,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) size_1,
                     (list<bytes>) comp, (bytes) elt, (::snk::mmap::mmap_ZuZuiter_Zu*) mmap_iter_1);
-    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_KEEP(_getitem_1); SNK_CHECK_GC(39);
     Int print_arg1 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
             SNK_KEEP(print_arg1); SNK_DROP(_getitem_1); SNK_CHECK_GC(39);
-    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     std::variant<bytes, Int> _getitem_2 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, -1});  SNK_CHECK(39);
     Int print_arg2 = py::overload_member<1>(_getitem_2, "mmap.__getitem__", "int", "bytes|int");
             SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
-    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     ::snk::snakehead_slice::slice* slice_1 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 4}, Optional<Int>{py::nothing}});
@@ -196,7 +193,6 @@ void reads(::snk::mmap::mmap* m)
             std::in_place_index<1>, slice_1});  SNK_DROP(slice_1); SNK_CHECK(39);
     bytes print_arg3 = py::overload_member<0>(_getitem_3, "mmap.__getitem__", "bytes", "bytes|int");
             SNK_KEEP(print_arg3); SNK_CHECK_GC(39);
-    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     ::snk::snakehead_slice::slice* slice_2 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 5},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}, Optional<Int>{py::nothing}});
@@ -206,7 +202,6 @@ void reads(::snk::mmap::mmap* m)
             std::in_place_index<1>, slice_2});  SNK_DROP(slice_2); SNK_CHECK(39);
     bytes print_arg4 = py::overload_member<0>(_getitem_4, "mmap.__getitem__", "bytes", "bytes|int");
             SNK_KEEP(print_arg4); SNK_CHECK_GC(39);
-    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     ::snk::snakehead_slice::slice* slice_3 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
             tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::nothing}});
@@ -583,13 +578,11 @@ void accesses(Int fd, ::snk::mmap::mmap* m)
             std::in_place_index<0>, 0}, std::variant<bytes, Int>{std::in_place_index<1>, 1});
             SNK_CHECK(91);
     // L92: print(m[0], c[0], r)
-    // L92: print(m[0], c[0], r)
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_CHECK(92);
     Int print_arg0 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
             SNK_KEEP(print_arg0); SNK_CHECK_GC(92);
-    // L92: print(m[0], c[0], r)
     std::variant<bytes, Int> _getitem_2 =
             c->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_CHECK(92);

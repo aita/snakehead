@@ -111,13 +111,9 @@ void go(R* a, R* b)
                 } else {
                     // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
                     //         {}".format(a, b))
-                    // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
-                    //         {}".format(a, b))
                     str _format_1 = a->format_("");  SNK_CHECK(38);
                     str _format_2 = b->format_("");  SNK_CHECK(38);
                     str print_arg0 = py::format(_format_1, _format_2);  SNK_KEEP(print_arg0);
-                    // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
-                    //         {}".format(a, b))
                     str _str_1 = a->str_();  SNK_KEEP(_str_1); SNK_CHECK(38);
                     str _str_2 = b->str_();  SNK_CHECK(38);
                     str print_arg2 = py::format(_str_1, " ", _str_2);
@@ -125,8 +121,6 @@ void go(R* a, R* b)
                     Any print_arg3_2 = py::dyn::mod(py::box(str("%s %d")),
                             py::box(std::pair<R*, Int>{b, 1}));
                             SNK_KEEP(print_arg3_2); SNK_CHECK(38);
-                    // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
-                    //         {}".format(a, b))
                     str _format_3 = a->format_("");  SNK_CHECK(38);
                     str _format_4 = b->format_("");  SNK_CHECK(38);
                     str print_arg4 = py::format(_format_3, " ", _format_4);  SNK_KEEP(print_arg4);

@@ -527,7 +527,6 @@ void snk_h_top()
     // L91: print(t, u, t.unit == u.unit)
     Temp* print_arg0 = class_attribute_narrowed::t;  SNK_KEEP(print_arg0);
     Temp* print_arg1 = class_attribute_narrowed::u;  SNK_KEEP(print_arg1);
-    // L91: print(t, u, t.unit == u.unit)
     str attribute_value_34;  SNK_KEEP(attribute_value_34);
     if (py::field_is_set(class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(class_attribute_narrowed::t, &Temp::fields_set_, 0, "unit"),

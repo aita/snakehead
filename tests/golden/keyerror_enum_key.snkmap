@@ -34,12 +34,12 @@ file keyerror_enum_key.impl.cpp keyerror_enum_key.py
 278 46 del db[False]
 282 48 print(db.pop(True))
 l 52 296
-299 50 print(i, e, repr(e))
-l 297 304
-308 52 fs = frozenset([Col.G])
-310 53 s2 = {Col.R}
-311 54 t = frozenset({Col.G})
-313 55 print(len(s2), fs == t, Col.G in fs, len(fs))
-316 56 print(len({fs, t}), set([Col.G]) == {Col.G})
-f 31 320 1 <module>
-324 16 de: dict[Col, int] = {}
+298 50 print(i, e, repr(e))
+l 297 303
+307 52 fs = frozenset([Col.G])
+309 53 s2 = {Col.R}
+310 54 t = frozenset({Col.G})
+312 55 print(len(s2), fs == t, Col.G in fs, len(fs))
+315 56 print(len({fs, t}), set([Col.G]) == {Col.G})
+f 31 319 1 <module>
+323 16 de: dict[Col, int] = {}

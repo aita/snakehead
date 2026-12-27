@@ -147,8 +147,6 @@ void main()
             ds->same(py::init(box_obj.make(),
             list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
             py::init_rooted(py::make<D>(), 2, "b")}));  SNK_CHECK_GC(84);
-    // L84: print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])),
-    //         [d.n for d in ds])
     list<Int> comp;  SNK_KEEP(comp);
     D* d = nullptr;
     special_methods_generic::Box_ZuZuiter_Zu<D*>* Box_iter_1 =
@@ -177,7 +175,6 @@ void main()
     aug_item87_4 += 10;
     ns->snk_u_ZuZusetitem_Zu(0, aug_item87_4);  SNK_CHECK(87);
     // L88: print(ns, sum(ns), list(ns))
-    // L88: print(ns, sum(ns), list(ns))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
     special_methods_generic::Box_ZuZuiter_Zu<Int>* Box_iter_2 =
@@ -187,7 +184,6 @@ void main()
     }
             SNK_KEEP(elt); SNK_DROP(Box_iter_2); SNK_CHECK(88);
     Int print_arg1_3 = sum_of_comp;  SNK_KEEP(print_arg1_3);
-    // L88: print(ns, sum(ns), list(ns))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Box<Int>* part_sized = ns;  SNK_KEEP(part_sized);

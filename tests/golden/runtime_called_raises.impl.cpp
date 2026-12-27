@@ -236,7 +236,6 @@ void main()
         d.set(b, 2);  SNK_CHECK(89);
     } SNK_EXCEPT(Bad, e) {
         // L91: print("set", e, len(d), d)
-        // L91: print("set", e, len(d), d)
         Int tmp_1 = py::len(d);  SNK_CHECK(91);
         std::int64_t print_arg2 = tmp_1.value();
         py::print_in_turn("set", py::text_of_exception(e), print_arg2, d);  SNK_CHECK_GC(91);
@@ -244,7 +243,6 @@ void main()
     SNK_TRY {
         d.set(c, 2);  SNK_CHECK(93);
     } SNK_EXCEPT(Bad, e) {
-        // L95: print("hash", e, len(d))
         // L95: print("hash", e, len(d))
         Int tmp_2 = py::len(d);  SNK_CHECK(95);
         std::int64_t print_arg2_2 = tmp_2.value();
@@ -266,7 +264,6 @@ void main()
     SNK_TRY {
         s.add(b);  SNK_CHECK_GC(106);
     } SNK_EXCEPT(Bad, e) {
-        // L108: print("sadd", e, len(s))
         // L108: print("sadd", e, len(s))
         Int tmp_4 = py::len(s);  SNK_CHECK(108);
         std::int64_t print_arg2_3 = tmp_4.value();
@@ -322,7 +319,6 @@ void main()
         ks.sort_less(lambda_closure_0{}, false);  SNK_CHECK_GC(136);
     } SNK_EXCEPT(Bad, e) {
         // L138: print("sort", e, len(ks))
-        // L138: print("sort", e, len(ks))
         Int tmp_6 = py::len(ks);  SNK_CHECK(138);
         std::int64_t print_arg2_4 = tmp_6.value();
         py::print("sort", py::text_of_exception(e), print_arg2_4);  SNK_CHECK_GC(138);
@@ -338,7 +334,6 @@ void main()
     SNK_TRY {
         py::py_remove(ks, b);  SNK_CHECK_GC(144);
     } SNK_EXCEPT(Bad, e) {
-        // L146: print("remove", e, len(ks))
         // L146: print("remove", e, len(ks))
         Int tmp_8 = py::len(ks);  SNK_CHECK(146);
         std::int64_t print_arg2_5 = tmp_8.value();

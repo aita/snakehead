@@ -824,7 +824,6 @@ void main()
         // L60: print(repr(e), e.__context__, list(g))
         str print_arg0 = py::exception_repr(e);  SNK_KEEP(print_arg0); SNK_CHECK_GC(60);
         BaseException* print_arg1 = py::exception_context(e);  SNK_KEEP(print_arg1); SNK_GC();
-        // L60: print(repr(e), e.__context__, list(g))
         list<Int> comp;  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1);

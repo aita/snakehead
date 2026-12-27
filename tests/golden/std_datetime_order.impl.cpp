@@ -157,7 +157,6 @@ void main()
             SNK_KEEP(print_arg1); SNK_CHECK_GC(8);
     ::snk::datetime::snk_h_type_date* print_arg2 = py::list_max_less(ds, lambda_closure_2{});
             SNK_KEEP(print_arg2); SNK_CHECK_GC(8);
-    // L8: print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
     ::snk::datetime::snk_h_type_date* item_1 = nullptr;
     SNK_REQUIRE(ds.item(0, item_1), 8);
     ::snk::datetime::snk_h_type_date* item_2 = nullptr;
@@ -253,12 +252,10 @@ void main()
             SNK_KEEP(print_arg0_4); SNK_CHECK_GC(16);
     ::snk::datetime::timedelta* print_arg1_4 = py::list_max_less(es, lambda_closure_10{});
             SNK_KEEP(print_arg1_4); SNK_CHECK_GC(16);
-    // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     ::snk::datetime::timedelta* item_3 = nullptr;
     SNK_REQUIRE(es.item(0, item_3), 16);  SNK_KEEP(item_3); SNK_DROP(es);
     ::snk::datetime::timedelta* print_arg2_2 = item_3->snk_u_ZuZuabs_Zu();
             SNK_KEEP(print_arg2_2); SNK_DROP(item_3); SNK_CHECK(16);
-    // L16: print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
     ::snk::datetime::timedelta* timedelta_4 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 1},

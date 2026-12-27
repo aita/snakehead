@@ -120,7 +120,6 @@ template <> inline void show<OSError*>(OSError* e)
                     (str) print_text0);
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_1;  SNK_KEEP(value_1);
     if (py::is<MyOs2>(e)) {
         SNK_REQUIRE((py::narrowed_ok<MyOs2, OSError>(e, nullptr)), 5);
@@ -131,7 +130,6 @@ template <> inline void show<OSError*>(OSError* e)
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
     str print_arg4 = value_1;  SNK_KEEP(print_arg4); SNK_DROP(value_1);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_2;  SNK_KEEP(value_2);
     if (py::is<MyOs2>(e)) {
         SNK_REQUIRE((py::narrowed_ok<MyOs2, OSError>(e, nullptr)), 5);
@@ -174,7 +172,6 @@ template <> inline void show<FileNotFoundError*>(FileNotFoundError* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -197,7 +194,6 @@ template <> inline void show<KeyError*>(KeyError* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -220,7 +216,6 @@ template <> inline void show<ValueError*>(ValueError* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -264,7 +259,6 @@ template <> inline void show<Two*>(Two* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -287,7 +281,6 @@ template <> inline void show<R*>(R* e)
             SNK_ROOTS(e, print_arg2, (str) print_arg4, (str) tmp_1, (str) print_arg6,
                     (Any) print_arg8, (str) print_arg10, (Any) print_arg11);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -310,7 +303,6 @@ template <> inline void show<StopIteration*>(StopIteration* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -333,7 +325,6 @@ template <> inline void show<SystemExit*>(SystemExit* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -352,7 +343,6 @@ template <> inline void show<Exception*>(Exception* e)
 
     static constinit const py::dyn::Site site_args_1{"args"};
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_1;
             SNK_ROOTS(e, value_1, (str) tmp_1, (str) print_arg2, (str) value_2, (str) value_3,
                     (str) _str_1, (str) tmp_2, (str) print_arg4, (str) value_4, (str) value_5,
@@ -367,7 +357,6 @@ template <> inline void show<Exception*>(Exception* e)
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
     str print_arg2 = value_1;  SNK_KEEP(print_arg2); SNK_DROP(value_1);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_2;  SNK_KEEP(value_2);
     if (py::is<Mine>(e)) {
         SNK_REQUIRE((py::narrowed_ok<Mine, Exception>(e, nullptr)), 5);
@@ -386,7 +375,6 @@ template <> inline void show<Exception*>(Exception* e)
         value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
     }
     str print_arg4 = value_2;  SNK_KEEP(print_arg4); SNK_DROP(value_2);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_4;  SNK_KEEP(value_4);
     if (py::is<Mine>(e)) {
         SNK_REQUIRE((py::narrowed_ok<Mine, Exception>(e, nullptr)), 5);
@@ -444,7 +432,6 @@ template <> inline void show<py::SyntaxError*>(py::SyntaxError* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -467,7 +454,6 @@ template <> inline void show<AttributeError*>(AttributeError* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -490,7 +476,6 @@ template <> inline void show<PermissionError*>(PermissionError* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -513,7 +498,6 @@ template <> inline void show<MyOs*>(MyOs* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -536,7 +520,6 @@ template <> inline void show<MyOs2*>(MyOs2* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = e->str_();  SNK_KEEP(print_arg4); SNK_CHECK(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str _str_1 = e->str_();  SNK_CHECK(5);
     str print_arg6 = py::format(_str_1);  SNK_KEEP(print_arg6); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
@@ -559,7 +542,6 @@ template <> inline void show<K2*>(K2* e)
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str print_arg2 = py::exception_own_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(5);
     str print_arg4 = py::exception_own_str(e);  SNK_KEEP(print_arg4); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
     str print_arg6 = py::format(tmp_1);  SNK_KEEP(print_arg6); SNK_DROP(tmp_1); SNK_GC();
     Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();

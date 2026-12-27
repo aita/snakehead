@@ -200,7 +200,6 @@ void snk_h_top()
             SNK_KEEP(print_arg1); SNK_CHECK(71);
     Int print_arg2 = number_methods::s->snk_u_ZuZuint_Zu() + 1;  SNK_KEEP(print_arg2);
     double print_arg3 = number_methods::s->snk_u_ZuZufloat_Zu();  SNK_CHECK(71);
-    // L71: print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
     Span* _abs_1 = number_methods::s->snk_u_ZuZuabs_Zu();  SNK_CHECK(71);
     Int print_arg4 = _abs_1->days;  SNK_KEEP(print_arg4);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2, print_arg3, print_arg4);

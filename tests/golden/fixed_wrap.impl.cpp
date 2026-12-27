@@ -322,7 +322,6 @@ void main()
             static_cast<std::uint64_t>(std::uint64_t{18446744073709551615ULL})));
             SNK_KEEP(print_arg2); SNK_CHECK(120);
     Int print_arg3 = fixed_wrap::lsb(b->black);  SNK_KEEP(print_arg3); SNK_CHECK(120);
-    // L120: print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
     list<Int> squares_1 = fixed_wrap::squares(RANK_8);  SNK_CHECK(120);
     Int item_1{};
     SNK_REQUIRE(squares_1.item(-1, item_1), 120);

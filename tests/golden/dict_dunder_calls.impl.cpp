@@ -373,7 +373,6 @@ void raises()
             } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
                 // L107: print(i, type(e).__name__, e, len(d))
                 str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
-                // L107: print(i, type(e).__name__, e, len(d))
                 Int tmp_13 = py::len(d);  SNK_CHECK(107);
                 std::int64_t print_arg3 = tmp_13.value();
                 py::print(i, print_arg1, py::text_of_exception(e), print_arg3);

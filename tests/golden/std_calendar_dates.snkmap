@@ -2182,26 +2182,26 @@ file std_calendar_dates.impl.cpp std_calendar_dates.py
 38 3 import datetime
 40 5 c = calendar.Calendar(firstweekday=6)
 42 6 for d in c.itermonthdates(2024, 2):
-49 7 print(d, d.weekday(), end="; ")
-58 8 print()
-60 9 weeks = c.monthdatescalendar(2024, 12)
-63 10 print(len(weeks))
-64 11 for week in weeks:
-74 12 if isinstance(week, list):
-79 13 for one in week:
-86 14 if isinstance(one, datetime.date):
-89 15 print(one.isoformat(), end=" ")
-99 16 print()
-105 17 year = calendar.Calendar().yeardatescalendar(2023, 4)
-108 18 print(len(year))
-109 19 for y, start in [(1, 6), (9999, 0)]:
-119 20 try:
-120 21 n = 0
-124 22 for d in calendar.Calendar(start).itermonthdates(y, 1 if y == 1 else 12):
-135 23 n += 1
-140 24 print(n)
-l 120 142
-144 26 print(e)
-l 143 169
-f 27 172 1 <module>
-176 2 import calendar
+48 7 print(d, d.weekday(), end="; ")
+56 8 print()
+58 9 weeks = c.monthdatescalendar(2024, 12)
+61 10 print(len(weeks))
+62 11 for week in weeks:
+72 12 if isinstance(week, list):
+77 13 for one in week:
+84 14 if isinstance(one, datetime.date):
+87 15 print(one.isoformat(), end=" ")
+97 16 print()
+103 17 year = calendar.Calendar().yeardatescalendar(2023, 4)
+106 18 print(len(year))
+107 19 for y, start in [(1, 6), (9999, 0)]:
+117 20 try:
+118 21 n = 0
+122 22 for d in calendar.Calendar(start).itermonthdates(y, 1 if y == 1 else 12):
+133 23 n += 1
+138 24 print(n)
+l 118 140
+142 26 print(e)
+l 141 167
+f 27 170 1 <module>
+174 2 import calendar

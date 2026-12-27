@@ -93,7 +93,6 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 2},
             std::variant<double, Int>{std::in_place_index<1>, 0});
             SNK_KEEP(print_arg0); SNK_CHECK_GC(21);
-    // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     ::snk::datetime::timedelta* timedelta_1 =
             py::init_rooted(timedelta_obj_1.make(),
             std::variant<double, Int>{std::in_place_index<1>, 1},
@@ -107,7 +106,6 @@ void snk_h_top()
     ::snk::datetime::timedelta* print_arg1 =
             timedelta_1->operator*(std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(print_arg1); SNK_DROP(timedelta_1); SNK_CHECK(21);
-    // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::collections::Counter<str>* counter_1 =

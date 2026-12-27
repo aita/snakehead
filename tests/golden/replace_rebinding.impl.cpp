@@ -85,7 +85,6 @@ void main()
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     // L34: print(replace(origin, x=move()), origin, local())
-    // L34: print(replace(origin, x=move()), origin, local())
     P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
     Int move_1 = replace_rebinding::move();  SNK_KEEP(move_1); SNK_GC();
     P* part_replaced_result = py::init_rooted(p_obj.make(), move_1, part_replaced->y);

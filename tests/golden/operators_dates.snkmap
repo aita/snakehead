@@ -72,11 +72,11 @@ f 259 274 92 __sub__
 277 100 t = timedelta(1, 30)
 292 101 d = date(5)
 294 102 print(t + t, t - t, 2 * t, t * 1.5, t // t, t // 2, t / t, t / 2, t < t + t)
-339 103 print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
-368 104 try:
-370 105 print(2.5 * t, (t + t) * 2)
-l 369 381
-383 107 print(e)
-l 382 385
-f 278 386 1 <module>
-390 100 t = timedelta(1, 30)
+334 103 print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
+360 104 try:
+362 105 print(2.5 * t, (t + t) * 2)
+l 361 372
+374 107 print(e)
+l 373 376
+f 278 377 1 <module>
+381 100 t = timedelta(1, 30)

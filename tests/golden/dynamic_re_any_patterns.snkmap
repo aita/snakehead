@@ -4460,13 +4460,13 @@ g 131
 148 17 q = collections.deque([1])
 153 18 q.append("a")
 155 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
-164 20 dq: collections.deque[int] = q
-168 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
-187 22 fs = [R.match, R.search, collections.deque]
-g 194
-195 22 fs = [R.match, R.search, collections.deque]
-g 205
-206 22 fs = [R.match, R.search, collections.deque]
-217 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
-f 80 231 1 <module>
-235 3 import re
+163 20 dq: collections.deque[int] = q
+167 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
+186 22 fs = [R.match, R.search, collections.deque]
+g 193
+194 22 fs = [R.match, R.search, collections.deque]
+g 204
+205 22 fs = [R.match, R.search, collections.deque]
+216 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
+f 80 230 1 <module>
+234 3 import re
