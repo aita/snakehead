@@ -207,15 +207,6 @@ class _Step:
         return "when serializing %s item %d" % (what, self.at - 1)
 
 
-class _Global:
-    """A name of a module that a stream gives, or that dumps() writes, and what a call of it makes."""
-
-    def __init__(self, module, name, make):
-        self.module = module
-        self.name = name
-        self.make = make
-
-
 class _Writer:
     """What pickle.Pickler does for one value."""
 
@@ -369,8 +360,12 @@ class _Writer:
             self.save_reduce(range, (obj.start, obj.stop, obj.step), obj)
         elif kind == _TYPE:
             self.save_type(obj)
-        elif type(obj) is _Global:
-            self.save_global(obj, obj.module, obj.name)
+        elif obj is _codecs_encode:
+            self.save_global(obj, "_codecs", "encode")
+        elif obj is _getattr:
+            self.save_global(obj, "builtins", "getattr")
+        elif obj is _reconstructor:
+            self.save_global(obj, "copyreg", "_reconstructor")
         elif obj is NotImplemented:
             self.save_global(obj, "builtins", "NotImplemented")
         else:
@@ -713,7 +708,7 @@ def _digits(line):
 
 def _type_name(x):
     """The name of x's type, as CPython has it"""
-    return "builtin_function_or_method" if type(x) is _Global else type(x).__name__
+    return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
 
 
 def _no_attribute(x, name):
@@ -1287,6 +1282,8 @@ class _Reader:
                 return NotImplemented
             if name == "getattr":
                 return _getattr
+            if self.proto >= 4 and "." in name:
+                raise AttributeError("Can't resolve path %r on module 'builtins'" % name)
             if name not in _other_builtins.split():
                 raise AttributeError("module 'builtins' has no attribute '%s'" % name)
         elif module == "_codecs":
@@ -1355,6 +1352,10 @@ class _Reader:
             raise UnpicklingError("%s kwargs argument must be a dict, not %s" % (what, _type_name(kwargs)))
         if kwargs:
             raise TypeError("%s.__new__() with keyword arguments is not supported by Snakehead yet" % cls.__name__)
+        if cls is type(int):
+            if len(args) != 3:
+                raise TypeError("type.__new__() takes exactly 3 arguments (%d given)" % len(args))
+            raise UnpicklingError("a stream that makes a class is not supported by Snakehead's pickle")
         self.stack.append(_call(cls, args) if _class_of(cls) is None else self.make(cls, args))
 
     def load_inst(self):
@@ -1535,7 +1536,7 @@ def _escape_decode(s):
 # -- what a stream may call. Each takes what a pickle gives it and no more: a number as the argument of bytes(), a range
 # as that of list() would let a few bytes of a stream ask for all the memory there is.
 
-def _encode(s, encoding="utf-8", errors="strict"):
+def _codecs_encode(s, encoding="utf-8", errors="strict"):
     if type(s) is not str or type(encoding) is not str or type(errors) is not str:
         raise TypeError("a call of _codecs.encode() with these arguments is not supported by Snakehead's pickle")
     if not encoding.isascii():
@@ -1543,10 +1544,7 @@ def _encode(s, encoding="utf-8", errors="strict"):
     return s.encode(encoding, errors)
 
 
-_codecs_encode = _Global("_codecs", "encode", _encode)
-
-
-def _nested(cls, name):
+def _getattr(cls, name):
     """getattr() of a class of the program's: a class in it"""
     if type(cls) is type(int) and type(name) is str:
         found = _find(cls.__module__, cls.__qualname__ + "." + name)
@@ -1555,8 +1553,11 @@ def _nested(cls, name):
     raise UnpicklingError("a stream takes from a class only a class in it, in pickle of Snakehead")
 
 
-_getattr = _Global("builtins", "getattr", _nested)
-_reconstructor = _Global("copyreg", "_reconstructor", None)   # (_Reader.reconstruct)
+def _reconstructor(cls, base, state):
+    """copyreg's, by which protocols 0 and 1 make an object: _Reader.reconstruct does it. For a program that a stream gives
+    the function itself"""
+    raise TypeError("copyreg._reconstructor() is not supported by Snakehead but in a stream")
+
 
 _plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
 _holders = {list: 1, dict: 1, tuple: 1}
@@ -1591,8 +1592,8 @@ def _held(x):
 
 
 def _call(func, args):
-    if type(func) is _Global:
-        return func.make(*args)
+    if func is _codecs_encode or func is _getattr:
+        return func(*args)
     n = len(args)
     first = args[0] if n > 0 else None
     if func is type(int):
@@ -1621,6 +1622,10 @@ def _call(func, args):
     elif func is object:
         if n == 0:
             return object()
+    elif func is type(None) or func is type(NotImplemented):
+        if n == 0:
+            return None if func is type(None) else NotImplemented
+        raise TypeError("%s takes no arguments" % func.__name__)
     elif type(func) is type(int):
         c = _class_of(func)
         if c is not None and c.date:
