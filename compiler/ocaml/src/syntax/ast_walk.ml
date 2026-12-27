@@ -199,7 +199,6 @@ let is_private n =
   let k = String.length n in
   k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
 
-(* A string annotation ("Node"), parsed as the expression it holds. *)
 (* A type's text as an expression. The name of a class defined in a function, `f.<locals>.C` (Local_classes), is one name in it: read
    under another that parses *)
 let expr_of_text s =
@@ -231,9 +230,17 @@ let expr_of_text s =
   if !kept = [] then e
   else replace_names (fun n l -> Option.map (fun w -> { A.desc = A.Name w; loc = l }) (List.assoc_opt n !kept)) e
 
-let parse_string_annotation (loc : A.loc) s =
-  try expr_of_text s
-  with Diag.Error (_, msg) -> Diag.error loc "invalid annotation %S: %s" s msg
+(* A string annotation ("Node"), parsed as the expression it holds. (Each text once: every str of a module is tried as one, in each
+   load of the program.) *)
+let parse_string_annotation : A.loc -> string -> A.expr =
+  let parsed = Hashtbl.create 64 in
+  fun loc s ->
+    let r = match Hashtbl.find_opt parsed s with
+      | Some r -> r
+      | None ->
+        let r = try Ok (expr_of_text s) with Diag.Error (_, msg) -> Error msg in
+        Hashtbl.replace parsed s r; r in
+    match r with Ok e -> e | Error msg -> Diag.error loc "invalid annotation %S: %s" s msg
 
 (* -- definitions ------------------------------------------------------------------ *)
 

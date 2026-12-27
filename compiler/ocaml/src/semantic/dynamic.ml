@@ -399,7 +399,9 @@ let note_module (m : A.module_) =
   speaks_of_bytes := !found
 
 let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true) ?(methods = []) ~class_fields (f : A.funcdef) : A.funcdef =
-  let any n = local at n || (is_method && is_dunder f.fname) in
+  (* (a special method is called with whatever a dynamic operation meets; an operator's own keeps the type that the solver has for
+     what it meets, which such a call converts to) *)
+  let any n = local at n || (is_method && is_dunder f.fname && not (!Anys.flow_operand (Anys.Local (!path, Anys.at at, n)) f.fname)) in
   let ann (x : A.arg) = match x.annotation with
     | Some _ -> x
     | None when not (any x.name) && not (String.starts_with ~prefix:(packed_name "") x.name) -> x
@@ -444,7 +446,7 @@ let rec func ~at ~is_method ?(cname = "") ?(looked_up = true) ?(may_lack = true)
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
-  let f = { f with body = Typed_loops.body ~path:!path ~any:(local at) ~module_binds:!module_binds ~bytes:!speaks_of_bytes ~params f.body } in
+  let f = { f with body = Typed_loops.body ~path:!path ~any:(fun n -> local at n || !Anys.flow_untyped (Anys.Local (!path, Anys.at at, n))) ~module_binds:!module_binds ~bytes:!speaks_of_bytes ~params f.body } in
   let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
   let body = if is_method && f.fname = "__init__" then fields ~cname ~may_lack ~methods (class_fields @ typed_fields body) body else body in

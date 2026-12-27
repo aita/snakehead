@@ -32,7 +32,7 @@ export namespace snk::dyn_typed_dict_taken {
 struct Names : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Int> names{};
+    Any names{};
     Any tags{};
     Any dyn_attrs_{};
 
@@ -95,12 +95,7 @@ void main();
 
 // the names of class Names for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Names_fields_[] = {
-    {"names", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Names*>(o)->names); },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::to_dict_by<str, Int>(v, "dict[str, int]", py::dyn::Given::Keep,
-        [](const Any& x) -> str { return py::dyn::to_str(x); },
-        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
-        static_cast<Names*>(o)->names = py::stored<dict<str, Int>>(o, x); }},
+    py::dyn::any_field("names", [](Object* o) -> Any* { return &static_cast<Names*>(o)->names; }),
     py::dyn::any_field("tags", [](Object* o) -> Any* { return &static_cast<Names*>(o)->tags; }),
 };
 inline const py::dyn::Param snk_dyn_Names_params0_[] = {{"names", 0, false}, {"tags", 0, false}};

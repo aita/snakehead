@@ -1,0 +1,44 @@
+[../../stdlib/functools.py]
+[../../stdlib/_dyn_functools.py]
+reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 16 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 13 runs a dynamic operation, which may do anything
+[../../stdlib/itertools.py]
+[../../stdlib/_dyn_itertools.py]
+accumulate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 14 is a generator, whose call allocates its frame
+starmap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 109 is a generator, whose call allocates its frame
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 11 runs a dynamic operation, which may do anything
+[../../stdlib/math.py]
+$init: may raise ValueError; noalloc
+[../../stdlib/_dyn_math.py]
+prod: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 14 runs a dynamic operation, which may do anything
+[../../stdlib/operator.py]
+[../../stdlib/_dyn_builtins.py]
+[../../stdlib/_dyn_operator.py]
+add: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 56 runs a dynamic operation, which may do anything
+sub: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 61 runs a dynamic operation, which may do anything
+[dynamic_flow_containers_leave.py]
+V.__init__: noraise; noalloc
+V.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 16 runs a dynamic operation, which may do anything
+S.__init__: noraise; noalloc
+S.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 24 runs a dynamic operation, which may do anything
+N.__init__: noraise; noalloc
+N.__sub__: noraise; may allocate: line 32 allocates a list
+R.__init__: noraise; noalloc
+R.__rmul__: noraise; may allocate: line 40 makes an object of what it stores as Any, which allocates
+R.__mul__: noraise; may allocate: line 43 makes an object of what it stores as Any, which allocates
+T.__init__: noraise; noalloc
+T.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 51 runs a dynamic operation, which may do anything
+D.__init__: noraise; noalloc
+D.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 59 runs a dynamic operation, which may do anything
+L.__init__: noraise; noalloc
+L.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 67 runs a dynamic operation, which may do anything
+A.__init__: noraise; noalloc
+A.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 75 runs a dynamic operation, which may do anything
+Box.__init__: noraise; noalloc
+show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 84 runs a dynamic operation, which may do anything
+Kept.__init__: noraise; noalloc
+Kept.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 117 runs a dynamic operation, which may do anything
+Dropper.__delitem__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 122 calls add, which runs a dynamic operation, which may do anything (line 56)
+Own.__init__: noraise; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 5 calls $init, which runs a dynamic operation, which may do anything (line 13)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 5 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 13)

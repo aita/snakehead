@@ -69,7 +69,7 @@ inline Any WORDS{};
 inline Any NAMES{};
 
 // L29: def result(f, *args):
-Any result(Any f, tuple_of<Any> _dyn_args);
+str result(Any f, tuple_of<Any> _dyn_args);
 
 // L37: def put(d, k, v):
 SNK_SMALL void put(Any d, Any k, Any v);

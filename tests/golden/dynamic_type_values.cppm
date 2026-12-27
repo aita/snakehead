@@ -25,7 +25,7 @@ export namespace snk::dynamic_type_values {
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
     Any dyn_attrs_{};
 
     // L3: def __init__(self, x):
@@ -67,7 +67,9 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_P_methods_[] = {

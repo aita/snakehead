@@ -48,16 +48,18 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    Int n;
+    Any n;
     Any x;
     UnboundLocalError* e = nullptr;
-    str tmp_2;
-    Any tmp_1;
+    bool tmp_1;
+    Any tmp_2;
+    str tmp_4;
+    Any tmp_3;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
     BaseException* hprev_1 = nullptr;
 
-    explicit numbers(Int n);
+    explicit numbers(Any n);
 
     // L110: try (except): the body, to its next yield (false when it ends)
     bool body_1(Any& out);

@@ -32,28 +32,25 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    template <class T> Any pick(T x, Any bind);
+    template <class T> Any pick(T x, bool bind);
 
     void trace_fields(py::Tracer& t) const;
 };
 // L24: def pick(self, x, bind):
-template <> inline Any Box::pick<Int>(Int x, Any bind)
+template <> inline Any Box::pick<Int>(Int x, bool bind)
 {
     SNK_DEF("pick", 24, Any);
 
     Any result = {};
     bool returning = false;
     Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
-    // L25: if bind:
-    //          y = [x]
-    bool tmp_1 = py::dyn::truth(bind);  SNK_CHECK_GC(25);
-    if (tmp_1) {
+    if (bind) {
         y = py::box(list<Any>{py::box(x)});  SNK_KEEP(y); SNK_GC();
     }
     SNK_TRY {
         // L28: return y
-        Any tmp_2 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_2;  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
@@ -65,23 +62,20 @@ template <> inline Any Box::pick<Int>(Int x, Any bind)
     return Any();
 }
 // L24: def pick(self, x, bind):
-template <> inline Any Box::pick<str>(str x, Any bind)
+template <> inline Any Box::pick<str>(str x, bool bind)
 {
     SNK_DEF("pick", 24, Any);
 
     Any result = {};
     bool returning = false;
     Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
-    // L25: if bind:
-    //          y = [x]
-    bool tmp_1 = py::dyn::truth(bind);  SNK_CHECK_GC(25);
-    if (tmp_1) {
+    if (bind) {
         y = py::box(list<Any>{py::box(x)});  SNK_KEEP(y); SNK_GC();
     }
     SNK_TRY {
         // L28: return y
-        Any tmp_2 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_2;  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
@@ -93,32 +87,29 @@ template <> inline Any Box::pick<str>(str x, Any bind)
     return Any();
 }
 
-template <class T> SNK_SMALL Any maybe(T x, Any bind);
+template <class T> SNK_SMALL Any maybe(T x, bool bind);
 
-template <> inline Any maybe<Int>(Int x, Any bind)
+template <> inline Any maybe<Int>(Int x, bool bind)
 {
     SNK_DEF("maybe", 5, Any);
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_3);
-    // L6: if bind:
-    //         y = x
-    bool tmp_1 = py::dyn::truth(bind);  SNK_CHECK_GC(6);
-    if (tmp_1) {
+    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_2);
+    if (bind) {
         y = py::box(x);  SNK_KEEP(y); SNK_GC();
     }
             SNK_DROP(x);
     SNK_TRY {
         // L9: return y
-        Any tmp_2 = py::dyn::bound(y, "y");  SNK_CHECK(9);
-        result = tmp_2;  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L11: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
     if (returning)
@@ -126,30 +117,27 @@ template <> inline Any maybe<Int>(Int x, Any bind)
     return Any();
 }
 
-template <> inline Any maybe<str>(str x, Any bind)
+template <> inline Any maybe<str>(str x, bool bind)
 {
     SNK_DEF("maybe", 5, Any);
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_3);
-    // L6: if bind:
-    //         y = x
-    bool tmp_1 = py::dyn::truth(bind);  SNK_CHECK_GC(6);
-    if (tmp_1) {
+    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_2);
+    if (bind) {
         y = py::box(x);  SNK_KEEP(y); SNK_GC();
     }
             SNK_DROP(x);
     SNK_TRY {
         // L9: return y
-        Any tmp_2 = py::dyn::bound(y, "y");  SNK_CHECK(9);
-        result = tmp_2;  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L11: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
     if (returning)
@@ -212,7 +200,7 @@ template <> inline Any last<str>(list<str> xs)
 }
 
 // L33: def alone(bind):
-Any alone(Any bind);
+str alone(bool bind);
 
 // dynamic_unbound_instances.py's top, which the initialisation runs.
 void snk_h_top();

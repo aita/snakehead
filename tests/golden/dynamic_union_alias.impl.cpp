@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_union_alias {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_union_alias.py";
 
@@ -54,10 +54,11 @@ SNK_SMALL bool g(std::variant<B*, D*, Int> x)
 }
 
 // L20: def k(x: T, y):
-SNK_SMALL std::pair<std::variant<Int, str>, Optional<Int>> k(std::variant<Int, str> x,
-        Optional<Int> y)
+SNK_SMALL Any k(std::variant<Int, str> x, Any y)
 {
-    return {x, y};
+    SNK_DEF("k", 20, Any);  SNK_ROOTS(x, y);
+
+    return py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, x), y});
 }
 
 // dynamic_union_alias.py's top, which the initialisation runs.
@@ -65,7 +66,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<B>) b_obj, (py::stack<D>) d_obj, (py::shadow::ErasedWide) held,
-            (Any) x_item_1, (str) h_1, (str) h_2, (str) h_3, (str) h_4);
+            (Any) x_item_1, (str) h_1, (str) h_2, (str) h_3, (str) h_4, (Any) k_1, (Any) k_2);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
@@ -93,10 +94,12 @@ void snk_h_top()
             dynamic_union_alias::g(std::variant<B*, D*, Int>{std::in_place_index<1>, d_obj.make()}),
             dynamic_union_alias::g(std::variant<B*, D*, Int>{std::in_place_index<2>, 3}));
             SNK_GC();
-    py::print(dynamic_union_alias::k(std::variant<Int, str>{std::in_place_index<0>, 1},
-            Optional<Int>{py::some, 2}),
-            dynamic_union_alias::k(std::variant<Int, str>{std::in_place_index<1>, "a"},
-            Optional<Int>{py::nothing}));  SNK_CHECK_GC(21);
+    // L21: print(k(1, 2), k("a", None))
+    Any k_1 = dynamic_union_alias::k(std::variant<Int, str>{std::in_place_index<0>, 1},
+            py::box(Int(2)));  SNK_KEEP(k_1); SNK_CHECK_GC(21);
+    Any k_2 = dynamic_union_alias::k(std::variant<Int, str>{std::in_place_index<1>, "a"}, Any());
+            SNK_KEEP(k_2); SNK_CHECK_GC(21);
+    py::print(k_1, k_2);  SNK_DROP(k_1, k_2); SNK_CHECK_GC(21);
     dynamic_union_alias::FLAGS = py::stored_global<Int>(1 | 2);
     py::print(dynamic_union_alias::FLAGS);  SNK_CHECK_GC(23);
 }

@@ -1025,32 +1025,32 @@ g 298
 299 101 show(lambda: c.has(d["s"]))
 g 302
 303 101 show(lambda: c.has(d["s"]))
-g 343
-344 101 show(lambda: c.has(d["s"]))
-g 347
-348 101 show(lambda: c.has(d["s"]))
-g 350
-351 101 show(lambda: c.has(d["s"]))
-g 353
-354 101 show(lambda: c.has(d["s"]))
-g 356
-357 101 show(lambda: c.has(d["s"]))
-g 359
-360 101 show(lambda: c.has(d["s"]))
-g 362
-363 101 show(lambda: c.has(d["s"]))
-g 365
-366 101 show(lambda: c.has(d["s"]))
-g 368
-369 101 show(lambda: c.has(d["s"]))
-g 371
-372 101 show(lambda: c.has(d["s"]))
-g 375
-376 101 show(lambda: c.has(d["s"]))
+g 345
+346 101 show(lambda: c.has(d["s"]))
+g 349
+350 101 show(lambda: c.has(d["s"]))
+g 352
+353 101 show(lambda: c.has(d["s"]))
+g 355
+356 101 show(lambda: c.has(d["s"]))
+g 358
+359 101 show(lambda: c.has(d["s"]))
+g 361
+362 101 show(lambda: c.has(d["s"]))
+g 364
+365 101 show(lambda: c.has(d["s"]))
+g 367
+368 101 show(lambda: c.has(d["s"]))
+g 370
+371 101 show(lambda: c.has(d["s"]))
+g 373
+374 101 show(lambda: c.has(d["s"]))
 g 378
 379 101 show(lambda: c.has(d["s"]))
 g 381
 382 101 show(lambda: c.has(d["s"]))
+g 384
+385 101 show(lambda: c.has(d["s"]))
 file dynamic_any_at_one_place.impl.cpp dynamic_any_at_one_place.py
 33 8 def __init__(self, v):
 35 9 self.v = v
@@ -1066,130 +1066,130 @@ f 40 45 11 __index__
 f 49 60 24 __init__
 63 30 def at(self, i):
 68 31 return self.b[i]
-f 64 70 30 at
-73 33 def item(self, i):
-78 34 return self.xs[i]
-f 74 80 33 item
-83 36 def ch(self, i):
-88 37 return self.t[i]
-f 84 103 36 ch
-106 39 def by(self, i):
-111 40 return self.raw[i]
-f 107 126 39 by
-129 42 def put(self, i, v):
-133 43 self.b[i] = v
-134 44 return self.b
-f 130 135 42 put
-138 46 def put1(self, v):
-142 47 self.b[1] = v
-143 48 return self.b
-f 139 144 46 put1
-147 50 def cut(self, lo, hi):
-156 51 return (self.b[lo:hi], self.xs[lo:hi], self.t[lo:hi], self.raw[lo:hi])
-f 148 214 50 cut
-217 53 def cut3(self, lo, hi, st):
-224 54 return (self.b[lo:hi:st], self.xs[lo:hi:st], self.t[lo:hi:st], self.raw[lo:hi:st])
-f 218 238 53 cut3
-241 56 def fill(self, lo, hi, v):
-245 57 self.b[lo:hi] = v
-247 58 return self.b
-f 242 248 56 fill
-251 60 def add(self, i, v):
-255 61 self.b[i] += v
-260 62 return self.b
-f 252 261 60 add
-264 64 def add1(self, v):
-268 65 self.b[1] += v
-275 66 return self.b
-f 265 276 64 add1
-279 68 def has(self, v):
-284 69 return (v in self.xs, v in self.t, v in self.raw)
-f 280 291 68 has
-294 16 def show(f):
-298 17 try:
-300 18 print(repr(f()))
-l 299 304
-306 20 print(type(e).__name__, e)
-l 305 308
-f 295 309 16 show
-311 78 show(lambda: c.at(d[k]))
-f 312 322 78 <lambda>
-324 79 show(lambda: c.item(d[k]))
-f 325 335 79 <lambda>
-337 80 show(lambda: c.ch(d[k]))
-f 338 348 80 <lambda>
-350 81 show(lambda: c.by(d[k]))
-f 351 361 81 <lambda>
-363 82 show(lambda: c.put(1, d[k]))
-f 364 375 82 <lambda>
-377 83 show(lambda: c.put1(d[k]))
-f 378 388 83 <lambda>
-390 84 show(lambda: c.put(d[k], 5))
-f 391 402 84 <lambda>
-404 85 show(lambda: c.put(d[k], d["f"]))
-f 405 417 85 <lambda>
-419 86 show(lambda: c.put(d[k], d["iy"]))
-f 420 432 86 <lambda>
-434 87 show(lambda: c.cut(d[k], None))
-f 435 446 87 <lambda>
-448 88 show(lambda: c.cut(1, d[k]))
-f 449 460 88 <lambda>
-462 89 show(lambda: c.cut(d["iy"], d[k]))
-f 463 475 89 <lambda>
-477 90 show(lambda: c.cut3(d[k], None, 2))
-f 478 489 90 <lambda>
-491 91 show(lambda: c.cut3(None, None, d[k]))
-f 492 504 91 <lambda>
-506 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
-f 507 526 92 <lambda>
-528 93 show(lambda: c.add(1, d[k]))
-f 529 540 93 <lambda>
-542 94 show(lambda: c.add1(d[k]))
-f 543 553 94 <lambda>
-555 95 show(lambda: c.add(d[k], 1))
-f 556 567 95 <lambda>
-569 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
-f 570 578 97 <lambda>
-580 98 show(lambda: c.fill(1, 2, (4, 5)))
-f 581 589 98 <lambda>
-591 99 show(lambda: c.fill(1, 2, [1, 300]))
-f 592 600 99 <lambda>
-602 100 show(lambda: c.has(d["i"]))
-f 603 612 100 <lambda>
-614 101 show(lambda: c.has(d["s"]))
-f 615 624 101 <lambda>
-627 4 import json
-634 0 
-639 72 d = json.loads('{"i": 1, "v": 7, "f": 1.5, "n": null, "t": true, "s": "a", "big": 1180591620717411303424, "m": -1, "o": 99, "x": 300}')
-645 73 d["ix"] = Ix(2)
-647 74 d["iy"] = Ix(5)
-650 75 c = Buf(8)
-652 76 for k in ("i", "f", "n", "t", "s", "big", "m", "o", "x", "ix"):
-677 77 print(k)
-679 78 show(lambda: c.at(d[k]))
-680 79 show(lambda: c.item(d[k]))
-681 80 show(lambda: c.ch(d[k]))
-682 81 show(lambda: c.by(d[k]))
-683 82 show(lambda: c.put(1, d[k]))
-684 83 show(lambda: c.put1(d[k]))
-685 84 show(lambda: c.put(d[k], 5))
-686 85 show(lambda: c.put(d[k], d["f"]))
-687 86 show(lambda: c.put(d[k], d["iy"]))
-688 87 show(lambda: c.cut(d[k], None))
-689 88 show(lambda: c.cut(1, d[k]))
-690 89 show(lambda: c.cut(d["iy"], d[k]))
-691 90 show(lambda: c.cut3(d[k], None, 2))
-692 91 show(lambda: c.cut3(None, None, d[k]))
-693 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
-694 93 show(lambda: c.add(1, d[k]))
-695 94 show(lambda: c.add1(d[k]))
-696 95 show(lambda: c.add(d[k], 1))
-698 96 c = Buf(8)
-702 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
-703 98 show(lambda: c.fill(1, 2, (4, 5)))
-704 99 show(lambda: c.fill(1, 2, [1, 300]))
-705 100 show(lambda: c.has(d["i"]))
-706 101 show(lambda: c.has(d["s"]))
-707 102 print(c.b, c.xs)
-f 628 708 1 <module>
-712 4 import json
+f 64 83 30 at
+86 33 def item(self, i):
+91 34 return self.xs[i]
+f 87 93 33 item
+96 36 def ch(self, i):
+101 37 return self.t[i]
+f 97 116 36 ch
+119 39 def by(self, i):
+124 40 return self.raw[i]
+f 120 139 39 by
+142 42 def put(self, i, v):
+146 43 self.b[i] = v
+147 44 return self.b
+f 143 148 42 put
+151 46 def put1(self, v):
+156 47 self.b[1] = v
+167 48 return self.b
+f 152 168 46 put1
+171 50 def cut(self, lo, hi):
+176 51 return (self.b[lo:hi], self.xs[lo:hi], self.t[lo:hi], self.raw[lo:hi])
+f 172 267 50 cut
+270 53 def cut3(self, lo, hi, st):
+278 54 return (self.b[lo:hi:st], self.xs[lo:hi:st], self.t[lo:hi:st], self.raw[lo:hi:st])
+f 271 298 53 cut3
+301 56 def fill(self, lo, hi, v):
+305 57 self.b[lo:hi] = v
+307 58 return self.b
+f 302 308 56 fill
+311 60 def add(self, i, v):
+315 61 self.b[i] += v
+336 62 return self.b
+f 312 337 60 add
+340 64 def add1(self, v):
+344 65 self.b[1] += v
+366 66 return self.b
+f 341 367 64 add1
+370 68 def has(self, v):
+375 69 return (v in self.xs, v in self.t, v in self.raw)
+f 371 382 68 has
+385 16 def show(f):
+389 17 try:
+391 18 print(repr(f()))
+l 390 395
+397 20 print(type(e).__name__, e)
+l 396 399
+f 386 400 16 show
+402 78 show(lambda: c.at(d[k]))
+f 403 413 78 <lambda>
+415 79 show(lambda: c.item(d[k]))
+f 416 426 79 <lambda>
+428 80 show(lambda: c.ch(d[k]))
+f 429 439 80 <lambda>
+441 81 show(lambda: c.by(d[k]))
+f 442 452 81 <lambda>
+454 82 show(lambda: c.put(1, d[k]))
+f 455 466 82 <lambda>
+468 83 show(lambda: c.put1(d[k]))
+f 469 479 83 <lambda>
+481 84 show(lambda: c.put(d[k], 5))
+f 482 493 84 <lambda>
+495 85 show(lambda: c.put(d[k], d["f"]))
+f 496 509 85 <lambda>
+511 86 show(lambda: c.put(d[k], d["iy"]))
+f 512 525 86 <lambda>
+527 87 show(lambda: c.cut(d[k], None))
+f 528 539 87 <lambda>
+541 88 show(lambda: c.cut(1, d[k]))
+f 542 553 88 <lambda>
+555 89 show(lambda: c.cut(d["iy"], d[k]))
+f 556 568 89 <lambda>
+570 90 show(lambda: c.cut3(d[k], None, 2))
+f 571 582 90 <lambda>
+584 91 show(lambda: c.cut3(None, None, d[k]))
+f 585 597 91 <lambda>
+599 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
+f 600 620 92 <lambda>
+622 93 show(lambda: c.add(1, d[k]))
+f 623 634 93 <lambda>
+636 94 show(lambda: c.add1(d[k]))
+f 637 647 94 <lambda>
+649 95 show(lambda: c.add(d[k], 1))
+f 650 661 95 <lambda>
+663 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
+f 664 672 97 <lambda>
+674 98 show(lambda: c.fill(1, 2, (4, 5)))
+f 675 683 98 <lambda>
+685 99 show(lambda: c.fill(1, 2, [1, 300]))
+f 686 694 99 <lambda>
+696 100 show(lambda: c.has(d["i"]))
+f 697 706 100 <lambda>
+708 101 show(lambda: c.has(d["s"]))
+f 709 718 101 <lambda>
+721 4 import json
+728 0 
+733 72 d = json.loads('{"i": 1, "v": 7, "f": 1.5, "n": null, "t": true, "s": "a", "big": 1180591620717411303424, "m": -1, "o": 99, "x": 300}')
+739 73 d["ix"] = Ix(2)
+741 74 d["iy"] = Ix(5)
+744 75 c = Buf(8)
+746 76 for k in ("i", "f", "n", "t", "s", "big", "m", "o", "x", "ix"):
+771 77 print(k)
+773 78 show(lambda: c.at(d[k]))
+774 79 show(lambda: c.item(d[k]))
+775 80 show(lambda: c.ch(d[k]))
+776 81 show(lambda: c.by(d[k]))
+777 82 show(lambda: c.put(1, d[k]))
+778 83 show(lambda: c.put1(d[k]))
+779 84 show(lambda: c.put(d[k], 5))
+780 85 show(lambda: c.put(d[k], d["f"]))
+781 86 show(lambda: c.put(d[k], d["iy"]))
+782 87 show(lambda: c.cut(d[k], None))
+783 88 show(lambda: c.cut(1, d[k]))
+784 89 show(lambda: c.cut(d["iy"], d[k]))
+785 90 show(lambda: c.cut3(d[k], None, 2))
+786 91 show(lambda: c.cut3(None, None, d[k]))
+787 92 show(lambda: c.fill(1, 2, d[k] if k != "ix" else None))
+788 93 show(lambda: c.add(1, d[k]))
+789 94 show(lambda: c.add1(d[k]))
+790 95 show(lambda: c.add(d[k], 1))
+792 96 c = Buf(8)
+796 97 show(lambda: c.fill(1, 2, [1, 2, 3]))
+797 98 show(lambda: c.fill(1, 2, (4, 5)))
+798 99 show(lambda: c.fill(1, 2, [1, 300]))
+799 100 show(lambda: c.has(d["i"]))
+800 101 show(lambda: c.has(d["s"]))
+801 102 print(c.b, c.xs)
+f 722 802 1 <module>
+806 4 import json

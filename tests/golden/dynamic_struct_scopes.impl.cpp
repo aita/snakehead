@@ -346,6 +346,7 @@ Any n(Any x)
         Any rd_2 = dynamic_struct_scopes::rd(dynamic_struct_scopes::D, F);  SNK_CHECK(31);
         return rd_2;
     }
+    return Any();
 }
 
 // L32: def o():

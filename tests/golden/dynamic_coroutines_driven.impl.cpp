@@ -860,7 +860,7 @@ bool Wait_ZuZuawait_Zu::next(Any& out)
     return yielded_;
 }
 
-Service_Zudyn_co_Service_price::Service_Zudyn_co_Service_price(Service* self, Any item)
+Service_Zudyn_co_Service_price::Service_Zudyn_co_Service_price(Service* self, str item)
     : self(self),
       item(item)
 {
@@ -878,8 +878,6 @@ bool Service_Zudyn_co_Service_price::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
 
-        rate = py::dyn::unbound();
-
         if (false) {
             // L34: async def price(self, item):
             //          rate = await Wait("rate of " + item)
@@ -895,33 +893,27 @@ bool Service_Zudyn_co_Service_price::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        tmp_1 = py::dyn::add(py::box(str("rate of ")), item);  SNK_GC();
+        awaited_1 = ::snk::_dyn_coroutines::awaited(
+                py::box(py::init(py::make<Wait>(), py::box("rate of " + item))));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 35);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(py::init(py::make<Wait>(), tmp_1)));
-                SNK_GC();
+        tmp_1 = py::dyn::iterator_of(awaited_1);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 35);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        tmp_2 = py::dyn::iterator_of(awaited_1);  SNK_GC();
+        snk_h_from_it = tmp_1;
+        tmp_2 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 35);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_from_it = tmp_2;
-        tmp_3 = py::dyn::delegates(snk_h_from_it);  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 35);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        if (!tmp_3) {
+        if (!tmp_2) {
             snk_h_from_it = py::dyn::from_generator(
                     py::make<::snk::_dyn_builtins::delegate_>(snk_h_from_it));  SNK_GC();
         }
@@ -941,13 +933,13 @@ bool Service_Zudyn_co_Service_price::snk_h_step(Any& out)
         }
         rate = inner_1->returned;
         // L36: return self.base * rate
-        tmp_4 = py::dyn::mul(py::box(self->base), rate);  SNK_GC();
+        tmp_3 = py::dyn::mul(py::box(self->base), rate);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 36);  SNK_GC();
             state = -1;
             return py::raised_out(this);
         }
-        returned = tmp_4;
+        returned = tmp_3;
         state = -1;
         return false;
     }
@@ -1144,7 +1136,7 @@ bool Service_Zudyn_co_Service_named::next(Any& out)
     return yielded_;
 }
 
-Dearer_Zudyn_co_Dearer_price::Dearer_Zudyn_co_Dearer_price(Dearer* self, Any item)
+Dearer_Zudyn_co_Dearer_price::Dearer_Zudyn_co_Dearer_price(Dearer* self, str item)
     : self(self),
       item(item)
 {
@@ -1262,7 +1254,7 @@ bool Dearer_Zudyn_co_Dearer_price::next(Any& out)
 
 namespace snk::dynamic_coroutines_driven {
 
-_dyn_co_inner_gen::_dyn_co_inner_gen(Int n, Any k) : n(n), k(k) {}
+_dyn_co_inner_gen::_dyn_co_inner_gen(Int n, Int k) : n(n), k(k) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
 bool _dyn_co_inner_gen::snk_h_step(Any& out)
@@ -1275,7 +1267,6 @@ bool _dyn_co_inner_gen::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        returned_1 = py::dyn::unbound();
         if (false) {
             // L114: async def inner(k):
             //           return await Wait(k) + n
@@ -1290,8 +1281,8 @@ bool _dyn_co_inner_gen::snk_h_step(Any& out)
             }
             sent = py::none_value<decltype(sent)>();  SNK_GC();
         }
-        awaited_1 = ::snk::_dyn_coroutines::awaited(py::box(py::init(py::make<Wait>(), k)));
-                SNK_GC();
+        awaited_1 = ::snk::_dyn_coroutines::awaited(
+                py::box(py::init(py::make<Wait>(), py::box(k))));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 115);  SNK_GC();
             state = -1;
@@ -1393,7 +1384,7 @@ void Service::init_(Int base)
 }
 
 // L34: async def price(self, item):
-Generator<Any, Any, Any>* Service::_dyn_co_Service_price(Any item)
+Generator<Any, Any, Any>* Service::_dyn_co_Service_price(str item)
 {
     SNK_DEF("_dyn_co_Service_price", 34, Generator<Any, Any, Any>*);
 
@@ -1401,7 +1392,7 @@ Generator<Any, Any, Any>* Service::_dyn_co_Service_price(Any item)
 }
 
 // L34: async def price(self, item):
-Any Service::price(Any item)
+Any Service::price(str item)
 {
     SNK_DEF("price", 34, Any);
     SNK_ROOTS(this, (Generator<Any, Any, Any>*) _dyn_co_Service_price_1, (Any) gen);
@@ -1467,7 +1458,7 @@ Any Service::named()
 }
 
 // L48: async def price(self, item):
-Generator<Any, Any, Any>* Dearer::_dyn_co_Dearer_price(Any item)
+Generator<Any, Any, Any>* Dearer::_dyn_co_Dearer_price(str item)
 {
     SNK_DEF("_dyn_co_Dearer_price", 48, Generator<Any, Any, Any>*);
 
@@ -1475,7 +1466,7 @@ Generator<Any, Any, Any>* Dearer::_dyn_co_Dearer_price(Any item)
 }
 
 // L48: async def price(self, item):
-Any Dearer::price(Any item)
+Any Dearer::price(str item)
 {
     SNK_DEF("price", 48, Any);
     SNK_ROOTS(this, (Generator<Any, Any, Any>*) _dyn_co_Dearer_price_1, (Any) gen);
@@ -1610,14 +1601,14 @@ SNK_SMALL Any no_awaitable()
             py::box(str("no_awaitable"))));
 }
 
-Generator<Any, Any, Any>* _dyn_co_inner_closure_6::operator()(Any k)
+Generator<Any, Any, Any>* _dyn_co_inner_closure_6::operator()(Int k)
 {
     SNK_DEF("_dyn_co_inner", 114, Generator<Any, Any, Any>*);
 
     return py::make<dynamic_coroutines_driven::_dyn_co_inner_gen>(n, k);
 }
 
-Any inner_closure_7::operator()(Any k)
+Any inner_closure_7::operator()(Int k)
 {
     SNK_DEF("inner", 114, Any);  SNK_ROOTS((Generator<Any, Any, Any>*) result_1, (Any) gen);
 
@@ -1634,11 +1625,11 @@ Any outer(Int n)
 {
     SNK_DEF("outer", 113, Any);
 
-    fn<Generator<Any, Any, Any>*(Any)> _dyn_co_inner = _dyn_co_inner_closure_6{n};
-    fn<Any(Any)> inner = inner_closure_7{_dyn_co_inner};  SNK_ROOTS(n, inner, (Any) result_1);
+    fn<Generator<Any, Any, Any>*(Int)> _dyn_co_inner = _dyn_co_inner_closure_6{n};
+    fn<Any(Int)> inner = inner_closure_7{_dyn_co_inner};  SNK_ROOTS(inner, (Any) result_1);
     // L117: return inner(n)
 
-    Any result_1 = inner(py::box(n));  SNK_KEEP(result_1); SNK_DROP(inner, n); SNK_CHECK_GC(117);
+    Any result_1 = inner(n);  SNK_KEEP(result_1); SNK_DROP(inner); SNK_CHECK_GC(117);
     return result_1;
 }
 
@@ -1759,12 +1750,10 @@ void snk_h_top()
             SNK_KEEP(drive_2); SNK_CHECK_GC(64);
     py::print(drive_2);  SNK_CHECK_GC(64);
     // L65: print(drive(Service(3).price("tea"), [5]), drive(Dearer(3).price("tea"), [5]))
-    Any price_1 = py::init(py::make<Service>(), 3)->price(py::box(str("tea")));
-            SNK_KEEP(price_1); SNK_CHECK_GC(65);
+    Any price_1 = py::init(py::make<Service>(), 3)->price("tea");  SNK_KEEP(price_1); SNK_CHECK(65);
     Any held65 = dynamic_coroutines_driven::drive(price_1, py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(held65); SNK_CHECK_GC(65);
-    Any price_2 = py::init(py::make<Dearer>(), 3)->price(py::box(str("tea")));
-            SNK_KEEP(price_2); SNK_CHECK_GC(65);
+    Any price_2 = py::init(py::make<Dearer>(), 3)->price("tea");  SNK_KEEP(price_2); SNK_CHECK(65);
     Any held65_2 = dynamic_coroutines_driven::drive(price_2, py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(held65_2); SNK_CHECK_GC(65);
     py::print_in_turn(held65, held65_2);  SNK_CHECK_GC(65);
@@ -2117,13 +2106,12 @@ void Service_Zudyn_co_Service_price::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->item);
-    py::trace(t, this->rate);
     py::trace(t, this->snk_h_from_it);
-    py::trace(t, this->tmp_1);
+    py::trace(t, this->rate);
     py::trace(t, this->awaited_1);
+    py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->inner_1);
 }
 
@@ -2192,8 +2180,8 @@ void _dyn_co_inner_gen::trace_fields(py::Tracer& t) const
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->n);
     py::trace(t, this->k);
-    py::trace(t, this->returned_1);
     py::trace(t, this->snk_h_from_it);
+    py::trace(t, this->returned_1);
     py::trace(t, this->awaited_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);

@@ -16732,7 +16732,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
   ignore (Ffi.libs m);
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
     List.iter (fun (f : Cdef.fn) ->
-        let fd = match (Syntax.Parse.module_ (Ffi.signature_text f)).body with
+        let fd = match (Syntax.Parse.module_once (Ffi.signature_text f)).body with
           | [ { s = A.FunctionDef fd; _ } ] -> fd
           | _ -> failwith "internal error: Ffi.signature_text" in
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in

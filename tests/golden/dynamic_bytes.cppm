@@ -79,7 +79,7 @@ struct Rec : Object {
 struct Free : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any data{};
+    bytes data{};
     list<Any> parts{};
     Any dyn_attrs_{};
 
@@ -211,7 +211,9 @@ inline const bool snk_dyn_Rec_registered_ = py::dyn::register_class(&snk_dyn_Rec
 
 // the names of class Free for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Free_fields_[] = {
-    py::dyn::any_field("data", [](Object* o) -> Any* { return &static_cast<Free*>(o)->data; }),
+    {"data", [](Object* o) -> Any { return py::box(static_cast<Free*>(o)->data); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Free*>(o)->data = py::stored<bytes>(o, x); }, true},
     {"parts", [](Object* o) -> Any { return py::box(static_cast<Free*>(o)->parts); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
         static_cast<Free*>(o)->parts = py::stored<list<Any>>(o, x); }},

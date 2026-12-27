@@ -18,10 +18,10 @@ file dynamic_chained_assignment.impl.cpp dynamic_chained_assignment.py
 86 18 print(a is b, z is b, o.p is a)
 f 27 91 5 f
 94 0 
-102 20 c = C()
-104 21 f(c, 1)
-105 22 c.x = "s"
+104 20 c = C()
+105 21 f(c, 1)
+106 22 c.x = "s"
 107 23 g = c.x = (1, 2)
-113 24 print(c.x is g, getattr(c, "x") is g)
-f 95 122 1 <module>
-126 0 
+112 24 print(c.x is g, getattr(c, "x") is g)
+f 95 121 1 <module>
+125 0 

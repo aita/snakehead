@@ -305,6 +305,10 @@ let deferring st (u : unit_) ~none f =
 (* Dynamic code reads [x] of module [m], which has no such name: CPython's AttributeError where that runs. The
    parts that follow it. *)
 exception Absent of string * string * string list
+(* The first such read in the first load of a program with the marker, which is that of an ordinary program and ends for it: not
+   before the flow of types has had its turn, which comes in that load alone (load_program_once) *)
+let absent_read : (string * exn) option ref = ref None
+let absent_ended = ref false   (* (the load ended for it) *)
 
 (* What a name stands for in a scope, as far as imports go: a module, another module's
    definition (the name the checker sees bound to it), or a local of the scope that hides
@@ -1702,11 +1706,14 @@ and live_operands st u env o (xs : A.expr list) =
 (* Whether a read of [x] of module [m] by [u] is left to run: only in dynamic code, and where CPython has not the
    name either (what Snakehead lacks stays an error). *)
 and absent st (u : unit_) m x =
-  Hashtbl.mem Types.dynamic_mods u.cname && not (String.starts_with ~prefix:"__" x)
+  (Hashtbl.mem Types.dynamic_mods u.cname || first_of_marked u) && not (String.starts_with ~prefix:"__" x)
   && (match find_file st m with
       | Some (path, _) when not (Stdmods.in_dir path) -> true
       | Some _ -> Stdmods.defines m x = Ok false
       | None -> false)
+
+and first_of_marked (u : unit_) =
+  Hashtbl.mem Types.marked_mods u.cname && Hashtbl.length Anys.some = 0 && not !Flow.solved && not (Flow.off ())
 
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
@@ -1739,6 +1746,9 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
       List.fold_left (fun (acc : A.expr) x -> { A.desc = A.Attribute (acc, x); loc = e.loc }) { A.desc = A.Name name; loc = e.loc } tail
     | None -> e
     | exception Absent (m, x, tail) ->
+      if first_of_marked u then begin
+        if !absent_read = None then absent_read := (try no_name e.loc m x with err -> Some (!Syntax.Diag.file, err))
+      end else
       Syntax.Diag.warn Syntax.Diag.Raises e.loc ~hint:"test hasattr() of the module first"
         "module %s has no name %s: AttributeError when it runs, as in CPython" m x;
       let at desc = { A.desc; loc = e.loc } in
@@ -3270,9 +3280,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
-    Anys.coarse := !runs > 30;
+    (* (with the solver's hints an error seldom spreads further than its own names) *)
+    Anys.coarse := !runs > (if !Flow.all_names then 60 else 30);
     Typed_loops.dropped := false;
-    Late_fields.start_run ();
+    Late_fields.start_run (); absent_read := None; absent_ended := false;
     let as_before = Anys.kept () in
     let once_more () = as_before (); last_reach := None; last_unreached := None in
     match load_program_once ~first:(!runs = 1) ~again ~project source with
@@ -3317,7 +3328,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         hints_wait := false;
         if !Dynamic.why then
           List.iter (fun (f, (l : A.loc), m, _) -> prerr_endline (Printf.sprintf "%s:%d:%d: not an ordinary program: %s" f l.line (l.col + 1) m)) (List.rev !Anys.failures);
+        if not (Flow.worth ()) then raise Turned_gave_up;
         Flow.all_names := true; Anys.flow_first := true;
+        (* (it reads a name that is not there, which only dynamic code may) *)
+        if !absent_ended then Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
         once_more ();
         go false
       end else
@@ -3388,7 +3402,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     else (Flow.all_names := true; Anys.flow_first := true;
           Fun.protect ~finally:(fun () -> Flow.all_names := false; Anys.flow_first := false) (fun () -> go false)) in
   let rec typed_more tries p =
-    let tried = if tries > Flow.rounds then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
+    (* (not after so many loads: few names are left that it could type) *)
+    let tried = if tries > Flow.rounds || !runs > 30 then [] else Hashtbl.fold (fun k () acc -> if Hashtbl.mem Flow.live k || Flow.candidate k then k :: acc else acc)
           (let t = Hashtbl.copy Anys.names in Hashtbl.iter (fun k () -> Hashtbl.replace t k ()) Flow.live; t) [] in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.support k) || Hashtbl.mem Flow.live k) tried in
     let tried = List.filter (fun k -> not (Hashtbl.mem Flow.rejected k)) tried in
@@ -3815,7 +3830,8 @@ and load_program_once ~first ~again ~project source : program =
         | [] -> m
         | is -> { m with items = is @ m.items }) modules in
     if !Implicit.active then begin
-      if Hashtbl.length Anys.added = 0 then Implicit.run_unseen ();
+      (* (with the solver's hints beside other errors too, which would take a load of their own) *)
+      if Hashtbl.length Anys.added = 0 || !Anys.flow_first then Implicit.run_unseen ();
       Implicit.run_postponed ~go_on:(Hashtbl.length Types.mixed_mods > 0) ()
     end;
     Check.recheck_attributes ();
@@ -3837,6 +3853,7 @@ and load_program_once ~first ~again ~project source : program =
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
      && whole_program ~project st root reached then
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
+  Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
   incr Flow.every_load; Types.converted := 0;
   let flow (units : Infer.unit_in list) =
     if not (!Anys.upgrading || !Flow.all_names) then ([], [])

@@ -113,39 +113,29 @@ void gen::snk_h_release()
 }
 
 // L3: def f(x):
-Any f(Any x)
+Int f(Int x)
 {
-    SNK_DEF("f", 3, Any);  SNK_ROOTS(x, (Any) tmp_1, (Any) tmp_4);
+    SNK_DEF("f", 3, Int);
 
-    // L4: if x % 3 == 0:
-    //         raise StopIteration(x, "why")
-    Any tmp_1 = py::dyn::mod(x, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(0)));  SNK_DROP(tmp_1); SNK_CHECK_GC(4);
-    if (tmp_2) {
+    if (x % 3 == 0) {
         // L5: raise StopIteration(x, "why")
-        SNK_RAISE(py::exception_with<StopIteration>(x, py::box(str("why"))), 5);
+        SNK_RAISE(py::exception_with<StopIteration>(py::box(x), py::box(str("why"))), 5);
     }
-    // L6: if x == 8:
-    //         raise StopIteration
-    bool tmp_3 = py::dyn::eq(x, py::box(Int(8)));  SNK_CHECK_GC(6);
-    if (tmp_3) {
+    if (x == 8) {
         // L7: raise StopIteration
         SNK_RAISE(py::exception_with<StopIteration>(), 7);
     }
-    // L8: return x * 10
-    Any tmp_4 = py::dyn::mul(x, py::box(Int(10)));  SNK_KEEP(tmp_4); SNK_DROP(x); SNK_CHECK_GC(8);
-    return tmp_4;
+    return x * 10;
 }
 
 // L11: def keep(x):
-SNK_SMALL bool keep(Any x)
+SNK_SMALL bool keep(Int x)
 {
-    SNK_DEF("keep", 11, bool);  SNK_ROOTS((Any) f_1);
+    SNK_DEF("keep", 11, bool);
 
     // L12: return f(x) != 10
-    Any f_1 = dynamic_map_function_stops::f(x);  SNK_KEEP(f_1); SNK_CHECK_GC(12);
-    bool tmp_1 = py::dyn::ne(f_1, py::box(Int(10)));  SNK_DROP(f_1); SNK_CHECK_GC(12);
-    return tmp_1;
+    Int f_1 = dynamic_map_function_stops::f(x);  SNK_CHECK(12);
+    return f_1 != 10;
 }
 
 // L23: def drain(it):
@@ -181,12 +171,13 @@ void main()
     // L33: drain(map(f, gen()))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Any(Any)>>(dynamic_map_function_stops::f,
+            fn<Int(Int)>>(dynamic_map_function_stops::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_1, py::dyn::from_iterator(py::make<dynamic_map_function_stops::gen>())});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
@@ -194,12 +185,13 @@ void main()
     // L34: drain(filter(keep, gen()))
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::keep>,
-            fn<bool(Any)>>(dynamic_map_function_stops::keep,
+            fn<bool(Int)>>(dynamic_map_function_stops::keep,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"keep", ps, 1}; return &info; }(),
-            [](const fn<bool(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
+            [](const fn<bool(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(34);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "filter",
             {tmp_3, py::dyn::from_iterator(py::make<dynamic_map_function_stops::gen>())});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
@@ -207,12 +199,13 @@ void main()
     // L35: drain(map(f, [1, 2, 3, 4, 5]))
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Any(Any)>>(dynamic_map_function_stops::f,
+            fn<Int(Int)>>(dynamic_map_function_stops::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_5,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
@@ -221,12 +214,13 @@ void main()
     // L36: m = map(f, [1, 2, 3, 4, 5, 6, 7])
     Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Any(Any)>>(dynamic_map_function_stops::f,
+            fn<Int(Int)>>(dynamic_map_function_stops::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
     Any m = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_7,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
@@ -243,12 +237,13 @@ void main()
     // L38: m = map(f, [1, 2, 3, 4, 5, 6, 7])
     Any tmp_8 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Any(Any)>>(dynamic_map_function_stops::f,
+            fn<Int(Int)>>(dynamic_map_function_stops::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_8); SNK_CHECK_GC(38);
     m = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_8,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),
@@ -272,12 +267,13 @@ void main()
     // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
     Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Any(Any)>>(dynamic_map_function_stops::f,
+            fn<Int(Int)>>(dynamic_map_function_stops::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_9,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
@@ -287,12 +283,13 @@ void main()
     Any snk_u = py::box(Int(20));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
-            fn<Any(Any)>>(dynamic_map_function_stops::f,
+            fn<Int(Int)>>(dynamic_map_function_stops::f,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"f", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_12); SNK_CHECK_GC(42);
+            [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_12); SNK_CHECK_GC(42);
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_12, py::box(list<Any>{py::box(Int(3)), py::box(Int(2))})});
             SNK_KEEP(tmp_13); SNK_CHECK_GC(42);
@@ -302,12 +299,13 @@ void main()
     // L43: k = filter(keep, [1, 2, 3, 4, 6, 7])
     Any tmp_15 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::keep>,
-            fn<bool(Any)>>(dynamic_map_function_stops::keep,
+            fn<bool(Int)>>(dynamic_map_function_stops::keep,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"keep", ps, 1}; return &info; }(),
-            [](const fn<bool(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return py::box(f(a[0])); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
+            [](const fn<bool(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
+             const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
     Any k = py::dyn::run(py::dyn::Op(49), "filter",
             {tmp_15,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4)),

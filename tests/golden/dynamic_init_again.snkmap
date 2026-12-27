@@ -11,18 +11,18 @@ file dynamic_init_again.impl.cpp dynamic_init_again.py
 f 25 34 5 __init__
 37 14 def main():
 49 15 for c in (A, B):
-59 16 o = [c][0](1)
-76 17 o.z = 5
-77 18 o.__init__(7, y=8)
-80 19 print(o.x, o.y, o.z)
-86 20 f = o.__init__
-87 21 f(3)
-89 22 print(o.x, o.y)
-94 23 try:
-95 24 o.__init__()
-l 95 96
-98 26 print(e)
-l 97 100
-f 38 103 14 main
-106 29 main()
-f 107 111 1 <module>
+58 16 o = [c][0](1)
+75 17 o.z = 5
+76 18 o.__init__(7, y=8)
+79 19 print(o.x, o.y, o.z)
+85 20 f = o.__init__
+86 21 f(3)
+88 22 print(o.x, o.y)
+93 23 try:
+94 24 o.__init__()
+l 94 95
+97 26 print(e)
+l 96 99
+f 38 102 14 main
+105 29 main()
+f 106 110 1 <module>

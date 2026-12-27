@@ -1,0 +1,4 @@
+snakehead-interface 1
+module itertools (../../stdlib/itertools.py)
+imports 
+cpp-interface 1e6d9998e6de5c214b3c848f0312cde3

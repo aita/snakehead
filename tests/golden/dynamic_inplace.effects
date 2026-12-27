@@ -2,7 +2,7 @@ main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Zer
 pick: noraise; noalloc
 Holder.__init__: noraise; may allocate: line 57 allocates a set
 V.__init__: noraise; noalloc
-V.__isub__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 67 runs a dynamic operation, which may do anything
-V.__or__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 71 runs a dynamic operation, which may do anything
+V.__isub__: noraise; may allocate: line 67 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+V.__or__: noraise; may allocate: line 71 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 74 calls main, which allocates a set (line 4)
 $start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 74 calls $init, which calls main, which allocates a set (line 4)
