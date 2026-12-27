@@ -9628,16 +9628,35 @@ Any call(Any f, std::initializer_list<Any> args)
 
 Int int_other(Any a) { return as_int(run(Op::Int, "", {a})); }
 double float_other(Any a) { return as_float(run(Op::Float, "", {a})); }
+bool is_tuple_other(const Any& a) { return is_tuple(a) || instance_of(a, &tuple_type); }
+Any abs_other(Any a) { return run(Op::Abs, "", {a}); }
 Any neg_other(Any a) { return run(Op::Neg, "", {a}); }
 
 // The commonest containers by their own types first, with an index as it comes: what asks a class for a method or an Enum for
 // its value, and what raises, comes after all of them, in a function of its own (this one then saves no register)
 [[gnu::noinline]] Any getitem_rest(Any a, Any key);
+// The item of an array at i; false where it has none there
+SNAKEHEAD_INLINE bool array_at(const Any& a, std::int64_t i, Any& out)
+{
+    const auto* const o = static_cast<const ArrayObject*>(a.object_unchecked());
+    if (o->code != 'd')
+        return array_read(a, i, out);
+    const Locked hold(o);
+    if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(o->count()))
+        return false;
+    double x;
+    std::memcpy(&x, o->items.begin() + i * 8, sizeof x);
+    out = Any::of_float(x);
+    return true;
+}
 Any getitem_other(Any a, Any key)
 {
     if (two_small(key, key)) [[likely]] {
         const std::int64_t i = key.int_value().value();
-        if (a.type() == &tuple_type) {
+        if (a.type() == &ArrayObject::descriptor) {
+            if (Any x; array_at(a, i, x)) [[likely]]
+                return x;
+        } else if (a.type() == &tuple_type) {
             const auto& items = static_cast<ListObject<Any>*>(a.object_unchecked())->items;
             if (static_cast<std::uint64_t>(i) < items.size()) [[likely]]
                 return items[static_cast<std::size_t>(i)];
@@ -9648,9 +9667,14 @@ Any getitem_other(Any a, Any key)
         } else if (a.type() == &ByteArrayObject::descriptor) {
             if (const std::int64_t b = bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).at_or_none(i); b >= 0) [[likely]]
                 return Any::of_int(Int(b));
-        } else if (a.type() == &ArrayObject::descriptor) {
-            if (Any x; array_read(a, i, x)) [[likely]]
-                return x;
+        }
+    }
+    // (an object of a class of the program's own: none of the types that the rest asks for)
+    if (a.kind() == Kind::Class) {
+        if (const Answer* const m = answer_of("__getitem__"_site, a); m->plain && m->nparams == 1 && !m->of_tuple) {
+            Asking asking;
+            const Any r = m->call(a.object_unchecked(), &key);
+            return said_no(asking, r) ? (not_subscriptable(a), Any()) : r;
         }
     }
     return getitem_rest(a, key);
@@ -9691,7 +9715,7 @@ Any getitem_rest(Any a, Any key)
                                         }});
         if (v.type() != &unbound_desc) [[likely]]
             return v;
-    } else if (const Answer* const m = answer_of("__getitem__"_site, a); m->plain && m->nparams == 1 && namedtuple_table(a) == nullptr) {
+    } else if (const Answer* const m = answer_of("__getitem__"_site, a); m->plain && m->nparams == 1 && !m->of_tuple) {
         // (eval's other tests are of the runtime's own types)
         Asking asking;
         const Any r = m->call(a.object_unchecked(), &key);
@@ -9709,8 +9733,13 @@ void setitem_other(Any a, Any key, Any v)
             && bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).set_if_there(i, static_cast<std::uint8_t>(b))) [[likely]]
             return;
     }
-    if (a.type() == &ArrayObject::descriptor && is_index(key))
+    if (a.type() == &ArrayObject::descriptor && is_index(key)) {
+        // (a float into an array of 'd', at a place that it has)
+        if (auto* const o = static_cast<ArrayObject*>(a.object_unchecked()); v.type() == &float_type && o->code == 'd' && two_small(key, key)) [[likely]]
+            if (const LockedWrite hold(o); static_cast<std::uint64_t>(key.int_value().value()) < static_cast<std::uint64_t>(o->count())) [[likely]]
+                return detail::array_save(o->items.begin(), o->shift, key.int_value().value(), std::bit_cast<std::uint64_t>(v.float_value()));
         return array_setitem(a, key, v, array_host);
+    }
     return setitem_rest(a, key, v);
 }
 void setitem_rest(Any a, Any key, Any v)

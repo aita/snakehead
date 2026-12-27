@@ -2440,6 +2440,24 @@ inline Any* item_of(const Any& a, const Any& key)
     }
     return nullptr;
 }
+// abs(a)
+Any abs_other(Any a);
+inline Any absolute(Any a)
+{
+    if (a.type() == &float_type)
+        return Any::of_float(std::fabs(a.float_value()));
+    return abs_other(a);
+}
+// isinstance(a, tuple): a tuple, or an object of a class that is one (a NamedTuple)
+bool is_tuple_other(const Any& a);
+inline bool is_tuple_value(Any a)
+{
+    if (a.type() == &tuple_type)
+        return true;
+    if (a.type() == &int_type || a.type() == &float_type) [[likely]]
+        return false;
+    return is_tuple_other(a);
+}
 Any getitem_other(Any a, Any key);
 inline Any getitem(Any a, Any key)
 {
