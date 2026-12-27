@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built, on by default on x86-64 Linux** (checked 2026-12-26). Everywhere else the VM
-interprets; arm64 and macOS are planned for 0.5 (section 8). Section 9 is proposed, for after 0.4: tiers above this JIT, and
+interprets; arm64 and macOS are planned for 0.5 (section 8). Section 9 is a design for after 0.4: tiers above this JIT, and
 it beside compiled code.
 
 The register VM ([microcontroller.md](microcontroller.md)) has a baseline JIT on x86-64 Linux: one
@@ -474,7 +474,7 @@ and Windows mostly work around faults. Neither was tried.
 
 ## 9. After 0.4: tiers, and a JIT beside compiled code
 
-**Status: proposed, nothing built** (2026-12-27). The points of 9.1 are the owner's; the rest is **[Proposed]**.
+**Status: nothing built** (2026-12-27). Decided is what 9.10 says; the points of 9.1 are the owner's; the rest is **[Proposed]**.
 Marks: **measured** (in these pages, linked), **read** (in the code at `eb2095e7`), *est.* (a guess, to be measured).
 
 **In short.** The baseline JIT stays as it is and becomes the middle one of three tiers. The interpreter and it write down which types come by; an optimising
@@ -503,7 +503,7 @@ Sections 2 to 4 describe it. For what follows these matter (**read**, but where 
 - **`Any`s are unpacked and packed at each operation.** The one exception is the compiler's: an innermost loop written twice, by types guessed from what the loop
   does ([dynamic-speed.md](dynamic-speed.md), 5). It does not reach values that come out of lists, attributes and calls.
 - It compiles on the program's own thread, needs a clang when the VM is built, is for x86-64 Linux alone (arm64 and macOS: 0.5), writes each fast path a second time,
-  and has no unwind information (section 7). The VM runs one thread, and a program with `threading` loads no modules.
+  and has no unwind information (section 7). The VM runs one thread, and a program with `threading` loads no modules (9.11).
 
 ### 9.3 The tiers
 
@@ -572,7 +572,7 @@ Built: [vm-in-programs.md](vm-in-programs.md), section 3. What an optimising JIT
 
 | | today | then |
 |---|---|---|
-| **where a function lives** | a loaded module in the VM, the program's in C++ | the same, by module; a build option puts a dynamic module of the program's on the VM. Not both forms of one function: its module's variables, `is` of the function and the way back from optimised code are on one side |
+| **where a function lives** | a loaded module in the VM, the program's in C++ | the same, by module; the project file names the dynamic modules of the program's that go on the VM (after step 2). Not both forms of one function: its module's variables, `is` of the function and the way back from optimised code are on one side |
 | **calls** | 83 ns from the program to the module, 77 the other way (**measured**), by name and `Any`s | the callee in the instruction's cell, and the function that takes a context and `Any`s ([loading.md](loading.md), 4) called at once. Later, for typed functions of ints, floats and objects, one that takes them as they are; the guard has tested them |
 | **layouts** | strs, ints, typed lists and exceptions are the same objects. An `Any` is 16 bytes in C++ and a word in the VM; a list of `Any`s that has crossed has C++'s form, and each operation on it calls the runtime | stencils and optimised code for a list in C++'s form; a field of a compiled class by its offset, which the compiler writes into the class's table with the field's type. Neither changes a layout |
 | **exceptions** | pending in one context; each side tests after a call | the same. Nothing unwinds a machine stack, so no tables are needed for a right result, only for debuggers (section 7) and on Windows (section 8) |
@@ -596,7 +596,7 @@ the module runs interpreted or is compiled to C++, with the same results.
 | an emitter and a register allocator of the VM's own, in C++ | nothing to wait for | x86-64 and arm64 by hand; to be thrown away once the next row exists |
 | MIR and its native back end | decided: "it comes with MIR" (SPEC.md 10). One set of passes for the JIT, the C compiler and native code | **neither the back end nor an optimising pass exists** (**read**, `backend/`: an interpreter, WebAssembly and C). It is Python, so the VM would hold it compiled; its size and its time for a function are not known |
 
-Proposed: the third for the optimiser, and steps 0 to 3 before it, which need none. The baseline keeps its stencils: a compile there must stay at some tens of microseconds.
+Decided: the third for the optimiser (9.10), and steps 0 to 3 before it, which need none. The baseline keeps its stencils: a compile there must stay at some tens of microseconds.
 
 ### 9.9 Steps
 
@@ -617,13 +617,27 @@ If step 0 shows little, 5 is still worth doing for loaded modules, and the recor
 
 **Not to do**: inference over the program in the VM; a second JIT for source; both forms of one function; proofs from an image taken as true; an exit in the middle of an instruction.
 
-### 9.10 To decide
+### 9.10 Decided
 
-1. **The order.** SPEC.md 10 has the recorded build before the JIT. Proposed: it stays; steps 0 and 1 come first and serve both.
-2. **The optimiser waits for MIR's native back end** (proposed), or the VM gets an emitter of its own before that.
-3. **A run from source without inference over the program**, for dynamic modules: a faster start against a slower first second. Proposed as an option, the default as now until its gain is measured.
-4. **The program's own dynamic modules on the VM**: named one by one in the project file (proposed, and only after step 2), or never, the JIT staying with loaded modules.
-5. **Threads.** The VM runs one. A program with `threading` would get nothing of all this until the VM's state is one for each thread, which is a piece of work of its own. Proposed: not part of this.
+By the owner, 2026-12-27:
+
+1. **The order** of SPEC.md 10 stays: the build from a recorded run before the JIT. Steps 0 and 1 come first and serve both, with one record.
+2. **The optimiser waits for MIR's native back end.** The VM gets no emitter of its own before that.
+3. **A run from source without inference over the program** is an option, for dynamic modules. The default stays as it is until the gain is measured.
+4. **The program's own dynamic modules on the VM**: named one by one in the project file, and only after step 2.
+5. **Threads** are not part of this work, and it must not stand in their way (9.11). Threads in the VM are an item of their own, for 0.5 or later (SPEC.md 10), so that a program with `threading` does not stay without the VM and its JIT.
+
+### 9.11 Threads: what this work keeps open
+
+Today the VM runs one thread. The frames, the registers and their counts (`nframes`, `regs_used`, `return_count`) are one for the whole VM, and their addresses are in the stencils (section 2, "Threads"). The item
+of its own makes them one record a thread, reached from the frame or the context. Until then, for what is built here (**[Proposed]**):
+
+- **New code adds no such address.** What a thread has of its own (the second count's step, an exit's scratch room, the exception pending) is reached from the frame.
+- **The record and the counts may be written by two threads at once**: each entry is one word, a class and what belongs to it together, as a cell is now. A lost count or bit costs time alone, since the record is never a proof.
+- **Code is made known when it is whole**, under the lock that whoever compiles holds, as now.
+- **A thread can be stopped at every safe point of optimised code**, with its references in VM registers (9.6). So a collection on another thread needs no more than one on its own.
+- **Leaving code that is no longer true** changes `jret` in the frames of every thread, so it is done while the others are stopped.
+- **What a guard proved of an object that other threads can reach ends at a safe point**, and its fields are read again there.
 
 ## Optimisations to take up
 
