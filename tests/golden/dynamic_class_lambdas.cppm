@@ -137,7 +137,7 @@ struct P : Object {
     Any dyn_attrs_{};
 
     // L92: def x(self, a):
-    virtual Any x(Int a);
+    virtual Any x(Any a);
 
     // L95: def y(self):
     SNK_SMALL str y();
@@ -167,7 +167,7 @@ struct U : T {
     static const py::Descriptor descriptor;
 
     // L113: def x(self, a):
-    SNK_SMALL Any x(Int a) override;
+    SNK_SMALL Any x(Any a) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -250,10 +250,10 @@ Any f(L* o);
 list<Any> g(Any q);
 
 // L103: def other(self, a):
-SNK_SMALL Any other(Any self, Any a);
+SNK_SMALL std::pair<str, Int> other(T* self, Int a);
 
 // L125: def k(o):
-Any k(P* o);
+SNK_SMALL Any k(Any o);
 
 // L7: lambda self, o:
 struct lambda_closure_0 {

@@ -2,8 +2,6 @@
 # snakehead: dynamic
 """__getitem__ and __setitem__ of a class: called where an index is, with ints by what goes through an object that has no
 __iter__, and with anything where the object has gone into what is not followed."""
-import copy
-import json
 import operator
 
 
@@ -106,7 +104,7 @@ class Added:
 
 
 def anything(x):
-    return json.loads(json.dumps([x]))[0]
+    return [x, "s", 2.5, None][0]
 
 
 def index_any(box, k):
@@ -144,7 +142,7 @@ print([x for x in ByInt()], ByStr()["a"], both[1, 2], both[3], both.last, both.v
 print(any(Asked()), all(Asked()), takes(*Spread()))
 first, second = Unpacked()
 print(first, second, index_any(Hidden(), (1, "t")), hidden.at, hidden.v, update, dropped.gone)
-print(operator.getitem(library, "ab"), library.at, added.held, copy.copy(ByInt())[1])
+print(operator.getitem(library, "ab"), library.at, added.held, ByInt()[1])
 seen = Seen()
 seen["A"] = 1
 print(list(seen), 1 in seen, seen.log)

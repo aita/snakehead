@@ -144,7 +144,8 @@ it did not accept. A try is taken when its load has no error and no name would b
 - In a try a name is not made an `Any` because no call of its function is seen, or because a dynamic operation may
   reach its method by name, where its type is a built-in type, a class or None: the solver saw those calls, and
   such a call converts its arguments to exactly those. Any other type there (a list, a `Callable`) stays an `Any`,
-  and so does a function that is itself a value in an `Any`, and a list or tuple that an `Any` would have to copy.
+  and so does a list or tuple that an `Any` would have to copy. (A function that is itself a value in an `Any` keeps its types: what calls it
+  there is among the calls that the solver saw, or its parameters would hold anything.)
 
 **The cost** is one load more where every name tried is taken, some more where names go back, and the load before
 the tries again where none is taken. The solver itself takes 1 to 10 ms on the programs below.
