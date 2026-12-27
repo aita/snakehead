@@ -7460,6 +7460,9 @@ Word pickle_facts(Word type)
                 special += std::string(n) + " ";
     if (class_attr(c, "__slots__") != nullptr)
         special += "__slots__ ";
+    for (const auto& [m, kind] : c->members)
+        if (kind == 5)   // (is_property)
+            special += "=" + std::string(m) + " ";
     out.append(of_str(str(std::string_view(special))));
     std::string modules;
     for (const VClass* k = c; k != nullptr; k = k->base_vc)
@@ -7468,7 +7471,7 @@ Word pickle_facts(Word type)
     for (const std::string_view f : c->fields)
         if (!f.starts_with("<")) {
             out.append(of_str(str(f)));
-            out.append(box_bool(c->set_slot < 0));
+            out.append(box_bool(true));   // (the image does not say which of them an object may lack)
         }
     return wp(out.object());
 }

@@ -9,7 +9,7 @@
 - As many streams of objects (tests/pickle/shapes.py), read by tests/pickle/objects.py: where both give a value it is the same one, read by
   typed code; where CPython gives one Snakehead may refuse it, with a message (what a field's hint does not take, an attribute that is
   missing): the test counts these, and an undamaged stream is none of them.
-- tests/pickle/edges.py on each engine: its lines are those of edges.txt (--update writes them), where a refusal names its reason.
+- tests/pickle/edges.py and reached.py on each engine: their lines are those of edges.txt and reached.txt (--update writes them), where a refusal names its reason.
 - Where Snakehead's differs on purpose, `allowed` says how; a line that no rule allows fails the test. It never ends the program.
 
 With --sanitize address shvm and the compiled program are built under Clang's AddressSanitizer. Not in the CI.
@@ -93,8 +93,8 @@ def streams(n: int, seed: int) -> list[bytes]:
 def object_streams(n: int, seed: int) -> tuple[list[bytes], int]:
     """Streams of objects: the undamaged ones first, and how many these are"""
     sys.path.insert(0, str(HERE))
-    import shapes  # type: ignore[import-not-found]
-    whole = [pickle.dumps(v, p) for v in shapes.made() for p in range(6)]
+    import made  # type: ignore[import-not-found]
+    whole = [pickle.dumps(v, p) for v in made.made() for p in range(6)]
     r = random.Random(seed)
     return whole + [damaged(r, whole) for _ in range(n)], len(whole)
 
@@ -139,12 +139,14 @@ def main() -> int:
     ap.add_argument("--compiled", action="store_true", help="the program compiled to C++ too")
     ap.add_argument("--fuzz", type=int, default=20000, metavar="N")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--update", action="store_true", help="write tests/pickle/edges.txt")
+    ap.add_argument("--update", action="store_true", help="write tests/pickle/edges.txt and reached.txt")
     args = ap.parse_args()
     require_oracle("tests/pickle_test.py")
     out = ROOT / "build" / "pickle_tests"
     out.mkdir(parents=True, exist_ok=True)
 
+    # (the order of strs in a set)
+    os.environ["PYTHONHASHSEED"] = os.environ["SNAKEHEAD_HASH_SEED"] = "0"
     env = dict(os.environ)
     shvm = args.shvm.resolve() if args.shvm else None
     if shvm is None:
@@ -155,7 +157,7 @@ def main() -> int:
             print(b.stdout + b.stderr + "FAIL: shvm does not build")
             return 1
         shvm = Path(b.stdout.strip().splitlines()[-1])
-    failures = edges(args, shvm, out, env)
+    failures = edges("edges", args, shvm, out, env) + edges("reached", args, shvm, out, env)
     for program in ("streams", "objects"):
         source = HERE / f"{program}.py"
         whole = 0
@@ -198,13 +200,13 @@ def main() -> int:
     return 1 if failures else 0
 
 
-def edges(args: argparse.Namespace, shvm: Path, out: Path, env: dict[str, str]) -> int:
-    """tests/pickle/edges.py on each engine"""
-    text = HERE / "edges.txt"
-    command = [str(args.snakehead), "vm", "edges.py", "-o", str(out / "edges.shbc"), "--run"]
+def edges(program: str, args: argparse.Namespace, shvm: Path, out: Path, env: dict[str, str]) -> int:
+    """A program of tests/pickle on each engine, against its text"""
+    text = HERE / f"{program}.txt"
+    command = [str(args.snakehead), "vm", f"{program}.py", "-o", str(out / f"{program}.shbc"), "--run"]
     runs = [("vm", subprocess.run(command, cwd=HERE, capture_output=True, text=True, env=dict(env, SNAKEHEAD_SHVM=str(shvm))))]
     if args.compiled:
-        runs.append(("cpp", subprocess.run([str(args.snakehead), "run", "edges.py", "-o", str(out / "edges")], cwd=HERE, capture_output=True, text=True, env=env)))
+        runs.append(("cpp", subprocess.run([str(args.snakehead), "run", f"{program}.py", "-o", str(out / program)], cwd=HERE, capture_output=True, text=True, env=env)))
     if args.update:
         text.write_text(runs[0][1].stdout, encoding="utf-8")
     failures = 0
@@ -212,7 +214,7 @@ def edges(args: argparse.Namespace, shvm: Path, out: Path, env: dict[str, str]) 
         # (what an attribute of an Enum's says is each engine's own)
         want, got = ([line for line in t.splitlines() if not line.startswith("an Enum's member")] for t in (text.read_text(encoding="utf-8"), run.stdout))
         failures += run.returncode != 0 or want != got
-        print(f"edges, {engine}: " + ("as edges.txt" if run.returncode == 0 and want == got else f"FAIL\n{run.stderr[-2000:]}"
+        print(f"{program}, {engine}: " + (f"as {program}.txt" if run.returncode == 0 and want == got else f"FAIL\n{run.stderr[-2000:]}"
               + "\n".join(f"- {a}\n+ {b}" for a, b in zip(want, got) if a != b)))
     return failures
 

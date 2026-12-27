@@ -9977,7 +9977,7 @@ Any facts(const Any& type)
     }
     const std::uint8_t made = chain.front()->generated;
     list<Any> out;
-    out.append(of_str(str(std::string_view(exception ? "exception" : (made & data_tuple_bit) != 0 ? "namedtuple" : (made & no_dict) != 0 ? "slots" : (made & data_frozen) != 0 ? "frozen" : "object"))));
+    out.append(of_str(str(std::string_view(exception ? "exception" : (made & data_tuple_bit) != 0 ? "namedtuple" : (made & no_dict) != 0 ? "slots" : type.type_value()->kind == Kind::Value ? "value" : (made & data_frozen) != 0 ? "frozen" : "object"))));
     std::string special;
     for (const ClassTable* t : chain) {
         for (std::uint16_t i = 0; i < t->nmethods; i++)
@@ -9986,6 +9986,8 @@ Any facts(const Any& type)
         for (std::uint16_t i = 0; i < t->nattrs; i++)
             if (std::string_view(t->attrs[i].name) == "__slots__")
                 special += "__slots__ ";
+            else if (t->attrs[i].set == &property_set)
+                special += "=" + std::string(t->attrs[i].name) + " ";
     }
     out.append(of_str(str(std::string_view(special))));
     std::string modules;

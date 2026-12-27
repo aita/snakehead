@@ -55,8 +55,9 @@ It writes and reads CPython's format, protocols 0 to 5, 5 by default.
   3. A class with a `__setstate__` of its own has a "set" bit for each field, which the compiler has already for fields that `__init__` may leave out: a read there is
      CPython's `AttributeError`.
   4. Before code of the program runs in the middle of a load (`__setstate__`, `__hash__`, `__eq__`, a function a `__reduce__` named), its arguments are
-     walked for an unfinished object of a class without those bits. Only where one is within reach, it is an `UnpicklingError` that names both classes
-     and the way out: a `__setstate__` of the unfinished one's class, or a `__reduce__`. CPython runs the code.
+     walked for an unfinished object of a class without those bits. Only where one is within reach, it is an `UnpicklingError` that names it. CPython runs the
+     code. A key is asked again later, when another is compared with it: so all that a key reaches is remembered, and what the stream puts into one of these afterwards is walked too. Each
+     object is walked once.
   5. **A `__setstate__` that only stores what it is given runs all the same**: the usual tree, whose nodes refer to their parent. The compiler sees
      that the method (and what it calls of its own class) takes values out of the state, tests their types and puts them into fields of `self`, and does
      nothing else: it reads no other object's field, compares, hashes and shows nothing, and calls nothing of the program. No one can then see that

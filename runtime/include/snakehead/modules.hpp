@@ -376,7 +376,8 @@ SNAKEHEAD_EXPORT namespace snakehead::pickle {
 
 Any classes();               // the types, a list
 Any blank(const Any& type);  // an object of the class with no field set, or None where none can be made
-// [what the class is ("object", "namedtuple", "slots", "exception", "frozen": a frozen dataclass), its special methods' and __slots__' names in one str,
+// [what the class is ("object", "namedtuple", "slots", "exception", "frozen": a frozen dataclass, "value": one of numbers, held by value), its special methods' and __slots__' names and its
+// properties', each of these after a "=", in one str,
 // its module and its bases' in another, then of each field, a base's first, its name and whether every object has it]; None of another type
 Any facts(const Any& type);
 

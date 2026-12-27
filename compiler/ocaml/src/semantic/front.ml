@@ -2137,27 +2137,14 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
   let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
   if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
-  (* a program that loads pickles: a stream names a class of any of its modules, used or not. And pickle is told
-     which modules are the program's: it takes no object of another's by its private fields *)
+  (* pickle is told which modules are the program's: it takes no object of another's by its private fields *)
   let own (u : unit_) = not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) in
   List.iter (fun (p : unit_) ->
       if p.pyname = "pickle" && Stdmods.in_dir p.path then begin
         let names = List.filter_map (fun (u : unit_) -> if not (own u) then None else Some (if u == root then "__main__" else u.pyname)) st.order in
         p.ast <- { A.body = List.map (fun (s : A.stmt) -> match s.s with
             | A.Assign ([ { desc = A.Name "_program_modules"; _ } ] as t, v) -> { s with s = A.Assign (t, { v with desc = A.Constant (A.Str (String.concat " " names)) }) }
-            | _ -> s) p.ast.body };
-        let loads n = List.mem n [ "load"; "loads"; "Unpickler" ] in
-        let is_load (e : A.expr) = match e.desc with A.Attribute (_, n) | A.Name n -> loads n | _ -> false in
-        let rec uses (s : A.stmt) =
-          List.exists (W.exists_expr is_load) (W.stmt_exprs s)
-          || List.exists (List.exists uses) (W.blocks s)
-          || (match s.s with
-              | A.FunctionDef f -> List.exists uses f.body
-              | A.ClassDef c -> List.exists uses c.cbody
-              | A.ImportFrom (Some "pickle", names, _) -> List.exists (fun (a : A.alias) -> loads a.aname) names
-              | _ -> false) in
-        if List.exists (fun (u : unit_) -> own u && List.exists uses u.ast.body) st.order then
-          List.iter (fun (u : unit_) -> if own u then Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order
+            | _ -> s) p.ast.body }
       end) st.order;
   (* what a host finds by name: the public names of the registered modules *)
   List.iter (fun (u : unit_) ->
@@ -2176,6 +2163,9 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
               else if (W.is_module_statement ~first:(i = 0) s && W.is_main_guard s = None)
                    && (W.main_block s = None || u == root) then
                 visit_stmt u s) u.ast.body)) st.order;
+  (* pickle.loads reached, by whatever name the program calls it: a stream names a class of any module of the program *)
+  if (match Hashtbl.find_opt st.units "pickle" with Some p -> Stdmods.in_dir p.path && Hashtbl.mem seen ("pickle", "loads") | None -> false) then
+    List.iter (fun (u : unit_) -> if own u then Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
   (* bisect's and heapq's functions for objects (Check.objects_function), where the program has a class
      whose objects are ordered *)
   let ordered (s : A.stmt) = match s.s with

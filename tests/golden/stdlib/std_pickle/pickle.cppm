@@ -52,7 +52,8 @@ using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::bytearray, 
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "cls\000namedtuple\000frozen\000why\000date\000fields\000needed\000kind\000obj\000items\000at\000end\000size\000one\000many\000note\000proto\000bin\000fix_imports\000framing\000buf\000chunks\000memo\000kept\000todo\000names\000dump\000commit_frame\000write_large_bytes\000memoize\000write_get\000save\000save_long\000save_str\000save_bytes\000save_bytearray\000save_tuple\000save_object\000save_type\000save_reduce\000save_nested\000write_name\000save_global\000start_items\000one_by_one\000whole\000actions\000data\000pos\000encoding\000errors\000stack\000metastack\000open\000clean\000copied\000load\000make\000finish\000put\000copies\000shared_list\000again\000check_key\000read\000read_bytes\000read_number\000read_size\000read_line\000underflow\000pop\000top\000pop_mark\000make_tuple\000other\000load_proto\000load_frame\000load_none\000load_true\000load_false\000load_int\000load_long\000load_long1\000load_long4\000load_float\000load_binfloat\000push_string\000load_string\000load_binstring\000load_short_binstring\000load_unicode\000load_binunicode\000load_binunicode8\000load_short_binbytes\000load_binbytes\000load_binbytes8\000load_bytearray8\000load_next_buffer\000load_readonly_buffer\000load_tuple\000load_empty_tuple\000load_tuple1\000load_tuple2\000load_tuple3\000load_empty_list\000load_list\000load_append\000load_appends\000add_items\000load_empty_dict\000load_dict\000load_setitem\000load_setitems\000set_items\000load_empty_set\000load_additems\000load_frozenset\000load_pop\000load_pop_mark\000load_dup\000load_get\000load_put\000load_binput\000load_long_binput\000find_class\000load_global\000load_stack_global\000load_reduce\000reconstruct\000load_newobj\000load_newobj_ex\000make_object\000load_inst\000load_obj\000load_build\000extension\000load_ext1\000load_ext2\000load_ext4\000load_persid\000load_binpersid\000";
+        "cls\000namedtuple\000value\000frozen\000why\000date\000fields\000needed\000properties\000kind\000obj\000items\000at\000end\000size\000one\000many\000note\000proto\000bin\000fix_imports\000framing\000buf\000chunks\000memo\000kept\000todo\000names\000dump\000commit_frame\000write_large_bytes\000memoize\000write_get\000save\000save_long\000save_str\000save_bytes\000save_bytearray\000save_tuple\000save_object\000save_type\000save_reduce\000save_nested\000write_name\000save_global\000start_items\000one_by_one\000whole\000actions\000data\000pos\000encoding\000errors\000stack\000metastack\000open\000loose\000clean\000copied\000load\000make\000held_by_tuple\000check_values\000finish\000put\000copies\000shared_list\000again\000check_key\000check_added\000read\000read_bytes\000read_number\000read_size\000read_line\000underflow\000pop\000top\000pop_mark\000make_tuple\000other\000load_proto\000load_frame\000load_none\000load_true\000load_false\000load_int\000load_long\000load_long1\000load_long4\000load_float\000load_binfloat\000push_string\000load_string\000load_binstring\000load_short_binstring\000load_unicode\000load_binunicode\000load_binunicode8\000load_short_binbytes\000load_binbytes\000load_binbytes8\000load_bytearray8\000load_next_buffer\000load_readonly_buffer\000load_tuple\000load_empty_tuple\000load_tuple1\000load_tuple2\000load_tuple3\000load_empty_list\000load_list\000load_append\000load_appends\000add_items\000load_empty_dict\000load_dict\000load_setitem\000load_setitems\000set_items\000load_empty_set\000load_additems\000load_frozenset\000load_pop\000load_pop_mark\000load_dup\000load_get\000load_put\000load_binput\000load_long_binput\000find_class\000load_global\000load_stack_global\000load_reduce\000call\000reconstruct\000load_newobj\000load_newobj_ex\000make_object\000load_inst\000load_obj\000load_build\000extension\000load_ext1\000load_ext2\000load_ext4\000load_persid\000load_binpersid\000";
+Any _method_of(Any cls, Any name);
 Any _class_of(Any cls);
 Any _find(Any module_, Any name);
 Any _raw_unicode_escape(Any s);
@@ -65,6 +66,8 @@ Any _escape_decode(Any s);
 Any _codecs_encode(Any s, Any encoding, Any errors);
 Any _getattr(Any cls, Any name);
 void _reconstructor(Any cls, Any base, Any state_);
+void _only_ints(Any items);
+Any _held(Any x);
 Any _call(Any func, Any args);
 
 }  // namespace snk::pickle
@@ -146,11 +149,13 @@ struct Class_ : Object {
     static const py::Descriptor descriptor;
     Any cls{};
     Any namedtuple{};
+    Any value{};
     Any frozen{};
     Any why{};
     Any date{};
     Any fields{};
     Any needed{};
+    Any properties{};
     Any dyn_attrs_{};
 
     void init_(Any cls, Any facts);
@@ -169,6 +174,8 @@ inline constexpr py::FieldType Class_Zutypes_[] =
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Class_Zumembers_[] =
         {{0, py::MemberKind::Field, 1038, &Class_Zutypes_[0],
@@ -176,26 +183,30 @@ inline constexpr py::Member Class_Zumembers_[] =
         0, nullptr}, {4, py::MemberKind::Field, 1038, &Class_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Class_, namedtuple) - py::object_offset_of<Class_>), 0,
         0, 0, 0, nullptr}, {15, py::MemberKind::Field, 1038, &Class_Zutypes_[2],
+        static_cast<std::uint32_t>(offsetof(Class_, value) - py::object_offset_of<Class_>), 0, 0, 0,
+        0, nullptr}, {21, py::MemberKind::Field, 1038, &Class_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Class_, frozen) - py::object_offset_of<Class_>), 0, 0,
-        0, 0, nullptr}, {22, py::MemberKind::Field, 1038, &Class_Zutypes_[3],
+        0, 0, nullptr}, {28, py::MemberKind::Field, 1038, &Class_Zutypes_[4],
         static_cast<std::uint32_t>(offsetof(Class_, why) - py::object_offset_of<Class_>), 0, 0, 0,
-        0, nullptr}, {26, py::MemberKind::Field, 1038, &Class_Zutypes_[4],
+        0, nullptr}, {32, py::MemberKind::Field, 1038, &Class_Zutypes_[5],
         static_cast<std::uint32_t>(offsetof(Class_, date) - py::object_offset_of<Class_>), 0, 0, 0,
-        0, nullptr}, {31, py::MemberKind::Field, 1038, &Class_Zutypes_[5],
+        0, nullptr}, {37, py::MemberKind::Field, 1038, &Class_Zutypes_[6],
         static_cast<std::uint32_t>(offsetof(Class_, fields) - py::object_offset_of<Class_>), 0, 0,
-        0, 0, nullptr}, {38, py::MemberKind::Field, 1038, &Class_Zutypes_[6],
+        0, 0, nullptr}, {44, py::MemberKind::Field, 1038, &Class_Zutypes_[7],
         static_cast<std::uint32_t>(offsetof(Class_, needed) - py::object_offset_of<Class_>), 0, 0,
-        0, 0, nullptr}};
-inline constexpr std::uint16_t Class_Zuby_name_[] = {0, 4, 5, 2, 1, 6, 3};
+        0, 0, nullptr}, {51, py::MemberKind::Field, 1038, &Class_Zutypes_[8],
+        static_cast<std::uint32_t>(offsetof(Class_, properties) - py::object_offset_of<Class_>), 0,
+        0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Class_Zuby_name_[] = {0, 5, 6, 3, 1, 7, 8, 2, 4};
 inline constexpr py::MemberRef Class_Zuvars_[] =
-        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}};
-inline constexpr py::TypeTable Class_Zutable_{reflect_pool_, Class_Zumembers_, Class_Zuby_name_, 7,
-        nullptr, nullptr, nullptr, 0, Class_Zuvars_, 7, 1};
+        {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}};
+inline constexpr py::TypeTable Class_Zutable_{reflect_pool_, Class_Zumembers_, Class_Zuby_name_, 9,
+        nullptr, nullptr, nullptr, 0, Class_Zuvars_, 9, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
-// L185: class _Step:
+// L194: class _Step:
 // A value of which a part is still to be written.
 struct Step_ : Object {
     static const py::GcType gc_type;
@@ -231,23 +242,23 @@ inline constexpr py::FieldType Step_Zutypes_[] =
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Step_Zumembers_[] =
-        {{45, py::MemberKind::Field, 1038, &Step_Zutypes_[0],
+        {{62, py::MemberKind::Field, 1038, &Step_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Step_, kind) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {50, py::MemberKind::Field, 1038, &Step_Zutypes_[1],
+        nullptr}, {67, py::MemberKind::Field, 1038, &Step_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Step_, obj) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {54, py::MemberKind::Field, 1038, &Step_Zutypes_[2],
+        nullptr}, {71, py::MemberKind::Field, 1038, &Step_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Step_, items) - py::object_offset_of<Step_>), 0, 0, 0,
-        0, nullptr}, {60, py::MemberKind::Field, 1038, &Step_Zutypes_[3],
+        0, nullptr}, {77, py::MemberKind::Field, 1038, &Step_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Step_, at) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {63, py::MemberKind::Field, 1038, &Step_Zutypes_[4],
+        nullptr}, {80, py::MemberKind::Field, 1038, &Step_Zutypes_[4],
         static_cast<std::uint32_t>(offsetof(Step_, end) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {67, py::MemberKind::Field, 1038, &Step_Zutypes_[5],
+        nullptr}, {84, py::MemberKind::Field, 1038, &Step_Zutypes_[5],
         static_cast<std::uint32_t>(offsetof(Step_, size) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {72, py::MemberKind::Field, 1038, &Step_Zutypes_[6],
+        nullptr}, {89, py::MemberKind::Field, 1038, &Step_Zutypes_[6],
         static_cast<std::uint32_t>(offsetof(Step_, one) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {76, py::MemberKind::Field, 1038, &Step_Zutypes_[7],
+        nullptr}, {93, py::MemberKind::Field, 1038, &Step_Zutypes_[7],
         static_cast<std::uint32_t>(offsetof(Step_, many) - py::object_offset_of<Step_>), 0, 0, 0, 0,
-        nullptr}, {81, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        nullptr}, {98, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Step_Zuby_name_[] = {3, 4, 2, 0, 7, 8, 1, 6, 5};
 inline constexpr py::MemberRef Step_Zuvars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}};
@@ -257,7 +268,7 @@ inline constexpr py::TypeTable Step_Zutable_{reflect_pool_, Step_Zumembers_, Ste
 #pragma GCC diagnostic pop
 #endif
 
-// L210: class _Writer:
+// L219: class _Writer:
 // What pickle.Pickler does for one value.
 struct Writer_ : Object {
     static const py::GcType gc_type;
@@ -339,48 +350,48 @@ inline constexpr py::FieldType Writer_Zutypes_[] =
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Writer_Zumembers_[] =
-        {{86, py::MemberKind::Field, 1038, &Writer_Zutypes_[0],
+        {{103, py::MemberKind::Field, 1038, &Writer_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Writer_, proto) - py::object_offset_of<Writer_>), 0, 0,
-        0, 0, nullptr}, {92, py::MemberKind::Field, 1038, &Writer_Zutypes_[1],
+        0, 0, nullptr}, {109, py::MemberKind::Field, 1038, &Writer_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Writer_, bin) - py::object_offset_of<Writer_>), 0, 0, 0,
-        0, nullptr}, {96, py::MemberKind::Field, 1038, &Writer_Zutypes_[2],
+        0, nullptr}, {113, py::MemberKind::Field, 1038, &Writer_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Writer_, fix_imports) - py::object_offset_of<Writer_>),
-        0, 0, 0, 0, nullptr}, {108, py::MemberKind::Field, 1038, &Writer_Zutypes_[3],
+        0, 0, 0, 0, nullptr}, {125, py::MemberKind::Field, 1038, &Writer_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Writer_, framing) - py::object_offset_of<Writer_>), 0,
-        0, 0, 0, nullptr}, {116, py::MemberKind::Field, 1038, &Writer_Zutypes_[4],
+        0, 0, 0, nullptr}, {133, py::MemberKind::Field, 1038, &Writer_Zutypes_[4],
         static_cast<std::uint32_t>(offsetof(Writer_, buf) - py::object_offset_of<Writer_>), 0, 0, 0,
-        0, nullptr}, {120, py::MemberKind::Field, 1038, &Writer_Zutypes_[5],
+        0, nullptr}, {137, py::MemberKind::Field, 1038, &Writer_Zutypes_[5],
         static_cast<std::uint32_t>(offsetof(Writer_, chunks) - py::object_offset_of<Writer_>), 0, 0,
-        0, 0, nullptr}, {127, py::MemberKind::Field, 1038, &Writer_Zutypes_[6],
+        0, 0, nullptr}, {144, py::MemberKind::Field, 1038, &Writer_Zutypes_[6],
         static_cast<std::uint32_t>(offsetof(Writer_, memo) - py::object_offset_of<Writer_>), 0, 0,
-        0, 0, nullptr}, {132, py::MemberKind::Field, 1038, &Writer_Zutypes_[7],
+        0, 0, nullptr}, {149, py::MemberKind::Field, 1038, &Writer_Zutypes_[7],
         static_cast<std::uint32_t>(offsetof(Writer_, kept) - py::object_offset_of<Writer_>), 0, 0,
-        0, 0, nullptr}, {137, py::MemberKind::Field, 1038, &Writer_Zutypes_[8],
+        0, 0, nullptr}, {154, py::MemberKind::Field, 1038, &Writer_Zutypes_[8],
         static_cast<std::uint32_t>(offsetof(Writer_, todo) - py::object_offset_of<Writer_>), 0, 0,
-        0, 0, nullptr}, {142, py::MemberKind::Field, 1038, &Writer_Zutypes_[9],
+        0, 0, nullptr}, {159, py::MemberKind::Field, 1038, &Writer_Zutypes_[9],
         static_cast<std::uint32_t>(offsetof(Writer_, names) - py::object_offset_of<Writer_>), 0, 0,
-        0, 0, nullptr}, {148, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {153, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {166, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {184, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {192, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {202, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {207, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {217, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {226, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {237, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {252, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {263, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {275, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {285, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {297, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {309, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {320, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {332, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {54, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {344, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {355, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {361, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        0, 0, nullptr}, {165, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {170, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {183, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {201, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {209, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {219, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {224, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {234, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {243, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {254, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {269, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {280, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {292, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {302, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {314, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {326, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {337, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {349, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {71, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {361, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {372, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {378, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Writer_Zuby_name_[] =
         {31, 1, 4, 5, 11, 10, 2, 3, 28, 7, 6, 13, 9, 29, 0, 15, 19, 18, 26, 16, 24, 21, 23, 17, 20,
         22, 27, 8, 30, 14, 12, 25};
@@ -392,7 +403,7 @@ inline constexpr py::TypeTable Writer_Zutable_{reflect_pool_, Writer_Zumembers_,
 #pragma GCC diagnostic pop
 #endif
 
-// L730: class _Reader:
+// L741: class _Reader:
 // What pickle.Unpickler does for one stream.
 struct Reader_ : Object {
     static const py::GcType gc_type;
@@ -407,6 +418,7 @@ struct Reader_ : Object {
     Any stack{};
     Any metastack{};
     Any open{};
+    Any loose{};
     Any clean{};
     Any copied{};
     Any dyn_attrs_{};
@@ -416,6 +428,10 @@ struct Reader_ : Object {
     Any load();
 
     Any make(Any cls, Any args);
+
+    void held_by_tuple(Any x, Any name, Any value, Any held);
+
+    void check_values(Any value);
 
     void finish(Any x, Any state_);
 
@@ -428,6 +444,8 @@ struct Reader_ : Object {
     Any again(Any value);
 
     void check_key(Any key);
+
+    SNK_SMALL void check_added(Any x, Any items);
 
     Any read(Any n);
 
@@ -533,7 +551,7 @@ struct Reader_ : Object {
 
     void load_additems();
 
-    void load_frozenset();
+    SNK_SMALL void load_frozenset();
 
     void load_pop();
 
@@ -556,6 +574,8 @@ struct Reader_ : Object {
     void load_stack_global();
 
     void load_reduce();
+
+    Any call(Any func, Any args);
 
     Any reconstruct(Any args);
 
@@ -602,128 +622,135 @@ inline constexpr py::FieldType Reader_Zutypes_[] =
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Reader_Zumembers_[] =
-        {{369, py::MemberKind::Field, 1038, &Reader_Zutypes_[0],
+        {{386, py::MemberKind::Field, 1038, &Reader_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Reader_, data) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {374, py::MemberKind::Field, 1038, &Reader_Zutypes_[1],
+        0, 0, nullptr}, {391, py::MemberKind::Field, 1038, &Reader_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Reader_, pos) - py::object_offset_of<Reader_>), 0, 0, 0,
-        0, nullptr}, {96, py::MemberKind::Field, 1038, &Reader_Zutypes_[2],
+        0, nullptr}, {113, py::MemberKind::Field, 1038, &Reader_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Reader_, fix_imports) - py::object_offset_of<Reader_>),
-        0, 0, 0, 0, nullptr}, {378, py::MemberKind::Field, 1038, &Reader_Zutypes_[3],
+        0, 0, 0, 0, nullptr}, {395, py::MemberKind::Field, 1038, &Reader_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Reader_, encoding) - py::object_offset_of<Reader_>), 0,
-        0, 0, 0, nullptr}, {387, py::MemberKind::Field, 1038, &Reader_Zutypes_[4],
+        0, 0, 0, nullptr}, {404, py::MemberKind::Field, 1038, &Reader_Zutypes_[4],
         static_cast<std::uint32_t>(offsetof(Reader_, errors) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {86, py::MemberKind::Field, 1038, &Reader_Zutypes_[5],
+        0, 0, nullptr}, {103, py::MemberKind::Field, 1038, &Reader_Zutypes_[5],
         static_cast<std::uint32_t>(offsetof(Reader_, proto) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {127, py::MemberKind::Field, 1038, &Reader_Zutypes_[6],
+        0, 0, nullptr}, {144, py::MemberKind::Field, 1038, &Reader_Zutypes_[6],
         static_cast<std::uint32_t>(offsetof(Reader_, memo) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {394, py::MemberKind::Field, 1038, &Reader_Zutypes_[7],
+        0, 0, nullptr}, {411, py::MemberKind::Field, 1038, &Reader_Zutypes_[7],
         static_cast<std::uint32_t>(offsetof(Reader_, stack) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {400, py::MemberKind::Field, 1038, &Reader_Zutypes_[8],
+        0, 0, nullptr}, {417, py::MemberKind::Field, 1038, &Reader_Zutypes_[8],
         static_cast<std::uint32_t>(offsetof(Reader_, metastack) - py::object_offset_of<Reader_>), 0,
-        0, 0, 0, nullptr}, {410, py::MemberKind::Field, 1038, &Reader_Zutypes_[9],
+        0, 0, 0, nullptr}, {427, py::MemberKind::Field, 1038, &Reader_Zutypes_[9],
         static_cast<std::uint32_t>(offsetof(Reader_, open) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {415, py::MemberKind::Field, 1038, &Reader_Zutypes_[10],
+        0, 0, nullptr}, {432, py::MemberKind::Field, 1038, &Reader_Zutypes_[10],
+        static_cast<std::uint32_t>(offsetof(Reader_, loose) - py::object_offset_of<Reader_>), 0, 0,
+        0, 0, nullptr}, {438, py::MemberKind::Field, 1038, &Reader_Zutypes_[11],
         static_cast<std::uint32_t>(offsetof(Reader_, clean) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {421, py::MemberKind::Field, 1038, &Reader_Zutypes_[11],
+        0, 0, nullptr}, {444, py::MemberKind::Field, 1038, &Reader_Zutypes_[12],
         static_cast<std::uint32_t>(offsetof(Reader_, copied) - py::object_offset_of<Reader_>), 0, 0,
-        0, 0, nullptr}, {428, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {433, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {438, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {445, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {449, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        0, 0, nullptr}, {451, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {456, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {468, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {474, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {484, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {489, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {500, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {512, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {522, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {532, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {542, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {461, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {475, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {488, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {495, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {499, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {506, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {518, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {524, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {534, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {546, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {550, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {559, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {570, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {576, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {587, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {598, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {551, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {562, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {574, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {584, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {594, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {604, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {608, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {618, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {629, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {612, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {621, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {632, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {638, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {648, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {659, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {649, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {660, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {670, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {681, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {695, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {707, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {719, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {734, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {755, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {768, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {784, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {801, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {821, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {835, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {850, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {866, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {680, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {691, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {700, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {710, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {721, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {732, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {743, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {757, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {769, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {781, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {796, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {817, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {830, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {846, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {863, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {883, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {904, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {915, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {932, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {944, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {956, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {968, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {984, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {897, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {912, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {928, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {945, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {966, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {977, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {994, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {1006, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1019, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1029, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1045, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1055, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1018, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1030, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1046, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1056, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {1068, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1082, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1092, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1081, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1091, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {1107, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1121, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1136, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1145, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1159, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1168, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1177, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1186, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1117, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1130, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1144, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1154, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1169, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1183, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {1198, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1215, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1226, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1238, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1256, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1268, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1280, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1292, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1307, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1319, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1329, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1338, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1349, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1207, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1221, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1230, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1239, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1248, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1260, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1277, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1288, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1300, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1318, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1330, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1335, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1347, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
         {1359, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1369, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1379, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1389, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {1401, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        {1374, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1386, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1396, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1405, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1416, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1426, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1436, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1446, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1456, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {1468, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Reader_Zuby_name_[] =
-        {64, 18, 19, 10, 11, 16, 0, 3, 4, 91, 80, 14, 2, 12, 71, 62, 63, 50, 51, 41, 96, 78, 44, 47,
-        48, 90, 52, 66, 75, 65, 60, 70, 56, 92, 93, 94, 35, 40, 32, 72, 76, 81, 88, 36, 61, 37, 38,
-        39, 79, 85, 86, 53, 33, 89, 95, 73, 74, 31, 77, 54, 83, 67, 68, 49, 45, 82, 43, 34, 55, 57,
-        58, 59, 46, 13, 87, 29, 6, 8, 9, 30, 26, 28, 1, 5, 42, 15, 20, 21, 24, 22, 23, 84, 69, 17,
-        7, 27, 25};
+        {68, 21, 88, 23, 22, 16, 11, 12, 19, 0, 3, 4, 96, 84, 17, 2, 15, 13, 75, 66, 67, 54, 55, 45,
+        101, 82, 48, 51, 52, 95, 56, 70, 79, 69, 64, 74, 60, 97, 98, 99, 39, 44, 36, 76, 80, 85, 93,
+        40, 65, 41, 42, 43, 83, 90, 91, 57, 37, 94, 100, 77, 78, 35, 81, 58, 87, 71, 72, 53, 49, 86,
+        47, 38, 59, 61, 62, 63, 50, 10, 14, 92, 33, 6, 8, 9, 34, 30, 32, 1, 5, 46, 18, 24, 25, 28,
+        26, 27, 89, 73, 20, 7, 31, 29};
 inline constexpr py::MemberRef Reader_Zuvars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
-        {0, 11}};
+        {0, 11}, {0, 12}};
 inline constexpr py::TypeTable Reader_Zutable_{reflect_pool_, Reader_Zumembers_, Reader_Zuby_name_,
-        97, nullptr, nullptr, nullptr, 0, Reader_Zuvars_, 12, 1};
+        102, nullptr, nullptr, nullptr, 0, Reader_Zuvars_, 13, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -785,65 +812,72 @@ inline bool snk_h_set_Zuother_builtins{};
 
 namespace snk::pickle {
 
-// L163: def _class_of(cls):
+// L164: def _method_of(cls, name):
+// Whether the class has a method or a class of the name, which an object's own value would hide
+Any _method_of(Any cls, Any name);
+
+// L172: def _class_of(cls):
 Any _class_of(Any cls);
 
-// L176: def _find(module, name):
+// L185: def _find(module, name):
 Any _find(Any module_, Any name);
 
-// L678: def _raw_unicode_escape(s):
+// L689: def _raw_unicode_escape(s):
 Any _raw_unicode_escape(Any s);
 
-// L697: def _digits(line):
+// L708: def _digits(line):
 Any _digits(Any line);
 
-// L709: def _type_name(x):
+// L720: def _type_name(x):
 // The name of x's type, as CPython has it
 SNK_SMALL Any _type_name(Any x);
 
-// L714: def _no_attribute(x, name):
+// L725: def _no_attribute(x, name):
 Any _no_attribute(Any x, Any name);
 
-// L720: def _not_decoded(line, start, end, why):
+// L731: def _not_decoded(line, start, end, why):
 Any _not_decoded(Any line, Any start, Any end, Any why);
 
-// L726: def _truncated():
+// L737: def _truncated():
 SNK_SMALL Any _truncated();
 
-// L1458: def _raw_unicode_unescape(line):
+// L1538: def _raw_unicode_unescape(line):
 Any _raw_unicode_unescape(Any line);
 
-// L1496: def _escape_decode(s):
+// L1576: def _escape_decode(s):
 Any _escape_decode(Any s);
 
-// L1539: def _codecs_encode(s, encoding="utf-8", errors="strict"):
+// L1619: def _codecs_encode(s, encoding="utf-8", errors="strict"):
 Any _codecs_encode(Any s, Any encoding = py::box(str("utf-8")),
         Any errors = py::box(str("strict")));
 
-// L1547: def _getattr(cls, name):
+// L1627: def _getattr(cls, name):
 Any _getattr(Any cls, Any name);
 
-// L1556: def _reconstructor(cls, base, state):
+// L1636: def _reconstructor(cls, base, state):
 // copyreg's, by which protocols 0 and 1 make an object: _Reader.reconstruct does it. For a program
 //         that a stream gives
 // the function itself
 void _reconstructor(Any cls, Any base, Any state_);
 
-// L1589: def _held(x):
+// L1669: def _only_ints(items):
+void _only_ints(Any items);
+
+// L1676: def _held(x):
 // Whether the items of x are in memory already
 Any _held(Any x);
 
-// L1594: def _call(func, args):
+// L1681: def _call(func, args):
 Any _call(Any func, Any args);
 
 }  // namespace snk::pickle
 
 export namespace snk::pickle {
 
-// L1643: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+// L1736: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
 bytes dumps(Any obj, Optional<Int> protocol = Optional<Int>{py::nothing}, bool fix_imports = true);
 
-// L1667: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
+// L1760: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
 //         "ASCII", errors: str = "strict") -> Any:
 // Read and return an object from the given pickle data.
 //
@@ -948,6 +982,7 @@ inline const py::dyn::Field snk_dyn_Class_p_fields_[] = {
     py::dyn::any_field("cls", [](Object* o) -> Any* { return &static_cast<Class_*>(o)->cls; }),
     py::dyn::any_field("namedtuple",
         [](Object* o) -> Any* { return &static_cast<Class_*>(o)->namedtuple; }),
+    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Class_*>(o)->value; }),
     py::dyn::any_field("frozen", [](Object* o) -> Any* { return &static_cast<Class_*>(o)->frozen;
         }),
     py::dyn::any_field("why", [](Object* o) -> Any* { return &static_cast<Class_*>(o)->why; }),
@@ -956,6 +991,8 @@ inline const py::dyn::Field snk_dyn_Class_p_fields_[] = {
         }),
     py::dyn::any_field("needed", [](Object* o) -> Any* { return &static_cast<Class_*>(o)->needed;
         }),
+    py::dyn::any_field("properties",
+        [](Object* o) -> Any* { return &static_cast<Class_*>(o)->properties; }),
 };
 inline const py::dyn::Param snk_dyn_Class_p_params0_[] = {{"cls", 0, false}, {"facts", 0, false}};
 inline const py::dyn::Method snk_dyn_Class_p_methods_[] = {
@@ -964,7 +1001,7 @@ inline const py::dyn::Method snk_dyn_Class_p_methods_[] = {
          static_cast<Class_*>(o)->init_(a[0], a[1]); return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Class_p_init_[] = {{"cls", 0, false}, {"facts", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Class_p_{&Class_::descriptor, snk_dyn_Class_p_fields_, 7,
+inline const py::dyn::ClassTable snk_dyn_Class_p_{&Class_::descriptor, snk_dyn_Class_p_fields_, 9,
         snk_dyn_Class_p_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Class_*>(o)->dyn_attrs_; },
         snk_dyn_Class_p_init_, 2,
@@ -1155,6 +1192,7 @@ inline const py::dyn::Field snk_dyn_Reader_p_fields_[] = {
     py::dyn::any_field("metastack",
         [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->metastack; }),
     py::dyn::any_field("open", [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->open; }),
+    py::dyn::any_field("loose", [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->loose; }),
     py::dyn::any_field("clean", [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->clean; }),
     py::dyn::any_field("copied", [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->copied;
         }),
@@ -1163,30 +1201,35 @@ inline const py::dyn::Param snk_dyn_Reader_p_params0_[] =
         {{"data", 0, false}, {"fix_imports", 0, false}, {"encoding", 0, false},
         {"errors", 0, false}};
 inline const py::dyn::Param snk_dyn_Reader_p_params2_[] = {{"cls", 0, false}, {"args", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params3_[] = {{"x", 0, false}, {"state", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params4_[] =
-        {{"x", 0, false}, {"name", 0, false}, {"value", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params5_[] =
+inline const py::dyn::Param snk_dyn_Reader_p_params3_[] =
         {{"x", 0, false}, {"name", 0, false}, {"value", 0, false}, {"held", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params6_[] = {{"x", 0, false}, {"name", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params7_[] = {{"value", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params8_[] = {{"key", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params9_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params10_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params11_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params12_[] = {{"n", 0, false}, {"what", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params13_[] = {{"least", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params18_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params19_[] = {{"op", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params31_[] = {{"value", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params53_[] = {{"x", 0, false}, {"items", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params58_[] = {{"x", 0, false}, {"items", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params69_[] =
+inline const py::dyn::Param snk_dyn_Reader_p_params4_[] = {{"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params5_[] = {{"x", 0, false}, {"state", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params6_[] =
+        {{"x", 0, false}, {"name", 0, false}, {"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params7_[] =
+        {{"x", 0, false}, {"name", 0, false}, {"value", 0, false}, {"held", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params8_[] = {{"x", 0, false}, {"name", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params9_[] = {{"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params10_[] = {{"key", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params11_[] = {{"x", 0, false}, {"items", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params12_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params13_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params14_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params15_[] = {{"n", 0, false}, {"what", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params16_[] = {{"least", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params21_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params22_[] = {{"op", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params34_[] = {{"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params56_[] = {{"x", 0, false}, {"items", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params61_[] = {{"x", 0, false}, {"items", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params72_[] =
         {{"module", 0, false}, {"name", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params73_[] = {{"args", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params76_[] =
+inline const py::dyn::Param snk_dyn_Reader_p_params76_[] = {{"func", 0, false}, {"args", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params77_[] = {{"args", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params80_[] =
         {{"what", 0, false}, {"args", 0, false}, {"kwargs", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params80_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params84_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"__init__", snk_dyn_Reader_p_params0_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1197,37 +1240,46 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"make", snk_dyn_Reader_p_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->make(a[0], a[1]); }},
-    {"finish", snk_dyn_Reader_p_params3_, 2,
+    {"held_by_tuple", snk_dyn_Reader_p_params3_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Reader_*>(o)->held_by_tuple(a[0], a[1], a[2], a[3]); return Any(); }},
+    {"check_values", snk_dyn_Reader_p_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Reader_*>(o)->check_values(a[0]); return Any(); }},
+    {"finish", snk_dyn_Reader_p_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->finish(a[0], a[1]); return Any(); }},
-    {"put", snk_dyn_Reader_p_params4_, 3,
+    {"put", snk_dyn_Reader_p_params6_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->put(a[0], a[1], a[2]); return Any(); }},
-    {"copies", snk_dyn_Reader_p_params5_, 4,
+    {"copies", snk_dyn_Reader_p_params7_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->copies(a[0], a[1], a[2], a[3]); return Any(); }},
-    {"shared_list", snk_dyn_Reader_p_params6_, 2,
+    {"shared_list", snk_dyn_Reader_p_params8_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->shared_list(a[0], a[1]); }},
-    {"again", snk_dyn_Reader_p_params7_, 1,
+    {"again", snk_dyn_Reader_p_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->again(a[0]); }},
-    {"check_key", snk_dyn_Reader_p_params8_, 1,
+    {"check_key", snk_dyn_Reader_p_params10_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->check_key(a[0]); return Any(); }},
-    {"read", snk_dyn_Reader_p_params9_, 1,
+    {"check_added", snk_dyn_Reader_p_params11_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Reader_*>(o)->check_added(a[0], a[1]); return Any(); }},
+    {"read", snk_dyn_Reader_p_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read(a[0]); }},
-    {"read_bytes", snk_dyn_Reader_p_params10_, 1,
+    {"read_bytes", snk_dyn_Reader_p_params13_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_bytes(a[0]); }},
-    {"read_number", snk_dyn_Reader_p_params11_, 1,
+    {"read_number", snk_dyn_Reader_p_params14_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_number(a[0]); }},
-    {"read_size", snk_dyn_Reader_p_params12_, 2,
+    {"read_size", snk_dyn_Reader_p_params15_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_size(a[0], a[1]); }},
-    {"read_line", snk_dyn_Reader_p_params13_, 1,
+    {"read_line", snk_dyn_Reader_p_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_line(a[0]); }},
     {"underflow", nullptr, 0,
@@ -1242,10 +1294,10 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"pop_mark", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->pop_mark(); }},
-    {"make_tuple", snk_dyn_Reader_p_params18_, 1,
+    {"make_tuple", snk_dyn_Reader_p_params21_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->make_tuple(a[0]); return Any(); }},
-    {"other", snk_dyn_Reader_p_params19_, 1,
+    {"other", snk_dyn_Reader_p_params22_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Reader_*>(o)->other(a[0]);
         return Any(); }},
     {"load_proto", nullptr, 0,
@@ -1281,7 +1333,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_binfloat", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_binfloat(); return Any(); }},
-    {"push_string", snk_dyn_Reader_p_params31_, 1,
+    {"push_string", snk_dyn_Reader_p_params34_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->push_string(a[0]); return Any(); }},
     {"load_string", nullptr, 0,
@@ -1347,7 +1399,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_appends", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_appends(); return Any(); }},
-    {"add_items", snk_dyn_Reader_p_params53_, 2,
+    {"add_items", snk_dyn_Reader_p_params56_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->add_items(a[0], a[1]); return Any(); }},
     {"load_empty_dict", nullptr, 0,
@@ -1362,7 +1414,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_setitems", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_setitems(); return Any(); }},
-    {"set_items", snk_dyn_Reader_p_params58_, 2,
+    {"set_items", snk_dyn_Reader_p_params61_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->set_items(a[0], a[1]); return Any(); }},
     {"load_empty_set", nullptr, 0,
@@ -1395,7 +1447,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_long_binput", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_long_binput(); return Any(); }},
-    {"find_class", snk_dyn_Reader_p_params69_, 2,
+    {"find_class", snk_dyn_Reader_p_params72_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->find_class(a[0], a[1]); }},
     {"load_global", nullptr, 0,
@@ -1407,7 +1459,10 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_reduce", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_reduce(); return Any(); }},
-    {"reconstruct", snk_dyn_Reader_p_params73_, 1,
+    {"call", snk_dyn_Reader_p_params76_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Reader_*>(o)->call(a[0], a[1]); }},
+    {"reconstruct", snk_dyn_Reader_p_params77_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->reconstruct(a[0]); }},
     {"load_newobj", nullptr, 0,
@@ -1416,7 +1471,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_newobj_ex", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_newobj_ex(); return Any(); }},
-    {"make_object", snk_dyn_Reader_p_params76_, 3,
+    {"make_object", snk_dyn_Reader_p_params80_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->make_object(a[0], a[1], a[2]); return Any(); }},
     {"load_inst", nullptr, 0,
@@ -1428,7 +1483,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_build", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_build(); return Any(); }},
-    {"extension", snk_dyn_Reader_p_params80_, 1,
+    {"extension", snk_dyn_Reader_p_params84_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->extension(a[0]); return Any(); }},
     {"load_ext1", nullptr, 0,
@@ -1451,7 +1506,7 @@ inline const py::dyn::Param snk_dyn_Reader_p_init_[] =
         {{"data", 0, false}, {"fix_imports", 0, false}, {"encoding", 0, false},
         {"errors", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Reader_p_{&Reader_::descriptor, snk_dyn_Reader_p_fields_,
-        12, snk_dyn_Reader_p_methods_, 86, nullptr, 0,
+        13, snk_dyn_Reader_p_methods_, 90, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->dyn_attrs_; },
         snk_dyn_Reader_p_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any {

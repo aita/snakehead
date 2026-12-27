@@ -51,7 +51,34 @@ class Node:
                 f"{self.pair[0] + 0} {self.pair[1].upper()} {self.late.a + 0} {self.late.b.upper()} {rows} {self.any is None}")
 
 
+class Group(NamedTuple):
+    sizes: list[int]
+    of: Any
+
+
+class Watch:
+    """A key whose hash reads the objects that it reaches"""
+
+    def __init__(self) -> None:
+        self.seen: Any = None
+        self.group = Group([1, 2], None)
+
+    def __hash__(self) -> int:
+        n = sum(self.group.sizes)
+        for x in (self.seen, self.group.of):
+            if isinstance(x, list):
+                for y in x:
+                    if isinstance(y, Node):
+                        n += len(y.name) + len(y.late.b)
+        return n % 3
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Watch) and hash(self) == hash(other) and self.group.sizes == other.group.sizes
+
+
 def tell(x: Any) -> str:
+    if isinstance(x, Watch):
+        return f"{hash(x)} {sum(x.group.sizes)}"
     if isinstance(x, Node):
         return x.tell(3)
     if isinstance(x, Late):
@@ -59,14 +86,3 @@ def tell(x: Any) -> str:
     if isinstance(x, Key):
         return f"{x.name.upper()} {x.at.x * 1.0:.6g} {x.at.y * 1.0:.6g}"
     return "?"
-
-
-def made() -> list[Any]:
-    root = Node("root")
-    child = Node("child")
-    child.parent = root
-    child.any = root
-    root.children.append(child)
-    root.late.rows.append(Row(7, "seven"))
-    keys: Any = {Key("k", Vec(1.0, 2.0)): 1, Key("l", Vec(1.0, 3.0)): [Late(4, "four")]}
-    return [root, child, Late(1), Key("k", Vec(0.5, 1.5)), [Late(1), Late(1)], keys, Row(1, "one"), Vec]
