@@ -76,7 +76,7 @@ def run(cmd: list[str], seed: str | None, name: str = VARIABLE) -> subprocess.Co
     env["PYTHONUTF8"] = "1"
     if seed is not None:
         env[name] = seed
-    return subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=120)
+    return subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)   # (the first may build the VM)
 
 
 def check_program(shown: list[str], no_hash: list[str], source: Path) -> list[str]:

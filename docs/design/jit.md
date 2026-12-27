@@ -3,7 +3,8 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: built, on by default on x86-64 Linux** (checked 2026-12-26). Everywhere else the VM
-interprets; arm64 and macOS are planned for 0.5 (section 8).
+interprets; arm64 and macOS are planned for 0.5 (section 8). Section 9 is a design for after 0.4: tiers above this JIT, and
+it beside compiled code.
 
 The register VM ([microcontroller.md](microcontroller.md)) has a baseline JIT on x86-64 Linux: one
 stencil per instruction, compiled by clang when the VM is built, copied into a code cache and patched
@@ -470,6 +471,173 @@ The compiler in jit.inc, the selection of stencils and the exits are the same ev
 
 The estimate is that arm64 is mostly work in build_stencils.py and in stencils.cpp's inline assembly,
 and Windows mostly work around faults. Neither was tried.
+
+## 9. After 0.4: tiers, and a JIT beside compiled code
+
+**Status: nothing built** (2026-12-27). Decided is what 9.10 says; the points of 9.1 are the owner's; the rest is **[Proposed]**.
+Marks: **measured** (in these pages, linked), **read** (in the code at `eb2095e7`), *est.* (a guess, to be measured).
+
+**In short.** The baseline JIT stays as it is and becomes the middle one of three tiers. The interpreter and it write down which types come by; an optimising
+JIT makes code for those, tests them, and goes back to the interpreter where a test fails. It works on bytecode alone, whoever made that. Types that come
+with the bytecode only choose which test is written, so a wrong one costs time and never a fault. Compiled code and the VM share a program
+already; what is missing there is a cheaper border. First of all comes a measurement of what the optimising tier can gain at all, which SPEC.md 10 asks for.
+
+### 9.1 The points agreed, held against the code
+
+| point | holds? |
+|---|---|
+| Typed code compiled ahead of time, the JIT for dynamic code alone | The parts exist: a compiled program holds the VM, its JIT included, for modules that it loads ([vm-in-programs.md](vm-in-programs.md)). **For the program's own dynamic modules it gains little today**: over 12 programs without hints the VM with its JIT takes 1.28 of the compiled programs' time, and is the faster in four (Richards, Permute, Queens, Towers) (**measured**, [bench/README.md](../../bench/README.md), before the cells of four classes, which made Richards faster again). It pays once the optimising tier exists. The unit is a module, not a function (9.6) |
+| The interpreter records the types it sees | In part (**read**). It keeps classes, at attributes and methods: the last one in an instruction's slot (`QSlot`), or a table of 256 entries where one pushes out another. The JIT's cells keep four at each instruction. Nothing is kept of operands, parameters, results or items |
+| The baseline uses only what a function shows by itself | It uses more, at no cost: the types that the compiler found over the whole program are in the image, as typed instructions and registers' types. It infers nothing itself, and should not |
+| Whole-program inference does not run inside the JIT | Holds. It runs before the image is made (`Front`), for each program run from source too, and that is the start's cost (next row) |
+| The JIT for source apart from the JIT for bytecode | **Not as two JITs.** `shvm` never sees source or a tree: the compiler is another process, in OCaml until 0.5's port, and hands it an image. The split belongs before the image: how much is inferred when it is made (9.4). And prebuilt bytecode is the one with **more** types, as its inference was paid for at the build |
+| Types in bytecode are tested or verified, not trusted | Holds for loaded modules, which are verified whole (`verify_image`). The program's own image is not: `verify_registers` looks at the kind of value that some instructions write. It is trusted as the program's code is. New information is never trusted, in either (9.4) |
+
+### 9.2 What there is, and what stands in the way
+
+Sections 2 to 4 describe it. For what follows these matter (**read**, but where marked):
+
+- **Every result is written to its VM register.** So leaving is a `pc`, any instruction is a way in, the collector finds everything, and an optimiser has nothing to
+  gain without giving part of that up. nbody and aobench are at 4 and 6 times C++'s time (**measured**, section 3).
+- **What is known ends with the basic block**: one integer and one float are held in machine registers, no test covers the next instruction, no function is inlined.
+- **`Any`s are unpacked and packed at each operation.** The one exception is the compiler's: an innermost loop written twice, by types guessed from what the loop
+  does ([dynamic-speed.md](dynamic-speed.md), 5). It does not reach values that come out of lists, attributes and calls.
+- It compiles on the program's own thread, needs a clang when the VM is built, is for x86-64 Linux alone (arm64 and macOS: 0.5), writes each fast path a second time,
+  and has no unwind information (section 7). The VM runs one thread, and a program with `threading` loads no modules (9.11).
+
+### 9.3 The tiers
+
+| | interpreter | baseline (today's) | optimising |
+|---|---|---|---|
+| works on | the image | the image, one function | the image, the record, the functions called where they are small |
+| assumes | nothing | the functions it calls and the classes' layouts, which `forget` undoes; for the rest it asks its cells at each instruction | what the record says, tested once where the value comes in |
+| values | VM registers | VM registers, two copies in the machine's | machine registers, ints and floats unpacked |
+| leaves | | to the interpreter, by `pc` | to the interpreter, by a recipe (9.5) |
+| a compile | | 20 to 40 µs a function (**measured**) | not known; it sets the threshold |
+
+**Up.** 1,000 calls and loop rounds to the baseline, as now. The baseline then has a second count, at a function's entry and at loops' back edges: one subtraction in memory each (*est.*; step 1
+measures what it costs). A function goes up when the second count ends and its record has not changed over the last part of it. A loop
+goes over at its head, in the middle of a run, since everything is in VM registers there.
+
+**Down.** A guard that fails often (the count is measured) throws the code away; the next compile takes the general path at that guard. After a few such compiles the function stays in the baseline for good, so
+that no program goes up and down for ever.
+
+**The record** is one for all tiers:
+
+- the baseline's cells as they are, for classes and callees;
+- for the operands of an arithmetic operation, an item's index and a value read from a list: a few bits an instruction, ints, floats, others. The path for two ints writes nothing: only
+  the float path and the cold code set their bit, so "ints alone" is bits that were never set, and costs the ints nothing;
+- for parameters and results: a set of kinds in the function, written by the interpreter's calls and by the first compiled ones, not for ever.
+
+It is the same record that a **build from a recorded run** needs (SPEC.md 10, "After 0.4", item 2). It is written once and serves both.
+
+### 9.4 What the bytecode carries
+
+One format and one JIT; the difference is who made the image:
+
+| made by | types in it today (**read**) | proposed |
+|---|---|---|
+| `snakehead vm`, `--kind=bytecode`, `bundle`: ahead of time | all that inference over the program found | the same, and hints from a recorded run |
+| a run from source (`vm --run`) | the same, and the program waits for it: `check` of a program that imports `argparse` takes 2.3 s (**measured**, [flow-types.md](flow-types.md), 9; how much of it is inference is not known) | an option of the run: for **dynamic** modules no inference over the program and no trying again; the record finds the types while it runs. Typed code is checked as always |
+| `vm --module`, for a program that loads it | almost none: its hints are taken off, since the program may pass anything | the hints kept as hints: what the author wrote is a good guess |
+| the REPL | none at the prompt | as it is |
+
+An image has the types of registers that hold one variable, of parameters, results, yields, fields and globals, and of what is boxed and unboxed. Beside
+that comes one table a function, **hints**: a kind or a class for a parameter, a register at a `pc`, a result; whether a loop is long.
+
+- **A hint chooses the guard and never replaces it.** So a false or hostile one costs a deoptimisation. Only its indexes are checked at load.
+- **Proofs do not go in** (an index in range, no other name for a list, cannot raise): nothing would test them at run time. What the optimiser needs of these it finds again within the function.
+- The types that instructions rely on already stay as they are: verified in a loaded module, trusted in the program's own image.
+- A VM takes images of its own version alone, so the table is one new version (33 today) and no question of compatibility.
+
+### 9.5 Deoptimisation
+
+The hardest part, and wrong in ways that tests of results find late. What helps: the interpreter can go on at any `pc`, and compiled code takes over again at the instruction after.
+
+- **A recipe for each exit**: the `pc`, and for each VM register that is not up to date where its value is (a machine register, the stack, a constant) and what form it has. An int out of 64 bits is packed as an `Any`, a tagged word or
+  a big int, a float and a bool likewise. One routine reads all recipes; no code is made for each.
+- **An exit is before an instruction that has done nothing yet.** So the interpreter does the whole instruction, its error included, as with today's stencils. After a call that raised, the same recipe is used, with the exception pending.
+- **Inlined functions** need their frames: the recipe names them from the outside in, and the exit pushes them. The same for a traceback, `RecursionError`'s count and a collection, which must see what CPython's program would.
+- **Objects not made** (they never leave the function) are made at the exit. Last, or not at all.
+- **Code that is no longer true** while frames are in it: a function defined anew, a class whose objects hide a method, an image that adds a class. `forget` keeps such code until no frame is its own, which is
+  right for the baseline, whose code asks each time. Optimised code must be left at the next return into it: a callee's `RET` jumps to an address in the frame's record (`jret`, **read**), so
+  that address is changed to an exit's. No machine stack is rewritten. Where the callee is a helper that ran the program's code, a test of one flag after it does the same.
+
+**Tests, before the optimiser has a single optimisation**: a mode that fails every n-th guard on purpose, over the corpus and `vm_jit_test.py`, against the interpreter; the same with a collection at each safe point; and random programs that mix
+types (`tests/dynamic_random_test.py`). A recipe with one register left out, on purpose, must make them fail.
+
+### 9.6 Compiled code and the VM in one program
+
+Built: [vm-in-programs.md](vm-in-programs.md), section 3. What an optimising JIT adds:
+
+| | today | then |
+|---|---|---|
+| **where a function lives** | a loaded module in the VM, the program's in C++ | the same, by module; the project file names the dynamic modules of the program's that go on the VM (after step 2). Not both forms of one function: its module's variables, `is` of the function and the way back from optimised code are on one side |
+| **calls** | 83 ns from the program to the module, 77 the other way (**measured**), by name and `Any`s | the callee in the instruction's cell, and the function that takes a context and `Any`s ([loading.md](loading.md), 4) called at once. Later, for typed functions of ints, floats and objects, one that takes them as they are; the guard has tested them |
+| **layouts** | strs, ints, typed lists and exceptions are the same objects. An `Any` is 16 bytes in C++ and a word in the VM; a list of `Any`s that has crossed has C++'s form, and each operation on it calls the runtime | stencils and optimised code for a list in C++'s form; a field of a compiled class by its offset, which the compiler writes into the class's table with the field's type. Neither changes a layout |
+| **exceptions** | pending in one context; each side tests after a call | the same. Nothing unwinds a machine stack, so no tables are needed for a right result, only for debuggers (section 7) and on Windows (section 8) |
+| **the collector** | VM registers are roots; stores go through the barrier; it moves nothing | **a reference is in its VM register at every call and every safe point**; ints and floats need not be. So there are no stack maps. Under the mini collector, or one that moves young objects, a reference is read again after a call |
+| **recursion, Ctrl-C** | one depth for both; loops ask | inlined calls count too |
+
+The price for a program is known: 3.0 MB more of text and about 45 seconds of a first build (**measured**, vm-in-programs.md, 3). It stays an option of the build, as decided. Where no code may be made at run time (iOS, consoles, the web, boards)
+the module runs interpreted or is compiled to C++, with the same results.
+
+### 9.7 Safety
+
+- A loaded module is verified before anything of it is compiled. The JIT may take from the image what the check proved, and tests the rest. This keeps memory safe and is no sandbox (loading.md, 6).
+- No page is writable and executable at once, as now. The cache has a limit (32 MiB); the optimiser gets one for its time and its code's size, since a function can be written to make it slow.
+- Wrong code is the real risk, more than an attack. So: the interpreter is the reference; `SNAKEHEAD_VM_JIT` turns each tier off by itself, for a user who meets a fault; the optimiser is off by default until it has been through a release.
+
+### 9.8 What makes the machine code
+
+| way | for | against |
+|---|---|---|
+| more stencils | exists; small | a second float register took 99 more stencils for 4% (**measured**, section 5): variants grow as a power |
+| an emitter and a register allocator of the VM's own, in C++ | nothing to wait for | x86-64 and arm64 by hand; to be thrown away once the next row exists |
+| MIR and its native back end | decided: "it comes with MIR" (SPEC.md 10). One set of passes for the JIT, the C compiler and native code | **neither the back end nor an optimising pass exists** (**read**, `backend/`: an interpreter, WebAssembly and C). It is Python, so the VM would hold it compiled; its size and its time for a function are not known |
+
+Decided: the third for the optimiser (9.10), and steps 0 to 3 before it, which need none. The baseline keeps its stencils: a compile there must stay at some tens of microseconds.
+
+### 9.9 Steps
+
+Each is measured before the next begins.
+
+| | step | gain | risk |
+|---|---|---|---|
+| 0 | **What is there to gain?** The typed copies of are-we-fast-yet (`bench/awfy/typed.py`) on the VM with today's JIT, against the programs without hints there: what types alone give. Then one of them with its bytecode's work written by hand as the optimiser would | none; it says whether to go on. In compiled code the types give 3.01 times over 12 programs, 10.8 for Richards and 1.0 for Storage (**measured**) | none |
+| 1 | **The record**, and the second count; `stats` prints both | none alone; the recorded build needs it too | low; must cost the baseline nothing that can be measured |
+| 2 | **Loops and functions in two versions, made at run time**: behind a test of what the record says, typed instructions with today's stencils; the general code beside them. An exit writes a few registers back as `Any`s, the smallest recipe | the static form of it, with stencils for its instructions, took duum from 60 to 155 frames a second (**measured**, section 3); this one also reaches items, attributes and results. Not estimated | middle |
+| 3 | **Small functions inlined** in these versions, with frames in the recipe. `semantic/small.ml` picks them already | not estimated; methods of a few instructions | middle to high: tracebacks, depth |
+| 4 | **The optimiser on MIR**: values in machine registers through a loop, tests moved to its head | float code and tight loops, at 4 to 6 times C++'s time today; nothing where the time is the runtime's (section 3's third group) | high; waits for MIR's native back end and for threads in the VM (9.10) |
+| 5 | **The border**: cells for calls that cross, lists in C++'s form, fields by offset | the 38 to 83 ns of a crossing | middle. Independent of 1 to 4 |
+| 6 | **Hints in the image**; the run from source without inference | a start without warming up; the inference's part of the front end's time | low. After 2 |
+| 7 | **Compiling on another thread** | no pause for a long compile; needed by 4 alone | middle: the record is read while it is written |
+
+If step 0 shows little, 5 is still worth doing for loaded modules, and the recorded build takes the place of 2 to 4.
+
+**Not to do**: inference over the program in the VM; a second JIT for source; both forms of one function; proofs from an image taken as true; an exit in the middle of an instruction.
+
+### 9.10 Decided
+
+By the owner, 2026-12-27:
+
+1. **The order** of SPEC.md 10 stays: the build from a recorded run before the JIT. Steps 0 and 1 come first and serve both, with one record.
+2. **The optimiser waits for MIR's native back end.** The VM gets no emitter of its own before that.
+3. **A run from source without inference over the program** is an option, for dynamic modules. The default stays as it is until the gain is measured.
+4. **The program's own dynamic modules on the VM**: named one by one in the project file, and only after step 2.
+5. **Threads** are not part of this work, and it must not stand in their way (9.11). Threads in the VM are an item of their own (SPEC.md 10), so that a program with `threading` does not stay without the VM and its JIT. **It comes after 0.4 and before the optimising JIT** (step 4 of 9.9), which is then designed with threads from the start. Until then the VM gets no new state that is one for the whole process.
+
+### 9.11 Threads: what this work keeps open
+
+Today the VM runs one thread. The frames, the registers and their counts (`nframes`, `regs_used`, `return_count`) are one for the whole VM, and their addresses are in the stencils (section 2, "Threads"). The item
+of its own makes them one record a thread, reached from the frame or the context. It comes before step 4. Until then, for what is built here (the first rule is decided, the others **[Proposed]**):
+
+- **No new state for the whole process, and no address of it in new code.** What a thread has of its own (the second count's step, an exit's scratch room, the exception pending) is reached from the frame.
+- **The record and the counts may be written by two threads at once**: each entry is one word, a class and what belongs to it together, as a cell is now. A lost count or bit costs time alone, since the record is never a proof.
+- **Code is made known when it is whole**, under the lock that whoever compiles holds, as now.
+- **A thread can be stopped at every safe point of optimised code**, with its references in VM registers (9.6). So a collection on another thread needs no more than one on its own.
+- **Leaving code that is no longer true** changes `jret` in the frames of every thread, so it is done while the others are stopped.
+- **What a guard proved of an object that other threads can reach ends at a safe point**, and its fields are read again there.
 
 ## Optimisations to take up
 
