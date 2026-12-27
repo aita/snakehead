@@ -242,6 +242,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
     ("madelater", "tests/modules/madelater/madelater.py", "tests/modules/madelater/madelater.py", []),
+    ("uncalled", "tests/modules/uncalled/uncalled.py", "tests/modules/uncalled/uncalled.py", []),
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),

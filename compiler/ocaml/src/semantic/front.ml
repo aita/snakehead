@@ -3884,7 +3884,7 @@ and load_program_once ~first ~again ~project source : program =
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->
       List.filter_map (fun (s : A.stmt) -> match s.s with
-          | A.FunctionDef f when List.mem s.sloc inferred.dropped -> Some (u.py ^ "." ^ f.fname)
+          | A.FunctionDef f when List.mem (u.cname, s.sloc) inferred.dropped -> Some (u.py ^ "." ^ f.fname)
           | _ -> None) u.ast.body) units in
   (* the ordinary classes held by value: none in the first check, which finds them (Value_classes) *)
   let by_value = ref [] in
