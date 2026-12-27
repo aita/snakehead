@@ -15654,7 +15654,10 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
        let key = "field@" ^ owner.cmod ^ "." ^ owner.cname ^ "." ^ f ^ "#join" in
        if Implicit.find_partial key <> Some (ty_name j) then begin
          Implicit.set_partial key (ty_name j);
-         raise Implicit.Restart
+         if not Implicit.joins || Implicit.mentions_placeholder j then raise Implicit.Restart;
+         let g = generic_of owner in
+         g.fields <- List.map (fun (x : field) -> if x == fld then { x with fty = j } else x) g.fields;
+         Implicit.changed ~also:[ Implicit.field_key fld ] key
        end
      | _ -> ());
     let classy = function TClass k | TOptional (TClass k) -> not k.cbuiltin | _ -> false in
@@ -17193,7 +17196,7 @@ let module_init_shell mod_name ~(loc : A.loc) =
     Hashtbl.replace mod_inits mod_name fn;
     fn
 
-let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
+let module_init_once ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
   (* the module variables: every name the top assigns (a loop's variable, a with target, a
      name unpacked...), not a definition's *)
   let names = Hashtbl.fold (fun n () acc -> if Hashtbl.mem menv.globals n && not (is_gvar menv n) then acc else n :: acc)
@@ -17246,6 +17249,24 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
     let fn = make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body fast in
     Hashtbl.replace mod_inits mod_name fn;
     (Some fn, vars, closures)
+  end
+
+(* ... once more where it settles a record that it read (a trial, SNAKEHEAD_TOPS=1), as an instance is (Implicit.root) *)
+let module_init ?keep menv mod_name ~loc stmts =
+  let once () = module_init_once ?keep menv mod_name ~loc stmts in
+  if not (Implicit.tops && !Implicit.active && !Implicit.local) then once ()
+  else begin
+    let top = !top_scope and rebound = !Narrow.top_rebound and closures = mctx.closures and waiting = Hashtbl.copy pending_vars in
+    let root = !Implicit.cur_root and from = !Implicit.starting () in
+    let rec attempt () =
+      let mine = Implicit.root_inst () in
+      Implicit.cur_root := mine;
+      try once () with Implicit.Again t when t == mine ->
+        mine.given_up <- true;
+        top_scope := top; Narrow.top_rebound := rebound; mctx.closures <- closures;
+        Hashtbl.reset pending_vars; Hashtbl.iter (Hashtbl.replace pending_vars) waiting;
+        from (); attempt () in
+    Fun.protect ~finally:(fun () -> Implicit.cur_root := root) attempt
   end
 
 (* The dunder methods CPython may call implicitly on a value of a class: comparisons, hashing,
