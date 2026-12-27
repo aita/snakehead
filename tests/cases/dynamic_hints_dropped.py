@@ -1,5 +1,5 @@
 # snakehead: dynamic
-"""Hints that count as none: of a type that cannot be made here, and of one that the function itself contradicts."""
+"""Hints that count as none: of a type that cannot be made here."""
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Optional
@@ -7,21 +7,6 @@ from typing import Optional
 
 def half(xs: range) -> range:
     return xs[: len(xs) // 2]
-
-
-def nothing_given(n) -> int:
-    if n > 5:
-        return n
-
-
-def another() -> int:
-    return "a str"
-
-
-def rebound(n: int) -> str:
-    text: int = "abc"
-    text = text * n
-    return text
 
 
 @dataclass
@@ -50,7 +35,7 @@ def gen(xs) -> Iterable[Optional[int]]:
         yield x or None
 
 
-print(half(range(10)), nothing_given(3), nothing_given(7), another(), rebound(2))
+print(half(range(10)))
 r = Row("a", range(2), ["x", None])
 r.notes.append(1)
 print(r, r == Row("a", range(2), ["x", None], [1]))

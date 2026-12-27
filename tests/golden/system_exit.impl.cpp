@@ -199,7 +199,7 @@ void Done::trace_fields(py::Tracer&) const {}
 const py::GcType Done::gc_type{sizeof(Done), &py::trace_object<Done>, nullptr, false, 0,
         &Done::descriptor};
 const py::Descriptor Done::descriptor{"Done", &SystemExit::descriptor, &Done::gc_type, "__main__",
-        py::type_id("__main__", "Done"), py::Kind::Class, 0, py::object_offset_of<Done>, 2,
-        py::ancestors<BaseException, SystemExit>};
+        py::type_id("__main__", "Done"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Done>, 2, py::ancestors<BaseException, SystemExit>};
 
 }  // namespace snk::system_exit

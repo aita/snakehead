@@ -108,7 +108,7 @@ void Odd::trace_fields(py::Tracer&) const {}
 const py::GcType Odd::gc_type{sizeof(Odd), &py::trace_object<Odd>, nullptr, false, 0,
         &Odd::descriptor};
 const py::Descriptor Odd::descriptor{"Odd", &Exception::descriptor, &Odd::gc_type, "__main__",
-        py::type_id("__main__", "Odd"), py::Kind::Class, 0, py::object_offset_of<Odd>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Odd"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Odd>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::exception_args_kinds

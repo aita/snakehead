@@ -256,7 +256,10 @@ void Tally::trace_fields(py::Tracer& t) const
     py::trace(t, this->sums);
 }
 
-SNK_CLASS_TABLES(Tally, "Tally", "__main__");
+const py::GcType Tally::gc_type{sizeof(Tally), &py::trace_object<Tally>, nullptr, false, 0,
+        &Tally::descriptor};
+const py::Descriptor Tally::descriptor{"Tally", nullptr, &Tally::gc_type, "__main__",
+        py::type_id("__main__", "Tally"), py::Kind::Class, 0, py::object_offset_of<Tally>};
 
 void turn_closure_0::trace_fields(py::Tracer& t) const
 {

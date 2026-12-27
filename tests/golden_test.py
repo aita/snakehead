@@ -92,7 +92,12 @@ def one(snakehead: Path, run: tuple[str, list[str], Path, bool], update: bool) -
         values = ["--values"] if program.startswith("value_classes") else []
         cmd = [str(snakehead), "cpp", str(ROOT / source), "-o", tmp, *form, *values]
         # the files it wrote: a .cppm for each module, the entry point, the source map
-        written = [Path(ln).name for ln in subprocess.run(cmd, check=True, capture_output=True, text=True).stdout.splitlines()]
+        made = subprocess.run(cmd, check=True, capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_CHECK_STATS": "1"})
+        written = [Path(ln).name for ln in made.stdout.splitlines()]
+        # (a fault that costs types and time, and is seen in nothing else)
+        if "inference did not settle" in made.stderr:
+            failed += 1
+            said.append(f"{source}: inference came to the bound of its runs (Infer.run)")
         if effects:
             # the effects report, without check's closing "FILE: ok"
             r = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--effects", str(ROOT / source)],

@@ -29,6 +29,7 @@ struct Closable : Object {
     virtual void close() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Closable, stored as a Closable (type erasure): its functions call the
@@ -44,6 +45,8 @@ struct Closable_of final : Closable {
     void close() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,6 +84,7 @@ struct Seekable : Object {
     virtual Int tell() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Seekable, stored as a Seekable (type erasure): its functions call the
@@ -98,6 +102,8 @@ struct Seekable_of final : Seekable {
     Int tell() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

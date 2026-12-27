@@ -44,7 +44,7 @@ struct Unit : Object {
 };
 
 // L16: def first[T](xs: list[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 16, T);
 
@@ -55,7 +55,7 @@ template <class T> T first(list<T> xs)
 }
 
 // L20: def last[T](xs: list[T]) -> T:
-template <class T> T last(list<T> xs)
+template <class T> SNK_SMALL T last(list<T> xs)
 {
     SNK_DEF_LEAF("last", 20, T);
 
@@ -94,7 +94,7 @@ template <class T> list<T> keep(list<T> xs, fn<bool(T)> test)
 }
 
 // L39: def swap[A, B](p: tuple[A, B]) -> tuple[B, A]:
-template <class A, class B> std::pair<B, A> swap(std::pair<A, B> p)
+template <class A, class B> SNK_SMALL std::pair<B, A> swap(std::pair<A, B> p)
 {
     SNK_DEF("swap", 39, std::pair<B, A>);
 
@@ -103,7 +103,7 @@ template <class A, class B> std::pair<B, A> swap(std::pair<A, B> p)
 }
 
 // L44: def get_or[K, V](d: dict[K, V], k: K, default: V) -> V:
-template <class K, class V> V get_or(dict<K, V> d, K k, V default_)
+template <class K, class V> SNK_SMALL V get_or(dict<K, V> d, K k, V default_)
 {
     SNK_DEF("get_or", 44, V);
 
@@ -150,7 +150,7 @@ template <class T> list<T> repeat(T x, Int n)
 }
 
 // L57: def ends[T](xs: list[T]) -> list[T]:
-template <class T> list<T> ends(list<T> xs)
+template <class T> SNK_SMALL list<T> ends(list<T> xs)
 {
     SNK_DEF("ends", 57, list<T>);
 

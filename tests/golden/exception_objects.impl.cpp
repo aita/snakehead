@@ -338,16 +338,16 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"Bad", &ValueError::descriptor, &Bad::gc_type, "__main__",
-        py::type_id("__main__", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 3, py::ancestors<BaseException, Exception, ValueError>};
 
 void Loud::trace_fields(py::Tracer&) const {}
 
 const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
         &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", &ValueError::descriptor, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>, 3,
-        py::ancestors<BaseException, Exception, ValueError>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>, 3, py::ancestors<BaseException, Exception, ValueError>};
 static const bool Loud_str_registered_ =
         py::register_exception_str(&Loud::descriptor,
         [](BaseException* e) -> str { return static_cast<Loud*>(e)->str_(); });
@@ -360,16 +360,16 @@ void Quiet::trace_fields(py::Tracer& t) const
 const py::GcType Quiet::gc_type{sizeof(Quiet), &py::trace_object<Quiet>, Loud::gc_type.finalize,
         false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", &Loud::descriptor, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>, 4,
-        py::ancestors<BaseException, Exception, ValueError, Loud>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>, 4, py::ancestors<BaseException, Exception, ValueError, Loud>};
 
 void Shown::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shown::gc_type{sizeof(Shown), &py::trace_object<Shown>, nullptr, false, 0,
         &Shown::descriptor};
 const py::Descriptor Shown::descriptor{"Shown", &Exception::descriptor, &Shown::gc_type, "__main__",
-        py::type_id("__main__", "Shown"), py::Kind::Class, 0, py::object_offset_of<Shown>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Shown"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown>, 2, py::ancestors<BaseException, Exception>};
 static const bool Shown_repr_registered_ =
         py::register_exception_repr(&Shown::descriptor,
         [](BaseException* e) -> str { return static_cast<Shown*>(e)->repr_(); });
@@ -382,8 +382,8 @@ void Two::trace_fields(py::Tracer& t) const
 const py::GcType Two::gc_type{sizeof(Two), &py::trace_object<Two>, nullptr, false, 0,
         &Two::descriptor};
 const py::Descriptor Two::descriptor{"Two", &Exception::descriptor, &Two::gc_type, "__main__",
-        py::type_id("__main__", "Two"), py::Kind::Class, 0, py::object_offset_of<Two>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Two"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Two>, 2, py::ancestors<BaseException, Exception>};
 
 void Keep::trace_fields(py::Tracer& t) const
 {
@@ -393,8 +393,8 @@ void Keep::trace_fields(py::Tracer& t) const
 const py::GcType Keep::gc_type{sizeof(Keep), &py::trace_object<Keep>, nullptr, false, 0,
         &Keep::descriptor};
 const py::Descriptor Keep::descriptor{"Keep", &Exception::descriptor, &Keep::gc_type, "__main__",
-        py::type_id("__main__", "Keep"), py::Kind::Class, 0, py::object_offset_of<Keep>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Keep"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Keep>, 2, py::ancestors<BaseException, Exception>};
 
 void Reset::trace_fields(py::Tracer& t) const
 {
@@ -404,8 +404,8 @@ void Reset::trace_fields(py::Tracer& t) const
 const py::GcType Reset::gc_type{sizeof(Reset), &py::trace_object<Reset>, nullptr, false, 0,
         &Reset::descriptor};
 const py::Descriptor Reset::descriptor{"Reset", &Exception::descriptor, &Reset::gc_type, "__main__",
-        py::type_id("__main__", "Reset"), py::Kind::Class, 0, py::object_offset_of<Reset>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Reset"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Reset>, 2, py::ancestors<BaseException, Exception>};
 
 void Wide::trace_fields(py::Tracer& t) const
 {
@@ -415,7 +415,7 @@ void Wide::trace_fields(py::Tracer& t) const
 const py::GcType Wide::gc_type{sizeof(Wide), &py::trace_object<Wide>, Bad::gc_type.finalize, false,
         0, &Wide::descriptor};
 const py::Descriptor Wide::descriptor{"Wide", &Bad::descriptor, &Wide::gc_type, "__main__",
-        py::type_id("__main__", "Wide"), py::Kind::Class, 0, py::object_offset_of<Wide>, 4,
-        py::ancestors<BaseException, Exception, ValueError, Bad>};
+        py::type_id("__main__", "Wide"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Wide>, 4, py::ancestors<BaseException, Exception, ValueError, Bad>};
 
 }  // namespace snk::exception_objects

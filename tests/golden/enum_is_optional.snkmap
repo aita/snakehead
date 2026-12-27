@@ -1,0 +1,26 @@
+snakehead-sourcemap 1
+file enum_is_optional.cppm enum_is_optional.py
+183 24 class Edge:
+file enum_is_optional.impl.cpp enum_is_optional.py
+30 25 def __init__(self) -> None:
+32 26 self.way: Way | None = None
+36 28 def turn(self) -> None:
+40 29 self.way = Way.LEFT if self.way is Way.RIGHT else Way.RIGHT
+f 37 42 28 turn
+45 16 def ways(a: Way | None, b: Way, c: Way | None) -> None:
+49 17 print(a is b, b is a, a is not b, a is c, a is not c)
+f 46 51 16 ways
+54 20 def sizes(a: Size | None, b: Size) -> None:
+58 21 print(a is b, b is not a, a is Size.SMALL)
+f 55 60 20 sizes
+63 32 ways(None, Way.LEFT, None)
+69 33 ways(Way.LEFT, Way.LEFT, None)
+71 34 ways(Way.RIGHT, Way.LEFT, Way.RIGHT)
+73 35 sizes(None, Size.SMALL)
+74 36 sizes(Size.SMALL, Size.SMALL)
+75 37 e = Edge()
+76 38 for _ in range(3):
+81 39 print(e.way, e.way is Way.RIGHT, Way.LEFT is not e.way)
+84 40 e.turn()
+f 64 87 1 <module>
+91 32 ways(None, Way.LEFT, None)

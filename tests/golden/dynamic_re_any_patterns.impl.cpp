@@ -23,7 +23,7 @@ import re;
 namespace snk::dynamic_re_any_patterns {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_re_any_patterns.py";
 
@@ -95,10 +95,10 @@ void snk_h_top()
                     (::snk::_dyn_collections::deque*) deque_1,
                     (::snk::_dyn_collections::deque*) print_arg0, (Any) compile_1, (Any) tmp_4,
                     (Any) print_arg2, (list<Any>) comp, (Any) m, (Any) finditer_1,
-                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1, (Any) held21,
-                    (Any) findall_1, (::snk::_dyn_collections::Counter*) counter_1, (Any) held21_2,
-                    (Any) tmp_7, (Any) tmp_8, (Any) held23, (Any) item_1, (Any) tmp_9,
-                    (Any) held23_2, (Any) item_2, (Any) held23_3);
+                    (py::dyn::Loop) loop_1, (Any) held21, (Any) findall_1,
+                    (::snk::_dyn_collections::Counter*) counter_1, (Any) held21_2, (Any) tmp_6,
+                    (Any) tmp_7, (Any) held23, (Any) item_1, (Any) tmp_8, (Any) held23_2,
+                    (Any) item_2, (Any) held23_3);
     ::snk::re::snk_h_init();  SNK_GC();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     dynamic_re_any_patterns::cache = py::stored_global<Any>(py::dyn::unbound());
@@ -169,14 +169,12 @@ void snk_h_top()
     Any m;  SNK_KEEP(m);
     Any finditer_1 = ::snk::_dyn_re::finditer(py::box(str("a|b")), py::box(str("cab")),
             enum_value_(::snk::re::M));  SNK_KEEP(finditer_1); SNK_CHECK_GC(21);
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {finditer_1}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-    while (generator_1->next(m)) {  SNK_KEEP(m); SNK_GC_POLL(21);
-        Any tmp_6 = py::dyn::callmethod(site_group_3, m, {});  SNK_CHECK(21);
-        comp.append(tmp_6);  SNK_CHECK(21);
+    py::dyn::Loop loop_1 = py::dyn::loop(finditer_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
+    while (loop_1.next(m)) {  SNK_KEEP(m); SNK_GC_POLL(21);
+        Any tmp_5 = py::dyn::callmethod(site_group_3, m, {});  SNK_CHECK(21);
+        comp.append(tmp_5);  SNK_CHECK(21);
     }
-            SNK_KEEP(m); SNK_CHECK(21);
+            SNK_KEEP(m); SNK_CHECK_GC(21);
     Any held21 = py::box(comp);  SNK_KEEP(held21); SNK_GC();
     Any findall_1 = ::snk::_dyn_re::findall(py::box(str("[a-z]")), py::box(str("abca")), 0);
             SNK_KEEP(findall_1); SNK_CHECK_GC(21);
@@ -186,7 +184,7 @@ void snk_h_top()
     Any held21_2 = counter_1->most_common(py::box(Int(1)));  SNK_KEEP(held21_2); SNK_CHECK_GC(21);
     py::print_in_turn(held21, held21_2);  SNK_CHECK_GC(21);
     // L22: fs = [R.match, R.search, collections.deque]
-    Any tmp_7 =
+    Any tmp_6 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_re::match>,
             fn<Any(Any, Any, Int)>>(::snk::_dyn_re::match,
             []() -> const py::dyn::FuncInfo* {
@@ -196,8 +194,8 @@ void snk_h_top()
             [](const fn<Any(Any, Any, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0)
             : py::dyn::to_int(a[2])); if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(22);
-    Any tmp_8 =
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
+    Any tmp_7 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_re::search>,
             fn<Any(Any, Any, Int)>>(::snk::_dyn_re::search,
             []() -> const py::dyn::FuncInfo* {
@@ -207,23 +205,23 @@ void snk_h_top()
             [](const fn<Any(Any, Any, Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0)
             : py::dyn::to_int(a[2])); if (py::raised()) return Any(); return f(a[0], a[1], a2_); });
-            SNK_KEEP(tmp_8);
-            SNK_DROP(compile_1, counter_1, deque_1, f_1, findall_1, finditer_1, generator_1, rx_1);
+            SNK_KEEP(tmp_7);
+            SNK_DROP(compile_1, counter_1, deque_1, f_1, findall_1, finditer_1, loop_1, rx_1);
             SNK_DROP(rx_2, rx_3, search_1, comp, held10_2, held10, held13_2, held13);
             SNK_DROP(held14_2, held14, held21_2, held21, print_arg0, print_arg2, m, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(22);
+            SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(22);
     dynamic_re_any_patterns::fs = py::stored_global<list<Any>>(
-            list<Any>{tmp_7, tmp_8, py::box(&::snk::_dyn_collections::deque::descriptor)});
-            SNK_DROP(tmp_7, tmp_8); SNK_GC();
+            list<Any>{tmp_6, tmp_7, py::box(&::snk::_dyn_collections::deque::descriptor)});
+            SNK_DROP(tmp_6, tmp_7); SNK_GC();
     // L23: print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
     Any held23 = py::dyn::call(dynamic_re_any_patterns::fs.unchecked(0),
             {py::box(str("a")), py::box(str("ab"))});  SNK_KEEP(held23); SNK_CHECK_GC(23);
     Any item_1{};
     SNK_REQUIRE(dynamic_re_any_patterns::fs.item(1, item_1), 23);  SNK_KEEP(item_1);
-    Any tmp_9 = py::dyn::call(item_1, {py::box(str("b")), py::box(str("ab"))});
-            SNK_KEEP(tmp_9); SNK_DROP(item_1); SNK_CHECK_GC(23);
-    Any held23_2 = py::dyn::callmethod(site_start_1, tmp_9, {});
-            SNK_KEEP(held23_2); SNK_DROP(tmp_9); SNK_CHECK(23);
+    Any tmp_8 = py::dyn::call(item_1, {py::box(str("b")), py::box(str("ab"))});
+            SNK_KEEP(tmp_8); SNK_DROP(item_1); SNK_CHECK_GC(23);
+    Any held23_2 = py::dyn::callmethod(site_start_1, tmp_8, {});
+            SNK_KEEP(held23_2); SNK_DROP(tmp_8); SNK_CHECK(23);
     Any item_2{};
     SNK_REQUIRE(dynamic_re_any_patterns::fs.item(2, item_2), 23);  SNK_KEEP(item_2);
     Any held23_3 = py::dyn::call(item_2, {py::box(str("ab"))});

@@ -43,9 +43,9 @@ import snakehead;
 namespace snk::_lzma {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::Iterator,
-        py::MemoryError, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
-        py::list, py::none, py::str;
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::MemoryError,
+        py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes, py::list,
+        py::none, py::str;
 using py::operator*;
 
 // L242: def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
@@ -549,10 +549,9 @@ bytes _packed(Any spec)
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), spec, filter_id, names, given, values, known, i, name, value,
                     (Any) tmp_3, (Int) _unsigned_1, (Int) tmp_4, (Int) count191_19,
-                    (Any) counted191_19, (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_7, (Int) _unsigned_2, (Int) tmp_11,
-                    (Any) tmp_13, (list<Any>) comp, (Any) n, (Any) tmp_14,
-                    (Iterator<Any>*) generator_2);
+                    (Any) counted191_19, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Any) tmp_6, (Int) _unsigned_2, (Int) tmp_10, (Any) tmp_12, (list<Any>) comp,
+                    (Any) n, (py::dyn::Loop) loop_2);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
     bool or_1 = py::any_is_dict(spec);
@@ -603,10 +602,8 @@ bytes _packed(Any spec)
     //                   values[i] = value
     //               else:
     //                   given |= _WRONG
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {names}));
-            SNK_KEEP(tmp_5); SNK_CHECK(191);
-    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted191_19)) {  SNK_KEEP(counted191_19);
+    py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK(191);
+    while (loop_1.next(counted191_19)) {  SNK_KEEP(counted191_19);
         auto held = std::pair<Any, Any>{py::box(count191_19), counted191_19};  SNK_KEEP(held);
         auto& [_dyn_i_191_4, _dyn_name_191_4] = held;
         count191_19 += 1;  SNK_KEEP(count191_19);
@@ -622,13 +619,13 @@ bytes _packed(Any spec)
         //               values[i] = value
         //           else:
         //               given |= _WRONG
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, spec}));
+        bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {name, spec}));
                 SNK_CHECK(192);
-        if (tmp_6) {
+        if (tmp_5) {
             known = py::dyn::iadd(known, py::box(Int(1)));  SNK_KEEP(known); SNK_CHECK(193);
             // L194: given |= 1 << i
-            Any tmp_7 = py::dyn::lshift(py::box(Int(1)), i);  SNK_KEEP(tmp_7); SNK_CHECK(194);
-            given = py::dyn::arith(py::dyn::Op(61), given, tmp_7);  SNK_KEEP(given); SNK_CHECK(194);
+            Any tmp_6 = py::dyn::lshift(py::box(Int(1)), i);  SNK_KEEP(tmp_6); SNK_CHECK(194);
+            given = py::dyn::arith(py::dyn::Op(61), given, tmp_6);  SNK_KEEP(given); SNK_CHECK(194);
             value = py::dyn::getitem(spec, name);  SNK_KEEP(value); SNK_CHECK(195);
             // L196: if name == "preset":
             //           values[i] = _unsigned(value, 32, "uint32_t")
@@ -636,8 +633,8 @@ bytes _packed(Any spec)
             //           values[i] = value
             //       else:
             //           given |= _WRONG
-            bool tmp_8 = py::dyn::eq(name, py::box(str("preset")));  SNK_CHECK(196);
-            if (tmp_8) {
+            bool tmp_7 = py::dyn::eq(name, py::box(str("preset")));  SNK_CHECK(196);
+            if (tmp_7) {
                 // L197: values[i] = _unsigned(value, 32, "uint32_t")
                 Int _unsigned_2 = _lzma::_unsigned(value, 32, "uint32_t");
                         SNK_KEEP(_unsigned_2); SNK_CHECK(197);
@@ -650,11 +647,11 @@ bytes _packed(Any spec)
                 bool and_1 = py::any_is_int(value);
                 if (and_1) {
                     bool chain_1 = false;
-                    Int tmp_9 = py::unbox_int(value, nullptr);  SNK_CHECK(198);
-                    Int tmp_10 = tmp_9;
-                    chain_1 = 0 <= tmp_10;
+                    Int tmp_8 = py::unbox_int(value, nullptr);  SNK_CHECK(198);
+                    Int tmp_9 = tmp_8;
+                    chain_1 = 0 <= tmp_9;
                     if (chain_1) {
-                        chain_1 = tmp_10 < std::int64_t{4294967296};
+                        chain_1 = tmp_9 < std::int64_t{4294967296};
                     }
                     and_1 = chain_1;
                 }
@@ -665,38 +662,36 @@ bytes _packed(Any spec)
                             SNK_KEEP(given); SNK_CHECK(201);
                 }
             }
-                    SNK_DROP(tmp_7);
+                    SNK_DROP(tmp_6);
         }
     }
             SNK_KEEP(counted191_19); SNK_CHECK(191);
     // L202: if known != len(spec):   # (a key that is no option of this filter's)
     //           given |= _WRONG
-    Int tmp_11 = py::dyn::len(spec);  SNK_KEEP(tmp_11); SNK_CHECK(202);
-    bool tmp_12 = py::dyn::ne(known, py::box(tmp_11));  SNK_CHECK(202);
-    if (tmp_12) {
+    Int tmp_10 = py::dyn::len(spec);  SNK_KEEP(tmp_10); SNK_CHECK(202);
+    bool tmp_11 = py::dyn::ne(known, py::box(tmp_10));  SNK_CHECK(202);
+    if (tmp_11) {
         given = py::dyn::arith(py::dyn::Op(61), given, _lzma::WRONG_);
                 SNK_KEEP(given); SNK_CHECK(203);
     }
     // L204: return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-    Any tmp_13 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
-            SNK_KEEP(tmp_13); SNK_CHECK(204);
+    Any tmp_12 = py::dyn::method_there(site_join_1, py::box(py::bytes_literal<"">()));
+            SNK_KEEP(tmp_12); SNK_CHECK(204);
     list<Any> comp;  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
-            SNK_KEEP(tmp_14); SNK_CHECK(204);
-    Iterator<Any>* tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_14}));
-            SNK_DROP(generator_1, counted191_19, tmp_14, tmp_3, tmp_5); SNK_CHECK(204);
-    Iterator<Any>* generator_2 = tmp_15;  SNK_KEEP(generator_2);
-    while (generator_2->next(n)) {  SNK_KEEP(n);
-        Any tmp_16 = py::dyn::callmethod(site_to_bytes_1, n,
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
+            SNK_DROP(loop_1, counted191_19, tmp_3); SNK_CHECK(204);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_2); SNK_CHECK(204);
+    while (loop_2.next(n)) {  SNK_KEEP(n);
+        Any tmp_14 = py::dyn::callmethod(site_to_bytes_1, n,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(204);
-        comp.append(tmp_16);  SNK_CHECK(204);
+        comp.append(tmp_14);  SNK_CHECK(204);
     }
-            SNK_DROP(generator_2, n); SNK_CHECK(204);
-    Any tmp_17 = py::dyn::callmethod(site_join_2, tmp_13, {py::box(comp)});
-            SNK_DROP(comp, tmp_13); SNK_CHECK(204);
-    bytes tmp_18 = py::dyn::to_bytes(tmp_17);  SNK_CHECK(204);
-    return tmp_18;
+            SNK_DROP(loop_2, n); SNK_CHECK(204);
+    Any tmp_15 = py::dyn::callmethod(site_join_2, tmp_12, {py::box(comp)});
+            SNK_DROP(comp, tmp_12); SNK_CHECK(204);
+    bytes tmp_16 = py::dyn::to_bytes(tmp_15);  SNK_CHECK(204);
+    return tmp_16;
 }
 
 // L207: def _packed_chain(filters: list[Any]) -> bytes:
@@ -806,9 +801,7 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit, Optional<list<A
                     str("Compressed data ended before the end-of-stream marker was reached"))),
                     401);
         }
-        // L402: data = decomp.unused_data
-        Any tmp_5 = py::dyn::getattr(site_unused_data_1, decomp);  SNK_CHECK(402);
-        data = py::dyn::to_bytes(tmp_5);  SNK_KEEP(data); SNK_CHECK(402);
+        data = py::dyn::attr_as<bytes>(site_unused_data_1, decomp);  SNK_KEEP(data); SNK_CHECK(402);
         if (py::len(data) == 0) {
             break;
         }
@@ -889,8 +882,9 @@ void LZMAError::trace_fields(py::Tracer& t) const
 const py::GcType LZMAError::gc_type{sizeof(LZMAError), &py::trace_object<LZMAError>, nullptr, false,
         0, &LZMAError::descriptor};
 const py::Descriptor LZMAError::descriptor{"_lzma.LZMAError", &Exception::descriptor,
-        &LZMAError::gc_type, "_lzma", py::type_id("_lzma", "LZMAError"), py::Kind::Class, 0,
-        py::object_offset_of<LZMAError>, 2, py::ancestors<BaseException, Exception>};
+        &LZMAError::gc_type, "_lzma", py::type_id("_lzma", "LZMAError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<LZMAError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void LZMACompressor::trace_fields(py::Tracer& t) const
 {
@@ -902,7 +896,7 @@ const py::GcType LZMACompressor::gc_type{sizeof(LZMACompressor), &py::trace_obje
         nullptr, false, 0, &LZMACompressor::descriptor};
 const py::Descriptor LZMACompressor::descriptor{"_lzma.LZMACompressor", nullptr,
         &LZMACompressor::gc_type, "_lzma", py::type_id("_lzma", "LZMACompressor"), py::Kind::Class,
-        0, py::object_offset_of<LZMACompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<LZMACompressor>};
 
 void LZMADecompressor::trace_fields(py::Tracer& t) const
 {
@@ -919,6 +913,6 @@ const py::GcType LZMADecompressor::gc_type{sizeof(LZMADecompressor),
         &py::trace_object<LZMADecompressor>, nullptr, false, 0, &LZMADecompressor::descriptor};
 const py::Descriptor LZMADecompressor::descriptor{"_lzma.LZMADecompressor", nullptr,
         &LZMADecompressor::gc_type, "_lzma", py::type_id("_lzma", "LZMADecompressor"),
-        py::Kind::Class, 0, py::object_offset_of<LZMADecompressor>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<LZMADecompressor>};
 
 }  // namespace snk::_lzma

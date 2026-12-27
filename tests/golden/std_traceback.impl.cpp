@@ -407,7 +407,7 @@ void Tagged::trace_fields(py::Tracer& t) const
 const py::GcType Tagged::gc_type{sizeof(Tagged), &py::trace_object<Tagged>, nullptr, false, 0,
         &Tagged::descriptor};
 const py::Descriptor Tagged::descriptor{"Tagged", &Exception::descriptor, &Tagged::gc_type,
-        "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Tagged>, 2, py::ancestors<BaseException, Exception>};
 static const bool Tagged_str_registered_ =
         py::register_exception_str(&Tagged::descriptor,
@@ -417,6 +417,7 @@ void Watch::trace_fields(py::Tracer&) const {}
 
 const py::GcType Watch::gc_type{sizeof(Watch), nullptr, nullptr, false, 0, &Watch::descriptor};
 const py::Descriptor Watch::descriptor{"Watch", nullptr, &Watch::gc_type, "__main__",
-        py::type_id("__main__", "Watch"), py::Kind::Class, 0, py::object_offset_of<Watch>};
+        py::type_id("__main__", "Watch"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Watch>};
 
 }  // namespace snk::std_traceback

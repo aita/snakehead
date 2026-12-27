@@ -161,8 +161,8 @@ void Other::trace_fields(py::Tracer& t) const
 const py::GcType Other::gc_type{sizeof(Other), &py::trace_object<Other>, Seq::gc_type.finalize,
         false, 0, &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", &Seq::descriptor, &Other::gc_type, "__main__",
-        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>, 1,
-        py::ancestors<Seq>};
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>, 1, py::ancestors<Seq>};
 
 void Longer::trace_fields(py::Tracer& t) const
 {
@@ -172,7 +172,7 @@ void Longer::trace_fields(py::Tracer& t) const
 const py::GcType Longer::gc_type{sizeof(Longer), &py::trace_object<Longer>, Seq::gc_type.finalize,
         false, 0, &Longer::descriptor};
 const py::Descriptor Longer::descriptor{"Longer", &Seq::descriptor, &Longer::gc_type, "__main__",
-        py::type_id("__main__", "Longer"), py::Kind::Class, 0, py::object_offset_of<Longer>, 1,
-        py::ancestors<Seq>};
+        py::type_id("__main__", "Longer"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Longer>, 1, py::ancestors<Seq>};
 
 }  // namespace snk::init_dispatch_special

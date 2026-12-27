@@ -348,7 +348,7 @@ void snk_h_top()
     py::print(snk_u, _radd_1, _radd_2);  SNK_DROP(_radd_1, _radd_2); SNK_CHECK_GC(100);
     // L101: print(2.0 * Vec(1.0, 2.0), Vec(1.0, 2.0) * 3.0, [1, 2] @ Vec(3.0, 4.0))
     double _rmatmul_1 = Vec{3.0, 4.0}.snk_u_ZuZurmatmul_Zu(list<Int>{1, 2});  SNK_CHECK(101);
-    py::print(Vec{1.0, 2.0}.snk_u_ZuZurmul_Zu(2.0), Vec{1.0, 2.0} * 3.0, _rmatmul_1);
+    py::print(Vec{1.0, 2.0}.snk_u_ZuZurmul_Zu(2.0), Vec{1.0, 2.0}.operator*(3.0), _rmatmul_1);
             SNK_CHECK_GC(101);
     operators_reflected::n = 7;
     // L103: n2 = n * Delta(2)
@@ -483,7 +483,8 @@ void Scale::trace_fields(py::Tracer&) const {}
 
 const py::GcType Scale::gc_type{sizeof(Scale), nullptr, nullptr, false, 0, &Scale::descriptor};
 const py::Descriptor Scale::descriptor{"Scale", nullptr, &Scale::gc_type, "__main__",
-        py::type_id("__main__", "Scale"), py::Kind::Class, 0, py::object_offset_of<Scale>};
+        py::type_id("__main__", "Scale"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Scale>};
 
 void Vec::trace_fields(py::Tracer& t) const
 {

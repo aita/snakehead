@@ -48,7 +48,7 @@ inline std::uint64_t hash_key(Key* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 
 // L20: def holds[T](d: dict[T, int], k: T) -> bool:
-template <class T> bool holds(dict<T, Int> d, T k)
+template <class T> SNK_SMALL bool holds(dict<T, Int> d, T k)
 {
     SNK_DEF("holds", 20, bool);
 
@@ -58,7 +58,7 @@ template <class T> bool holds(dict<T, Int> d, T k)
 }
 
 // L26: def member[T](s: set[T], k: T) -> bool:
-template <class T> bool member(set<T> s, T k)
+template <class T> SNK_SMALL bool member(set<T> s, T k)
 {
     SNK_DEF("member", 26, bool);
 

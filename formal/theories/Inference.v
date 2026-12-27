@@ -407,7 +407,9 @@ Fixpoint iexpr (G : list pty) (n : list fact) (e : expr) : option pty :=
   | IfExp c a b =>
     match iexpr G (narrow true c ++ n) a, iexpr G (narrow false c ++ n) b with
     | Some ta, Some tb => pjoin_h hier ta tb
-    | _, _ => None
+    (** a call of what is still being inferred: what the other arm gives, but None says too little of [d.get(k)] *)
+    | Some t, None | None, Some t => match t with PNone => None | _ => Some t end
+    | None, None => None
     end
   | Call (Func f) _ => match nth_error rets f with Some PAny | None => None | r => r end
   | Call (Ctor c _) _ => Some (nominal hier c)
@@ -552,7 +554,7 @@ Fixpoint istmt (ret : pty) (G0 : list pty) (n : list fact) (s : stmt) : list pty
   | While c body =>
     let inv := loop_inv n body in
     let '(G1, _) := go G (narrow true c ++ inv) body in
-    (G1, (inv, false))
+    (G1, (while_out c body inv, false))
   | ForRange x _ _ _ body =>
     let inv := range_inv n x body in
     let '(G1, _) := go (constrain G x PInt) inv body in
@@ -982,7 +984,7 @@ Fixpoint cstmt (n : list fact) (s : stmt) : list event * (list fact * bool) :=
     (ecalls n c ++ e1 ++ e2, (join_narrow n1 a1 n2 a2, a1 && a2))
   | While c body =>
     let inv := loop_inv n body in
-    (ecalls inv c ++ fst (go (narrow true c ++ inv) body), (inv, false))
+    (ecalls inv c ++ fst (go (narrow true c ++ inv) body), (while_out c body inv, false))
   | ForRange x a b _ body =>
     let inv := range_inv n x body in
     (ecalls n a ++ ecalls n b ++ fst (go inv body), (inv, false))

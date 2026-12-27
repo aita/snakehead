@@ -1,0 +1,24 @@
+snakehead-sourcemap 1
+file om.hpp om.py
+29 9 def h(x, y=n, z=[n]):
+file om.cpp om.py
+15 2 def f(a, b=[1], c=None, d=3):
+26 3 return (a, b, c, d)
+f 16 27 2 f
+30 5 def g(k):
+35 6 return f(k, d=k)
+f 31 38 5 g
+40 9 def h(x, y=n, z=[n]):
+59 10 return x + y + len(z)
+f 41 64 9 h
+67 8 def make(n):
+73 9 def h(x, y=n, z=[n]):
+83 11 return h
+g 88
+89 11 return h
+f 68 98 8 make
+101 0 
+108 2 def f(a, b=[1], c=None, d=3):
+112 13 print(g(1), g("a"), f(1, 2), make(3)(4), make(4)(1, 2))
+f 102 129 1 <module>
+133 0 

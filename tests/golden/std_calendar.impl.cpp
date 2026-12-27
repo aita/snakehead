@@ -175,8 +175,8 @@ void Marked::trace_fields(py::Tracer& t) const
 const py::GcType Marked::gc_type{sizeof(Marked), &py::trace_object<Marked>,
         ::snk::calendar::TextCalendar::gc_type.finalize, false, 0, &Marked::descriptor};
 const py::Descriptor Marked::descriptor{"Marked", &::snk::calendar::TextCalendar::descriptor,
-        &Marked::gc_type, "__main__", py::type_id("__main__", "Marked"), py::Kind::Class, 0,
-        py::object_offset_of<Marked>, 2,
+        &Marked::gc_type, "__main__", py::type_id("__main__", "Marked"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Marked>, 2,
         py::ancestors<::snk::calendar::Calendar, ::snk::calendar::TextCalendar>};
 
 }  // namespace snk::std_calendar

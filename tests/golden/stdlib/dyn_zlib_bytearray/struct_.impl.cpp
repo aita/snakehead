@@ -783,7 +783,7 @@ void error::trace_fields(py::Tracer&) const {}
 const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr, false, 0,
         &error::descriptor};
 const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
-        "struct", py::type_id("struct", "error"), py::Kind::Class, 0, py::object_offset_of<error>,
-        2, py::ancestors<BaseException, Exception>};
+        "struct", py::type_id("struct", "error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::struct_

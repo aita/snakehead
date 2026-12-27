@@ -115,7 +115,7 @@ struct Box : Object {
     T x{};
 
     // L34: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     T scaled();
 
@@ -127,7 +127,7 @@ struct Box : Object {
 };
 
 // L34: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
@@ -140,7 +140,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 // L22: def scaled[T: (int, float)](self, x: T) -> T:
 template <> inline Int Calc::scaled<Int>(Int x)
@@ -212,7 +212,7 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class T> list<T> doubled(list<T> xs);
+template <class T> SNK_SMALL list<T> doubled(list<T> xs);
 
 template <> inline list<Int> doubled<Int>(list<Int> xs)
 {
@@ -252,7 +252,7 @@ struct by_closure_3 {
     void trace_fields(py::Tracer&) const;
 };
 
-template <class T> T scaled(T x);
+template <class T> SNK_SMALL T scaled(T x);
 
 template <> inline Int scaled<Int>(Int x)
 {

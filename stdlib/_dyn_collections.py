@@ -126,9 +126,8 @@ class defaultdict(DictBase):
     def __missing__(self, key):
         if self.default_factory is None:
             raise KeyError(key)
-        value = self.default_factory()
-        self._snk_d[key] = value
-        return value
+        # (what the factory itself has set there stays, as in CPython 3.14)
+        return self._snk_d.setdefault(key, self.default_factory())
 
     def __repr__(self):
         if self._snk_in_repr:   # it holds itself

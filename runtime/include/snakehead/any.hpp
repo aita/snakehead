@@ -136,6 +136,8 @@ public:
     }
 #endif
 
+    friend inline bool operator==(const Any& a, none_t) { return a.is_none(); }
+
     inline Int int_value() const { return i_; }
     inline double float_value() const { return f_; }
     inline bool bool_value() const { return b_; }
@@ -157,8 +159,17 @@ private:
     };
 };
 
+// Any | None: Any holds None
+template <>
+struct detail::or_none<Any> {
+    using type = Any;
+};
+
 // -- boxing -----------------------------------------------------------------------------
 
+// (dict.hpp's object_equal: an object of a class that is not known there)
+template <class T>
+inline Any box_object(const Descriptor* type, T* o) { return Any::of_object(type, o); }
 inline Any box(Int v) { return Any::of_int(v); }
 inline Any box(double v) { return Any::of_float(v); }
 inline Any box(bool v) { return Any::of_bool(v); }
@@ -461,6 +472,21 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE bytearray unbox_bytearray(const Any& a, const 
         return detail::raise_unbox(a, "bytearray", where), bytearray{};
     return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
 }
+// An Any that is known to be a bytes or a bytearray, for its items
+class Octets {
+public:
+    SNAKEHEAD_INLINE explicit Octets(const Any& a) : any_(a) {}
+    template <class I>
+    SNAKEHEAD_INLINE bool item(I index, Int& out) const   // (as list's)
+    {
+        if (any_is_bytes(any_)) [[likely]]
+            return bytes::of_object(static_cast<BytesObject*>(any_.object_unchecked())).item(index, out);
+        return bytearray::of_object(static_cast<ByteArrayObject*>(any_.object_unchecked())).item(index, out);
+    }
+
+private:
+    const Any& any_;
+};
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE tuple_of<Any> unbox_tuple(const Any& a, const char* where = nullptr)
 {
     if (!any_is_tuple(a)) [[unlikely]]
@@ -687,6 +713,12 @@ Object* return_args(const R& r)
 inline bool has_set_value(const BaseException* e) { return e->os_error_ != nullptr && !is_instance(e, &OSError::descriptor); }
 // Sets it, or an OSError's own attribute `which` (os_error_attribute)
 void set_own_value(BaseException* e, int which, const Any& v);
+// The attributes that an exception's built-in class holds, set by the program: args (`which` -1, a tuple of Anys in v), or
+// one of those; __cause__ (which sets __suppress_context__ too), __context__ and __suppress_context__
+void exception_set_value(BaseException* e, const Int& which, const Any& v);
+void exception_set_cause(BaseException* e, BaseException* c);
+void exception_set_context(BaseException* e, BaseException* c);
+void exception_set_suppress_context(BaseException* e, bool v);
 
 // StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
 // typeshed types it (Any).
@@ -709,6 +741,7 @@ SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const Bas
 // filename and filename2 (Any); None for one not made from an errno and a text. winerror is an int
 // on Windows, and an AttributeError elsewhere.
 Any os_error_attribute(const BaseException* e, int which);   // 0 to 4, in os_error_'s order
+unsigned os_error_there(const BaseException* e);   // the bits of those that it has
 SNAKEHEAD_RAISES std::variant<Int, std::monostate> os_error_errno(const BaseException* e);
 SNAKEHEAD_RAISES std::variant<str, std::monostate> os_error_strerror(const BaseException* e);
 inline Any os_error_filename(const BaseException* e) { return os_error_attribute(e, 2); }

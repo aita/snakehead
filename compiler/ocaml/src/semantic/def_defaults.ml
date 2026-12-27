@@ -20,7 +20,9 @@ let is_hidden n = String.starts_with ~prefix:Syntax.Made.default n
 (* The defaults of names and operators found to read a variable: file, line, column. Lifetime: one
    program. *)
 let computed : (string * int * int, unit) Hashtbl.t = Hashtbl.create 8
-let reset ~again = if not again then Hashtbl.reset computed
+(* ([standard], of a file: Class_consts.reset) *)
+let reset ~again ~standard =
+  if not again then Hashtbl.filter_map_inplace (fun (file, _, _) () -> if standard file then Some () else None) computed
 
 let place (loc : A.loc) = (!Syntax.Diag.file, loc.line, loc.col)
 

@@ -179,7 +179,7 @@ inline const py::dyn::ClassTable snk_dyn_Half_{&Half::descriptor, snk_dyn_Half_f
         [](Object* o) -> Any* { return &static_cast<Half*>(o)->dyn_attrs_; }, snk_dyn_Half_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Half>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Half>(), a0_))); },
         "Half.__init__", 0, nullptr, 0, &py::dyn::clone_object<Half>};
 inline const bool snk_dyn_Half_registered_ = py::dyn::register_class(&snk_dyn_Half_);
 

@@ -663,10 +663,9 @@ list<Int> Random::_sample_indices(Int n, Int k)
 {
     SNK_LIB_FRAME(list<Int>);
     SNK_ROOTS_IN(py::ctx(), this, n, k, (list<Int>) result, (Int) setsize, (Int) ceil_1,
-            (Int) ipow_1, (Int) j, (list<Int>) comp, (Int) elt_from_1, (Int) elt_to_1,
-            (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (list<Int>) pool, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (set<Int>) selected,
-            (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
+            (Int) ipow_1, (Int) j, (list<Int>) pool, (Int) i_from_1, (Int) i_to_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (set<Int>) selected, (Int) i_from_2,
+            (Int) i_to_2, (py::RangeLoop<true>) i_range_2, (Int) i_big_2);
 
     if (!(0 <= k && k <= n)) {
         // L305: raise ValueError("Sample larger than population or is negative")
@@ -690,6 +689,7 @@ list<Int> Random::_sample_indices(Int n, Int k)
     Int j;  SNK_KEEP(j);
     if (n <= setsize) {
         // L311: pool = list(range(n))
+<<<<<<< HEAD
         list<Int> comp;  SNK_KEEP(comp);
         Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
         Int elt_to_1 = n;  SNK_KEEP(elt_to_1);
@@ -712,6 +712,10 @@ list<Int> Random::_sample_indices(Int n, Int k)
             }
         }
         list<Int> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
+=======
+        list<Int> comp = py::range_list(0, n, 1);
+        list<Int> pool = comp;  SNK_KEEP(pool);
+>>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
         // L312: for i in range(k):
         //           j = self._randbelow(n - i)
         //           result.append(pool[j])
@@ -1871,7 +1875,8 @@ void Random::trace_fields(py::Tracer& t) const
 const py::GcType Random::gc_type{sizeof(Random), &py::trace_object<Random>, nullptr, false, 0,
         &Random::descriptor};
 const py::Descriptor Random::descriptor{"random.Random", nullptr, &Random::gc_type, "random",
-        py::type_id("random", "Random"), py::Kind::Class, 0, py::object_offset_of<Random>};
+        py::type_id("random", "Random"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Random>};
 
 void Shared_::trace_fields(py::Tracer& t) const
 {
@@ -1881,7 +1886,7 @@ void Shared_::trace_fields(py::Tracer& t) const
 const py::GcType Shared_::gc_type{sizeof(Shared_), &py::trace_object<Shared_>,
         Random::gc_type.finalize, false, 0, &Shared_::descriptor};
 const py::Descriptor Shared_::descriptor{"random._Shared", &Random::descriptor, &Shared_::gc_type,
-        "random", py::type_id("random", "_Shared"), py::Kind::Class, 0,
+        "random", py::type_id("random", "_Shared"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shared_>, 1, py::ancestors<Random>};
 
 }  // namespace snk::random

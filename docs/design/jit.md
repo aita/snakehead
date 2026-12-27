@@ -315,9 +315,15 @@ one is longer in the cold part: duum's 1,145 KB are 1,302 KB, richards's 35 KB 4
 `__index__`, a member of an enum, a range; two fifths of fannkuch's instructions. `dyn_slice_fast` asks for the lists' type and
 the bounds' and goes to the list; the interpreter does the same. fannkuch: 386 -> 235 ms (365 before the cells above).
 
+**Three small ones of Havlak's**, 9.66 -> 8.56 billion instructions an iteration. What a call gives for a default that its def computed
+(`omitted`) was an object made anew each time, found by its name among the builtins: it is one object, which compiled code loads as it does a constant.
+`type(a) is type(b)` was `h_dyn`'s and is `h_is_any`'s. `[x] * n` asked for an operator method by its name eight times before it
+multiplied the list. Left as they are: calls of function values where more than four functions come by, a tenth of its calls, by `h_fill`.
+
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
 this list (`NOT_COMPILED`) and runs 16 common loops without hints and 13 with them, compiled after 100 calls or rounds: it fails where one leaves
-compiled code at another instruction than the collector's step in a tenth of its rounds. Against the VM before this it named five loops.
+compiled code at another instruction than the collector's step in a tenth of its rounds. `tests/loading_test.py` runs the same loops in modules
+that a program imports while it runs. Against the VM before this it named five loops.
 
 **Nothing slower** (2026-12-25, the machine of "Exceptions"; the fastest of 7 runs and the median,
 milliseconds). "Before" is without the JIT; "off" is a VM with the JIT, switched off. `bench/vm_jit/mixed.py`
@@ -464,3 +470,21 @@ The compiler in jit.inc, the selection of stencils and the exits are the same ev
 
 The estimate is that arm64 is mostly work in build_stencils.py and in stencils.cpp's inline assembly,
 and Windows mostly work around faults. Neither was tried.
+
+## Optimisations to take up
+
+From a review of a catalogue of optimisation passes (<https://optdict.kumagi.com/>), 2026-12-26: what Snakehead does not do yet and could, in the
+order of gain for the work. The order is an estimate; none is measured. No further gain for the speed of code without hints was found there.
+
+1. **VM and JIT: small functions inlined** (0.5, with the work on the JIT). `semantic/small.ml` picks them already, for C++ alone. A traceback's
+   lines and the recursion's depth stay as they are.
+2. **JIT: `//` and `%` by a constant** as a multiplication and a shift (0.5; small).
+3. **VM and JIT: a jump by a table** for a chain of `if`/`elif` or a `match` over int constants (0.5).
+4. **VM and JIT: `len()`, globals and fields read once before a loop** that calls nothing (with the JIT). `semantic/touches.ml` knows what may
+   change them. In a build with threads they are still read again at each round, as now.
+5. **C++ and VM: an object made on the heap only on the paths where it escapes** (partial escape analysis, on the HIR; 0.5 or later). First count
+   why `--escapes` leaves objects on the heap.
+6. **VM: constants folded** (small, of little weight).
+
+Not taken, since they change results: `x**2` as `x*x` for floats, fused multiply-add and other orders of float operations, and tail calls (a
+traceback would lose its lines).

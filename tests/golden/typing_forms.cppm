@@ -251,7 +251,7 @@ template <> inline double Scale::of<double>(double x, Int times)
     return tmp_1 * value_1 * value_2;
 }
 
-template <class SupportsInt> Int whole(SupportsInt x);
+template <class SupportsInt> SNK_SMALL Int whole(SupportsInt x);
 
 template <> inline Int whole<Int>(Int x)
 {
@@ -269,7 +269,7 @@ template <> inline Int whole<double>(double x)
     return tmp_1;
 }
 
-template <class SupportsFloat, class SupportsFloat2> double ratio(SupportsFloat a,
+template <class SupportsFloat, class SupportsFloat2> SNK_SMALL double ratio(SupportsFloat a,
         SupportsFloat2 b);
 
 template <> inline double ratio<Int, Int>(Int a, Int b)

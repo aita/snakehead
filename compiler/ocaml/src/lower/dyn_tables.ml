@@ -191,11 +191,15 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         List.map (fun (n, _) ->
             let getter = List.find_opt (fun (m : meth) -> Semantic.Class_consts.is_getter m.mname && Semantic.Class_consts.getter_of m.mname = Some n) c.methods in
             match getter with
+            | Some { mbody = [ { s = Return (Some { e = Local v; _ }); _ } ]; _ } when Hashtbl.mem Hir.rebound_vars (c.cmod, v.vname) ->   (* (one that the program sets too) *)
+              field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" n v.vty (Lexpr.var_id v)
             | Some { msig; mbody = [ { s = Return (Some v); _ } ]; _ } -> entry n msig.ret (default_of (Some v))
             | _ -> entry n TNone None) c.moved
         @ List.filter_map (fun (f : field) -> match f.fdefault with
             | Some v when not c.dslots -> Some (entry f.fname f.fty (default_of (Some v)))
-            | _ -> None) c.dfields in
+            | _ -> None) c.dfields
+        (* (a class with __slots__ has that name, and a descriptor for each: refused) *)
+        @ List.map (fun n -> entry n TNone None) (Semantic.Decl.slot_names c) in
     let attrs = props @ constants @ loaded @ attrs in
     let methods = List.filter (fun (me : meth) -> shown (Hir.shown_own me.mname) && me.mhost = None
                                                && (me.mmono = [] || purpose = Registered) && (me.mname <> "__init__" || (purpose = Dynamic_code && c.two_phase && not (Hir.subclass c Semantic.Exceptions.base_exc)))   (* (o.__init__(...) again) *)
@@ -297,7 +301,9 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
             let given = List.combine (List.map (fun (p : param) -> p.pname) cparams) (List.mapi (fun i (x : string) -> if String.starts_with ~prefix:"a[" x then x else Printf.sprintf "a%d_" i) (List.filter_map Fun.id cargs)) in
             Printf.sprintf "%s{%s}" cn (String.concat ", " (List.filter_map (fun (f : field) ->
                 Option.map (fun x -> Printf.sprintf ".%s = %s" (Semantic.Names.cpp f.fname) x) (List.assoc_opt (Syntax.Own_member.unmarked f.fname) given)) c.fields))
-          else if init_two_phase c then Printf.sprintf "snakehead::init(snakehead::make<%s>()%s)" cn (if xs = "" then "" else ", " ^ xs)
+          else if init_two_phase c then
+            (* (nothing but the call holds the object while its __init__ runs: Lexpr.ctor_call) *)
+            Printf.sprintf "%s(snakehead::make<%s>()%s)" (if Shadow.enabled () then "snakehead::init_rooted" else "snakehead::init") cn (if xs = "" then "" else ", " ^ xs)
           else Printf.sprintf "snakehead::make<%s>(%s)" cn xs in
         Printf.sprintf "[]([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { %sreturn snakehead::box(%s); }" held (if c.value then made else "static_cast<const snakehead::Object*>(" ^ made ^ ")") in
     let clone =
@@ -309,12 +315,15 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let data_decl, data_ref = array "data" "DataField" (List.map (fun (f : field) ->
         Printf.sprintf "    {%s, %d}," (c_string f.fname) (bits [ (1, f.fopts.frepr); (2, f.fopts.fcompare); (4, hash_field f); (8, f.fopts.finit); (16, f.fopts.fkw_only) ])) data) in
     let extras = if carries_extras c then Printf.sprintf "[](snakehead::Object* o) -> snakehead::Any* { return &%s->%s; }" cast extras_member else "nullptr" in
+    (* (its static and class methods called on the class, by the modules that the program loads) *)
+    let rec class_level (k : cls) = List.exists Hir.is_class_level k.methods || (match k.base with Some b when not b.cbuiltin -> class_level (generic_of b) | _ -> false) in
+    let itself = if purpose = Dynamic_code && !Dyn_conv.callables && clone <> "nullptr" && class_level c then Printf.sprintf ", false, &snakehead::dyn::class_itself<%s>" cn else "" in
     let lines =
       [ Printf.sprintf "// the names of class %s for %s (snakehead::dyn::ClassTable)" c.cname (if purpose = Dynamic_code then "dynamic code" else "a host") ]
       @ fdecl @ param_tables @ mdecl @ adecl @ init_decl @ data_decl
-      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s};"
+      @ [ Printf.sprintf "inline const snakehead::dyn::ClassTable %s_{&%s::descriptor, %s, %d, %s, %d, %s, %d, %s, %s, %d, %s, %s, %d, %s, %d, %s%s};"
             pre cn fref (List.length fields) mref (List.length methods) aref (List.length attrs) extras
-            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone;
+            (if cparams = [] then "nullptr" else init_name) (List.length cparams) make (c_string (Semantic.Decl.ctor_shown c)) generated data_ref (List.length data) clone itself;
         ] in
     let refusals =
       { methods = List.map (fun (me : meth) ->

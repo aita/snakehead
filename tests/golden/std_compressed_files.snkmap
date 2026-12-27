@@ -155,206 +155,206 @@ g 2174
 2175 2164 def __next__(self) -> str:
 g 2178
 2179 2164 def __next__(self) -> str:
-g 2215
-2216 2164 def __next__(self) -> str:
-g 2220
-2221 2164 def __next__(self) -> str:
-g 2223
-2224 2164 def __next__(self) -> str:
-g 2226
-2227 2164 def __next__(self) -> str:
-g 2229
-2230 2164 def __next__(self) -> str:
-g 2232
-2233 2164 def __next__(self) -> str:
-g 2235
-2236 2164 def __next__(self) -> str:
-g 2238
-2239 2164 def __next__(self) -> str:
-g 2241
-2242 2164 def __next__(self) -> str:
-g 2279
-2280 2164 def __next__(self) -> str:
-g 2285
-2286 2164 def __next__(self) -> str:
-g 2288
-2289 2164 def __next__(self) -> str:
-g 2291
-2292 2164 def __next__(self) -> str:
-g 2294
-2295 2164 def __next__(self) -> str:
-g 2297
-2298 2164 def __next__(self) -> str:
-g 2303
-2304 2164 def __next__(self) -> str:
-g 2307
-2308 2164 def __next__(self) -> str:
-g 2313
-2314 2164 def __next__(self) -> str:
-g 2318
-2319 2164 def __next__(self) -> str:
-g 2324
-2325 2164 def __next__(self) -> str:
-g 2330
-2331 2164 def __next__(self) -> str:
-g 2333
-2334 2164 def __next__(self) -> str:
-g 2361
-2362 2164 def __next__(self) -> str:
-g 2367
-2368 2164 def __next__(self) -> str:
+g 2216
+2217 2164 def __next__(self) -> str:
+g 2221
+2222 2164 def __next__(self) -> str:
+g 2224
+2225 2164 def __next__(self) -> str:
+g 2227
+2228 2164 def __next__(self) -> str:
+g 2230
+2231 2164 def __next__(self) -> str:
+g 2233
+2234 2164 def __next__(self) -> str:
+g 2236
+2237 2164 def __next__(self) -> str:
+g 2239
+2240 2164 def __next__(self) -> str:
+g 2242
+2243 2164 def __next__(self) -> str:
+g 2281
+2282 2164 def __next__(self) -> str:
+g 2287
+2288 2164 def __next__(self) -> str:
+g 2290
+2291 2164 def __next__(self) -> str:
+g 2293
+2294 2164 def __next__(self) -> str:
+g 2296
+2297 2164 def __next__(self) -> str:
+g 2299
+2300 2164 def __next__(self) -> str:
+g 2305
+2306 2164 def __next__(self) -> str:
+g 2309
+2310 2164 def __next__(self) -> str:
+g 2315
+2316 2164 def __next__(self) -> str:
+g 2320
+2321 2164 def __next__(self) -> str:
+g 2326
+2327 2164 def __next__(self) -> str:
+g 2332
+2333 2164 def __next__(self) -> str:
+g 2335
+2336 2164 def __next__(self) -> str:
+g 2364
+2365 2164 def __next__(self) -> str:
 g 2370
 2371 2164 def __next__(self) -> str:
 g 2373
 2374 2164 def __next__(self) -> str:
 g 2376
 2377 2164 def __next__(self) -> str:
-g 2380
-2381 2164 def __next__(self) -> str:
-g 2386
-2387 2164 def __next__(self) -> str:
+g 2379
+2380 2164 def __next__(self) -> str:
+g 2383
+2384 2164 def __next__(self) -> str:
 g 2389
 2390 2164 def __next__(self) -> str:
-g 2422
-2423 2164 def __next__(self) -> str:
-g 2428
-2429 2164 def __next__(self) -> str:
-g 2431
-2432 2164 def __next__(self) -> str:
-g 2434
-2435 2164 def __next__(self) -> str:
-g 2437
-2438 2164 def __next__(self) -> str:
-g 2440
-2441 2164 def __next__(self) -> str:
-g 2446
-2447 2164 def __next__(self) -> str:
+g 2392
+2393 2164 def __next__(self) -> str:
+g 2426
+2427 2164 def __next__(self) -> str:
+g 2432
+2433 2164 def __next__(self) -> str:
+g 2435
+2436 2164 def __next__(self) -> str:
+g 2438
+2439 2164 def __next__(self) -> str:
+g 2441
+2442 2164 def __next__(self) -> str:
+g 2444
+2445 2164 def __next__(self) -> str:
 g 2450
 2451 2164 def __next__(self) -> str:
-g 2456
-2457 2164 def __next__(self) -> str:
-g 2461
-2462 2164 def __next__(self) -> str:
-g 2467
-2468 2164 def __next__(self) -> str:
+g 2454
+2455 2164 def __next__(self) -> str:
+g 2460
+2461 2164 def __next__(self) -> str:
+g 2465
+2466 2164 def __next__(self) -> str:
 g 2471
 2472 2164 def __next__(self) -> str:
-g 2477
-2478 2164 def __next__(self) -> str:
-g 2480
-2481 2164 def __next__(self) -> str:
-g 2511
-2512 2164 def __next__(self) -> str:
+g 2475
+2476 2164 def __next__(self) -> str:
+g 2481
+2482 2164 def __next__(self) -> str:
+g 2484
+2485 2164 def __next__(self) -> str:
 g 2516
 2517 2164 def __next__(self) -> str:
-g 2519
-2520 2164 def __next__(self) -> str:
-g 2525
-2526 2164 def __next__(self) -> str:
-g 2528
-2529 2164 def __next__(self) -> str:
-g 2531
-2532 2164 def __next__(self) -> str:
-g 2534
-2535 2164 def __next__(self) -> str:
-g 2537
-2538 2164 def __next__(self) -> str:
-g 2540
-2541 2164 def __next__(self) -> str:
-g 2543
-2544 2164 def __next__(self) -> str:
-g 2549
-2550 2164 def __next__(self) -> str:
-g 2555
-2556 2164 def __next__(self) -> str:
-g 2561
-2562 2164 def __next__(self) -> str:
-g 2565
-2566 2164 def __next__(self) -> str:
-g 2571
-2572 2164 def __next__(self) -> str:
-g 2574
-2575 2164 def __next__(self) -> str:
-g 2603
-2604 2164 def __next__(self) -> str:
-g 2609
-2610 2164 def __next__(self) -> str:
-g 2613
-2614 2164 def __next__(self) -> str:
+g 2521
+2522 2164 def __next__(self) -> str:
+g 2524
+2525 2164 def __next__(self) -> str:
+g 2530
+2531 2164 def __next__(self) -> str:
+g 2533
+2534 2164 def __next__(self) -> str:
+g 2536
+2537 2164 def __next__(self) -> str:
+g 2539
+2540 2164 def __next__(self) -> str:
+g 2542
+2543 2164 def __next__(self) -> str:
+g 2545
+2546 2164 def __next__(self) -> str:
+g 2548
+2549 2164 def __next__(self) -> str:
+g 2554
+2555 2164 def __next__(self) -> str:
+g 2560
+2561 2164 def __next__(self) -> str:
+g 2566
+2567 2164 def __next__(self) -> str:
+g 2570
+2571 2164 def __next__(self) -> str:
+g 2576
+2577 2164 def __next__(self) -> str:
+g 2579
+2580 2164 def __next__(self) -> str:
+g 2608
+2609 2164 def __next__(self) -> str:
+g 2614
+2615 2164 def __next__(self) -> str:
 g 2618
 2619 2164 def __next__(self) -> str:
-g 2625
-2626 2164 def __next__(self) -> str:
-g 2629
-2630 2164 def __next__(self) -> str:
-g 2632
-2633 2164 def __next__(self) -> str:
-g 2635
-2636 2164 def __next__(self) -> str:
-g 2638
-2639 2164 def __next__(self) -> str:
-g 2641
-2642 2164 def __next__(self) -> str:
-g 2647
-2648 2164 def __next__(self) -> str:
+g 2623
+2624 2164 def __next__(self) -> str:
+g 2630
+2631 2164 def __next__(self) -> str:
+g 2634
+2635 2164 def __next__(self) -> str:
+g 2637
+2638 2164 def __next__(self) -> str:
+g 2640
+2641 2164 def __next__(self) -> str:
+g 2643
+2644 2164 def __next__(self) -> str:
+g 2646
+2647 2164 def __next__(self) -> str:
 g 2652
 2653 2164 def __next__(self) -> str:
-g 2659
-2660 2164 def __next__(self) -> str:
+g 2657
+2658 2164 def __next__(self) -> str:
 g 2664
 2665 2164 def __next__(self) -> str:
-g 2712
-2713 2164 def __next__(self) -> str:
-g 2729
-2730 2164 def __next__(self) -> str:
-g 2732
-2733 2164 def __next__(self) -> str:
-g 2735
-2736 2164 def __next__(self) -> str:
-g 2744
-2745 2164 def __next__(self) -> str:
-g 2747
-2748 2164 def __next__(self) -> str:
-g 2750
-2751 2164 def __next__(self) -> str:
-g 2753
-2754 2164 def __next__(self) -> str:
-g 2756
-2757 2164 def __next__(self) -> str:
-g 2759
-2760 2164 def __next__(self) -> str:
-g 2762
-2763 2164 def __next__(self) -> str:
-g 2765
-2766 2164 def __next__(self) -> str:
-g 2771
-2772 2164 def __next__(self) -> str:
+g 2669
+2670 2164 def __next__(self) -> str:
+g 2717
+2718 2164 def __next__(self) -> str:
+g 2734
+2735 2164 def __next__(self) -> str:
+g 2737
+2738 2164 def __next__(self) -> str:
+g 2740
+2741 2164 def __next__(self) -> str:
+g 2749
+2750 2164 def __next__(self) -> str:
+g 2752
+2753 2164 def __next__(self) -> str:
+g 2755
+2756 2164 def __next__(self) -> str:
+g 2758
+2759 2164 def __next__(self) -> str:
+g 2761
+2762 2164 def __next__(self) -> str:
+g 2764
+2765 2164 def __next__(self) -> str:
+g 2767
+2768 2164 def __next__(self) -> str:
+g 2770
+2771 2164 def __next__(self) -> str:
 g 2776
 2777 2164 def __next__(self) -> str:
-g 2779
-2780 2164 def __next__(self) -> str:
-g 2782
-2783 2164 def __next__(self) -> str:
-g 2786
-2787 2164 def __next__(self) -> str:
-g 2789
-2790 2164 def __next__(self) -> str:
-g 2795
-2796 2164 def __next__(self) -> str:
-g 2801
-2802 2164 def __next__(self) -> str:
-g 2850
-2851 2164 def __next__(self) -> str:
-g 2854
-2855 2164 def __next__(self) -> str:
-g 2857
-2858 2164 def __next__(self) -> str:
-g 2860
-2861 2164 def __next__(self) -> str:
-g 2863
-2864 2164 def __next__(self) -> str:
-g 2867
-2868 2164 def __next__(self) -> str:
+g 2781
+2782 2164 def __next__(self) -> str:
+g 2784
+2785 2164 def __next__(self) -> str:
+g 2787
+2788 2164 def __next__(self) -> str:
+g 2791
+2792 2164 def __next__(self) -> str:
+g 2794
+2795 2164 def __next__(self) -> str:
+g 2800
+2801 2164 def __next__(self) -> str:
+g 2806
+2807 2164 def __next__(self) -> str:
+g 2855
+2856 2164 def __next__(self) -> str:
+g 2859
+2860 2164 def __next__(self) -> str:
+g 2862
+2863 2164 def __next__(self) -> str:
+g 2865
+2866 2164 def __next__(self) -> str:
+g 2868
+2869 2164 def __next__(self) -> str:
+g 2872
+2873 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -2714,10 +2714,14 @@ g 800
 801 178 def __iter__(self) -> Iterator[str]:
 g 803
 804 178 def __iter__(self) -> Iterator[str]:
-g 807
-808 178 def __iter__(self) -> Iterator[str]:
-g 812
-813 178 def __iter__(self) -> Iterator[str]:
+g 806
+807 178 def __iter__(self) -> Iterator[str]:
+g 809
+810 178 def __iter__(self) -> Iterator[str]:
+g 814
+815 178 def __iter__(self) -> Iterator[str]:
+g 821
+822 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -3352,20 +3356,20 @@ g 791
 792 242 def __next__(self) -> DirEntry:
 g 796
 797 242 def __next__(self) -> DirEntry:
-g 816
-817 242 def __next__(self) -> DirEntry:
-g 824
-825 242 def __next__(self) -> DirEntry:
-g 827
-828 242 def __next__(self) -> DirEntry:
-g 830
-831 242 def __next__(self) -> DirEntry:
-g 833
-834 242 def __next__(self) -> DirEntry:
-g 836
-837 242 def __next__(self) -> DirEntry:
-g 840
-841 242 def __next__(self) -> DirEntry:
+g 817
+818 242 def __next__(self) -> DirEntry:
+g 825
+826 242 def __next__(self) -> DirEntry:
+g 828
+829 242 def __next__(self) -> DirEntry:
+g 831
+832 242 def __next__(self) -> DirEntry:
+g 834
+835 242 def __next__(self) -> DirEntry:
+g 837
+838 242 def __next__(self) -> DirEntry:
+g 841
+842 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
 1593 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1595 185 self.name = name
@@ -3587,10 +3591,10 @@ g 444
 445 297 class _ZlibDecompressor:
 g 447
 448 297 class _ZlibDecompressor:
-g 478
-479 297 class _ZlibDecompressor:
-g 484
-485 297 class _ZlibDecompressor:
+g 479
+480 297 class _ZlibDecompressor:
+g 485
+486 297 class _ZlibDecompressor:
 file zlib.impl.cpp ../../stdlib/zlib.py
 50 168 def __init__(self, stream: Any) -> None:
 52 169 self._stream: Any = stream
@@ -4185,68 +4189,68 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 530 177 raise ValueError(f"Invalid filter ID: {filter_id}")
 535 180 def _packed(spec: Any) -> bytes:
 542 181 """a filter as the runtime takes it: its id, a bit for each option that is given, and the nine options"""
-558 182 if not isinstance(spec, dict):
-567 183 raise TypeError("Filter specifier must be a dict or dict-like object")
-572 184 if "id" not in spec:
-576 185 raise ValueError('Filter specifier must have an "id" entry')
-580 186 filter_id = _unsigned(spec["id"], 64, "lzma_vli")
-585 187 names = _options(filter_id)
-587 188 given = 0
-588 189 values = [0, 0, 0, 0, 0, 0, 0, 0, 0]
-592 190 known = 1
-593 191 for i, name in enumerate(names):
-625 192 if name in spec:
-628 193 known += 1
-630 194 given |= 1 << i
-632 195 value = spec[name]
-639 196 if name == "preset":
-642 197 values[i] = _unsigned(value, 32, "uint32_t")
-650 198 elif isinstance(value, int) and 0 <= value < 1 << 32:
-662 199 values[i] = value
-664 201 given |= _WRONG
-674 202 if known != len(spec):   # (a key that is no option of this filter's)
-677 203 given |= _WRONG
-681 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-703 207 def _packed_chain(filters: list[Any]) -> bytes:
-711 208 if len(filters) > 4:
-713 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
-717 210 return b"".join([_packed(spec) for spec in filters])
-736 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-742 370 """Compress a block of data.
-745 377 comp = LZMACompressor(format, check, preset, filters)
-750 378 return comp.compress(data) + comp.flush()
-760 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-767 383 """Decompress a block of data.
-769 390 results: list[bytes] = []
-771 391 while True:
-774 392 decomp = LZMADecompressor(format, memlimit, filters)
-778 393 try:
-780 394 res = decomp.decompress(data)
-l 779 783
-784 396 if results:
-785 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-789 398 raise  # Error on the first iteration; bail out.
-l 784 790
-791 393 try:
-794 399 results.append(res)
-799 400 if not decomp.eof:
-804 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-810 402 data = decomp.unused_data
-812 403 if not data:
-813 404 break
-817 405 return b"".join(results)
-824 408 def is_check_supported(check_id: int, /) -> bool:
-829 413 return _is_check_supported(_c_int(check_id))
-834 0 
-842 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-847 165 _DELTA_OPTIONS = ("dist",)
-848 166 _BCJ_OPTIONS = ("start_offset",)
-850 167 _WRONG = 1 << 9
-852 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-854 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-857 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-859 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-864 0 
+557 182 if not isinstance(spec, dict):
+566 183 raise TypeError("Filter specifier must be a dict or dict-like object")
+571 184 if "id" not in spec:
+575 185 raise ValueError('Filter specifier must have an "id" entry')
+579 186 filter_id = _unsigned(spec["id"], 64, "lzma_vli")
+584 187 names = _options(filter_id)
+586 188 given = 0
+587 189 values = [0, 0, 0, 0, 0, 0, 0, 0, 0]
+591 190 known = 1
+592 191 for i, name in enumerate(names):
+622 192 if name in spec:
+625 193 known += 1
+627 194 given |= 1 << i
+629 195 value = spec[name]
+636 196 if name == "preset":
+639 197 values[i] = _unsigned(value, 32, "uint32_t")
+647 198 elif isinstance(value, int) and 0 <= value < 1 << 32:
+659 199 values[i] = value
+661 201 given |= _WRONG
+671 202 if known != len(spec):   # (a key that is no option of this filter's)
+674 203 given |= _WRONG
+678 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
+698 207 def _packed_chain(filters: list[Any]) -> bytes:
+706 208 if len(filters) > 4:
+708 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
+712 210 return b"".join([_packed(spec) for spec in filters])
+731 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+737 370 """Compress a block of data.
+740 377 comp = LZMACompressor(format, check, preset, filters)
+745 378 return comp.compress(data) + comp.flush()
+755 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+762 383 """Decompress a block of data.
+764 390 results: list[bytes] = []
+766 391 while True:
+769 392 decomp = LZMADecompressor(format, memlimit, filters)
+773 393 try:
+775 394 res = decomp.decompress(data)
+l 774 778
+779 396 if results:
+780 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+784 398 raise  # Error on the first iteration; bail out.
+l 779 785
+786 393 try:
+789 399 results.append(res)
+794 400 if not decomp.eof:
+799 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+804 402 data = decomp.unused_data
+805 403 if not data:
+806 404 break
+810 405 return b"".join(results)
+817 408 def is_check_supported(check_id: int, /) -> bool:
+822 413 return _is_check_supported(_c_int(check_id))
+827 0 
+835 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+840 165 _DELTA_OPTIONS = ("dist",)
+841 166 _BCJ_OPTIONS = ("start_offset",)
+843 167 _WRONG = 1 << 9
+845 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+847 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+850 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+852 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+857 0 
 file lzma.cppm ../../stdlib/lzma.py
 46 45 class _LzmaDecoder(Decoder):
 90 73 class LZMAFile(CompressedFile):
@@ -4264,14 +4268,14 @@ g 233
 234 73 class LZMAFile(CompressedFile):
 g 236
 237 73 class LZMAFile(CompressedFile):
-g 270
-271 73 class LZMAFile(CompressedFile):
-g 288
-289 73 class LZMAFile(CompressedFile):
-g 291
-292 73 class LZMAFile(CompressedFile):
-g 295
-296 73 class LZMAFile(CompressedFile):
+g 271
+272 73 class LZMAFile(CompressedFile):
+g 289
+290 73 class LZMAFile(CompressedFile):
+g 292
+293 73 class LZMAFile(CompressedFile):
+g 296
+297 73 class LZMAFile(CompressedFile):
 file lzma.impl.cpp ../../stdlib/lzma.py
 48 46 def __init__(self, format: int, filters: list[Any] | None) -> None:
 52 47 self._snk_format: int = format
@@ -4344,12 +4348,12 @@ g 162
 163 158 class Segment:
 g 173
 174 158 class Segment:
-g 200
-201 158 class Segment:
-g 206
-207 158 class Segment:
-g 240
-241 158 class Segment:
+g 201
+202 158 class Segment:
+g 207
+208 158 class Segment:
+g 242
+243 158 class Segment:
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 34 161 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 38 162 self.many = recursive and part == "**"
@@ -4752,86 +4756,86 @@ g 792
 793 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 801
 802 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 919
-920 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 922
-923 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 925
-926 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 930
-931 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 933
-934 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 938
-939 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 943
-944 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 948
-949 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 951
-952 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 954
-955 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 957
-958 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 960
-961 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 963
-964 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 966
-967 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 969
-970 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 974
-975 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 977
-978 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 991
-992 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1003
-1004 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1007
-1008 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1020
-1021 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1023
-1024 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1032
-1033 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1042
-1043 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1045
-1046 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1050
-1051 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1053
-1054 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1059
-1060 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1067
-1068 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1071
-1072 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1076
-1077 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1079
-1080 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1084
-1085 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1089
-1090 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1098
-1099 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1107
-1108 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1112
-1113 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1117
-1118 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1124
-1125 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1129
-1130 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 920
+921 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 923
+924 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 926
+927 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 931
+932 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 934
+935 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 939
+940 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 944
+945 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 949
+950 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 952
+953 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 955
+956 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 958
+959 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 961
+962 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 964
+965 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 967
+968 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 970
+971 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 975
+976 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 978
+979 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 992
+993 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1004
+1005 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1008
+1009 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1021
+1022 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1024
+1025 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1033
+1034 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1043
+1044 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1046
+1047 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1051
+1052 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1054
+1055 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1060
+1061 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1068
+1069 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1072
+1073 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1077
+1078 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1080
+1081 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1085
+1086 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1090
+1091 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1099
+1100 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1108
+1109 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1113
+1114 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1118
+1119 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1125
+1126 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1130
+1131 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 55 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 59 78 self._windows = False
@@ -5486,22 +5490,26 @@ g 716
 717 535 class ZstdDecompressor:
 g 721
 722 535 class ZstdDecompressor:
-g 761
-762 535 class ZstdDecompressor:
-g 767
-768 535 class ZstdDecompressor:
-g 770
-771 535 class ZstdDecompressor:
+g 762
+763 535 class ZstdDecompressor:
+g 768
+769 535 class ZstdDecompressor:
+g 771
+772 535 class ZstdDecompressor:
 g 816
 817 535 class ZstdDecompressor:
-g 821
-822 535 class ZstdDecompressor:
-g 827
-828 535 class ZstdDecompressor:
-g 832
-833 535 class ZstdDecompressor:
-g 882
-883 535 class ZstdDecompressor:
+g 831
+832 535 class ZstdDecompressor:
+g 836
+837 535 class ZstdDecompressor:
+g 842
+843 535 class ZstdDecompressor:
+g 847
+848 535 class ZstdDecompressor:
+g 911
+912 535 class ZstdDecompressor:
+g 923
+924 535 class ZstdDecompressor:
 file _zstd.impl.cpp ../../stdlib/_zstd.py
 49 163 def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
 51 164 self._snk_decompressed_size: int | None = decompressed_size
@@ -5646,95 +5654,99 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 754 292 chunks = b"".join(each)
 758 293 if not chunks:
 761 294 raise ValueError(empty)
-764 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
-791 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
-795 299 """Return a ZstdDict representing a trained Zstandard dictionary.
-802 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-811 307 if _c_size(dict_size) <= 0:
-814 308 raise ValueError("dict_size argument should be positive number.")
-818 309 reply = _train(chunks, sizes, dict_size)
-821 310 _raise(reply)
-823 311 return ZstdDict(_data(reply))
-830 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
-834 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
-842 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-852 334 if _c_size(dict_size) <= 0:
-855 335 raise ValueError("dict_size argument should be positive number.")
-859 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
-865 337 _raise(reply)
-867 338 return ZstdDict(_data(reply))
-877 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
-881 408 lowest = _bound(parameter, compressing, False)
-883 409 _raise(lowest)
-885 410 return _left(lowest), _left(_bound(parameter, compressing, True))
-891 413 def _c_size(value: int) -> int:
-895 414 if value > 9223372036854775807 or value < -9223372036854775808:
-898 415 raise OverflowError("Python int too large to convert to C ssize_t")
-901 416 return value
-905 419 def _c_int(value: int) -> int:
-909 420 if not -2147483648 <= value <= 2147483647:
-911 421 raise OverflowError("Python int too large to convert to C int")
-914 422 return value
-918 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
-922 426 for key, value in options.items():
-934 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-942 426 for key, value in options.items():
-946 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
-950 431 given = zstd_dict
-957 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-971 433 given = zstd_dict[0]
-974 434 how = zstd_dict[1]
-979 435 if not isinstance(given, ZstdDict):
-981 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-985 437 _raise(_load_dict(stream, given._snk_dict, how))
-997 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-1002 607 """Return Zstandard compressed *data* as bytes.
-1006 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1011 619 return comp.compress(data, mode=2)
-1020 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1027 623 """Decompress one or more frames of Zstandard compressed *data*.
-1028 632 results: list[bytes] = []
-1029 633 while True:
-1031 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1035 635 results.append(decomp.decompress(data))
-1042 636 if not decomp.eof:
-1047 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1053 638 data = decomp.unused_data
-1055 639 if not data:
-1056 640 break
-1060 641 return b"".join(results)
-1067 367 def bounds(self) -> tuple[int, int]:
-1072 372 return _bounds(self.value, True)
-1080 380 def bounds(self) -> tuple[int, int]:
-1085 385 return _bounds(self.value, False)
-1090 0 
-1095 150 zstd_version: str = _version()
-1099 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1106 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1111 0 
+765 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
+789 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
+793 299 """Return a ZstdDict representing a trained Zstandard dictionary.
+800 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
+809 307 if _c_size(dict_size) <= 0:
+812 308 raise ValueError("dict_size argument should be positive number.")
+816 309 reply = _train(chunks, sizes, dict_size)
+819 310 _raise(reply)
+821 311 return ZstdDict(_data(reply))
+828 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
+832 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
+840 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
+850 334 if _c_size(dict_size) <= 0:
+853 335 raise ValueError("dict_size argument should be positive number.")
+857 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
+863 337 _raise(reply)
+865 338 return ZstdDict(_data(reply))
+875 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
+879 408 lowest = _bound(parameter, compressing, False)
+881 409 _raise(lowest)
+883 410 return _left(lowest), _left(_bound(parameter, compressing, True))
+889 413 def _c_size(value: int) -> int:
+893 414 if value > 9223372036854775807 or value < -9223372036854775808:
+896 415 raise OverflowError("Python int too large to convert to C ssize_t")
+899 416 return value
+903 419 def _c_int(value: int) -> int:
+907 420 if not -2147483648 <= value <= 2147483647:
+909 421 raise OverflowError("Python int too large to convert to C int")
+912 422 return value
+916 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
+920 426 for key, value in options.items():
+932 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
+940 426 for key, value in options.items():
+944 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+948 431 given = zstd_dict
+955 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+969 433 given = zstd_dict[0]
+972 434 how = zstd_dict[1]
+977 435 if not isinstance(given, ZstdDict):
+979 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+983 437 _raise(_load_dict(stream, given._snk_dict, how))
+995 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+1000 607 """Return Zstandard compressed *data* as bytes.
+1004 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1009 619 return comp.compress(data, mode=2)
+1018 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1025 623 """Decompress one or more frames of Zstandard compressed *data*.
+1026 632 results: list[bytes] = []
+1027 633 while True:
+1029 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1033 635 results.append(decomp.decompress(data))
+1040 636 if not decomp.eof:
+1045 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1050 638 data = decomp.unused_data
+1051 639 if not data:
+1052 640 break
+1056 641 return b"".join(results)
+1063 367 def bounds(self) -> tuple[int, int]:
+1068 372 return _bounds(self.value, True)
+1076 380 def bounds(self) -> tuple[int, int]:
+1081 385 return _bounds(self.value, False)
+1086 0 
+1091 150 zstd_version: str = _version()
+1095 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1102 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1107 0 
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):
-g 175
-176 56 class ZstdFile(CompressedFile):
-g 180
-181 56 class ZstdFile(CompressedFile):
-g 183
-184 56 class ZstdFile(CompressedFile):
-g 186
-187 56 class ZstdFile(CompressedFile):
-g 189
-190 56 class ZstdFile(CompressedFile):
-g 221
-222 56 class ZstdFile(CompressedFile):
-g 224
-225 56 class ZstdFile(CompressedFile):
-g 228
-229 56 class ZstdFile(CompressedFile):
-g 231
-232 56 class ZstdFile(CompressedFile):
-g 237
-238 56 class ZstdFile(CompressedFile):
+g 182
+183 56 class ZstdFile(CompressedFile):
+g 191
+192 56 class ZstdFile(CompressedFile):
+g 196
+197 56 class ZstdFile(CompressedFile):
+g 199
+200 56 class ZstdFile(CompressedFile):
+g 202
+203 56 class ZstdFile(CompressedFile):
+g 205
+206 56 class ZstdFile(CompressedFile):
+g 245
+246 56 class ZstdFile(CompressedFile):
+g 264
+265 56 class ZstdFile(CompressedFile):
+g 267
+268 56 class ZstdFile(CompressedFile):
+g 271
+272 56 class ZstdFile(CompressedFile):
+g 274
+275 56 class ZstdFile(CompressedFile):
+g 280
+281 56 class ZstdFile(CompressedFile):
 file compression.zstd.impl.cpp ../../stdlib/compression/zstd.py
 41 35 def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 45 36 self._snk_zstd_dict: Any = zstd_dict

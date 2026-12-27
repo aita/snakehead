@@ -377,8 +377,9 @@ const py::GcType LzmaDecoder_::gc_type{sizeof(LzmaDecoder_), &py::trace_object<L
         &LzmaDecoder_::descriptor};
 const py::Descriptor LzmaDecoder_::descriptor{"lzma._LzmaDecoder",
         &::snk::compression::_streams::Decoder::descriptor, &LzmaDecoder_::gc_type, "lzma",
-        py::type_id("lzma", "_LzmaDecoder"), py::Kind::Class, 0, py::object_offset_of<LzmaDecoder_>,
-        1, py::ancestors<::snk::compression::_streams::Decoder>};
+        py::type_id("lzma", "_LzmaDecoder"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<LzmaDecoder_>, 1,
+        py::ancestors<::snk::compression::_streams::Decoder>};
 
 void LZMAFile::trace_fields(py::Tracer& t) const
 {
@@ -392,7 +393,8 @@ const py::GcType LZMAFile::gc_type{sizeof(LZMAFile), &py::trace_object<LZMAFile>
         &LZMAFile::descriptor};
 const py::Descriptor LZMAFile::descriptor{"lzma.LZMAFile",
         &::snk::compression::_streams::CompressedFile::descriptor, &LZMAFile::gc_type, "lzma",
-        py::type_id("lzma", "LZMAFile"), py::Kind::Class, 0, py::object_offset_of<LZMAFile>, 4,
+        py::type_id("lzma", "LZMAFile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<LZMAFile>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
 

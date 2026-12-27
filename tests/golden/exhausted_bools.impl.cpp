@@ -221,6 +221,7 @@ void Switch::trace_fields(py::Tracer& t) const
 
 const py::GcType Switch::gc_type{sizeof(Switch), nullptr, nullptr, false, 0, &Switch::descriptor};
 const py::Descriptor Switch::descriptor{"Switch", nullptr, &Switch::gc_type, "__main__",
-        py::type_id("__main__", "Switch"), py::Kind::Class, 0, py::object_offset_of<Switch>};
+        py::type_id("__main__", "Switch"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Switch>};
 
 }  // namespace snk::exhausted_bools

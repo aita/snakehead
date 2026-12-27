@@ -1,7 +1,8 @@
 # snakehead: dynamic
 # SPDX-License-Identifier: MIT
 """sys.setrecursionlimit() above 1000 and below: functions, callbacks, generators and an object's own ==, the depth there is
-again after each error."""
+again after each error. A depth that the machine's stack may not hold (docs/design/recursion-limit.md) answers with RecursionError
+as well: `reached` takes both, and tests/vm_jit_test.py has the VM's own depths."""
 import sys
 
 
@@ -41,18 +42,23 @@ def attempt(f, n):
         return "RecursionError"
 
 
+def reached(f, n, answer):
+    return attempt(f, n) in (answer, "RecursionError")
+
+
 def main():
-    print(attempt(down, 900), attempt(down, 2500))
+    print(reached(down, 900, 900), attempt(down, 2500))
     sys.setrecursionlimit(3000)
     for _ in range(3):
-        print(attempt(down, 2500), attempt(down, 4000), attempt(by_key, 100), attempt(lambda n: sum(counted(n)), 300))
-        print(attempt(lambda n: nest(n) == nest(n), 700))
+        print(reached(down, 2500, 2500), attempt(down, 4000), reached(by_key, 100, 100), reached(lambda n: sum(counted(n)), 300, 45150))
+        print(reached(lambda n: nest(n) == nest(n), 700, True))
+        print(attempt(down, 100), attempt(by_key, 10), attempt(lambda n: sum(counted(n)), 50), attempt(lambda n: nest(n) == nest(n), 30))
     try:
         sys.setrecursionlimit(1)
     except RecursionError as e:
         print(type(e).__name__)
     sys.setrecursionlimit(500)
-    print(attempt(down, 400), attempt(down, 600), sys.getrecursionlimit())
+    print(reached(down, 400, 400), attempt(down, 600), sys.getrecursionlimit())
 
 
 main()

@@ -50,42 +50,31 @@ void snk_h_top()
     //         print(k)
     Iterator<str>* generator_1 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_1); SNK_GC();
-    SNK_TRY {
-        while (generator_1->next(k)) {  SNK_GC_POLL(7);
-            dict_reversed::snk_h_set_k = true;
-            // L8: print(k)
-            str k_1 = dict_reversed::k;
-            py::print(k_1);  SNK_CHECK(8);
-        }
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(7);
+    while (generator_1->next(k)) {  SNK_GC_POLL(7);
+        dict_reversed::snk_h_set_k = true;
+        // L8: print(k)
+        str k_1 = dict_reversed::k;
+        py::print(k_1);  SNK_CHECK(8);
+    }
+            SNK_DROP(generator_1); SNK_CHECK(7);
     dict_reversed::d.pop("b");  SNK_CHECK_GC(9);
     // L10: print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_2 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_2); SNK_GC();
-    SNK_TRY {
-        while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(10);
-            comp.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_2, elt); SNK_CHECK(10);
+    while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(10);
+        comp.append(elt);
+    }
+            SNK_DROP(generator_2, elt); SNK_CHECK(10);
     list<str> comp_2;  SNK_KEEP(comp_2);
     str k_2;  SNK_KEEP(k_2);
     Iterator<str>* generator_3 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_3); SNK_GC();
-    SNK_TRY {
-        while (generator_3->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(10);
-            comp_2.append(k_2 + "!");
-        }
-                SNK_KEEP(k_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_3, k_2); SNK_CHECK(10);
+    while (generator_3->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(10);
+        comp_2.append(k_2 + "!");
+    }
+            SNK_DROP(generator_3, k_2); SNK_CHECK(10);
     str tmp_1 = py::next_or_stop(py::reversed_view(dict_reversed::d.keys_view()));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
     py::print(comp, comp_2, tmp_1);  SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(10);
@@ -95,14 +84,10 @@ void snk_h_top()
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_4 = py::reversed_view(dict_reversed::e.keys_view());
             SNK_KEEP(generator_4); SNK_GC();
-    SNK_TRY {
-        while (generator_4->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(12);
-            comp_3.append(elt_2);
-        }
-                SNK_KEEP(elt_2);
-    } SNK_FINALLY {
-        py::close_generator(generator_4);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(12);
+    while (generator_4->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(12);
+        comp_3.append(elt_2);
+    }
+            SNK_KEEP(elt_2); SNK_DROP(generator_4); SNK_CHECK(12);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(12);
     for (std::int64_t n_i_1 = 0; n_i_1 < 3; n_i_1++) {  SNK_GC();
         dict_reversed::n = n_i_1;
@@ -123,17 +108,14 @@ void snk_h_top()
         //          e[n + 10] = []
         Iterator<Int>* generator_5 = py::reversed_view(dict_reversed::e.keys_view());
                 SNK_KEEP(generator_5); SNK_GC();
-        SNK_TRY {
-            while (generator_5->next(n)) {  SNK_GC_POLL(18);
-                dict_reversed::snk_h_set_n = true;
-                // L19: e[n + 10] = []
-                list<Int> snk_u_1 = list<Int>();
-                Int n_3 = dict_reversed::n;
-                dict_reversed::e.set(n_3 + 10, snk_u_1);
-            }
-        } SNK_FINALLY {
-            py::close_generator(generator_5);  SNK_GC();
-        } SNK_END_GUARD  SNK_DROP(generator_5); SNK_CHECK(18);
+        while (generator_5->next(n)) {  SNK_GC_POLL(18);
+            dict_reversed::snk_h_set_n = true;
+            // L19: e[n + 10] = []
+            list<Int> snk_u_1 = list<Int>();
+            Int n_3 = dict_reversed::n;
+            dict_reversed::e.set(n_3 + 10, snk_u_1);
+        }
+                SNK_DROP(generator_5); SNK_CHECK(18);
     } SNK_EXCEPT(RuntimeError, err) {
         // L21: print(err)
         str tmp_3 = py::exception_str(err);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
@@ -143,18 +125,14 @@ void snk_h_top()
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
     std::pair<str, Int> item22_11;  SNK_KEEP(item22_11);
     Iterator<std::pair<str, Int>>* generator_6 =
-            py::zip_iter(py::reversed_view(dict_reversed::d.keys_view()),
+            py::zip_iter(py::borrow(py::reversed_view(dict_reversed::d.keys_view())),
             py::iter_list(list<Int>{1, 2}));  SNK_KEEP(generator_6); SNK_GC();
-    SNK_TRY {
-        while (generator_6->next(item22_11)) {  SNK_KEEP(item22_11); SNK_GC_POLL(22);
-            auto held = item22_11;  SNK_KEEP(held);
-            auto& [key_of, value_of] = held;
-            comp_4.set(key_of, value_of);
-        }
-                SNK_KEEP(item22_11);
-    } SNK_FINALLY {
-        py::close_generator(generator_6);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_6, item22_11); SNK_CHECK(22);
+    while (generator_6->next(item22_11)) {  SNK_KEEP(item22_11); SNK_GC_POLL(22);
+        auto held = item22_11;  SNK_KEEP(held);
+        auto& [key_of, value_of] = held;
+        comp_4.set(key_of, value_of);
+    }
+            SNK_DROP(generator_6, item22_11); SNK_CHECK(22);
     py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(22);
     // L23: c: defaultdict[str, int] = defaultdict(int)
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
@@ -175,14 +153,10 @@ void snk_h_top()
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* generator_7 = dict_reversed::c->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_7);
-    SNK_TRY {
-        while (generator_7->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(26);
-            comp_5.append(elt_3);
-        }
-                SNK_KEEP(elt_3);
-    } SNK_FINALLY {
-        py::close_generator(generator_7);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_7, elt_3); SNK_CHECK(26);
+    while (generator_7->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(26);
+        comp_5.append(elt_3);
+    }
+            SNK_DROP(generator_7, elt_3); SNK_CHECK(26);
     py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(26);
 }
 

@@ -25,7 +25,7 @@ A module may have both, as `json` does: the typed part answers for the common ca
 - **The compiler's gaps the ports met** (each is worked around or documented where it matters):
   - typed code reading a dynamic object: its attributes are a compile error, and `vars()` of it gives
     nothing where `setattr` made the attributes (wrong, not refused): `argparse`'s `Namespace`;
-  - `divmod()` through a class's `__rdivmod__`; a union of two tuple types;
+  - a union of two tuple types;
     `math.floor`, `ceil`, `trunc` of an object in typed code; `pow()` of three arguments of a class;
   - a class and its instances in one union (`type[D] | D`): `csv`'s dialects are instances;
   - a class method of a typed class from dynamic code (`Fraction.from_float`);

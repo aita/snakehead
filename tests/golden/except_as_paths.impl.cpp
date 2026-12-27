@@ -161,14 +161,16 @@ void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 
 void Swallow::trace_fields(py::Tracer&) const {}
 
 const py::GcType Swallow::gc_type{sizeof(Swallow), nullptr, nullptr, false, 0,
         &Swallow::descriptor};
 const py::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc_type, "__main__",
-        py::type_id("__main__", "Swallow"), py::Kind::Class, 0, py::object_offset_of<Swallow>};
+        py::type_id("__main__", "Swallow"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Swallow>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

@@ -22,21 +22,25 @@ import _snakehead_log;
 namespace snk::log_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::ZeroDivisionError, py::dict, py::list,
+        py::none, py::str;
+using py::operator*;
 
 }  // namespace snk::log_dynamic
 
 export namespace snk::log_dynamic {
 
+inline constexpr const char* snk_file_ = "log_dynamic.py";
+
 // L8: class P:
 struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any x{};
+    Int x{};
     Any dyn_attrs_{};
 
     // L9: def __init__(self, x):
-    SNK_SMALL void init_(Any x);
+    SNK_SMALL void init_(Int x);
 
     // L12: def __repr__(self):
     SNK_SMALL str repr_();
@@ -57,10 +61,131 @@ struct Out : Object {
 };
 
 // L22: def keep(r: log.Record) -> None:
-void keep(::snk::_snakehead_log::Record* r);
+SNK_SMALL void keep(::snk::_snakehead_log::Record* r);
 
-// L26: def work(a, b):
-Any work(Any a, Any b);
+template <class T> SNK_SMALL Any work(Int a, T b);
+
+template <> inline Any work<Int>(Int a, Int b)
+{
+    SNK_DEF("work", 26, Any);
+
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(a, b, result, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3,
+                    (Any) snk_u_4, (Any) tmp_1, (Any) snk_u_5, (Any) d_27_98_,
+                    (Optional<dict<str, Any>>) made_27_98_, (Optional<dict<str, Any>>) made_31_36_);
+    // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
+    //         a}]})
+    Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u_1 = py::box(a);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_2 = py::box(str("password"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 = py::box(b);  SNK_KEEP(snk_u_3); SNK_GC();
+    Any snk_u_4 = py::box(str("in"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("secret")), py::box(a)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    Any snk_u_5 = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u_5); SNK_GC();
+    Any d_27_98_ = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5});
+            SNK_KEEP(d_27_98_); SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_1);
+            SNK_CHECK_GC(27);
+    if (py::log::on<"log_dynamic", 20>()) {
+        Optional<dict<str, Any>> made_27_98_ =
+                py::log::emit("log_dynamic", 20, "work", "a b c d", "log_dynamic.py", 27, "work", a,
+                b, list<Any>{py::box(a), py::box(list<Any>{py::box(b), Any()})}, d_27_98_);
+                SNK_KEEP(made_27_98_); SNK_CHECK_GC(27);
+        if (made_27_98_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_27_98_, "log_dynamic", 20, "work",
+                    "log_dynamic.py", 27, "work");  SNK_GC();
+        }
+                SNK_DROP(made_27_98_);
+    }
+            SNK_DROP(d_27_98_); SNK_GC();
+    SNK_TRY {
+        // L29: return a / b
+        double truediv_1{};
+        SNK_REQUIRE(py::truediv(a, b, truediv_1), 29);
+        result = py::box(truediv_1);  SNK_KEEP(result); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT(ZeroDivisionError, e) {
+        returning = false;
+        if (py::log::on<"log_dynamic", 40>()) {
+            Optional<dict<str, Any>> made_31_36_ =
+                    py::log::emit("log_dynamic", 40, "failed", "error", "log_dynamic.py", 31,
+                    "work", e);  SNK_KEEP(made_31_36_); SNK_GC();
+            if (made_31_36_ != none) {
+                ::snk::_snakehead_log::_deliver(*made_31_36_, "log_dynamic", 40, "failed",
+                        "log_dynamic.py", 31, "work");  SNK_GC();
+            }
+                    SNK_DROP(made_31_36_);
+        }
+                SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(a, b); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+template <> inline Any work<double>(Int a, double b)
+{
+    SNK_DEF("work", 26, Any);
+
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(a, result, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3,
+                    (Any) snk_u_4, (Any) tmp_1, (Any) snk_u_5, (Any) d_27_98_,
+                    (Optional<dict<str, Any>>) made_27_98_, (Optional<dict<str, Any>>) made_31_36_);
+    // L27: log.info("work", a=a, b=b, c=[a, (b, None)], d={"k": a, "password": b, "in": [{"secret":
+    //         a}]})
+    Any snk_u = py::box(str("k"));  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u_1 = py::box(a);  SNK_KEEP(snk_u_1); SNK_GC();
+    Any snk_u_2 = py::box(str("password"));  SNK_KEEP(snk_u_2); SNK_GC();
+    Any snk_u_3 = py::box(b);  SNK_KEEP(snk_u_3); SNK_GC();
+    Any snk_u_4 = py::box(str("in"));  SNK_KEEP(snk_u_4); SNK_GC();
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("secret")), py::box(a)});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
+    Any snk_u_5 = py::box(list<Any>{tmp_1});  SNK_KEEP(snk_u_5); SNK_GC();
+    Any d_27_98_ = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5});
+            SNK_KEEP(d_27_98_); SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, tmp_1);
+            SNK_CHECK_GC(27);
+    if (py::log::on<"log_dynamic", 20>()) {
+        Optional<dict<str, Any>> made_27_98_ =
+                py::log::emit("log_dynamic", 20, "work", "a b c d", "log_dynamic.py", 27, "work", a,
+                b, list<Any>{py::box(a), py::box(list<Any>{py::box(b), Any()})}, d_27_98_);
+                SNK_KEEP(made_27_98_); SNK_CHECK_GC(27);
+        if (made_27_98_ != none) {
+            ::snk::_snakehead_log::_deliver(*made_27_98_, "log_dynamic", 20, "work",
+                    "log_dynamic.py", 27, "work");  SNK_GC();
+        }
+                SNK_DROP(made_27_98_);
+    }
+            SNK_DROP(d_27_98_); SNK_GC();
+    SNK_TRY {
+        // L29: return a / b
+        double value_1{};
+        SNK_REQUIRE(py::to_float(a, value_1), 29);
+        double div_1{};
+        SNK_REQUIRE(py::div(value_1, b, div_1), 29);
+        result = py::box(div_1);  SNK_KEEP(result); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT(ZeroDivisionError, e) {
+        returning = false;
+        if (py::log::on<"log_dynamic", 40>()) {
+            Optional<dict<str, Any>> made_31_36_ =
+                    py::log::emit("log_dynamic", 40, "failed", "error", "log_dynamic.py", 31,
+                    "work", e);  SNK_KEEP(made_31_36_); SNK_GC();
+            if (made_31_36_ != none) {
+                ::snk::_snakehead_log::_deliver(*made_31_36_, "log_dynamic", 40, "failed",
+                        "log_dynamic.py", 31, "work");  SNK_GC();
+            }
+                    SNK_DROP(made_31_36_);
+        }
+                SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(a); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
 
 // L34: def main():
 void main();
@@ -77,13 +202,16 @@ void snk_h_start();
 
 // the names of class P for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
 inline const py::dyn::Method snk_dyn_P_methods_[] = {
     {"__init__", snk_dyn_P_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P*>(o)->init_(a0_); return Any(); }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<P*>(o)->repr_()); }},
@@ -92,9 +220,10 @@ inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
         snk_dyn_P_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0]))); }, "P.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<P>};
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 // the names of class Out for dynamic code (snakehead::dyn::ClassTable)

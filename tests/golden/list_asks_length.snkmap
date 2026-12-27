@@ -21,46 +21,38 @@ f 46 51 16 __iter__
 94 25 try:
 116 26 if k == 0:
 119 27 print(list(x))
-l 131 135
-l 136 137
-159 28 elif k == 1:
-162 29 print(sorted(x))
-l 175 180
-l 181 182
-203 30 elif k == 2:
-206 31 print(tuple(x))
-l 213 218
-l 219 220
-239 32 elif k == 3:
-242 33 print(sorted(set(x)))
-l 250 255
-l 256 257
-274 34 elif k == 4:
-276 35 ys = [0]
-280 36 ys.extend(list(x))
-l 295 300
-l 301 302
-305 37 print(ys)
-317 38 elif k == 5:
-320 39 a, *b = x
-l 330 335
-l 336 337
-361 40 print(a, b)
-372 41 elif k == 6:
-375 42 print(list(x) + [5])
-l 390 396
-l 397 398
-408 43 elif k == 7:
-411 44 print(sum(x), max(x))
-l 421 428
-l 429 430
-l 444 457
-l 458 459
-473 46 print(",".join(str(i) for i in x), len(x))
-l 483 490
-l 491 492
-l 95 512
-514 48 print(e)
-l 513 516
-f 55 521 1 <module>
-525 21 for n in [2, -1]:
+155 28 elif k == 1:
+158 29 print(sorted(x))
+195 30 elif k == 2:
+198 31 print(tuple(x))
+l 205 210
+l 211 212
+231 32 elif k == 3:
+234 33 print(sorted(set(x)))
+l 242 247
+l 248 249
+266 34 elif k == 4:
+268 35 ys = [0]
+272 36 ys.extend(list(x))
+294 37 print(ys)
+306 38 elif k == 5:
+309 39 a, *b = x
+l 319 324
+l 325 326
+350 40 print(a, b)
+361 41 elif k == 6:
+364 42 print(list(x) + [5])
+392 43 elif k == 7:
+395 44 print(sum(x), max(x))
+l 405 412
+l 413 414
+l 428 441
+l 442 443
+457 46 print(",".join(str(i) for i in x), len(x))
+l 467 474
+l 475 476
+l 95 496
+498 48 print(e)
+l 497 500
+f 55 505 1 <module>
+509 21 for n in [2, -1]:

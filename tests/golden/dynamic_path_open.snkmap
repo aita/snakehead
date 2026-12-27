@@ -145,10 +145,14 @@ g 800
 801 178 def __iter__(self) -> Iterator[str]:
 g 803
 804 178 def __iter__(self) -> Iterator[str]:
-g 807
-808 178 def __iter__(self) -> Iterator[str]:
-g 812
-813 178 def __iter__(self) -> Iterator[str]:
+g 806
+807 178 def __iter__(self) -> Iterator[str]:
+g 809
+810 178 def __iter__(self) -> Iterator[str]:
+g 814
+815 178 def __iter__(self) -> Iterator[str]:
+g 821
+822 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -622,174 +626,174 @@ g 2080
 2081 2164 def __next__(self) -> str:
 g 2084
 2085 2164 def __next__(self) -> str:
-g 2121
-2122 2164 def __next__(self) -> str:
-g 2126
-2127 2164 def __next__(self) -> str:
-g 2129
-2130 2164 def __next__(self) -> str:
-g 2132
-2133 2164 def __next__(self) -> str:
-g 2135
-2136 2164 def __next__(self) -> str:
-g 2138
-2139 2164 def __next__(self) -> str:
-g 2141
-2142 2164 def __next__(self) -> str:
-g 2144
-2145 2164 def __next__(self) -> str:
-g 2147
-2148 2164 def __next__(self) -> str:
-g 2185
-2186 2164 def __next__(self) -> str:
-g 2191
-2192 2164 def __next__(self) -> str:
-g 2194
-2195 2164 def __next__(self) -> str:
-g 2197
-2198 2164 def __next__(self) -> str:
-g 2200
-2201 2164 def __next__(self) -> str:
-g 2203
-2204 2164 def __next__(self) -> str:
-g 2209
-2210 2164 def __next__(self) -> str:
-g 2213
-2214 2164 def __next__(self) -> str:
-g 2219
-2220 2164 def __next__(self) -> str:
-g 2224
-2225 2164 def __next__(self) -> str:
-g 2230
-2231 2164 def __next__(self) -> str:
-g 2236
-2237 2164 def __next__(self) -> str:
-g 2239
-2240 2164 def __next__(self) -> str:
-g 2267
-2268 2164 def __next__(self) -> str:
-g 2273
-2274 2164 def __next__(self) -> str:
+g 2122
+2123 2164 def __next__(self) -> str:
+g 2127
+2128 2164 def __next__(self) -> str:
+g 2130
+2131 2164 def __next__(self) -> str:
+g 2133
+2134 2164 def __next__(self) -> str:
+g 2136
+2137 2164 def __next__(self) -> str:
+g 2139
+2140 2164 def __next__(self) -> str:
+g 2142
+2143 2164 def __next__(self) -> str:
+g 2145
+2146 2164 def __next__(self) -> str:
+g 2148
+2149 2164 def __next__(self) -> str:
+g 2187
+2188 2164 def __next__(self) -> str:
+g 2193
+2194 2164 def __next__(self) -> str:
+g 2196
+2197 2164 def __next__(self) -> str:
+g 2199
+2200 2164 def __next__(self) -> str:
+g 2202
+2203 2164 def __next__(self) -> str:
+g 2205
+2206 2164 def __next__(self) -> str:
+g 2211
+2212 2164 def __next__(self) -> str:
+g 2215
+2216 2164 def __next__(self) -> str:
+g 2221
+2222 2164 def __next__(self) -> str:
+g 2226
+2227 2164 def __next__(self) -> str:
+g 2232
+2233 2164 def __next__(self) -> str:
+g 2238
+2239 2164 def __next__(self) -> str:
+g 2241
+2242 2164 def __next__(self) -> str:
+g 2270
+2271 2164 def __next__(self) -> str:
 g 2276
 2277 2164 def __next__(self) -> str:
 g 2279
 2280 2164 def __next__(self) -> str:
 g 2282
 2283 2164 def __next__(self) -> str:
-g 2286
-2287 2164 def __next__(self) -> str:
-g 2292
-2293 2164 def __next__(self) -> str:
+g 2285
+2286 2164 def __next__(self) -> str:
+g 2289
+2290 2164 def __next__(self) -> str:
 g 2295
 2296 2164 def __next__(self) -> str:
-g 2328
-2329 2164 def __next__(self) -> str:
-g 2334
-2335 2164 def __next__(self) -> str:
-g 2337
-2338 2164 def __next__(self) -> str:
-g 2340
-2341 2164 def __next__(self) -> str:
-g 2343
-2344 2164 def __next__(self) -> str:
-g 2346
-2347 2164 def __next__(self) -> str:
-g 2352
-2353 2164 def __next__(self) -> str:
+g 2298
+2299 2164 def __next__(self) -> str:
+g 2332
+2333 2164 def __next__(self) -> str:
+g 2338
+2339 2164 def __next__(self) -> str:
+g 2341
+2342 2164 def __next__(self) -> str:
+g 2344
+2345 2164 def __next__(self) -> str:
+g 2347
+2348 2164 def __next__(self) -> str:
+g 2350
+2351 2164 def __next__(self) -> str:
 g 2356
 2357 2164 def __next__(self) -> str:
-g 2362
-2363 2164 def __next__(self) -> str:
-g 2367
-2368 2164 def __next__(self) -> str:
-g 2373
-2374 2164 def __next__(self) -> str:
+g 2360
+2361 2164 def __next__(self) -> str:
+g 2366
+2367 2164 def __next__(self) -> str:
+g 2371
+2372 2164 def __next__(self) -> str:
 g 2377
 2378 2164 def __next__(self) -> str:
-g 2383
-2384 2164 def __next__(self) -> str:
-g 2386
-2387 2164 def __next__(self) -> str:
-g 2418
-2419 2164 def __next__(self) -> str:
-g 2424
-2425 2164 def __next__(self) -> str:
-g 2428
-2429 2164 def __next__(self) -> str:
+g 2381
+2382 2164 def __next__(self) -> str:
+g 2387
+2388 2164 def __next__(self) -> str:
+g 2390
+2391 2164 def __next__(self) -> str:
+g 2423
+2424 2164 def __next__(self) -> str:
+g 2429
+2430 2164 def __next__(self) -> str:
 g 2433
 2434 2164 def __next__(self) -> str:
-g 2440
-2441 2164 def __next__(self) -> str:
-g 2444
-2445 2164 def __next__(self) -> str:
-g 2447
-2448 2164 def __next__(self) -> str:
-g 2450
-2451 2164 def __next__(self) -> str:
-g 2453
-2454 2164 def __next__(self) -> str:
-g 2456
-2457 2164 def __next__(self) -> str:
-g 2462
-2463 2164 def __next__(self) -> str:
+g 2438
+2439 2164 def __next__(self) -> str:
+g 2445
+2446 2164 def __next__(self) -> str:
+g 2449
+2450 2164 def __next__(self) -> str:
+g 2452
+2453 2164 def __next__(self) -> str:
+g 2455
+2456 2164 def __next__(self) -> str:
+g 2458
+2459 2164 def __next__(self) -> str:
+g 2461
+2462 2164 def __next__(self) -> str:
 g 2467
 2468 2164 def __next__(self) -> str:
-g 2474
-2475 2164 def __next__(self) -> str:
+g 2472
+2473 2164 def __next__(self) -> str:
 g 2479
 2480 2164 def __next__(self) -> str:
-g 2527
-2528 2164 def __next__(self) -> str:
-g 2544
-2545 2164 def __next__(self) -> str:
-g 2547
-2548 2164 def __next__(self) -> str:
-g 2550
-2551 2164 def __next__(self) -> str:
-g 2559
-2560 2164 def __next__(self) -> str:
-g 2562
-2563 2164 def __next__(self) -> str:
-g 2565
-2566 2164 def __next__(self) -> str:
-g 2568
-2569 2164 def __next__(self) -> str:
-g 2571
-2572 2164 def __next__(self) -> str:
-g 2574
-2575 2164 def __next__(self) -> str:
-g 2577
-2578 2164 def __next__(self) -> str:
-g 2580
-2581 2164 def __next__(self) -> str:
-g 2586
-2587 2164 def __next__(self) -> str:
+g 2484
+2485 2164 def __next__(self) -> str:
+g 2532
+2533 2164 def __next__(self) -> str:
+g 2549
+2550 2164 def __next__(self) -> str:
+g 2552
+2553 2164 def __next__(self) -> str:
+g 2555
+2556 2164 def __next__(self) -> str:
+g 2564
+2565 2164 def __next__(self) -> str:
+g 2567
+2568 2164 def __next__(self) -> str:
+g 2570
+2571 2164 def __next__(self) -> str:
+g 2573
+2574 2164 def __next__(self) -> str:
+g 2576
+2577 2164 def __next__(self) -> str:
+g 2579
+2580 2164 def __next__(self) -> str:
+g 2582
+2583 2164 def __next__(self) -> str:
+g 2585
+2586 2164 def __next__(self) -> str:
 g 2591
 2592 2164 def __next__(self) -> str:
-g 2594
-2595 2164 def __next__(self) -> str:
-g 2597
-2598 2164 def __next__(self) -> str:
-g 2601
-2602 2164 def __next__(self) -> str:
-g 2604
-2605 2164 def __next__(self) -> str:
-g 2610
-2611 2164 def __next__(self) -> str:
-g 2616
-2617 2164 def __next__(self) -> str:
-g 2665
-2666 2164 def __next__(self) -> str:
-g 2669
-2670 2164 def __next__(self) -> str:
-g 2672
-2673 2164 def __next__(self) -> str:
-g 2675
-2676 2164 def __next__(self) -> str:
-g 2678
-2679 2164 def __next__(self) -> str:
-g 2682
-2683 2164 def __next__(self) -> str:
+g 2596
+2597 2164 def __next__(self) -> str:
+g 2599
+2600 2164 def __next__(self) -> str:
+g 2602
+2603 2164 def __next__(self) -> str:
+g 2606
+2607 2164 def __next__(self) -> str:
+g 2609
+2610 2164 def __next__(self) -> str:
+g 2615
+2616 2164 def __next__(self) -> str:
+g 2621
+2622 2164 def __next__(self) -> str:
+g 2670
+2671 2164 def __next__(self) -> str:
+g 2674
+2675 2164 def __next__(self) -> str:
+g 2677
+2678 2164 def __next__(self) -> str:
+g 2680
+2681 2164 def __next__(self) -> str:
+g 2683
+2684 2164 def __next__(self) -> str:
+g 2687
+2688 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -2715,20 +2719,20 @@ g 791
 792 242 def __next__(self) -> DirEntry:
 g 796
 797 242 def __next__(self) -> DirEntry:
-g 816
-817 242 def __next__(self) -> DirEntry:
-g 824
-825 242 def __next__(self) -> DirEntry:
-g 827
-828 242 def __next__(self) -> DirEntry:
-g 830
-831 242 def __next__(self) -> DirEntry:
-g 833
-834 242 def __next__(self) -> DirEntry:
-g 836
-837 242 def __next__(self) -> DirEntry:
-g 840
-841 242 def __next__(self) -> DirEntry:
+g 817
+818 242 def __next__(self) -> DirEntry:
+g 825
+826 242 def __next__(self) -> DirEntry:
+g 828
+829 242 def __next__(self) -> DirEntry:
+g 831
+832 242 def __next__(self) -> DirEntry:
+g 834
+835 242 def __next__(self) -> DirEntry:
+g 837
+838 242 def __next__(self) -> DirEntry:
+g 841
+842 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
 1593 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1595 185 self.name = name
@@ -2918,12 +2922,12 @@ g 162
 163 158 class Segment:
 g 173
 174 158 class Segment:
-g 200
-201 158 class Segment:
-g 206
-207 158 class Segment:
-g 240
-241 158 class Segment:
+g 201
+202 158 class Segment:
+g 207
+208 158 class Segment:
+g 242
+243 158 class Segment:
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 34 161 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 38 162 self.many = recursive and part == "**"
@@ -3326,86 +3330,86 @@ g 792
 793 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 g 801
 802 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 919
-920 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 922
-923 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 925
-926 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 930
-931 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 933
-934 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 938
-939 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 943
-944 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 948
-949 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 951
-952 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 954
-955 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 957
-958 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 960
-961 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 963
-964 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 966
-967 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 969
-970 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 974
-975 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 977
-978 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 991
-992 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1003
-1004 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1007
-1008 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1020
-1021 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1023
-1024 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1032
-1033 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1042
-1043 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1045
-1046 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1050
-1051 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1053
-1054 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1059
-1060 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1067
-1068 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1071
-1072 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1076
-1077 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1079
-1080 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1084
-1085 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1089
-1090 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1098
-1099 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1107
-1108 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1112
-1113 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1117
-1118 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1124
-1125 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1129
-1130 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 920
+921 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 923
+924 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 926
+927 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 931
+932 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 934
+935 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 939
+940 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 944
+945 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 949
+950 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 952
+953 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 955
+956 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 958
+959 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 961
+962 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 964
+965 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 967
+968 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 970
+971 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 975
+976 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 978
+979 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 992
+993 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1004
+1005 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1008
+1009 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1021
+1022 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1024
+1025 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1033
+1034 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1043
+1044 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1046
+1047 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1051
+1052 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1054
+1055 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1060
+1061 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1068
+1069 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1072
+1073 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1077
+1078 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1080
+1081 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1085
+1086 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1090
+1091 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1099
+1100 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1108
+1109 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1113
+1114 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1118
+1119 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1125
+1126 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
+g 1130
+1131 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 55 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 59 78 self._windows = False
@@ -4052,49 +4056,51 @@ l 1999 2003
 2058 19 import os
 file dynamic_path_open.cppm dynamic_path_open.py
 file dynamic_path_open.impl.cpp dynamic_path_open.py
-31 7 def go(p):
-69 8 with p.open("w") as f:
-78 9 f.write("ab\nc")
-l 77 79
-80 8 with p.open("w") as f:
-l 80 94
-l 76 95
-l 96 100
-101 10 with p.open() as f:
-110 11 print([line for line in f])
-l 108 120
-121 10 with p.open() as f:
-l 121 135
-l 107 136
-l 137 141
-145 12 for line in p.open(encoding="utf-8"):
-152 13 print(repr(line))
-156 14 with p.open("ab") as f:
-164 15 f.write(b"zz")
-l 163 166
-167 14 with p.open("ab") as f:
-l 167 181
-l 162 182
-l 183 187
-188 16 for mode in ("r", "rb"):
-191 17 with p.open(mode) as f:
-200 18 print(f.read())
-l 198 202
-203 17 with p.open(mode) as f:
-l 203 217
-l 197 218
-l 219 223
-226 19 p.unlink()
-227 20 try:
-228 21 p.open()
-l 228 229
-231 23 print(e.errno, e.strerror)
-l 230 235
-f 32 236 7 go
-239 3 import pathlib
-249 4 import tempfile
-253 26 with tempfile.TemporaryDirectory() as d:
-264 27 go(pathlib.Path(d) / "x.txt")
-l 259 274
-f 240 275 1 <module>
-279 3 import pathlib
+29 7 def go(p):
+61 8 with p.open("w") as f:
+77 9 f.write("ab\nc")
+l 76 78
+79 8 with p.open("w") as f:
+l 79 93
+l 75 94
+l 95 99
+100 10 with p.open() as f:
+109 11 print([line for line in f])
+l 107 117
+118 10 with p.open() as f:
+l 118 132
+l 106 133
+l 134 138
+139 12 f = p.open(encoding="utf-8")
+144 13 for line in f:
+147 14 print(repr(line))
+151 15 f.close()   # (Windows removes no file that is open, and one let go of is closed later than CPython's)
+152 16 with p.open("ab") as f:
+160 17 f.write(b"zz")
+l 159 162
+163 16 with p.open("ab") as f:
+l 163 177
+l 158 178
+l 179 183
+184 18 for mode in ("r", "rb"):
+187 19 with p.open(mode) as f:
+196 20 print(f.read())
+l 194 198
+199 19 with p.open(mode) as f:
+l 199 213
+l 193 214
+l 215 219
+222 21 p.unlink()
+223 22 try:
+224 23 p.open()
+l 224 225
+227 25 print(e.errno, e.strerror)
+l 226 232
+f 30 233 7 go
+236 3 import pathlib
+246 4 import tempfile
+250 28 with tempfile.TemporaryDirectory() as d:
+261 29 go(pathlib.Path(d) / "x.txt")
+l 256 271
+f 237 272 1 <module>
+276 3 import pathlib

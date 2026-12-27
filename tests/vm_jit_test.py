@@ -1270,6 +1270,21 @@ OFTEN = {"RET", "RET0", "LOOP", "FORLT", "FORGT"}
 NOT_COMPILED = {"PRINT", "RAISE", "RERAISE", "NEWEXC", "EXCSTR", "ECHO", "BIND", "BINDV", "HALT"}
 
 
+def common_loops() -> list[tuple[str, str]]:
+    """The functions of LOOPS and TYPED_LOOPS to call with a number of rounds, each with its text."""
+    return [(text, loop) for text in (LOOPS, TYPED_LOOPS) for loop in re.findall(r"^def (\w+)\(n(?:: int)?\)", text, flags=re.M) if loop != "countdown"]
+
+
+def left(figures: str, rounds: int) -> str:
+    """What is wrong with the figures (SNAKEHEAD_VM_JIT=stats) of a program that ran a loop: "" where it stayed in compiled code."""
+    found = re.search(r"^jit: entered \d+ times; left at:([^;]*)", figures, flags=re.M)
+    if found is None:
+        return f"no figures: {figures[-300:]}"
+    # (a tenth of the rounds: more than what runs before it is compiled, or a list that grows)
+    many = {op: int(k) for op, k in re.findall(r"(\w+) (\d+)", found[1]) if op not in OFTEN and int(k) > rounds // 10}
+    return f"compiled code was left at {many} in {rounds} rounds" if many else ""
+
+
 def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
     """No common loop leaves the compiled code at an instruction that it does not know."""
     failures = 0
@@ -1281,8 +1296,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
     if none != NOT_COMPILED:
         failures += 1
         print(f"FAIL instructions the JIT has nothing for: {sorted(none)}, expected {sorted(NOT_COMPILED)}")
-    loops = [(LOOPS, loop) for loop in re.findall(r"^def (\w+)\(n\):", LOOPS, flags=re.M) if loop != "countdown"]
-    loops += [(TYPED_LOOPS, loop) for loop in re.findall(r"^def (\w+)\(n: int\)", TYPED_LOOPS, flags=re.M) if loop != "countdown"]
+    loops = common_loops()
     rounds = 6000
 
     def one(which: tuple[str, str]) -> str:
@@ -1297,12 +1311,7 @@ def leaves(snakehead: Path, shvm: Path, out: Path) -> int:
         py = subprocess.run([sys.executable, str(src)], capture_output=True, text=True)
         if vm.stdout != py.stdout or vm.returncode != 0:
             return f"exit {vm.returncode} {vm.stderr[-300:]}, prints {vm.stdout!r}, CPython {py.stdout!r}"
-        found = re.search(r"^jit: entered \d+ times; left at:([^;]*)", vm.stderr, flags=re.M)
-        if found is None:
-            return f"no figures: {vm.stderr[-300:]}"
-        # (a tenth of the rounds: more than what runs before it is compiled, or a list that grows)
-        many = {op: int(k) for op, k in re.findall(r"(\w+) (\d+)", found[1]) if op not in OFTEN and int(k) > rounds // 10}
-        return f"compiled code was left at {many} in {rounds} rounds" if many else ""
+        return left(vm.stderr, rounds)
 
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as ex:
         for loop, why in zip(loops, ex.map(one, loops)):
@@ -1335,6 +1344,64 @@ except RecursionError:
     print("RecursionError", many(100))
 '''.replace("LOCALS", "\n    ".join(f"v{i} = n + {i}" for i in range(24))).replace("SUM", " + ".join(f"v{i}" for i in range(24)))
 # What a program holds that does next to nothing
+# How deep each kind of call goes under a limit above 1000 and below (tests/vm/cases/dynamic_recursion_limit.py, which programs compiled to
+# C++ run too, whose stack may hold less, has the same without the depths)
+LIMITS = '''# snakehead: dynamic
+import sys
+
+
+def down(n):
+    return 0 if n == 0 else 1 + down(n - 1)
+
+
+def by_key(n):
+    return n if n == 0 else sorted([n], key=lambda v: by_key(n - 1))[0]
+
+
+def counted(n):
+    if n:
+        yield n
+        yield from counted(n - 1)
+
+
+class Nested:
+    def __init__(self, inner):
+        self.inner = inner
+
+    def __eq__(self, other):
+        return self.inner == other.inner
+
+
+def nest(n):
+    o = Nested(0)
+    for _ in range(n):
+        o = Nested(o)
+    return o
+
+
+def attempt(f, n):
+    try:
+        return f(n)
+    except RecursionError:
+        return "RecursionError"
+
+
+def main():
+    print(attempt(down, 900), attempt(down, 2500))
+    sys.setrecursionlimit(3000)
+    for _ in range(3):
+        print(attempt(down, 2500), attempt(down, 4000), attempt(by_key, 100), attempt(lambda n: sum(counted(n)), 300))
+        print(attempt(lambda n: nest(n) == nest(n), 700))
+    try:
+        sys.setrecursionlimit(1)
+    except RecursionError as e:
+        print(type(e).__name__)
+    sys.setrecursionlimit(500)
+    print(attempt(down, 400), attempt(down, 600), sys.getrecursionlimit())
+
+
+main()
+'''
 IDLE = '''# snakehead: dynamic
 with open("/proc/self/status") as f:
     for line in f:
@@ -1379,7 +1446,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("slices", SLICES),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("slices", SLICES),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"

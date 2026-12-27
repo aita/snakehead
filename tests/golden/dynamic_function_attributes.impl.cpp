@@ -409,6 +409,7 @@ void snk_h_top()
     Any held25 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(py::box(false),
             py::box(true), py::box(true));  SNK_KEEP(held25); SNK_CHECK_GC(25);
 
+<<<<<<< HEAD
     Any held25_2 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(
             py::box(str("none")), py::box(true), py::box(false));
             SNK_KEEP(held25_2); SNK_CHECK_GC(25);
@@ -442,6 +443,19 @@ void snk_h_top()
             SNK_KEEP(held31_4); SNK_DROP(_dyn_attr_fibcacheof_2); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3, held31_4);
             SNK_DROP(held31_3, held31_4, held31); SNK_CHECK_GC(31);
+=======
+    Fast* fast_1 = py::init_rooted(py::make<Fast>(), true);  SNK_KEEP(fast_1); SNK_CHECK_GC(30);
+    Any held30_3 = py::dyn::is_exactly_plainly<Fast>(py::box(fast_1))
+            ? py::box(static_cast<Fast*>(fast_1)->run())
+            : py::dyn::callmethod(site_run_3, py::box(fast_1), {});
+            SNK_KEEP(held30_3); SNK_DROP(fast_1); SNK_CHECK_GC(30);
+
+    Fast* fast_2 = py::init_rooted(py::make<Fast>(), false);  SNK_KEEP(fast_2); SNK_CHECK_GC(30);
+    Any held30_4 = py::dyn::is_exactly_plainly<Fast>(py::box(fast_2))
+            ? py::box(static_cast<Fast*>(fast_2)->run())
+            : py::dyn::callmethod(site_run_4, py::box(fast_2), {});
+            SNK_KEEP(held30_4); SNK_DROP(fast_2); SNK_CHECK_GC(30);
+>>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
 
     SNK_TRY {
         dynamic_function_attributes::count();  SNK_CHECK(40);
@@ -543,6 +557,27 @@ void Has::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Has, "Has", "__main__");
 
+<<<<<<< HEAD
 void start_closure_0::trace_fields(py::Tracer&) const {}
+=======
+void B::trace_fields(py::Tracer& t) const
+{
+    A::trace_fields(t);
+}
+
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
+        &B::descriptor};
+const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
+
+void Fast::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->fast);
+    py::trace(t, this->dyn_attrs_);
+}
+
+SNK_CLASS_TABLES(Fast, "Fast", "__main__");
+>>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
 
 }  // namespace snk::dynamic_function_attributes

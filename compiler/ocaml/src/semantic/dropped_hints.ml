@@ -1,12 +1,9 @@
 (* SPDX-License-Identifier: MIT *)
 (* The hints of dynamic code that count as none (docs/no-hints.md, "Hints that say nothing").
 
-   CPython reads no hint as a program runs. In a module that did not pass as an ordinary one, a hint is dropped, and its name is
-   as one without:
-   - where its type cannot be made (`n: range`, a class that is not imported): the whole hint of that one name;
-   - where the checker proves it wrong, and nothing else helps: a function with `-> T` that can reach its end, a value of
-     another type returned, or assigned to the name. (With --pedantic that stays the error it is.)
-   A hint whose type can be made keeps its meaning otherwise. In a class body the field stays, of any value, and so do ClassVar,
+   CPython reads no hint as a program runs. In a module that did not pass as an ordinary one, a hint whose type cannot be made
+   (`n: range`, an Iterable as a field) is dropped, the whole hint of that one name, which is as one without.
+   A hint whose type can be made keeps its meaning, and one that the program contradicts is an error. In a class body the field stays, of any value, and so do ClassVar,
    InitVar and Final around the type. Each one dropped is told of by `--show-inferred` (Anys_report).
 
    The program is loaded again without them, as with the names that become Anys (Front.load_program). *)
@@ -97,43 +94,6 @@ let unmade (file, (l : A.loc), msg, _) =
     (match List.find_opt (fun (h, _) -> holds l h) (hints m) with
      | Some (h, what) -> drop path h what msg
      | None -> false)
-
-(* An error that proves a hint wrong; [end_without]: whether whatever the types of the names are *)
-let end_without (_, _, msg, _) =
-  let sub = "can reach its end without returning a " in
-  let n = String.length sub in
-  let rec go i = i + n <= String.length msg && (String.sub msg i n = sub || go (i + 1)) in go 0
-let proved_wrong ((file, (l : A.loc), msg, _) as failure) =
-  match tree file with
-  | None -> false
-  | Some _ when Diag.is_pedantic file -> false
-  | Some (path, m) ->
-    let l = A.written_there l in
-    let result (f : A.funcdef) = match f.returns with
-      | Some h -> drop path h (Printf.sprintf "the result of %s()" f.fname) msg
-      | None -> false in
-    let there (v : A.expr) = Anys.at v.loc = Anys.at l in
-    if end_without failure then begin
-      let rec def (s : A.stmt) = match s.s with
-        | A.FunctionDef f -> (Anys.at s.sloc = Anys.at l && result f) || List.exists def f.body
-        | A.ClassDef c -> List.exists def c.cbody
-        | _ -> List.exists (List.exists def) (W.blocks s) in
-      List.exists def m.body
-    end
-    else if not (String.starts_with ~prefix:"expected " msg) then false
-    else match Anys.find path None [] m.body l with
-      | Some ({ s = A.Return (Some v); _ }, fn :: _) when there v -> result fn.f
-      | Some ({ s = A.AnnAssign ({ desc = A.Name n; _ }, h, Some v, _); _ }, _) when there v -> drop path h n msg
-      | Some ({ s = A.Assign ([ { desc = A.Name n; _ } ], v); _ }, fns) when there v ->
-        let body, args = match fns with
-          | fn :: _ -> let a = fn.f.fargs in (fn.f.body, a.posonlyargs @ a.args @ a.kwonlyargs)
-          | [] -> (m.body, []) in
-        let rec declared (s : A.stmt) = match s.s with
-          | A.AnnAssign ({ desc = A.Name x; _ }, h, _, _) when x = n -> [ h ]
-          | _ -> List.concat_map (List.concat_map declared) (W.blocks s) in
-        List.exists (fun h -> drop path h n msg)
-          (List.filter_map (fun (x : A.arg) -> if x.name = n then x.annotation else None) args @ List.concat_map declared body)
-      | _ -> false
 
 (* The lines of `--show-inferred` *)
 let lines ~file path =

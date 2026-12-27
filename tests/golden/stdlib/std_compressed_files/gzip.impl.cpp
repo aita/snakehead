@@ -949,7 +949,7 @@ const py::GcType DeflateDecoder_::gc_type{sizeof(DeflateDecoder_),
         false, 0, &DeflateDecoder_::descriptor};
 const py::Descriptor DeflateDecoder_::descriptor{"gzip._DeflateDecoder",
         &::snk::compression::_streams::Decoder::descriptor, &DeflateDecoder_::gc_type, "gzip",
-        py::type_id("gzip", "_DeflateDecoder"), py::Kind::Class, 0,
+        py::type_id("gzip", "_DeflateDecoder"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<DeflateDecoder_>, 1,
         py::ancestors<::snk::compression::_streams::Decoder>};
 
@@ -969,8 +969,9 @@ const py::GcType GzipReader_::gc_type{sizeof(GzipReader_), &py::trace_object<Gzi
         &GzipReader_::descriptor};
 const py::Descriptor GzipReader_::descriptor{"gzip._GzipReader",
         &::snk::compression::_streams::DecompressReader::descriptor, &GzipReader_::gc_type, "gzip",
-        py::type_id("gzip", "_GzipReader"), py::Kind::Class, 0, py::object_offset_of<GzipReader_>,
-        1, py::ancestors<::snk::compression::_streams::DecompressReader>};
+        py::type_id("gzip", "_GzipReader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<GzipReader_>, 1,
+        py::ancestors<::snk::compression::_streams::DecompressReader>};
 
 void GzipFile::trace_fields(py::Tracer& t) const
 {
@@ -989,7 +990,8 @@ const py::GcType GzipFile::gc_type{sizeof(GzipFile), &py::trace_object<GzipFile>
         &GzipFile::descriptor};
 const py::Descriptor GzipFile::descriptor{"gzip.GzipFile",
         &::snk::compression::_streams::CompressedFile::descriptor, &GzipFile::gc_type, "gzip",
-        py::type_id("gzip", "GzipFile"), py::Kind::Class, 0, py::object_offset_of<GzipFile>, 4,
+        py::type_id("gzip", "GzipFile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<GzipFile>, 4,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase,
         ::snk::compression::_streams::CompressedFile>};
 

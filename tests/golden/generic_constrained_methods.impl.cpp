@@ -68,7 +68,8 @@ void Calc::trace_fields(py::Tracer&) const {}
 
 const py::GcType Calc::gc_type{sizeof(Calc), nullptr, nullptr, false, 0, &Calc::descriptor};
 const py::Descriptor Calc::descriptor{"Calc", nullptr, &Calc::gc_type, "__main__",
-        py::type_id("__main__", "Calc"), py::Kind::Class, 0, py::object_offset_of<Calc>};
+        py::type_id("__main__", "Calc"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Calc>};
 
 void Counter::trace_fields(py::Tracer& t) const
 {

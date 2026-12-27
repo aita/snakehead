@@ -132,7 +132,7 @@ void Shape::trace_fields(py::Tracer& t) const
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
         &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", &::snk::abc::ABC::descriptor, &Shape::gc_type,
-        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Shape>, 1, py::ancestors<::snk::abc::ABC>};
 
 void Square::trace_fields(py::Tracer& t) const
@@ -144,8 +144,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
         &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 2,
-        py::ancestors<::snk::abc::ABC, Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 2, py::ancestors<::snk::abc::ABC, Shape>};
 
 void Circle::trace_fields(py::Tracer& t) const
 {
@@ -167,7 +167,7 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), nullptr, ::snk::abc::ABC::gc_type.finalize, false, 0,
         &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &::snk::abc::ABC::descriptor, &Named::gc_type,
-        "__main__", py::type_id("__main__", "Named"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Named>, 1, py::ancestors<::snk::abc::ABC>};
 
 void Tag::trace_fields(py::Tracer& t) const
@@ -178,7 +178,7 @@ void Tag::trace_fields(py::Tracer& t) const
 const py::GcType Tag::gc_type{sizeof(Tag), nullptr, Named::gc_type.finalize, false, 0,
         &Tag::descriptor};
 const py::Descriptor Tag::descriptor{"Tag", &Named::descriptor, &Tag::gc_type, "__main__",
-        py::type_id("__main__", "Tag"), py::Kind::Class, 0, py::object_offset_of<Tag>, 2,
-        py::ancestors<::snk::abc::ABC, Named>};
+        py::type_id("__main__", "Tag"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tag>, 2, py::ancestors<::snk::abc::ABC, Named>};
 
 }  // namespace snk::std_abc

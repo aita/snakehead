@@ -155,9 +155,13 @@ inline const py::dyn::Field snk_dyn_Png_fields_[] = {
     {"buf", [](Object* o) -> Any { return py::box(static_cast<Png*>(o)->buf); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
         if (py::raised()) return; static_cast<Png*>(o)->buf = py::stored<bytearray>(o, x); }},
-    {"parts",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'parts' of a 'Png'"), Any(); }, nullptr},
+    {"parts", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Png*>(o)->parts); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, bytearray>(v, "dict[str, bytearray]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> bytearray { return py::dyn::to_bytearray(x); });
+        if (py::raised()) return; static_cast<Png*>(o)->parts =
+        py::stored<dict<str, bytearray>>(o, x); }},
 };
 inline const py::dyn::Method snk_dyn_Png_methods_[] = {
     {"__init__", nullptr, 0,
@@ -168,8 +172,8 @@ inline const py::dyn::ClassTable snk_dyn_Png_{&Png::descriptor, snk_dyn_Png_fiel
         snk_dyn_Png_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Png*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Png>()))); }, "Png.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Png>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Png>()))); },
+        "Png.__init__", 0, nullptr, 0, &py::dyn::clone_object<Png>};
 inline const bool snk_dyn_Png_registered_ = py::dyn::register_class(&snk_dyn_Png_);
 
 }  // namespace snk::dyn_zlib_bytearray

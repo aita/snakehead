@@ -391,7 +391,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void lambda_closure_0::trace_fields(py::Tracer& t) const
 {
@@ -406,14 +407,15 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), nullptr, Base::gc_type.finalize, false, 0,
         &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Base>};
 
 void First::trace_fields(py::Tracer&) const {}
 
 const py::GcType First::gc_type{sizeof(First), nullptr, nullptr, false, 0, &First::descriptor};
 const py::Descriptor First::descriptor{"First", nullptr, &First::gc_type, "__main__",
-        py::type_id("__main__", "First"), py::Kind::Class, 0, py::object_offset_of<First>};
+        py::type_id("__main__", "First"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<First>};
 
 void lambda_closure_1::trace_fields(py::Tracer& t) const
 {
@@ -425,7 +427,8 @@ void Assigned::trace_fields(py::Tracer&) const {}
 const py::GcType Assigned::gc_type{sizeof(Assigned), nullptr, nullptr, false, 0,
         &Assigned::descriptor};
 const py::Descriptor Assigned::descriptor{"Assigned", nullptr, &Assigned::gc_type, "__main__",
-        py::type_id("__main__", "Assigned"), py::Kind::Class, 0, py::object_offset_of<Assigned>};
+        py::type_id("__main__", "Assigned"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Assigned>};
 
 void use::trace_fields(py::Tracer& t) const
 {

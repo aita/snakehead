@@ -35,6 +35,10 @@ let alone = ref false
    no prover (tests/selfhost_test.py). Lifetime: the process. *)
 let off = ref false
 
+(* Whether the standard library's functions are proven too: false where no C++ is written and no report asked for (Passes.analyse,
+   which sets it again where an error could rest on such a proof). Lifetime: the process. *)
+let standard = ref true
+
 (* The host said that threads of its own run the program's code: build(host_threads=True), the
    option --host-threads, or the program's HIR read back. Lifetime: the process. *)
 let host_threads = ref false
@@ -1531,7 +1535,7 @@ and stmt fn (s : stmt) =
     ask_operands fn op x vx;
     match (vo, vx) with
     (* (a fixed width converts an int before it divides by it) *)
-    | Num _, Num _ when (match v.vty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && x.ty <> v.vty | _ -> false) ->
+    | Num _, Num _ when (match v.vty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && not (equal_ty x.ty v.vty) | _ -> false) ->
       bind fn v (any_value fn v.vty v.vname)
     | Num a, Num b when is_num v.vty ->
       note_bounds fn x vx;
@@ -1574,7 +1578,7 @@ and stmt fn (s : stmt) =
     let vx = ev fn x in
     ask_operands fn op x vx;
     match (old, vx) with
-    | Num a, Num b when is_num ty && not (match ty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && x.ty <> ty | _ -> false) ->
+    | Num a, Num b when is_num ty && not (match ty with TFixed _ -> (op = A.FloorDiv || op = A.Mod) && not (equal_ty x.ty ty) | _ -> false) ->
       store_field fn vo c f (result fn ty ~name:("." ^ f.fname) (fun () -> arith fn op a b)) s.sloc
     | Obj l, _ when (match ty with TList _ | TByteArray -> true | _ -> false) -> (
       let since = since (Printf.sprintf "changes the field `%s` in place" f.fname) in
@@ -2308,7 +2312,8 @@ let program ~(text : string -> loc -> string) (p : program) =
   Touches.compute p;
   let vars (sg : signature) = List.map (fun (p : param) -> p.pvar) sg.params in
   List.iter (fun (m : module_) ->
-      enter_mod m.mod_name;
+      if !standard || not (Stdmods.is_std_module m.mod_name) then
+      let () = enter_mod m.mod_name in
       left := max_module;
       let text = text m.source in
       let one name params body = if has_questions body then walk ~name ~text ~params body in

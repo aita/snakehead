@@ -10,11 +10,11 @@ file math.impl.cpp ../../stdlib/math.py
 61 46 inf: Final = float("inf")
 file std_math_prod.cppm std_math_prod.py
 file std_math_prod.impl.cpp std_math_prod.py
-26 6 def total(xs: list[int]) -> int:
-31 7 return prod(xs)
-f 27 34 6 total
-37 2 import math
-48 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
-68 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-f 38 82 1 <module>
-86 2 import math
+25 6 def total(xs: list[int]) -> int:
+30 7 return prod(xs)
+f 26 33 6 total
+36 2 import math
+47 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+62 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+f 37 76 1 <module>
+80 2 import math

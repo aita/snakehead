@@ -69,4 +69,4 @@ const CATEGORY_UNI_WORD: int = 14
 const SRE_INFO_PREFIX: int = 1
 const SRE_INFO_LITERAL: int = 2
 const SRE_INFO_CHARSET: int = 4
-cpp-interface cd8b9df7b5e49f845e44b3985a0ab888
+cpp-interface be54ee80a3827c2265cf2171c122e080

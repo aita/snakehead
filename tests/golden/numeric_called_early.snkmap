@@ -3,43 +3,43 @@ file numeric_called_early.cppm numeric_called_early.py
 34 5 class K:
 54 26 class Later:
 66 37 class V[T: Numeric]:
-103 6 def go[T: Numeric](self, x: T) -> T:
-107 7 return self.go2(x) + 1
-f 104 108 6 go
-110 6 def go[T: Numeric](self, x: T) -> T:
-114 7 return self.go2(x) + 1
-f 111 115 6 go
-117 9 def go2[T: Numeric](self, x: T) -> T:
-119 10 return x * 2
-122 9 def go2[T: Numeric](self, x: T) -> T:
-124 10 return x * 2
-127 12 def lo[T: (int, float)](self, x: T) -> T:
-131 13 return self.lo2(x) + 1
-f 128 132 12 lo
-134 12 def lo[T: (int, float)](self, x: T) -> T:
-138 13 return self.lo2(x) + 1
-f 135 139 12 lo
-141 15 def lo2[T: (int, float)](self, x: T) -> T:
-143 16 return x * 2
-146 15 def lo2[T: (int, float)](self, x: T) -> T:
-148 16 return x * 2
-152 22 def after[T: Numeric](self, x: T) -> T:
-154 23 return x - 1
-157 27 def go3[T: Numeric](self, x: T) -> T:
-161 28 return self.go4(x) * 2
-f 158 162 27 go3
-164 30 def go4[T: Numeric](self, x: T) -> T:
-166 31 return x + 1
-183 48 def f[T: Numeric](x: T) -> T:
-187 49 return g(x) + 1
-f 184 188 48 f
-190 48 def f[T: Numeric](x: T) -> T:
-194 49 return g(x) + 1
-f 191 195 48 f
-199 52 def g[T: Numeric](x: T) -> T:
-201 53 return x * 3
-204 52 def g[T: Numeric](x: T) -> T:
-206 53 return x * 3
+104 6 def go[T: Numeric](self, x: T) -> T:
+108 7 return self.go2(x) + 1
+f 105 109 6 go
+111 6 def go[T: Numeric](self, x: T) -> T:
+115 7 return self.go2(x) + 1
+f 112 116 6 go
+118 9 def go2[T: Numeric](self, x: T) -> T:
+120 10 return x * 2
+123 9 def go2[T: Numeric](self, x: T) -> T:
+125 10 return x * 2
+128 12 def lo[T: (int, float)](self, x: T) -> T:
+132 13 return self.lo2(x) + 1
+f 129 133 12 lo
+135 12 def lo[T: (int, float)](self, x: T) -> T:
+139 13 return self.lo2(x) + 1
+f 136 140 12 lo
+142 15 def lo2[T: (int, float)](self, x: T) -> T:
+144 16 return x * 2
+147 15 def lo2[T: (int, float)](self, x: T) -> T:
+149 16 return x * 2
+153 22 def after[T: Numeric](self, x: T) -> T:
+155 23 return x - 1
+158 27 def go3[T: Numeric](self, x: T) -> T:
+162 28 return self.go4(x) * 2
+f 159 163 27 go3
+165 30 def go4[T: Numeric](self, x: T) -> T:
+167 31 return x + 1
+184 48 def f[T: Numeric](x: T) -> T:
+188 49 return g(x) + 1
+f 185 189 48 f
+191 48 def f[T: Numeric](x: T) -> T:
+195 49 return g(x) + 1
+f 192 196 48 f
+200 52 def g[T: Numeric](x: T) -> T:
+202 53 return x * 3
+205 52 def g[T: Numeric](x: T) -> T:
+207 53 return x * 3
 file numeric_called_early.impl.cpp numeric_called_early.py
 24 19 def plain(self) -> float:
 29 20 return self.after(2.0) + self.go(1) + later.go3(4)

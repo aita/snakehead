@@ -285,8 +285,8 @@ void BigLam::trace_fields(py::Tracer& t) const
 const py::GcType BigLam::gc_type{sizeof(BigLam), &py::trace_object<BigLam>, Lam::gc_type.finalize,
         false, 0, &BigLam::descriptor};
 const py::Descriptor BigLam::descriptor{"BigLam", &Lam::descriptor, &BigLam::gc_type, "__main__",
-        py::type_id("__main__", "BigLam"), py::Kind::Class, 0, py::object_offset_of<BigLam>, 1,
-        py::ancestors<Lam>};
+        py::type_id("__main__", "BigLam"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<BigLam>, 1, py::ancestors<Lam>};
 
 void Shown::trace_fields(py::Tracer& t) const
 {
@@ -305,8 +305,8 @@ void Shown2::trace_fields(py::Tracer& t) const
 const py::GcType Shown2::gc_type{sizeof(Shown2), &py::trace_object<Shown2>, Shown::gc_type.finalize,
         false, 0, &Shown2::descriptor};
 const py::Descriptor Shown2::descriptor{"Shown2", &Shown::descriptor, &Shown2::gc_type, "__main__",
-        py::type_id("__main__", "Shown2"), py::Kind::Class, 0, py::object_offset_of<Shown2>, 1,
-        py::ancestors<Shown>};
+        py::type_id("__main__", "Shown2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shown2>, 1, py::ancestors<Shown>};
 
 void Labelled::trace_fields(py::Tracer& t) const
 {
@@ -330,8 +330,8 @@ void Mid::trace_fields(py::Tracer& t) const
 const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type.finalize, false, 0,
         &Mid::descriptor};
 const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
-        py::type_id("__main__", "Mid"), py::Kind::Class, 0, py::object_offset_of<Mid>, 1,
-        py::ancestors<Root>};
+        py::type_id("__main__", "Mid"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mid>, 1, py::ancestors<Root>};
 
 void Tip::trace_fields(py::Tracer& t) const
 {
@@ -342,8 +342,8 @@ void Tip::trace_fields(py::Tracer& t) const
 const py::GcType Tip::gc_type{sizeof(Tip), &py::trace_object<Tip>, Mid::gc_type.finalize, false, 0,
         &Tip::descriptor};
 const py::Descriptor Tip::descriptor{"Tip", &Mid::descriptor, &Tip::gc_type, "__main__",
-        py::type_id("__main__", "Tip"), py::Kind::Class, 0, py::object_offset_of<Tip>, 2,
-        py::ancestors<Root, Mid>};
+        py::type_id("__main__", "Tip"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tip>, 2, py::ancestors<Root, Mid>};
 
 void EqA::trace_fields(py::Tracer& t) const
 {

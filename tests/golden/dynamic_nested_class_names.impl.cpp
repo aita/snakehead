@@ -135,8 +135,8 @@ void main()
             str held43_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
                     SNK_KEEP(held43_5); SNK_CHECK(43);
             Any tmp_4 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_DROP(tmp_3); SNK_CHECK(43);
-            Any tmp_5 = py::dyn::getattr(site_qualname_1, tmp_4);  SNK_CHECK(43);
-            str held43_6 = py::dyn::to_str(tmp_5);  SNK_KEEP(held43_6); SNK_CHECK(43);
+            str held43_6 = py::dyn::attr_as<str>(site_qualname_1, tmp_4);
+                    SNK_KEEP(held43_6); SNK_CHECK(43);
             py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);
                     SNK_DROP(held43, held43_2, held43_3, held43_4, held43_5, held43_6);
                     SNK_CHECK(43);
@@ -283,7 +283,11 @@ void snk_u_OuterZpItem::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(snk_u_OuterZpItem, "Outer.Item", "__main__");
+const py::GcType snk_u_OuterZpItem::gc_type{sizeof(snk_u_OuterZpItem),
+        &py::trace_object<snk_u_OuterZpItem>, nullptr, false, 0, &snk_u_OuterZpItem::descriptor};
+const py::Descriptor snk_u_OuterZpItem::descriptor{"Outer.Item", nullptr,
+        &snk_u_OuterZpItem::gc_type, "__main__", py::type_id("__main__", "Outer.Item"),
+        py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpItem>};
 
 void snk_u_OuterZpColor::trace_fields(py::Tracer& t) const
 {
@@ -295,7 +299,7 @@ const py::GcType snk_u_OuterZpColor::gc_type{sizeof(snk_u_OuterZpColor),
         &snk_u_OuterZpColor::descriptor};
 const py::Descriptor snk_u_OuterZpColor::descriptor{"Outer.Color", &::snk::_enum::Enum::descriptor,
         &snk_u_OuterZpColor::gc_type, "__main__", py::type_id("__main__", "Outer.Color"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpColor>, 1,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_OuterZpColor>, 1,
         py::ancestors<::snk::_enum::Enum>};
 
 void snk_u_OuterZpNum::trace_fields(py::Tracer& t) const
@@ -320,7 +324,7 @@ const py::GcType snk_u_OuterZpError::gc_type{sizeof(snk_u_OuterZpError),
         &py::trace_object<snk_u_OuterZpError>, nullptr, false, 0, &snk_u_OuterZpError::descriptor};
 const py::Descriptor snk_u_OuterZpError::descriptor{"Outer.Error", &Exception::descriptor,
         &snk_u_OuterZpError::gc_type, "__main__", py::type_id("__main__", "Outer.Error"),
-        py::Kind::Class, 0, py::object_offset_of<snk_u_OuterZpError>, 2,
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<snk_u_OuterZpError>, 2,
         py::ancestors<BaseException, Exception>};
 
 void Outer::trace_fields(py::Tracer& t) const

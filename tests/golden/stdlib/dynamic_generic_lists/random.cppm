@@ -124,7 +124,7 @@ struct Random : Object {
     list<Int> _weighted(Int n, Optional<list<double>> weights, Optional<list<double>> cum_weights,
             Int k);
 
-    template <class T> T choice(list<T> seq);
+    template <class T> SNK_SMALL T choice(list<T> seq);
 
     SNK_SMALL Any snk_h_own_6_choice_Random(Any seq);
 
@@ -553,7 +553,7 @@ inline const py::dyn::ClassTable snk_dyn_Random_{&Random::descriptor, snk_dyn_Ra
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Random>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Random>(), a0_))); },
         "Random.__init__", 0, nullptr, 0, &py::dyn::clone_object<Random>};
 inline const bool snk_dyn_Random_registered_ = py::dyn::register_class(&snk_dyn_Random_);
 
@@ -577,7 +577,7 @@ inline const py::dyn::ClassTable snk_dyn_Shared_p_{&Shared_::descriptor, nullptr
          const auto a0_ = (py::dyn::missing(a[0])
         ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
         : py::dyn::to_union<Optional<Int>>(a[0], "int | None")); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Shared_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shared_>(), a0_))); },
         "Random.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shared_>};
 inline const bool snk_dyn_Shared_p_registered_ = py::dyn::register_class(&snk_dyn_Shared_p_);
 

@@ -2456,8 +2456,8 @@ const py::GcType Views_::gc_type{sizeof(Views_), &py::trace_object<Views_>,
         ::snk::snakehead_memoryview::Export::gc_type.finalize, false, 0, &Views_::descriptor};
 const py::Descriptor Views_::descriptor{"mmap._Views",
         &::snk::snakehead_memoryview::Export::descriptor, &Views_::gc_type, "mmap",
-        py::type_id("mmap", "_Views"), py::Kind::Class, 0, py::object_offset_of<Views_>, 1,
-        py::ancestors<::snk::snakehead_memoryview::Export>};
+        py::type_id("mmap", "_Views"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Views_>, 1, py::ancestors<::snk::snakehead_memoryview::Export>};
 
 void mmap::trace_fields(py::Tracer& t) const
 {
@@ -2473,8 +2473,9 @@ void mmap::trace_fields(py::Tracer& t) const
 const py::GcType mmap::gc_type{sizeof(mmap), &py::trace_object<mmap>,
         ::snk::snakehead_memoryview::Memory::gc_type.finalize, false, 0, &mmap::descriptor};
 const py::Descriptor mmap::descriptor{"mmap.mmap", &::snk::snakehead_memoryview::Memory::descriptor,
-        &mmap::gc_type, "mmap", py::type_id("mmap", "mmap"), py::Kind::Class, 0,
-        py::object_offset_of<mmap>, 1, py::ancestors<::snk::snakehead_memoryview::Memory>};
+        &mmap::gc_type, "mmap", py::type_id("mmap", "mmap"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<mmap>, 1,
+        py::ancestors<::snk::snakehead_memoryview::Memory>};
 
 void mmap_ZuZuiter_Zu::trace_fields(py::Tracer& t) const
 {

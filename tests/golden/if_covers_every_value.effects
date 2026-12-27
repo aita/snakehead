@@ -1,0 +1,27 @@
+by_eq: noraise; noalloc
+by_is: noraise; noalloc
+by_in: noraise; noalloc
+level: noraise; noalloc
+lit: noraise; noalloc
+flag: noraise; noalloc
+truth: noraise; noalloc
+union: noraise; noalloc
+optional: noraise; noalloc
+objs: noraise; noalloc
+nested: noraise; noalloc
+assigned: noraise; noalloc
+never: may raise AssertionError; noalloc
+with_never: may raise AssertionError; noalloc
+with_own_never: may raise AssertionError; noalloc
+Box.__init__: noraise; noalloc
+Box.of_field: noraise; noalloc
+Node.__init__: noraise; noalloc
+Node.kind: noraise; noalloc
+through: noraise; may allocate: line 183 appends to a list, which can allocate
+generic: noraise; may allocate: line 195 allocates a str where T is str
+shared: may raise AssertionError; may allocate: line 201 makes a function value, which allocates
+loop: noraise; noalloc
+tried: noraise; may allocate: line 229 makes an int that has no range (`int(s)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+$init: may raise NameError, AssertionError; may allocate: line 242 allocates a list
+$start: may raise NameError, AssertionError; may allocate: line 238 calls $init, which allocates a list (line 242)
+swap (line 201): noraise; noalloc

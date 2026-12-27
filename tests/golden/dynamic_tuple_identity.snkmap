@@ -24,6 +24,6 @@ f 33 37 8 pick
 51 12 c = P("s")
 53 13 xs = [p, "x"]
 56 14 print(b.pos is p, xs[0] is p, xs[0] is b.pos, pick(1, p, "z") is p)
-76 15 print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
-f 41 88 1 <module>
-92 4 import operator
+69 15 print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
+f 41 81 1 <module>
+85 4 import operator

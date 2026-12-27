@@ -412,14 +412,10 @@ void main()
             SNK_KEEP(part_sources); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_5 = part_sources;
             SNK_KEEP(generator_5); SNK_DROP(part_sources);
-    SNK_TRY {
-        while (generator_5->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(48);
-            comp_3.append(elt_9);
-        }
-                SNK_KEEP(elt_9);
-    } SNK_FINALLY {
-        py::close_generator(generator_5);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_5, elt_9); SNK_CHECK(48);
+    while (generator_5->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(48);
+        comp_3.append(elt_9);
+    }
+            SNK_DROP(generator_5, elt_9); SNK_CHECK(48);
     list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
     std::pair<Int, Int> elt_10;  SNK_KEEP(elt_10);
     Iterator<Int>* snk_u_2 = py::make<taken_after_arguments::gen>(1);

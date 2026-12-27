@@ -141,6 +141,7 @@ void K::trace_fields(py::Tracer&) const {}
 
 const py::GcType K::gc_type{sizeof(K), nullptr, nullptr, false, 0, &K::descriptor};
 const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
-        py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
+        py::type_id("__main__", "K"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K>};
 
 }  // namespace snk::decorated

@@ -23,6 +23,61 @@
 
 open Hir
 
+(* [b] with an else for each if of Defassign.closed: its block in the place of the statement where no other code can
+   change what it tests, so that the test always holds; else a stop, where CPython would go on past it. *)
+let rec close_ifs (b : stmt list) : stmt list = List.concat_map (fun (s : stmt) ->
+    match s.s with
+    | If (c, body, []) when Hashtbl.mem Defassign.closed s.id ->
+      let body = close_ifs body in
+      let holds = match Hashtbl.find Defassign.covering s.id with
+        | Own v -> not (v.boxed || v.vglobal <> None) && test_only c
+        | Still -> not !Syntax.Threads.on && (match c.e with Compare (_, a, b) -> test_only ~field:true a && test_only ~field:true b | _ -> false)
+        | Shared -> (match c.e with Bool true -> true | _ -> false) in
+      if holds then body
+      else begin
+        let text = "a value changed between the tests of its type: none of them holds" in
+        let stop = Builtins.call_builtin AssertFail TNone s.sloc [ { e = Str text; ty = TStr; loc = s.sloc } ] in
+        [ { s with s = If (c, body, [ Guards.mk_stmt (ExprStmt stop) s.sloc ]) } ]
+      end
+    | _ -> [ map_blocks close_ifs s ]) b
+
+(* An expression that only reads locals and compares; with [~field], a field too *)
+and test_only ?(field = false) (x : expr) =
+  match x.e with
+  | Local _ | EnumMember _ | Int _ | Str _ | Bool _ | None_ | TypeRef _ -> true
+  | Self | Field _ -> field && List.for_all (test_only ~field) (children x)
+  | Compare _ | IsNone _ | IsInstance _ | InstanceOf _ | TypeOf _ | Not _ | And _ | Or _ | Truth _ | Widen _ | UnionGet _ ->
+    List.for_all (test_only ~field) (children x)
+  | _ -> false
+
+(* [check], of a function whose body is [body]: where it is refused, again with the ifs that cover every value taken
+   as such (Defassign.covering), and the body written so *)
+let checked_closed check body set =
+  try check () with Syntax.Diag.Error _ when Hashtbl.length Defassign.covering > 0 ->
+    Hashtbl.reset Defassign.closed;
+    Defassign.at_breaks := [];
+    Defassign.close := true;
+    Fun.protect ~finally:(fun () -> Defassign.close := false) check;
+    set (close_ifs body)
+
+(* (a generic function's instances only: in its body, which has them one after the other, what follows one that always
+   returns is not reached. The body is made of theirs again where one of them was written anew.) *)
+let rec check_func (f : func) =
+  if f.mono = [] then checked_closed (fun () -> Defassign.check_func f) f.body (fun b -> f.body <- b)
+  else begin
+    let before = List.map (fun (_, (g : func)) -> g.body) f.mono in
+    List.iter (fun (_, g) -> check_func g) f.mono;
+    if not (List.for_all2 (fun b (_, (g : func)) -> b == g.body) before f.mono) then f.body <- Numeric_args.func_body f
+  end
+
+let rec check_meth (m : meth) =
+  if m.mmono = [] then checked_closed (fun () -> Defassign.check_meth m) m.mbody (fun b -> m.mbody <- b)
+  else begin
+    let before = List.map (fun (_, (g : meth)) -> g.mbody) m.mmono in
+    List.iter (fun (_, g) -> check_meth g) m.mmono;
+    if not (List.for_all2 (fun b (_, (g : meth)) -> b == g.mbody) before m.mmono) then m.mbody <- Numeric_args.meth_body m
+  end
+
 let definite_assignment (p : program) =
   Hashtbl.reset Defassign.unbound_globals;
   List.iter (fun (m : module_) ->
@@ -33,16 +88,11 @@ let definite_assignment (p : program) =
   let check () = List.iter (fun (m : module_) ->
       enter_mod m.mod_name;
       List.iter (function
-          (* (each of a generic function's instances: in its body, which has them one after the other, what follows one
-             that always returns is not reached) *)
-          | IFunc { mono = _ :: _ as instances; _ } -> List.iter (fun (_, g) -> Defassign.check_func g) instances
-          | IFunc f -> Defassign.check_func f
-          | IClass c ->
-            List.iter (fun (me : meth) ->
-                List.iter Defassign.check_meth (if me.mmono = [] then [ me ] else List.map snd me.mmono)) c.methods
+          | IFunc f -> check_func f
+          | IClass c -> Defassign.check_post_init c; List.iter check_meth c.methods
           | IConst _ | IEnum _ -> ()) m.items;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
-      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules in
+      List.iter (fun ((c : func), _) -> check_func c) m.closures;
+      List.iter (fun ((c : func), _) -> check_func c) m.method_closures) p.modules in
   (* again while a function shows one more local its closures may read unbound (dynamic code's) *)
   let rec go known =
     check ();
@@ -498,7 +548,10 @@ let cpython_diffs (p : program) =
 let given : program option ref = ref None
 
 (* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
-let analyse ?(trial = false) (p : program) =
+(* What an error or a warning of the effects may rest on: a proof that was left out *)
+exception Unproven
+
+let analyse_once ~trial (p : program) =
   given := Some p;
   Instances.check p;   (* first: what follows the instances ends *)
   Eq_object.program p;
@@ -519,19 +572,39 @@ let analyse ?(trial = false) (p : program) =
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
   if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
-  Effects.claims_and_rules p;
+  let judged rule =
+    let warned = !Syntax.Diag.warnings in
+    match rule p with
+    | () -> if !Syntax.Diag.warnings != warned && not !Relations.standard then raise Unproven
+    | exception Syntax.Diag.Error _ when not !Relations.standard -> raise Unproven in
+  judged Effects.claims_and_rules;
   Effects.find_stops (program_funcs p) (program_meths p);
   Thread_vars.program p;
   Thread_vars.find_alone p;
   Thread_types.program p;
   Small.reset ();
+  Let_go.program p;
   (* before the lowering reads the C++ names: a generator's fields must differ *)
   List.iter Cpp_shape.unique_generator_locals (program_funcs p);
   Levels.compute p;
-  Restrictions.program p;
+  judged Restrictions.program;
   List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
   cpython_diffs p
   end
+
+let forget (p : program) =
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p)
+
+(* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
+   refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
+let analyse ?(trial = false) (p : program) =
+  let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
+  try analyse_once ~trial p with Unproven ->
+    Relations.standard := true;
+    Syntax.Diag.warnings := warnings; Syntax.Diag.file := file;
+    forget p;
+    analyse_once ~trial p
 
 (* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
    back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
@@ -540,7 +613,6 @@ let analyse ?(trial = false) (p : program) =
    changed would keep facts of its old body. No warnings: they were given when the program was
    checked. *)
 let analyse_again (p : program) =
-  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
-  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  forget p;
   analyse p;
   Syntax.Diag.reset_warnings ()

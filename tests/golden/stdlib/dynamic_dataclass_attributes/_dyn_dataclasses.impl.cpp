@@ -29,7 +29,7 @@ import copy;
 namespace snk::_dyn_dataclasses {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::TypeError, py::dict, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 
 // L16: def __init__(self, name, options):
 void Field::init_(Any name, Any options)
@@ -168,10 +168,9 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
     static constinit const py::dyn::Site site_name_4{"name"};
     static constinit const py::dyn::Site site_name_5{"name"};
             SNK_ROOTS_IN(py::ctx(), obj, _dyn_changes, (Any) changes, (Any) f, (Any) _names_1,
-                    (Any) _dyn_f_139_4, (Any) fields_1, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6,
-                    (str) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Any) tmp_13,
-                    (Any) tmp_14, (Any) tmp_15);
+                    (Any) _dyn_f_139_4, (Any) fields_1, (py::dyn::Loop) loop_1, (Any) tmp_1,
+                    (Any) tmp_3, (Any) tmp_5, (str) tmp_6, (Any) tmp_7, (Any) tmp_9, (Any) tmp_10,
+                    (Any) tmp_12, (Any) tmp_13, (Any) tmp_14);
 
     Any changes = py::box(_dyn_changes);  SNK_KEEP(changes);
     Any f = py::dyn::unbound();  SNK_KEEP(f);
@@ -195,10 +194,8 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
     //           if f.name not in changes:
     //               changes[f.name] = getattr(obj, f.name)
     Any fields_1 = _dyn_dataclasses::fields(obj);  SNK_KEEP(fields_1); SNK_CHECK(139);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {fields_1}));
-            SNK_KEEP(tmp_1); SNK_CHECK(139);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_f_139_4)) {  SNK_KEEP(_dyn_f_139_4);
+    py::dyn::Loop loop_1 = py::dyn::loop(fields_1);  SNK_KEEP(loop_1); SNK_CHECK(139);
+    while (loop_1.next(_dyn_f_139_4)) {  SNK_KEEP(_dyn_f_139_4);
         f = _dyn_f_139_4;  SNK_KEEP(f);
         // L140: if not f.init:
         //           # Error if this field is specified in changes.
@@ -207,60 +204,60 @@ Any replace(Any obj, dict<str, Any> _dyn_changes)
         //                               f"init=False, it cannot be specified with "
         //                               f"replace()")
         //           continue
-        Any tmp_2 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->init
-                : py::dyn::getattr(site_init_1, f);  SNK_KEEP(tmp_2); SNK_CHECK(140);
-        bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(140);
-        if (!tmp_3) {
+        Any tmp_1 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->init
+                : py::dyn::getattr(site_init_1, f);  SNK_KEEP(tmp_1); SNK_CHECK(140);
+        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(140);
+        if (!tmp_2) {
             // L142: if f.name in changes:
             //           raise TypeError(f"field {f.name} is declared with "
             //                           f"init=False, it cannot be specified with "
             //                           f"replace()")
-            Any tmp_4 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
-                    : py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_4); SNK_CHECK(142);
-            bool tmp_5 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_4, changes}));
+            Any tmp_3 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
+                    : py::dyn::getattr(site_name_1, f);  SNK_KEEP(tmp_3); SNK_CHECK(142);
+            bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_3, changes}));
                     SNK_CHECK(142);
-            if (tmp_5) {
+            if (tmp_4) {
                 // L143: raise TypeError(f"field {f.name} is declared with "
                 //                       f"init=False, it cannot be specified with "
                 //                       f"replace()")
-                Any tmp_6 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
-                        : py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_6); SNK_CHECK(143);
-                str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_6}));
-                        SNK_KEEP(tmp_7); SNK_CHECK(143);
+                Any tmp_5 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
+                        : py::dyn::getattr(site_name_2, f);  SNK_KEEP(tmp_5); SNK_CHECK(143);
+                str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_5}));
+                        SNK_KEEP(tmp_6); SNK_CHECK(143);
                 SNK_RAISE(py::exception_with<TypeError>(
-                        py::box(py::format("field ", tmp_7,
+                        py::box(py::format("field ", tmp_6,
                         " is declared with init=False, it cannot be specified with replace()"))),
                         143);
             }
-                    SNK_DROP(tmp_4);
+                    SNK_DROP(tmp_3);
             continue;
         }
         // L147: if f.name not in changes:
         //           changes[f.name] = getattr(obj, f.name)
-        Any tmp_8 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
-                : py::dyn::getattr(site_name_3, f);  SNK_KEEP(tmp_8); SNK_CHECK(147);
-        bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_8, changes}));
+        Any tmp_7 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
+                : py::dyn::getattr(site_name_3, f);  SNK_KEEP(tmp_7); SNK_CHECK(147);
+        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(20), "", {tmp_7, changes}));
                 SNK_CHECK(147);
-        if (tmp_9) {
+        if (tmp_8) {
             // L148: changes[f.name] = getattr(obj, f.name)
-            Any tmp_10 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
-                    : py::dyn::getattr(site_name_4, f);  SNK_KEEP(tmp_10); SNK_CHECK(148);
-            Any tmp_11 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, tmp_10});
-                    SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK(148);
-            Any tmp_12 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
+            Any tmp_9 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
+                    : py::dyn::getattr(site_name_4, f);  SNK_KEEP(tmp_9); SNK_CHECK(148);
+            Any tmp_10 = py::dyn::run(py::dyn::Op(49), "getattr", {obj, tmp_9});
+                    SNK_KEEP(tmp_10); SNK_DROP(tmp_9); SNK_CHECK(148);
+            Any tmp_11 = py::dyn::is_exactly<Field>(f) ? py::dyn::as_a<Field>(f)->name
                     : py::dyn::getattr(site_name_5, f);  SNK_CHECK(148);
-            py::dyn::setitem(changes, tmp_12, tmp_11);  SNK_DROP(tmp_11); SNK_CHECK(148);
+            py::dyn::setitem(changes, tmp_11, tmp_10);  SNK_DROP(tmp_10); SNK_CHECK(148);
         }
-                SNK_DROP(tmp_2, tmp_8);
+                SNK_DROP(tmp_1, tmp_7);
     }
             SNK_KEEP(_dyn_f_139_4); SNK_CHECK(139);
     // L149: return type(obj)(**changes)
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "type", {obj});  SNK_KEEP(tmp_13); SNK_CHECK(149);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_14); SNK_CHECK(149);
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {changes});
-            SNK_KEEP(tmp_15); SNK_CHECK(149);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_13, tmp_14, tmp_15});  SNK_CHECK(149);
-    return tmp_16;
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "type", {obj});  SNK_KEEP(tmp_12); SNK_CHECK(149);
+    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_13); SNK_CHECK(149);
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {changes});
+            SNK_KEEP(tmp_14); SNK_CHECK(149);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_12, tmp_13, tmp_14});  SNK_CHECK(149);
+    return tmp_15;
 }
 
 // ../../stdlib/_dyn_dataclasses.py's top, which the initialisation runs.
@@ -321,7 +318,8 @@ void Field::trace_fields(py::Tracer& t) const
 const py::GcType Field::gc_type{sizeof(Field), &py::trace_object<Field>, nullptr, false, 0,
         &Field::descriptor};
 const py::Descriptor Field::descriptor{"dataclasses.Field", nullptr, &Field::gc_type, "dataclasses",
-        py::type_id("dataclasses", "Field"), py::Kind::Class, 0, py::object_offset_of<Field>};
+        py::type_id("dataclasses", "Field"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Field>};
 static const bool Field_repr_registered_ =
         py::register_object_repr(&Field::descriptor,
         [](Object* o) -> str { return static_cast<Field*>(o)->repr_(); });

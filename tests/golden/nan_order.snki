@@ -11,4 +11,4 @@ class Box: heap dataclass
   dataclass eq order repr; init(w: float, n: int)
 def less[T](a: T, b: T) -> bool: may raise RecursionError; noalloc
 def main() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate
-cpp-interface 6e05bd87a2c6a22eecd1fc294c88e055
+cpp-interface ae861d746d11eca2d437de5329667b52

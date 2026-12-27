@@ -151,7 +151,8 @@ void Foo::trace_fields(py::Tracer&) const {}
 
 const py::GcType Foo::gc_type{sizeof(Foo), nullptr, nullptr, false, 0, &Foo::descriptor};
 const py::Descriptor Foo::descriptor{"Foo", nullptr, &Foo::gc_type, "__main__",
-        py::type_id("__main__", "Foo"), py::Kind::Class, 0, py::object_offset_of<Foo>};
+        py::type_id("__main__", "Foo"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Foo>};
 
 void Foo_gen::trace_fields(py::Tracer& t) const
 {

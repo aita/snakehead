@@ -1607,8 +1607,12 @@ std::uint64_t live_bytes()
     return snakehead::gc::stats().live_bytes;
 #endif
 }
+// What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
+Word omitted_box;
 void trace_register_file(Tracer& t, void*) noexcept
 {
+    if (omitted_box.p != nullptr)
+        t.edge(omitted_box.p);
     const auto used = static_cast<std::uint32_t>(regs_used - regs);
     for (std::uint32_t i = 0; i < (used + 63) / 64; i++)
         typed_regs[i] = 0;
@@ -1907,13 +1911,22 @@ Word call_typed(Word fn, const Word* args, std::uint32_t n);
 #define call_typed call_value
 #endif
 
-// The keys of a list's elements, key(x) for each, until one raises (pending)
+// The keys of a list's elements, key(x) for each, until one raises (pending). The list is walked an element at a
+// time, as CPython walks it: a key that makes it longer or shorter is asked of what is there then (list.hpp's
+// list_max_by_ does the same on the C++ path)
 void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
 {
-    list_each(o, [&](Word w) { elems.append(w); });
-    const std::int64_t n = elems.size().value();
-    for (std::int64_t i = 0; i < n && !raised(); i++) {
-        Word x = elems.unchecked(i);
+    for (std::int64_t i = 0; !raised(); i++) {
+        Word x = wi(0);
+        const bool there = visit_list(o, [&](auto l) {
+            const auto at = l.at_now(i);
+            if (at)
+                x = to_w(*at);
+            return static_cast<bool>(at);
+        });
+        if (!there)
+            break;
+        elems.append(x);
         keys.append(call_typed(key, &x, 1));
     }
 }
@@ -2124,6 +2137,19 @@ snakehead::Any argument_over(Word w);   // (border.inc)
 #define argument_over(w) to_any(w)
 #endif
 
+// A tuple of Anys, as the shared runtime holds an exception's args
+Word any_of_element(Object* o, std::int64_t i);
+Word dyn_aslist(Word v, const char* no_items);
+snakehead::Any tuple_any_of(Word w)
+{
+    w = dyn_aslist(w, nullptr);
+    tuple_of<snakehead::Any> t;
+    const std::int64_t n = list_size(w.p);
+    for (std::int64_t i = 0; i < n; i++)
+        t.append(argument_over(any_of_element(w.p, i)));
+    return snakehead::box(t);
+}
+
 // BaseException.__init__(self, *args) and an exception made with its arguments: args (a[1..n),
 // Anys) become e's (a[0]) args, a tuple of Anys of the shared runtime; none, (). The tuple is
 // made before e is read from its register, which a compaction may have updated meanwhile.
@@ -2177,6 +2203,7 @@ void handling_leave(Word prev);
 // x = yield v where x's type (the send type) cannot hold None: TypeError if the generator was
 // resumed with None (SPEC.md 7.4; the C++ path's take_sent), a[0] naming the type
 void check_sent(Word* a);
+Object* copy_gen(Object* gen, Object* like);
 
 // raise e from cause: e (a[0]) with __cause__ (a[1], an exception or None) and __suppress_context__
 Word exception_with_cause(Word* a)
@@ -3453,8 +3480,18 @@ constexpr NativeEntry native_table[] = {
     {"type.form", NV(x) *r = wp(snakehead::type_form(as_str(a[0]))); NE},
     {"exc.cause", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->cause); NE},
     {"exc.context", NV(x) *r = wp(static_cast<BaseException*>(a[0].p)->context); NE},
+    {"exc.set_value", NV(x)
+        const Int which = iv(a[1]);
+        const snakehead::Any v = which < Int(0) ? tuple_any_of(a[2]) : to_any(a[2]);
+        snakehead::exception_set_value(static_cast<BaseException*>(a[0].p), which, v);
+        *r = wp(nullptr);
+    NE},
+    {"exc.set_cause", NV(x) snakehead::exception_set_cause(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.set_context", NV(x) snakehead::exception_set_context(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.set_suppress", NV(x) snakehead::exception_set_suppress_context(static_cast<BaseException*>(a[0].p), a[1].i != 0); *r = wp(nullptr); NE},
     {"exc.suppress_context", NV(x) *r = wi(static_cast<BaseException*>(a[0].p)->suppress_context ? 1 : 0); NE},
     {"gen.check_sent", NV(x) check_sent(a); *r = wi(0); NE},
+    {"gen.copy", NV(x) *r = wp(copy_gen(static_cast<Object*>(a[0].p), static_cast<Object*>(a[1].p))); NE},
     {"exc.enter", NV(x) *r = handling_enter(a[0]); NE},
     {"exc.leave", NV(x) handling_leave(a[0]); *r = wi(0); NE},
     {"sys.getrecursionlimit", NV(x) *r = wI(snakehead::sys::getrecursionlimit()); NE},
@@ -3632,6 +3669,16 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
 {
     if (e->args_ == nullptr)
         return false;
+    if (const unsigned there = as_repr || !is_instance(e, &OSError::descriptor) ? 0 : snakehead::os_error_there(e); (there & 4) != 0 || (there & 3) == 3) {   // OSError.__str__: its file names are not in its args
+        const snakehead::Any win = os_error_attribute(e, 4), file = os_error_attribute(e, 2), file2 = os_error_attribute(e, 3);
+        *out = (win.is_none() ? "[Errno " + any_text(from_any(os_error_attribute(e, 0)), true) : "[WinError " + any_text(from_any(win), true)) + "] ";
+        *out += any_text(from_any(os_error_attribute(e, 1)), true);
+        if ((there & 4) != 0)
+            *out += ": " + any_text(from_any(file), false);
+        if ((there & 4) != 0 && (there & 8) != 0)
+            *out += " -> " + any_text(from_any(file2), false);
+        return true;
+    }
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
@@ -4399,6 +4446,9 @@ Word box_type(const Descriptor* d)
 {
     if (d == nullptr)
         return wp(nullptr);
+    const bool marker = d == &snakehead::dyn::omitted;
+    if (marker && omitted_box.p != nullptr)
+        return omitted_box;
     init_typebox_class();
     void* p = snakehead::allocate(typebox_class.field_offset + sizeof(Word));
     const snakehead::gc::Type* t = &typebox_class.gctype;
@@ -4406,6 +4456,8 @@ Word box_type(const Descriptor* d)
     adopt_new(p);
     static_cast<VObj*>(p)->nfields = 1;
     shade_word(fields_of(static_cast<Object*>(p))[0] = wp(const_cast<Descriptor*>(d)));
+    if (marker)
+        omitted_box = wp(static_cast<Object*>(p));
     return wp(static_cast<Object*>(p));
 }
 inline Word box_int(std::int64_t v) { return box_int(Int(v)); }
@@ -5663,6 +5715,27 @@ void gen_left(GenObj* g)
 {
     set_handling(g->caller_exc);
     g->caller_exc = nullptr;
+}
+
+// (the native gen.copy) snakehead::copy_generator: a copy of a suspended generator, if the
+// function that made `like` made it too, otherwise null
+Object* copy_gen(Object* gen, Object* like)
+{
+    const auto* g = static_cast<const GenObj*>(gen);
+    if (g->fn != static_cast<const GenObj*>(like)->fn)
+        return nullptr;
+    if (g->state == G_RUNNING) {
+        snakehead::detail::already_executing();
+        return nullptr;
+    }
+    GenObj* const copy = new_gen(g->fn);
+    const auto* from = static_cast<const GenObj*>(gen);
+    std::memcpy(static_cast<void*>(copy->regs()), const_cast<GenObj*>(from)->regs(), from->nregs * sizeof(Word));
+    copy->pc = from->pc;
+    copy->send_reg = from->send_reg;
+    copy->state = from->state;
+    copy->exc = from->exc;
+    return copy;
 }
 
 void check_sent(Word* a)
@@ -8123,6 +8196,15 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             if ((mode_word & 0x100) != 0 && mode == M_FOR && sent.u != 0 && converts_sent(g)) [[unlikely]] {   // (an Any into another type)
                 sent = sent_as(g, sent);
                 VM_RAISED();
+            }
+            if ((mode == M_CLOSE || mode == M_FORTHROW) && g->fn->name.starts_with('$')) [[unlikely]] {
+                // yield from a built-in iterator (iter(), map(), zip()...: the compiler's own), which has no close() or throw(): it goes on
+                if (mode == M_CLOSE) {
+                    R[a].u = 0;
+                    break;
+                }
+                snakehead::raise(static_cast<BaseException*>(sent.p));
+                return {false, {}};
             }
             const bool throwing = mode == M_THROW || mode == M_FORTHROW;
             if (mode == M_FORTHROW)

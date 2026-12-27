@@ -218,6 +218,7 @@ void Exit::trace_fields(py::Tracer&) const {}
 
 const py::GcType Exit::gc_type{sizeof(Exit), nullptr, nullptr, false, 0, &Exit::descriptor};
 const py::Descriptor Exit::descriptor{"Exit", nullptr, &Exit::gc_type, "__main__",
-        py::type_id("__main__", "Exit"), py::Kind::Class, 0, py::object_offset_of<Exit>};
+        py::type_id("__main__", "Exit"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Exit>};
 
 }  // namespace snk::exception_chaining

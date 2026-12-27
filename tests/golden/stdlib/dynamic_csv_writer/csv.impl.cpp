@@ -990,7 +990,8 @@ void Parser_::trace_fields(py::Tracer& t) const
 const py::GcType Parser_::gc_type{sizeof(Parser_), &py::trace_object<Parser_>, nullptr, false, 0,
         &Parser_::descriptor};
 const py::Descriptor Parser_::descriptor{"csv._Parser", nullptr, &Parser_::gc_type, "csv",
-        py::type_id("csv", "_Parser"), py::Kind::Class, 0, py::object_offset_of<Parser_>};
+        py::type_id("csv", "_Parser"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Parser_>};
 
 void Reader::trace_fields(py::Tracer& t) const
 {
@@ -1003,7 +1004,8 @@ void Reader::trace_fields(py::Tracer& t) const
 const py::GcType Reader::gc_type{sizeof(Reader), &py::trace_object<Reader>, nullptr, false, 0,
         &Reader::descriptor};
 const py::Descriptor Reader::descriptor{"csv.Reader", nullptr, &Reader::gc_type, "csv",
-        py::type_id("csv", "Reader"), py::Kind::Class, 0, py::object_offset_of<Reader>};
+        py::type_id("csv", "Reader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Reader>};
 
 void Reader_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {

@@ -43,7 +43,7 @@ _Pipe.__init__: noraise; noalloc
 _Pipe.write: noraise; may allocate: line 324 calls a function value, which may do anything
 pipe: noraise; may allocate: line 336 allocates a _Pipe object (it escapes: kept by a bound method at line 336)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _push: noraise; may allocate: line 388 calls _known, which allocates a _BuiltIn object (it escapes: returned at line 197) (line 197)
 _pop: may raise IndexError, KeyError; may allocate: line 401 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
@@ -78,6 +78,6 @@ adds: may raise RuntimeError; may allocate: line 22 allocates a list
 no_peer: may raise RuntimeError; may allocate: line 26 converts log values into a dict, which allocates
 breaks: may raise ValueError; noalloc
 number: may raise KeyError, TypeError, AttributeError; noalloc
-main: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, AttributeError; may allocate: line 41 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 41)
+main: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, AttributeError; may allocate: line 41 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 41)
 $init: may raise IndexError, KeyError; may allocate: line 3 calls $init, which allocates a list (line 185)
-$start: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, AttributeError; may allocate: line 40 calls $init, which calls $init, which allocates a list (line 185)
+$start: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, AttributeError; may allocate: line 40 calls $init, which calls $init, which allocates a list (line 185)

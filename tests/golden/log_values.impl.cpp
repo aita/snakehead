@@ -948,7 +948,8 @@ void Out::trace_fields(py::Tracer&) const {}
 
 const py::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
 const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
-        py::type_id("__main__", "Out"), py::Kind::Class, 0, py::object_offset_of<Out>};
+        py::type_id("__main__", "Out"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Out>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -956,7 +957,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->password);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 static const bool Point_repr_registered_ =
         py::register_object_repr(&Point::descriptor,
         [](Object* o) -> str { return static_cast<Point*>(o)->repr_(); });
@@ -975,7 +979,8 @@ void Broken::trace_fields(py::Tracer&) const {}
 
 const py::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0, &Broken::descriptor};
 const py::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
-        py::type_id("__main__", "Broken"), py::Kind::Class, 0, py::object_offset_of<Broken>};
+        py::type_id("__main__", "Broken"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Broken>};
 static const bool Broken_repr_registered_ =
         py::register_object_repr(&Broken::descriptor,
         [](Object* o) -> str { return static_cast<Broken*>(o)->repr_(); });
@@ -984,7 +989,8 @@ void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 static const bool Quiet_repr_registered_ =
         py::register_object_repr(&Quiet::descriptor,
         [](Object* o) -> str { return static_cast<Quiet*>(o)->repr_(); });

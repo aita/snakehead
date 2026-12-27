@@ -210,6 +210,7 @@ void Unit::trace_fields(py::Tracer& t) const
 
 const py::GcType Unit::gc_type{sizeof(Unit), nullptr, nullptr, false, 0, &Unit::descriptor};
 const py::Descriptor Unit::descriptor{"Unit", nullptr, &Unit::gc_type, "__main__",
-        py::type_id("__main__", "Unit"), py::Kind::Class, 0, py::object_offset_of<Unit>};
+        py::type_id("__main__", "Unit"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Unit>};
 
 }  // namespace snk::fixed_width

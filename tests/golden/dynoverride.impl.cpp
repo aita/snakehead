@@ -505,7 +505,7 @@ void snk_h_top()
                     (Any) tmp_7, (Any) held107, (Any) held107_2, (Any) held107_3,
                     (::snk::bases::T*) tmp_8, (::snk::bases::U*) tmp_9, (Any) tmp_10,
                     (Any) held113_3, (Any) held113_4, (Any) tmp_11, (Any) held113_5, (V*) self_1,
-                    (Any) tmp_12, (str) tmp_13, (Any) tmp_14, (Any) snk_u, (str) tmp_15, (Any) x_1,
+                    (Any) tmp_12, (str) tmp_13, (Any) tmp_14, (str) tmp_15, (Any) x_1,
                     (Any) held123, (Any) held123_2, (Any) held123_3, (::snk::bases::T*) tmp_16);
     py::stack<::snk::bases::Base> base_obj;  SNK_KEEP(base_obj);
     py::stack<::snk::bases::Item> item_obj;  SNK_KEEP(item_obj);
@@ -686,9 +686,9 @@ void snk_h_top()
         // L119: [V(1)][0].off(1, 2, 3)
         Any tmp_14 = py::box(py::init(py::make<V>(), py::box(Int(1))));
                 SNK_KEEP(tmp_14); SNK_CHECK_GC(119);
-        Any snk_u = list<Any>{tmp_14}.unchecked(0);  SNK_KEEP(snk_u); SNK_DROP(tmp_14);
-        py::dyn::callmethod(site_off_4, snk_u, {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-                SNK_DROP(snk_u); SNK_CHECK_GC(119);
+        py::dyn::callmethod(site_off_4, list<Any>{tmp_14}.unchecked(0),
+                {py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+                SNK_DROP(tmp_14); SNK_CHECK_GC(119);
     } SNK_EXCEPT(TypeError, e) {
         // L121: print(e)
         str tmp_15 = py::exception_str(e);  SNK_KEEP(tmp_15); SNK_CHECK_GC(121);
@@ -753,8 +753,8 @@ void A::trace_fields(py::Tracer& t) const
 const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, ::snk::bases::Base::gc_type.finalize,
         false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", &::snk::bases::Base::descriptor, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>, 1,
-        py::ancestors<::snk::bases::Base>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>, 1, py::ancestors<::snk::bases::Base>};
 
 void B::trace_fields(py::Tracer& t) const
 {
@@ -764,8 +764,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 2,
-        py::ancestors<::snk::bases::Base, A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 2, py::ancestors<::snk::bases::Base, A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -776,8 +776,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, ::snk::bases::Base::gc_type.finalize,
         false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &::snk::bases::Base::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
-        py::ancestors<::snk::bases::Base>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 1, py::ancestors<::snk::bases::Base>};
 
 void V::trace_fields(py::Tracer& t) const
 {
@@ -801,7 +801,7 @@ void X::trace_fields(py::Tracer& t) const
 const py::GcType X::gc_type{sizeof(X), &py::trace_object<X>, ::snk::bases::T::gc_type.finalize,
         false, 0, &X::descriptor};
 const py::Descriptor X::descriptor{"X", &::snk::bases::T::descriptor, &X::gc_type, "__main__",
-        py::type_id("__main__", "X"), py::Kind::Class, 0, py::object_offset_of<X>, 1,
-        py::ancestors<::snk::bases::T>};
+        py::type_id("__main__", "X"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<X>, 1, py::ancestors<::snk::bases::T>};
 
 }  // namespace snk::dynoverride

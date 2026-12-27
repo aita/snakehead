@@ -45,9 +45,13 @@ SNK_SMALL Any Task::twice()
     static constinit const py::dyn::Site site_total_2{"total"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
     // L12: return self.total() + self.total()
-    Any tmp_1 = py::dyn::callmethod(site_total_1, py::box(this), {});
+    Any tmp_1 = py::dyn::is_exactly_plainly<Task>(py::box(this))
+            ? py::dyn::as_a<Task>(py::box(this))->total()
+            : py::dyn::callmethod(site_total_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::callmethod(site_total_2, py::box(this), {});
+    Any tmp_2 = py::dyn::is_exactly_plainly<Task>(py::box(this))
+            ? py::dyn::as_a<Task>(py::box(this))->total()
+            : py::dyn::callmethod(site_total_2, py::box(this), {});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_CHECK(12);
     return tmp_3;
@@ -90,7 +94,9 @@ SNK_SMALL Any Chosen::go()
 
     static constinit const py::dyn::Site site_run_1{"run"};  SNK_ROOTS(this, (Any) tmp_1);
     // L40: return self.run()
-    Any tmp_1 = py::dyn::callmethod(site_run_1, py::box(this), {});
+    Any tmp_1 = py::dyn::is_a_plainly<Chosen>(py::box(this))
+            ? py::box(py::dyn::as_a<Chosen>(py::box(this))->run())
+            : py::dyn::callmethod(site_run_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     return tmp_1;
 }
@@ -133,7 +139,9 @@ SNK_SMALL Any Always::both()
     static constinit const py::dyn::Site site_make_1{"make"};
             SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
     // L64: return self.step(), self.make()
-    Any tmp_1 = py::dyn::callmethod(site_step_1, py::box(this), {});
+    Any tmp_1 = py::dyn::is_exactly_plainly<Always>(py::box(this))
+            ? py::box(py::dyn::as_a<Always>(py::box(this))->step())
+            : py::dyn::callmethod(site_step_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
     Any tmp_2 = py::dyn::callmethod(site_make_1, py::box(this), {});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
@@ -231,7 +239,9 @@ SNK_SMALL Any Kept::go()
 
     static constinit const py::dyn::Site site_total_1{"total"};  SNK_ROOTS(this, (Any) tmp_1);
     // L121: return self.total()
-    Any tmp_1 = py::dyn::callmethod(site_total_1, py::box(this), {});
+    Any tmp_1 = py::dyn::is_exactly_plainly<Kept>(py::box(this))
+            ? py::box(py::dyn::as_a<Kept>(py::box(this))->total())
+            : py::dyn::callmethod(site_total_1, py::box(this), {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(121);
     return tmp_1;
 }
@@ -469,13 +479,21 @@ void snk_h_top()
                     (Any) tmp_12);
     dynamic_replaced_methods::patch(dynamic_replaced_methods::a, 7);  SNK_CHECK_GC(20);
     // L21: print(a.total(), a.twice(), b.total(), b.twice())
-    Any held21 = py::dyn::callmethod(site_total_1, py::box(dynamic_replaced_methods::a), {});
+    Any held21 = py::dyn::is_exactly_plainly<Task>(py::box(dynamic_replaced_methods::a))
+            ? static_cast<Task*>(dynamic_replaced_methods::a)->total()
+            : py::dyn::callmethod(site_total_1, py::box(dynamic_replaced_methods::a), {});
             SNK_KEEP(held21); SNK_CHECK_GC(21);
-    Any held21_2 = py::dyn::callmethod(site_twice_1, py::box(dynamic_replaced_methods::a), {});
+    Any held21_2 = py::dyn::is_exactly_plainly<Task>(py::box(dynamic_replaced_methods::a))
+            ? static_cast<Task*>(dynamic_replaced_methods::a)->twice()
+            : py::dyn::callmethod(site_twice_1, py::box(dynamic_replaced_methods::a), {});
             SNK_KEEP(held21_2); SNK_CHECK_GC(21);
-    Any held21_3 = py::dyn::callmethod(site_total_2, py::box(dynamic_replaced_methods::b), {});
+    Any held21_3 = py::dyn::is_exactly_plainly<Task>(py::box(dynamic_replaced_methods::b))
+            ? static_cast<Task*>(dynamic_replaced_methods::b)->total()
+            : py::dyn::callmethod(site_total_2, py::box(dynamic_replaced_methods::b), {});
             SNK_KEEP(held21_3); SNK_CHECK_GC(21);
-    Any held21_4 = py::dyn::callmethod(site_twice_2, py::box(dynamic_replaced_methods::b), {});
+    Any held21_4 = py::dyn::is_exactly_plainly<Task>(py::box(dynamic_replaced_methods::b))
+            ? static_cast<Task*>(dynamic_replaced_methods::b)->twice()
+            : py::dyn::callmethod(site_twice_2, py::box(dynamic_replaced_methods::b), {});
             SNK_KEEP(held21_4); SNK_CHECK_GC(21);
     py::print_in_turn(held21, held21_2, held21_3, held21_4);  SNK_CHECK_GC(21);
     // L22: setattr(b, "total", lambda: 1.5)
@@ -488,10 +506,14 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, snk_u_1, tmp_1});  SNK_CHECK_GC(22);
     // L23: print(b.twice(), Task(5).twice())
-    Any held23 = py::dyn::callmethod(site_twice_3, py::box(dynamic_replaced_methods::b), {});
+    Any held23 = py::dyn::is_exactly_plainly<Task>(py::box(dynamic_replaced_methods::b))
+            ? static_cast<Task*>(dynamic_replaced_methods::b)->twice()
+            : py::dyn::callmethod(site_twice_3, py::box(dynamic_replaced_methods::b), {});
             SNK_KEEP(held23); SNK_CHECK_GC(23);
     Task* task_3 = py::init(py::make<Task>(), 5);  SNK_KEEP(task_3); SNK_CHECK(23);
-    Any held23_2 = py::dyn::callmethod(site_twice_4, py::box(task_3), {});
+    Any held23_2 = py::dyn::is_exactly_plainly<Task>(py::box(task_3))
+            ? static_cast<Task*>(task_3)->twice()
+            : py::dyn::callmethod(site_twice_4, py::box(task_3), {});
             SNK_KEEP(held23_2); SNK_CHECK_GC(23);
     py::print_in_turn(held23, held23_2);  SNK_CHECK_GC(23);
     // L24: f = a.total
@@ -550,7 +572,9 @@ void snk_h_top()
 
     Chosen* chosen_1 = py::init_rooted(py::make<Chosen>(), 1);
             SNK_KEEP(chosen_1); SNK_CHECK_GC(48);
-    Any held48_2 = py::dyn::callmethod(site_run_1, py::box(chosen_1), {});
+    Any held48_2 = py::dyn::is_a_plainly<Chosen>(py::box(chosen_1))
+            ? py::box(static_cast<Chosen*>(chosen_1)->run())
+            : py::dyn::callmethod(site_run_1, py::box(chosen_1), {});
             SNK_KEEP(held48_2); SNK_CHECK_GC(48);
 
     py::print_in_turn(held48, held48_2);  SNK_CHECK_GC(48);
@@ -563,7 +587,9 @@ void snk_h_top()
             SNK_KEEP(tmp_5); SNK_CHECK_GC(67);
     Always* always_1 = py::init_rooted(py::make<Always>(), tmp_5);
             SNK_KEEP(always_1); SNK_CHECK_GC(67);
-    Any held67 = py::dyn::callmethod(site_both_1, py::box(always_1), {});
+    Any held67 = py::dyn::is_exactly_plainly<Always>(py::box(always_1))
+            ? static_cast<Always*>(always_1)->both()
+            : py::dyn::callmethod(site_both_1, py::box(always_1), {});
             SNK_KEEP(held67); SNK_CHECK_GC(67);
 
     Any tmp_6 =
@@ -587,11 +613,15 @@ void snk_h_top()
 
     // L87: print(Sized(1).show(), Lengthy(2).show(), Lengthy(3).size, Lengthy(4).reset().show())
     Sized* sized_1 = py::init(py::make<Sized>(), 1);  SNK_KEEP(sized_1); SNK_CHECK(87);
-    Any held87 = py::dyn::callmethod(site_show_1, py::box(sized_1), {});
+    Any held87 = py::dyn::is_a_plainly<Sized>(py::box(sized_1))
+            ? static_cast<Sized*>(sized_1)->show()
+            : py::dyn::callmethod(site_show_1, py::box(sized_1), {});
             SNK_KEEP(held87); SNK_CHECK_GC(87);
 
     Lengthy* lengthy_1 = py::init(py::make<Lengthy>(), 2);  SNK_KEEP(lengthy_1); SNK_CHECK(87);
-    Any held87_2 = py::dyn::callmethod(site_show_2, py::box(lengthy_1), {});
+    Any held87_2 = py::dyn::is_a_plainly<Sized>(py::box(lengthy_1))
+            ? static_cast<Sized*>(lengthy_1)->show()
+            : py::dyn::callmethod(site_show_2, py::box(lengthy_1), {});
             SNK_KEEP(held87_2); SNK_CHECK_GC(87);
 
     Lengthy* lengthy_2 = py::init(py::make<Lengthy>(), 3);  SNK_KEEP(lengthy_2); SNK_CHECK(87);
@@ -599,7 +629,9 @@ void snk_h_top()
             SNK_KEEP(held87_3); SNK_CHECK_GC(87);
 
     Lengthy* lengthy_3 = py::init(py::make<Lengthy>(), 4);  SNK_KEEP(lengthy_3); SNK_CHECK(87);
-    Any tmp_7 = py::dyn::callmethod(site_reset_1, py::box(lengthy_3), {});
+    Any tmp_7 = py::dyn::is_exactly_plainly<Lengthy>(py::box(lengthy_3))
+            ? py::box(static_cast<Lengthy*>(lengthy_3)->reset())
+            : py::dyn::callmethod(site_reset_1, py::box(lengthy_3), {});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(87);
     Any held87_4 = py::dyn::is_a_plainly<Sized>(tmp_7) ? py::dyn::as_a<Sized>(tmp_7)->show()
             : py::dyn::callmethod(site_show_3, tmp_7, {});  SNK_KEEP(held87_4); SNK_CHECK(87);
@@ -741,8 +773,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Chosen::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Chosen::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Chosen>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Chosen>};
 
 void Always::trace_fields(py::Tracer& t) const
 {
@@ -769,7 +801,7 @@ void Lengthy::trace_fields(py::Tracer& t) const
 const py::GcType Lengthy::gc_type{sizeof(Lengthy), &py::trace_object<Lengthy>,
         Sized::gc_type.finalize, false, 0, &Lengthy::descriptor};
 const py::Descriptor Lengthy::descriptor{"Lengthy", &Sized::descriptor, &Lengthy::gc_type,
-        "__main__", py::type_id("__main__", "Lengthy"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Lengthy"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lengthy>, 1, py::ancestors<Sized>};
 
 void Kinds::trace_fields(py::Tracer& t) const
@@ -809,8 +841,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -821,8 +853,8 @@ void E::trace_fields(py::Tracer& t) const
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, A::gc_type.finalize, false, 0,
         &E::descriptor};
 const py::Descriptor E::descriptor{"E", &A::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 1, py::ancestors<A>};
 
 void Base::trace_fields(py::Tracer& t) const
 {
@@ -842,8 +874,8 @@ void K2::trace_fields(py::Tracer& t) const
 const py::GcType K2::gc_type{sizeof(K2), &py::trace_object<K2>, Base::gc_type.finalize, false, 0,
         &K2::descriptor};
 const py::Descriptor K2::descriptor{"K2", &Base::descriptor, &K2::gc_type, "__main__",
-        py::type_id("__main__", "K2"), py::Kind::Class, 0, py::object_offset_of<K2>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "K2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K2>, 1, py::ancestors<Base>};
 
 void K3::trace_fields(py::Tracer& t) const
 {
@@ -853,8 +885,8 @@ void K3::trace_fields(py::Tracer& t) const
 const py::GcType K3::gc_type{sizeof(K3), &py::trace_object<K3>, Base::gc_type.finalize, false, 0,
         &K3::descriptor};
 const py::Descriptor K3::descriptor{"K3", &Base::descriptor, &K3::gc_type, "__main__",
-        py::type_id("__main__", "K3"), py::Kind::Class, 0, py::object_offset_of<K3>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "K3"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<K3>, 1, py::ancestors<Base>};
 
 void Field::trace_fields(py::Tracer& t) const
 {
@@ -866,8 +898,8 @@ void Field::trace_fields(py::Tracer& t) const
 const py::GcType Field::gc_type{sizeof(Field), &py::trace_object<Field>, A::gc_type.finalize, false,
         0, &Field::descriptor};
 const py::Descriptor Field::descriptor{"Field", &A::descriptor, &Field::gc_type, "__main__",
-        py::type_id("__main__", "Field"), py::Kind::Class, 0, py::object_offset_of<Field>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "Field"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Field>, 1, py::ancestors<A>};
 
 void lambda_closure_6::trace_fields(py::Tracer& t) const
 {

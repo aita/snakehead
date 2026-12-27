@@ -41,36 +41,34 @@ SNK_SMALL Int Square::area()
 Movie::Movie(py::KeyOrder<2> keys, str title, Int year) : title(title), year(year), keys_(keys) {}
 
 // L23: def total(shapes):
-Any total(list<Square*> shapes)
+Int total(list<Square*> shapes)
 {
-    SNK_DEF("total", 23, Any);
+    SNK_DEF("total", 23, Int);
 
     // L24: return sum([s.area() for s in shapes])
     Int sum_of_comp = 0;
     for (Square* s : shapes) {  SNK_GC_WITH(shapes, sum_of_comp, s); SNK_POLL(24);
         sum_of_comp += s->area();
     }
-    return py::box(sum_of_comp);
+    return sum_of_comp;
 }
 
 // L27: def either(x):
-SNK_SMALL Any either(Any x)
+SNK_SMALL std::pair<bool, bool> either(Any x)
 {
-    SNK_DEF("either", 27, Any);  SNK_ROOTS(x);
-
-    return py::box(std::pair<Any, Any>{py::box(x.is_none()), py::box(!x.is_none())});
+    return {x.is_none(), !x.is_none()};
 }
 
 // dynamic_protocol_classes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) total_1, (Any) either_1, (Any) either_2, (Any) either_3);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) total_1);
 
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("")),
             py::box(false)});  SNK_CHECK_GC(7);
 
+<<<<<<< HEAD
     // L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
     Any total_1 = dynamic_protocol_classes::total(
             list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
@@ -82,6 +80,14 @@ void snk_h_top()
     Any either_3 = dynamic_protocol_classes::either(Any());  SNK_KEEP(either_3); SNK_CHECK_GC(31);
     py::print(total_1, either_1, either_2, either_3);
             SNK_DROP(either_1, either_2, either_3, total_1); SNK_CHECK_GC(31);
+=======
+    Int total_1 = dynamic_protocol_classes::total(
+            list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
+            SNK_KEEP(total_1); SNK_CHECK_GC(31);
+    py::print(total_1, dynamic_protocol_classes::either(py::box(Int(1))),
+            dynamic_protocol_classes::either(py::box(str("a"))),
+            dynamic_protocol_classes::either(Any()));  SNK_CHECK_GC(31);
+>>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
     dynamic_protocol_classes::m = py::stored_global<Movie*>(
             py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979));
     py::print(dynamic_protocol_classes::m->year, dynamic_protocol_classes::m->title);
@@ -140,6 +146,9 @@ void Movie::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Movie, "Movie", "__main__");
+const py::GcType Movie::gc_type{sizeof(Movie), &py::trace_object<Movie>, nullptr, false, 0,
+        &Movie::descriptor};
+const py::Descriptor Movie::descriptor{"Movie", nullptr, &Movie::gc_type, "__main__",
+        py::type_id("__main__", "Movie"), py::Kind::Class, 0, py::object_offset_of<Movie>};
 
 }  // namespace snk::dynamic_protocol_classes

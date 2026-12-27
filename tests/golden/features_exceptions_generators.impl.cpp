@@ -891,8 +891,9 @@ void AppError::trace_fields(py::Tracer&) const {}
 const py::GcType AppError::gc_type{sizeof(AppError), &py::trace_object<AppError>, nullptr, false, 0,
         &AppError::descriptor};
 const py::Descriptor AppError::descriptor{"AppError", &Exception::descriptor, &AppError::gc_type,
-        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class, 0,
-        py::object_offset_of<AppError>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "AppError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<AppError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void NotFound::trace_fields(py::Tracer& t) const
 {
@@ -903,8 +904,9 @@ void NotFound::trace_fields(py::Tracer& t) const
 const py::GcType NotFound::gc_type{sizeof(NotFound), &py::trace_object<NotFound>,
         AppError::gc_type.finalize, false, 0, &NotFound::descriptor};
 const py::Descriptor NotFound::descriptor{"NotFound", &AppError::descriptor, &NotFound::gc_type,
-        "__main__", py::type_id("__main__", "NotFound"), py::Kind::Class, 0,
-        py::object_offset_of<NotFound>, 3, py::ancestors<BaseException, Exception, AppError>};
+        "__main__", py::type_id("__main__", "NotFound"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NotFound>, 3,
+        py::ancestors<BaseException, Exception, AppError>};
 
 void Session::trace_fields(py::Tracer& t) const
 {

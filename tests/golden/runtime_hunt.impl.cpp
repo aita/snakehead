@@ -427,7 +427,9 @@ void N::trace_fields(py::Tracer& t) const
     py::trace(t, this->boom);
 }
 
-SNK_CLASS_TABLES(N, "N", "__main__");
+const py::GcType N::gc_type{sizeof(N), &py::trace_object<N>, nullptr, false, 0, &N::descriptor};
+const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
+        py::type_id("__main__", "N"), py::Kind::Class, 0, py::object_offset_of<N>};
 
 void Spelled::trace_fields(py::Tracer& t) const
 {
@@ -436,6 +438,9 @@ void Spelled::trace_fields(py::Tracer& t) const
     py::trace(t, this->other);
 }
 
-SNK_CLASS_TABLES(Spelled, "Spelled", "__main__");
+const py::GcType Spelled::gc_type{sizeof(Spelled), &py::trace_object<Spelled>, nullptr, false, 0,
+        &Spelled::descriptor};
+const py::Descriptor Spelled::descriptor{"Spelled", nullptr, &Spelled::gc_type, "__main__",
+        py::type_id("__main__", "Spelled"), py::Kind::Class, 0, py::object_offset_of<Spelled>};
 
 }  // namespace snk::runtime_hunt

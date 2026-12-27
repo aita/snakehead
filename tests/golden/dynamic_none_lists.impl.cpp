@@ -349,7 +349,8 @@ SNK_SMALL list<Any> leaf(Int n)
     SNK_DEF("leaf", 51, list<Any>);  SNK_ROOTS(n, (list<Any>) value_1);
 
     // L51: return [None] * n
-    list<Any> value_1 = list<Any>{Any()} * n;  SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(51);
+    list<Any> value_1 = list<Any>::filled(n, Any());
+            SNK_KEEP(value_1); SNK_DROP(n); SNK_CHECK_GC(51);
     return value_1;
 }
 
@@ -360,9 +361,9 @@ list<Any> build(Int depth)
     SNK_ROOTS(depth, (list<Any>) arr, (list<Any>) build_1);
 
     if (depth == 1) {
-        return list<Any>{Any()} * 3;
+        return list<Any>::filled(3, Any());
     }
-    list<Any> arr = list<Any>{Any()} * 4;  SNK_KEEP(arr); SNK_GC();
+    list<Any> arr = list<Any>::filled(4, Any());  SNK_KEEP(arr); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(66);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

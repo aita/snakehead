@@ -106,6 +106,7 @@ struct SupportsWrite : Object {
     virtual Int write(str s) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to SupportsWrite, stored as a SupportsWrite (type erasure): its functions call
@@ -121,6 +122,8 @@ struct SupportsWrite_of final : SupportsWrite {
     Int write(str s) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -763,7 +766,7 @@ inline const py::dyn::ClassTable snk_dyn_Parser_p_{&Parser_::descriptor, snk_dyn
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<csv::_core::Dialect>(a[0], false);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Parser_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser_>(), a0_))); },
         "_Parser.__init__", 0, nullptr, 0, &py::dyn::clone_object<Parser_>};
 inline const bool snk_dyn_Parser_p_registered_ = py::dyn::register_class(&snk_dyn_Parser_p_);
 
@@ -836,8 +839,12 @@ inline const py::dyn::Method snk_dyn_DictReader_methods_[] = {
     {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<DictReader*>(o)->snk_u_ZuZuiter_Zu()); }},
-    {"__next__", nullptr, 0, nullptr},
-    {"_snk_iterate", nullptr, 0, nullptr},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<DictReader*>(o)->snk_u_ZuZunext_Zu()); }},
+    {"_snk_iterate", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<DictReader*>(o)->_snk_iterate()); }},
 };
 inline const py::dyn::Field snk_dyn_DictReader_attrs_[] = {
     {"fieldnames",
@@ -950,7 +957,7 @@ inline const py::dyn::Method snk_dyn_Sniffer_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Sniffer_{&Sniffer::descriptor, snk_dyn_Sniffer_fields_, 1,
         snk_dyn_Sniffer_methods_, 5, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Sniffer>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sniffer>()))); },
         "Sniffer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sniffer>};
 inline const bool snk_dyn_Sniffer_registered_ = py::dyn::register_class(&snk_dyn_Sniffer_);
 

@@ -191,7 +191,7 @@ void Ints::trace_fields(py::Tracer& t) const
 const py::GcType Ints::gc_type{sizeof(Ints), &py::trace_object<Ints>, Bag<Int>::gc_type.finalize,
         false, 0, &Ints::descriptor};
 const py::Descriptor Ints::descriptor{"Ints", &Bag<Int>::descriptor, &Ints::gc_type, "__main__",
-        py::type_id("__main__", "Ints"), py::Kind::Class, 0, py::object_offset_of<Ints>, 1,
-        py::ancestors<Bag<Int>>};
+        py::type_id("__main__", "Ints"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Ints>, 1, py::ancestors<Bag<Int>>};
 
 }  // namespace snk::generic_base_operators

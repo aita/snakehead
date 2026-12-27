@@ -216,7 +216,7 @@ inline const py::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_dyn_Tex
         [](Object* o) -> Any* { return &static_cast<Text_*>(o)->dyn_attrs_; }, snk_dyn_Text_p_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Text_>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text_>(), a[0]))); },
         "_Text.__init__", 0, nullptr, 0, &py::dyn::clone_object<Text_>};
 inline const bool snk_dyn_Text_p_registered_ = py::dyn::register_class(&snk_dyn_Text_p_);
 
@@ -361,8 +361,9 @@ inline const py::dyn::ClassTable snk_dyn_shlex_{&shlex::descriptor, snk_dyn_shle
         : py::dyn::to_bool(a[2])); const auto a3_ =
         (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(false)) : a[3]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<shlex>(), a0_, a1_, a2_, a3_)));
-        }, "shlex.__init__", 0, nullptr, 0, &py::dyn::clone_object<shlex>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<shlex>(), a0_, a1_, a2_, a3_))); }, "shlex.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<shlex>};
 inline const bool snk_dyn_shlex_registered_ = py::dyn::register_class(&snk_dyn_shlex_);
 
 }  // namespace snk::shlex

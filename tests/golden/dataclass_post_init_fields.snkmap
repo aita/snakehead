@@ -1,0 +1,107 @@
+snakehead-sourcemap 1
+file dataclass_post_init_fields.cppm dataclass_post_init_fields.py
+35 8 class Post:
+87 18 class Branches:
+137 34 class ByMethod:
+192 52 class Base:
+242 61 class Derived(Base):
+285 71 class Plain(Base):
+320 76 class Early(Base):
+362 92 class Order:
+423 115 self.make = lambda: self.rank * 2
+431 108 class Ranked:
+506 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
+file dataclass_post_init_fields.impl.cpp dataclass_post_init_fields.py
+g 36
+g 43
+g 49
+55 13 def __post_init__(self) -> None:
+59 14 self.slug = self.title.lower().replace(" ", "-")
+f 56 60 13 __post_init__
+g 70
+g 76
+82 23 def __post_init__(self) -> None:
+86 24 if self.n < 0:
+88 25 raise ValueError("negative")
+89 26 elif self.n % 2 == 0:
+90 27 self.kind = "even"
+92 29 self.kind = "odd"
+95 30 self.half = self.n / 2
+f 83 98 23 __post_init__
+g 109
+g 117
+123 40 def __post_init__(self) -> None:
+128 41 self.key = self.make_key()
+f 124 131 40 __post_init__
+134 43 def make_key(self) -> str:
+138 44 try:
+140 45 print("before", self.key)
+l 139 143
+145 47 print(e)
+l 144 147
+148 48 return self.name[:1]
+f 135 149 43 make_key
+g 160
+g 168
+174 56 def __post_init__(self) -> None:
+176 57 self.twice = self.a * 2
+g 190
+198 65 def __post_init__(self) -> None:
+202 66 super().__post_init__()
+204 67 self.total = self.twice + self.b
+f 199 207 65 __post_init__
+g 219
+g 236
+244 79 def __post_init__(self) -> None:
+248 80 self.note()
+249 81 super().__post_init__()
+250 82 self.note()
+f 245 251 79 __post_init__
+254 84 def note(self) -> None:
+259 85 try:
+261 86 self.log.append(f"twice {self.twice}")
+l 260 267
+269 88 self.log.append(str(e))
+l 268 272
+f 255 273 84 note
+g 285
+g 295
+301 98 def __post_init__(self) -> None:
+303 99 if self.flip:
+304 100 self.y = 1
+305 101 self.x = 2
+307 103 self.x = 3
+308 104 self.y = 4
+g 321
+g 327
+g 333
+g 345
+g 357
+g 369
+381 113 def __post_init__(self) -> None:
+385 114 self.rank = -len(self.name)
+386 115 self.make = lambda: self.rank * 2
+f 382 388 113 __post_init__
+396 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
+f 397 401 135 <lambda>
+404 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
+466 119 print([f.name for f in fields(Post("t"))], Post("q") == Post("q"), Post("q") == Post("Q"))
+480 120 for n in (4, 7):
+487 121 print(Branches(n), Branches(n).half)
+498 122 try:
+499 123 Branches(-1)
+l 499 500
+502 125 print(e)
+l 501 504
+506 126 print(ByMethod("joe"))
+511 127 print(Derived(1, 2), Plain(3), Early(4))
+520 128 post = Post("x")
+524 129 derived = Derived(1, 2)
+528 130 plain = Plain(3)
+531 131 print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
+553 132 for flip in (True, False):
+559 133 order = Order(flip)
+565 134 print([k for k in vars(order)], order)
+580 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
+f 405 596 1 <module>
+600 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))

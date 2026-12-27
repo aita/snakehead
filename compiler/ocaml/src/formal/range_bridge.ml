@@ -233,6 +233,7 @@ and exp_ st (x : expr) : F.exp =
   | Neg a when is_int x -> F.EUn (F.UNeg, exp st a)
   | Call (Builtin { bk = Len; _ }, _, _) -> within { F.lo = F.Fin0 Z.zero; hi = F.Fin0 (z Ranges.len_bound) }
   | Call (Builtin { bk = Ord; _ }, _, _) -> within { F.lo = F.Fin0 Z.zero; hi = F.Fin0 (Z.of_int 0x10FFFF) }
+  | Index ({ ty = TBytes | TByteArray; _ }, _) when is_int x -> within { F.lo = F.Fin0 Z.zero; hi = F.Fin0 (Z.of_int 255) }
   | Call (Builtin { bk = PowMod; _ }, [ a; n; m ], _) ->
     (* the remainder of some int by m *)
     let r = F.EOp (F.OMod, F.EFrom (parts st [ a; n ], none), exp st m) in

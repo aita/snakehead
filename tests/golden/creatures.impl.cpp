@@ -138,7 +138,8 @@ void Animal::trace_fields(py::Tracer& t) const
 const py::GcType Animal::gc_type{sizeof(Animal), &py::trace_object<Animal>, nullptr, false, 0,
         &Animal::descriptor};
 const py::Descriptor Animal::descriptor{"creatures.Animal", nullptr, &Animal::gc_type, "creatures",
-        py::type_id("creatures", "Animal"), py::Kind::Class, 0, py::object_offset_of<Animal>};
+        py::type_id("creatures", "Animal"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Animal>};
 
 void Dog::trace_fields(py::Tracer& t) const
 {
@@ -149,8 +150,8 @@ void Dog::trace_fields(py::Tracer& t) const
 const py::GcType Dog::gc_type{sizeof(Dog), &py::trace_object<Dog>, Animal::gc_type.finalize, false,
         0, &Dog::descriptor};
 const py::Descriptor Dog::descriptor{"creatures.Dog", &Animal::descriptor, &Dog::gc_type,
-        "creatures", py::type_id("creatures", "Dog"), py::Kind::Class, 0, py::object_offset_of<Dog>,
-        1, py::ancestors<Animal>};
+        "creatures", py::type_id("creatures", "Dog"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dog>, 1, py::ancestors<Animal>};
 
 void Puppy::trace_fields(py::Tracer& t) const
 {
@@ -161,7 +162,7 @@ void Puppy::trace_fields(py::Tracer& t) const
 const py::GcType Puppy::gc_type{sizeof(Puppy), &py::trace_object<Puppy>, Dog::gc_type.finalize,
         false, 0, &Puppy::descriptor};
 const py::Descriptor Puppy::descriptor{"creatures.Puppy", &Dog::descriptor, &Puppy::gc_type,
-        "creatures", py::type_id("creatures", "Puppy"), py::Kind::Class, 0,
+        "creatures", py::type_id("creatures", "Puppy"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Puppy>, 2, py::ancestors<Animal, Dog>};
 
 void Tag::trace_fields(py::Tracer& t) const

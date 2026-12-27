@@ -89,8 +89,8 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"walker.Bad", &Exception::descriptor, &Bad::gc_type, "walker",
-        py::type_id("walker", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("walker", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void Node::trace_fields(py::Tracer& t) const
 {
@@ -100,6 +100,7 @@ void Node::trace_fields(py::Tracer& t) const
 const py::GcType Node::gc_type{sizeof(Node), &py::trace_object<Node>, nullptr, false, 0,
         &Node::descriptor};
 const py::Descriptor Node::descriptor{"walker.Node", nullptr, &Node::gc_type, "walker",
-        py::type_id("walker", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
+        py::type_id("walker", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Node>};
 
 }  // namespace snk::walker

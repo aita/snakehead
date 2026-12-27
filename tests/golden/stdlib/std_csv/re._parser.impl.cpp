@@ -561,7 +561,7 @@ void Tokenizer::trace_fields(py::Tracer& t) const
 const py::GcType Tokenizer::gc_type{sizeof(Tokenizer), &py::trace_object<Tokenizer>, nullptr, false,
         0, &Tokenizer::descriptor};
 const py::Descriptor Tokenizer::descriptor{"re._parser.Tokenizer", nullptr, &Tokenizer::gc_type,
-        "re._parser", py::type_id("re._parser", "Tokenizer"), py::Kind::Class, 0,
-        py::object_offset_of<Tokenizer>};
+        "re._parser", py::type_id("re._parser", "Tokenizer"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Tokenizer>};
 
 }  // namespace snk::re::_parser

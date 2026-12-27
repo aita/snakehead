@@ -13,6 +13,7 @@
    another way (P(), which is CPython's TypeError, issubclass(C, P), case P():) stays what it is in typed code. *)
 
 module A = Ast
+module W = Ast_walk
 
 (* The classes taken so, by their module and name. Lifetime: a load of the module. *)
 let names : (string * string, unit) Hashtbl.t = Hashtbl.create 4
@@ -129,6 +130,28 @@ let module_ ~md (m : A.module_) : A.module_ =
                                   kwonlyargs = List.map arg a.kwonlyargs; kwarg = Option.map arg a.kwarg;
                                   defaults = List.map value a.defaults; kw_defaults = List.map (Option.map value) a.kw_defaults };
                  body = (if List.for_all trivial f.body then [ { (List.hd f.body) with s = A.Pass } ] else f.body) } in
+      (* a class has one base here. Of the Protocols beside it, whose methods do nothing, the class needs none; of several alone it derives
+         from the first and has the others' methods itself *)
+      let rec methods_of (c : A.classdef) =
+        let mine = List.filter_map (fun (st : A.stmt) -> match st.s with
+            | A.FunctionDef f when List.for_all trivial f.body && not (String.starts_with ~prefix:"__" f.fname) -> Some (f.fname, { st with s = A.FunctionDef (unhinted f) })
+            | _ -> None) c.cbody in
+        List.fold_left (fun ms (n, st) -> if List.mem_assoc n ms then ms else ms @ [ (n, st) ]) mine
+          (List.concat_map (fun b -> match own b with Some p -> methods_of p | None -> []) (above c)) in
+      let does_nothing (c : A.classdef) = List.for_all (fun (st : A.stmt) -> match st.s with
+          | A.FunctionDef f -> List.for_all trivial f.body
+          | A.AnnAssign (_, _, None, _) -> true
+          | _ -> trivial st) c.cbody && not (checkable c) in
+      let one_base (c : A.classdef) bases cbody =
+        let spare, kept = List.partition (fun b -> match own (base b) with Some p -> does_nothing p | None -> false) bases in
+        match kept, spare with
+        | _, [] | [], [ _ ] -> (bases, cbody)
+        | [], first :: others ->
+          let has = List.map fst (methods_of c @ methods_of (Option.get (own (base first)))) @ List.filter_map W.def_name c.cbody in
+          let more = List.concat_map (fun b -> methods_of (Option.get (own (base b)))) others in
+          let more = List.fold_left (fun ms (n, st) -> if List.mem n has || List.mem_assoc n ms then ms else ms @ [ (n, st) ]) [] more in
+          ([ first ], cbody @ List.map snd more)
+        | _ -> (kept, cbody) in
       let protocol (s : A.stmt) = match s.s with
         | A.ClassDef c when Hashtbl.mem protocols c.cname ->
           Hashtbl.replace names (md, c.cname) ();
@@ -140,7 +163,13 @@ let module_ ~md (m : A.module_) : A.module_ =
               | A.FunctionDef f -> Some { st with s = A.FunctionDef (unhinted f) }
               | A.Expr { desc = A.Constant A.Ellipsis; _ } -> None
               | _ -> Some st) c.cbody in
-          { s with s = A.ClassDef { c with bases = above c; ctype_params = []; cbody = (if cbody = [] then [ { s with s = A.Pass } ] else cbody) } }
+          let bases, cbody = one_base c (above c) cbody in
+          { s with s = A.ClassDef { c with bases; ctype_params = []; cbody = (if cbody = [] then [ { s with s = A.Pass } ] else cbody) } }
+        | A.ClassDef c when List.exists (fun b -> own (base b) <> None) c.bases ->
+          (* (`Source[int]` is the class Source, which has no parameters here) *)
+          let bases = List.map (fun b -> if own (base b) <> None then base b else b) c.bases in
+          let bases, cbody = one_base c bases c.cbody in
+          { s with s = A.ClassDef { c with bases; cbody } }
         | A.ImportFrom (t, als, 0) when Option.fold ~none:false ~some:is_typing t ->
           let als = List.filter (fun (a : A.alias) -> a.aname <> "runtime_checkable") als in
           if als = [] then { s with s = A.Pass } else { s with s = A.ImportFrom (t, als, 0) }

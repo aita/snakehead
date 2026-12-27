@@ -244,7 +244,7 @@ inline const py::dyn::Method snk_dyn_Prefix_p_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_Prefix_p_{&Prefix_::descriptor, snk_dyn_Prefix_p_fields_,
         3, snk_dyn_Prefix_p_methods_, 1, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Prefix_>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Prefix_>()))); },
         "_Prefix.__init__", 0, nullptr, 0, &py::dyn::clone_object<Prefix_>};
 inline const bool snk_dyn_Prefix_p_registered_ = py::dyn::register_class(&snk_dyn_Prefix_p_);
 
@@ -259,9 +259,11 @@ inline const py::dyn::Field snk_dyn_Dis_p_fields_[] = {
         if (py::raised()) return; static_cast<Dis_*>(o)->code = py::stored<list<Int>>(o, x); },
         false, [](Object* o, Object* set,
         bool fill) { return py::dyn::field_list(o, static_cast<Dis_*>(o)->code, set, fill); }},
-    {"labels",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'labels' of a '_Dis'"), Any(); }, nullptr},
+    {"labels", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Dis_*>(o)->labels); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<py::set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Dis_*>(o)->labels = py::stored<py::set<Int>>(o, x); }},
     {"level", [](Object* o) -> Any { return py::box(static_cast<Dis_*>(o)->level); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Dis_*>(o)->level = py::stored<Int>(o, x); }, true},
@@ -302,7 +304,7 @@ inline const py::dyn::ClassTable snk_dyn_Dis_p_{&Dis_::descriptor, snk_dyn_Dis_p
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Dis_>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dis_>(), a0_))); },
         "_Dis.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dis_>};
 inline const bool snk_dyn_Dis_p_registered_ = py::dyn::register_class(&snk_dyn_Dis_p_);
 

@@ -203,7 +203,7 @@ void Note::trace_fields(py::Tracer&) const {}
 const py::GcType Note::gc_type{sizeof(Note), &py::trace_object<Note>, nullptr, false, 0,
         &Note::descriptor};
 const py::Descriptor Note::descriptor{"Note", &Exception::descriptor, &Note::gc_type, "__main__",
-        py::type_id("__main__", "Note"), py::Kind::Class, 0, py::object_offset_of<Note>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Note"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Note>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::exception_reraise

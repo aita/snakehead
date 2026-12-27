@@ -210,7 +210,7 @@ let rec package_files name dir =
 (* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
-let vm_module ~(project : Semantic.Project.t) ~out file =
+let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   let rec strip d = if String.length d > 1 && (Filename.check_suffix d "/" || Filename.check_suffix d Filename.dir_sep) then strip (String.sub d 0 (String.length d - 1)) else d in
   let file = strip file in
   let package = Sys.file_exists file && Sys.is_directory file in
@@ -224,7 +224,10 @@ let vm_module ~(project : Semantic.Project.t) ~out file =
   let root = Filename.concat dir "<load>.py" in
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
   Semantic.Front.loaded := Some (name, List.map snd files);
-  Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else None);
+  Semantic.Front.given := (fun path ->
+      if path = root then Some (text, Syntax.Parse.module_ text)
+      else if for_tests && path = file then let source = Syntax.Parse.read_file path in Some (source, Driver.Tests.rewrite (Syntax.Parse.module_ source))
+      else None);
   Semantic.Dynamic.forced := List.map snd files;
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
   match Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root with

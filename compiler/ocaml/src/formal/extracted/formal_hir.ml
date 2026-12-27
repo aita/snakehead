@@ -37544,10 +37544,55 @@ let fact_eqb a b =
 let forget x n0 =
   filter (fun f -> negb ((=) (fact_local f) x)) n0
 
+(** val kind_ok : fact list -> int -> kind -> bool **)
+
+let kind_ok n0 x k =
+  forallb (fun f ->
+    match f with
+    | FIs (y, j) -> (||) (negb ((=) y x)) (kind_eqb k j)
+    | FIsNot (y, j) -> (||) (negb ((=) y x)) (negb (kind_eqb k j))) n0
+
+(** val all_kinds : kind list **)
+
+let all_kinds =
+  VKInt :: (VKBool :: (VKNone :: (VKStr :: (VKFloat :: (VKTuple :: (VKRef :: (VKOther :: [])))))))
+
+(** val dead : fact list -> bool **)
+
+let dead n0 =
+  existsb (fun g ->
+    forallb (fun k -> negb (kind_ok n0 (fact_local g) k)) all_kinds) n0
+
+(** val holds : fact list -> fact -> bool **)
+
+let holds n0 f =
+  (&&) (existsb (fun g -> (=) (fact_local g) (fact_local f)) n0)
+    (forallb (fun k ->
+      (||) (negb (kind_ok n0 (fact_local f) k))
+        (kind_ok (f :: []) (fact_local f) k))
+      all_kinds)
+
+(** val fmem : fact -> fact list -> bool **)
+
+let fmem f l =
+  existsb (fact_eqb f) l
+
 (** val meet : fact list -> fact list -> fact list **)
 
 let meet m n0 =
-  filter (fun f -> existsb (fact_eqb f) n0) m
+  let d1 = dead m in
+  let d2 = dead n0 in
+  let both0 = fun f -> (&&) ((||) (holds m f) d1) ((||) (holds n0 f) d2) in
+  app (filter both0 m)
+    (app (filter (fun f -> (&&) (both0 f) (negb (fmem f m))) n0)
+      (filter both0
+        (flat_map (fun f ->
+          match f with
+          | FIs (x, _) ->
+            if (&&) (fmem f m) (fmem f n0)
+            then []
+            else map (fun x0 -> FIsNot (x, x0)) all_kinds
+          | FIsNot (_, _) -> []) (app m n0))))
 
 (** val narrow : bool -> expr -> fact list **)
 
@@ -37616,14 +37661,6 @@ let kind_ty = function
 | VKFloat -> Some TFloat
 | _ -> None
 
-(** val kind_ok : fact list -> int -> kind -> bool **)
-
-let kind_ok n0 x k =
-  forallb (fun f ->
-    match f with
-    | FIs (y, j) -> (||) (negb ((=) y x)) (kind_eqb k j)
-    | FIsNot (y, j) -> (||) (negb ((=) y x)) (negb (kind_eqb k j))) n0
-
 (** val compat : fact list -> int -> ty -> bool **)
 
 let compat n0 x t0 =
@@ -37646,25 +37683,11 @@ let rec live_from ks x seen = function
 let live ks x n0 =
   live_from ks x [] n0
 
-(** val all_kinds : kind list **)
+(** val is_class : ty -> bool **)
 
-let all_kinds =
-  VKInt :: (VKBool :: (VKNone :: (VKStr :: (VKFloat :: (VKTuple :: (VKRef :: (VKOther :: [])))))))
-
-(** val dead : fact list -> bool **)
-
-let dead n0 =
-  existsb (fun g ->
-    forallb (fun k -> negb (kind_ok n0 (fact_local g) k)) all_kinds) n0
-
-(** val holds : fact list -> fact -> bool **)
-
-let holds n0 f =
-  (&&) (existsb (fun g -> (=) (fact_local g) (fact_local f)) n0)
-    (forallb (fun k ->
-      (||) (negb (kind_ok n0 (fact_local f) k))
-        (kind_ok (f :: []) (fact_local f) k))
-      all_kinds)
+let is_class = function
+| TClass _ -> true
+| _ -> false
 
 (** val shown : int -> ty -> fact list **)
 
@@ -37677,6 +37700,7 @@ let shown x = function
 | TClass _ -> (FIsNot (x, VKNone)) :: []
 | TList _ -> (FIs (x, VKRef)) :: []
 | TTuple _ -> (FIs (x, VKTuple)) :: []
+| TUnion ts -> if forallb is_class ts then (FIsNot (x, VKNone)) :: [] else []
 | TDict (_, _) -> (FIs (x, VKRef)) :: []
 | _ -> []
 
@@ -37693,6 +37717,25 @@ let told x tx t0 =
 
 let assign_narrow x tx t0 n0 =
   app (told x tx t0) (forget x n0)
+
+(** val breaks : stmt -> bool **)
+
+let rec breaks = function
+| If (_, s1, s2) -> (||) (existsb breaks s1) (existsb breaks s2)
+| Try (body, hs, orelse, fin) ->
+  (||)
+    ((||)
+      ((||) (existsb breaks body)
+        (existsb (fun hd0 -> existsb breaks (snd hd0)) hs))
+      (existsb breaks orelse))
+    (existsb breaks fin)
+| Break -> true
+| _ -> false
+
+(** val while_out : expr -> stmt list -> fact list -> fact list **)
+
+let while_out c body inv =
+  if existsb breaks body then inv else app (narrow false c) inv
 
 (** val assigned_stmt : stmt -> int list **)
 
@@ -37903,11 +37946,6 @@ let mem x l =
 
 let inter_nat a b =
   filter (fun x -> mem x b) a
-
-(** val fmem : fact -> fact list -> bool **)
-
-let fmem f l =
-  existsb (fact_eqb f) l
 
 (** val incl_b : fact list -> fact list -> bool **)
 
@@ -38410,25 +38448,7 @@ let check_class cl sg locals0 n0 e c =
 (** val join_narrow : fact list -> bool -> fact list -> bool -> fact list **)
 
 let join_narrow n1 a1 n2 a2 =
-  if a1
-  then n2
-  else if a2
-       then n1
-       else let d1 = dead n1 in
-            let d2 = dead n2 in
-            let both0 = fun f ->
-              (&&) ((||) (holds n1 f) d1) ((||) (holds n2 f) d2)
-            in
-            app (filter both0 n1)
-              (app (filter (fun f -> (&&) (both0 f) (negb (fmem f n1))) n2)
-                (filter both0
-                  (flat_map (fun f ->
-                    match f with
-                    | FIs (x, _) ->
-                      if (&&) (fmem f n1) (fmem f n2)
-                      then []
-                      else map (fun x0 -> FIsNot (x, x0)) all_kinds
-                    | FIsNot (_, _) -> []) (app n1 n2))))
+  if a1 then n2 else if a2 then n1 else meet n1 n2
 
 (** val join_all : (fact list * bool) list -> fact list **)
 
@@ -38570,10 +38590,13 @@ let rec check_stmt cl sg locals0 ret lp n0 s =
    | While (c, body) ->
      let inv = loop_inv n0 body in
      if check_against cl sg locals0 inv c TBool
-     then (match go (Some (inv, inv)) (app (narrow true c) inv) body with
+     then (match go (Some (inv, (while_out c body inv)))
+                   (app (narrow true c) inv) body with
            | Some p ->
              let (nb, ab) = p in
-             if (||) ab (incl_b inv nb) then Some (inv, false) else None
+             if (||) ab (incl_b inv nb)
+             then Some ((while_out c body inv), false)
+             else None
            | None -> None)
      else None
    | ForRange (x, a, b, _, body) ->
@@ -40479,11 +40502,18 @@ let rec iexpr cl rets0 hier g n0 e =
    | Neg _ -> Some PInt
    | IfExp (c, a, b) ->
      (match iexpr cl rets0 hier g (app (narrow true c) n0) a with
-      | Some ta ->
+      | Some t0 ->
         (match iexpr cl rets0 hier g (app (narrow false c) n0) b with
-         | Some tb -> pjoin_h hier ta tb
-         | None -> None)
-      | None -> None)
+         | Some tb -> pjoin_h hier t0 tb
+         | None -> (match t0 with
+                    | PNone -> None
+                    | _ -> Some t0))
+      | None ->
+        (match iexpr cl rets0 hier g (app (narrow false c) n0) b with
+         | Some t0 -> (match t0 with
+                       | PNone -> None
+                       | _ -> Some t0)
+         | None -> None))
    | Call (f0, _) ->
      (match f0 with
       | Func f ->
@@ -40887,7 +40917,8 @@ let rec istmt cl rets0 parts free grows hier ret g0 n0 s =
      let (n2, a2) = p0 in (g2, ((join_narrow n1 a1 n2 a2), ((&&) a1 a2)))
    | While (c, body) ->
      let inv = loop_inv n0 body in
-     let (g1, _) = go g (app (narrow true c) inv) body in (g1, (inv, false))
+     let (g1, _) = go g (app (narrow true c) inv) body in
+     (g1, ((while_out c body inv), false))
    | ForRange (x, _, _, _, body) ->
      let inv = range_inv n0 x body in
      let (g1, _) = go (constrain free hier g x PInt) inv body in
@@ -41420,7 +41451,7 @@ let rec cstmt cl rets0 hier g n0 s =
      let inv = loop_inv n0 body in
      ((app (ecalls cl rets0 hier g inv c)
         (fst (go (app (narrow true c) inv) body))),
-     (inv, false))
+     ((while_out c body inv), false))
    | ForRange (x, a, b, _, body) ->
      let inv = range_inv n0 x body in
      ((app (ecalls cl rets0 hier g n0 a)
@@ -42908,13 +42939,13 @@ let rec leaves = function
 | SExit _ -> true
 | _ -> false
 
-(** val breaks : stm -> bool **)
+(** val breaks0 : stm -> bool **)
 
-let rec breaks = function
-| SSeq (a, b) -> (||) (breaks a) (breaks b)
-| SIf (_, a, b) -> (||) (breaks a) (breaks b)
+let rec breaks0 = function
+| SSeq (a, b) -> (||) (breaks0 a) (breaks0 b)
+| SIf (_, a, b) -> (||) (breaks0 a) (breaks0 b)
 | STry (b, h, o, f) ->
-  (||) ((||) ((||) (breaks b) (breaks h)) (breaks o)) (breaks f)
+  (||) ((||) ((||) (breaks0 b) (breaks0 h)) (breaks0 o)) (breaks0 f)
 | SExit x -> (match x with
               | XBreak -> true
               | _ -> false)
@@ -43021,7 +43052,7 @@ let rec walk size0 r f = function
      (match walk size0 r (app h f0) a with
       | Some p0 ->
         let (_, k) = p0 in
-        Some ((if breaks a then f0 else app f1 f0), (KLoop (None, k)))
+        Some ((if breaks0 a then f0 else app f1 f0), (KLoop (None, k)))
       | None -> None)
    | None -> None)
 | SFor (v, a, b, step2, body) ->
@@ -44458,7 +44489,7 @@ let forget0 a c =
       negb ((||) (mem0 (fst p) c.crefs) (mem0 (snd p) c.crefs))) a.apart0);
     facts = a.facts; next = a.next }
 
-type after_ = { normal : st option; breaks0 : st list; conts : st list;
+type after_ = { normal : st option; breaks1 : st list; conts : st list;
                 failed : int list }
 
 type tested = { yes : st option; no : st option; cfailed : int list }
@@ -44466,7 +44497,7 @@ type tested = { yes : st option; no : st option; cfailed : int list }
 (** val nowhere : after_ **)
 
 let nowhere =
-  { normal = None; breaks0 = []; conts = []; failed = [] }
+  { normal = None; breaks1 = []; conts = []; failed = [] }
 
 (** val listed : st option -> st list **)
 
@@ -44503,7 +44534,7 @@ let through m f =
   { normal = (match m.normal with
               | Some _ -> f.normal
               | None -> None);
-  breaks0 = (app (on m.breaks0) f.breaks0); conts =
+  breaks1 = (app (on m.breaks1) f.breaks1); conts =
   (app (on m.conts) f.conts); failed = (app m.failed f.failed) }
 
 (** val walk0 :
@@ -44511,33 +44542,33 @@ let through m f =
 
 let walk0 keeps or0 rounds =
   let rec walk1 a = function
-  | TSkip -> Some { normal = (Some a); breaks0 = []; conts = []; failed = [] }
+  | TSkip -> Some { normal = (Some a); breaks1 = []; conts = []; failed = [] }
   | TInt0 (i, e) ->
     let (a1, t0) = term_of or0 a e in
     Some { normal = (Some (with_ints a1 (put1 a1.sints i (Some t0))));
-    breaks0 = []; conts = []; failed = [] }
+    breaks1 = []; conts = []; failed = [] }
   | TRef (r, e) ->
-    Some { normal = (Some (ref_to or0 a r e)); breaks0 = []; conts = [];
+    Some { normal = (Some (ref_to or0 a r e)); breaks1 = []; conts = [];
       failed = [] }
   | TLen (r, x, y) ->
-    Some { normal = (Some (resized or0 a r x y)); breaks0 = []; conts = [];
+    Some { normal = (Some (resized or0 a r x y)); breaks1 = []; conts = [];
       failed = [] }
   | THavoc ->
-    Some { normal = (Some (with_lens a [])); breaks0 = []; conts = [];
+    Some { normal = (Some (with_lens a [])); breaks1 = []; conts = [];
       failed = [] }
   | TCall f ->
-    Some { normal = (Some (if keeps f then a else with_lens a [])); breaks0 =
+    Some { normal = (Some (if keeps f then a else with_lens a [])); breaks1 =
       []; conts = []; failed = [] }
   | TClaim (n0, c) ->
     let (a1, b) = sure or0 a c in
-    Some { normal = (Some a1); breaks0 = []; conts = []; failed =
+    Some { normal = (Some a1); breaks1 = []; conts = []; failed =
     (if b then [] else n0 :: []) }
   | TSeq (s1, s2) ->
     (match walk1 a s1 with
      | Some r1 ->
        (match from0 r1.normal (fun a1 -> walk1 a1 s2) with
         | Some r2 ->
-          Some { normal = r2.normal; breaks0 = (app r1.breaks0 r2.breaks0);
+          Some { normal = r2.normal; breaks1 = (app r1.breaks1 r2.breaks1);
             conts = (app r1.conts r2.conts); failed =
             (app r1.failed r2.failed) }
         | None -> None)
@@ -44551,7 +44582,7 @@ let walk0 keeps or0 rounds =
            | Some r2 ->
              Some { normal =
                (joins or0 (app (listed r1.normal) (listed r2.normal)));
-               breaks0 = (app r1.breaks0 r2.breaks0); conts =
+               breaks1 = (app r1.breaks1 r2.breaks1); conts =
                (app r1.conts r2.conts); failed =
                (app t0.cfailed (app r1.failed r2.failed)) }
            | None -> None)
@@ -44574,7 +44605,7 @@ let walk0 keeps or0 rounds =
                  let ends = app (listed r.normal) r.conts in
                  if forallb (fun e -> enter or0 e h (or0.back0 h e)) ends
                  then Some { normal =
-                        (joins or0 (app (listed t0.no) r.breaks0)); breaks0 =
+                        (joins or0 (app (listed t0.no) r.breaks1)); breaks1 =
                         []; conts = []; failed = (app t0.cfailed r.failed) }
                  else again ends
                | None -> None)
@@ -44590,7 +44621,7 @@ let walk0 keeps or0 rounds =
            | Some ro ->
              let m = { normal =
                (joins or0 (app (listed ro.normal) (listed rh.normal)));
-               breaks0 = (app rb.breaks0 (app ro.breaks0 rh.breaks0));
+               breaks1 = (app rb.breaks1 (app ro.breaks1 rh.breaks1));
                conts = (app rb.conts (app ro.conts rh.conts)); failed =
                (app rb.failed (app ro.failed rh.failed)) }
              in
@@ -44610,9 +44641,9 @@ let walk0 keeps or0 rounds =
     Some
       (match x with
        | XBreak ->
-         { normal = None; breaks0 = (a :: []); conts = []; failed = [] }
+         { normal = None; breaks1 = (a :: []); conts = []; failed = [] }
        | XContinue ->
-         { normal = None; breaks0 = []; conts = (a :: []); failed = [] }
+         { normal = None; breaks1 = []; conts = (a :: []); failed = [] }
        | _ -> nowhere)
   and cwalk a = function
   | DCmp (o, x, y) ->

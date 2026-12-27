@@ -22,8 +22,8 @@ import _dyn_vars;
 namespace snk::dynamic_vars_order {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::Iterator, py::RuntimeError,
-        py::StopIteration, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::RuntimeError, py::StopIteration,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_vars_order.py";
 
@@ -151,21 +151,19 @@ void show(Any o)
     // L24: print([k for k, v in vars(o).items()])
     list<Any> comp;
     Any item24_17;
-            SNK_ROOTS(o, comp, item24_17, (Any) object_dict_1, (Any) tmp_1, (Iterator<Any>*) tmp_2,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held);
+            SNK_ROOTS(comp, item24_17, (Any) object_dict_1, (py::dyn::Loop) loop_1,
+                    (py::shadow::ErasedWide) held);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);
             SNK_KEEP(object_dict_1); SNK_CHECK_GC(24);
     Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});
-            SNK_KEEP(tmp_1); SNK_CHECK(24);
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));
-            SNK_KEEP(tmp_2); SNK_DROP(o, object_dict_1, tmp_1); SNK_CHECK_GC(24);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(item24_17)) {  SNK_KEEP(item24_17); SNK_GC_POLL(24);
+            SNK_DROP(object_dict_1); SNK_CHECK(24);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(24);
+    while (loop_1.next(item24_17)) {  SNK_KEEP(item24_17); SNK_GC_POLL(24);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item24_17, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(24);
         comp.append(k);  SNK_CHECK(24);
     }
-            SNK_DROP(generator_1, item24_17); SNK_CHECK(24);
+            SNK_DROP(loop_1, item24_17); SNK_CHECK_GC(24);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(24);
 }
 
@@ -179,12 +177,9 @@ Any names(Any o)
     static constinit const py::dyn::Site site_items_3{"items"};
             SNK_ROOTS(o, (Any) attributes_to_sort_1, (Any) tmp_1, (Any) attributes_to_sort_2,
                     (Any) tmp_2, (Any) tmp_3, (list<Any>) comp, (Any) item61_66,
-                    (Any) attributes_to_sort_3, (Any) tmp_4, (Iterator<Any>*) tmp_5,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held, (Any) tmp_6,
-                    (list<Any>) comp_2, (Any) item61_110, (Any) attributes_to_sort_4, (Any) tmp_7,
-                    (Iterator<Any>*) tmp_8, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held_2, (Any) tmp_9, (Any) object_dict_1,
-                    (Any) tmp_10);
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_5,
+                    (list<Any>) comp_2, (Any) item61_110, (py::dyn::Loop) loop_2,
+                    (py::shadow::ErasedWide) held_2, (Any) tmp_7, (Any) object_dict_1, (Any) tmp_8);
     // L61: return sorted(vars(o)), sorted(vars(o).items()), sorted(k for k, _ in vars(o).items()),
     //         sorted((k, v) for k, v in vars(o).items()), vars(o) == {'a': 2, 'late': 3, 'p': 1}
     Any attributes_to_sort_1 = ::snk::_dyn_vars::attributes_to_sort(o);
@@ -201,20 +196,16 @@ Any names(Any o)
     bool part_running = false;
     SNK_TRY {
         Any item61_66;  SNK_KEEP(item61_66);
-        Any attributes_to_sort_3 = ::snk::_dyn_vars::attributes_to_sort(o);
-                SNK_KEEP(attributes_to_sort_3); SNK_CHECK(61);
-        Any tmp_4 = py::dyn::callmethod(site_items_2, attributes_to_sort_3, {});
-                SNK_KEEP(tmp_4); SNK_CHECK(61);
-        Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
-                SNK_KEEP(tmp_5); SNK_DROP(attributes_to_sort_3, tmp_4); SNK_CHECK_GC(61);
-        Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1); SNK_DROP(tmp_5);
-        while (generator_1->next(item61_66)) {  SNK_KEEP(item61_66); SNK_GC_POLL(61);
+        Any attributes_to_sort_3 = ::snk::_dyn_vars::attributes_to_sort(o);  SNK_CHECK(61);
+        Any tmp_4 = py::dyn::callmethod(site_items_2, attributes_to_sort_3, {});  SNK_CHECK(61);
+        py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(61);
+        while (loop_1.next(item61_66)) {  SNK_KEEP(item61_66); SNK_GC_POLL(61);
             part_running = true;
             auto held = py::dyn::as_pair(py::dyn::unpacked(item61_66, 2));  SNK_KEEP(held);
             auto& [k, ZuZu61_59] = held;  SNK_CHECK(61);
             comp.append(k);  SNK_CHECK(61);
         }
-                SNK_DROP(generator_1, item61_66); SNK_CHECK(61);
+                SNK_DROP(loop_1, item61_66); SNK_CHECK_GC(61);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS(); SNK_GC();
@@ -223,26 +214,22 @@ Any names(Any o)
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 61);
     } SNK_END_TRY
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(61);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp)});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(61);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     bool part_running_2 = false;
     SNK_TRY {
         Any item61_110;  SNK_KEEP(item61_110);
-        Any attributes_to_sort_4 = ::snk::_dyn_vars::attributes_to_sort(o);
-                SNK_KEEP(attributes_to_sort_4); SNK_CHECK(61);
-        Any tmp_7 = py::dyn::callmethod(site_items_3, attributes_to_sort_4, {});
-                SNK_KEEP(tmp_7); SNK_CHECK(61);
-        Iterator<Any>* tmp_8 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_7}));
-                SNK_KEEP(tmp_8); SNK_DROP(attributes_to_sort_4, tmp_7); SNK_CHECK_GC(61);
-        Iterator<Any>* generator_2 = tmp_8;  SNK_KEEP(generator_2); SNK_DROP(tmp_8);
-        while (generator_2->next(item61_110)) {  SNK_KEEP(item61_110); SNK_GC_POLL(61);
+        Any attributes_to_sort_4 = ::snk::_dyn_vars::attributes_to_sort(o);  SNK_CHECK(61);
+        Any tmp_6 = py::dyn::callmethod(site_items_3, attributes_to_sort_4, {});  SNK_CHECK(61);
+        py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK_GC(61);
+        while (loop_2.next(item61_110)) {  SNK_KEEP(item61_110); SNK_GC_POLL(61);
             part_running_2 = true;
             auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item61_110, 2));  SNK_KEEP(held_2);
             auto& [k_2, v] = held_2;  SNK_CHECK(61);
             comp_2.append(py::box(std::pair<Any, Any>{k_2, v}));  SNK_CHECK(61);
         }
-                SNK_DROP(generator_2, item61_110); SNK_CHECK(61);
+                SNK_DROP(loop_2, item61_110); SNK_CHECK_GC(61);
     } SNK_EXCEPT(StopIteration, part_stop_2) {
         if (!part_running_2) {
             py::raise(part_stop_2);  SNK_PASS(); SNK_GC();
@@ -251,19 +238,17 @@ Any names(Any o)
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop_2), 61);
     } SNK_END_TRY
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp_2)});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(61);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "sorted", {py::box(comp_2)});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(61);
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);  SNK_KEEP(object_dict_1); SNK_CHECK(61);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(2)), py::box(str("late")), py::box(Int(3)),
             py::box(str("p")), py::box(Int(1))});
-            SNK_KEEP(tmp_10);
+            SNK_KEEP(tmp_8);
             SNK_DROP(attributes_to_sort_1, attributes_to_sort_2, o, comp, comp_2, tmp_2);
             SNK_CHECK_GC(61);
-    bool tmp_11 = py::dyn::eq(object_dict_1, tmp_10);
-            SNK_DROP(object_dict_1, tmp_10); SNK_CHECK(61);
-    return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_3, tmp_6, tmp_9,
-            py::box(tmp_11)});
+    bool tmp_9 = py::dyn::eq(object_dict_1, tmp_8);  SNK_DROP(object_dict_1, tmp_8); SNK_CHECK(61);
+    return py::box(std::tuple<Any, Any, Any, Any, Any>{tmp_1, tmp_3, tmp_5, tmp_7, py::box(tmp_9)});
 }
 
 // dynamic_vars_order.py's top, which the initialisation runs.
@@ -275,9 +260,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_late_1{"late"};
             SNK_ROOTS((D*) d_1, (Any) tmp_1, (Base*) base_1, (Any) tmp_2, (Any) tmp_3,
                     (Lazy*) lazy_1, (Any) tmp_4, (Lazy*) lazy_2, (Any) tmp_5,
-                    (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (Any) snk_u, (D2*) d_2,
-                    (D2*) d_3, (E*) e_1, (More*) more_1, (Any) snk_u_1, (Any) held62,
-                    (More*) more_2, (Any) held62_2);
+                    (py::shadow::ErasedWide) held, (Any) o_item_1, (N*) n_1, (D2*) d_2, (D2*) d_3,
+                    (E*) e_1, (More*) more_1, (Any) m_1, (Any) held62, (More*) more_2,
+                    (Any) held62_2);
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
     dynamic_vars_order::snk_u_Zudyncls_LazyZd_x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_vars_order::m = py::stored_global<Any>(py::dyn::unbound());
@@ -318,9 +303,8 @@ void snk_h_top()
     D2* d2_1 = py::init(py::make<D2>(), 1);  SNK_CHECK(44);
     dynamic_vars_order::d = py::stored_global<D2*>(d2_1);  SNK_CHECK(44);
     dynamic_vars_order::snk_h_set_d = true;
-    Any snk_u = py::box(Int(5));  SNK_KEEP(snk_u); SNK_GC();
     D2* d_2 = dynamic_vars_order::d;  SNK_KEEP(d_2);
-    py::dyn::setattr(site_more_1, py::box(d_2), snk_u);  SNK_DROP(d_2, snk_u); SNK_CHECK_GC(44);
+    py::dyn::setattr(site_more_1, py::box(d_2), py::box(Int(5)));  SNK_DROP(d_2); SNK_CHECK_GC(44);
     D2* d_3 = dynamic_vars_order::d;  SNK_KEEP(d_3);
     dynamic_vars_order::show(py::box(d_3));  SNK_DROP(d_3); SNK_CHECK_GC(44);
     // L50: show(E(1))
@@ -333,9 +317,8 @@ void snk_h_top()
     dynamic_vars_order::m = py::stored_global<Any>(py::box(more_1));  SNK_DROP(more_1); SNK_GC();
     dynamic_vars_order::snk_h_set_m = true;
     // L59: m.late = 3
-    Any snk_u_1 = py::box(Int(3));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any m_1 = dynamic_vars_order::m;
-    py::dyn::setattr(site_late_1, m_1, snk_u_1);  SNK_DROP(snk_u_1); SNK_CHECK(59);
+    Any m_1 = dynamic_vars_order::m;  SNK_KEEP(m_1);
+    py::dyn::setattr(site_late_1, m_1, py::box(Int(3)));  SNK_DROP(m_1); SNK_CHECK_GC(59);
     // L62: print(names(m), names(More(0)))
     Any m_2 = dynamic_vars_order::m;
     Any held62 = dynamic_vars_order::names(m_2);  SNK_KEEP(held62); SNK_CHECK(62);
@@ -386,8 +369,8 @@ const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, f
         &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
         py::type_id("__main__", "Base"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Base>, 0, nullptr,
-        &Base_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Base>, 0, nullptr, &Base_table_};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -398,8 +381,9 @@ void D::trace_fields(py::Tracer& t) const
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, Base::gc_type.finalize, false, 0,
         &D::descriptor};
 const py::Descriptor D::descriptor{"D", &Base::descriptor, &D::gc_type, "__main__",
-        py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<D>, 1, py::ancestors<Base>, &D_table_};
+        py::type_id("__main__", "D"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<D>, 1,
+        py::ancestors<Base>, &D_table_};
 
 void Root::trace_fields(py::Tracer& t) const
 {
@@ -411,8 +395,8 @@ const py::GcType Root::gc_type{sizeof(Root), &py::trace_object<Root>, nullptr, f
         &Root::descriptor};
 const py::Descriptor Root::descriptor{"Root", nullptr, &Root::gc_type, "__main__",
         py::type_id("__main__", "Root"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Root>, 0, nullptr,
-        &Root_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Root>, 0, nullptr, &Root_table_};
 
 void Mid::trace_fields(py::Tracer& t) const
 {
@@ -425,8 +409,8 @@ const py::GcType Mid::gc_type{sizeof(Mid), &py::trace_object<Mid>, Root::gc_type
         &Mid::descriptor};
 const py::Descriptor Mid::descriptor{"Mid", &Root::descriptor, &Mid::gc_type, "__main__",
         py::type_id("__main__", "Mid"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Mid>, 1,
-        py::ancestors<Root>, &Mid_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Mid>, 1, py::ancestors<Root>, &Mid_table_};
 
 void Lazy::trace_fields(py::Tracer& t) const
 {
@@ -438,8 +422,8 @@ const py::GcType Lazy::gc_type{sizeof(Lazy), &py::trace_object<Lazy>, nullptr, f
         &Lazy::descriptor};
 const py::Descriptor Lazy::descriptor{"Lazy", nullptr, &Lazy::gc_type, "__main__",
         py::type_id("__main__", "Lazy"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Lazy>, 0, nullptr,
-        &Lazy_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Lazy>, 0, nullptr, &Lazy_table_};
 
 void N::trace_fields(py::Tracer& t) const
 {
@@ -453,8 +437,8 @@ void N::trace_fields(py::Tracer& t) const
 const py::GcType N::gc_type{sizeof(N), &py::trace_object<N>, nullptr, false, 0, &N::descriptor};
 const py::Descriptor N::descriptor{"N", nullptr, &N::gc_type, "__main__",
         py::type_id("__main__", "N"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<N>, 0, nullptr,
-        &N_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<N>, 0, nullptr, &N_table_};
 
 void D2::trace_fields(py::Tracer& t) const
 {
@@ -467,8 +451,8 @@ const py::GcType D2::gc_type{sizeof(D2), &py::trace_object<D2>, N::gc_type.final
         &D2::descriptor};
 const py::Descriptor D2::descriptor{"D2", &N::descriptor, &D2::gc_type, "__main__",
         py::type_id("__main__", "D2"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<D2>, 1,
-        py::ancestors<N>, &D2_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<D2>, 1, py::ancestors<N>, &D2_table_};
 
 void E::trace_fields(py::Tracer& t) const
 {
@@ -479,8 +463,9 @@ void E::trace_fields(py::Tracer& t) const
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::complete,
-        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>, &E_table_};
+        py::type_id("__main__", "E"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<E>, 2,
+        py::ancestors<BaseException, Exception>, &E_table_};
 
 void Few::trace_fields(py::Tracer& t) const
 {
@@ -491,8 +476,8 @@ const py::GcType Few::gc_type{sizeof(Few), &py::trace_object<Few>, nullptr, fals
         &Few::descriptor};
 const py::Descriptor Few::descriptor{"Few", nullptr, &Few::gc_type, "__main__",
         py::type_id("__main__", "Few"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Few>, 0, nullptr,
-        &Few_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Few>, 0, nullptr, &Few_table_};
 
 void More::trace_fields(py::Tracer& t) const
 {
@@ -503,7 +488,8 @@ void More::trace_fields(py::Tracer& t) const
 const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, Few::gc_type.finalize, false,
         0, &More::descriptor};
 const py::Descriptor More::descriptor{"More", &Few::descriptor, &More::gc_type, "__main__",
-        py::type_id("__main__", "More"), py::Kind::Class, py::DescFlags::closed,
-        py::object_offset_of<More>, 1, py::ancestors<Few>, &More_table_};
+        py::type_id("__main__", "More"), py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed, py::object_offset_of<More>, 1,
+        py::ancestors<Few>, &More_table_};
 
 }  // namespace snk::dynamic_vars_order

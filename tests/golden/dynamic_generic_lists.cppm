@@ -15,6 +15,7 @@ module;
 export module dynamic_generic_lists;
 
 import snakehead;
+import random;
 
 namespace snk::dynamic_generic_lists {
 
@@ -30,7 +31,7 @@ struct D : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any xs{};
-    Any r{};
+    py::member<::snk::random::Random> r{};
     Any dyn_attrs_{};
 
     // L5: def __init__(self, xs):
@@ -68,7 +69,12 @@ void snk_h_start();
 // the names of class D for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_D_fields_[] = {
     py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<D*>(o)->xs; }),
-    py::dyn::any_field("r", [](Object* o) -> Any* { return &static_cast<D*>(o)->r; }),
+    {"r",
+        [](Object* o) -> Any { return py::box(
+        static_cast<::snk::random::Random*>(static_cast<D*>(o)->r)); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_object<::snk::random::Random>(v, false); if (py::raised()) return;
+        static_cast<D*>(o)->r = x; }},
 };
 inline const py::dyn::Param snk_dyn_D_params0_[] = {{"xs", 0, false}};
 inline const py::dyn::Method snk_dyn_D_methods_[] = {
@@ -86,8 +92,8 @@ inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2
         snk_dyn_D_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, snk_dyn_D_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<D>(), a[0]))); }, "D.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<D>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a[0]))); },
+        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
 inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
 
 }  // namespace snk::dynamic_generic_lists

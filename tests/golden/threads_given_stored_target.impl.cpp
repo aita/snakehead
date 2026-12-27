@@ -104,7 +104,7 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &::snk::threading::Thread::descriptor, &Own::gc_type,
-        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>,
-        1, py::ancestors<::snk::threading::Thread>};
+        "__main__", py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 1, py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_given_stored_target

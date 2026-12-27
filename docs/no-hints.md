@@ -142,13 +142,9 @@ typed code has are not there yet ([Differences](differences.md#not-yet)).
 
 ### Hints that say nothing
 
-CPython reads no hint as a program runs, so a wrong one, or one that Snakehead cannot make a type of, does no harm there.
-In dynamic code such a hint counts as none:
-
-- one whose type cannot be made here: `n: range`, `xs: Iterable[str]` of a field. The whole hint of that name is dropped, and
-  its type is looked for, as that of a name without a hint;
-- one that the function itself contradicts: `-> int` where the function can end without a value, a str returned from it, or
-  `n: int = "a"`. With `--pedantic` this stays an error.
+CPython reads no hint as a program runs, so one that Snakehead cannot make a type of does no harm there. In dynamic code such a
+hint counts as none: of `n: range`, or `xs: Iterable[str]` of a field, the whole hint of that name is dropped, and its type is looked
+for, as that of a name without a hint. One that the program contradicts (`-> int` of a function that can end without a value, `n: int = "a"`) is an error.
 
 Any other hint keeps its meaning: `x: float` converts an int, and a value of another type that only the run shows is a
 TypeError. A module that compiles as an ordinary one drops none, and in one without the marker each of these is an error.

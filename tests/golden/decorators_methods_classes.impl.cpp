@@ -339,13 +339,16 @@ void P2::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(P2, "P2", "__main__");
+const py::GcType P2::gc_type{sizeof(P2), &py::trace_object<P2>, nullptr, false, 0, &P2::descriptor};
+const py::Descriptor P2::descriptor{"P2", nullptr, &P2::gc_type, "__main__",
+        py::type_id("__main__", "P2"), py::Kind::Class, 0, py::object_offset_of<P2>};
 
 void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Kid::trace_fields(py::Tracer& t) const
 {
@@ -355,8 +358,8 @@ void Kid::trace_fields(py::Tracer& t) const
 const py::GcType Kid::gc_type{sizeof(Kid), nullptr, Base::gc_type.finalize, false, 0,
         &Kid::descriptor};
 const py::Descriptor Kid::descriptor{"Kid", &Base::descriptor, &Kid::gc_type, "__main__",
-        py::type_id("__main__", "Kid"), py::Kind::Class, 0, py::object_offset_of<Kid>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Kid"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Kid>, 1, py::ancestors<Base>};
 
 void Grand::trace_fields(py::Tracer& t) const
 {
@@ -366,8 +369,8 @@ void Grand::trace_fields(py::Tracer& t) const
 const py::GcType Grand::gc_type{sizeof(Grand), nullptr, Kid::gc_type.finalize, false, 0,
         &Grand::descriptor};
 const py::Descriptor Grand::descriptor{"Grand", &Kid::descriptor, &Grand::gc_type, "__main__",
-        py::type_id("__main__", "Grand"), py::Kind::Class, 0, py::object_offset_of<Grand>, 2,
-        py::ancestors<Base, Kid>};
+        py::type_id("__main__", "Grand"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Grand>, 2, py::ancestors<Base, Kid>};
 
 void inner_closure_1::trace_fields(py::Tracer& t) const
 {

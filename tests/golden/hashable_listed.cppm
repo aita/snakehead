@@ -34,25 +34,25 @@ struct Box : Object {
     T x{};
 
     // L3: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L6: def __hash__(self) -> int:
-    Int hash_();
+    SNK_SMALL Int hash_();
 
     // L9: def code(self) -> int:
-    Int code();
+    SNK_SMALL Int code();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L3: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L6: def __hash__(self) -> int:
-template <class T> Int Box<T>::hash_()
+template <class T> SNK_SMALL Int Box<T>::hash_()
 {
     SNK_DEF("__hash__", 6, Int);
 
@@ -60,7 +60,7 @@ template <class T> Int Box<T>::hash_()
 }
 
 // L9: def code(self) -> int:
-template <class T> Int Box<T>::code()
+template <class T> SNK_SMALL Int Box<T>::code()
 {
     SNK_DEF("code", 9, Int);
 
@@ -75,7 +75,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 template <class T> inline std::uint64_t hash_key(Box<T>* o) { return py::hash_key(o->hash_()); }
 template <class T> inline bool key_equal(Box<T>* a, Box<T>* b) { return py::py_eq(a, b); }
@@ -88,7 +88,7 @@ struct Two : Object {
     A x{};
 
     // L14: def __init__(self, x: A) -> None:
-    void init_(A x);
+    SNK_SMALL void init_(A x);
 
     Int hash_();
 
@@ -98,7 +98,7 @@ struct Two : Object {
 };
 
 // L14: def __init__(self, x: A) -> None:
-template <class A> void Two<A>::init_(A x)
+template <class A> SNK_SMALL void Two<A>::init_(A x)
 {
     this->x = py::stored<A>(this, x);
 }
@@ -111,7 +111,7 @@ template <class A> void Two<A>::trace_fields(py::Tracer& t) const
 template <class A> const py::GcType Two<A>::gc_type{sizeof(Two<A>), &py::trace_object<Two<A>>,
         nullptr, false, 0, &Two<A>::descriptor};
 template <class A> const py::Descriptor Two<A>::descriptor{"Two", nullptr, &Two<A>::gc_type,
-        "__main__", py::type_id("__main__", "Two"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Two"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Two<A>>};
 template <class A> inline std::uint64_t hash_key(Two<A>* o) { return py::hash_key(o->hash_()); }
 template <class A> inline bool key_equal(Two<A>* a, Two<A>* b) { return py::py_eq(a, b); }

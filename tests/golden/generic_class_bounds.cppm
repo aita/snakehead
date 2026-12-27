@@ -65,10 +65,10 @@ struct Gallery : Object {
     list<S> items{};
 
     // L24: def __init__(self, first: S) -> None:
-    void init_(S first);
+    SNK_SMALL void init_(S first);
 
     // L27: def add(self, s: S) -> None:
-    void add(S s);
+    SNK_SMALL void add(S s);
 
     // L30: def total(self) -> float:
     double total();
@@ -83,7 +83,7 @@ struct Gallery : Object {
 };
 
 // L24: def __init__(self, first: S) -> None:
-template <class S> void Gallery<S>::init_(S first)
+template <class S> SNK_SMALL void Gallery<S>::init_(S first)
 {
     SNK_DEF("__init__", 24, void);
 
@@ -91,7 +91,7 @@ template <class S> void Gallery<S>::init_(S first)
 }
 
 // L27: def add(self, s: S) -> None:
-template <class S> void Gallery<S>::add(S s)
+template <class S> SNK_SMALL void Gallery<S>::add(S s)
 {
     this->items.append(s);
 }
@@ -152,8 +152,8 @@ template <class S> void Gallery<S>::trace_fields(py::Tracer& t) const
 template <class S> const py::GcType Gallery<S>::gc_type{sizeof(Gallery<S>),
         &py::trace_object<Gallery<S>>, nullptr, false, 0, &Gallery<S>::descriptor};
 template <class S> const py::Descriptor Gallery<S>::descriptor{"Gallery", nullptr,
-        &Gallery<S>::gc_type, "__main__", py::type_id("__main__", "Gallery"), py::Kind::Class, 0,
-        py::object_offset_of<Gallery<S>>};
+        &Gallery<S>::gc_type, "__main__", py::type_id("__main__", "Gallery"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Gallery<S>>};
 
 // L47: class Tally[N: (int, float)]:
 template <class N>
@@ -163,25 +163,25 @@ struct Tally : Object {
     N total{};
 
     // L48: def __init__(self, start: N) -> None:
-    void init_(N start);
+    SNK_SMALL void init_(N start);
 
     // L51: def add(self, n: N) -> None:
-    void add(N n);
+    SNK_SMALL void add(N n);
 
     // L54: def over(self, limit: N) -> bool:
-    bool over(N limit);
+    SNK_SMALL bool over(N limit);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L48: def __init__(self, start: N) -> None:
-template <class N> void Tally<N>::init_(N start)
+template <class N> SNK_SMALL void Tally<N>::init_(N start)
 {
     this->total = py::stored<N>(this, start);
 }
 
 // L51: def add(self, n: N) -> None:
-template <class N> void Tally<N>::add(N n)
+template <class N> SNK_SMALL void Tally<N>::add(N n)
 {
     SNK_DEF("add", 51, void);
 
@@ -189,7 +189,7 @@ template <class N> void Tally<N>::add(N n)
 }
 
 // L54: def over(self, limit: N) -> bool:
-template <class N> bool Tally<N>::over(N limit)
+template <class N> SNK_SMALL bool Tally<N>::over(N limit)
 {
     SNK_DEF("over", 54, bool);
 
@@ -204,7 +204,7 @@ template <class N> void Tally<N>::trace_fields(py::Tracer& t) const
 template <class N> const py::GcType Tally<N>::gc_type{sizeof(Tally<N>), &py::trace_object<Tally<N>>,
         nullptr, false, 0, &Tally<N>::descriptor};
 template <class N> const py::Descriptor Tally<N>::descriptor{"Tally", nullptr, &Tally<N>::gc_type,
-        "__main__", py::type_id("__main__", "Tally"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Tally"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Tally<N>>};
 
 // L58: def main() -> None:

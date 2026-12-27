@@ -5,7 +5,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include <utility>
 #include <variant>
@@ -63,12 +62,7 @@ void snk_h_top()
     bytes tmp_6 = py::bytes_literal<"fooba">();  SNK_KEEP(tmp_6); SNK_GC();
     bytes tmp_7 = py::bytes_literal<"foobar">();  SNK_KEEP(tmp_7); SNK_GC();
 
-    list<Int> comp;  SNK_KEEP(comp);
-
-    for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
-
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 256, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_8 = bytes::of_ints(comp);  SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_CHECK_GC(5);
     std_base64::samples = py::stored_global<list<bytes>>(
             list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,

@@ -155,9 +155,54 @@ Qed.
 Definition forget (x : nat) (n : list fact) : list fact :=
   filter (fun f => negb (Nat.eqb (fact_local f) x)) n.
 
-(** The facts of [m] that [n] has too: what two ways to the same place both show. *)
+(** Whether local [x] may hold a value of kind [k], given the facts [n]. *)
+Definition kind_ok (n : list fact) (x : nat) (k : kind) : bool :=
+  forallb (fun f =>
+    match f with
+    | FIs y j => negb (Nat.eqb y x) || kind_eqb k j
+    | FIsNot y j => negb (Nat.eqb y x) || negb (kind_eqb k j)
+    end) n.
+
+Definition all_kinds : list kind := [VKInt; VKBool; VKNone; VKStr; VKFloat; VKTuple; VKRef; VKOther].
+
+(** Whether [n] leaves some local no kind: no store is so, and its branch never runs. *)
+Definition dead (n : list fact) : bool :=
+  existsb (fun g => forallb (fun k => negb (kind_ok n (fact_local g) k)) all_kinds) n.
+
+(** Whether the kinds [n] leaves the local of [f] are [f]'s too. *)
+Definition holds (n : list fact) (f : fact) : bool :=
+  existsb (fun g => Nat.eqb (fact_local g) (fact_local f)) n &&
+  forallb (fun k => negb (kind_ok n (fact_local f) k) || kind_ok [f] (fact_local f) k) all_kinds.
+
+(** Whether a store of which [n] holds is one of which [f] does. *)
+Definition implied (n : list fact) (f : fact) : bool := holds n f || dead n.
+Definition entails (n n' : list fact) : Prop := Forall (fun f => implied n f = true) n'.
+
+Definition fmem (f : fact) (l : list fact) : bool := existsb (fact_eqb f) l.
+
+(** What two ways to the same place both show: the facts of either that the other implies, and of a local
+    that each gives a kind, the kinds that neither gives it ([isinstance(x, (int, str))]: not None). *)
 Definition meet (m n : list fact) : list fact :=
-  filter (fun f => existsb (fact_eqb f) n) m.
+  let d1 := dead m in
+  let d2 := dead n in
+  let both := fun f => (holds m f || d1) && (holds n f || d2) in
+  filter both m ++ filter (fun f => both f && negb (fmem f m)) n ++
+  filter both (flat_map (fun f => match f with
+                                  | FIs x _ => if fmem f m && fmem f n then [] else map (FIsNot x) all_kinds
+                                  | FIsNot _ _ => []
+                                  end) (m ++ n)).
+
+Lemma meet_both m n f : In f (meet m n) -> implied m f = true /\ implied n f = true.
+Proof.
+  unfold meet. cbv zeta. intro H. apply in_app_or in H as [H | H]; [| apply in_app_or in H as [H | H]];
+    apply filter_In in H as [_ H]; [| apply andb_true_iff in H as [H _] |]; apply andb_true_iff in H; exact H.
+Qed.
+
+Lemma meet_l m n : entails m (meet m n).
+Proof. apply Forall_forall. intros f H. apply (meet_both _ _ _ H). Qed.
+
+Lemma meet_r m n : entails n (meet m n).
+Proof. apply Forall_forall. intros f H. apply (meet_both _ _ _ H). Qed.
 
 Fixpoint narrow (b : bool) (e : expr) : list fact :=
   match e with
@@ -199,14 +244,6 @@ Definition kind_ty (k : kind) : option ty :=
   | VKFloat => Some TFloat | VKTuple | VKRef | VKOther => None
   end.
 
-(** Whether local [x] may hold a value of kind [k], given the facts [n]. *)
-Definition kind_ok (n : list fact) (x : nat) (k : kind) : bool :=
-  forallb (fun f =>
-    match f with
-    | FIs y j => negb (Nat.eqb y x) || kind_eqb k j
-    | FIsNot y j => negb (Nat.eqb y x) || negb (kind_eqb k j)
-    end) n.
-
 (** Whether local [x] may hold a value of type [t], given the facts [n]. *)
 Definition compat (n : list fact) (x : nat) (t : ty) : bool := existsb (kind_ok n x) (tkinds t).
 
@@ -223,26 +260,14 @@ Fixpoint live_from (ks : list kind) (x : nat) (seen n : list fact) : list fact :
   end.
 Definition live (ks : list kind) (x : nat) (n : list fact) : list fact := live_from ks x [] n.
 
-Definition all_kinds : list kind := [VKInt; VKBool; VKNone; VKStr; VKFloat; VKTuple; VKRef; VKOther].
+Definition is_class (t : ty) : bool := match t with TClass _ => true | _ => false end.
 
-(** Whether [n] leaves some local no kind: no store is so, and its branch never runs. *)
-Definition dead (n : list fact) : bool :=
-  existsb (fun g => forallb (fun k => negb (kind_ok n (fact_local g) k)) all_kinds) n.
-
-(** Whether the kinds [n] leaves the local of [f] are [f]'s too. *)
-Definition holds (n : list fact) (f : fact) : bool :=
-  existsb (fun g => Nat.eqb (fact_local g) (fact_local f)) n &&
-  forallb (fun k => negb (kind_ok n (fact_local f) k) || kind_ok [f] (fact_local f) k) all_kinds.
-
-(** Whether a store of which [n] holds is one of which [f] does. *)
-Definition implied (n : list fact) (f : fact) : bool := holds n f || dead n.
-Definition entails (n n' : list fact) : Prop := Forall (fun f => implied n f = true) n'.
-
-(** What a value of type [t] in [x] shows of [x]: not None for an object, its kind for a plain value, a
-    list, a dict or a tuple. *)
+(** What a value of type [t] in [x] shows of [x]: not None for an object, of one class or of any of several (a
+    class with subclasses is their union), its kind for a plain value, a list, a dict or a tuple. *)
 Definition shown (x : nat) (t : ty) : list fact :=
   match t with
   | TClass _ => [FIsNot x VKNone]
+  | TUnion ts => if forallb is_class ts then [FIsNot x VKNone] else []
   | TInt => [FIs x VKInt] | TBool => [FIs x VKBool] | TNone => [FIs x VKNone]
   | TStr => [FIs x VKStr] | TFloat => [FIs x VKFloat]
   | TList _ | TDict _ _ => [FIs x VKRef] | TTuple _ => [FIs x VKTuple]
@@ -258,6 +283,21 @@ Definition assign_narrow (x : nat) (tx t : ty) (n : list fact) : list fact := to
 
 (** What [print] and an f-string take here: [int], [bool], [None] and [str] values. *)
 Definition printable (t : ty) : Prop := t = TInt \/ t = TBool \/ t = TNone \/ t = TStr.
+
+(** Whether a statement holds a [break] of the loop it is in. *)
+Fixpoint breaks (s : stmt) : bool :=
+  match s with
+  | Break => true
+  | If _ s1 s2 => existsb breaks s1 || existsb breaks s2
+  | Try body hs orelse fin =>
+    existsb breaks body || existsb (fun hd => existsb breaks (snd hd)) hs || existsb breaks orelse || existsb breaks fin
+  | _ => false
+  end.
+
+(** What the checker takes for the narrowing after [while c] of the invariant [inv]: that [c] does not hold, where
+    no [break] leaves the loop. (Another choice would be checked no less: [WT_While].) *)
+Definition while_out (c : expr) (body : list stmt) (inv : list fact) : list fact :=
+  if existsb breaks body then inv else narrow false c ++ inv.
 
 (** The locals a statement list assigns. *)
 Fixpoint assigned_stmt (s : stmt) : list nat :=
@@ -470,12 +510,14 @@ Inductive wt_stmt (ret : ty) : loop_ctx -> list fact -> stmt -> list fact -> boo
     (a1 = true \/ entails n1 n') ->
     (a2 = true \/ entails n2 n') ->
     wt_stmt ret lp n (If c s1 s2) n' (a1 && a2)
-| WT_While lp n inv c body nb ab :
+| WT_While lp n inv out c body nb ab :
     incl inv n ->
     wt_expr inv c TBool ->
-    wt_stmts ret (Some (inv, inv)) (narrow true c ++ inv) body nb ab ->
+    wt_stmts ret (Some (inv, out)) (narrow true c ++ inv) body nb ab ->
     (ab = true \/ incl inv nb) ->
-    wt_stmt ret lp n (While c body) inv false
+    incl out (narrow false c ++ inv) ->
+    wt_stmt ret lp n (While c body) out false
+    (** left where the test does not hold, or by a [break], which holds [out] too *)
 | WT_ForRange lp n inv x a b step body nb ab :
     nth_error locals x = Some TInt ->
     wt_expr n a TInt -> wt_expr n b TInt ->

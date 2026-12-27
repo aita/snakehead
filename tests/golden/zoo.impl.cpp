@@ -183,7 +183,7 @@ void main()
 
     py::stack<::snk::inventory::Stock> stock_obj;  SNK_KEEP(stock_obj);
     ::snk::geometry::vec::Vec a{1.0, 2.0};  SNK_KEEP(a);
-    ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x() + a.scaled(2.0);  SNK_KEEP(b); SNK_GC();
+    ::snk::geometry::vec::Vec b = ::snk::geometry::unit_x().operator+(a.scaled(2.0));  SNK_KEEP(b);
     py::print(b.x, b.y, ::snk::geometry::vec::dot(a, b),
             ::snk::geometry::vec::is_zero(::snk::geometry::vec::Vec{0.0, 0.0}),
             ::snk::geometry::vec::DIMENSIONS);  SNK_GC();
@@ -296,8 +296,9 @@ void Circle::trace_fields(py::Tracer& t) const
 const py::GcType Circle::gc_type{sizeof(Circle), &py::trace_object<Circle>,
         ::snk::geometry::shapes::Shape::gc_type.finalize, false, 0, &Circle::descriptor};
 const py::Descriptor Circle::descriptor{"Circle", &::snk::geometry::shapes::Shape::descriptor,
-        &Circle::gc_type, "__main__", py::type_id("__main__", "Circle"), py::Kind::Class, 0,
-        py::object_offset_of<Circle>, 1, py::ancestors<::snk::geometry::shapes::Shape>};
+        &Circle::gc_type, "__main__", py::type_id("__main__", "Circle"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Circle>, 1,
+        py::ancestors<::snk::geometry::shapes::Shape>};
 
 void guarded::trace_fields(py::Tracer& t) const
 {

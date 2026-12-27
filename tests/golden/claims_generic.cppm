@@ -27,7 +27,7 @@ inline constexpr const char* snk_file_ = "claims_generic.py";
 
 // L6: @noalloc
 // L7: def smaller[T: (int, str)](a: T, b: T) -> bool:
-template <class T> bool smaller(T a, T b)
+template <class T> SNK_SMALL bool smaller(T a, T b)
 {
     SNK_DEF("smaller", 7, bool);
 
@@ -36,12 +36,12 @@ template <class T> bool smaller(T a, T b)
 
 // L11: @noalloc
 // L12: def squared[T: float](a: T) -> float:
-template <class T> double squared(T a)
+template <class T> SNK_SMALL double squared(T a)
 {
     return a * a;
 }
 
-template <class T> double halved(T a);
+template <class T> SNK_SMALL double halved(T a);
 
 template <> inline double halved<Int>(Int a)
 {
