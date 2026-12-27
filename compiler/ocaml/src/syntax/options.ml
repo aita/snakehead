@@ -254,7 +254,7 @@ let other_form = Printf.sprintf "this is not written as the compiler reads it, s
 let no_option = Printf.sprintf "this names no option, so it does nothing: write `%s OPTION`" marker
 
 (* The comments of the marker that count, and what to say of those that look like one and do not *)
-let comments src =
+let comments = Parse.once @@ fun src ->
   let plain = marker ^ " dynamic" in
   (* the comments and blank lines before anything else: what a file with the marker alone has there *)
   let rec top line from acc =

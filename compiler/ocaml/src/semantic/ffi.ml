@@ -104,7 +104,7 @@ let read_build_file path : cmod =
   Syntax.Diag.file := path;
   let dir = Filename.dirname path in
   let file_text = Syntax.Parse.read_file path in
-  let m = Syntax.Parse.module_ file_text in
+  let m = Syntax.Parse.module_once file_text in
   let imported = ref false and builder = ref None in
   (* set_source("module", None), known before the declarations are read *)
   let no_source = List.exists (fun (s : A.stmt) -> match s.s with

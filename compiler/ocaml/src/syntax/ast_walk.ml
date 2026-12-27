@@ -199,10 +199,17 @@ let is_private n =
   let k = String.length n in
   k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
 
-(* A string annotation ("Node"), parsed as the expression it holds. *)
-let parse_string_annotation (loc : A.loc) s =
-  try Parse.expr_of_string s 0 (String.length s) 1 0
-  with Diag.Error (_, msg) -> Diag.error loc "invalid annotation %S: %s" s msg
+(* A string annotation ("Node"), parsed as the expression it holds. (Each text once: every str of a module is tried as one, in each
+   load of the program.) *)
+let parse_string_annotation : A.loc -> string -> A.expr =
+  let parsed = Hashtbl.create 64 in
+  fun loc s ->
+    let r = match Hashtbl.find_opt parsed s with
+      | Some r -> r
+      | None ->
+        let r = try Ok (Parse.expr_of_string s 0 (String.length s) 1 0) with Diag.Error (_, msg) -> Error msg in
+        Hashtbl.replace parsed s r; r in
+    match r with Ok e -> e | Error msg -> Diag.error loc "invalid annotation %S: %s" s msg
 
 (* -- definitions ------------------------------------------------------------------ *)
 
