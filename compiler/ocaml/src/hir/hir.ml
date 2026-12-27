@@ -711,6 +711,10 @@ let is_user_property (m : meth) =
 let has_decorator n (m : meth) =
   m.mhost = None && List.exists (fun (d : Syntax.Ast.expr) -> match d.desc with Syntax.Ast.Name k -> k = n | _ -> false) m.mast.decorators
 
+(** A parameter's default: of a method's **kwargs, [pdefault] is no such value but the name, self or cls, that a keyword
+    argument of a call may not have (Decl.plain_signature; the runtimes look when they bind dynamic code's calls) *)
+let default_of_param p = match p.pkind with KwArgs -> None | _ -> p.pdefault
+
 let is_static_method m = has_decorator "staticmethod" m
 let is_class_method m = has_decorator "classmethod" m
 let is_class_level m = is_static_method m || is_class_method m

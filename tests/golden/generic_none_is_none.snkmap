@@ -1,0 +1,126 @@
+snakehead-sourcemap 1
+file generic_none_is_none.cppm generic_none_is_none.py
+65 6 class C:
+77 86 class Box[T]:
+96 87 def __init__(self, v: T) -> None:
+98 88 self.v: T | None = v
+102 90 def empty(self) -> bool:
+104 91 return self.v is None
+108 93 def put(self, v: T) -> bool:
+110 94 self.v = v
+111 95 return self.v is None
+126 131 class Lazy[T]:
+143 132 def __init__(self, v: T) -> None:
+145 133 self.v = v
+146 134 self.got: T | None = None
+150 136 def get(self) -> T:
+154 137 self.got = self.v
+156 138 return self.got
+f 151 158 136 get
+174 81 def each[T](y: T) -> Iterator[T | None]:
+214 82 yield y
+224 83 yield None
+c 204 236 81 each
+275 119 def inner[T](y: T) -> Iterator[T]:
+315 120 yield y
+c 305 327 119 inner
+366 123 def outer[T](y: T) -> Iterator[T | None]:
+407 124 yield from inner(y)
+c 397 422 123 outer
+461 11 def tested[T](y: T) -> str:
+465 12 x: T | None = y
+466 13 z = x if x is not None else None
+467 14 return f"{x is None} {x is not None} {z is None}"
+f 462 468 11 tested
+471 17 def matched[T](y: T) -> str:
+473 18 x: T | None = y
+474 20 case None:
+475 21 return "none"
+477 23 return "some"
+482 26 def first[T](xs: list[T], d: T | None = None) -> T | None:
+486 27 for x in xs:
+487 28 return x
+489 29 return d
+f 483 490 26 first
+493 32 def has[T](xs: list[T]) -> bool:
+498 33 return first(xs) is not None
+f 494 500 32 has
+503 36 def in_list[T](y: T) -> str:
+507 37 xs: list[T | None] = [y]
+508 38 xs.append(y)
+510 39 n = sum(1 for a in xs if a is None)
+518 40 return f"{xs[0] is None} {None in xs} {n}"
+f 504 522 36 in_list
+525 43 def in_dict[T](y: T) -> str:
+529 44 d: dict[str, T | None] = {"a": y, "b": None}
+531 45 n = 0
+532 46 for v in d.values():
+535 47 if v is None:
+536 48 n += 1
+541 49 return f"{d['a'] is None} {d.get('a', None) is None} {n}"
+f 526 544 43 in_dict
+547 52 def in_tuple[T](y: T) -> str:
+551 53 t: tuple[T | None, int] = (y, 1)
+552 54 a, _ = t
+554 55 return f"{a is None} {t[0] is None}"
+f 548 555 52 in_tuple
+558 58 def by_next[T](y: T) -> str:
+562 59 it = iter([y])
+563 60 a = next(it, None)
+564 61 b = next(it, None)
+565 62 return f"{a is None} {b is None}"
+f 559 566 58 by_next
+569 68 def put(v: T) -> None:
+579 70 x = v
+588 65 def in_closure[T](y: T) -> str:
+593 66 x: T | None = None
+595 68 def put(v: T) -> None:
+597 72 a = x is None
+598 73 put(y)
+599 74 return f"{a} {x is None}"
+f 589 600 65 in_closure
+603 77 def none_of[T](*xs: T | None) -> int:
+608 78 return sum(1 for x in xs if x is None)
+f 604 615 77 none_of
+618 98 def in_field[T](a: T, b: T) -> str:
+622 99 box = Box(a)
+624 100 return f"{box.empty()} {box.put(b)} {box.put(a)}"
+f 619 628 98 in_field
+631 103 def shown[T](x: T, y: T) -> None:
+640 104 print(tested(x), matched(x), has([x]), in_list(x), in_dict(x), in_tuple(x), in_field(x, y), sep=" | ")
+652 105 print("   ", by_next(x), in_closure(x), none_of(x, y), none_of(x, None), [a is None for a in each(x)], sep=" | ")
+f 632 671 103 shown
+677 112 def through_local[T](y: T) -> T:
+679 114 x: T | None = None
+680 115 x = y
+681 116 return x
+685 127 def handed_on[T](y: T) -> str:
+690 128 return str([a is None for a in outer(y)])
+f 686 699 127 handed_on
+file generic_none_is_none.impl.cpp generic_none_is_none.py
+27 7 def __init__(self, n: int) -> None:
+29 8 self.n = n
+33 108 def told(a: int | None) -> str:
+38 109 return "none" if a is None else str(a)
+f 34 46 108 told
+49 141 def read_back(n: int | None, c: C | None) -> None:
+58 142 print(told(through_local(n)), through_local(c) is None, told(Lazy(n).get()), Lazy(C(3)).get().n)
+68 143 print(handed_on(n), handed_on(c))
+f 50 72 141 read_back
+75 145 def main() -> None:
+79 146 ints: list[int | None] = [None, 0, 4]
+81 147 objs: list[C | None] = [None, C(1), None]
+82 148 mixed: list[int | str | None] = [None, "", 3]
+88 149 for i in range(3):
+92 150 shown(ints[i], ints[i - 1])
+96 151 shown(objs[i], objs[i - 1])
+99 152 shown(mixed[i], mixed[i - 1])
+103 153 shown(1, 2)
+104 154 shown("a", "")
+106 155 print(first(ints), first(ints[1:]), first(mixed[:0]), has(objs))
+120 156 print(first(objs) is None, first([C(1)]) is None, first(objs[1:]) is None)
+129 157 read_back(None, None)
+130 158 read_back(7, C(1))
+f 76 132 145 main
+135 161 main()
+f 136 140 1 <module>

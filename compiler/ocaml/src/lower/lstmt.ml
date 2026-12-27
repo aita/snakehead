@@ -1266,6 +1266,10 @@ and lreturn fx sx (s : stmt) (x : expr option) split =
   if not sx.in_lambda then begin
     match x with
     | None -> [ C.s ~src:s.id (C.Return (if fx.is_exit then Some (C.Id "false") else None)) ]
+    (* None read from where it is held (d[k] of a dict[str, None]): no value of the function's *)
+    | Some ({ e = Index _ | Local _ | Field _ | IfExp _ | Const _; _ } as x) when x.ty = TNone && fx.ret = TNone && not fx.is_exit ->
+      let pre, c = lexpr fx sx x in
+      split (pre @ [ C.s (C.ExprS (C.Call (C.Id "static_cast<void>", [ c ]))) ]) [] @ lreturn fx sx s None split
     | Some x ->
       let pre, init =
         match x.e with
@@ -1345,9 +1349,9 @@ and lguard fx sx (s : stmt) =
       let t = match m.ty with
         (* (a base's `-> Self`: the base's type, which the body reads as the manager's: Check.check_with) *)
         | TClass c when mentions_self enter.msig.ret && generic_of c != generic_of enter.mcls ->
-          cty (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
-        | TClass c -> cty (Semantic.Types.member_ty c enter.msig.ret)
-        | _ -> cty enter.msig.ret in
+          ret_cty (Semantic.Types.member_ty (as_seen_from c enter.mcls) enter.msig.ret)
+        | TClass c -> ret_cty (Semantic.Types.member_ty c enter.msig.ret)
+        | _ -> ret_cty enter.msig.ret in
       let name, into_global = match v with
         | Some v when v.vglobal <> None ->
           (* a module variable: the guard's parameter is stored into it first *)

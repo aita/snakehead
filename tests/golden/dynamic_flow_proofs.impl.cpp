@@ -477,9 +477,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (Any) tmp_1, (IE*) self_1, (Any) _dyncls_IE_members_1,
-            (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_SE_members_1, (Any) tmp_4,
-            (list<Any>) comp, (py::shadow::ErasedWide) held, (Other*) o, (N*) value_1,
-            (Any) through_an_else_1, (Box*) none_1, (Box*) none_2);
+            (IE*) ie_1, (Any) tmp_2, (Any) _add_1, (Any) tmp_3, (Any) _dyncls_SE_members_1,
+            (SE*) se_1, (Any) tmp_4, (list<Any>) comp, (py::shadow::ErasedWide) held, (Other*) o,
+            (N*) value_1, (Any) through_an_else_1, (Box*) none_1, (Box*) none_2);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
@@ -500,8 +500,9 @@ void snk_h_top()
     IE* self_1 = py::class_object<IE>();  SNK_KEEP(self_1); SNK_GC();
     Any _dyncls_IE_members_1 = dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_IE_members_1);
-    Any tmp_2 = py::box(py::init(py::make<IE>(), py::box(str("A")), py::box(Int(1))));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
+    IE* ie_1 = py::init_rooted(py::make<IE>(), py::box(str("A")), py::box(Int(1)));
+            SNK_KEEP(ie_1); SNK_CHECK_GC(10);
+    Any tmp_2 = py::box(ie_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     Any _add_1 = IE::_add_(_dyncls_IE_members_1, tmp_2);  SNK_KEEP(_add_1); SNK_CHECK(10);
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A = py::stored_global<Any>(_add_1);  SNK_CHECK(10);
     dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_A = true;
@@ -509,7 +510,7 @@ void snk_h_top()
     // L13: class SE(StrEnum):
     //          A = "x"
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_3); SNK_DROP(_add_1, _dyncls_IE_members_1, self_1, tmp_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(_add_1, _dyncls_IE_members_1, ie_1, self_1, tmp_1, tmp_2);
             SNK_CHECK_GC(13);
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_3);
             SNK_DROP(tmp_3); SNK_CHECK(13);
@@ -519,8 +520,9 @@ void snk_h_top()
     SE* self_2 = py::class_object<SE>();  SNK_GC();
     Any _dyncls_SE_members_1 = dynamic_flow_proofs::snk_u_Zudyncls_SEZd_ZuZumembers_Zu;
             SNK_KEEP(_dyncls_SE_members_1);
-    Any tmp_4 = py::box(py::init(py::make<SE>(), py::box(str("A")), py::box(str("x"))));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(14);
+    SE* se_1 = py::init_rooted(py::make<SE>(), py::box(str("A")), py::box(str("x")));
+            SNK_KEEP(se_1); SNK_CHECK_GC(14);
+    Any tmp_4 = py::box(se_1);  SNK_KEEP(tmp_4); SNK_DROP(se_1); SNK_CHECK_GC(14);
     Any _add_2 = SE::_add_(_dyncls_SE_members_1, tmp_4);
             SNK_DROP(_dyncls_SE_members_1, tmp_4); SNK_CHECK(14);
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(_add_2);  SNK_CHECK(14);

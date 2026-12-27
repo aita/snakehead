@@ -1716,6 +1716,31 @@ str part_of(const str& s, std::int64_t a, std::int64_t b)
     return str(t.substr(static_cast<std::size_t>(a), static_cast<std::size_t>(b - a)));
 }
 
+std::int64_t json_plain_end(const str& s, std::int64_t at, bool controls)
+{
+    const std::string_view t = s.view();
+    const char* const p = t.data();
+    const std::size_t n = t.size();
+    std::size_t i = static_cast<std::size_t>(at);
+    const auto ends = [&](unsigned char c) { return c == '"' || c == '\\' || (controls && c < 0x20); };
+    // eight bytes at a time: the high bit of a byte of `found` is set where it may be one that ends the run (a byte
+    // above the first that does may be marked wrongly, by the borrow; the bytes are then asked one by one)
+    constexpr std::uint64_t ones = 0x0101010101010101, highs = 0x8080808080808080;
+    const std::uint64_t below = controls ? ones * 0x20 : 0;
+    for (; i + 8 <= n; i += 8) {
+        std::uint64_t w;
+        std::memcpy(&w, p + i, 8);
+        const std::uint64_t quote = w ^ (ones * '"'), slash = w ^ (ones * '\\');
+        const std::uint64_t found = ((quote - ones) & ~quote) | ((slash - ones) & ~slash) | ((w - below) & ~w);
+        if ((found & highs) != 0)
+            break;
+    }
+    for (; i < n; i++)
+        if (ends(static_cast<unsigned char>(p[i])))
+            break;
+    return static_cast<std::int64_t>(i);
+}
+
 }  // namespace re
 
 }  // namespace snakehead

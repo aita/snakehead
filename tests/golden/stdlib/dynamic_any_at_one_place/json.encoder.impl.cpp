@@ -644,9 +644,7 @@ void Writer_::value(Any o, Any level)
                             //           self.unmark(markerid)
                             bool or_1 = py::any_is_list(o);  SNK_GC();
                             if (!or_1) {
-                                bool tmp_8 = py::dyn::as_bool(
-                                        py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                                        {o, py::box(str("tuple"))}));  SNK_CHECK_GC(312);
+                                bool tmp_8 = py::dyn::is_tuple_value(o);  SNK_CHECK(312);
                                 or_1 = tmp_8;
                             }
                             if (or_1) {

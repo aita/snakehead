@@ -382,9 +382,9 @@ JOBS = [
         some("--cc", "clang", "--store-entry", "--assert-ranges", turn=(1,)),
     ]),
     # the microcontroller boards still build (gba, qemu-mps2; not the PlayStation's or the Pico's): nothing is run
-    Job("boards", BY_HAND, BOARDS, [py("tests/mcu_build_test.py")]),
+    Job("boards", WEEK, BOARDS, [py("tests/mcu_build_test.py")]),
 ]
-assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, SAMPLE, NIGHT, *TURN, WEEK, BY_HAND}
+assert len({j.name for j in JOBS}) == len(JOBS) and {j.set for j in JOBS} == {PUSH, SAMPLE, NIGHT, *TURN, WEEK} | ({BY_HAND} & {j.set for j in JOBS})
 
 
 # -- the matrix --------------------------------------------------------------------------------

@@ -847,14 +847,19 @@ Codec codec_named(std::string_view name)
     return Codec::Unknown;
 }
 
-// The arguments, as CPython takes them: neither holds a NUL (ValueError), then the codec is
+// The arguments, as CPython takes them: neither holds a surrogate (UnicodeEncodeError) or a NUL (ValueError), then the codec is
 // looked up (LookupError: unknown encoding). Codec::Unknown with the error pending.
 Codec named_codec(const str& encoding, const str& errors)
 {
     const std::string_view e = encoding.view();
-    if (e.find('\0') != std::string_view::npos || errors.view().find('\0') != std::string_view::npos) {
-        raise_kind(FaultKind::ValueError, "embedded null character");
-        return Codec::Unknown;
+    for (const str* const name : {&encoding, &errors}) {
+        (void)encode_utf8_with(*name, Handler::Strict, "strict");   // (as a C string: UnicodeEncodeError for a surrogate)
+        if (raised())
+            return Codec::Unknown;
+        if (name->view().find('\0') != std::string_view::npos) {
+            raise_kind(FaultKind::ValueError, "embedded null character");
+            return Codec::Unknown;
+        }
     }
     const Codec c = codec_named(e);
     if (c == Codec::Unknown)

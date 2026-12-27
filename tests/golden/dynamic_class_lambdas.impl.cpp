@@ -521,7 +521,7 @@ list<Any> g(Any q)
     Any tmp_16 = py::box(
             py::line_arg(item_1));  SNK_KEEP(tmp_16); SNK_GC();
     Any tmp_17 = py::dyn::neg(q);  SNK_KEEP(tmp_17); SNK_CHECK(76);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(26), "", {q});  SNK_KEEP(tmp_18); SNK_CHECK_GC(77);
+    Any tmp_18 = py::dyn::absolute(q);  SNK_KEEP(tmp_18); SNK_CHECK(77);
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "reversed", {q});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(78);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list", {tmp_19});
@@ -1420,7 +1420,7 @@ static const py::dyn::Param snk_dyn_L_params0_[] = {{"a0", 0, false}};
 static const py::dyn::Param snk_dyn_L_params3_[] = {{"a0", 0, false}};
 static const py::dyn::Param snk_dyn_L_params4_[] = {{"a0", 0, false}};
 static const py::dyn::Param snk_dyn_L_params5_[] = {{"a0", 0, false}};
-static const py::dyn::Param snk_dyn_L_params6_[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, false}};
+static const py::dyn::Param snk_dyn_L_params6_[] = {{"_dyn_a", 3, false}, {"_dyn_k", 4, true}};
 static const py::dyn::Param snk_dyn_L_params8_[] = {{"a0", 0, false}};
 static const py::dyn::Method snk_dyn_L_methods_[] = {
     {"__eq__", snk_dyn_L_params0_, 1,

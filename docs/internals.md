@@ -460,8 +460,8 @@ python .github/ci/ci.py run runtime-clang --repeat 20
 - **Outside suites.** `typing_suite` runs on each push (in `programs-clang`), and with `pypy_apptests` in the night's `suites`; `pypy_apptests --engine cpp` in every third (`suites-cpp`). Their
   files are fetched at a commit the tools name and kept in the CI's cache. Where that fetch fails a push skips the suite, with a warning
   on the run (`--skip-unfetched`); the night's job, which a release has too, fails.
-- **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
-  run) is in no set: it runs where its name is asked for.
+- **The boards.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
+  run, and the size of the smallest) is of the week's set, which a release has too.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several
   machines, and each machine among its processors.
 - **The proofs** (`formal/README.md`): each push runs the checks extracted from them on every test

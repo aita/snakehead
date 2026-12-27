@@ -768,7 +768,8 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
     (Effects: resuming a map's iterator may raise what its function's type may).
   - `zip()` (`snakehead::zip_iter`) gives tuples of its sources' elements, taken in order, and
     stops at the first source that ends (an element taken before it from an earlier source is
-    dropped, as in CPython); `strict=` is not supported yet. `enumerate()`
+    dropped, as in CPython); `strict=` is for dynamic code
+    alone yet. `enumerate()`
     (`snakehead::enumerate_iter`) gives `(count, element)` pairs, its `start` (positional or
     `start=`) an int. **`for t in enumerate(xs, start)`**, in a loop or a comprehension, makes no
     iterator: it is a loop over `xs` itself (any `for` source: a range, a dict's view, a

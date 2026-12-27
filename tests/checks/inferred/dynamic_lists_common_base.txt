@@ -1,0 +1,13 @@
+dynamic_lists_common_base.py:9: def Item.step(self, n: Any) -> Any
+dynamic_lists_common_base.py:14: def Special.step(self, n: Any) -> Any
+dynamic_lists_common_base.py:19: def Other.step(self, n: Any) -> Any
+dynamic_lists_common_base.py:27: def Apart.step(self, n: Any) -> Any
+dynamic_lists_common_base.py:31: def poke(o: Any, name: str) -> Any
+dynamic_lists_common_base.py:35: def base_first(n: int) -> list[Any]
+dynamic_lists_common_base.py:36: items: list[Item]
+dynamic_lists_common_base.py:46: def base_last(n: int) -> list[Any]
+dynamic_lists_common_base.py:47: items: list[Item]
+dynamic_lists_common_base.py:54: def siblings(n: int) -> list[Any]
+dynamic_lists_common_base.py:55: items: list[Item]
+dynamic_lists_common_base.py:62: def unrelated(n: Any) -> list[Any]
+dynamic_lists_common_base.py: 32 names without hints: 17 are Any (parameters 8 of 12, results 5 of 9, locals 2 of 9, fields 2 of 2), 4 hold Any items

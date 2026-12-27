@@ -344,14 +344,14 @@ const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
         py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<P>, 0, nullptr,
         &P_table_};
 // the names of class N for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_N_params0_[] = {{"_dyn_kw", 4, false}};
+static const py::dyn::Param snk_dyn_N_params0_[] = {{"_dyn_kw", 4, true}};
 static const py::dyn::Method snk_dyn_N_methods_[] = {
     {"__init__", snk_dyn_N_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();
         static_cast<N*>(o)->init_(a0_); return Any(); }},
 };
-static const py::dyn::Param snk_dyn_N_init_[] = {{"_dyn_kw", 4, false}};
+static const py::dyn::Param snk_dyn_N_init_[] = {{"_dyn_kw", 4, true}};
 static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, snk_dyn_N_methods_, 1,
         nullptr, 0, [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; },
         snk_dyn_N_init_, 1,

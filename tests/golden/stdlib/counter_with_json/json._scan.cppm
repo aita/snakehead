@@ -41,7 +41,7 @@ Int _hex_digit(Int c);
 
 export namespace snk::json::_scan {
 
-// L36: class ScanError(Exception):
+// L42: class ScanError(Exception):
 // The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
 // value starts at pos (CPython's StopIteration, whose message its caller gives).
 struct ScanError : Exception {
@@ -50,13 +50,13 @@ struct ScanError : Exception {
     str msg{};
     Int pos{};
 
-    // L40: def __init__(self, msg: str, pos: int) -> None:
+    // L46: def __init__(self, msg: str, pos: int) -> None:
     SNK_SMALL void init_(str msg, Int pos);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L56: class Scanner:
+// L62: class Scanner:
 struct Scanner : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -110,7 +110,10 @@ namespace snk::json::_scan {
 // L33: def _part_of(s: str, a: i64, b: i64, /) -> str:
 SNK_SMALL str _part_of(str s, std::int64_t a, std::int64_t b);
 
-// L46: def _hex_digit(c: int) -> int:
+// L39: def _plain_end(s: str, at: i64, controls: bool, /) -> i64:
+SNK_SMALL std::int64_t _plain_end(str s, std::int64_t at, bool controls);
+
+// L52: def _hex_digit(c: int) -> int:
 SNK_SMALL Int _hex_digit(Int c);
 
 }  // namespace snk::json::_scan

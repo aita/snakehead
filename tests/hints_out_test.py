@@ -136,7 +136,8 @@ REFUSED: dict[str, str] = {
     "cases/empty_constructors": "`...` as a value",
     "cases/generator_kept_elsewhere": "next() of a generator expression",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/generic_optional_generators", "cases/generic_optional_none",
-                     "cases/protocol_generic", "cases/protocol_left_out", "vm/cases/generic_optional_none"), GENERIC),
+                     "cases/protocol_generic", "cases/protocol_left_out", "vm/cases/generic_optional_none",
+                     "cases/generic_none_is_none"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

@@ -484,39 +484,39 @@ l 920 924
 1004 251 if hasattr(y, '__setstate__'):
 1008 252 y.__setstate__(state)
 1014 254 if isinstance(state, tuple) and len(state) == 2:
-1024 255 state, slotstate = state
-1029 257 slotstate = None
-1031 258 if state is not None:
-1035 259 for key, value in state.items():
-1043 260 __put__(y, key, value)
-1048 261 if slotstate is not None:
-1052 262 for key, value in slotstate.items():
-1061 263 __put__(y, key, value)
-1071 265 if listiter is not None:
-1079 266 if deep:
-1085 267 for item in listiter:
-1088 268 item = _deepcopy(item, memo)
-1089 269 y.append(item)
-1096 271 for item in listiter:
-1099 272 y.append(item)
-1105 273 if dictiter is not None:
-1114 274 if deep:
-1121 275 for key, value in dictiter:
-1127 276 key = _deepcopy(key, memo)
-1128 277 value = _deepcopy(value, memo)
-1129 278 y[key] = value
-1136 280 for key, value in dictiter:
-1142 281 y[key] = value
-1148 282 return y
-1156 285 def replace(obj: Any, /, **changes: Any) -> Any:
-1160 286 """Return a new object replacing specified fields with new values.
-1162 291 func = getattr(obj, '__replace__', None)
-1164 292 if func is None:
-1166 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1172 294 return func(**changes)
-1180 0 
-1184 68 error = Error   # backward compatibility
-1189 0 
+1022 255 state, slotstate = state
+1027 257 slotstate = None
+1029 258 if state is not None:
+1033 259 for key, value in state.items():
+1041 260 __put__(y, key, value)
+1046 261 if slotstate is not None:
+1050 262 for key, value in slotstate.items():
+1059 263 __put__(y, key, value)
+1069 265 if listiter is not None:
+1077 266 if deep:
+1083 267 for item in listiter:
+1086 268 item = _deepcopy(item, memo)
+1087 269 y.append(item)
+1094 271 for item in listiter:
+1097 272 y.append(item)
+1103 273 if dictiter is not None:
+1112 274 if deep:
+1119 275 for key, value in dictiter:
+1125 276 key = _deepcopy(key, memo)
+1126 277 value = _deepcopy(value, memo)
+1127 278 y[key] = value
+1134 280 for key, value in dictiter:
+1140 281 y[key] = value
+1146 282 return y
+1154 285 def replace(obj: Any, /, **changes: Any) -> Any:
+1158 286 """Return a new object replacing specified fields with new values.
+1160 291 func = getattr(obj, '__replace__', None)
+1162 292 if func is None:
+1164 293 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1170 294 return func(**changes)
+1178 0 
+1182 68 error = Error   # backward compatibility
+1187 0 
 file dynamic_deque_values.cppm dynamic_deque_values.py
 32 24 class Hist(deque):
 72 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
@@ -542,103 +542,103 @@ f 79 89 12 ext
 f 93 109 14 mut
 112 19 def m(x):
 117 21 case [a, b]: return a, b
-140 22 case _: return "no"
-142 20 match x:
-f 113 143 19 m
-145 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-f 146 157 10 <lambda>
-f 160 167 10 <lambda>
-f 170 177 10 <lambda>
-f 180 187 10 <lambda>
-f 190 202 10 <lambda>
-f 205 213 10 <lambda>
-f 216 228 10 <lambda>
-230 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-f 231 238 11 <lambda>
-f 241 248 11 <lambda>
-f 251 258 11 <lambda>
-f 261 272 11 <lambda>
-274 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-f 275 284 13 <lambda>
-f 287 303 13 <lambda>
-f 306 316 13 <lambda>
-f 319 334 13 <lambda>
-f 337 352 13 <lambda>
-f 355 370 13 <lambda>
-372 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-f 373 382 16 <lambda>
-f 385 394 16 <lambda>
-f 397 405 16 <lambda>
-f 408 417 16 <lambda>
-f 420 443 16 <lambda>
-446 3 from collections import deque
-473 4 ds = [deque([1, 2, 3]), None, "a"]
-480 5 d = ds[0]
-484 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 487
-488 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 493
-494 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 499
-500 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 505
-506 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 511
-512 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 517
-518 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-g 523
-524 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
-528 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 531
-532 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 537
-538 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 543
-544 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-g 554
-555 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
-560 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 565
-566 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 571
-572 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 577
-578 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 583
-584 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 589
-590 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 595
-596 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-g 601
-602 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
-607 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 612
-613 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 618
-619 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 624
-625 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 630
-631 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 636
-637 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-g 642
-643 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
-645 17 a, *b = d
-654 18 print(a, b, [*d], max(deque([3, 1])), sorted(deque("cab")), "".join(deque("xy")), dict(deque([(1, 2)])), set(deque([1])), tuple(d))
-703 23 print(m(deque([1, 2])), m(d))
-713 27 h = Hist(2)
-716 28 for i in range(4): h.append(i)
-727 29 print(h, h.k, isinstance(h, deque), h.maxlen)
-733 30 import copy
-735 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
-746 32 print(len(c) - len(d), e[0] == d, e[0] is d)
-755 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
-f 447 804 1 <module>
-808 3 from collections import deque
-g 903
-904 3 from collections import deque
-g 906
-907 3 from collections import deque
+138 22 case _: return "no"
+140 20 match x:
+f 113 141 19 m
+143 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+f 144 155 10 <lambda>
+f 158 165 10 <lambda>
+f 168 175 10 <lambda>
+f 178 185 10 <lambda>
+f 188 200 10 <lambda>
+f 203 211 10 <lambda>
+f 214 226 10 <lambda>
+228 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+f 229 236 11 <lambda>
+f 239 246 11 <lambda>
+f 249 256 11 <lambda>
+f 259 270 11 <lambda>
+272 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+f 273 282 13 <lambda>
+f 285 301 13 <lambda>
+f 304 314 13 <lambda>
+f 317 332 13 <lambda>
+f 335 350 13 <lambda>
+f 353 368 13 <lambda>
+370 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+f 371 380 16 <lambda>
+f 383 392 16 <lambda>
+f 395 403 16 <lambda>
+f 406 415 16 <lambda>
+f 418 441 16 <lambda>
+444 3 from collections import deque
+471 4 ds = [deque([1, 2, 3]), None, "a"]
+478 5 d = ds[0]
+482 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 485
+486 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 491
+492 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 497
+498 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 503
+504 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 509
+510 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 515
+516 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+g 521
+522 10 show(lambda: d + deque([1])); show(lambda: d + [1]); show(lambda: d * 2); show(lambda: 2 * d); show(lambda: d < deque([1, 3])); show(lambda: d == [1, 2, 3]); show(lambda: d != deque([1, 2, 3]))
+526 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 529
+530 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 535
+536 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 541
+542 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+g 552
+553 11 show(lambda: d["a"]); show(lambda: d[9]); show(lambda: d[-1]); show(deque, 5); show(deque, [1], -1); show(lambda: deque([1, 2], maxlen=1))
+558 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 563
+564 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 569
+570 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 575
+576 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 581
+582 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 587
+588 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 593
+594 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+g 599
+600 13 show(ext); show(lambda: list(reversed(d))); show(lambda: d.insert(1, "x") or d); show(lambda: d.remove(9)); show(lambda: d.remove(2) or d); show(lambda: d.reverse() or d); show(lambda: d.rotate(-2) or d)
+605 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 610
+611 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 616
+617 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 622
+623 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 628
+629 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 634
+635 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+g 640
+641 16 show(mut); show(lambda: deque().pop()); show(lambda: deque().popleft()); show(lambda: d.index(77)); show(lambda: repr(type(d))); show(lambda: (3 in d, "q" in d, len(d), bool(deque())))
+643 17 a, *b = d
+652 18 print(a, b, [*d], max(deque([3, 1])), sorted(deque("cab")), "".join(deque("xy")), dict(deque([(1, 2)])), set(deque([1])), tuple(d))
+701 23 print(m(deque([1, 2])), m(d))
+711 27 h = Hist(2)
+714 28 for i in range(4): h.append(i)
+725 29 print(h, h.k, isinstance(h, deque), h.maxlen)
+731 30 import copy
+733 31 c = copy.copy(d); c.append(1); e = copy.deepcopy(ds)
+744 32 print(len(c) - len(d), e[0] == d, e[0] is d)
+753 33 del d[0]; del d[-1]; d[0] = "z"; print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0], list(enumerate(d))[0])
+f 445 802 1 <module>
+806 3 from collections import deque
+g 901
+902 3 from collections import deque
+g 904
+905 3 from collections import deque

@@ -473,3 +473,116 @@ def _decimal_sqrt_of_frac(n, m, Decimal):
     if 4 * n * (dr * dm) ** 2 < m * (dr * nm + dm * nr) ** 2:
         return minus
     return root
+
+
+def _real(x):
+    """x as a float, as C code reads a number: an int, a float, or what has __float__ or __index__."""
+    if isinstance(x, float):
+        return x
+    if isinstance(x, int) or hasattr(x, "__float__") or hasattr(x, "__index__"):
+        return float(x)
+    raise TypeError(f"must be real number, not {type(x).__name__}")
+
+
+def _dot(p, q):
+    """math.sumprod of ints and floats: the exact sum of the products, rounded once"""
+    num = 0
+    den = 1
+    for i in range(len(p)):
+        product = float(p[i]) * float(q[i])
+        if math.isinf(product) or math.isnan(product):
+            return math.fsum([_real(p[k]) * _real(q[k]) for k in range(len(p))])
+        a, b = p[i].as_integer_ratio()
+        c, d = q[i].as_integer_ratio()
+        num, den = num * b * d + a * c * den, den * b * d
+        g = math.gcd(num, den)
+        num //= g
+        den //= g
+    return num / den
+
+
+def fmean(data, weights=None):
+    """Convert data to floats and compute the arithmetic mean.
+
+    This runs faster than the mean() function and it always returns a float.
+    If the input dataset is empty, it raises a StatisticsError.
+
+    >>> fmean([3.5, 4.0, 5.25])
+    4.25
+    """
+    if weights is None:
+        values = [_real(x) for x in data]
+        if not values:
+            raise statistics.StatisticsError("fmean requires at least one data point")
+        return math.fsum(values) / len(values)
+    data = list(data)
+    weights = list(weights)
+    if len(data) != len(weights):
+        raise statistics.StatisticsError("data and weights must be the same length")
+    if all(isinstance(x, (int, float)) for x in data + weights):
+        num = _dot(data, weights)
+    else:
+        num = 0
+        for i in range(len(data)):
+            num = num + data[i] * weights[i]
+    den = math.fsum([_real(x) for x in weights])
+    if not den:
+        raise statistics.StatisticsError("sum of weights must be non-zero")
+    return num / den
+
+
+def geometric_mean(data):
+    """Convert data to floats and compute the geometric mean.
+
+    Raises a StatisticsError if the input dataset is empty
+    or if it contains a negative value.
+
+    Returns zero if the product of inputs is zero.
+
+    >>> round(geometric_mean([54, 24, 36]), 9)
+    36.0
+    """
+    n = 0
+    found_zero = False
+    logs = []
+    for x in data:
+        n += 1
+        if x > 0.0 or math.isnan(_real(x)):
+            logs.append(math.log(_real(x)))
+        elif x == 0.0:
+            found_zero = True
+        else:
+            raise statistics.StatisticsError("No negative inputs allowed", x)
+    if not n:
+        raise statistics.StatisticsError("Must have a non-empty dataset")
+    total = math.fsum([_real(x) for x in logs])
+    if math.isnan(total):
+        return math.nan
+    if found_zero:
+        return math.nan if total == math.inf else 0.0
+    return math.exp(total / n)
+
+
+def median_grouped(data, interval=1.0):
+    """Estimates the median for numeric data binned around the midpoints
+    of consecutive, fixed-width intervals.
+    """
+    data = sorted(data)
+    n = len(data)
+    if not n:
+        raise statistics.StatisticsError("no median for empty data")
+    # the midpoint of the class interval, and where its values are in the data
+    x = data[n // 2]
+    i = 0
+    while i < n and data[i] < x:
+        i += 1
+    j = i
+    while j < n and not x < data[j]:
+        j += 1
+    try:
+        interval = float(interval)
+        x = float(x)
+    except ValueError:
+        raise TypeError("Value cannot be converted to a float")
+    L = x - interval / 2.0  # the lower limit of the median interval
+    return L + interval * (n / 2 - i) / (j - i)

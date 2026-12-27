@@ -100,7 +100,7 @@ SNK_SMALL double kept(double x, Int n);
 Any grouped(list<Int> xs);
 
 // L59: def again(y, *rest, k=2):
-SNK_SMALL Any again(Int y, tuple_of<Any> _dyn_rest, Int k = 2);
+SNK_SMALL Any again(Any y, tuple_of<Any> _dyn_rest, Any k = py::box(Int(2)));
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

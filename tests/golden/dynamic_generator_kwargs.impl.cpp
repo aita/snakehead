@@ -1089,11 +1089,11 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 // the names of class S for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_S_params0_[] =
-        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"b", 2, true}, {"_dyn_kw", 4, false}};
-static const py::dyn::Param snk_dyn_S_params1_[] = {{"_dyn_kw", 4, false}};
-static const py::dyn::Param snk_dyn_S_params2_[] = {{"_dyn_kw", 4, false}};
+        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"b", 2, true}, {"_dyn_kw", 4, true}};
+static const py::dyn::Param snk_dyn_S_params1_[] = {{"_dyn_kw", 4, true}};
+static const py::dyn::Param snk_dyn_S_params2_[] = {{"_dyn_kw", 4, true}};
 static const py::dyn::Param snk_dyn_S_params3_[] = {{"_dyn_kw", 4, false}};
-static const py::dyn::Param snk_dyn_S_params4_[] = {{"_dyn_a", 3, false}, {"_dyn_kw", 4, false}};
+static const py::dyn::Param snk_dyn_S_params4_[] = {{"_dyn_a", 3, false}, {"_dyn_kw", 4, true}};
 static const py::dyn::Method snk_dyn_S_methods_[] = {
     {"g", snk_dyn_S_params0_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1127,7 +1127,7 @@ static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_
 static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_T_params0_[] =
-        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"_dyn_kw", 4, false}};
+        {{"a", 0, false}, {"_dyn_xs", 3, false}, {"_dyn_kw", 4, true}};
 static const py::dyn::Method snk_dyn_T_methods_[] = {
     {"g", snk_dyn_T_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

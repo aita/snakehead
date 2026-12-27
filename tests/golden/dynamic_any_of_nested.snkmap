@@ -1,0 +1,28 @@
+snakehead-sourcemap 1
+file dynamic_any_of_nested.cppm dynamic_any_of_nested.py
+file dynamic_any_of_nested.impl.cpp dynamic_any_of_nested.py
+26 9 def show():
+31 10 print(any(x for g in ROWS for x in g), all(x for g in ROWS for x in g))
+l 40 60
+l 61 67
+l 71 91
+l 92 98
+101 11 print(any(x is not y for g in ROWS for x, y in zip(g, ROWS[0])))
+l 104 130
+l 131 137
+140 12 print(any(x == 3 for g in EMPTY for x in g), all(x == 3 for g in EMPTY for x in g))
+l 142 160
+l 161 164
+l 167 185
+l 186 189
+f 27 191 9 show
+194 0 
+202 5 ROWS = []
+203 6 EMPTY = []
+205 15 show()
+206 16 ROWS.append([0, "", 5])
+209 17 show()
+210 18 ROWS.append([None, 2.5])
+212 19 show()
+f 195 213 1 <module>
+217 0 

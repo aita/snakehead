@@ -31,6 +31,21 @@ let meets n = Hashtbl.length names > 0 && String.ends_with ~suffix:"_" n && Hash
 let is_own n = String.ends_with ~suffix:mark n
 let unmarked n = if is_own n then String.sub n 0 (String.length n - String.length mark) else n
 
+(* The names that a text of a checked program has the mark after, alone or within it (`getattr:_state` with the mark), are ones met:
+   a program read from its JSON *)
+let meet_marked s =
+  if String.contains s '\xEE' then begin
+    let k = String.length mark in
+    let of_name c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '\x80' .. '\xff' -> true | _ -> false in
+    for i = 1 to String.length s - k do
+      if String.sub s i k = mark then begin
+        let j = ref i in
+        while !j > 0 && of_name s.[!j - 1] do decr j done;
+        if !j < i then Hashtbl.replace names (String.sub s !j (i - !j)) ()
+      end
+    done
+  end
+
 (* [s] with each such name in it as the program writes it; [with_]: what stands for the mark. The mark after anything but a name
    met or sought is the program's own text, as the name of a private use character in a str constant is *)
 let written ?(with_ = "") s =

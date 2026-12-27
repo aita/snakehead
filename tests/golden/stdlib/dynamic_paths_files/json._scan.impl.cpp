@@ -36,7 +36,7 @@ namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::bytes, py::dict, py::list,
         py::str;
 
-// L40: def __init__(self, msg: str, pos: int) -> None:
+// L46: def __init__(self, msg: str, pos: int) -> None:
 SNK_SMALL void ScanError::init_(str msg, Int pos)
 {
     SNK_ROOTS_IN(py::ctx(), this, msg, pos);
@@ -46,14 +46,14 @@ SNK_SMALL void ScanError::init_(str msg, Int pos)
     this->pos = py::stored<Int>(this, pos);
 }
 
-// L57: def __init__(self, text: str, strict: bool) -> None:
+// L63: def __init__(self, text: str, strict: bool) -> None:
 void Scanner::init_(str text, bool strict)
 {
     SNK_LIB_FRAME(void);
 
     this->text = py::stored<str>(this, text);  SNK_ROOTS_IN(py::ctx(), this, text);
-    // L59: self.data = text.encode("utf-8", "surrogatepass")
-    bytes tmp_1 = py::encode_named(text, "utf-8", "surrogatepass");  SNK_CHECK(59);
+    // L65: self.data = text.encode("utf-8", "surrogatepass")
+    bytes tmp_1 = py::encode_named(text, "utf-8", "surrogatepass");  SNK_CHECK(65);
     this->data = py::stored<bytes>(this, tmp_1);
     this->strict = strict;
     this->ascii = py::len(this->data) == py::len(text);  SNK_DROP(text);
@@ -62,7 +62,7 @@ void Scanner::init_(str text, bool strict)
     this->end = 0;
 }
 
-// L68: def place(self, pos: int) -> int:
+// L74: def place(self, pos: int) -> int:
 // The character at byte pos: how many start before it.
 Int Scanner::place(Int pos)
 {
@@ -72,7 +72,7 @@ Int Scanner::place(Int pos)
         return pos;
     }
     Int n = 0;
-    // L73: for i in range(min(pos, self.size)):
+    // L79: for i in range(min(pos, self.size)):
     //          if self.data[i] & 0xC0 != 0x80:
     //              n += 1
     Int i_from_1 = Int(0);
@@ -85,20 +85,20 @@ Int Scanner::place(Int pos)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-            // L74: if self.data[i] & 0xC0 != 0x80:
+            // L80: if self.data[i] & 0xC0 != 0x80:
             //          n += 1
             Int item_1{};
-            SNK_REQUIRE(this->data.item(i_big_1, item_1), 74);
+            SNK_REQUIRE(this->data.item(i_big_1, item_1), 80);
             if ((item_1.value() & 192) != 128) {
                 n = py::own::add<1>(n, Int(1));
             }
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L74: if self.data[i] & 0xC0 != 0x80:
+            // L80: if self.data[i] & 0xC0 != 0x80:
             //          n += 1
             Int item_2{};
-            SNK_REQUIRE(this->data.item(i, item_2), 74);
+            SNK_REQUIRE(this->data.item(i, item_2), 80);
             if ((item_2.value() & 192) != 128) {
                 n = py::own::add<1>(n, Int(1));
             }
@@ -107,7 +107,7 @@ Int Scanner::place(Int pos)
     return n + py::max_of<Int>(pos - this->size, 0);
 }
 
-// L78: def byte_at(self, place: int) -> int:
+// L84: def byte_at(self, place: int) -> int:
 // The byte where character `place` starts.
 Int Scanner::byte_at(Int place)
 {
@@ -117,7 +117,7 @@ Int Scanner::byte_at(Int place)
         return place;
     }
     std::int64_t n = 0;
-    // L83: for i in range(self.size):
+    // L89: for i in range(self.size):
     //          if self.data[i] & 0xC0 != 0x80:
     //              if n == place:
     //                  return i
@@ -132,12 +132,12 @@ Int Scanner::byte_at(Int place)
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-            // L84: if self.data[i] & 0xC0 != 0x80:
+            // L90: if self.data[i] & 0xC0 != 0x80:
             //          if n == place:
             //              return i
             //          n += 1
             Int item_1{};
-            SNK_REQUIRE(this->data.item(i_big_1, item_1), 84);
+            SNK_REQUIRE(this->data.item(i_big_1, item_1), 90);
             if ((item_1.value() & 192) != 128) {
                 if (py::small(n) == place) {
                     return i_big_1;
@@ -147,12 +147,12 @@ Int Scanner::byte_at(Int place)
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            // L84: if self.data[i] & 0xC0 != 0x80:
+            // L90: if self.data[i] & 0xC0 != 0x80:
             //          if n == place:
             //              return i
             //          n += 1
             Int item_2{};
-            SNK_REQUIRE(this->data.item(i, item_2), 84);
+            SNK_REQUIRE(this->data.item(i, item_2), 90);
             if ((item_2.value() & 192) != 128) {
                 if (py::small(n) == place) {
                     return i;
@@ -164,7 +164,7 @@ Int Scanner::byte_at(Int place)
     return py::own::sub<1>(this->size + place, py::small(n));
 }
 
-// L90: def slice(self, start: int, stop: int) -> str:
+// L96: def slice(self, start: int, stop: int) -> str:
 // The characters of the bytes from start to stop.
 str Scanner::slice(Int start, Int stop)
 {
@@ -174,7 +174,7 @@ str Scanner::slice(Int start, Int stop)
             static_cast<std::int64_t>(stop.low_bits()));
 }
 
-// L94: def space(self, pos: int) -> int:
+// L100: def space(self, pos: int) -> int:
 // The first place from pos on that holds no white space.
 Int Scanner::space(Int pos)
 {
@@ -182,9 +182,9 @@ Int Scanner::space(Int pos)
 
     bytes data = this->data;
     while (pos < this->size) {
-        // L98: c = data[pos]
+        // L104: c = data[pos]
         Int item_1{};
-        SNK_REQUIRE(data.item(pos, item_1), 98);
+        SNK_REQUIRE(data.item(pos, item_1), 104);
         Int c = item_1;
         if (c != 32 && c != 10 && c != 13 && c != 9) {
             break;
@@ -194,7 +194,7 @@ Int Scanner::space(Int pos)
     return pos;
 }
 
-// L104: def value(self, pos: int, missing: str = "") -> Any:
+// L110: def value(self, pos: int, missing: str = "") -> Any:
 // The value that starts at pos; self.end is then the place after it. missing is the error's
 // message where none starts there.
 Any Scanner::value(Int pos, str missing)
@@ -204,33 +204,33 @@ Any Scanner::value(Int pos, str missing)
             (list<Any>) array_1, (Any) number_1);
 
     if (pos >= this->size) {
-        // L108: raise ScanError(missing, pos)
-        SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, pos), 108);
+        // L114: raise ScanError(missing, pos)
+        SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, pos), 114);
     }
-    // L109: c = self.data[pos]
+    // L115: c = self.data[pos]
     Int item_1{};
-    SNK_REQUIRE(this->data.item(pos, item_1), 109);
+    SNK_REQUIRE(this->data.item(pos, item_1), 115);
     Int c = item_1;  SNK_KEEP(c);
     if (c == 34) {
-        // L111: return self.string(pos + 1)
-        str string_1 = string(py::small(pos.value() + 1));  SNK_KEEP(string_1); SNK_CHECK_GC(111);
+        // L117: return self.string(pos + 1)
+        str string_1 = string(py::small(pos.value() + 1));  SNK_KEEP(string_1); SNK_CHECK_GC(117);
         return py::box(string_1);
     }
     if (c == 123) {
-        // L113: return self.object(pos + 1)
+        // L119: return self.object(pos + 1)
         dict<str, Any> object_1 = object(py::small(pos.value() + 1));
-                SNK_KEEP(object_1); SNK_CHECK_GC(113);
+                SNK_KEEP(object_1); SNK_CHECK_GC(119);
         return py::box(object_1);
     }
     if (c == 91) {
-        // L115: return self.array(pos + 1)
+        // L121: return self.array(pos + 1)
         list<Any> array_1 = array(py::small(pos.value() + 1));
-                SNK_KEEP(array_1); SNK_CHECK_GC(115);
+                SNK_KEEP(array_1); SNK_CHECK_GC(121);
         return py::box(array_1);
     }
     if (c == 45 || 48 <= c && c <= 57) {
-        // L117: return self.number(pos, missing)
-        Any number_1 = number(pos, missing);  SNK_KEEP(number_1); SNK_CHECK_GC(117);
+        // L123: return self.number(pos, missing)
+        Any number_1 = number(pos, missing);  SNK_KEEP(number_1); SNK_CHECK_GC(123);
         return number_1;
     }
     if (c == 110 && this->data.startswith(py::bytes_literal<"null">(), pos)) {
@@ -250,36 +250,36 @@ Any Scanner::value(Int pos, str missing)
             SNK_GC();
     if (c == 78 && this->data.startswith(py::bytes_literal<"NaN">(), pos)) {
         this->end = py::small(pos.value() + 3);
-        // L129: return float("nan")
-        double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(129);
+        // L135: return float("nan")
+        double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(135);
         return py::box(tmp_1);
     }
             SNK_GC();
     if (c == 73 && this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {
         this->end = py::small(pos.value() + 8);
-        // L132: return float("inf")
-        double tmp_2 = py::parse_float("inf");  SNK_CHECK_GC(132);
+        // L138: return float("inf")
+        double tmp_2 = py::parse_float("inf");  SNK_CHECK_GC(138);
         return py::box(tmp_2);
     }
             SNK_GC();
-    // L133: raise ScanError(missing, pos)
-    SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, pos), 133);
+    // L139: raise ScanError(missing, pos)
+    SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, pos), 139);
 }
 
-// L135: def digits(self, pos: int) -> int:
+// L141: def digits(self, pos: int) -> int:
 Int Scanner::digits(Int pos)
 {
     SNK_LIB_FRAME(Int);
 
     bytes data = this->data;
-    // L137: while pos < self.size and 48 <= data[pos] <= 57:
+    // L143: while pos < self.size and 48 <= data[pos] <= 57:
     //           pos += 1
     while (true) {
         bool and_1 = pos < this->size;
         if (and_1) {
             bool chain_1 = false;
             Int item_1{};
-            SNK_REQUIRE(data.item(pos, item_1), 137);
+            SNK_REQUIRE(data.item(pos, item_1), 143);
             Int tmp_1 = item_1;
             chain_1 = 48 <= tmp_1;
             if (chain_1) {
@@ -294,7 +294,7 @@ Int Scanner::digits(Int pos)
     return pos;
 }
 
-// L141: def number(self, start: int, missing: str) -> Any:
+// L147: def number(self, start: int, missing: str) -> Any:
 Any Scanner::number(Int start, str missing)
 {
     SNK_LIB_FRAME(Any);
@@ -302,13 +302,13 @@ Any Scanner::number(Int start, str missing)
     bytes data = this->data;
     Int size = this->size;
     Int pos = start;
-    // L145: if data[pos] == 45:
+    // L151: if data[pos] == 45:
     //           pos += 1
     //           if self.data.startswith(b"Infinity", pos):
     //               self.end = pos + 8
     //               return float("-inf")
     Int item_1{};
-    SNK_REQUIRE(data.item(pos, item_1), 145);
+    SNK_REQUIRE(data.item(pos, item_1), 151);
             SNK_ROOTS_IN(py::ctx(), this, start, missing, data, size, pos, item_1, (Int) value_1,
                     (Int) n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1, (str) text);
@@ -316,18 +316,18 @@ Any Scanner::number(Int start, str missing)
         pos += 1;  SNK_KEEP(pos);
         if (this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {
             this->end = py::small(pos.value() + 8);
-            // L149: return float("-inf")
-            double tmp_1 = py::parse_float("-inf");  SNK_CHECK(149);
+            // L155: return float("-inf")
+            double tmp_1 = py::parse_float("-inf");  SNK_CHECK(155);
             return py::box(tmp_1);
         }
     }
-    // L150: if pos >= size or not 48 <= data[pos] <= 57:
+    // L156: if pos >= size or not 48 <= data[pos] <= 57:
     //           raise ScanError(missing, start)
     bool or_1 = pos >= size;
     if (!or_1) {
         bool chain_1 = false;
         Int item_2{};
-        SNK_REQUIRE(data.item(pos, item_2), 150);
+        SNK_REQUIRE(data.item(pos, item_2), 156);
         Int tmp_2 = item_2;
         chain_1 = 48 <= tmp_2;
         if (chain_1) {
@@ -336,30 +336,30 @@ Any Scanner::number(Int start, str missing)
         or_1 = !chain_1;
     }
     if (or_1) {
-        // L151: raise ScanError(missing, start)
-        SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, start), 151);
+        // L157: raise ScanError(missing, start)
+        SNK_RAISE(py::init_rooted(py::make<ScanError>(), missing, start), 157);
     }
             SNK_DROP(missing);
-    // L152: pos = pos + 1 if data[pos] == 48 else self.digits(pos)
+    // L158: pos = pos + 1 if data[pos] == 48 else self.digits(pos)
     Int value_1;  SNK_KEEP(value_1);
     if (data[pos] == 48) {
         value_1 = py::small(pos.value() + 1);  SNK_KEEP(value_1);
     } else {
-        Int digits_1 = digits(pos);  SNK_CHECK(152);
+        Int digits_1 = digits(pos);  SNK_CHECK(158);
         value_1 = digits_1;  SNK_KEEP(value_1);
     }
     pos = value_1;  SNK_KEEP(pos);
     bool real = false;
-    // L154: if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
+    // L160: if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
     //           real = True
     //           pos = self.digits(pos + 1)
     if (pos + 1 < size) {
         Int item_3{};
-        SNK_REQUIRE(data.item(pos, item_3), 154);
+        SNK_REQUIRE(data.item(pos, item_3), 160);
         if (item_3 == 46) {
             bool chain_2 = false;
             Int item_4{};
-            SNK_REQUIRE(data.item(pos.value() + 1, item_4), 154);
+            SNK_REQUIRE(data.item(pos.value() + 1, item_4), 160);
             Int tmp_3 = item_4;
             chain_2 = 48 <= tmp_3;
             if (chain_2) {
@@ -367,11 +367,11 @@ Any Scanner::number(Int start, str missing)
             }
             if (chain_2) {
                 real = true;
-                pos = digits(py::small(pos.value() + 1));  SNK_KEEP(pos); SNK_CHECK(156);
+                pos = digits(py::small(pos.value() + 1));  SNK_KEEP(pos); SNK_CHECK(162);
             }
         }
     }
-    // L157: if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
+    // L163: if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
     //           at = pos + 1
     //           if data[at] == 43 or data[at] == 45:
     //               at += 1
@@ -380,23 +380,23 @@ Any Scanner::number(Int start, str missing)
     //               pos = self.digits(at)
     if (pos + 1 < size) {
         Int item_5{};
-        SNK_REQUIRE(data.item(pos, item_5), 157);
+        SNK_REQUIRE(data.item(pos, item_5), 163);
         if (item_5 == 101 || data[pos] == 69) {
             std::int64_t at = pos.value() + 1;
-            // L159: if data[at] == 43 or data[at] == 45:
+            // L165: if data[at] == 43 or data[at] == 45:
             //           at += 1
             Int item_6{};
-            SNK_REQUIRE(data.item(at, item_6), 159);
+            SNK_REQUIRE(data.item(at, item_6), 165);
             if (item_6 == 43 || data[at] == 45) {
                 at += 1;
             }
-            // L161: if at < size and 48 <= data[at] <= 57:
+            // L167: if at < size and 48 <= data[at] <= 57:
             //           real = True
             //           pos = self.digits(at)
             if (py::small(at) < size) {
                 bool chain_3 = false;
                 Int item_7{};
-                SNK_REQUIRE(data.item(at, item_7), 161);
+                SNK_REQUIRE(data.item(at, item_7), 167);
                 Int tmp_4 = item_7;
                 chain_3 = 48 <= tmp_4;
                 if (chain_3) {
@@ -404,7 +404,7 @@ Any Scanner::number(Int start, str missing)
                 }
                 if (chain_3) {
                     real = true;
-                    pos = digits(py::small(at));  SNK_KEEP(pos); SNK_CHECK(163);
+                    pos = digits(py::small(at));  SNK_KEEP(pos); SNK_CHECK(169);
                 }
             }
         }
@@ -412,7 +412,7 @@ Any Scanner::number(Int start, str missing)
     this->end = py::stored<Int>(this, pos);
     if (!real && pos - start <= _scan::DIGITS_) {
         Int n = 0;  SNK_KEEP(n);
-        // L167: for i in range(start, pos):
+        // L173: for i in range(start, pos):
         //           if data[i] != 45:
         //               n = n * 10 + (data[i] - 48)
         Int i_from_1 = start;  SNK_KEEP(i_from_1);
@@ -427,10 +427,10 @@ Any Scanner::number(Int start, str missing)
                     SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                // L168: if data[i] != 45:
+                // L174: if data[i] != 45:
                 //           n = n * 10 + (data[i] - 48)
                 Int item_8{};
-                SNK_REQUIRE(data.item(i_big_1, item_8), 168);
+                SNK_REQUIRE(data.item(i_big_1, item_8), 174);
                 if (item_8 != 45) {
                     n = py::own::add<1>(n * 10, py::small(data[i_big_1].value() - 48));
                             SNK_KEEP(n);
@@ -438,10 +438,10 @@ Any Scanner::number(Int start, str missing)
             }
         } else {
             for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                // L168: if data[i] != 45:
+                // L174: if data[i] != 45:
                 //           n = n * 10 + (data[i] - 48)
                 Int item_9{};
-                SNK_REQUIRE(data.item(i, item_9), 168);
+                SNK_REQUIRE(data.item(i, item_9), 174);
                 if (item_9 != 45) {
                     n = py::own::add<1>(n * 10, py::small(data[i].value() - 48));  SNK_KEEP(n);
                 }
@@ -452,66 +452,63 @@ Any Scanner::number(Int start, str missing)
             SNK_DROP(data);
     str text = slice(start, pos);  SNK_KEEP(text); SNK_DROP(start);
     if (real) {
-        // L173: return float(text)
-        double tmp_5 = py::parse_float(text);  SNK_CHECK(173);
+        // L179: return float(text)
+        double tmp_5 = py::parse_float(text);  SNK_CHECK(179);
         return py::box(tmp_5);
     }
-    // L174: return int(text)
-    Int tmp_6 = py::parse_int(text);  SNK_DROP(text); SNK_CHECK(174);
+    // L180: return int(text)
+    Int tmp_6 = py::parse_int(text);  SNK_DROP(text); SNK_CHECK(180);
     return py::box(tmp_6);
 }
 
-// L176: def string(self, pos: int) -> str:
+// L182: def string(self, pos: int) -> str:
 // The string whose first character is at pos, after its quote.
 str Scanner::string(Int pos)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, pos, (Int) stop, (Int) item_1);
 
-    Int stop = plain(pos, pos - 1);  SNK_KEEP(stop); SNK_CHECK(178);
-    // L179: if self.data[stop] == 34:
+    Int stop = plain(pos, pos - 1);  SNK_KEEP(stop); SNK_CHECK(184);
+    // L185: if self.data[stop] == 34:
     //           self.end = stop + 1
     //           return self.slice(pos, stop)
     Int item_1{};
-    SNK_REQUIRE(this->data.item(stop, item_1), 179);  SNK_KEEP(item_1);
+    SNK_REQUIRE(this->data.item(stop, item_1), 185);  SNK_KEEP(item_1);
     if (item_1 == 34) {
         this->end = py::small(stop.value() + 1);
         return slice(pos, stop);
     }
-    // L182: return self.escaped(pos, stop)
-    str escaped_1 = escaped(pos, stop);  SNK_CHECK(182);
+    // L188: return self.escaped(pos, stop)
+    str escaped_1 = escaped(pos, stop);  SNK_CHECK(188);
     return escaped_1;
 }
 
-// L184: def plain(self, pos: int, begin: int) -> int:
+// L190: def plain(self, pos: int, begin: int) -> int:
 // The first quote or backslash from pos on, in the string whose quote is at begin.
 Int Scanner::plain(Int pos, Int begin)
 {
-    SNK_LIB_FRAME(Int);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, pos, begin, (Int) item_1);
 
-    bytes data = this->data;
-    Int size = this->size;  SNK_ROOTS_IN(py::ctx(), this, pos, begin, data, size, (Int) c);
-    while (pos < size) {
-        // L189: c = data[pos]
+    pos = py::re::json_plain_end(this->text, static_cast<std::int64_t>(pos.low_bits()),
+            this->strict);  SNK_KEEP(pos);
+    if (pos < this->size) {
+        // L194: if self.data[pos] < 32:
+        //           raise ScanError("Invalid control character at", pos)
         Int item_1{};
-        SNK_REQUIRE(data.item(pos, item_1), 189);
-        Int c = item_1;  SNK_KEEP(c);
-        if (c == 34 || c == 92) {
-            return pos;
-        }
-        if (c < 32 && this->strict) {
-            // L193: raise ScanError("Invalid control character at", pos)
+        SNK_REQUIRE(this->data.item(pos, item_1), 194);  SNK_KEEP(item_1);
+        if (item_1 < 32) {
+            // L195: raise ScanError("Invalid control character at", pos)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid control character at", pos),
-                    193);
+                    195);
         }
-        pos += 1;  SNK_KEEP(pos);
+        return pos;
     }
-            SNK_DROP(data, pos);
-    // L195: raise ScanError("Unterminated string starting at", begin)
+            SNK_DROP(pos);
+    // L197: raise ScanError("Unterminated string starting at", begin)
     SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Unterminated string starting at", begin),
-            195);
+            197);
 }
 
-// L197: def escaped(self, start: int, stop: int) -> str:
+// L199: def escaped(self, start: int, stop: int) -> str:
 // The string from start on, whose first backslash is at stop.
 str Scanner::escaped(Int start, Int stop)
 {
@@ -523,26 +520,26 @@ str Scanner::escaped(Int start, Int stop)
         if (stop > start) {
             chunks.append(slice(start, stop));
         }
-        // L204: if self.data[stop] == 34:
+        // L206: if self.data[stop] == 34:
         //           self.end = stop + 1
         //           return "".join(chunks)
         Int item_1{};
-        SNK_REQUIRE(this->data.item(stop, item_1), 204);  SNK_KEEP(item_1);
+        SNK_REQUIRE(this->data.item(stop, item_1), 206);  SNK_KEEP(item_1);
         if (item_1 == 34) {
             this->end = py::small(stop.value() + 1);
             return str("").join(chunks);
         }
-        // L207: chunks.append(self.escape(stop + 1, begin))
-        str escape_1 = escape(py::small(stop.value() + 1), begin);  SNK_CHECK(207);
+        // L209: chunks.append(self.escape(stop + 1, begin))
+        str escape_1 = escape(py::small(stop.value() + 1), begin);  SNK_CHECK(209);
         chunks.append(escape_1);
         start = this->end;  SNK_KEEP(start);
-        stop = plain(start, begin);  SNK_KEEP(stop); SNK_CHECK(209);
+        stop = plain(start, begin);  SNK_KEEP(stop); SNK_CHECK(211);
     }
             SNK_DROP(chunks, start, stop);
     py::unreachable();
 }
 
-// L211: def escape(self, pos: int, begin: int) -> str:
+// L213: def escape(self, pos: int, begin: int) -> str:
 // What the escape sequence after the backslash before pos is; self.end is after it.
 str Scanner::escape(Int pos, Int begin)
 {
@@ -552,14 +549,14 @@ str Scanner::escape(Int pos, Int begin)
             SNK_ROOTS_IN(py::ctx(), this, pos, begin, data, (Int) c, (Int) code, (Int) item_2,
                     (Int) item_3);
     if (pos >= this->size) {
-        // L215: raise ScanError("Unterminated string starting at", begin)
+        // L217: raise ScanError("Unterminated string starting at", begin)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Unterminated string starting at", begin),
-                215);
+                217);
     }
             SNK_DROP(begin);
-    // L216: c = data[pos]
+    // L218: c = data[pos]
     Int item_1{};
-    SNK_REQUIRE(data.item(pos, item_1), 216);
+    SNK_REQUIRE(data.item(pos, item_1), 218);
     Int c = item_1;  SNK_KEEP(c);
     this->end = py::small(pos.value() + 1);
     if (c == 110) {
@@ -587,13 +584,13 @@ str Scanner::escape(Int pos, Int begin)
         return "\014";
     }
     if (c != 117) {
-        // L235: raise ScanError("Invalid \\escape", pos - 1)
+        // L237: raise ScanError("Invalid \\escape", pos - 1)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\escape",
-                py::small(pos.value() - 1)), 235);
+                py::small(pos.value() - 1)), 237);
     }
-    Int code = hex4(pos);  SNK_KEEP(code); SNK_CHECK(236);
+    Int code = hex4(pos);  SNK_KEEP(code); SNK_CHECK(238);
     pos += 5;  SNK_KEEP(pos);
-    // L238: if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos +
+    // L240: if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos +
     //         1] == 117:
     //           low = self.hex4(pos + 1)
     //           if 0xDC00 <= low <= 0xDFFF:
@@ -601,12 +598,12 @@ str Scanner::escape(Int pos, Int begin)
     //               pos += 6
     if (55296 <= code && code <= 56319 && py::small(pos.value() + 1) < this->size) {
         Int item_2{};
-        SNK_REQUIRE(data.item(pos, item_2), 238);  SNK_KEEP(item_2);
+        SNK_REQUIRE(data.item(pos, item_2), 240);  SNK_KEEP(item_2);
         if (item_2 == 92) {
             Int item_3{};
-            SNK_REQUIRE(data.item(pos.value() + 1, item_3), 238);  SNK_KEEP(item_3);
+            SNK_REQUIRE(data.item(pos.value() + 1, item_3), 240);  SNK_KEEP(item_3);
             if (item_3 == 117) {
-                Int low = hex4(py::small(pos.value() + 1));  SNK_CHECK(239);
+                Int low = hex4(py::small(pos.value() + 1));  SNK_CHECK(241);
                 if (56320 <= low && low <= 57343) {
                     code =
                             py::small(65536 +
@@ -619,12 +616,12 @@ str Scanner::escape(Int pos, Int begin)
     }
             SNK_DROP(data);
     this->end = py::stored<Int>(this, pos);  SNK_DROP(pos);
-    // L244: return chr(code)
-    str tmp_1 = py::chr(code);  SNK_CHECK(244);
+    // L246: return chr(code)
+    str tmp_1 = py::chr(code);  SNK_CHECK(246);
     return tmp_1;
 }
 
-// L246: def hex4(self, pos: int) -> int:
+// L248: def hex4(self, pos: int) -> int:
 // The four hexadecimal digits after the u at pos, which are not the document's end.
 Int Scanner::hex4(Int pos)
 {
@@ -633,8 +630,8 @@ Int Scanner::hex4(Int pos)
             (Int) d);
 
     if (pos + 5 >= this->size) {
-        // L249: raise ScanError("Invalid \\uXXXX escape", pos)
-        SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 249);
+        // L251: raise ScanError("Invalid \\uXXXX escape", pos)
+        SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 251);
     }
     Int code = 0;  SNK_KEEP(code);
     Int i_from_1 = pos + 1;
@@ -643,14 +640,14 @@ Int Scanner::hex4(Int pos)
     {
         Int i;  SNK_KEEP(i);
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1);
-            // L252: d = _hex_digit(self.data[i])
+            // L254: d = _hex_digit(self.data[i])
             Int item_1{};
-            SNK_REQUIRE(this->data.item(i, item_1), 252);
+            SNK_REQUIRE(this->data.item(i, item_1), 254);
             Int d = _scan::_hex_digit(item_1);  SNK_KEEP(d);
             if (d < 0) {
-                // L254: raise ScanError("Invalid \\uXXXX escape", pos)
+                // L256: raise ScanError("Invalid \\uXXXX escape", pos)
                 SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos),
-                        254);
+                        256);
             }
             py::replace(code, py::own::add<1>(code * 16, d));  SNK_KEEP(code);
         }
@@ -658,7 +655,7 @@ Int Scanner::hex4(Int pos)
     return code;
 }
 
-// L258: def array(self, pos: int) -> list[Any]:
+// L260: def array(self, pos: int) -> list[Any]:
 list<Any> Scanner::array(Int pos)
 {
     SNK_LIB_DEF_RECURSIVE(list<Any>);
@@ -666,13 +663,13 @@ list<Any> Scanner::array(Int pos)
     bytes data = this->data;
     Int size = this->size;
     list<Any> values;
-    pos = space(pos);  SNK_CHECK(262);
-    // L263: if pos < size and data[pos] == 93:
+    pos = space(pos);  SNK_CHECK(264);
+    // L265: if pos < size and data[pos] == 93:
     //           self.end = pos + 1
     //           return values
     if (pos < size) {
         Int item_1{};
-        SNK_REQUIRE(data.item(pos, item_1), 263);
+        SNK_REQUIRE(data.item(pos, item_1), 265);
         if (item_1 == 93) {
             this->end = py::small(pos.value() + 1);
             return values;
@@ -680,36 +677,36 @@ list<Any> Scanner::array(Int pos)
     }
             SNK_ROOTS(this, pos, data, size, values, (Int) value_1, (Int) c, (list<Any>) array_1,
                     (dict<str, Any>) object_1, (Int) value_3, (Int) comma, (Int) item_4);
-    while (true) {  SNK_GC_POLL(266);
-        // L268: c = data[pos] if pos < size else 0
+    while (true) {  SNK_GC_POLL(268);
+        // L270: c = data[pos] if pos < size else 0
         Int value_1;  SNK_KEEP(value_1);
         if (pos < size) {
             Int item_2{};
-            SNK_REQUIRE(data.item(pos, item_2), 268);
+            SNK_REQUIRE(data.item(pos, item_2), 270);
             value_1 = item_2;  SNK_KEEP(value_1);
         } else {
             value_1 = Int(0);  SNK_KEEP(value_1);
         }
         Int c = value_1;  SNK_KEEP(c);
         if (c == 91) {
-            // L270: values.append(self.array(pos + 1))
-            list<Any> array_1 = array(pos + 1);  SNK_KEEP(array_1); SNK_CHECK(270);
-            values.append(py::box(array_1));  SNK_DROP(array_1); SNK_CHECK(270);
+            // L272: values.append(self.array(pos + 1))
+            list<Any> array_1 = array(pos + 1);  SNK_KEEP(array_1); SNK_CHECK(272);
+            values.append(py::box(array_1));  SNK_DROP(array_1); SNK_CHECK(272);
         } else if (c == 123) {
-            // L272: values.append(self.object(pos + 1))
-            dict<str, Any> object_1 = object(pos + 1);  SNK_KEEP(object_1); SNK_CHECK(272);
-            values.append(py::box(object_1));  SNK_DROP(object_1); SNK_CHECK(272);
+            // L274: values.append(self.object(pos + 1))
+            dict<str, Any> object_1 = object(pos + 1);  SNK_KEEP(object_1); SNK_CHECK(274);
+            values.append(py::box(object_1));  SNK_DROP(object_1); SNK_CHECK(274);
         } else {
-            // L274: values.append(self.value(pos, "Expecting value"))
-            Any value_2 = value(pos, "Expecting value");  SNK_CHECK(274);
-            values.append(value_2);  SNK_CHECK(274);
+            // L276: values.append(self.value(pos, "Expecting value"))
+            Any value_2 = value(pos, "Expecting value");  SNK_CHECK(276);
+            values.append(value_2);  SNK_CHECK(276);
         }
-        pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(275);
-        // L276: c = data[pos] if pos < size else 0
+        pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(277);
+        // L278: c = data[pos] if pos < size else 0
         Int value_3;  SNK_KEEP(value_3);
         if (pos < size) {
             Int item_3{};
-            SNK_REQUIRE(data.item(pos, item_3), 276);
+            SNK_REQUIRE(data.item(pos, item_3), 278);
             value_3 = item_3;  SNK_KEEP(value_3);
         } else {
             value_3 = Int(0);  SNK_KEEP(value_3);
@@ -720,20 +717,20 @@ list<Any> Scanner::array(Int pos)
             return values;
         }
         if (c != 44) {
-            // L281: raise ScanError("Expecting ',' delimiter", pos)
-            SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Expecting ',' delimiter", pos), 281);
+            // L283: raise ScanError("Expecting ',' delimiter", pos)
+            SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Expecting ',' delimiter", pos), 283);
         }
         Int comma = pos;  SNK_KEEP(comma);
-        pos = space(pos + 1);  SNK_KEEP(pos); SNK_CHECK(283);
-        // L284: if pos < size and data[pos] == 93:
+        pos = space(pos + 1);  SNK_KEEP(pos); SNK_CHECK(285);
+        // L286: if pos < size and data[pos] == 93:
         //           raise ScanError("Illegal trailing comma before end of array", comma)
         if (pos < size) {
             Int item_4{};
-            SNK_REQUIRE(data.item(pos, item_4), 284);  SNK_KEEP(item_4);
+            SNK_REQUIRE(data.item(pos, item_4), 286);  SNK_KEEP(item_4);
             if (item_4 == 93) {
-                // L285: raise ScanError("Illegal trailing comma before end of array", comma)
+                // L287: raise ScanError("Illegal trailing comma before end of array", comma)
                 SNK_RAISE(py::init_rooted(py::make<ScanError>(),
-                        "Illegal trailing comma before end of array", comma), 285);
+                        "Illegal trailing comma before end of array", comma), 287);
             }
         }
     }
@@ -741,7 +738,7 @@ list<Any> Scanner::array(Int pos)
     py::unreachable();  SNK_GC();
 }
 
-// L287: def object(self, pos: int) -> dict[str, Any]:
+// L289: def object(self, pos: int) -> dict[str, Any]:
 dict<str, Any> Scanner::object(Int pos)
 {
     SNK_LIB_DEF_RECURSIVE(dict<str, Any>);
@@ -749,12 +746,12 @@ dict<str, Any> Scanner::object(Int pos)
     bytes data = this->data;
     Int size = this->size;
     dict<str, Any> pairs;
-    pos = space(pos);  SNK_CHECK(291);
-    // L292: c = data[pos] if pos < size else 0
+    pos = space(pos);  SNK_CHECK(293);
+    // L294: c = data[pos] if pos < size else 0
     Int value_1;
     if (pos < size) {
         Int item_1{};
-        SNK_REQUIRE(data.item(pos, item_1), 292);
+        SNK_REQUIRE(data.item(pos, item_1), 294);
         value_1 = item_1;
     } else {
         value_1 = Int(0);
@@ -768,57 +765,57 @@ dict<str, Any> Scanner::object(Int pos)
                     (list<Any>) array_1, (dict<str, Any>) object_1, (Int) value_4, (Int) comma,
                     (Int) value_5);
     if (c != 34) {
-        // L297: raise ScanError("Expecting property name enclosed in double quotes", pos)
+        // L299: raise ScanError("Expecting property name enclosed in double quotes", pos)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(),
-                "Expecting property name enclosed in double quotes", pos), 297);
+                "Expecting property name enclosed in double quotes", pos), 299);
     }
-    while (true) {  SNK_GC_POLL(298);
-        str key = string(pos + 1);  SNK_KEEP(key); SNK_CHECK(299);
+    while (true) {  SNK_GC_POLL(300);
+        str key = string(pos + 1);  SNK_KEEP(key); SNK_CHECK(301);
         key = this->keys.setdefault(key, key);  SNK_KEEP(key);
-        pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(301);
-        // L302: if pos >= size or data[pos] != 58:
+        pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(303);
+        // L304: if pos >= size or data[pos] != 58:
         //           raise ScanError("Expecting ':' delimiter", pos)
         bool or_1 = pos >= size;
         if (!or_1) {
             Int item_2{};
-            SNK_REQUIRE(data.item(pos, item_2), 302);
+            SNK_REQUIRE(data.item(pos, item_2), 304);
             or_1 = item_2 != 58;
         }
         if (or_1) {
-            // L303: raise ScanError("Expecting ':' delimiter", pos)
-            SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Expecting ':' delimiter", pos), 303);
+            // L305: raise ScanError("Expecting ':' delimiter", pos)
+            SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Expecting ':' delimiter", pos), 305);
         }
-        pos = space(py::small(pos.value() + 1));  SNK_KEEP(pos); SNK_CHECK(304);
-        // L305: c = data[pos] if pos < size else 0
+        pos = space(py::small(pos.value() + 1));  SNK_KEEP(pos); SNK_CHECK(306);
+        // L307: c = data[pos] if pos < size else 0
         Int value_2;  SNK_KEEP(value_2);
         if (pos < size) {
             Int item_3{};
-            SNK_REQUIRE(data.item(pos, item_3), 305);
+            SNK_REQUIRE(data.item(pos, item_3), 307);
             value_2 = item_3;  SNK_KEEP(value_2);
         } else {
             value_2 = Int(0);  SNK_KEEP(value_2);
         }
         c = value_2;  SNK_KEEP(c);
         if (c == 91) {
-            // L307: pairs[key] = self.array(pos + 1)
-            list<Any> array_1 = array(pos + 1);  SNK_KEEP(array_1); SNK_CHECK(307);
+            // L309: pairs[key] = self.array(pos + 1)
+            list<Any> array_1 = array(pos + 1);  SNK_KEEP(array_1); SNK_CHECK(309);
             pairs.set(key, py::box(array_1));  SNK_DROP(array_1);
         } else if (c == 123) {
-            // L309: pairs[key] = self.object(pos + 1)
-            dict<str, Any> object_1 = object(pos + 1);  SNK_KEEP(object_1); SNK_CHECK(309);
+            // L311: pairs[key] = self.object(pos + 1)
+            dict<str, Any> object_1 = object(pos + 1);  SNK_KEEP(object_1); SNK_CHECK(311);
             pairs.set(key, py::box(object_1));  SNK_DROP(object_1);
         } else {
-            // L311: pairs[key] = self.value(pos, "Expecting value")
-            Any value_3 = value(pos, "Expecting value");  SNK_CHECK(311);
+            // L313: pairs[key] = self.value(pos, "Expecting value")
+            Any value_3 = value(pos, "Expecting value");  SNK_CHECK(313);
             pairs.set(key, value_3);
         }
                 SNK_DROP(key);
-        pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(312);
-        // L313: c = data[pos] if pos < size else 0
+        pos = space(this->end);  SNK_KEEP(pos); SNK_CHECK(314);
+        // L315: c = data[pos] if pos < size else 0
         Int value_4;  SNK_KEEP(value_4);
         if (pos < size) {
             Int item_4{};
-            SNK_REQUIRE(data.item(pos, item_4), 313);
+            SNK_REQUIRE(data.item(pos, item_4), 315);
             value_4 = item_4;  SNK_KEEP(value_4);
         } else {
             value_4 = Int(0);  SNK_KEEP(value_4);
@@ -829,30 +826,30 @@ dict<str, Any> Scanner::object(Int pos)
             return pairs;
         }
         if (c != 44) {
-            // L318: raise ScanError("Expecting ',' delimiter", pos)
-            SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Expecting ',' delimiter", pos), 318);
+            // L320: raise ScanError("Expecting ',' delimiter", pos)
+            SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Expecting ',' delimiter", pos), 320);
         }
         Int comma = pos;  SNK_KEEP(comma);
-        pos = space(pos + 1);  SNK_KEEP(pos); SNK_CHECK(320);
-        // L321: c = data[pos] if pos < size else 0
+        pos = space(pos + 1);  SNK_KEEP(pos); SNK_CHECK(322);
+        // L323: c = data[pos] if pos < size else 0
         Int value_5;  SNK_KEEP(value_5);
         if (pos < size) {
             Int item_5{};
-            SNK_REQUIRE(data.item(pos, item_5), 321);
+            SNK_REQUIRE(data.item(pos, item_5), 323);
             value_5 = item_5;  SNK_KEEP(value_5);
         } else {
             value_5 = Int(0);  SNK_KEEP(value_5);
         }
         c = value_5;  SNK_KEEP(c);
         if (c == 125) {
-            // L323: raise ScanError("Illegal trailing comma before end of object", comma)
+            // L325: raise ScanError("Illegal trailing comma before end of object", comma)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(),
-                    "Illegal trailing comma before end of object", comma), 323);
+                    "Illegal trailing comma before end of object", comma), 325);
         }
         if (c != 34) {
-            // L325: raise ScanError("Expecting property name enclosed in double quotes", pos)
+            // L327: raise ScanError("Expecting property name enclosed in double quotes", pos)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(),
-                    "Expecting property name enclosed in double quotes", pos), 325);
+                    "Expecting property name enclosed in double quotes", pos), 327);
         }
     }
             SNK_DROP(data, pos);
@@ -869,7 +866,13 @@ SNK_SMALL str _part_of(str s, std::int64_t a, std::int64_t b)
     return py::re::part_of(s, a, b);
 }
 
-// L46: def _hex_digit(c: int) -> int:
+// L39: def _plain_end(s: str, at: i64, controls: bool, /) -> i64:
+SNK_SMALL std::int64_t _plain_end(str s, std::int64_t at, bool controls)
+{
+    return py::re::json_plain_end(s, at, controls);
+}
+
+// L52: def _hex_digit(c: int) -> int:
 SNK_SMALL Int _hex_digit(Int c)
 {
     if (48 <= c && c <= 57) {

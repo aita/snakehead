@@ -452,6 +452,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | ("eq" | "ne" | "lt" | "le" | "gt" | "ge" | "truth"), _, _ -> (f op xs, TBool)
   | "len", _, _ -> (f "len" xs, TInt)
   | "neg", _, _ -> (f "neg" xs, TAny)
+  | "abs", _, [ _ ] -> (f "absolute" xs, TAny)
   | "int", "", [ _ ] -> (f "whole_of" xs, TInt)
   | "float", "", [ _ ] -> (f "number_of" xs, TFloat)
   | "getitem", _, _ -> (f "getitem" xs, TAny)
@@ -472,6 +473,7 @@ let dyn_operation ?(site = fun _ -> None) ?(typed : Known_classes.typed list = [
   | "isnot", _, [ _; _ ] -> (f "is_not_same" xs, TBool)
   | "call", "", g :: args -> (f "call" [ g; C.Braced (None, args) ], TAny)
   | "unpack", n, _ when n <> "" && String.for_all (function '0' .. '9' -> true | _ -> false) n -> (f "unpacked" (xs @ [ C.Id n ]), TAny)
+  | "builtin", "isinstance_builtin", [ x; C.Call (_, [ C.Call (_, [ C.Id "\"tuple\"" ]) ]) ] -> (f "is_tuple_value" [ x ], TBool)
   | "builtin", "unbound", [] -> (f "unbound" [], TAny)
   | "builtin", "omitted", [] -> (f "left_out" [], TAny)
   | "builtin", "index_of", [ _ ] -> (f "index_value" xs, TInt)
@@ -1228,7 +1230,7 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let call = Printf.sprintf "%s(%s)" (func_cpp f) (String.concat ", " (List.map snd ps)) in
       let lambda = Printf.sprintf "+[](%s) -> %s { %s }"
           (String.concat ", " (List.map (fun (t, n) -> t ^ " " ^ n) ps))
-          (if f.fsig.ret = TNone then "snakehead::NoneType" else cty f.fsig.ret)
+          (cty f.fsig.ret)
           (if f.fsig.ret = TNone then call ^ "; return {};" else "return " ^ call ^ ";") in
       C.Call (C.Id "snakehead::submit_job", List.hd cargs :: C.Id lambda :: List.tl (List.tl cargs))
     | _ -> internal "line %d: submit() of no module function (Check rejects it)" e.loc.line)
@@ -1592,7 +1594,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | FuncRef ({ generator = Some _; _ } as f) ->   (* a class in C++: what makes one *)
     let ps = List.mapi (fun i (p : param) -> (cty p.pty, Printf.sprintf "a%d" i)) f.fsig.params in
     ([], C.Id (Printf.sprintf "+[](%s) -> %s { return snakehead::make<%s>(%s); }" (String.concat ", " (List.map (fun (t, a) -> t ^ " " ^ a) ps))
-                 (cty f.fsig.ret) (func_cpp f) (String.concat ", " (List.map snd ps))), KNone)
+                 (ret_cty f.fsig.ret) (func_cpp f) (String.concat ", " (List.map snd ps))), KNone)
   | FuncRef f -> ([], C.Id (func_cpp f), KNone)
   | GenericRef (f, tys) -> ([], C.Id (func_cpp f ^ "<" ^ String.concat ", " (List.map cty tys) ^ ">"), KNone)
   | BoundMethod (x, m) ->

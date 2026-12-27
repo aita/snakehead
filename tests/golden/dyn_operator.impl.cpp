@@ -379,7 +379,7 @@ void snk_h_top()
     // L36: print(w is v, abs(v), operator.abs(v), operator.abs(-4), operator.abs(-0.5),
     //         operator.add(v, v))
     bool held36 = py::any_is(dyn_operator::w, py::box(dyn_operator::v));  SNK_GC();
-    Any held36_2 = py::dyn::run(py::dyn::Op(26), "", {py::box(dyn_operator::v)});
+    Any held36_2 = py::dyn::absolute(py::box(dyn_operator::v));
             SNK_KEEP(held36_2); SNK_CHECK_GC(36);
     Any held36_3 = ::snk::_dyn_operator::abs(py::box(dyn_operator::v));
             SNK_KEEP(held36_3); SNK_CHECK_GC(36);

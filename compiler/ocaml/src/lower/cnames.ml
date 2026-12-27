@@ -222,7 +222,7 @@ and cty ?(q = "") (t : ty) =
   | TBytes -> "snakehead::bytes"
   | TByteArray -> "snakehead::bytearray"
   | TArray t -> "snakehead::array<" ^ cty ~q t ^ ">"
-  | TNone -> "void"
+  | TNone -> "snakehead::NoneType"   (* as a value, held in a dict or a field; a function's result: ret_cty *)
   | TList t -> "snakehead::list<" ^ cty ~q t ^ ">"
   | TTupleOf t -> "snakehead::tuple_of<" ^ cty ~q t ^ ">"
   | TTuple [ a; b ] -> need "utility"; "std::pair<" ^ cty ~q a ^ ", " ^ cty ~q b ^ ">"
@@ -232,10 +232,10 @@ and cty ?(q = "") (t : ty) =
   | TClass c when c.cbuiltin -> "snakehead::" ^ c.cname ^ "*"
   | TClass c -> q ^ cls_cpp c ^ if c.value then "" else "*"
   | TOptional t -> cty ~q t
-  | TIter t -> "snakehead::Iterator<" ^ targ ~q t ^ ">*"
-  | TGen (y, s, r) -> "snakehead::Generator<" ^ targ ~q y ^ ", " ^ targ ~q s ^ ", " ^ targ ~q r ^ ">*"
-  | TCoro t -> "snakehead::Coroutine<" ^ targ ~q t ^ ">*"
-  | TJob t -> "snakehead::Future<" ^ targ ~q t ^ ">*"
+  | TIter t -> "snakehead::Iterator<" ^ cty ~q t ^ ">*"
+  | TGen (y, s, r) -> "snakehead::Generator<" ^ cty ~q y ^ ", " ^ cty ~q s ^ ", " ^ cty ~q r ^ ">*"
+  | TCoro t -> "snakehead::Coroutine<" ^ cty ~q t ^ ">*"
+  | TJob t -> "snakehead::Future<" ^ cty ~q t ^ ">*"
   | TExecutor -> "snakehead::Executor*"
   | TDict (k, v) -> "snakehead::dict<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
   | TDictView (w, k, v) -> "snakehead::" ^ dview_name w ^ "<" ^ cty ~q k ^ ", " ^ cty ~q v ^ ">"
@@ -247,7 +247,7 @@ and cty ?(q = "") (t : ty) =
   | TFixed k -> fixed_cty k
   | TVar n -> Semantic.Names.cpp n
   | TFunc (ps, r) ->
-    "snakehead::fn<" ^ (if r = TNone then "void" else cty ~q r) ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
+    "snakehead::fn<" ^ ret_cty ~q r ^ "(" ^ String.concat ", " (List.map (cty ~q) ps) ^ ")>"
   | TAny -> "snakehead::Any"
   | TType _ -> "const snakehead::Descriptor*"
   | TLiteral (b, _) -> cty ~q b   (* a Literal is held as its type *)
@@ -257,8 +257,8 @@ and cty ?(q = "") (t : ty) =
     need "variant";
     "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
 
-(* A type as a template argument: None is snakehead::NoneType there. *)
-and targ ?(q = "") (t : ty) = if t = TNone then "snakehead::NoneType" else cty ~q t
+(* The type of a function's result *)
+and ret_cty ?(q = "") (t : ty) = if t = TNone then "void" else cty ~q t
 
 and fixed_cty k =
   match k with
@@ -322,7 +322,7 @@ let type_desc (t : ty) =
   | t -> internal "type() of a %s (the checker rejects it)" (ty_name t)
 
 let param_ty ?(q = "") (t : ty) =
-  match t with TNone -> "snakehead::NoneType" | TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
+  match t with TClass c when c.value -> "const " ^ q ^ cls_cpp c ^ "&" | _ -> cty ~q t
 
 (* A field type held in a snakehead::member<T>: a reference to an object, which the member shades
    when it is stored. *)
@@ -338,7 +338,6 @@ let field_ty (t : ty) =
 (* A raw local's machine integer (the header form's header always includes <cstdint>: Build) *)
 let var_ty (v : var) =
   if v.raw then raw_int ()
-  else if v.vty = TNone then "snakehead::NoneType"   (* what a loop over an Iterator[None] assigns: not a function's void *)
   else if v.boxed then "snakehead::Cell<" ^ cty v.vty ^ ">*"   (* shared with a closure *)
   else cty v.vty
 

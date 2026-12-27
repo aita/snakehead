@@ -87,7 +87,7 @@ let constant_text j = match j with `String s -> s | j -> obj j (fun o -> get o "
 let str j =
   let s = constant_text j in
   (* (a name with the mark of the program's own, beside which the C++ names are chosen: Syntax.Own_member) *)
-  if Syntax.Own_member.is_own s && s <> Syntax.Own_member.mark then Hashtbl.replace Syntax.Own_member.names (Syntax.Own_member.unmarked s) ();
+  Syntax.Own_member.meet_marked s;
   s
 
 (* -- syntax ------------------------------------------------------------------------------ *)

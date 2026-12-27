@@ -105,6 +105,13 @@ before types are looked for, as an ordinary module leaves out a function without
 class's. Every function is kept where a name may be computed (`getattr(o, n)`, `vars()`, `dir()`, `__dict__`), and in a
 program with a host, `register=`, or modules that it loads.
 
+**A record met again in the same run** (an empty list, dict or set, or a `None`, that a later statement fills). Since a run of
+dynamic code goes on past what it records, it may come to a second use of the same place with another class:
+`items.append(Special(1))` after `items.append(Item(1))`. The record is then what both are, their nearest common base class
+(`T | None` with None), as where values join elsewhere, and not the last one's type, which the first statement would fail
+against in the next run and make the list and what is read of it `Any`s. Types with nothing in common leave the last one's, and the
+error that follows adds the `Any`s. An ordinary module is as before: its first use settles the type (mypy's rule), another class is the error.
+
 While the set grows (`Anys.trial`) a load takes what the inference of the one before settled, the parsed files, and which
 names are reached, and runs only the analyses that can add to the set. The load whose result counts starts from nothing, so the result
 depends on the set alone. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.

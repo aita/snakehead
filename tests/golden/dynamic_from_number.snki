@@ -1,0 +1,11 @@
+snakehead-interface 1
+module dynamic_from_number (dynamic_from_number.py)
+imports fractions
+class Index: heap
+  def __index__() -> int: noalloc
+class Float: heap
+  def __float__() -> float: noalloc
+def says(_dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes _dyn_args
+def $init() -> None: may raise ValueError, NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
+def $start() -> None: may raise ValueError, NameError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate
+cpp-interface 6bb042dcd901007d440364a83c9047ab

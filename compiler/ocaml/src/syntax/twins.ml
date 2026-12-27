@@ -31,7 +31,7 @@ let names = [
   ("string", [ "Template" ]);
   ("random", [ "choice"; "choices"; "sample" ]);
   ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";
-                   "stdev"; "pstdev" ]);
+                   "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
   ("typing", [ "TypeVar" ]);

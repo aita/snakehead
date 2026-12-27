@@ -863,7 +863,7 @@ class Effects:
             case "snakehead::int_from_bytes":
                 return self.err("ValueError")
             case "decode_named":
-                return self.err("UnicodeDecodeError", "LookupError", "ValueError")
+                return self.err("UnicodeDecodeError", "UnicodeEncodeError", "LookupError", "ValueError")
             case "snakehead::encode_named":
                 return self.err("UnicodeEncodeError", "LookupError", "ValueError")
             case "snakehead::bytes::of_count":

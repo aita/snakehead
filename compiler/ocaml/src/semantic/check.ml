@@ -4459,6 +4459,9 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
         (* a name no parameter has: an item of **kwargs *)
         let ki = Option.get kwarg in
         if List.mem_assoc name !extra then error k.kloc "argument %s given twice" name;
+        (match (List.nth params ki).pdefault with
+         | Some { e = Str own; _ } when own = name -> error k.kloc "got multiple values for argument '%s' (CPython raises TypeError)" name
+         | _ -> ());
         let t = match (List.nth params ki).pty with TDict (_, t) -> t | _ -> assert false in
         if !extra = [] then order := ki :: !order;
         extra := (name, expect_ty k.value.loc ~target:t (std_arg t k.value)) :: !extra
@@ -7963,6 +7966,8 @@ and call_global fs ?expected loc n args kws =
     match List.map (check_expr fs) args with
     | [ { ty = TIter y; _ } as g; { ty = TIter _; _ } as like ] -> call_builtin (GenOp "copy") (TOptional (TIter y)) loc [ g; like ]
     | _ -> error loc "internal error: _copied() takes two iterators")
+  | Some (GClass { cname = "Enum"; cmod; _ }) when cmod = Dynamic.enum_module && !cur_mod <> cmod ->
+    error loc "Enum(...) is supported as NAME = Enum(\"NAME\", names) at a module's top: write a class statement"
   | Some (GClass c) when Dynamic.is_enum_class c ->
     if List.length args <> 1 || kws <> [] then error loc "%s(...) of an Enum takes a member's value" n;
     let member () = dyn "call" TAny loc [ to_any loc (check_expr fs (A.mk (A.Name n) loc)); to_any loc (as_bound (check_expr fs (List.hd args))) ] in
@@ -12570,7 +12575,8 @@ and consumer fs (cs : comp_state) loc make =
 (* After an inner loop of any() or all(): the outer one breaks too once the answer is known *)
 and comp_done (cs : comp_state) loc =
   let one s = [ mk_stmt s loc ] in
-  let res = Option.get !(cs.cs_result) in
+  (* (none: the items of the inner loop have no type yet, and its body was not checked) *)
+  let res = match !(cs.cs_result) with Some r -> r | None -> error loc "this comprehension has no element" in
   if cs.cs_kind = `First then
     one (If (mk (Compare (A.Gt, call_builtin Len TInt loc [ mk (Local res) res.vty loc ], mk (Int 0L) TInt loc)) TBool loc, [ mk_stmt Break loc ], []))
   else
@@ -15653,7 +15659,11 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
        let key = "field@" ^ owner.cmod ^ "." ^ owner.cname ^ "." ^ f ^ "#join" in
        if Implicit.find_partial key <> Some (ty_name j) then begin
          Implicit.set_partial key (ty_name j);
-         raise Implicit.Restart
+         (* (the join put in place, and who read the field checked again) *)
+         if not !Implicit.local || Implicit.mentions_placeholder j then raise Implicit.Restart;
+         let g = generic_of owner in
+         g.fields <- List.map (fun (x : field) -> if x == fld then { x with fty = j } else x) g.fields;
+         Implicit.changed ~also:[ Implicit.field_key fld ] key
        end
      | _ -> ());
     let classy = function TClass k | TOptional (TClass k) -> not k.cbuiltin | _ -> false in
@@ -17192,7 +17202,7 @@ let module_init_shell mod_name ~(loc : A.loc) =
     Hashtbl.replace mod_inits mod_name fn;
     fn
 
-let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
+let module_init_once ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt list) =
   (* the module variables: every name the top assigns (a loop's variable, a with target, a
      name unpacked...), not a definition's *)
   let names = Hashtbl.fold (fun n () acc -> if Hashtbl.mem menv.globals n && not (is_gvar menv n) then acc else n :: acc)
@@ -17245,6 +17255,24 @@ let module_init ?(keep = false) menv mod_name ~(loc : A.loc) (stmts : A.stmt lis
     let fn = make_func ~fmod:mod_name ~name ~fsig:{ params = []; ret = TNone } ~floc:loc ~body fast in
     Hashtbl.replace mod_inits mod_name fn;
     (Some fn, vars, closures)
+  end
+
+(* ... once more where it settles a record that it read (`xs = []` at a module's top), as an instance is (Implicit.root) *)
+let module_init ?keep menv mod_name ~loc stmts =
+  let once () = module_init_once ?keep menv mod_name ~loc stmts in
+  if not (!Implicit.active && !Implicit.local) then once ()
+  else begin
+    let top = !top_scope and rebound = !Narrow.top_rebound and closures = mctx.closures and waiting = Hashtbl.copy pending_vars in
+    let root = !Implicit.cur_root and from = !Implicit.starting () in
+    let rec attempt () =
+      let mine = Implicit.root_inst () in
+      Implicit.cur_root := mine;
+      try once () with Implicit.Again t when t == mine ->
+        mine.given_up <- true;
+        top_scope := top; Narrow.top_rebound := rebound; mctx.closures <- closures;
+        Hashtbl.reset pending_vars; Hashtbl.iter (Hashtbl.replace pending_vars) waiting;
+        from (); attempt () in
+    Fun.protect ~finally:(fun () -> Implicit.cur_root := root) attempt
   end
 
 (* The dunder methods CPython may call implicitly on a value of a class: comparisons, hashing,

@@ -93,9 +93,7 @@ void pairs()
     std::pair<Int, Int> held13_2 = py::divmod_int(17, 5);  SNK_KEEP(held13_2); SNK_CHECK_GC(13);
     std::pair<double, double> held13_3 = py::divmod_float(-7.5, 2.0);
             SNK_KEEP(held13_3); SNK_CHECK_GC(13);
-    bool held13_4 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {t, py::box(str("tuple"))}));
-            SNK_CHECK_GC(13);
+    bool held13_4 = py::dyn::is_tuple_value(t);  SNK_CHECK(13);
     py::print_in_turn(x, y, held13, held13_2, held13_3, held13_4);  SNK_CHECK_GC(13);
     auto held_3 = py::divmod_int(23, 4);  SNK_KEEP(held_3); SNK_GC();
     auto& [q, r] = held_3;  SNK_CHECK(14);

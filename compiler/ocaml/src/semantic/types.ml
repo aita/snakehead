@@ -1753,8 +1753,15 @@ and settle loc (target : ty) (t : ty) =
            makes it do: a list of Anys) *)
         let nested = match t with TList TAny | TDict (_, TAny) | TTupleOf TAny -> mixed_now () | _ -> false in
         let t = if kind = "none" then if nested then TAny else union_ty loc [ (loc, t); (loc, TNone) ] else t in
+        if mixed_now () then begin
+          (* (settled by an earlier use of this run: at what both are, as a common base class, not at the last one's type) *)
+          let t = match Hashtbl.find_opt Implicit.settled_as key with
+            | Some was -> (match Implicit.join was t with Some TAny | None -> t | Some j -> j)
+            | None -> t in
+          Hashtbl.replace Implicit.settled_as key t;
+          Implicit.set_partial key (ty_name t); Implicit.settled_some := true; raise Implicit.Settled
+        end;
         Implicit.set_partial key (ty_name t);
-        if mixed_now () then (Implicit.settled_some := true; raise Implicit.Settled);
         Implicit.settled_fields key t;
         Implicit.changed key
       | _ -> ())

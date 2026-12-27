@@ -35,12 +35,10 @@ SNK_SMALL bool R::eq_(Any o)
 {
     SNK_DEF("__eq__", 11, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
+    py::Unrooted unrooted_;
     // L12: return isinstance(o, tuple) and self[0] == o[0]
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {o, py::box(str("tuple"))}));  SNK_CHECK_GC(12);
-    bool and_1 = tmp_1;
+    bool tmp_1 = py::dyn::is_tuple_value(o);  SNK_CHECK(12);
+    bool and_1 = tmp_1;  SNK_ROOTS(this, o, (Any) snk_u, (Any) tmp_2);
     if (and_1) {
         Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_2 = py::dyn::getitem(o, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
@@ -149,9 +147,7 @@ void main()
     // L38: print(r, isinstance(r, tuple), len(r), r[1], r[-2], r[::-1], list(r), "b" in r, r +
     //         (2,), r * 2, r._fields, r._asdict())
     Any held38 = r;  SNK_KEEP(held38);
-    bool held38_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {r, py::box(str("tuple"))}));
-            SNK_CHECK_GC(38);
+    bool held38_2 = py::dyn::is_tuple_value(r);  SNK_CHECK(38);
     Int held38_3 = py::dyn::len(r);  SNK_KEEP(held38_3); SNK_CHECK(38);
     Any held38_4 = py::dyn::getitem(r, py::box(Int(1)));  SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     Any held38_5 = py::dyn::getitem(r, py::box(Int(-2)));  SNK_KEEP(held38_5); SNK_CHECK_GC(38);
@@ -221,9 +217,7 @@ void main()
             SNK_CHECK_GC(41);
     // L42: print(u == 3, isinstance(u, tuple), len(u), [*u])
     bool held42 = py::dyn::eq(u, py::box(Int(3)));  SNK_CHECK_GC(42);
-    bool held42_2 = py::dyn::as_bool(
-            py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {u, py::box(str("tuple"))}));
-            SNK_CHECK_GC(42);
+    bool held42_2 = py::dyn::is_tuple_value(u);  SNK_CHECK(42);
     Int held42_3 = py::dyn::len(u);  SNK_KEEP(held42_3); SNK_CHECK(42);
     Any held42_4 = py::dyn::run(py::dyn::Op(49), "list*1", {u});
             SNK_KEEP(held42_4);

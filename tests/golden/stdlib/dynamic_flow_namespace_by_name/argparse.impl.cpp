@@ -4070,15 +4070,14 @@ Any color_option_strings_closure_2::operator()(Any strings)
 // L622: def format(tuple_size):
 Any format_closure_3::operator()(Any tuple_size)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), tuple_size);
+    SNK_LIB_FRAME(Any);
 
     // L623: if isinstance(result, tuple):
     //           return result
     //       else:
     //           return (result, ) * tuple_size
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {result->value, py::box(str("tuple"))}));  SNK_CHECK(623);
+    bool tmp_1 = py::dyn::is_tuple_value(result->value);  SNK_CHECK(623);
+            SNK_ROOTS_IN(py::ctx(), tuple_size);
     if (tmp_1) {
         return result->value;
     } else {
@@ -10204,9 +10203,7 @@ Any _get_action_name(Any argument)
                         SNK_KEEP(metavar); SNK_CHECK(776);
                 // L777: if not isinstance(metavar, tuple):
                 //           return metavar
-                bool tmp_7 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                        {metavar, py::box(str("tuple"))}));  SNK_CHECK(777);
+                bool tmp_7 = py::dyn::is_tuple_value(metavar);  SNK_CHECK(777);
                 if (!tmp_7) {
                     return metavar;
                 }
@@ -11973,7 +11970,7 @@ static const py::dyn::Param snk_dyn_SubParsersAction_p_params0_[] =
         {{"option_strings", 0, false}, {"prog", 0, false}, {"parser_class", 0, false},
         {"dest", 0, true}, {"required", 0, true}, {"help", 0, true}, {"metavar", 0, true}};
 static const py::dyn::Param snk_dyn_SubParsersAction_p_params1_[] =
-        {{"name", 0, false}, {"deprecated", 2, true}, {"_dyn_kwargs", 4, false}};
+        {{"name", 0, false}, {"deprecated", 2, true}, {"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_SubParsersAction_p_params3_[] =
         {{"parser", 0, false}, {"namespace", 0, false}, {"values", 0, false},
         {"option_string", 0, true}};
@@ -12102,7 +12099,7 @@ static const py::dyn::ClassTable snk_dyn_FileType_{&FileType::descriptor, snk_dy
         nullptr, 0, &py::dyn::clone_object<FileType>};
 static const bool snk_dyn_FileType_registered_ = py::dyn::register_class(&snk_dyn_FileType_);
 // the names of class Namespace for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Namespace_params0_[] = {{"_dyn_kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Namespace_params0_[] = {{"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_Namespace_params1_[] = {{"other", 0, false}};
 static const py::dyn::Param snk_dyn_Namespace_params2_[] = {{"key", 0, false}};
 static const py::dyn::Method snk_dyn_Namespace_methods_[] = {
@@ -12117,7 +12114,7 @@ static const py::dyn::Method snk_dyn_Namespace_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Namespace*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
 };
-static const py::dyn::Param snk_dyn_Namespace_init_[] = {{"_dyn_kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Namespace_init_[] = {{"_dyn_kwargs", 4, true}};
 static const py::dyn::ClassTable snk_dyn_Namespace_{&Namespace::descriptor, nullptr, 0,
         snk_dyn_Namespace_methods_, 3, nullptr, 0, nullptr, snk_dyn_Namespace_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_dict(a[0]);
@@ -12167,20 +12164,20 @@ static const py::dyn::Param snk_dyn_ActionsContainer_p_params1_[] =
         {{"registry_name", 0, false}, {"value", 0, false}, {"object", 0, false}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params2_[] =
         {{"registry_name", 0, false}, {"value", 0, false}, {"default", 0, true}};
-static const py::dyn::Param snk_dyn_ActionsContainer_p_params3_[] = {{"_dyn_kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_ActionsContainer_p_params3_[] = {{"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params4_[] = {{"dest", 0, false}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params5_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params6_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
-static const py::dyn::Param snk_dyn_ActionsContainer_p_params7_[] = {{"_dyn_kwargs", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, true}};
+static const py::dyn::Param snk_dyn_ActionsContainer_p_params7_[] = {{"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params8_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params9_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params10_[] = {{"container", 0, false}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params11_[] =
-        {{"dest", 0, false}, {"_dyn_kwargs", 4, false}};
+        {{"dest", 0, false}, {"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params12_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params13_[] =
         {{"kwargs", 0, false}, {"default", 0, true}};
 static const py::dyn::Param snk_dyn_ActionsContainer_p_params15_[] = {{"action", 0, false}};
@@ -12294,11 +12291,11 @@ static const py::dyn::Field snk_dyn_ArgumentGroup_p_fields_[] = {
 };
 static const py::dyn::Param snk_dyn_ArgumentGroup_p_params0_[] =
         {{"container", 0, false}, {"title", 0, true}, {"description", 0, true},
-        {"_dyn_kwargs", 4, false}};
+        {"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ArgumentGroup_p_params1_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_ArgumentGroup_p_params2_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_ArgumentGroup_p_params3_[] =
-        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, false}};
+        {{"_dyn_args", 3, false}, {"_dyn_kwargs", 4, true}};
 static const py::dyn::Method snk_dyn_ArgumentGroup_p_methods_[] = {
     {"__init__", snk_dyn_ArgumentGroup_p_params0_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -12320,7 +12317,7 @@ static const py::dyn::Method snk_dyn_ArgumentGroup_p_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_ArgumentGroup_p_init_[] =
         {{"container", 0, false}, {"title", 0, true}, {"description", 0, true},
-        {"_dyn_kwargs", 4, false}};
+        {"_dyn_kwargs", 4, true}};
 static const py::dyn::ClassTable snk_dyn_ArgumentGroup_p_{&ArgumentGroup_::descriptor,
         snk_dyn_ArgumentGroup_p_fields_, 2, snk_dyn_ArgumentGroup_p_methods_, 4, nullptr, 0,
         nullptr, snk_dyn_ArgumentGroup_p_init_, 4,
@@ -12355,7 +12352,7 @@ static const py::dyn::Param snk_dyn_MutuallyExclusiveGroup_p_params0_[] =
 static const py::dyn::Param snk_dyn_MutuallyExclusiveGroup_p_params1_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_MutuallyExclusiveGroup_p_params2_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_MutuallyExclusiveGroup_p_params3_[] =
-        {{"_dyn_kwargs", 4, false}};
+        {{"_dyn_kwargs", 4, true}};
 static const py::dyn::Method snk_dyn_MutuallyExclusiveGroup_p_methods_[] = {
     {"__init__", snk_dyn_MutuallyExclusiveGroup_p_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -12494,7 +12491,7 @@ static const py::dyn::Param snk_dyn_ArgumentParser_params0_[] =
         {"fromfile_prefix_chars", 0, true}, {"argument_default", 0, true},
         {"conflict_handler", 0, true}, {"add_help", 0, true}, {"allow_abbrev", 0, true},
         {"exit_on_error", 0, true}, {"suggest_on_error", 2, true}, {"color", 2, true}};
-static const py::dyn::Param snk_dyn_ArgumentParser_params2_[] = {{"_dyn_kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_ArgumentParser_params2_[] = {{"_dyn_kwargs", 4, true}};
 static const py::dyn::Param snk_dyn_ArgumentParser_params3_[] = {{"action", 0, false}};
 static const py::dyn::Param snk_dyn_ArgumentParser_params6_[] =
         {{"args", 0, true}, {"namespace", 0, true}};
