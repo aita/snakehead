@@ -110,6 +110,16 @@ def is_str_registration(t: str) -> bool:
     )
 
 
+def is_dynamic_table(t: str) -> bool:
+    """The names of a class for dynamic code (Lowering.Dyn_tables), which start with this comment and end with their
+    registration: nothing else names them, so they are the source's, and no importer compiles them again."""
+    return t.startswith("// the names of class ") and " for dynamic code (snakehead::dyn::ClassTable)" in t
+
+
+def own_table(t: str) -> str:
+    return "\n".join(["static" + ln[6:] if ln.startswith("inline const ") else ln for ln in t.split("\n")])
+
+
 def goes_to_source(t: str) -> bool:
     """A text defined once, in the source: a heap class's collector type and descriptor (unless the
     class is a template), snakehead.ffi's libraries and symbols, a module's record for a host, a class's registration
@@ -344,6 +354,8 @@ def split_decl(d: Decl, members: bool, templates: bool) -> Parts:
                 return Parts([], [DBlank(), d])
             if goes_to_source(t):
                 return Parts([], [d])
+            if is_dynamic_table(t):
+                return Parts([], [DBlank(), DText(own_table(t))])
             if t.startswith("constexpr "):
                 return Parts([DText("inline " + t)])
             return Parts([d])
@@ -387,7 +399,7 @@ def is_table(d: Decl) -> bool:
     has it at its end."""
     match d:
         case DText(t):
-            return not t.startswith("template") and (is_gc_type_definition(t) or is_descriptor_definition(t) or is_str_registration(t))
+            return not t.startswith("template") and (is_gc_type_definition(t) or is_descriptor_definition(t) or is_str_registration(t) or is_dynamic_table(t))
         case DFunc(f):
             return f.prefix == "" and f.name.endswith("::trace_fields")
         case _:
