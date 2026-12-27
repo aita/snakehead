@@ -2397,6 +2397,7 @@ let slot_set id i =
     | None -> Top
 
 (* The hint for a set in the module [u]; none where no one type says it *)
+let variant = Sys.getenv_opt "SNAKEHEAD_VARIANT" <> None
 let rec text ?(bare_none = false) (u : unit_in) depth (v : v) : string option =
   match v with
   | Top -> None
@@ -2419,6 +2420,14 @@ and members_text u depth (l : atom list) =
     (* (a generic one needs its type arguments, which the sets do not tell) *)
     Option.bind (List.find_opt (fun b -> List.for_all (fun c -> List.mem b (cls_of c).mro) cs) (cls_of (List.hd cs)).mro)
       (fun b -> if (cls_of b).cdef.ctype_params <> [] then None else class_name u b)
+    |> (function
+        | Some t -> Some t
+        (* (a trial: classes with no common base as their union) *)
+        | None when variant && not (List.exists (fun c -> (cls_of c).cdef.ctype_params <> []) cs) ->
+          let cs = List.sort_uniq compare cs in
+          let ts = List.map (class_name u) cs in
+          if List.length cs <= 4 && List.for_all (fun t -> t <> None) ts then Some (String.concat " | " (List.filter_map Fun.id ts)) else None
+        | None -> None)
   | _ when all fn_of_atom ->
     let fs = List.filter_map fn_of_atom l in
     (match plain_group (group (List.hd fs)) with
