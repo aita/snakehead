@@ -1202,8 +1202,14 @@ std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
 
 int system_exit_status(const BaseException* e)
 {
-    if (has_set_value(e))
-        return system_exit_status(exception_with<SystemExit>(exception_value(e)));
+    if (has_set_value(e)) {
+        // (as one made with it. What set it linked the texts of arguments: exception_with(Any) here would link them for every program)
+        tuple_of<Any> args;
+        args.append(exception_value(e));
+        BaseException* const made = exception_with<SystemExit>();
+        made->args_ = stored(made, static_cast<Object*>(args.object()));
+        return system_exit_status(made);
+    }
     if (args_size(e) == 0)
         return 0;
     if (args_size(e) == 1) {

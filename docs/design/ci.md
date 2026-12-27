@@ -27,7 +27,7 @@ The compiler's job must shrink from 3-7 minutes to 2: most of it is opam and the
 takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 
 **night** has `front-end-slow`, `selfhost`, `corpus-wasm` and the small jobs every time; `corpus-msvc`, its module form, `threads-*`,
-`corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved, but for the three of the week.
+`corpus-gcc` and the clang variants in three turns. So each job runs within three nights on which `0.4` moved, but for the four of the week.
 
 **What a night costs.** The first one (`night-1`, 2026-12-26) took 631 minutes and 62 of waiting, and `front-end-slow` was stopped at its limit of 60. Of these
 40 were `relations_test` on Windows, which had no way to stop a random program that runs away. Since then:
@@ -36,6 +36,7 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 - `corpus-msvc-modules` (64) runs in one turn of three, not each night: what it found that night the others found too, but for one program,
   and each push has a part of it;
 - `--assert-wrapping`, `--no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
+- `boards` (3) too: programs built for the microcontroller boards change seldom, but in no set nobody saw that the smallest had grown by a third;
 - `front-end-slow` is divided between two machines.
 
 That makes 460 to 480 a turn (*est.*) where the runtime moved, and less where it did not. Still long: `large_frames` in MSVC's release build, 20 minutes for one
