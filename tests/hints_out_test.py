@@ -43,6 +43,8 @@ GAPS = {
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
+    "cases/generator_made_for_loop": "a generator that a function without hints returns is closed later (docs/differences.md)",
+    "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
 # (on the VM alone)
 ONLY_VM = {
@@ -55,6 +57,7 @@ COMPILED = {
     "cases/recursion_limit_deep": UNION_FIELD,
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
+    "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
 }
@@ -130,6 +133,10 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
+    "cases/empty_constructors": "`...` as a value",
+    "cases/generator_kept_elsewhere": "next() of a generator expression",
+    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/generic_optional_generators", "cases/generic_optional_none",
+                     "cases/protocol_generic", "cases/protocol_left_out", "vm/cases/generic_optional_none"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

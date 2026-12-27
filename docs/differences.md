@@ -64,8 +64,11 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A `for` loop that is left early closes the generator it walks, as CPython does, where the program shows that the loop's iterable
   made it (a generator's call, or a function whose every `return` gives one made there). One from an element (`gens[0]`), a call
   through a function value or a protocol, or a function that also keeps it stays open: something may go on with it. If nothing does,
-  it is a dropped generator, as below. In dynamic code that is also so of one made by a class's `__iter__`, by `zip()`, `map()` and the
+  it is a dropped generator, as below. In dynamic code that is also so of one that a
+  function without hints returns, of one made by a class's `__iter__`, by `zip()`, `map()` and the
   like, and by a generator expression.
+- In code without hints, where one function returns a generator on one path and an iterator of a dict's keys, values or items on another, that
+  iterator is over once a `yield from` over it was closed or thrown into, as a generator is; in CPython `next()` goes on with it.
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
   when the collector reclaims it (at `gc.collect()`; between the calls of a host) or at a stand-alone program's end, where CPython

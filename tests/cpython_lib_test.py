@@ -2175,6 +2175,8 @@ def main() -> int:
                         print(f"FAIL {module} {c.name} (C++): {got}")
             text += f", {built} of those {len(passed)} through C++"
         print(text)
+    if args.lib is None and not args.modules:   # (every file is there: the CI keeps them)
+        (WORK / "Lib" / "done").touch()
     print("ALL OK" if failures == 0 else f"{failures} failures")
     return 1 if failures else 0
 
