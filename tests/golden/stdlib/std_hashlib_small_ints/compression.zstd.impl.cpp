@@ -491,7 +491,7 @@ static const py::dyn::Method snk_dyn_ZstdDecoder_p_methods_[] = {
         return Any(); }},
     {"decompress", snk_dyn_ZstdDecoder_p_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<ZstdDecoder_*>(o)->decompress(a0_, a1_)); }},
     {"ended", nullptr, 0,
@@ -566,7 +566,7 @@ static const py::dyn::Method snk_dyn_ZstdFile_methods_[] = {
          return py::box(static_cast<ZstdFile*>(o)->enter_()); }},
     {"_snk_packed", snk_dyn_ZstdFile_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<ZstdFile*>(o)->_snk_packed(a0_)); }},
     {"_snk_rest", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

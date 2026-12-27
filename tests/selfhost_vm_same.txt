@@ -264,6 +264,7 @@ dynamic_bool_in_union
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
+dynamic_bytes_like
 dynamic_bytes_objects
 dynamic_cached_property
 dynamic_call_errors
@@ -360,6 +361,7 @@ dynamic_getattr_names
 dynamic_globals_read
 dynamic_groupby_nan
 dynamic_groupindex
+dynamic_growing_result
 dynamic_hasattr_iterators
 dynamic_hash_of_large
 dynamic_hash_secret

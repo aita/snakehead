@@ -3458,7 +3458,7 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         return py::box(static_cast<Path*>(o)->read_text(a0_, a1_, a2_)); }},
     {"write_bytes", snk_dyn_Path_params18_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Path*>(o)->write_bytes(a0_)); }},
     {"write_text", snk_dyn_Path_params19_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

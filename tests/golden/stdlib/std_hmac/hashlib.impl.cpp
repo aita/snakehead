@@ -673,7 +673,7 @@ static const py::dyn::Method snk_dyn_Hash_p_methods_[] = {
         }},
     {"update", snk_dyn_Hash_p_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         static_cast<Hash_*>(o)->update(a0_); return Any(); }},
     {"digest", snk_dyn_Hash_p_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

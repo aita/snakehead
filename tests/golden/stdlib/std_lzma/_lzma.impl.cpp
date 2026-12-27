@@ -956,7 +956,7 @@ static const py::dyn::Method snk_dyn_LZMACompressor_methods_[] = {
         return Any(); }},
     {"compress", snk_dyn_LZMACompressor_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<LZMACompressor*>(o)->compress(a0_)); }},
     {"flush", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1027,7 +1027,7 @@ static const py::dyn::Method snk_dyn_LZMADecompressor_methods_[] = {
         return Any(); }},
     {"decompress", snk_dyn_LZMADecompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<LZMADecompressor*>(o)->decompress(a0_, a1_)); }},

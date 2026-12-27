@@ -458,7 +458,7 @@ static const py::dyn::Method snk_dyn_Compress_p_methods_[] = {
          static_cast<Compress_*>(o)->init_(a[0]); return Any(); }},
     {"compress", snk_dyn_Compress_p_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Compress_*>(o)->compress(a0_)); }},
     {"flush", snk_dyn_Compress_p_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

@@ -1039,7 +1039,7 @@ static const py::dyn::Param snk_dyn_Decoder_params5_[] =
 static const py::dyn::Method snk_dyn_Decoder_methods_[] = {
     {"decompress", snk_dyn_Decoder_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<Decoder*>(o)->Decoder::decompress(a0_, a1_)); }},
     {"ended", nullptr, 0,
@@ -1056,7 +1056,7 @@ static const py::dyn::Method snk_dyn_Decoder_methods_[] = {
          return py::box(static_cast<Decoder*>(o)->Decoder::another()); }},
     {"follows", snk_dyn_Decoder_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
         return py::dyn::boxed(static_cast<Decoder*>(o)->Decoder::follows(a0_, a1_)); }},
 };
@@ -1177,7 +1177,7 @@ static const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
          static_cast<CompressedFile*>(o)->_snk_abandon(); return Any(); }},
     {"_snk_packed", snk_dyn_CompressedFile_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->CompressedFile::_snk_packed(a0_)); }},
     {"_snk_rest", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1228,7 +1228,7 @@ static const py::dyn::Method snk_dyn_CompressedFile_methods_[] = {
         return py::box(static_cast<CompressedFile*>(o)->readline(a0_)); }},
     {"write", snk_dyn_CompressedFile_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<CompressedFile*>(o)->write(a0_)); }},
     {"flush", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {

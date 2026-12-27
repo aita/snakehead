@@ -6552,7 +6552,7 @@ static const py::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
         return py::box(static_cast<BinaryBase_*>(o)->BinaryBase_::read(a0_)); }},
     {"write", snk_dyn_BinaryBase_p_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BinaryBase_*>(o)->BinaryBase_::write(a0_)); }},
     {"readline", snk_dyn_BinaryBase_p_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -6611,7 +6611,7 @@ static const py::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
         "list[bytes]"); }},
     {"_snk_then_close_write", snk_dyn_BinaryBase_p_params14_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BinaryBase_*>(o)->_snk_then_close_write(a0_)); }},
     {"_snk_then_close_writelines", snk_dyn_BinaryBase_p_params15_, 1, nullptr},
     {"_snk_iterate", nullptr, 0,
@@ -6744,7 +6744,7 @@ static const py::dyn::Method snk_dyn_FileIO_methods_[] = {
         return py::box(static_cast<FileIO*>(o)->readinto(a0_)); }},
     {"write", snk_dyn_FileIO_params16_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<FileIO*>(o)->write(a0_)); }},
     {"close", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<FileIO*>(o)->close();
@@ -6946,7 +6946,7 @@ static const py::dyn::Method snk_dyn_BufferedWriter_methods_[] = {
          return py::box(static_cast<BufferedWriter*>(o)->readable()); }},
     {"write", snk_dyn_BufferedWriter_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BufferedWriter*>(o)->write(a0_)); }},
     {"seek", snk_dyn_BufferedWriter_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -7040,7 +7040,7 @@ static const py::dyn::Method snk_dyn_BytesIO_methods_[] = {
         return py::box(static_cast<BytesIO*>(o)->readline(a0_)); }},
     {"write", snk_dyn_BytesIO_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<BytesIO*>(o)->write(a0_)); }},
     {"seek", snk_dyn_BytesIO_params13_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -7345,7 +7345,7 @@ static const py::dyn::Method snk_dyn_Standard_p_methods_[] = {
          return py::box(static_cast<Standard_*>(o)->writable()); }},
     {"write", snk_dyn_Standard_p_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Standard_*>(o)->write(a0_)); }},
     {"flush", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Standard_*>(o)->flush();

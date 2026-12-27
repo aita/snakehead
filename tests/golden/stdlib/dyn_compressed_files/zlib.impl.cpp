@@ -708,7 +708,7 @@ static const py::dyn::Method snk_dyn_Compress_p_methods_[] = {
          static_cast<Compress_*>(o)->init_(a[0]); return Any(); }},
     {"compress", snk_dyn_Compress_p_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); if (py::raised()) return Any();
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); if (py::raised()) return Any();
         return py::box(static_cast<Compress_*>(o)->compress(a0_)); }},
     {"flush", snk_dyn_Compress_p_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -758,7 +758,7 @@ static const py::dyn::Method snk_dyn_Decompress_p_methods_[] = {
         static_cast<Decompress_*>(o)->init_(a[0], a1_); return Any(); }},
     {"decompress", snk_dyn_Decompress_p_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<Decompress_*>(o)->decompress(a0_, a1_)); }},
@@ -812,7 +812,7 @@ static const py::dyn::Method snk_dyn_ZlibDecompressor_p_methods_[] = {
         static_cast<ZlibDecompressor_*>(o)->init_(a0_, a1_); return Any(); }},
     {"decompress", snk_dyn_ZlibDecompressor_p_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<ZlibDecompressor_*>(o)->decompress(a0_, a1_)); }},
