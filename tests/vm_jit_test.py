@@ -787,6 +787,52 @@ main()
 """
 
 
+# Calls whose arguments are converted, where there is no room for one more frame
+CONVERTING = """# snakehead: dynamic
+import sys
+
+
+class N:
+    def __init__(self, f=None):
+        self.d = 0
+        self.f = f
+
+    def down(self, o, n: int, x: float, s: str, b: bool):
+        o.d = o.d + 1
+        if n == 0:
+            return (o.d, x, s, b)
+        return o.down(o, n - 1, x, s, not b)
+
+
+def walk(g, o, n: int, x: float):
+    o.d = o.d + 1
+    if n == 0:
+        return o.d
+    return g(g, o, n - 1, x)
+
+
+def by_field(o, n: int, b: bool):
+    return b if n == 0 else o.f(o, n - 1, not b)
+
+
+def deepest(f):
+    try:
+        return f()
+    except RecursionError:
+        return "RecursionError"
+
+
+def main():
+    for limit in (1000, 300, 3000):
+        sys.setrecursionlimit(limit)
+        for n in (3, 10, 250, 500, 900, 2500, 10**6):
+            print(limit, n, deepest(lambda: walk(walk, N(), n, 1.0)), deepest(lambda: N().down(N(), n, 1.0, "s", n > 5)), deepest(lambda: by_field(N(by_field), n, True)))
+
+
+main()
+"""
+
+
 def without_hints(text: str) -> str:
     """The same program as dynamic code."""
     tree = ast.parse(text)
@@ -903,13 +949,14 @@ def classes(snakehead: Path, shvm: Path, out: Path) -> int:
     # (a method hidden by an object's own attribute, once compiled code calls it)
     hidden = "x = A(4)\nx.m = lambda a: 'its own'\nprint([call(o, 1) for o in (Base(1), x, A(4), B(2), C(1), x)])\nprint(rounds(ALL[:4], 100))\n"
     kinds = "for n in (3, 30, 700):\n    print(values(n))\n"
-    # (B's m with a str: a parameter that is seen with ints alone has their type, and a cell holds no method whose
-    # arguments are converted at the call)
+    # (B's m with a str: a parameter that is seen with ints alone has their type, and its argument is converted at the call:
+    # classes_converted)
     kept = "for c in (Base, A, B, C):\n    print(get(c(2)))\nprint(call(B(2), 's'))\nprint(len(rounds([Base, A, B, C], ROUNDS)))\n"
     # (every attribute set from the start, none of the class: what a cell can hold)
     steady = CLASSES.replace("if k % 2 == 0:\n            self.maybe", "self.maybe").replace("self.last = k\n", "self.last = self.maybe = k\n").replace('maybe = "of the class"', "pass")
     for name, text, modes in (("classes", CLASSES + runs + hidden + kinds, ("1", "2", "50", "off")),
-                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",))):
+                              ("classes_kept", steady + kept.replace("ROUNDS", "40000"), ("stats,100",)),
+                              ("classes_converted", steady + kept.replace("ROUNDS", "40000").replace("print(call(B(2), 's'))\n", ""), ("stats,100",))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
         src.write_text(text, encoding="utf-8")
         c = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
@@ -948,6 +995,9 @@ def redefined(snakehead: Path, shvm: Path) -> int:
         if k % 7 == 0:
             text += [f"class C:\n    def m(self, x):\n        return x * {k}\n"]
         text += ["h(200)"]
+    # (a function that a value and compiled code still call when its name has another: its code is gone, its arguments are converted)
+    text += ["def typed(n: int, b: bool, x: float):\n    return (n, b, x)\n", "def use(fn, n):\n    r = None\n    for i in range(n):\n        r = fn(i, i % 2 == 0, 0.5)\n    return r\n",
+             "kept = typed", "use(kept, 300)", "def typed(n: int, b: bool, x: float):\n    return n\n", "use(kept, 4)", "use(typed, 300)", "use(kept, 301)"]
     failures = 0
     outs = {}
     for how in ("off", "stats,1", "stats,30"):
@@ -1557,7 +1607,7 @@ def main() -> int:
     out = ROOT / "build" / "vm_jit_tests"
     out.mkdir(parents=True, exist_ok=True)
     failures = 0
-    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
+    for name, text in (("typed_edges", program(False)), ("dynamic_edges", program(True)), ("control", CONTROL), ("deep", DEEP), ("limits", LIMITS), ("converting", CONVERTING), ("slices", SLICES), ("read_as", READ_AS), ("dynamic_read_as", without_hints(READ_AS)),
                        # (close() of a generator is not in dynamic code yet)
                        ("dynamic_control", "# snakehead: dynamic\n" + CONTROL.replace("        c.close()\n", ""))):
         src, image = out / f"{name}.py", out / f"{name}.shbc"
