@@ -127,6 +127,7 @@ type state = {
   first_bound : (string * string, int) Hashtbl.t;   (** the line of a module's first statement that surely binds a name of its top *)
   left : (int, unit) Hashtbl.t;   (** the classes of which an object has gone where it is not followed *)
   lib_reads : (string, unit) Hashtbl.t; lib_stores : (string, unit) Hashtbl.t;   (** the attributes that the standard modules' code names, of what may be an object given to it *)
+  mutable deep_copies : bool;   (** copy.deepcopy is called *)
   copies_plainly : bool;   (** no class of the program says how it is copied: copy.copy and copy.deepcopy give what they are given *)
   mixed : (int, unit) Hashtbl.t;   (** the classes of which an object is in a place that holds anything, and none is known to have left *)
   mutable strangers : bool;   (** a comparison or __contains__ of the program's runs: it holds, as anything, objects that have not left *)
@@ -354,7 +355,10 @@ and items_leave g =
 and open_fn ~self id =
   let f = fn_of id in
   (* (one of a standard module, or in C++: its body is not looked at, and what it is given has left) *)
-  if f.ext then f.opened <- true
+  if f.ext then begin
+    f.opened <- true;
+    if f.u.std && f.u.py = "copy" && f.name = "deepcopy" then (s ()).deep_copies <- true
+  end
   else if not f.opened || self then begin
     let first = not f.opened in
     f.opened <- true;
@@ -935,6 +939,7 @@ and store v n x =
    given takes its default. [star]: the call spreads a sequence or a dict, so any parameter may take anything *)
 and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   let f = fn_of id in
+  if f.ext && f.u.std && f.u.py = "copy" && f.name = "deepcopy" then (s ()).deep_copies <- true;
   let copyable = function Top -> false | Of x -> S.for_all (function Bound _ | Bound_cls _ | Iter _ -> false | _ -> true) x in
   match pos with
   (* (a copy holds what the thing itself holds: the same place) *)
@@ -2027,7 +2032,7 @@ let solve1 ?(limit = max_int) (units : unit_in list) =
   why := Sys.getenv_opt "SNAKEHEAD_FLOW_WHY" <> None;
   Hashtbl.reset rebound_of;
   let lib_reads, lib_stores = lib_names units in
-  let s = { lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
+  let s = { deep_copies = false; lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
@@ -2621,7 +2626,15 @@ let field_hint c x : string option =
         if s.classes.(d).opaque || named d then lost := true
       end
     done;
-    if !lost then None else text k.cu 0 !v
+    (* (copy.deepcopy puts a dict of its own making into the field, which the VM does not turn into a typed one) *)
+    let rec put depth v = match v with
+      | Top -> true
+      | Of x -> depth > 3 || S.for_all (function
+          | Dct _ -> false
+          | Lst g | St g -> put (depth + 1) (place (Elem g)).v
+          | Tup (g, n) -> List.for_all (fun i -> put (depth + 1) (place (Item (g, i))).v) (List.init n Fun.id)
+          | _ -> true) x in
+    if !lost || (s.deep_copies && not (put 0 !v)) then None else text k.cu 0 !v
   end
 
 let () = plain_hint := (fun k -> match hint_of k with Some t -> not (String.contains t '[') | None -> false)
