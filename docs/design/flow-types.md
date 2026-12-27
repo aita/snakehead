@@ -491,13 +491,14 @@ then (`Front.absent_read`). Four rules of the turned order had to change for a p
 | duum | 0.4 before | now |
 |---|---|---|
 | names left `Any` | 969 | 617 |
-| loads | 31 | 31 |
-| the compiler alone (`cpp`), user seconds, the fastest of eight | 11.9 | 12.7 |
+| loads | 31 | 30 |
+| the compiler alone (`cpp`), user seconds, the fastest of twelve | 11.6 | 11.5 |
 | frames a second, the fastest of three, in two measurements | 330, 332 | 367, 345 |
 
-The pictures and the state of 1,200 frames and 54 views are CPython's. The compiler takes 7% longer than before: as many loads, but each
-goes further before it ends (203,000 statements checked, 182,000 before). It was 14.0 seconds until each load stopped parsing again what it had parsed
-(the marker's comment, build files of cffi, strs that may be hints) and `Early_reads` looked at each method once. A whole build is not slower, as there is less C++.
+The pictures and the state of 1,200 frames and 54 views are CPython's. By stage, before the last of the mends below, medians of three: the inference 0.7 seconds more (54 checks of the program in as many loads, 48 before: more types known make more
+rounds), the analyses and the optimiser 0.3 and the solver 0.15; the parsing 0.6 less, as each load no longer parses again what it had parsed (the
+marker's comment, build files of cffi, strs that may be hints) and `Early_reads` looks at each method once. A load that ends at one error and has found new attributes to declare
+(`Late_fields`) no longer needs a load for these alone, which ended at the same error. To do so after any errors would save two loads and leave 809 names `Any`.
 
 **Measured** (2026-12-27), 0.4 before and after, loads, user seconds of `check` and names left `Any`:
 

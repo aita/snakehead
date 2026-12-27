@@ -3320,7 +3320,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         Const_params.forgotten := false; last_reach := None; last_unreached := None;
         go true
       end else
-      if Late_fields.rejects speaks (List.rev !Anys.failures) || Late_fields.more Anys.trees then begin
+      if Late_fields.rejects speaks (List.rev !Anys.failures)
+         (* (an error that is about none of them would only come again: it is looked at now, and they are declared in the next load) *)
+         || (Late_fields.more Anys.trees && (e = Anys.Widened || List.compare_length_with !Anys.failures 1 <> 0 || List.exists (fun f -> List.exists (fun x -> speaks x f) !Anys.failures) !Late_fields.found_now)) then begin
         once_more ();
         go false
       end else
