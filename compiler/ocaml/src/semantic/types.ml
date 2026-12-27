@@ -1007,7 +1007,7 @@ let own_value_over ?(known = false) (c : cls) name =
   let rec above (c : cls) = dynamic c || (match c.base with Some b -> above b | None -> false) in
   Hashtbl.length dynamic_mods > 0 && Dynamic.is_stored name
   (* (a private one of a standard module's that CPython's class has not: what a program stores by that name is a member of its own) *)
-  && not (has_ours c name)
+  && not (has_ours c name || String.starts_with ~prefix:"_snk_" name)
   && Dynamic.given ~first:(above c) ~known c.cname name
 
 let rec conform_error (c : cls) (p : cls) : string option =
