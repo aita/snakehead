@@ -77,7 +77,7 @@ class Tools:
     names: tuple[str, ...]
 
 
-FRONT = Tools(LINUX, ("llvm", "pip"))              # (cli_test and annotate_test build a program or two)
+FRONT_LIB = Tools(LINUX, ("llvm", "pip", "cpython-lib"))   # (cpython-lib: the files of CPython's own tests, kept in the CI's cache)
 FORMAL = Tools(LINUX, ("llvm", "pip", "formal"))   # snakehead-formal and the test programs in OCaml, which the compiler's job builds
 LLVM = Tools(LINUX, ("llvm",))                      # clang 18, lld, llvm-symbolizer
 DEBUG = Tools(LINUX, ("llvm", "gdb", "libs", "typing-suite"))   # (libs: the system's zlib, sqlite3..., which native_test takes)
@@ -150,7 +150,7 @@ JOBS = [
         py("tools/private_names.py", "--check"),
         py("compiler/polypact/generate.py", "--check"),
     ]),
-    Job("front-end-slow", NIGHT, FRONT, [
+    Job("front-end-slow", NIGHT, FRONT_LIB, [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/marker_test.py"),

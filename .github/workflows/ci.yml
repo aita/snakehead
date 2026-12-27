@@ -379,6 +379,13 @@ jobs:
         with:
           path: build/pypy_apptests/????????????
           key: pypy-suite-${{ hashFiles('tests/pypy_apptests.py') }}
+      - if: contains(matrix.tools, 'cpython-lib')
+        id: cpython-lib
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/cpython_lib/Lib
+          key: cpython-lib-${{ env.CPYTHON_VERSION }}-${{ hashFiles('tests/cpython_lib_test.py') }}
+          restore-keys: cpython-lib-${{ env.CPYTHON_VERSION }}-
 
       # (Snakehead's own build cache starts empty in every job: a stale entry must not hide a fault)
       - name: Run ${{ matrix.title }}
@@ -402,6 +409,12 @@ jobs:
         with:
           path: build/pypy_apptests/????????????
           key: pypy-suite-${{ hashFiles('tests/pypy_apptests.py') }}
+      - if: ${{ !cancelled() && contains(matrix.tools, 'cpython-lib') && steps.cpython-lib.outputs.cache-hit != 'true' && hashFiles('build/cpython_lib/Lib/done') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/cpython_lib/Lib
+          key: cpython-lib-${{ env.CPYTHON_VERSION }}-${{ hashFiles('tests/cpython_lib_test.py') }}
       # what later runs may carry: a key alone is what a name says, so no job of another run is asked
       - name: The part's result, by its key
         if: ${{ !cancelled() && steps.run.outputs.passed != '' }}
