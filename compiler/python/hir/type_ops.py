@@ -1312,7 +1312,7 @@ class Types:
         if self.has_type_var(t) or self.immutable(t):
             return True
         match t:
-            case TAny() | TByteArray() | TList(TAny()) | TTupleOf(TAny()) | TDict(TStr(), TAny()):
+            case TAny() | TByteArray() | TArray() | TList(TAny()) | TTupleOf(TAny()) | TDict(TStr(), TAny()):
                 return True
             case TClass() | TOptional(TClass()):
                 return self.unboxable(t) == ""

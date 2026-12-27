@@ -399,7 +399,7 @@ SUITES: dict[str, Suite] = {
             "deepcopy_dict_subclass", "copy_list_subclass", "deepcopy_list_subclass", "copy_tuple_subclass", "deepcopy_tuple_subclass")},
         **{f"TestCopy.test_{t}": "weak references" for t in (
             "copy_weakref", "deepcopy_weakref", "copy_weakkeydict", "copy_weakvaluedict", "deepcopy_weakkeydict", "deepcopy_weakvaluedict")},
-        **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reconstruct_state", "reconstruct_state_setstate", "reduce_6tuple")},
+        **{f"TestCopy.test_{t}": "reads an object's __dict__" for t in ("reduce_6tuple",)},
         **{f"TestCopy.test_{t}": "a class whose methods read a local of the test" for t in ("copy_reduce_ex", "copy_reduce", "deepcopy_reduce_ex", "deepcopy_reduce")},
         **{f"TestCopy.test_{t}": "defines __getattribute__" for t in ("copy_cant", "deepcopy_cant")},
         "TestCopy.test_deepcopy_bound_method": "copies a bound method with its object",
@@ -426,7 +426,6 @@ SUITES: dict[str, Suite] = {
         (r"\bexcept exc_type as e:", "except Exception as e:\n            self.assertTrue(isinstance(e, exc_type))"),
         (r"\bsys\.hash_info\.modulus", "(2**61 - 1)"), (r"\bsys\.hash_info\.inf", "314159"), (r"(?m)^    @requires_IEEE_754$", ""),
         (r"(?m)^ +self\.assert\w+\(.*\d\.?j\b.*$", "")], not_run={
-        "FractionTest.testFromFloat": "a class method of a typed class in dynamic code",
         "FractionTest.test_three_argument_pow": "pow() of three arguments says another message",
         **{f"FractionTest.{t}": "needs decimal" for t in ("testInitFromDecimal", "testFromDecimal", "testMixingWithDecimal")},
         **{f"FractionTest.{t}": "uses the numbers module's classes" for t in (
@@ -454,6 +453,7 @@ SUITES: dict[str, Suite] = {
         # (two tests call another with other arguments: that one's body as a method they share)
         (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
         (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
+        "CompressObjectTestCase.test_pair": "a bytearray given to the bytes parameter of a library's method, called on an object of a type that is not known",
         **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
             "test_badcompressobj", "test_baddecompressobj")},
         "CompressTestCase.test_keywords": "a call that is an error when compiling",
@@ -477,9 +477,8 @@ SUITES: dict[str, Suite] = {
         (r"(?m)^from test\.support\.os_helper import .*$", ""), (r"\bTESTFN\b", "self.path"), (r"(?m)^( +)self\.con1 = ", r'\1self.path = f"{time.time_ns()}.db"\n\1self.con1 = '),
         (r"(?m)^( +)unlink\(self\.path\)$", r"\1pass")], not_run={
         **{f"{t}": "needs what has SQLite call Python: functions, collations, hooks, a trace" for t in (
-            "ConnectionTests.test_use_after_close", "ClosedConTests.test_closed_create_function", "ClosedConTests.test_closed_create_aggregate",
             "ClosedConTests.test_closed_set_authorizer", "ClosedConTests.test_closed_set_progress_callback", "RegressionTests.test_collation",
-            "RegressionTests.test_executescript_step_through_select", "IsolationLevelFromInit.*", "IsolationLevelPostInit.*")},
+            "IsolationLevelFromInit.*", "IsolationLevelPostInit.*")},
         **{f"{t}": "needs adapters, converters or detect_types" for t in (
             "DeclTypesTests.test_float", "DeclTypesTests.test_bool", "DeclTypesTests.test_foo", "DeclTypesTests.test_error_in_conform", "DeclTypesTests.test_blob", "DeclTypesTests.test_number1", "DeclTypesTests.test_number2", "DeclTypesTests.test_convert_zero_sized_blob", "ColNamesTests.test_col_name", "ColNamesTests.test_case_in_converter_name", "ObjectAdaptationTests.*",
             "BinaryConverterTests.*", "DateTimeTests.*", "ConstructorTests.*", "RegressionTests.test_type_map_usage",
@@ -519,8 +518,7 @@ SUITES: dict[str, Suite] = {
         **{f"{t}": "functools.partial" for t in ("CursorTests.test_invalid_array_size", "RegressionTests.test_bpo37347")},
         **{f"{t}": "del of a name or an attribute" for t in (
             "RowFactoryTests.test_delete_connection_row_factory", "RowFactoryTests.test_delete_connection_text_factory",
-            "RollbackTests.test_no_duplicate_rows_after_rollback_del_cursor", "RegressionTests.test_del_isolation_level_segfault",
-            "RegressionTests.test_table_lock_cursor_dealloc", "RegressionTests.test_table_lock_cursor_non_readonly_select")},
+            "RollbackTests.test_no_duplicate_rows_after_rollback_del_cursor", "RegressionTests.test_del_isolation_level_segfault")},
         **{f"SqliteTypeTests.{t}": "makes a str or a bytes of 2 GiB" for t in ("test_too_large_string", "test_too_large_blob")},
         "SqliteTypeTests.test_blob": "memoryview",
         **{f"RegressionTests.{t}": "a form of the test's own code: a nested class, a class of str, a weak reference" for t in (
@@ -533,7 +531,7 @@ SUITES: dict[str, Suite] = {
         (r"\bself\.test_write\(\)", 'with gzip.GzipFile(self.filename, "wb") as written: written.write(data1 * 50)'),
         (r"(?m)^from test\.support import os_helper$", "import os_helper"), (r"(?m)^from test\.support.*$", ""), (r"(?m)^    @(requires_subprocess|bigmemtest|create_and_remove).*\n", "")], not_run={
         **{f"TestGzip.test_{t}": ARRAYS for t in (
-            "write_memoryview write_array readinto1 issue44439").split()},
+            "write_memoryview readinto1").split()},
         **{f"TestGzip.test_{t}": PRIVATE_READER for t in (
             "mode peek decompress_limited prepend_error flush_flushes_compressor flush_modes").split()},
         **{f"TestGzip.test_{t}": "an assertion the tests' unittest does not have" for t in (
@@ -562,9 +560,9 @@ SUITES: dict[str, Suite] = {
             "ReadMonkeyMultiStream DecompressLimited").split()},
         **{f"BZ2FileTest.test{t}": LINES_ANY for t in (
             "WriteLines WriteMethodsOnReadOnlyFile").split()},
-        "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testOpenDel": "del of a name", "BZ2FileTest.testThreading": "threads in dynamic code",
+        "BZ2FileTest.testSeekable": SET_METHOD, "BZ2FileTest.testThreading": "threads in dynamic code",
         "BZ2FileTest.testOpenFileWithIntName": FD_NAME, "BZ2FileTest.testOpenBytesFilename": BYTES_NAME,
-        "BZ2FileTest.test_issue44439": ARRAYS, "OpenTest.test_encoding": UTF16,
+        "OpenTest.test_encoding": UTF16,
         "BZ2CompressorTest.testPickle": PICKLE, "BZ2DecompressorTest.testPickle": PICKLE,
         "BZ2CompressorTest.testCompress4G": "makes a bytes of 4 GiB", "BZ2DecompressorTest.testDecompress4G": "makes a bytes of 4 GiB",
         "BZ2DecompressorTest.test_refleaks_in___init__": "counts references",
@@ -586,7 +584,6 @@ SUITES: dict[str, Suite] = {
             "read_from_fileobj_with_int_name write_to_fileobj_with_int_name").split()},
         "FileTestCase.test_seekable": SET_METHOD,
         "FileTestCase.test_writelines": LINES_ANY,
-        "FileTestCase.test_issue44439": ARRAYS,
         "OpenTestCase.test_format_and_filters": "**kwargs of a call of an overloaded function",
         "OpenTestCase.test_encoding": UTF16,
         "CompressorDecompressorTestCase.test_simple_bad_args": "an argument of a wrong type is an error of the compiler's",
@@ -671,7 +668,6 @@ class Pieces:
         "TestMiscellaneous.test_types_import": "importlib",
         "TestError.test_type_error": "passes bytes where a str is expected",
         "TestError.test_module_name": "__module__ of a class",
-        "TestError.test_invalid_parse_float": "a bare dict annotation",
         "TestError.test_deprecated_tomldecodeerror": "assertWarns",
     }, changes=[
         (r"(?m)^from \. import tomllib$", "import tomllib"), (r"  # type: ignore\S*", "")]),
@@ -683,7 +679,6 @@ class Pieces:
         "MiscTestCase.test__all__": "the module as a value",
         "MimeTypesTestCase.test_encoding": "support.findfile",
         "MimeTypesTestCase.test_guess_known_extensions": "a from-import of a global the module assigns again",
-        "MimeTypesTestCase.test_init_stability": "a dict[str, str] stored as Any",
         "MimeTypesTestCase.test_bytes_path": "bytes paths",
         "MimeTypesTestCase.test_add_type_with_undotted_extension_deprecated": "assertWarns",
         "MiscTestCase.test_lazy_import": "a method decorator",
@@ -886,13 +881,13 @@ class Pieces:
         "FormatTest.test_n_format": "an import inside a with",
         **dict.fromkeys(["FormatTest.test_deprecated_N_format", "UsabilityTest.test_decimal_fraction_comparison", "PythonAPItests.test_pickle", "ContextFlags.test_flags_irrelevant", "Coverage.test_context_repr", "Coverage.test_implicit_context"], "the module as a value"),
         "ArithmeticOperatorsTest.test_nan_comparisons": "a generic function of operator as a value",
-        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "Coverage.test_divmod", "Coverage.test_power", "Coverage.test_quantize"], "dynamic code cannot pass a signal class to a typed parameter"),
+        **dict.fromkeys(["UsabilityTest.test_hash_method", "UsabilityTest.test_none_args", "ContextFlags.test_flag_comparisons", "ContextFlags.test_float_comparison", "Coverage.test_divmod", "Coverage.test_power"], "dynamic code cannot pass a signal class to a typed parameter"),
         **dict.fromkeys(["UsabilityTest.test_hash_method_nan", "UsabilityTest.test_subclassing", "PythonAPItests.test_from_float", "ContextSubclassing.test_context_subclassing"], "a class made in a method"),
         "UsabilityTest.test_tonum_methods": "math.floor as a value",
         **dict.fromkeys(["PythonAPItests.test_abc", "PythonAPItests.test_exception_hierarchy"], "assertIsSubclass"),
         "PythonAPItests.test_trunc": "math.trunc",
         **dict.fromkeys(["PythonAPItests.test_named_parameters"], "dynamic code cannot set a typed property (ctx.prec)"),
-        **dict.fromkeys(["ContextWithStatement.test_nested_with_statements", "ContextWithStatement.test_with_statements_gc1", "ContextWithStatement.test_with_statements_gc2", "ContextWithStatement.test_with_statements_gc3"], "del of a name"),
+        **dict.fromkeys(["ContextWithStatement.test_nested_with_statements"], "del of a name"),
         **dict.fromkeys(["SpecialContexts.test_context_templates", "SpecialContexts.test_default_context"], "a context attribute set to a signal dict"),
         "ContextInputValidation.test_invalid_context": "setattr()",
     }),
@@ -938,7 +933,6 @@ class Pieces:
             "UrlParseTestCase.test_http_roundtrips",
             "UrlParseTestCase.test_urlsplit_strip_url",
             "UrlParseTestCase.test_usingsys",
-            "UrlParseTestCase.test_parse_qs_encoding",
             "UrlParseTestCase.test_parse_qs_separator",
             "UrlParseTestCase.test_urlencode_sequences",
             "UrlParseTestCase.test_urlencode_quote_via",
@@ -1295,7 +1289,7 @@ class Pieces:
         ), "a form of the test's own code Snakehead does not take"),
         **dict.fromkeys((
             "TestTimeZone.test_constructor", "TestTimeZone.test_fromutc", "*.test_fromtimestamp_with_none_arg", "*.test_today", "*.test_astimezone",
-            "TestDateTimeTZ.test_aware_subtract", "TestLocalTimeDisambiguation.test_constructors",
+            "TestLocalTimeDisambiguation.test_constructors",
         ), "a call that is an error when compiling (a wrong type on purpose, or an argument left out here)"),
         **dict.fromkeys((
             "TestTimeZone.test_copy", "TestTimeZone.test_deepcopy", "TestDate.test_replace", "TestDateTime.test_replace",
@@ -1308,7 +1302,6 @@ class Pieces:
             "TestDateTime.test_combine", "TestSubclassDateTime.test_combine",
         ), "d - delta, or a date and a datetime mixed: methods cannot be overloaded yet, and datetime is no date"),
         **dict.fromkeys((
-            "TestTimeDelta.test_microsecond_rounding",
         ), "an operator of one type only, and no reflected operators"),
         **dict.fromkeys((
             "TestTimeDelta.test_subclass_date", "TestTimeDelta.test_subclass_datetime",
