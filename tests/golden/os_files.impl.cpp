@@ -360,8 +360,6 @@ void directories()
             bool print_arg2 = entry->is_dir(true);  SNK_CHECK(85);
             bool print_arg3 = entry->is_file(true);  SNK_CHECK(85);
             bool print_arg4 = entry->is_symlink();  SNK_CHECK(85);
-            // L85: print(entry, name_of(entry), entry.is_dir(), entry.is_file(),
-            //         entry.is_symlink(), entry.stat().st_size > 0, os.path.basename(entry.path))
             ::snk::snakehead_osbase::stat_result* stat_1 = entry->stat(true);  SNK_CHECK(85);
             bool print_arg5 = stat_1->st_size > 0;
             str print_arg6 = ::snk::os::path::basename(
@@ -729,7 +727,6 @@ void descriptors()
     SNK_TRY {
         ::snk::os::close(r);  SNK_CHECK(136);
     } SNK_EXCEPT(OSError, e) {
-        // L138: print(e.errno == errno.EBADF, e)
         // L138: print(e.errno == errno.EBADF, e)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
         bool print_arg0 = tmp_1 == Optional<Int>{py::some, ::snk::errno_::EBADF_};  SNK_DROP(tmp_1);

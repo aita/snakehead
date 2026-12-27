@@ -85,23 +85,23 @@ f 382 388 113 __post_init__
 396 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
 f 397 401 135 <lambda>
 404 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
-466 119 print([f.name for f in fields(Post("t"))], Post("q") == Post("q"), Post("q") == Post("Q"))
-480 120 for n in (4, 7):
-487 121 print(Branches(n), Branches(n).half)
-498 122 try:
-499 123 Branches(-1)
-l 499 500
-502 125 print(e)
-l 501 504
-506 126 print(ByMethod("joe"))
-511 127 print(Derived(1, 2), Plain(3), Early(4))
-520 128 post = Post("x")
-524 129 derived = Derived(1, 2)
-528 130 plain = Plain(3)
-531 131 print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
-553 132 for flip in (True, False):
-559 133 order = Order(flip)
-565 134 print([k for k in vars(order)], order)
-580 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
-f 405 596 1 <module>
-600 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
+463 119 print([f.name for f in fields(Post("t"))], Post("q") == Post("q"), Post("q") == Post("Q"))
+477 120 for n in (4, 7):
+483 121 print(Branches(n), Branches(n).half)
+493 122 try:
+494 123 Branches(-1)
+l 494 495
+497 125 print(e)
+l 496 499
+501 126 print(ByMethod("joe"))
+506 127 print(Derived(1, 2), Plain(3), Early(4))
+515 128 post = Post("x")
+519 129 derived = Derived(1, 2)
+523 130 plain = Plain(3)
+526 131 print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
+548 132 for flip in (True, False):
+554 133 order = Order(flip)
+559 134 print([k for k in vars(order)], order)
+574 135 print(sorted([Ranked("abc"), Ranked("a"), Ranked("abcdef")]), Ranked("ab").make())
+f 405 590 1 <module>
+594 118 print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))

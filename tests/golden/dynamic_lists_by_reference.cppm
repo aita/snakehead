@@ -189,7 +189,6 @@ template <> inline void all_ways<C*>(list<C*> l, C* v)
     l.reverse();  SNK_GC();
     // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
     std::int64_t print_arg0 = py::len(l).value();
-    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
     C* item_1 = nullptr;
     SNK_REQUIRE(l.item(0, item_1), 39);
     C* print_arg1 = item_1;  SNK_KEEP(print_arg1);

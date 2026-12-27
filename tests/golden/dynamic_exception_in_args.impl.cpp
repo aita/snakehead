@@ -48,7 +48,6 @@ void f(Any x)
         str print_arg0 = py::exception_own_str(e);  SNK_KEEP(print_arg0); SNK_CHECK_GC(14);
         str print_arg1 = py::exception_own_repr(e);  SNK_KEEP(print_arg1); SNK_CHECK_GC(14);
         Any print_arg3 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg3); SNK_GC();
-        // L14: print(str(e), repr(e), e, [e], f"{e}", {"a": e})
         str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
         str print_arg4 = py::format(tmp_1);  SNK_KEEP(print_arg4); SNK_GC();
         Any print_arg5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), py::box(e)});

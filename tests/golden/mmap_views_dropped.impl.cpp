@@ -235,7 +235,6 @@ void main()
             } SNK_EXCEPT(BufferError, e) {
                 // L54: print(e, m.closed, len(views))
                 bool print_arg1 = m->closed();  SNK_CHECK(54);
-                // L54: print(e, m.closed, len(views))
                 Int tmp_1 = py::len(views);  SNK_CHECK(54);
                 std::int64_t print_arg2 = tmp_1.value();
                 py::print(py::text_of_exception(e), print_arg1, print_arg2);  SNK_CHECK(54);

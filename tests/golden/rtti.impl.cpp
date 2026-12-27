@@ -161,8 +161,6 @@ void structural()
         //         "LIMIT"), getattr(u, "armor", -1))
         str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2);
         bool print_arg2_2 = u->eq_(py::init_rooted(tank_obj.make(), "t", 9));
-        // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u,
-        //         "LIMIT"), getattr(u, "armor", -1))
         Int value_1;  SNK_KEEP(value_1);
         if (py::is<Tank>(u)) {
             SNK_REQUIRE((py::attr_ok<Tank, Unit>(u, "armor")), 80);

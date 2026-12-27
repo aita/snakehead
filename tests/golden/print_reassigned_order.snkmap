@@ -19,10 +19,10 @@ f 46 53 19 bump
 69 28 print(p, bump(), sep="-")
 74 29 print(n, bump(), n)
 80 30 print(n, p, end=str(bump()) + "\n")
-f 57 88 26 main
-91 15 p = P(1)
-96 16 n = 1
-f 92 97 1 <module>
-101 15 p = P(1)
-120 26 def main() -> None:
-125 34 main()
+f 57 87 26 main
+90 15 p = P(1)
+95 16 n = 1
+f 91 96 1 <module>
+100 15 p = P(1)
+119 26 def main() -> None:
+124 34 main()

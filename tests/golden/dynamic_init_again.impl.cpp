@@ -47,10 +47,9 @@ void main()
     static constinit const py::dyn::Site site_y_2{"y"};
     static constinit const py::dyn::Site site_init_2{"__init__"};
     Any o = py::dyn::unbound();
-    Any f = py::dyn::unbound();
-            SNK_ROOTS(o, f, (py::shadow::ErasedWide) held, (const py::Descriptor*) c,
-                    (A*) tcall_value, (const py::Descriptor*) tcall_type, (Int) held19,
-                    (Int) held19_2, (Any) held19_3, (Int) tmp_1);
+            SNK_ROOTS(o, (py::shadow::ErasedWide) held, (const py::Descriptor*) c, (A*) tcall_value,
+                    (const py::Descriptor*) tcall_type, (Int) held19, (Int) held19_2,
+                    (Any) held19_3, (Any) f, (Int) tmp_1);
     {
         auto&& held = list<const py::Descriptor*>{&A::descriptor, &B::descriptor};  SNK_KEEP(held);
         for (const py::Descriptor* c : held) {  SNK_KEEP(c); SNK_GC_POLL(15);
@@ -83,8 +82,8 @@ void main()
                     : py::dyn::attr_as<Int>(site_y_1, o);  SNK_KEEP(held19_2); SNK_CHECK(19);
             Any held19_3 = py::dyn::getattr(site_z_2, o);  SNK_KEEP(held19_3); SNK_CHECK(19);
             py::print_in_turn(held19, held19_2, held19_3);  SNK_DROP(held19_3); SNK_CHECK(19);
-            f = py::dyn::getattr(site_init_1, o);  SNK_KEEP(f); SNK_CHECK(20);
-            py::dyn::call(f, {py::box(Int(3))});  SNK_CHECK(21);
+            Any f = py::dyn::getattr(site_init_1, o);  SNK_KEEP(f); SNK_CHECK(20);
+            py::dyn::call(f, {py::box(Int(3))});  SNK_DROP(f); SNK_CHECK(21);
             // L22: print(o.x, o.y)
             Int tmp_1 = py::dyn::is_a<A>(o) ? py::dyn::as_a<A>(o)->x
                     : py::dyn::attr_as<Int>(site_x_2, o);  SNK_KEEP(tmp_1); SNK_CHECK(22);

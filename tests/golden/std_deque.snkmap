@@ -441,45 +441,45 @@ f 276 280 179 <lambda>
 406 163 m.extend(m)
 408 164 show("extend self", m)
 410 165 print(m.copy(), m + deque([5]), m * 3, m * 0)
-424 166 m *= 2
-425 167 show("imul", m)
-426 168 z = deque([1, 2], maxlen=0)
-429 169 z.append(3)
-430 170 z.appendleft(3)
-431 171 show("maxlen 0", z)
-432 172 ps = deque([P(1, "a"), P(2, "b")])
-438 173 print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
-445 174 ps.remove(P(1, "a"))
-448 175 print(ps, ps == deque([P(2, "b")]))
-456 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
-470 177 print(n, deque([2]) in n)
-475 178 fs = deque([1.5, 2.5])
-481 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-l 487 496
-l 497 498
-l 510 518
-l 519 520
-l 531 534
-l 535 536
-l 548 552
-l 553 554
-558 180 for i, x in enumerate(deque("ab")):
-575 181 print(i, x)
-l 569 578
-l 579 580
-581 182 it = iter(d)
-583 183 print(next(it), next(it))
-586 184 d.pop()
-587 185 try:
-588 186 next(it)
-l 588 589
-591 188 print(e)
-l 590 593
-594 189 for how in range(11):
-597 190 mutate(how)
-600 191 errors()
-f 284 601 121 main
-604 4 from collections import deque
-608 194 main()
-f 605 609 1 <module>
-613 4 from collections import deque
+423 166 m *= 2
+424 167 show("imul", m)
+425 168 z = deque([1, 2], maxlen=0)
+428 169 z.append(3)
+429 170 z.appendleft(3)
+430 171 show("maxlen 0", z)
+431 172 ps = deque([P(1, "a"), P(2, "b")])
+437 173 print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
+444 174 ps.remove(P(1, "a"))
+446 175 print(ps, ps == deque([P(2, "b")]))
+454 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
+467 177 print(n, deque([2]) in n)
+472 178 fs = deque([1.5, 2.5])
+477 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+l 483 492
+l 493 494
+l 505 513
+l 514 515
+l 525 528
+l 529 530
+l 541 545
+l 546 547
+551 180 for i, x in enumerate(deque("ab")):
+568 181 print(i, x)
+l 562 571
+l 572 573
+574 182 it = iter(d)
+576 183 print(next(it), next(it))
+579 184 d.pop()
+580 185 try:
+581 186 next(it)
+l 581 582
+584 188 print(e)
+l 583 586
+587 189 for how in range(11):
+590 190 mutate(how)
+593 191 errors()
+f 284 594 121 main
+597 4 from collections import deque
+601 194 main()
+f 598 602 1 <module>
+606 4 from collections import deque

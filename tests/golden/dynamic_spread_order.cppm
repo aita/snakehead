@@ -174,7 +174,7 @@ Any both(tuple_of<Any> _dyn_a, Any end, dict<str, Any> _dyn_k);
 SNK_SMALL str grow(Any xs, str x);
 
 // L19: def put(d, k):
-SNK_SMALL str put(Any d, str k);
+SNK_SMALL Any put(Any d, str k);
 
 // L40: def of_value(f):
 Any of_value(Any f);

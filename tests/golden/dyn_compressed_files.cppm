@@ -41,7 +41,7 @@ void attempt(str what, fn<Any()> call);
 // L40: lambda:
 struct lambda_closure_0 {
     py::Cell<Any>* open_;
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -50,7 +50,7 @@ struct lambda_closure_0 {
 // L41: lambda:
 struct lambda_closure_1 {
     py::Cell<Any>* open_;
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -59,7 +59,7 @@ struct lambda_closure_1 {
 // L42: lambda:
 struct lambda_closure_2 {
     py::Cell<Any>* open_;
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -67,7 +67,7 @@ struct lambda_closure_2 {
 
 // L50: lambda:
 struct lambda_closure_3 {
-    py::Cell<Any>* path;
+    str path;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

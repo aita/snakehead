@@ -71,7 +71,6 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
 
     // L7: print(o, len(o), list(o), list(reversed(o)))
     Int print_arg1 = o->snk_u_ZuZulen_Zu();
-    // L7: print(o, len(o), list(o), list(reversed(o)))
     list<str> comp;
     str elt;
             SNK_ROOTS(o, print_arg1, comp, elt, (Iterator<str>*) _iter_1,
@@ -91,7 +90,6 @@ void show(::snk::collections::OrderedDict<str, Int>* o)
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(7);
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
-    // L7: print(o, len(o), list(o), list(reversed(o)))
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     Iterator<str>* _reversed_1 = o->snk_u_ZuZureversed_Zu();
@@ -314,7 +312,6 @@ void main()
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"q", 1}}});
             SNK_KEEP(print_arg1_2); SNK_CHECK_GC(78);
-    // L78: print(OrderedDict(b=1, a=2), OrderedDict({"q": 1}), OrderedDict(o))
     dict<str, Int> _as_dict_5 = o->_as_dict();  SNK_KEEP(_as_dict_5); SNK_CHECK(78);
     ::snk::collections::OrderedDict<str, Int>* print_arg2 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,

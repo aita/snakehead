@@ -93,7 +93,6 @@ void show(P* p)
     // L33: print(p, [p], f"{p!r}", str(p))
     list<P*> print_arg1{p};
             SNK_ROOTS(p, print_arg1, (str) tmp_1, (str) print_arg2, (str) print_arg3);
-    // L33: print(p, [p], f"{p!r}", str(p))
     str tmp_1 = str(repr_text(p));  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     str print_arg2 = py::format(tmp_1);  SNK_KEEP(print_arg2); SNK_DROP(tmp_1); SNK_GC();
     str print_arg3 = p->str_();  SNK_KEEP(print_arg3); SNK_CHECK(33);

@@ -230,7 +230,6 @@ void main()
     bool print_arg1 = py::same_object(alias, d);  SNK_CHECK(47);
     ::snk::collections::defaultdict<str, Int>* print_arg2 =
             d->snk_u_ZuZuor_Zu(dict<str, Int>{{"z", 26}});  SNK_KEEP(print_arg2); SNK_CHECK(47);
-    // L47: print(alias, alias is d, d | {"z": 26}, d | OrderedDict(y=25))
     ::snk::collections::OrderedDict<str, Int>* ordereddict_1 =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"y", 25}}});
@@ -354,15 +353,12 @@ void main()
         py::print("KeyError", py::text_of_exception(e));  SNK_CHECK_GC(86);
     } SNK_END_TRY
 
-
-    // L88: print(N(deque()), N(deque([N(deque())])))
     // L88: print(N(deque()), N(deque([N(deque())])))
     ::snk::collections::deque<N*>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<N*>>(), nullptr,
             Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(88);
     N* print_arg0 = py::init_rooted(n_obj.make(), deque_1);  SNK_KEEP(print_arg0); SNK_GC();
 
-    // L88: print(N(deque()), N(deque([N(deque())])))
     ::snk::collections::deque<N*>* deque_2 =
             py::init_rooted(py::make<::snk::collections::deque<N*>>(), nullptr,
             Optional<Int>{py::nothing});  SNK_KEEP(deque_2); SNK_CHECK_GC(88);

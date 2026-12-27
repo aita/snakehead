@@ -640,10 +640,8 @@ void self_holding_dataclass()
             list<Twig*>{py::init_rooted(py::make<Twig>(), 3, list<Twig*>())})});
             SNK_KEEP(b); SNK_GC();
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
-    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(237);
     bool print_arg1 = eq_1;
-    // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     Twig* item_1 = nullptr;
     SNK_REQUIRE(a->kids.item(1, item_1), 237);
     bool print_arg2 = py::py_contains(b->kids, item_1);  SNK_CHECK_GC(237);

@@ -235,7 +235,6 @@ void main()
             Optional<dict<Int, Int>>{py::nothing});
             SNK_KEEP(c); SNK_DROP(comp_3); SNK_CHECK_GC(56);
     // L57: print(c.most_common(1)[0][0], c)
-    // L57: print(c.most_common(1)[0][0], c)
     list<std::pair<Int, Int>> most_common_1 = c->most_common(Optional<Int>{py::some, 1});
             SNK_CHECK(57);
     std::pair<Int, Int> item_1{};

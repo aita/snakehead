@@ -443,22 +443,18 @@ void money()
     Int tmp_29 = py::dyn::len(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(116);
     py::print(item_1, tmp_25, tmp_29);  SNK_CHECK_GC(116);
     // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
     Any tmp_30 = py::dyn::callmethod(site_scaled_1, a, {py::box(Int(3))});
             SNK_KEEP(tmp_30); SNK_CHECK_GC(117);
     Money* print_arg0 = py::dyn::to_object<Money>(tmp_30, false);
             SNK_KEEP(print_arg0); SNK_CHECK_GC(117);
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
     Any tmp_31 = py::dyn::callmethod(site_scaled_2, a, {py::box(1.5)});
             SNK_KEEP(tmp_31); SNK_CHECK_GC(117);
     Money* print_arg1 = py::dyn::to_object<Money>(tmp_31, false);
             SNK_KEEP(print_arg1); SNK_CHECK_GC(117);
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
     Any tmp_32 = py::dyn::run(py::dyn::Op(36), "scaled/rounding",
             {a, py::box(1.5), py::box(str("up"))});  SNK_KEEP(tmp_32); SNK_CHECK_GC(117);
     Money* print_arg2 = py::dyn::to_object<Money>(tmp_32, false);
             SNK_KEEP(print_arg2); SNK_CHECK_GC(117);
-    // L117: print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
     Any tmp_33 = py::dyn::run(py::dyn::Op(36), "scaled/k", {a, py::box(Int(2))});
             SNK_KEEP(tmp_33); SNK_CHECK_GC(117);
     Money* print_arg3 = py::dyn::to_object<Money>(tmp_33, false);

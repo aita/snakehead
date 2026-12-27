@@ -56,9 +56,9 @@ struct Service : Object {
 
     SNK_SMALL void init_(Int base);
 
-    SNK_SMALL Generator<Any, Any, Any>* _dyn_co_Service_price(Any item);
+    SNK_SMALL Generator<Any, Any, Any>* _dyn_co_Service_price(str item);
 
-    virtual Any price(Any item);
+    virtual Any price(str item);
 
     SNK_SMALL static Generator<Any, Any, Any>* _dyn_co_Service_none();
 
@@ -76,9 +76,9 @@ struct Dearer : Service {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    SNK_SMALL Generator<Any, Any, Any>* _dyn_co_Dearer_price(Any item);
+    SNK_SMALL Generator<Any, Any, Any>* _dyn_co_Dearer_price(str item);
 
-    SNK_SMALL Any price(Any item) override;
+    SNK_SMALL Any price(str item) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -334,17 +334,16 @@ struct Service_Zudyn_co_Service_price final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Service* self = nullptr;
-    Any item;
-    Any rate;
+    str item;
     Any snk_h_from_it;
-    Any tmp_1;
+    Any rate;
     Any awaited_1;
-    Any tmp_2;
-    bool tmp_3;
-    Any tmp_4;
+    Any tmp_1;
+    bool tmp_2;
+    Any tmp_3;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
-    Service_Zudyn_co_Service_price(Service* self, Any item);
+    Service_Zudyn_co_Service_price(Service* self, str item);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -425,7 +424,7 @@ struct Dearer_Zudyn_co_Dearer_price final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Dearer* self = nullptr;
-    Any item;
+    str item;
     Any snk_h_from_it;
     Any returned_1;
     Any price_1;
@@ -435,7 +434,7 @@ struct Dearer_Zudyn_co_Dearer_price final : Generator<Any, Any, Any> {
     Any tmp_3;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
-    Dearer_Zudyn_co_Dearer_price(Dearer* self, Any item);
+    Dearer_Zudyn_co_Dearer_price(Dearer* self, str item);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -463,16 +462,16 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Int n;
-    Any k;
-    Any returned_1;
+    Int k;
     Any snk_h_from_it;
+    Any returned_1;
     Any awaited_1;
     Any tmp_1;
     bool tmp_2;
     Any tmp_3;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
-    _dyn_co_inner_gen(Int n, Any k);
+    _dyn_co_inner_gen(Int n, Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -512,15 +511,15 @@ SNK_SMALL Any no_awaitable();
 // L114: async def inner(k):
 struct _dyn_co_inner_closure_6 {
     Int n;
-    Generator<Any, Any, Any>* operator()(Any k);
+    Generator<Any, Any, Any>* operator()(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L114: async def inner(k):
 struct inner_closure_7 {
-    fn<Generator<Any, Any, Any>*(Any)> _dyn_co_inner;
-    Any operator()(Any k);
+    fn<Generator<Any, Any, Any>*(Int)> _dyn_co_inner;
+    Any operator()(Int k);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -626,10 +625,12 @@ inline const py::dyn::Method snk_dyn_Service_methods_[] = {
         static_cast<Service*>(o)->init_(a0_); return Any(); }},
     {"_dyn_co_Service_price", snk_dyn_Service_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_price(a[0])); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_price(a0_)); }},
     {"price", snk_dyn_Service_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Service*>(o)->Service::price(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<Service*>(o)->Service::price(a0_); }},
     {"_dyn_co_Service_none", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_none()); }, true},
@@ -661,10 +662,12 @@ inline const py::dyn::Param snk_dyn_Dearer_params1_[] = {{"item", 0, false}};
 inline const py::dyn::Method snk_dyn_Dearer_methods_[] = {
     {"_dyn_co_Dearer_price", snk_dyn_Dearer_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_generator(static_cast<Dearer*>(o)->_dyn_co_Dearer_price(a[0])); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::from_generator(static_cast<Dearer*>(o)->_dyn_co_Dearer_price(a0_)); }},
     {"price", snk_dyn_Dearer_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Dearer*>(o)->price(a[0]); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<Dearer*>(o)->price(a0_); }},
 };
 inline const py::dyn::Param snk_dyn_Dearer_init_[] = {{"base", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Dearer_{&Dearer::descriptor, nullptr, 0,

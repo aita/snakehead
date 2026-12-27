@@ -64,12 +64,9 @@ void snk_h_top()
     //          bad(1),
     //          bad(2),
     //      )
-
-    R* print_arg0 = print_argument_line::bad(0);  SNK_KEEP(print_arg0); SNK_CHECK_GC(17);
-
-    R* print_arg1 = print_argument_line::bad(1);  SNK_KEEP(print_arg1); SNK_CHECK(17);
-
-    R* print_arg2 = print_argument_line::bad(2);  SNK_KEEP(print_arg2); SNK_CHECK(17);
+    R* print_arg0 = print_argument_line::bad(0);  SNK_KEEP(print_arg0); SNK_CHECK_GC(18);
+    R* print_arg1 = print_argument_line::bad(1);  SNK_KEEP(print_arg1); SNK_CHECK(19);
+    R* print_arg2 = print_argument_line::bad(2);  SNK_KEEP(print_arg2); SNK_CHECK(20);
 
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), py::text_of(print_arg2));
             SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(17);

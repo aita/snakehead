@@ -54,7 +54,7 @@ Any Holder::take(Any thing)
     return Any();
 }
 
-numbers::numbers(Int n) : n(n) {}
+numbers::numbers(Any n) : n(n) {}
 
 // L110: try (except): the body, to its next yield (false when it ends)
 bool numbers::body_1(Any& out)
@@ -64,13 +64,13 @@ bool numbers::body_1(Any& out)
     switch (tstate_1) {
     case 0:
         // L111: yield x
-        tmp_1 = py::dyn::bound(x, "x");
+        tmp_3 = py::dyn::bound(x, "x");
         if (py::raised()) {
             py::tb_here(&fn_, 111);
             tstate_1 = 0;
             return false;
         }
-        out = tmp_1;
+        out = tmp_3;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -96,11 +96,19 @@ bool numbers::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         x = py::dyn::unbound();
-        x = py::box(n);  SNK_GC();
+        x = n;
         // L104: del x
         x = py::dyn::unbound();
-        while (n > 0) {  SNK_GC(); SNK_LEAVE_POLL();
-            x = py::box(n);
+        // L105: while n > 0:
+        //           x = n
+        //           yield x
+        //           del x
+        //           n -= 1
+        while (true) {  SNK_GC();
+            tmp_1 = py::dyn::gt(n, py::box(Int(0)));  SNK_LEAVE_CHECK(105);
+            if (!tmp_1)
+                break;  SNK_LEAVE_POLL();
+            x = n;
             // L107: yield x
             out = x;  SNK_KEEP(out);
             state = 1;
@@ -108,7 +116,9 @@ bool numbers::snk_h_step(Any& out)
         case 1:;  SNK_LEAVE_CHECK(107);
             // L108: del x
             x = py::dyn::unbound();
-            n -= 1;
+            // L109: n -= 1
+            tmp_2 = py::dyn::isub(n, py::box(Int(1)));  SNK_LEAVE_CHECK(109);
+            n = tmp_2;
         }
         // L110: try:
     case 2:;
@@ -122,13 +132,13 @@ bool numbers::snk_h_step(Any& out)
             e = py::take_raised<UnboundLocalError>();  SNK_GC();
             py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L113: yield str(e)
-            tmp_2 = py::exception_str(e);  SNK_GC();
+            tmp_4 = py::exception_str(e);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 113);  SNK_GC();
                 state = -1;
                 return py::raised_out(this);
             }
-            out = py::box(tmp_2);  SNK_KEEP(out); SNK_GC();
+            out = py::box(tmp_4);  SNK_KEEP(out); SNK_GC();
             state = 3;
             return true;
         case 3:;
@@ -469,7 +479,7 @@ void snk_h_top()
     py::print(items_1);  SNK_CHECK_GC(151);
     // L152: print(list(numbers(2)))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list",
-            {py::dyn::from_iterator(py::make<dynamic_del_name::numbers>(2))});
+            {py::dyn::from_iterator(py::make<dynamic_del_name::numbers>(py::box(Int(2))))});
             SNK_KEEP(tmp_1);
             SNK_DROP(in_a_loop_1, items_1, parameter_1, parameter_2, plain_1, held145_2, held145);
             SNK_DROP(held147_2, held147); SNK_CHECK_GC(152);
@@ -522,8 +532,10 @@ void numbers::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->x);
     py::trace(t, this->e);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->tmp_3);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
     py::trace(t, this->hprev_1);

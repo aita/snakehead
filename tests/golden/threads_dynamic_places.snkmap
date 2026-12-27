@@ -177,18 +177,18 @@ f 148 171 58 visit
 190 67 out[at] = total
 f 175 191 63 work
 194 70 def main():
-198 71 makers = [A, B, C, A, B, C]
-209 72 out = [0] * len(makers)
-211 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-228 74 for t in threads:
-230 75 t.start()
-232 76 for t in threads:
-234 77 t.join()
-237 78 print(out)
-f 195 238 70 main
-241 5 import threading
-246 0 
-248 40 k = 7
-251 81 main()
-f 242 252 1 <module>
-256 5 import threading
+200 71 makers = [A, B, C, A, B, C]
+214 72 out = [0] * len(makers)
+217 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+241 74 for t in threads:
+243 75 t.start()
+248 76 for t in threads:
+251 77 t.join()
+254 78 print(out)
+f 195 255 70 main
+258 5 import threading
+263 0 
+265 40 k = 7
+268 81 main()
+f 259 269 1 <module>
+273 5 import threading

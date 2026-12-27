@@ -253,7 +253,7 @@ list<Any> g(Any q);
 SNK_SMALL Any other(Any self, Any a);
 
 // L125: def k(o):
-SNK_SMALL Any k(Any o);
+Any k(P* o);
 
 // L7: lambda self, o:
 struct lambda_closure_0 {

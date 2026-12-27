@@ -238,7 +238,6 @@ void main()
     } SNK_EXCEPT(Exception, caught) {
         // L87: print(type(caught).__name__, caught, repr(caught))
         str print_arg0 = py::type_attr_name(py::type_of(caught));  SNK_KEEP(print_arg0); SNK_GC();
-        // L87: print(type(caught).__name__, caught, repr(caught))
         str value_1;  SNK_KEEP(value_1);
         if (py::is<Shown>(caught)) {
             SNK_REQUIRE((py::narrowed_ok<Shown, Exception>(caught, nullptr)), 87);

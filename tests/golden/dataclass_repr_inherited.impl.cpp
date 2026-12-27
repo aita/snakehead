@@ -101,7 +101,6 @@ void show(P* p)
     // L39: print(p, repr(p), [p], f"{p}")
     str print_arg1 = str(repr_text(p));  SNK_KEEP(print_arg1); SNK_CHECK_GC(39);
     list<P*> print_arg2{p};  SNK_KEEP(print_arg2);
-    // L39: print(p, repr(p), [p], f"{p}")
     str _format_1 = p->format_("");  SNK_CHECK(39);
     str print_arg3 = py::format(_format_1);  SNK_KEEP(print_arg3); SNK_GC();
     py::print_in_turn(py::text_of(p), print_arg1, print_arg2, print_arg3);

@@ -90,7 +90,6 @@ void show(Plain* p)
 
     // L62: print(p, str(p), f"{p}")
     str print_arg1 = p->str_();  SNK_CHECK(62);
-    // L62: print(p, str(p), f"{p}")
     str _format_1 = p->format_("");  SNK_CHECK(62);  SNK_ROOTS(p, print_arg1, (str) print_arg2);
     str print_arg2 = py::format(_format_1);  SNK_KEEP(print_arg2); SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2);

@@ -98,23 +98,22 @@ void snk_h_top()
     static constinit const py::dyn::Site site_x_1{"x"};
     static constinit const py::dyn::Site site_x_2{"x"};
     static constinit const py::dyn::Site site_x_3{"x"};
+    dynamic_chained_assignment::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_chained_assignment::g = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_chained_assignment::c = py::stored_global<C*>(py::make<C>());
             SNK_ROOTS((Any) chained23_0, (Any) tmp_1, (Any) tmp_3);
-    dynamic_chained_assignment::f(py::box(dynamic_chained_assignment::c), 1);  SNK_CHECK_GC(21);
-    py::dyn::setattr(site_x_1, py::box(dynamic_chained_assignment::c), py::box(str("s")));
-            SNK_CHECK_GC(22);
+    dynamic_chained_assignment::c = py::stored_global<Any>(py::box(py::make<C>()));  SNK_GC();
+    dynamic_chained_assignment::f(dynamic_chained_assignment::c, 1);  SNK_CHECK(21);
+    py::dyn::setattr(site_x_1, dynamic_chained_assignment::c, py::box(str("s")));  SNK_CHECK_GC(22);
     Any chained23_0 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(chained23_0); SNK_GC();
     dynamic_chained_assignment::g = py::stored_global<Any>(chained23_0);
-    py::dyn::setattr(site_x_2, py::box(dynamic_chained_assignment::c), chained23_0);
-            SNK_CHECK_GC(23);
+    py::dyn::setattr(site_x_2, dynamic_chained_assignment::c, chained23_0);  SNK_CHECK(23);
     // L24: print(c.x is g, getattr(c, "x") is g)
-    Any tmp_1 = py::dyn::getattr(site_x_3, py::box(dynamic_chained_assignment::c));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::getattr(site_x_3, dynamic_chained_assignment::c);
+            SNK_KEEP(tmp_1); SNK_CHECK(24);
     bool tmp_2 = py::dyn::is_same(tmp_1, dynamic_chained_assignment::g);  SNK_CHECK_GC(24);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(dynamic_chained_assignment::c), py::box(str("x"))});
+            {dynamic_chained_assignment::c, py::box(str("x"))});
             SNK_KEEP(tmp_3); SNK_DROP(chained23_0, tmp_1); SNK_CHECK_GC(24);
     bool tmp_4 = py::dyn::is_same(tmp_3, dynamic_chained_assignment::g);
             SNK_DROP(tmp_3); SNK_CHECK_GC(24);

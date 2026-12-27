@@ -1,6 +1,6 @@
-maybe: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 runs a dynamic operation, which may do anything
+maybe: noraise; may allocate: line 11 allocates a str
 last: noraise; noalloc
-Box.pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 25 runs a dynamic operation, which may do anything
-alone: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 34 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 calls alone, which runs a dynamic operation, which may do anything (line 34)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 calls $init, which calls alone, which runs a dynamic operation, which may do anything (line 34)
+Box.pick: noraise; may allocate: line 26 allocates a list
+alone: noraise; noalloc
+$init: noraise; may allocate: line 44 calls maybe, which allocates a str (line 11)
+$start: noraise; may allocate: line 43 calls $init, which calls maybe, which allocates a str (line 11)

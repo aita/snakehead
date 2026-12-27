@@ -48,16 +48,14 @@ struct gen final : Generator<Any, Any, Any> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    Any n;
+    Int n;
     Int i;
     Int i_from_1;
-    Any tmp_1;
-    Int tmp_2;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
     V* v_1 = nullptr;
 
-    explicit gen(Any n);
+    explicit gen(Int n);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);

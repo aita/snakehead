@@ -73,7 +73,8 @@ l 495 498
 l 481 504
 505 99 print("stop")
 l 505 506
-510 101 print(
+510 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
+514 101 print(
 l 507 516
 519 104 for n in range(2):
 522 105 try:

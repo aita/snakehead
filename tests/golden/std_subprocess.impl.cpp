@@ -102,7 +102,6 @@ void runs()
             py::overload_member<1>(run_1, "run", "CompletedProcess",
             "CompletedProcess|CompletedProcess");  SNK_KEEP(r); SNK_CHECK_GC(13);
     // L14: print(r, r.stdout.splitlines(), r.stderr, r.returncode)
-    // L14: print(r, r.stdout.splitlines(), r.stderr, r.returncode)
     str stdout_1 = r->stdout_();  SNK_KEEP(stdout_1); SNK_CHECK(14);
     list<str> print_arg1 = stdout_1.splitlines();  SNK_KEEP(print_arg1); SNK_GC();
     str print_arg2 = r->stderr_();  SNK_KEEP(print_arg2); SNK_CHECK(14);

@@ -3363,67 +3363,67 @@ f 447 453 65 <lambda>
 456 59 def of_bytes() -> None:
 469 60 p = re.compile(rb"(\w+)=(\d*)")
 474 61 print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
-494 62 m = p.search(b"  key=7")
-496 63 if m is not None:
-498 64 print(m, m.span(1), m.string, m.re is p, m.lastindex)
-512 65 print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
-f 457 534 59 of_bytes
-537 68 def patterns() -> None:
-548 69 p = re.compile("a b # c", re.X | re.I)
-551 70 q = re.compile("a b # c", re.X | re.I)
-555 71 print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
-572 72 print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII), re.compile(b"x"), re.compile("(?m)x").flags)
-598 73 d = {p: 1}
-600 74 d[q] = 2
-602 75 print(len(d), d[p])
-606 76 re.purge()
-608 77 print(re.compile("a b # c", re.X | re.I) == p)
-616 78 try:
-617 79 re.compile(p, re.I)
-l 617 619
-621 81 print(e)
-l 620 623
-f 538 624 68 patterns
-627 84 def errors() -> None:
-637 85 for bad in ("(", "a**", "[z-a]", "(?P<1>a)", r"\1", "(?<=a+)b", "a{3,2}", "x\n(y", "*"):
-653 86 try:
-654 87 re.compile(bad)
-l 654 656
-658 89 print(repr(bad), e, "|", e.msg, e.pos, e.lineno, e.colno, e.pattern == bad)
-l 657 672
-675 90 try:
-676 91 re.compile(b"a\n\xff(")
-l 676 678
-680 93 print(e, e.pattern, e.lineno, e.colno)
-l 679 687
-688 94 try:
-689 95 re.sub(b"a", b"\\q", b"a")
-l 689 693
-695 97 print(e, e.pattern)
-l 694 699
-700 98 try:
-701 99 re.sub("a", r"\2", "a")
-l 701 704
-706 101 print(e)
-l 705 708
-709 102 try:
-710 103 re.sub("a", r"\g<x>", "a")
-l 710 713
-715 105 print(e)
-l 714 717
-718 106 try:
-719 107 re.compile("a", re.L)
-l 719 721
-723 109 print(e)
-l 722 725
-f 628 726 84 errors
-729 2 import re
-735 112 functions()
-736 113 the_match()
-737 114 callbacks()
-738 115 wide()
-739 116 of_bytes()
-740 117 patterns()
-741 118 errors()
-f 730 742 1 <module>
-746 2 import re
+492 62 m = p.search(b"  key=7")
+494 63 if m is not None:
+496 64 print(m, m.span(1), m.string, m.re is p, m.lastindex)
+510 65 print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"), re.subn(b"", b".", b"ab"))
+f 457 532 59 of_bytes
+535 68 def patterns() -> None:
+546 69 p = re.compile("a b # c", re.X | re.I)
+549 70 q = re.compile("a b # c", re.X | re.I)
+553 71 print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
+567 72 print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII), re.compile(b"x"), re.compile("(?m)x").flags)
+591 73 d = {p: 1}
+593 74 d[q] = 2
+595 75 print(len(d), d[p])
+599 76 re.purge()
+601 77 print(re.compile("a b # c", re.X | re.I) == p)
+609 78 try:
+610 79 re.compile(p, re.I)
+l 610 612
+614 81 print(e)
+l 613 616
+f 536 617 68 patterns
+620 84 def errors() -> None:
+630 85 for bad in ("(", "a**", "[z-a]", "(?P<1>a)", r"\1", "(?<=a+)b", "a{3,2}", "x\n(y", "*"):
+646 86 try:
+647 87 re.compile(bad)
+l 647 649
+651 89 print(repr(bad), e, "|", e.msg, e.pos, e.lineno, e.colno, e.pattern == bad)
+l 650 665
+668 90 try:
+669 91 re.compile(b"a\n\xff(")
+l 669 671
+673 93 print(e, e.pattern, e.lineno, e.colno)
+l 672 680
+681 94 try:
+682 95 re.sub(b"a", b"\\q", b"a")
+l 682 686
+688 97 print(e, e.pattern)
+l 687 692
+693 98 try:
+694 99 re.sub("a", r"\2", "a")
+l 694 697
+699 101 print(e)
+l 698 701
+702 102 try:
+703 103 re.sub("a", r"\g<x>", "a")
+l 703 706
+708 105 print(e)
+l 707 710
+711 106 try:
+712 107 re.compile("a", re.L)
+l 712 714
+716 109 print(e)
+l 715 718
+f 621 719 84 errors
+722 2 import re
+728 112 functions()
+729 113 the_match()
+730 114 callbacks()
+731 115 wide()
+732 116 of_bytes()
+733 117 patterns()
+734 118 errors()
+f 723 735 1 <module>
+739 2 import re

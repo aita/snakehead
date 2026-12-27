@@ -150,7 +150,6 @@ void main()
                 py::box(str("No such file or directory")), py::box(str("missing"))), 50);
     } SNK_EXCEPT(FileNotFoundError, e) {
         // L52: print("caught", e, e.errno == 2)
-        // L52: print("caught", e, e.errno == 2)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         bool print_arg2 = tmp_1 == Optional<Int>{py::some, 2};  SNK_DROP(tmp_1);
         py::print("caught", py::text_of_exception(e), print_arg2);  SNK_CHECK_GC(52);

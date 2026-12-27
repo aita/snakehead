@@ -237,7 +237,6 @@ void main()
     }
     // L26: print(d, len(d), list(d), "h" in d, "z" in d, d.get("z"), d["z"], "z" in d)
     Int print_arg1 = d->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg1); SNK_CHECK(26);
-    // L26: print(d, len(d), list(d), "h" in d, "z" in d, d.get("z"), d["z"], "z" in d)
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* _iter_1 = d->snk_u_ZuZuiter_Zu();  SNK_CHECK(26);
@@ -261,7 +260,6 @@ void main()
     // L28: print(g, g[2], g[9], sorted(g), dict(g))
     list<str> print_arg1_2 = g->snk_u_ZuZugetitem_Zu(2);  SNK_KEEP(print_arg1_2); SNK_CHECK(28);
     list<str> print_arg2_2 = g->snk_u_ZuZugetitem_Zu(9);  SNK_KEEP(print_arg2_2); SNK_CHECK(28);
-    // L28: print(g, g[2], g[9], sorted(g), dict(g))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* _iter_2 = g->snk_u_ZuZuiter_Zu();  SNK_CHECK(28);
@@ -352,12 +350,10 @@ void main()
     // L49: print(dd["a"], dd["a"]["b"], len(dd["c"]))
     ::snk::collections::defaultdict<str, Int>* print_arg0 = dd->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(print_arg0); SNK_CHECK(49);
-    // L49: print(dd["a"], dd["a"]["b"], len(dd["c"]))
     ::snk::collections::defaultdict<str, Int>* _getitem_10 = dd->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_10); SNK_CHECK(49);
     Int print_arg1_3 = _getitem_10->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(print_arg1_3); SNK_DROP(_getitem_10); SNK_CHECK(49);
-    // L49: print(dd["a"], dd["a"]["b"], len(dd["c"]))
     ::snk::collections::defaultdict<str, Int>* _getitem_11 = dd->snk_u_ZuZugetitem_Zu("c");
             SNK_DROP(dd); SNK_CHECK(49);
     Int print_arg2_3 = _getitem_11->snk_u_ZuZulen_Zu();  SNK_KEEP(print_arg2_3); SNK_CHECK(49);
@@ -419,7 +415,6 @@ void main()
     aug_item64_4 += 1;
     c->snk_u_ZuZusetitem_Zu("b", aug_item64_4);  SNK_CHECK(64);
     // L65: print(m, c, m == c, c.pop("a"), c.popitem(), c, c.pop("zz", 3))
-    // L65: print(m, c, m == c, c.pop("a"), c.popitem(), c, c.pop("zz", 3))
     bool eq_1 = m->eq_(c);  SNK_KEEP(c); SNK_CHECK(65);
     bool print_arg2_4 = eq_1;
     Int print_arg3_3 = c->_dict().pop("a");  SNK_KEEP(print_arg3_3); SNK_CHECK_GC(65);
@@ -443,7 +438,6 @@ void main()
             py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
             std::pair<str, Int>{"b", 2}}), Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");
             SNK_KEEP(k2); SNK_DROP(default_factory_1); SNK_CHECK_GC(70);
-    // L71: print(k2, defaultdict(int, a=1, b=2) == k2)
     // L71: print(k2, defaultdict(int, a=1, b=2) == k2)
     fn<Int()> default_factory_2 = lambda_closure_10{};  SNK_KEEP(default_factory_2);
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =

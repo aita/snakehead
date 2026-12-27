@@ -456,7 +456,6 @@ void snk_h_top()
                 SNK_DROP(job_7); SNK_CHECK_GC(73);
     } SNK_EXCEPT(ValueError, e) {
         // L75: print(e, [j.name for j in jobs])
-        // L75: print(e, [j.name for j in jobs])
         list<Any> comp_2;  SNK_KEEP(comp_2);
         Any j;  SNK_KEEP(j);
         py::dyn::Loop loop_3 = py::dyn::loop(dynamic_sort_calls::jobs);
@@ -474,7 +473,6 @@ void snk_h_top()
     SNK_TRY {
         ::snk::_dyn_heapq::heappop(dynamic_sort_calls::jobs);  SNK_CHECK(77);
     } SNK_EXCEPT(ValueError, e) {
-        // L79: print(e, [j.name for j in jobs])
         // L79: print(e, [j.name for j in jobs])
         list<Any> comp_3;  SNK_KEEP(comp_3);
         Any j_2;  SNK_KEEP(j_2);
@@ -508,7 +506,6 @@ void snk_h_top()
         ::snk::_dyn_heapq::heappush(dynamic_sort_calls::held,
                 py::box(py::init(py::make<Grows>(), 1)));  SNK_CHECK_GC(96);
     } SNK_EXCEPT(RuntimeError, e) {
-        // L98: print(e, [g.n for g in held])
         // L98: print(e, [g.n for g in held])
         list<Any> comp_5;  SNK_KEEP(comp_5);
         Any g;  SNK_KEEP(g);

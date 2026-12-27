@@ -22,13 +22,13 @@ g 71
 85 25 return "told"
 89 32 def show(p: P) -> None:
 94 33 print(p, [p], f"{p!r}", str(p))
-f 90 102 32 show
-105 36 show(P(1))
-110 37 show(R(2))
-111 38 show(S(3))
-112 39 show(T(4))
-113 40 show(Told(6))
-114 41 r = S(5)
-116 42 print(r, repr(r))
-f 106 121 1 <module>
-125 36 show(P(1))
+f 90 101 32 show
+104 36 show(P(1))
+109 37 show(R(2))
+110 38 show(S(3))
+111 39 show(T(4))
+112 40 show(Told(6))
+113 41 r = S(5)
+115 42 print(r, repr(r))
+f 105 120 1 <module>
+124 36 show(P(1))

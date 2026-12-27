@@ -3404,76 +3404,76 @@ l 202 203
 l 228 233
 l 234 235
 l 212 236
-239 43 print("raised", e, free() - before)
-l 237 242
-244 44 print([line.strip() for line in open(path)], free() - before)
-l 259 264
-l 265 266
-270 45 print(list(open(path)), sorted(open(path)), free() - before)
-l 285 290
-l 291 292
-l 308 313
-l 314 315
-320 46 print(sum([len(line) for line in open(path, "rb")]), free() - before)
-l 335 340
-l 341 342
-346 47 print(next(open(path)), next(open(path, "rb")), free() - before)
-373 48 print(next(open(path), "none"), next(open("/dev/null" if os.name == "posix" else "nul"), "none"), free() - before)
-400 49 print({line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in open(path)), free() - before)
-l 415 422
-l 423 424
-l 440 448
-l 449 450
-459 50 for line in open(path):
-478 51 for other in open(path):
-494 52 if other == line:
-495 53 print("same", other.strip())
-l 492 499
-l 500 501
-l 472 504
-l 505 506
-508 55 print("else", free() - before)
-f 103 510 28 loops
-513 58 def statements(path: str) -> None:
-541 59 before = free()
-543 60 open(path, "w").write("one\ntwo\nthree\n")
-554 61 print(open(path).read(), os.path.getsize(path) > 0, free() - before)
-573 62 print(open(path, "rb").read(3), open(path).readline(), open(path).readlines(), free() - before)
-613 63 open(path, "a").writelines(["four\n", "five\n"])
-625 64 print(len(open(path).read()), open(path, "rb").read()[:3], free() - before)
-653 65 try:
-655 66 open(path, "a").write(fails(1))
-l 665 670
-l 654 671
-674 68 print("argument", e, free() - before)
-l 672 677
-678 69 try:
-680 70 open(path).write("x")
-l 679 691
-694 72 print("method", e, free() - before)
-l 692 697
-699 73 print("six", file=open(path, "a"))
-710 74 print(open(path).read().split(), free() - before)
-727 75 open(path + ".new", "w")
-739 76 print(os.path.getsize(path + ".new"), free() - before)
-744 77 os.remove(path + ".new")
-747 78 print(Path(path).open().readline(), free() - before)
-768 79 for line in Path(path).open():
-787 80 print(line.strip())
-l 785 790
-l 791 792
-794 81 print("path", free() - before)
-f 514 796 58 statements
-799 84 def main() -> None:
-803 85 os.makedirs("build", exist_ok=True)
-805 86 statements(ROOT)
-806 87 loops(ROOT)
-807 88 os.remove(ROOT)
-f 800 809 84 main
-812 1 """Files the program never names: closed when the statement or the loop is done with them."""
-818 3 import os
-819 4 from pathlib import Path
-821 6 ROOT = "build/io_unnamed.tmp"
-823 91 main()
-f 813 824 1 <module>
-828 1 """Files the program never names: closed when the statement or the loop is done with them."""
+238 43 print("raised", e, free() - before)
+l 237 241
+243 44 print([line.strip() for line in open(path)], free() - before)
+l 258 263
+l 264 265
+269 45 print(list(open(path)), sorted(open(path)), free() - before)
+l 284 289
+l 290 291
+l 307 312
+l 313 314
+319 46 print(sum([len(line) for line in open(path, "rb")]), free() - before)
+l 334 339
+l 340 341
+345 47 print(next(open(path)), next(open(path, "rb")), free() - before)
+372 48 print(next(open(path), "none"), next(open("/dev/null" if os.name == "posix" else "nul"), "none"), free() - before)
+399 49 print({line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in open(path)), free() - before)
+l 414 421
+l 422 423
+l 439 447
+l 448 449
+458 50 for line in open(path):
+477 51 for other in open(path):
+493 52 if other == line:
+494 53 print("same", other.strip())
+l 491 498
+l 499 500
+l 471 503
+l 504 505
+507 55 print("else", free() - before)
+f 103 509 28 loops
+512 58 def statements(path: str) -> None:
+540 59 before = free()
+542 60 open(path, "w").write("one\ntwo\nthree\n")
+553 61 print(open(path).read(), os.path.getsize(path) > 0, free() - before)
+572 62 print(open(path, "rb").read(3), open(path).readline(), open(path).readlines(), free() - before)
+612 63 open(path, "a").writelines(["four\n", "five\n"])
+624 64 print(len(open(path).read()), open(path, "rb").read()[:3], free() - before)
+652 65 try:
+654 66 open(path, "a").write(fails(1))
+l 664 669
+l 653 670
+672 68 print("argument", e, free() - before)
+l 671 675
+676 69 try:
+678 70 open(path).write("x")
+l 677 689
+691 72 print("method", e, free() - before)
+l 690 694
+696 73 print("six", file=open(path, "a"))
+707 74 print(open(path).read().split(), free() - before)
+724 75 open(path + ".new", "w")
+736 76 print(os.path.getsize(path + ".new"), free() - before)
+741 77 os.remove(path + ".new")
+744 78 print(Path(path).open().readline(), free() - before)
+765 79 for line in Path(path).open():
+784 80 print(line.strip())
+l 782 787
+l 788 789
+791 81 print("path", free() - before)
+f 513 793 58 statements
+796 84 def main() -> None:
+800 85 os.makedirs("build", exist_ok=True)
+802 86 statements(ROOT)
+803 87 loops(ROOT)
+804 88 os.remove(ROOT)
+f 797 806 84 main
+809 1 """Files the program never names: closed when the statement or the loop is done with them."""
+815 3 import os
+816 4 from pathlib import Path
+818 6 ROOT = "build/io_unnamed.tmp"
+820 91 main()
+f 810 821 1 <module>
+825 1 """Files the program never names: closed when the statement or the loop is done with them."""

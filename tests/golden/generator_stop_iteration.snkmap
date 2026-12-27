@@ -57,6 +57,8 @@ f 378 384 20 helper
 403 63 print(x)
 l 400 406
 409 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
+411 66 e.__context__ is e.__cause__, e.__suppress_context__)
+414 65 print("RuntimeError:", e, "| cause", type(e.__cause__).__name__, "| context",
 l 407 416
 418 68 try:
 419 69 for x in explicit():

@@ -83,7 +83,7 @@ f 340 359 64 half
 l 382 387
 389 73 print(k, "stop")
 l 388 391
-394 75 print(k, "runtime", e, type(e.__cause__).__name__)
-l 392 400
-f 363 403 1 <module>
-407 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)
+393 75 print(k, "runtime", e, type(e.__cause__).__name__)
+l 392 399
+f 363 402 1 <module>
+406 68 print(none_raised([1, 4, 5]), none_raised([]), half([0.5], 5) / 2)

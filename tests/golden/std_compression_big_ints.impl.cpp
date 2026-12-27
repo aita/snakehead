@@ -172,7 +172,6 @@ void snk_h_top()
                         py::print(k_4, "ok");  SNK_CHECK(30);
                     } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                         // L32: print(k, type(e).__name__, e)
-                        // L32: print(k, type(e).__name__, e)
                         Int k_5 = std_compression_big_ints::k;
                         Int print_arg0 = k_5;  SNK_KEEP(print_arg0);
                         str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);

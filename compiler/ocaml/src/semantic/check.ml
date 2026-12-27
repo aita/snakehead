@@ -5825,11 +5825,12 @@ and builtin_print fs loc args (kws : A.keyword list) =
     end
   end else begin
     let pre = ref [] and res = ref None in
-    let hold name cname (x : expr) =
+    (* (at: the line of an error in it: an argument's own, where print() makes a text its own) *)
+    let hold ?(at = loc) name cname (x : expr) =
       let v = new_var name x.ty in
       v.cname_ <- cname;
       res := Some v;
-      pre := !pre @ [ mk_stmt (Assign (v, x)) loc ];
+      pre := !pre @ [ mk_stmt (Assign (v, x)) at ];
       mk (Local v) x.ty x.loc in
     (* every value first, in order; a module variable too where a later argument (or sep=,
        end=) is held: a call there may assign it (the review's print(p, (p := P(2))); the
@@ -5840,10 +5841,10 @@ and builtin_print fs loc args (kws : A.keyword list) =
     let held = List.mapi (fun k (x : expr) ->
         let local = match x.e with Local v -> module_var fs v | _ -> false in
         let after_text = List.exists (fun (j, (y : expr)) -> j < k && Runtime_calls.runs_text y.ty) (List.mapi (fun j y -> (j, y)) vals) in
-        if simple x && not (local && (after_text || later_held k)) then x else hold (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
+        if simple x && not (local && (after_text || later_held k)) then x else hold ~at:x.loc (Hidden.print_arg k) (Hidden.print_arg_cpp k loc) x) vals in
     (* then sep and end, in the order they are written *)
     let checked = List.map (fun (a, x) ->
-        (a, if simple x then x else hold (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
+        (a, if simple x then x else hold ~at:x.loc (Hidden.print_sep a) (Hidden.print_sep_cpp a loc) x)) checked in
     (* then each text, in order, written before the next one that code of the program makes: that may print, or raise *)
     let get a d = match List.assoc_opt a checked with Some x -> x | None -> mk (Str d) TStr loc in
     let sep = get "sep" " " and end_ = get "end" "\n" in
@@ -16731,7 +16732,7 @@ let import_cffi menv mod_name modname (names : A.alias list) =
   ignore (Ffi.libs m);
   if not (Hashtbl.fold (fun (md, mn, _) _ acc -> acc || (md = mod_name && mn = modname)) cffi_funcs false) then
     List.iter (fun (f : Cdef.fn) ->
-        let fd = match (Syntax.Parse.module_ (Ffi.signature_text f)).body with
+        let fd = match (Syntax.Parse.module_once (Ffi.signature_text f)).body with
           | [ { s = A.FunctionDef fd; _ } ] -> fd
           | _ -> failwith "internal error: Ffi.signature_text" in
         let fsig = signature ~const:const_expr ~loc:A.no_loc menv fd ~is_method:false in

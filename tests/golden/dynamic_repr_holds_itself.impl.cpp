@@ -218,7 +218,6 @@ void main()
     py::print_in_turn(held53, held53_2);  SNK_CHECK_GC(53);
     py::print(b);  SNK_CHECK_GC(54);
     // L55: print([a.items, a.items], InList(3))
-    // L55: print([a.items, a.items], InList(3))
     Any tmp_4 = py::dyn::is_exactly<InList>(a) ? py::box(py::dyn::as_a<InList>(a)->items)
             : py::dyn::getattr(site_items_5, a);  SNK_KEEP(tmp_4); SNK_CHECK_GC(55);
     Any tmp_5 = py::dyn::is_exactly<InList>(a) ? py::box(py::dyn::as_a<InList>(a)->items)

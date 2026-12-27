@@ -70,7 +70,6 @@ void long_text()
         py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(len(str(e)), e)
-        // L28: print(len(str(e)), e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
         std::int64_t print_arg0 = py::len(tmp_2).value();  SNK_DROP(tmp_2);
         py::print(print_arg0, py::text_of_exception(e));  SNK_CHECK_GC(28);

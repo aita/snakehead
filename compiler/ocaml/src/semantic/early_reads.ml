@@ -32,8 +32,9 @@ let start ~beside (body : A.stmt list) : known =
   let by = Hashtbl.create 64 in
   let rec define cls (s : A.stmt) = match s.s with
     | A.FunctionDef f ->
-      Hashtbl.add by f.fname (`Def f);
-      Option.iter (fun c -> Hashtbl.add by c (`Def f)) cls
+      let once = ref false in   (* (looked at under its name or its class's, whichever comes first) *)
+      Hashtbl.add by f.fname (`Def (f, once));
+      Option.iter (fun c -> Hashtbl.add by c (`Def (f, once))) cls
     | A.ClassDef c ->
       Hashtbl.add by c.cname (`Class c);
       Option.iter (fun o -> Hashtbl.add by o (`Class c)) cls;
@@ -62,7 +63,8 @@ let start ~beside (body : A.stmt list) : known =
   let follow () =
     while not (Queue.is_empty todo) do
       List.iter (function
-          | `Def (f : A.funcdef) -> List.iter (Unreached.expr use) (f.decorators @ Unreached.defaults f); inside f.body
+          | `Def (_, { contents = true }) -> ()
+          | `Def ((f : A.funcdef), once) -> once := true; List.iter (Unreached.expr use) (f.decorators @ Unreached.defaults f); inside f.body
           | `Class (c : A.classdef) -> List.iter (Unreached.expr use) (c.bases @ c.cdecorators)) (Hashtbl.find_all by (Queue.pop todo))
     done in
   let guarded f = if !closed then try f (); follow () with Unreached.Open -> closed := false in

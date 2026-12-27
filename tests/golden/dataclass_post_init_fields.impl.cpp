@@ -444,12 +444,9 @@ void snk_h_top()
     Post* print_arg0 = py::init_rooted(post_obj.make(), "Hello Big World", 0);
             SNK_KEEP(print_arg0); SNK_CHECK_GC(118);
 
-
-    // L118: print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
     Post* post_1 = py::init_rooted(post_obj_1.make(), "a", 0);  SNK_KEEP(post_1); SNK_CHECK_GC(118);
     str print_arg1 = post_1->slug;  SNK_KEEP(print_arg1); SNK_DROP(post_1);
 
-    // L118: print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
     Post* part_replaced = py::init_rooted(post_obj_2.make(), "A b", 0);
             SNK_KEEP(part_replaced); SNK_CHECK_GC(118);
 
@@ -483,11 +480,9 @@ void snk_h_top()
             dataclass_post_init_fields::n = n_item_1;  SNK_POLL(120);
             dataclass_post_init_fields::snk_h_set_n = true;
             // L121: print(Branches(n), Branches(n).half)
-            // L121: print(Branches(n), Branches(n).half)
             Int n_1 = dataclass_post_init_fields::n;  SNK_KEEP(n_1);
             Branches* print_arg0_2 = py::init_rooted(branches_obj.make(), n_1);
                     SNK_KEEP(print_arg0_2); SNK_CHECK(121);
-            // L121: print(Branches(n), Branches(n).half)
             Int n_2 = dataclass_post_init_fields::n;  SNK_KEEP(n_2);
             Branches* branches_1 = py::init_rooted(branches_obj_1.make(), n_2);  SNK_CHECK(121);
             double print_arg1_2 = branches_1->half;
@@ -560,7 +555,6 @@ void snk_h_top()
             dataclass_post_init_fields::order =
                     py::stored_global<Order*>(py::init_rooted(py::make<Order>(), flip_1, 9));
             dataclass_post_init_fields::snk_h_set_order = true;
-            // L134: print([k for k in vars(order)], order)
             // L134: print([k for k in vars(order)], order)
             list<str> comp_5;  SNK_KEEP(comp_5);
             Order* order_1 = dataclass_post_init_fields::order;

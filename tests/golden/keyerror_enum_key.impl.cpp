@@ -295,7 +295,6 @@ void snk_h_top()
                 }
             } SNK_EXCEPT(KeyError, e) {
                 // L50: print(i, e, repr(e))
-                // L50: print(i, e, repr(e))
                 Int i_12 = keyerror_enum_key::i;
                 Int print_arg0 = i_12;  SNK_KEEP(print_arg0);
                 str print_arg2 = py::exception_repr(e);  SNK_KEEP(print_arg2); SNK_CHECK(50);

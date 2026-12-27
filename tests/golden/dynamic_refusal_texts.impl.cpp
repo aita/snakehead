@@ -215,10 +215,8 @@ void snk_h_top()
     ::snk::_dyn_collections::OrderedDict* o_2 = dynamic_refusal_texts::o;  SNK_KEEP(o_2);
     o_2->snk_u_ZuZusetitem_Zu(py::box(str("o")), tmp_19);  SNK_CHECK_GC(36);
     // L37: print(o, list(o.keys()))
-    // L37: print(o, list(o.keys()))
     ::snk::_dyn_collections::OrderedDict* o_3 = dynamic_refusal_texts::o;  SNK_KEEP(o_3);
     ::snk::_dyn_collections::OrderedDict* print_arg0 = o_3;  SNK_KEEP(print_arg0);
-    // L37: print(o, list(o.keys()))
     ::snk::_dyn_collections::OrderedDict* o_4 = dynamic_refusal_texts::o;  SNK_KEEP(o_4);
     Any keys_1 = o_4->keys();  SNK_KEEP(keys_1); SNK_CHECK(37);
     Any print_arg1 = py::dyn::run(py::dyn::Op(49), "list", {keys_1});

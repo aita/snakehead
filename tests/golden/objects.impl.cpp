@@ -215,7 +215,6 @@ void main()
     double print_arg1 = lab->area();
     str print_arg3 = lab->str_();  SNK_KEEP(print_arg3); SNK_CHECK(71);
     str print_arg4 = str(repr_text(lab));  SNK_KEEP(print_arg4); SNK_CHECK_GC(71);
-    // L71: print(lab.describe(), lab.area(), lab, str(lab), repr(lab), f"[{lab}] {lab!r}", [lab])
     str _format_1 = lab->format_("");  SNK_KEEP(_format_1); SNK_CHECK(71);
     str tmp_1 = str(repr_text(lab));  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
     str print_arg5 = py::format("[", _format_1, "] ", tmp_1);

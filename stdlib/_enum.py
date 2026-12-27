@@ -62,6 +62,11 @@ class Enum:
         return max(values) + 1 if values else 1
 
 
+def own(x):
+    """Whether x is an object that may have a reflected operator of its own, which is given the member itself."""
+    return x is not None and not isinstance(x, (int, float, str, bytes, list, tuple, dict, set, Enum))
+
+
 def plain(v):
     """An IntEnum's or a StrEnum's member as the int or the str it is, another value as it is."""
     return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
@@ -151,6 +156,8 @@ class IntEnum(Enum):
         return other - self._value_ if number(other) else NotImplemented
 
     def __mul__(self, other):
+        if other is None or own(other) and hasattr(other, "__rmul__"):
+            return NotImplemented
         return self._value_ * plain(other)
 
     def __rmul__(self, other):
@@ -298,12 +305,16 @@ class StrEnum(Enum):
         )
 
     def __add__(self, other):
+        if own(other) and hasattr(other, "__radd__"):
+            return NotImplemented
         return self._value_ + plain(other)
 
     def __radd__(self, other):
         return other + self._value_ if isinstance(other, str) else NotImplemented
 
     def __mul__(self, n):
+        if own(n) and hasattr(n, "__rmul__"):
+            return NotImplemented
         return self._value_ * n
 
     def __rmul__(self, n):

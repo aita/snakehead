@@ -1350,16 +1350,16 @@ f 61 73 19 __str__
 105 34 print("x", a, sep="")
 106 35 elif k == 4:
 108 36 print("x", 1, 2, [a, b], end="\n\n")
-116 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
-l 87 138
-139 40 print("|", e)
-l 139 140
-f 77 143 24 go
-146 4 import sys
-152 43 go(R(1), R(2))
-154 44 go(T(1), R(0))
-155 45 go(R(0), T(3))
-156 46 xs = [R(4), 5]
-159 47 print("m", xs, xs[0], xs[1])
-f 147 164 1 <module>
-168 4 import sys
+114 38 print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{} {}".format(a, b))
+l 87 132
+133 40 print("|", e)
+l 133 134
+f 77 137 24 go
+140 4 import sys
+146 43 go(R(1), R(2))
+148 44 go(T(1), R(0))
+149 45 go(R(0), T(3))
+150 46 xs = [R(4), 5]
+153 47 print("m", xs, xs[0], xs[1])
+f 141 158 1 <module>
+162 4 import sys

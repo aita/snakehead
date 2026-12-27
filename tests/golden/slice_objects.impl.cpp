@@ -200,8 +200,6 @@ void show(::snk::snakehead_slice::slice* s)
     auto& [start, stop, step] = held;  SNK_CHECK(41);
     // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
     //         range(*s.indices(6))])
-    // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
-    //         range(*s.indices(6))])
     ::snk::snakehead_slice::slice* slice_1 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_CHECK(42);
@@ -214,14 +212,10 @@ void show(::snk::snakehead_slice::slice* s)
                     (Int) part_range_at_42_80_big_1, (list<Int>) print_arg6);
             SNK_KEEP(held, slice_1);
     bool print_arg4 = s->eq_(slice_1);  SNK_KEEP(slice_1); SNK_GC();
-    // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
-    //         range(*s.indices(6))])
     ::snk::snakehead_slice::slice* slice_2 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});  SNK_KEEP(slice_2); SNK_CHECK(42);
     bool print_arg5 = !s->eq_(slice_2);  SNK_KEEP(slice_2);
-    // L42: print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in
-    //         range(*s.indices(6))])
     list<Int> comp;  SNK_KEEP(comp);
     std::tuple<Int, Int, Int> part_range = s->indices(6);  SNK_KEEP(part_range); SNK_CHECK(42);
     Int part_range_start = std::get<0>(part_range);  SNK_KEEP(part_range_start); SNK_GC();

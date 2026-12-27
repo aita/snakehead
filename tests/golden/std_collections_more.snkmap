@@ -746,71 +746,71 @@ f 94 111 21 __repr__
 221 45 d |= {"b": 2}
 223 46 d |= defaultdict(int, {"c": 3})
 230 47 print(alias, alias is d, d | {"z": 26}, d | OrderedDict(y=25))
-243 48 o = OrderedDict(a=1)
-247 49 same = o
-248 50 o |= {"b": 2}
-250 51 o |= Counter("b")
-255 52 print(same, same is o, o | {"q": 1})
-259 53 held = [d]
-260 54 held[0] |= {"e": 5}
-266 55 print(d)
-269 57 c: Counter[int] = Counter()
-273 58 for i in range(40000):
-276 59 c[i] = i
-279 60 total = 0
-282 61 while c:
-287 62 total += c.popitem()[1]
-291 63 print(total, len(c))
-293 64 f: defaultdict[int, int] = defaultdict(int)
-296 65 for i in range(1000):
-299 66 f[i] += i
-307 67 while len(f) > 3:
-311 68 f.popitem()
-313 69 f[7] = 7
-314 70 f[2000] = 1
-316 71 print(f, f.popitem(), 7 in f, 2000 in f, 999 in f)
-322 73 plain: dict[str, int] = {}
-323 74 for i in range(3000):
-324 75 plain[f"k{i % 50}"] = i
-325 76 if i % 3 != 0:
-326 77 plain.popitem()
-330 78 print(len(plain), list(plain.items())[-3:], plain.popitem())
-336 79 del plain["k6"]
-337 80 print(list(plain)[:4], "k6" in plain, "k0" in plain)
-339 81 try:
-340 82 dict_of: dict[tuple[int, int], int] = {(1, 2): 3, (3, 4): 5}
-344 83 print(dict_of.popitem(), dict_of.popitem())
-350 84 print(dict_of.popitem())
-l 340 353
-354 86 print("KeyError", e)
-l 354 355
-360 88 print(N(deque()), N(deque([N(deque())])))
-379 89 print(Tree(1, [Tree(2, [])]))
-383 90 m = M()
-384 91 m.q.append(m)
-385 92 m.d["m"] = m
-386 93 m.o["m"] = m
-388 94 print(m.q)
-390 95 m.which = 1
-392 96 print(m.d)
-394 97 m.which = 2
-396 98 print(m.o)
-399 100 d.default_factory = None
-409 101 print(d)
-411 102 d.default_factory = int
-417 103 print(d, d["new"])
-419 104 other: defaultdict[str, int] = defaultdict(d.default_factory)
-423 105 print(other)
-425 106 d.default_factory = one
-430 107 made: Callable[[], int] | None = d.default_factory
-432 108 print(made is None, d["newer"])
-434 109 d.default_factory = other.default_factory
-446 110 print(d, d.copy())
-451 112 x = Counter(a=2, b=-3, c=0)
-456 113 print(+x, -x, x)
-464 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
-f 146 500 42 main
-503 4 from collections import Counter, OrderedDict, defaultdict, deque
-507 117 main()
-f 504 508 1 <module>
-512 4 from collections import Counter, OrderedDict, defaultdict, deque
+242 48 o = OrderedDict(a=1)
+246 49 same = o
+247 50 o |= {"b": 2}
+249 51 o |= Counter("b")
+254 52 print(same, same is o, o | {"q": 1})
+258 53 held = [d]
+259 54 held[0] |= {"e": 5}
+265 55 print(d)
+268 57 c: Counter[int] = Counter()
+272 58 for i in range(40000):
+275 59 c[i] = i
+278 60 total = 0
+281 61 while c:
+286 62 total += c.popitem()[1]
+290 63 print(total, len(c))
+292 64 f: defaultdict[int, int] = defaultdict(int)
+295 65 for i in range(1000):
+298 66 f[i] += i
+306 67 while len(f) > 3:
+310 68 f.popitem()
+312 69 f[7] = 7
+313 70 f[2000] = 1
+315 71 print(f, f.popitem(), 7 in f, 2000 in f, 999 in f)
+321 73 plain: dict[str, int] = {}
+322 74 for i in range(3000):
+323 75 plain[f"k{i % 50}"] = i
+324 76 if i % 3 != 0:
+325 77 plain.popitem()
+329 78 print(len(plain), list(plain.items())[-3:], plain.popitem())
+335 79 del plain["k6"]
+336 80 print(list(plain)[:4], "k6" in plain, "k0" in plain)
+338 81 try:
+339 82 dict_of: dict[tuple[int, int], int] = {(1, 2): 3, (3, 4): 5}
+343 83 print(dict_of.popitem(), dict_of.popitem())
+349 84 print(dict_of.popitem())
+l 339 352
+353 86 print("KeyError", e)
+l 353 354
+357 88 print(N(deque()), N(deque([N(deque())])))
+375 89 print(Tree(1, [Tree(2, [])]))
+379 90 m = M()
+380 91 m.q.append(m)
+381 92 m.d["m"] = m
+382 93 m.o["m"] = m
+384 94 print(m.q)
+386 95 m.which = 1
+388 96 print(m.d)
+390 97 m.which = 2
+392 98 print(m.o)
+395 100 d.default_factory = None
+405 101 print(d)
+407 102 d.default_factory = int
+413 103 print(d, d["new"])
+415 104 other: defaultdict[str, int] = defaultdict(d.default_factory)
+419 105 print(other)
+421 106 d.default_factory = one
+426 107 made: Callable[[], int] | None = d.default_factory
+428 108 print(made is None, d["newer"])
+430 109 d.default_factory = other.default_factory
+442 110 print(d, d.copy())
+447 112 x = Counter(a=2, b=-3, c=0)
+452 113 print(+x, -x, x)
+460 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
+f 146 496 42 main
+499 4 from collections import Counter, OrderedDict, defaultdict, deque
+503 117 main()
+f 500 504 1 <module>
+508 4 from collections import Counter, OrderedDict, defaultdict, deque

@@ -32,7 +32,7 @@ f 55 85 17 f
 118 35 d[K1(i)] = i
 124 36 print(f(d))
 l 104 126
-129 38 print(e, len(d))
-l 127 132
-f 89 133 1 <module>
-137 28 print(f({K1(1): 2, K1(3): 4}))
+128 38 print(e, len(d))
+l 127 131
+f 89 132 1 <module>
+136 28 print(f({K1(1): 2, K1(3): 4}))

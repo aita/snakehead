@@ -390,7 +390,6 @@ void snk_h_top()
                 py::print(k_3, "stop");  SNK_CHECK(73);
             } SNK_EXCEPT(RuntimeError, e) {
                 // L75: print(k, "runtime", e, type(e.__cause__).__name__)
-                // L75: print(k, "runtime", e, type(e.__cause__).__name__)
                 Int k_4 = genexp_stop_iteration::k;
                 Int print_arg0 = k_4;  SNK_KEEP(print_arg0);
                 str print_arg3 = py::type_attr_name(py::type_of(py::exception_cause(e)));

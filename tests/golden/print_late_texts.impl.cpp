@@ -194,10 +194,8 @@ void snk_h_top()
             print_late_texts::snk_h_set_one = true;
             count54_15 += 1;
             // L55: print(at, [str(i) for i in range(3)], one)
-            // L55: print(at, [str(i) for i in range(3)], one)
             Int at_1 = print_late_texts::at;
             Int print_arg0 = at_1;  SNK_KEEP(print_arg0);
-            // L55: print(at, [str(i) for i in range(3)], one)
             list<str> comp;  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
                 comp.append(py::to_str(Int(i)));

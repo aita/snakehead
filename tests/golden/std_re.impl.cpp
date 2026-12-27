@@ -475,8 +475,6 @@ void of_bytes()
             p->sub(std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>{std::in_place_index<1>,
             py::bytes_literal<"\\2=\\1">()}, py::bytes_literal<"a=1 b=22">(), 0);
             SNK_KEEP(print_arg1); SNK_CHECK_GC(61);
-    // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b=
-    //         \xff=3")])
     list<tuple_of<Optional<bytes>>> comp;  SNK_KEEP(comp);
     ::snk::re::Match<bytes>* m_2 = nullptr;
     ::snk::re::Pattern_finditer<bytes>* Pattern_finditer_1 =
@@ -556,7 +554,6 @@ void patterns()
     bool print_arg2 = py::asked<false>(p, q,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_GC();
     bool print_arg3 = py::same_object(p, q);
-    // L71: print(p, p.flags, p == q, p is q, p == re.compile("ab"), hash(p) == hash(q))
     ::snk::re::Pattern<str>* compile_1 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "ab"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(71);
@@ -565,8 +562,6 @@ void patterns()
     bool print_arg5 = py::hash_result(p->hash_()) == py::hash_result(q->hash_());  SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5);
             SNK_CHECK_GC(71);
-    // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
-    //         re.compile(b"x"), re.compile("(?m)x").flags)
     // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
     //         re.compile(b"x"), re.compile("(?m)x").flags)
     ::snk::re::Pattern<str>* compile_2 =
@@ -583,8 +578,6 @@ void patterns()
             ::snk::re::compile<bytes>(std::variant<::snk::re::Pattern<bytes>*, bytes>{
             std::in_place_index<1>, py::bytes_literal<"x">()}, 0);
             SNK_KEEP(print_arg4_2); SNK_CHECK_GC(72);
-    // L72: print(re.compile(p) is p, re.I, re.I | re.M | re.S, re.compile("x", re.ASCII),
-    //         re.compile(b"x"), re.compile("(?m)x").flags)
     ::snk::re::Pattern<str>* compile_3 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(?m)x"}, 0);  SNK_KEEP(compile_3); SNK_CHECK_GC(72);

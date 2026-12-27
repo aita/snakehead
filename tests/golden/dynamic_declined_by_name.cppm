@@ -43,7 +43,7 @@ struct A : Object {
     SNK_SMALL Int operator/(Any o);
 
     // L19: def __add__(self, o) -> bool:
-    SNK_SMALL bool operator+(Any o);
+    bool operator+(Int o);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -92,43 +92,43 @@ struct M : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any x{};
 inline Any f{};
 inline A* a{};
 inline bool snk_h_set_a{};
-inline Any _dyn_x_86_0{};
-inline bool snk_h_set_Zudyn_x_86_0{};
+inline Any x{};
 inline bool snk_h_set_x{};
 inline M* o{};
 inline bool snk_h_set_o{};
 inline bool snk_h_set_f{};
 
-template <class U> SNK_SMALL Any div(A* a, U b);
+template <class U> SNK_SMALL Int div(A* a, U b);
 
-template <> inline Any div<Int>(A* a, Int b)
+template <> inline Int div<Int>(A* a, Int b)
 {
-    SNK_DEF("div", 35, Any);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
 
     // L36: return a / b
     Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     Any tmp_2 = py::dyn::truediv(tmp_1, py::box(b));
             SNK_KEEP(tmp_2); SNK_DROP(b, tmp_1); SNK_CHECK_GC(36);
-    return tmp_2;
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+    return tmp_3;
 }
 
-template <> inline Any div<A*>(A* a, A* b)
+template <> inline Int div<A*>(A* a, A* b)
 {
-    SNK_DEF("div", 35, Any);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("div", 35, Int);  SNK_ROOTS(b, (Any) tmp_1, (Any) tmp_2, (Int) tmp_4);
 
     // L36: return a / b
     Any tmp_1 = py::box(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     Any tmp_2 = py::box(b);  SNK_KEEP(tmp_2); SNK_DROP(b); SNK_CHECK_GC(36);
-    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_CHECK(36);
-    return tmp_3;
+    Any tmp_3 = py::dyn::truediv(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(36);
+    Int tmp_4 = py::unbox_int(tmp_3, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
+    return tmp_4;
 }
 
 // L39: def add(a, b):
-SNK_SMALL Any add(A* a, Int b);
+SNK_SMALL bool add(A* a, Int b);
 
 // L43: def less(a, b):
 SNK_SMALL bool less(T* a, T* b);
@@ -148,10 +148,9 @@ SNK_SMALL Any taken(Any o);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, x);
     py::trace(tracer, f);
     py::trace(tracer, a);
-    py::trace(tracer, _dyn_x_86_0);
+    py::trace(tracer, x);
     py::trace(tracer, o);
 }
 
@@ -188,7 +187,8 @@ inline const py::dyn::Method snk_dyn_A_methods_[] = {
          return py::box(static_cast<A*>(o)->operator/(a[0])); }},
     {"__add__", snk_dyn_A_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<A*>(o)->operator+(a[0])); }},
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<A*>(o)->operator+(a0_)); }},
 };
 inline const py::dyn::Param snk_dyn_A_init_[] = {{"n", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,

@@ -378,9 +378,9 @@ SNK_SMALL str grow(Any xs, str x)
 }
 
 // L19: def put(d, k):
-SNK_SMALL str put(Any d, str k)
+SNK_SMALL Any put(Any d, str k)
 {
-    SNK_DEF("put", 19, str);  SNK_ROOTS(d, k, (Int) tmp_1, (Any) snk_u, (str) tmp_3);
+    SNK_DEF("put", 19, Any);  SNK_ROOTS(d, k, (Int) tmp_1, (Any) snk_u, (str) tmp_3);
 
     // L20: d[k] = len(d)
     Int tmp_1 = py::dyn::len(d);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
@@ -389,7 +389,7 @@ SNK_SMALL str put(Any d, str k)
     // L21: return str(len(d))
     Int tmp_2 = py::dyn::len(d);  SNK_DROP(d); SNK_CHECK(21);
     str tmp_3 = py::to_str(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    return tmp_3;
+    return py::box(tmp_3);
 }
 
 // L40: def of_value(f):
@@ -515,15 +515,15 @@ void snk_h_top()
                     (Any) snk_u_3, (Any) tmp_9, (Any) held34, (Any) held34_2, (Any) tmp_10,
                     (Any) snk_u_4, (str) grow_3, (Any) snk_u_5, (Any) snk_u_6, (str) grow_4,
                     (Any) snk_u_7, (Any) tmp_11, (Any) tmp_12, (Any) held35, (Any) held35_2,
-                    (Any) tmp_13, (Any) tmp_14, (Any) snk_u_8, (str) put_1, (Any) snk_u_9,
-                    (Any) tmp_15, (Any) held36, (Any) held36_2, (Any) part_spread_2,
-                    (str) part_keyword_0_2, (Any) tmp_16, (Any) tmp_17, (Any) part_spread_result_2,
-                    (Any) held37, (Any) tmp_18, (Any) held48, (Any) tmp_19, (Any) held48_2,
-                    (Any) held48_3, (Any) held48_4, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_65_62, (Any) tmp_26,
-                    (Iterator<Any>*) result_1, (Any) genexpr_65_62),
-                    ((py::shadow::ErasedWide) held, (Any) xs_item_1, (Int) held70, (Any) held70_2));
+                    (Any) tmp_13, (Any) tmp_14, (Any) snk_u_8, (Any) put_1, (Any) tmp_15,
+                    (Any) held36, (Any) held36_2, (Any) part_spread_2, (str) part_keyword_0_2,
+                    (Any) tmp_16, (Any) tmp_17, (Any) part_spread_result_2, (Any) held37,
+                    (Any) tmp_18, (Any) held48, (Any) tmp_19, (Any) held48_2, (Any) held48_3,
+                    (Any) held48_4, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (fn<Iterator<Any>*(Any)>) _genexpr_65_62,
+                    (Any) tmp_26, (Iterator<Any>*) result_1, (Any) genexpr_65_62,
+                    (py::shadow::ErasedWide) held),
+                    ((Any) xs_item_1, (Int) held70, (Any) held70_2));
 
     dynamic_spread_order::names = py::stored_global<Any>(py::box(list<Any>{py::box(str("up"))}));
             SNK_GC();
@@ -651,10 +651,9 @@ void snk_h_top()
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_spread_order::d});
             SNK_KEEP(tmp_14); SNK_CHECK_GC(36);
     Any snk_u_8 = py::box(str("end"));  SNK_KEEP(snk_u_8); SNK_GC();
-    str put_1 = dynamic_spread_order::put(dynamic_spread_order::d, "y");
+    Any put_1 = dynamic_spread_order::put(dynamic_spread_order::d, "y");
             SNK_KEEP(put_1); SNK_CHECK(36);
-    Any snk_u_9 = py::box(put_1);  SNK_KEEP(snk_u_9); SNK_GC();
-    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*10", {tmp_14, snk_u_8, snk_u_9});
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "kwargs*10", {tmp_14, snk_u_8, put_1});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(36);
     Any held36 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_13, dynamic_spread_order::names, tmp_15});
             SNK_KEEP(held36); SNK_CHECK_GC(36);
@@ -749,9 +748,9 @@ void snk_h_top()
             SNK_DROP(held37, held48_2, held48_3, held48_4, held48, part_keyword_0);
             SNK_DROP(part_keyword_0_2, part_spread, part_spread_2, part_spread_result);
             SNK_DROP(part_spread_result_2, snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5);
-            SNK_DROP(snk_u_6, snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_26, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(70);
+            SNK_DROP(snk_u_6, snk_u_7, snk_u_8, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13);
+            SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_26);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(70);
     py::print_in_turn(held70, held70_2);  SNK_DROP(held70_2); SNK_CHECK_GC(70);
 }
 

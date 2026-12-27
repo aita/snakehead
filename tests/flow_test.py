@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import argparse
 import ast
+import builtins
+import itertools
 import os
 import random
 import subprocess
@@ -43,7 +45,8 @@ RECORD = HERE / "flow" / "record.py"
 PY_ENV = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat"), "PYTHONHASHSEED": "0"}
 NOT_SOLVED = "flow: not solved"
 # what CPython calls the things that give items one after the other, beside the names that end in "iterator"
-ITERATORS = {"dict_keys", "dict_values", "dict_items", "enumerate", "zip", "map", "filter", "reversed", "generator"}
+ITERATORS = {"dict_keys", "dict_values", "dict_items", "enumerate", "zip", "map", "filter", "reversed", "generator",
+             "~_grouper", *("~" + n for n in dir(itertools) if isinstance(getattr(itertools, n), type)), *(n for n in dir(itertools) if isinstance(getattr(itertools, n), type))}
 
 
 def read(text: str) -> dict[str, set[str]]:
@@ -87,6 +90,12 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             have = have | {"function", "builtin_function_or_method", "method", "type"}
         if "function" in have:
             have = have | {"~_lru_cache_wrapper"}
+        exceptions = {h[1:] for h in have if h.startswith("!")}
+        if exceptions:
+            # (a built-in exception stands for those below it too, and for a library's, which have a name of their own here)
+            have = have | {t for t in types if t.startswith("~") or any(issubclass(getattr(builtins, t, int), getattr(builtins, e)) for e in exceptions)}
+        if "list" in have:
+            have = have | {"~StackSummary"}   # (traceback's, a list)
         if "set" in have:
             have = have | {"frozenset"}
         for t in sorted(types - have):

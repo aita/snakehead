@@ -241,7 +241,6 @@ void main()
     // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     str print_arg1_2 = str(py::repr_text(m));  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(90);
     str print_arg2_2 = m.str_();  SNK_KEEP(print_arg2_2); SNK_CHECK(90);
-    // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     str _str_1 = m.str_();  SNK_CHECK(90);
     str print_arg3 = py::format(_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     list<Money> print_arg4{m, Money{5}};  SNK_KEEP(print_arg4);

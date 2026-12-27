@@ -2534,43 +2534,43 @@ l 61 64
 89 15 got = t.readline() if n == -2 else t.readline(0) if n == 0 else t.read(n)
 105 16 print(" ", len(got), repr(got[-4:]))
 l 88 107
-110 18 print(" ", e, len(e.object))
-l 108 113
-l 84 115
-f 39 116 8 show
-119 21 def main() -> None:
-130 22 long = b"x" * 8191
-149 23 with tempfile.TemporaryDirectory() as d:
-157 24 path = os.path.join(d, "held")
-162 25 for newline in (None, "", "\n", "\r", "\r\n"):
-168 26 show(path, b"abc\r\xe3\x81", [-1, -1, 1], newline=newline)
-170 27 show(path, b"abc\r\xe3\x81", [3, -1, -1], newline=newline)
-172 28 show(path, b"abc\r\xe3", [4, 1, 1], newline=newline)
-174 29 show(path, b"a\r\n\xe3\x81", [-2, -2, -2], newline=newline)
-176 30 show(path, b"a\r\r\r", [1, 1, 1, 1, 1], newline=newline)
-178 31 show(path, long + b"\r\n\r", [8191, 1, 1, 1, 1], newline=newline)
-180 32 show(path, long + b"\r\xe3\x81", [8191, -1, -1], newline=newline)
-182 33 show(path, long + b"\r\xe3\x81\x82\r", [-2, 1, 1, 1, 1], newline=newline)
-184 34 show(path, long + b"\r\xff\r", [-2, -2, -2, 1], newline=newline)
-186 35 show(path, long[:-1] + b"\xe3\x81\x82\r\r\n", [-2, -2, -2, -2], newline=newline)
-189 36 show(path, b"ab\ncd\n", [0, 2, 0, -2, 0, -2, 0, -2], newline=newline)
-202 37 show(path, b"\xff\xff", [0, 0, 1, -1], newline=newline)
-204 38 show(path, b"a\r\xffb", [-1, 1], "ascii", newline)
-208 39 show(path, b"\xef\xbb\xbf\r\xe3\x81", [-1, -1], "utf-8-sig")
-210 40 show(path, b"\xef\xbb", [-1, -1], "utf-8-sig")
-l 155 212
-213 41 r, w = os.pipe()
-215 42 os.write(w, b"hi\n")
-221 43 with open(r) as p:
-233 44 print(repr(p.readline(0)))
-235 45 os.write(w, b"more\n")
-236 46 os.close(w)
-238 47 print(repr(p.readline()), repr(p.read()))
-l 230 243
-f 120 244 21 main
-247 1 """Bytes a text file holds back: the "\\r" at the end of a piece and a character cut in two, where they are no text
-253 4 import os
-254 5 import tempfile
-256 50 main()
-f 248 257 1 <module>
-261 1 """Bytes a text file holds back: the "\\r" at the end of a piece and a character cut in two, where they are no text
+109 18 print(" ", e, len(e.object))
+l 108 112
+l 84 114
+f 39 115 8 show
+118 21 def main() -> None:
+129 22 long = b"x" * 8191
+148 23 with tempfile.TemporaryDirectory() as d:
+156 24 path = os.path.join(d, "held")
+161 25 for newline in (None, "", "\n", "\r", "\r\n"):
+167 26 show(path, b"abc\r\xe3\x81", [-1, -1, 1], newline=newline)
+169 27 show(path, b"abc\r\xe3\x81", [3, -1, -1], newline=newline)
+171 28 show(path, b"abc\r\xe3", [4, 1, 1], newline=newline)
+173 29 show(path, b"a\r\n\xe3\x81", [-2, -2, -2], newline=newline)
+175 30 show(path, b"a\r\r\r", [1, 1, 1, 1, 1], newline=newline)
+177 31 show(path, long + b"\r\n\r", [8191, 1, 1, 1, 1], newline=newline)
+179 32 show(path, long + b"\r\xe3\x81", [8191, -1, -1], newline=newline)
+181 33 show(path, long + b"\r\xe3\x81\x82\r", [-2, 1, 1, 1, 1], newline=newline)
+183 34 show(path, long + b"\r\xff\r", [-2, -2, -2, 1], newline=newline)
+185 35 show(path, long[:-1] + b"\xe3\x81\x82\r\r\n", [-2, -2, -2, -2], newline=newline)
+188 36 show(path, b"ab\ncd\n", [0, 2, 0, -2, 0, -2, 0, -2], newline=newline)
+201 37 show(path, b"\xff\xff", [0, 0, 1, -1], newline=newline)
+203 38 show(path, b"a\r\xffb", [-1, 1], "ascii", newline)
+207 39 show(path, b"\xef\xbb\xbf\r\xe3\x81", [-1, -1], "utf-8-sig")
+209 40 show(path, b"\xef\xbb", [-1, -1], "utf-8-sig")
+l 154 211
+212 41 r, w = os.pipe()
+214 42 os.write(w, b"hi\n")
+220 43 with open(r) as p:
+232 44 print(repr(p.readline(0)))
+234 45 os.write(w, b"more\n")
+235 46 os.close(w)
+237 47 print(repr(p.readline()), repr(p.read()))
+l 229 242
+f 119 243 21 main
+246 1 """Bytes a text file holds back: the "\\r" at the end of a piece and a character cut in two, where they are no text
+252 4 import os
+253 5 import tempfile
+255 50 main()
+f 247 256 1 <module>
+260 1 """Bytes a text file holds back: the "\\r" at the end of a piece and a character cut in two, where they are no text

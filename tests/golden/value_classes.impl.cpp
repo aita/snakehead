@@ -586,7 +586,6 @@ void main()
     Optional<Vec> print_arg1 = body->last;  SNK_KEEP(print_arg1);
     list<Vec> print_arg2 = body->trail;  SNK_KEEP(print_arg2);
     std::int64_t print_arg3 = py::len(body->trail).value();
-    // L246: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
     Vec item_1{};
     SNK_REQUIRE(body->trail.item(2, item_1), 246);
     double print_arg4 = item_1.y;
@@ -641,12 +640,10 @@ void main()
     bool print_arg3_2 = a.eq_(c);  SNK_GC();
     bool print_arg4_2 = a.snk_u_ZuZult_Zu(c);
     bool print_arg5 = c.snk_u_ZuZult_Zu(a);
-    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
     str _str_1 = a.str_();  SNK_KEEP(_str_1); SNK_CHECK(260);
     str tmp_1 = str(py::repr_text(c));  SNK_KEEP(tmp_1); SNK_CHECK_GC(260);
     str print_arg6 = py::format(_str_1, " and ", tmp_1);
             SNK_KEEP(print_arg6); SNK_DROP(_str_1, tmp_1); SNK_GC();
-    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
     str _str_2 = a.str_();  SNK_KEEP(_str_2); SNK_CHECK(260);
     str tmp_2 = str(py::repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(260);
     str print_arg7 = _str_2 + tmp_2;  SNK_KEEP(print_arg7); SNK_DROP(_str_2, tmp_2); SNK_GC();
