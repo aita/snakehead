@@ -23,4 +23,4 @@ class Child(SL): heap
   def __init__() -> None: may raise RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 0dcb556abd483f47212b381619190aaa
+cpp-interface 61e2993c36557331aadbf1ccf8e1a638

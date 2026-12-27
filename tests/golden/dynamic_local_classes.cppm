@@ -467,4 +467,294 @@ void snk_h_init();
 // L4: import copy from dataclasses import dataclass
 void snk_h_start();
 
+// the names of class Base for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Method snk_dyn_Base_methods_[] = {
+    {"name", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Base*>(o)->name()); }},
+};
+inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
+        &py::dyn::clone_object<Base>};
+inline const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
+
+// the names of class simple.<locals>.C for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_simpleZpZflocalsZgZpC_fields_[] = {
+    py::dyn::any_field("a",
+        [](Object* o) -> Any* { return &static_cast<snk_u_simpleZpZflocalsZgZpC*>(o)->a; }),
+};
+inline const py::dyn::Param snk_dyn_snk_u_simpleZpZflocalsZgZpC_params0_[] = {{"a", 0, true}};
+inline const py::dyn::Param snk_dyn_snk_u_simpleZpZflocalsZgZpC_params2_[] = {{"other", 0, false}};
+inline const py::dyn::Method snk_dyn_snk_u_simpleZpZflocalsZgZpC_methods_[] = {
+    {"__init__", snk_dyn_snk_u_simpleZpZflocalsZgZpC_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
+        if (py::raised()) return Any(); static_cast<snk_u_simpleZpZflocalsZgZpC*>(o)->init_(a0_);
+        return Any(); }},
+    {"twice", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_simpleZpZflocalsZgZpC*>(o)->twice()); }},
+    {"__eq__", snk_dyn_snk_u_simpleZpZflocalsZgZpC_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_simpleZpZflocalsZgZpC*>(o)->eq_(a[0])); }},
+};
+inline const py::dyn::Field snk_dyn_snk_u_simpleZpZflocalsZgZpC_attrs_[] = {
+    {"kind",
+        [](Object* ) -> Any {
+         return dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind; },
+        [](Object* ,
+        const Any& v) { dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_local_classes::snk_u_Zudyncls_simpleZpZflocalsZgZpCZd_kind},
+};
+inline const py::dyn::Param snk_dyn_snk_u_simpleZpZflocalsZgZpC_init_[] = {{"a", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_snk_u_simpleZpZflocalsZgZpC_{
+        &snk_u_simpleZpZflocalsZgZpC::descriptor, snk_dyn_snk_u_simpleZpZflocalsZgZpC_fields_, 1,
+        snk_dyn_snk_u_simpleZpZflocalsZgZpC_methods_, 3, snk_dyn_snk_u_simpleZpZflocalsZgZpC_attrs_,
+        1, [](Object* o) -> Any* { return &static_cast<snk_u_simpleZpZflocalsZgZpC*>(o)->dyn_attrs_;
+        }, snk_dyn_snk_u_simpleZpZflocalsZgZpC_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_simpleZpZflocalsZgZpC>(), a0_))); },
+        "simple.<locals>.C.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_simpleZpZflocalsZgZpC>};
+inline const bool snk_dyn_snk_u_simpleZpZflocalsZgZpC_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_simpleZpZflocalsZgZpC_);
+
+// the names of class reduces.<locals>.C for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_reducesZpZflocalsZgZpC_fields_[] = {
+    py::dyn::any_field("a",
+        [](Object* o) -> Any* { return &static_cast<snk_u_reducesZpZflocalsZgZpC*>(o)->a; }),
+    py::dyn::any_field("b",
+        [](Object* o) -> Any* { return &static_cast<snk_u_reducesZpZflocalsZgZpC*>(o)->b; }),
+};
+inline const py::dyn::Param snk_dyn_snk_u_reducesZpZflocalsZgZpC_params2_[] = {{"state", 0, false}};
+inline const py::dyn::Method snk_dyn_snk_u_reducesZpZflocalsZgZpC_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_reducesZpZflocalsZgZpC*>(o)->init_(); return Any(); }},
+    {"__reduce__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<snk_u_reducesZpZflocalsZgZpC*>(o)->snk_u_ZuZureduce_Zu(); }},
+    {"__setstate__", snk_dyn_snk_u_reducesZpZflocalsZgZpC_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_reducesZpZflocalsZgZpC*>(o)->snk_u_ZuZusetstate_Zu(a[0]); return Any();
+        }},
+};
+inline const py::dyn::ClassTable snk_dyn_snk_u_reducesZpZflocalsZgZpC_{
+        &snk_u_reducesZpZflocalsZgZpC::descriptor, snk_dyn_snk_u_reducesZpZflocalsZgZpC_fields_, 2,
+        snk_dyn_snk_u_reducesZpZflocalsZgZpC_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<snk_u_reducesZpZflocalsZgZpC*>(o)->dyn_attrs_;
+        }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_reducesZpZflocalsZgZpC>()))); },
+        "reduces.<locals>.C.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_reducesZpZflocalsZgZpC>};
+inline const bool snk_dyn_snk_u_reducesZpZflocalsZgZpC_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_reducesZpZflocalsZgZpC_);
+
+// the names of class raises.<locals>.Wrong for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_fields_[] = {
+    py::dyn::any_field("what",
+        [](Object* o) -> Any* { return &static_cast<snk_u_raisesZpZflocalsZgZpWrong*>(o)->what; }),
+};
+inline const py::dyn::Param snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_init_[] = {{"what", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_{
+        &snk_u_raisesZpZflocalsZgZpWrong::descriptor,
+        snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_fields_, 1, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<snk_u_raisesZpZflocalsZgZpWrong*>(
+        o)->dyn_attrs_; }, snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_raisesZpZflocalsZgZpWrong>(), a[0]))); },
+        "raises.<locals>.Wrong.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_raisesZpZflocalsZgZpWrong>};
+inline const bool snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_raisesZpZflocalsZgZpWrong_);
+
+// the names of class raises.<locals>.Worse for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_init_[] = {{"what", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_{
+        &snk_u_raisesZpZflocalsZgZpWorse::descriptor, nullptr, 0, nullptr, 0, nullptr, 0, nullptr,
+        snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_raisesZpZflocalsZgZpWorse>(), a[0]))); },
+        "raises.<locals>.Wrong.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_raisesZpZflocalsZgZpWorse>};
+inline const bool snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_raisesZpZflocalsZgZpWorse_);
+
+// the names of class Outer.make.<locals>.Item for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_fields_[] = {
+    py::dyn::any_field("v",
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZpmakeZpZflocalsZgZpItem*>(o)->v; }),
+};
+inline const py::dyn::Param snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_params0_[] =
+        {{"v", 0, false}};
+inline const py::dyn::Method snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_methods_[] = {
+    {"__init__", snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_u_OuterZpmakeZpZflocalsZgZpItem*>(o)->init_(a[0]); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<snk_u_OuterZpmakeZpZflocalsZgZpItem*>(o)->repr_()); }},
+};
+inline const py::dyn::Field snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_attrs_[] = {
+    {"__slots__",
+        [](Object* ) -> Any {
+         return dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu;
+        },
+        [](Object* ,
+        const Any& v) {
+         dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu},
+};
+inline const py::dyn::Param snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_init_[] = {{"v", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_{
+        &snk_u_OuterZpmakeZpZflocalsZgZpItem::descriptor,
+        snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_fields_, 1,
+        snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_methods_, 2,
+        snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_attrs_, 1, nullptr,
+        snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_OuterZpmakeZpZflocalsZgZpItem>(), a[0]))); },
+        "Outer.make.<locals>.Item.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_OuterZpmakeZpZflocalsZgZpItem>};
+inline const bool snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_OuterZpmakeZpZflocalsZgZpItem_);
+
+// the names of class Outer.points.<locals>.P for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_fields_[] = {
+    {"x",
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"tags",
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->tags); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->tags = py::stored<list<Any>>(o, x); }},
+    {"y",
+        [](Object* o) -> Any { return py::box(
+        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->y = py::stored<Int>(o, x); }, true},
+};
+inline const py::dyn::Field snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_attrs_[] = {
+    {"y", [](Object*) -> Any { return py::box(Int(3)); }, nullptr},
+};
+inline const py::dyn::Param snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_[] =
+        {{"x", 0, false}, {"tags", 0, true}, {"y", 0, true}};
+inline const py::dyn::DataField snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_data_[] = {
+    {"x", 15},
+    {"tags", 15},
+    {"y", 15},
+};
+inline const py::dyn::ClassTable snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_{
+        &snk_u_OuterZppointsZpZflocalsZgZpP::descriptor,
+        snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_fields_, 3, nullptr, 0,
+        snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(
+        o)->dyn_attrs_; }, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Any>>(list<Any>())
+        : py::dyn::to_list(a[1])); const auto a2_ =
+        (py::dyn::missing(a[2]) ? static_cast<Int>(3) : py::dyn::to_int(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), a0_, a1_, a2_))); },
+        "Outer.points.<locals>.P.__init__", 131, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_data_,
+        3, &py::dyn::clone_object<snk_u_OuterZppointsZpZflocalsZgZpP>};
+inline const bool snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_);
+
+// the names of class Outer for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Outer_params0_[] = {{"xs", 0, false}};
+inline const py::dyn::Method snk_dyn_Outer_methods_[] = {
+    {"make", snk_dyn_Outer_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Outer*>(o)->make(a[0]); }},
+    {"points", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Outer*>(o)->points(); }, true},
+};
+inline const py::dyn::ClassTable snk_dyn_Outer_{&Outer::descriptor, nullptr, 0,
+        snk_dyn_Outer_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Outer*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Outer>())); }, "Outer", 0, nullptr, 0,
+        &py::dyn::clone_object<Outer>};
+inline const bool snk_dyn_Outer_registered_ = py::dyn::register_class(&snk_dyn_Outer_);
+
+// the names of class outer.<locals>.inner.<locals>.Deep for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_params0_[] =
+        {{"k", 0, true}};
+inline const py::dyn::Method snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_methods_[] = {
+    {"get", snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(2))) : a[0]);
+        if (py::raised()) return Any();
+        return static_cast<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*>(o)->get(a0_); }},
+};
+inline const py::dyn::ClassTable snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_{
+        &snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep::descriptor, nullptr, 0,
+        snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* {
+         return &static_cast<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::make<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep>())); },
+        "outer.<locals>.inner.<locals>.Deep", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep>};
+inline const bool snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep_);
+
+// the names of class walk.<locals>.Node for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_snk_u_walkZpZflocalsZgZpNode_fields_[] = {
+    py::dyn::any_field("v",
+        [](Object* o) -> Any* { return &static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->v; }),
+    py::dyn::any_field("below",
+        [](Object* o) -> Any* { return &static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->below; }),
+};
+inline const py::dyn::Param snk_dyn_snk_u_walkZpZflocalsZgZpNode_params0_[] =
+        {{"v", 0, false}, {"below", 0, true}};
+inline const py::dyn::Method snk_dyn_snk_u_walkZpZflocalsZgZpNode_methods_[] = {
+    {"__init__", snk_dyn_snk_u_walkZpZflocalsZgZpNode_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->init_(a[0], a1_); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(
+        static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->snk_u_ZuZuiter_Zu()); }},
+};
+inline const py::dyn::Param snk_dyn_snk_u_walkZpZflocalsZgZpNode_init_[] =
+        {{"v", 0, false}, {"below", 0, true}};
+inline const py::dyn::ClassTable snk_dyn_snk_u_walkZpZflocalsZgZpNode_{
+        &snk_u_walkZpZflocalsZgZpNode::descriptor, snk_dyn_snk_u_walkZpZflocalsZgZpNode_fields_, 2,
+        snk_dyn_snk_u_walkZpZflocalsZgZpNode_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<snk_u_walkZpZflocalsZgZpNode*>(o)->dyn_attrs_;
+        }, snk_dyn_snk_u_walkZpZflocalsZgZpNode_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<snk_u_walkZpZflocalsZgZpNode>(), a[0], a1_))); },
+        "walk.<locals>.Node.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<snk_u_walkZpZflocalsZgZpNode>};
+inline const bool snk_dyn_snk_u_walkZpZflocalsZgZpNode_registered_ =
+        py::dyn::register_class(&snk_dyn_snk_u_walkZpZflocalsZgZpNode_);
+
 }  // namespace snk::dynamic_local_classes

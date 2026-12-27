@@ -13,7 +13,7 @@ refuses.
 `datetime`, `decimal`, `difflib`, `enum`, `errno`, `fnmatch`, `fractions`, `functools`, `gc`, `getopt`,
 `glob`, `graphlib`, `gzip`, `hashlib`, `heapq`, `hmac`, `html`, `http` (the status codes only),
 `importlib` (`import_module`), `io`, `ipaddress`, `itertools`, `json`, `keyword`, `logging`, `lzma`, `math`,
-`mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `pickle` (the built-in types so far), `posixpath`, `pprint`, `queue`¹, `quopri`,
+`mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `pickle` (built-in types and plain classes so far), `posixpath`, `pprint`, `queue`¹, `quopri`,
 `random`, `re`, `shlex`, `shutil`, `sqlite3`, `stat`, `statistics`, `string`, `struct`, `subprocess`
 (not on Windows or WebAssembly), `sys`, `tempfile`, `textwrap`, `threading`¹, `time`, `tomllib`,
 `traceback`, `typing`, `types`, `urllib.parse`, `zlib`

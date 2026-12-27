@@ -15,6 +15,8 @@
 // tables written out, those of both directions once, and made when a name is first asked for.
 module;
 
+#include <cstddef>
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -27,6 +29,9 @@ namespace snk::_compat_pickle {
 
 namespace py = snakehead;
 using py::Object, py::dict, py::str;
+
+// reflection's string pool: the names in this module's member tables (N6)
+inline constexpr char reflect_pool_[] = "names\000modules\000find\000";
 
 // L226: class _Table:
 // The names and the modules to find in one direction
@@ -44,6 +49,28 @@ struct Table_ : Object {
 
     void trace_fields(py::Tracer& t) const;
 };
+// _Table's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Table_Zutypes_[] =
+        {{py::Kind::Dict, 0, false, 4, py::reflect::container_descriptor<dict<str, str>>(),
+        nullptr}, {py::Kind::Dict, 0, false, 4, py::reflect::container_descriptor<dict<str, str>>(),
+        nullptr}};
+inline constexpr py::Member Table_Zumembers_[] =
+        {{0, py::MemberKind::Field, 1038, &Table_Zutypes_[0],
+        static_cast<std::uint32_t>(offsetof(Table_, names) - py::object_offset_of<Table_>), 0, 0, 0,
+        0, nullptr}, {6, py::MemberKind::Field, 1038, &Table_Zutypes_[1],
+        static_cast<std::uint32_t>(offsetof(Table_, modules) - py::object_offset_of<Table_>), 0, 0,
+        0, 0, nullptr}, {14, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Table_Zuby_name_[] = {2, 1, 0};
+inline constexpr py::MemberRef Table_Zuvars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable Table_Zutable_{reflect_pool_, Table_Zumembers_, Table_Zuby_name_, 3,
+        nullptr, nullptr, nullptr, 0, Table_Zuvars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 }  // namespace snk::_compat_pickle
 

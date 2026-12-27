@@ -9,6 +9,7 @@ from hir.hir import (
     Cls,
     Expr,
     FieldRec,
+    Local,
     Meth,
     Program,
     TClass,
@@ -19,6 +20,7 @@ from hir.hir import (
 )
 from hir.private_names import NAMES
 from hir.type_ops import field_owner
+from syntax.made import DEFAULT
 from syntax.own_member import MARK, MET, meet
 from vm.image import Unsupported
 from vm.vm_types import Gen, base_of, class_link, generic_class, inst
@@ -253,8 +255,18 @@ def ordered_by_fields(c: Cls) -> bool:
     return True
 
 
-def class_default_of(c: Cls, name: str) -> FieldRec | None:
-    """The class attribute a read of a field not set finds: the field record that holds the default."""
+def computed_default(f: FieldRec) -> bool:
+    """Whether the default is no constant, in dynamic code: a variable, computed where the class is, holds it."""
+    match f.factory:
+        case Expr(e=Local(v)):
+            return v.is_global and v.name.startswith(DEFAULT)
+        case _:
+            return False
+
+
+def class_default_of(c: Cls, name: str, computed: bool = False) -> FieldRec | None:
+    """The class attribute a read of a field not set finds: the field record that holds the default (`computed`: one that
+    is no constant too, what the class itself has of the field)."""
     for k in chain(c):
         for f in k.dfields:
             if f.name == name and not f.init_var:
@@ -264,7 +276,7 @@ def class_default_of(c: Cls, name: str) -> FieldRec | None:
                     return None
                 b = k.base
                 inherited = b is not None and any(h is f for h in generic_of(b).dfields)
-                if not inherited and f.default is not None and f.factory is None:
+                if not inherited and ((f.default is not None and f.factory is None) or (computed and computed_default(f))):
                     return f
                 break
     return None

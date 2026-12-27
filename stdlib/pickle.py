@@ -12,7 +12,8 @@ Misc variables:
     format_version
     compatible_formats
 
-Snakehead: the values of the built-in types alone so far; no file, no Pickler or Unpickler, no
+Snakehead: the values of the built-in types and objects of the program's own classes that define nothing
+of the pickle protocol (dataclasses and named tuples too); no file, no Pickler or Unpickler, no
 PickleBuffer. The bytes are those of CPython's C pickler. dumps() keeps a stack of its own, so
 that no depth of nesting is a RecursionError. loads() finds what the program has, and does not
 import a module (docs/design/pickle.md).
@@ -30,6 +31,7 @@ import struct
 from typing import Any
 
 import _compat_pickle
+import _snakehead_pickle
 
 __all__ = ["PickleError", "PicklingError", "UnpicklingError", "dumps", "loads"]
 
@@ -109,6 +111,121 @@ _ACTIONS = 4     # a list of what to do, two entries each: _SAVE and a value, _W
 _SAVE = 1
 _WRITE = 2
 _MEMO = 3
+_NAME = 4        # and a module with a name, which is not remembered
+
+
+# The program's own modules, by name (the compiler writes them here)
+_program_modules = ""
+
+# What of a class pickle does not call yet: its objects are refused, never pickled in another way than CPython's
+_special = ("__reduce__", "__reduce_ex__", "__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__", "__new__",
+            "__slots__", "__setattr__", "__getattr__", "__getattribute__", "__del__", "__fspath__")
+
+
+class _Class:
+    """What pickle knows of a class of the program's"""
+
+    def __init__(self, cls, facts):
+        self.cls = cls
+        self.namedtuple = facts[0] == "namedtuple"
+        self.value = facts[0] == "value"      # held by value: a place that takes one has a copy
+        self.frozen = facts[0] == "frozen" or self.value
+        self.why = None       # why its objects are not pickled
+        self.date = False     # whether it is datetime.date, which pickles as CPython's __reduce__() has it
+        self.fields = []
+        self.needed = []      # those that every object has
+        self.properties = [name[1:] for name in facts[1].split() if name[0] == "="]
+        self.held = {}        # of the fields that typed code holds in a form of its own, what that is (_parsed)
+        for one in facts[3].split(";"):
+            if one:
+                name, _, what = one.partition(":")
+                self.held[name] = _parsed(what, 0)[0]
+        for i in range(4, len(facts), 2):
+            self.fields.append(facts[i])
+            if facts[i + 1]:
+                self.needed.append(facts[i])
+        special = facts[1].split()
+        for name in _special:
+            if name in special:
+                self.why = "it defines %s, which pickle of Snakehead does not use yet" % name
+        if facts[0] == "slots":
+            self.why = "its objects have slots alone, which pickle of Snakehead does not write yet"
+        elif facts[0] == "exception":
+            self.why = "pickle of Snakehead does not take exceptions yet"
+        elif cls.__module__ == "datetime" and cls.__qualname__ == "date":
+            self.date = True
+        elif hasattr(cls, "__members__"):
+            self.why = "pickle of Snakehead does not take the members of Enums yet"
+        else:
+            for name in facts[2].split():
+                if name != "abc" and name not in _program_modules.split(" "):
+                    self.why = "pickle of Snakehead does not take objects of the library's classes yet"
+
+
+def _parsed(text, i):
+    """What facts() says of a field, from text[i] on, and where it ends: None for a place that takes a list, a dict, a set or a
+    tuple as it is, or a pair of a letter and what the items are held as (snakehead::dyn::PickledClass::held)"""
+    kind = text[i]
+    if kind == ".":
+        return None, i + 1
+    if kind == "s":
+        return ("s", None), i + 1
+    if kind in "ldu":
+        items, i = _parsed(text, i + 1)
+        return (kind, items), i
+    all = []
+    i += 1
+    while text[i] not in ")>":
+        one, i = _parsed(text, i)
+        all.append(one)
+    return (kind, all), i + 1
+
+
+_forms = {"l": list, "d": dict, "s": set, "u": tuple, "(": tuple}
+
+
+def _form(held, kind):
+    """The form in which a place that is held so takes a value of the kind; None: as it is"""
+    if held is not None and held[0] == "<":
+        for one in held[1]:
+            if one is not None and _forms[one[0]] is kind:
+                return one
+        return None
+    return held if held is not None and _forms[held[0]] is kind else None
+
+
+_cached = "_snk_cached_"   # before the name of the field that holds a cached_property's value
+
+
+
+def _method_of(cls, name):
+    """Whether the class has a method or a class of the name, which an object's own value would hide"""
+    return hasattr(cls, name) and callable(getattr(cls, name))
+
+
+_known = {}     # each class seen, and its _Class or None
+
+
+def _class_of(cls):
+    """cls as a _Class; None: it is none of the program's"""
+    if cls in _known:
+        return _known[cls]
+    facts = _snakehead_pickle.facts(cls)
+    c = _Class(cls, facts) if facts is not None else None
+    _known[cls] = c
+    return c
+
+
+_named = {}     # the program's classes by module and name, once a name was looked for
+
+
+def _find(module, name):
+    """The class of the program's that the module has by the name, or None"""
+    if not _named:
+        for cls in _snakehead_pickle.classes():
+            if (cls.__module__ in _program_modules.split(" ") or cls.__module__ == "datetime" and cls.__qualname__ == "date") and "<locals>" not in cls.__qualname__:
+                _named[(cls.__module__, cls.__qualname__)] = cls
+    return _named.get((module, name))
 
 
 class _Step:
@@ -136,15 +253,6 @@ class _Step:
         return "when serializing %s item %d" % (what, self.at - 1)
 
 
-class _Global:
-    """A name of a module that a stream gives, or that dumps() writes, and what a call of it makes."""
-
-    def __init__(self, module, name, make):
-        self.module = module
-        self.name = name
-        self.make = make
-
-
 class _Writer:
     """What pickle.Pickler does for one value."""
 
@@ -159,6 +267,7 @@ class _Writer:
         self.memo = {}
         self.kept = []
         self.todo = []
+        self.names = {}          # the names of attributes, classes and modules, each one str for all it is written for, as CPython's are
 
     def dump(self, obj):
         if self.proto >= 2:
@@ -297,14 +406,27 @@ class _Writer:
             self.save_reduce(range, (obj.start, obj.stop, obj.step), obj)
         elif kind == _TYPE:
             self.save_type(obj)
-        elif type(obj) is _Global:
-            self.save_global(obj, obj.module, obj.name)
+        elif obj is _codecs_encode:
+            self.save_global(obj, "_codecs", "encode")
+        elif obj is _getattr:
+            self.save_global(obj, "builtins", "getattr")
+        elif obj is _reconstructor:
+            self.save_global(obj, "copyreg", "_reconstructor")
         elif obj is NotImplemented:
             self.save_global(obj, "builtins", "NotImplemented")
         else:
             name = type(obj).__name__
-            why = "" if name == "generator" else ": pickle of Snakehead takes the built-in types alone so far"
-            raise TypeError("cannot pickle '%s' object%s" % (name, why))
+            if name == "generator":
+                raise TypeError("cannot pickle 'generator' object")
+            c = _class_of(type(obj))
+            if c is None:
+                raise TypeError("cannot pickle '%s' object: pickle of Snakehead takes the built-in types and the program's classes alone" % name)
+            if c.why is not None:
+                raise TypeError("cannot pickle '%s' object: %s" % (name, c.why))
+            if c.date:
+                self.save_reduce(c.cls, (bytes([obj.year >> 8, obj.year & 0xff, obj.month, obj.day]),), obj)
+            else:
+                self.save_object(obj, c)
 
     def save_long(self, obj):
         if -0x80000000 <= obj <= 0x7fffffff:
@@ -399,6 +521,37 @@ class _Writer:
             self.buf.append(0x28)
             self.todo.append(_Step(_WHOLE, obj, obj, 0, 0, 0x74))
 
+    def save_object(self, obj, c):
+        """An object of the program's: as object.__reduce_ex__() has it"""
+        cls = c.cls
+        state = None
+        if c.namedtuple:
+            args = tuple([getattr(obj, name) for name in c.fields])
+        else:
+            args = ()
+            names = self.names
+            try:
+                held = vars(obj)
+            except TypeError as e:   # an attribute of a type that dynamic code does not hold, or their order not known
+                raise TypeError("cannot pickle '%s' object: %s" % (cls.__name__, e)) from None
+            state = {}
+            for name, value in held.items():
+                if name not in c.fields and (name in c.properties or _method_of(cls, name)):
+                    raise TypeError("cannot pickle '%s' object: its attribute '%s' hides one of its class that is no plain value, which pickle of Snakehead does not load" % (cls.__name__, name))
+                name = name.removeprefix(_cached)
+                state[names.setdefault(name, name)] = value
+        if self.proto >= 2:
+            actions = [_SAVE, cls, _SAVE, args, _WRITE, 0x81, _MEMO, obj]
+        else:
+            base = tuple if c.namedtuple else object
+            actions = [_SAVE, _reconstructor, _SAVE, (cls, base, args if c.namedtuple else None), _WRITE, 0x52, _MEMO, obj]
+        if state:
+            actions.append(_SAVE)
+            actions.append(state)
+            actions.append(_WRITE)
+            actions.append(0x62)
+        self.todo.append(_Step(_ACTIONS, obj, actions, 0, 0, 0))
+
     def save_type(self, obj):
         if obj is type(None):
             self.save_reduce(type(int), (None,), obj)
@@ -406,20 +559,54 @@ class _Writer:
             self.save_reduce(type(int), (NotImplemented,), obj)
         elif obj.__module__ == "builtins" and obj.__name__ in _types:
             self.save_global(obj, "builtins", obj.__name__)
+        elif "<locals>" in obj.__qualname__:
+            raise PicklingError("Can't pickle local object %r" % (obj,))
+        elif _find(obj.__module__, obj.__qualname__) is not obj:
+            raise PicklingError("Can't pickle %r: it's not found as %s.%s" % (obj, obj.__module__, obj.__qualname__))
+        elif self.proto < 4 and "." in obj.__qualname__:
+            self.save_nested(obj, obj.__module__, obj.__qualname__.split("."))
         else:
-            raise PicklingError("Can't pickle %r: pickle of Snakehead takes the built-in types alone so far" % (obj,))
+            self.save_global(obj, obj.__module__, obj.__qualname__)
 
     def save_reduce(self, func, args, obj):
         """A call of func with args, which makes obj"""
         self.todo.append(_Step(_ACTIONS, obj, [_SAVE, func, _SAVE, args, _WRITE, 0x52, _MEMO, obj], 0, 0, 0))
 
-    def save_global(self, obj, module, name):
-        if self.proto >= 4:
-            self.todo.append(_Step(_ACTIONS, obj, [_SAVE, module, _SAVE, name, _WRITE, 0x93, _MEMO, obj], 0, 0, 0))
-            return
+    def save_nested(self, obj, module, path):
+        """A class in a class before protocol 4: getattr(getattr(outermost, name), name)"""
+        actions = []
+        for name in path[1:]:
+            actions.append(_SAVE)
+            actions.append(_getattr)
+            if self.proto < 2:
+                actions.append(_WRITE)
+                actions.append(0x28)
+        actions.append(_NAME)
+        actions.append((module, path[0]))
+        for name in path[1:]:
+            for x in (_SAVE, name, _WRITE, 0x86 if self.proto >= 2 else 0x74, _WRITE, 0x52):
+                actions.append(x)
+        actions.append(_MEMO)
+        actions.append(obj)
+        self.todo.append(_Step(_ACTIONS, obj, actions, 0, 0, 0))
+
+    def write_name(self, module, name):
         if self.fix_imports:
             module, name = _compat_pickle.old_name(module, name)
-        self.buf += ("c" + module + "\n" + name + "\n").encode("utf-8")
+        try:
+            self.buf += ("c" + module + "\n" + name + "\n").encode("utf-8" if self.proto >= 3 else "ascii")
+        except UnicodeEncodeError:
+            what, text = ("global", name) if module.isascii() else ("module", module)
+            raise PicklingError("can't pickle %s identifier %r using pickle protocol %d" % (what, text, self.proto)) from None
+
+    def save_global(self, obj, module, name):
+        if self.proto >= 4:
+            # (one str for each name: two literals of one text are two objects where the C++ compiler does not merge them)
+            module = self.names.setdefault(module, module)
+            name = self.names.setdefault(name, name)
+            self.todo.append(_Step(_ACTIONS, obj, [_SAVE, module, _SAVE, name, _WRITE, 0x93, _MEMO, obj], 0, 0, 0))
+            return
+        self.write_name(module, name)
         self.memoize(obj)
 
     # -- what is left of a value --
@@ -525,6 +712,8 @@ class _Writer:
                     return
             elif what == _WRITE:
                 self.buf.append(x)
+            elif what == _NAME:
+                self.write_name(x[0], x[1])
             else:
                 idx = self.memo.get(id(x))
                 if idx is None:
@@ -568,7 +757,7 @@ def _digits(line):
 
 def _type_name(x):
     """The name of x's type, as CPython has it"""
-    return "builtin_function_or_method" if type(x) is _Global else type(x).__name__
+    return "builtin_function_or_method" if x is _codecs_encode or x is _getattr else type(x).__name__
 
 
 def _no_attribute(x, name):
@@ -581,6 +770,15 @@ def _not_decoded(line, start, end, why):
     if end - start == 1:
         return UnicodeDecodeError("'rawunicodeescape' codec can't decode byte 0x%02x in position %d: %s" % (line[start], start, why))
     return UnicodeDecodeError("'rawunicodeescape' codec can't decode bytes in position %d-%d: %s" % (start, end - 1, why))
+
+
+def _place(name):
+    return "a dict or a list" if name is None else "the attribute '%s' of an object" % name
+
+
+def _shared(value, name):
+    return UnpicklingError("a %s in %s, whose hint makes it one of its own, is also elsewhere in the stream: "
+                           "pickle of Snakehead does not load that yet" % (type(value).__name__, _place(name)))
 
 
 def _truncated():
@@ -600,6 +798,20 @@ class _Reader:
         self.memo = {}
         self.stack = []
         self.metastack = []   # the stacks below each mark
+        self.open = {}        # the objects of the program's made and not finished, by id()
+        self.loose = {}       # those of them that are held by value
+        # what a key reaches, by id(): none of it is, or refers to, an object in self.open. What is put into one of
+        # these later is looked through as the key was (check_added), so this stays so for the whole load
+        self.clean = {}
+        # What typed code holds has a form of its own (list[int]): a list is copied into it, a dict takes it itself. So one
+        # that the stream has in two places could be two, which CPython has not. (docs/design/pickle.md, "One object in two places")
+        # The lists and dicts that have such a form, by id(): each with itself and what its items are held as
+        self.typed = {}
+        # Those of the stream that were copied, by id(): each itself, the object and the name of its attribute that has
+        # the copy (None: it is further in), and how many attributes have that one
+        self.copied = {}
+        # How often the stream referred to each again, by id(), before it was copied: each itself and the count
+        self.again = {}
 
     def load(self):
         data = self.data
@@ -629,7 +841,8 @@ class _Reader:
                 pos += 1
                 if idx not in memo:
                     raise UnpicklingError("Memo value not found at index %d" % idx)
-                stack.append(memo[idx])
+                x = memo[idx]
+                stack.append(self.refer(x) if type(x) in _holders else x)
             elif op == 0x8c:  # SHORT_BINUNICODE
                 if pos >= size:
                     raise _truncated()
@@ -648,7 +861,8 @@ class _Reader:
                 pos += 4
                 if idx not in memo:
                     raise UnpicklingError("Memo value not found at index %d" % idx)
-                stack.append(memo[idx])
+                x = memo[idx]
+                stack.append(self.refer(x) if type(x) in _holders else x)
             elif op == 0x4d:  # BININT2
                 if pos + 2 > size:
                     raise _truncated()
@@ -662,12 +876,213 @@ class _Reader:
             elif op == 0x2e:  # STOP
                 if not stack:
                     raise self.underflow()
-                return stack.pop()
+                x = stack.pop()
+                while self.open:
+                    self.finish(next(iter(self.open.values())), {})
+                for value, _, name, places in self.copied.values():
+                    if id(value) in self.again and self.again[id(value)][1] >= places:
+                        raise _shared(value, name)
+                return x
             else:
                 self.pos = pos
                 self.other(op)
                 pos = self.pos
                 stack = self.stack
+
+    # -- objects --
+
+    def make(self, cls, args):
+        """An object as NEWOBJ makes it, without __init__()"""
+        c = _class_of(cls)
+        if c.why is not None:
+            raise UnpicklingError("cannot load a '%s' object: %s" % (cls.__name__, c.why))
+        if c.namedtuple:
+            if len(args) != len(c.fields):
+                raise TypeError("%s.__new__() takes %d fields, %d given" % (cls.__name__, len(c.fields), len(args)))
+            if self.loose:
+                self.check_values(args)
+            plans = [self.plan(args[i], c.held.get(name)) for i, name in enumerate(c.fields)] if c.held else []
+            x = cls(*args)
+            for i, plan in enumerate(plans):
+                if plan is not None:
+                    self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
+            return x
+        if c.date:
+            if len(args) != 3 or type(args[0]) is not int or type(args[1]) is not int or type(args[2]) is not int:
+                raise TypeError("function missing required argument 'year' (pos 1)" if len(args) == 0 else "a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
+            return cls(args[0], args[1], args[2])
+        if args:
+            raise TypeError("%s() takes no arguments" % cls.__name__)
+        x = _snakehead_pickle.blank(cls)
+        if x is None:
+            raise UnpicklingError("cannot load a '%s' object: Snakehead cannot make one without its __init__()" % cls.__name__)
+        if c.needed:
+            self.open[id(x)] = x
+            if c.value:
+                self.loose[id(x)] = x
+        return x
+
+    def check_values(self, value):
+        """What takes an object that is held by value has a copy of it: not before it has its attributes"""
+        todo = [value]
+        seen = {}
+        while todo:
+            x = todo.pop()
+            if id(x) in self.loose:
+                raise UnpicklingError("a '%s' object is used before its attributes come in the stream" % type(x).__name__)
+            kind = type(x)
+            if id(x) in seen:
+                continue
+            if kind is list or kind is tuple or kind is set or kind is frozenset:
+                seen[id(x)] = x
+                todo.extend(x)
+            elif kind is dict:
+                seen[id(x)] = x
+                todo.extend(x.keys())
+                todo.extend(x.values())
+
+    def finish(self, x, state):
+        """Gives x its attributes. Compiled code takes it that an object has them all, so one that the state lacks
+        is an error here, where CPython has the AttributeError when it is read"""
+        cls = type(x)
+        c = _class_of(cls)
+        self.check_added(x, list(state.values()))
+        for name in state:
+            if type(name) is not str:
+                raise UnpicklingError("the state of a '%s' object has a key that is no name, of type %s" % (cls.__name__, type(name).__name__))
+            if name not in c.fields and (_cached + name in c.fields or hasattr(cls, "_snk_compute_" + name)):   # (a cached_property)
+                self.put(x, _cached + name, state[name])
+                continue
+            if name not in c.fields and (name in c.properties or _method_of(cls, name)):
+                raise UnpicklingError("the state of a '%s' object has '%s', which its class defines and no object has by itself" % (cls.__name__, name))
+            self.put(x, name, state[name])
+        if id(x) in self.clean:   # (what x has now: of a list perhaps a copy)
+            del self.clean[id(x)]
+            self.check_key(x)
+        if id(x) in self.open:
+            for name in c.needed:
+                if name not in state:
+                    if not hasattr(cls, name):
+                        raise UnpicklingError("the state of a '%s' object lacks its attribute '%s'" % (cls.__name__, name))
+                    self.put(x, name, getattr(cls, name))
+            del self.open[id(x)]
+            self.loose.pop(id(x), None)
+
+    def put(self, x, name, value):
+        if self.loose:
+            self.check_values(value)
+        c = _class_of(type(x))
+        plan = self.plan(value, c.held.get(name))
+        try:
+            if c.frozen:
+                __put__(x, name, value)
+            else:
+                setattr(x, name, value)
+        except AttributeError as e:
+            raise UnpicklingError("the state of a '%s' object has '%s', which the class has not: %s" % (type(x).__name__, name, e)) from None
+        except TypeError as e:
+            why = str(e)
+            if why.startswith("field '"):
+                why = why.partition(": ")[2]
+            raise TypeError("the attribute '%s' of a '%s' object: %s" % (name, type(x).__name__, why)) from None
+        if plan is not None:
+            self.note(plan, getattr(x, name), x, name)
+
+    def plan(self, value, held):
+        """What note() is to look at once a place that is held so has taken value: value, its form and the same for what is in
+        it; None: nothing. Before it is taken, as a dict's items change with it. No deeper than the hint is"""
+        kind = type(value)
+        form = _form(held, kind)
+        if form is None:
+            return None
+        parts = []
+        items = form[1]
+        if items is not None and id(value) not in self.typed:
+            if kind is dict:
+                parts = [(k, self.plan(v, items)) for k, v in value.items() if type(v) in _holders]
+            elif form[0] == "(":
+                parts = [(i, self.plan(v, items[i])) for i, v in enumerate(value) if i < len(items) and type(v) in _holders]
+            else:
+                parts = [(i, self.plan(v, items)) for i, v in enumerate(value) if type(v) in _holders]
+            parts = [part for part in parts if part[1] is not None]
+        return value, items, parts
+
+    def note(self, plan, held, x, name):
+        """Notes what became of a planned value: the place, x's attribute of the name or (x is None) one further in, has held"""
+        value, items, parts = plan
+        if id(held) != id(value) and (type(value) is not tuple or parts):   # (`is` of the two is refused: they may be one in CPython)
+            first = self.copied.get(id(value))
+            if first is not None:   # the one that another attribute has already
+                if x is None or first[1] is None or type(value) is not list or not __alias__(x, name, first[1], first[2]):
+                    raise _shared(value, name)
+                first[3] += 1
+                return
+            if id(value) in self.typed:
+                raise _shared(value, name)
+            self.copied[id(value)] = [value, x, name, 1]
+        if type(value) is not tuple:
+            if id(held) in self.typed:   # (a dict that is twice in the value)
+                return
+            self.typed[id(held)] = (held, items)
+        for key, part in parts:
+            self.note(part, held[key], None, name)
+
+    def refer(self, value):
+        """A list, dict, set or tuple that the stream refers to again: that of the attribute that has a copy of it"""
+        held = self.copied.get(id(value))
+        if held is None:
+            self.count(value, 1)
+            return value
+        if held[1] is None:
+            raise _shared(value, held[2])
+        return getattr(held[1], held[2])
+
+    def drop(self, x):
+        """One reference less: a tuple that refers to itself is written so (save_tuple)"""
+        if type(x) in _holders:
+            self.count(x, -1)
+
+    def count(self, x, n):
+        known = self.again.get(id(x))
+        if known is None:
+            self.again[id(x)] = [x, n]
+        else:
+            known[1] += n
+
+    def check_whole(self, x):
+        """No more goes into what was copied"""
+        if self.copied and id(x) in self.copied:
+            raise UnpicklingError("a %s refers to itself through %s, whose hint makes it one of its own: "
+                                  "pickle of Snakehead does not load that yet" % (type(x).__name__, _place(self.copied[id(x)][2])))
+
+    def check_key(self, key):
+        """A key is hashed and compared, by code of the program perhaps, which must reach no object that has not
+        its attributes yet: neither now nor when another key is compared with it later in the stream"""
+        todo = [key]
+        while todo:
+            x = todo.pop()
+            kind = type(x)
+            if kind in _plain or id(x) in self.clean:
+                continue
+            if id(x) in self.open:
+                raise UnpicklingError("a key is, or refers to, a '%s' object whose attributes are still to come in the stream, and code of the program may ask "
+                                      "for them to compare keys: pickle of Snakehead does not load that" % kind.__name__)
+            self.clean[id(x)] = x
+            if kind is list or kind is tuple or kind is set or kind is frozenset:
+                todo.extend(x)
+            elif kind is dict:
+                todo.extend(x.keys())
+                todo.extend(x.values())
+            else:
+                c = _class_of(kind)
+                if c is not None and not c.date:
+                    todo.extend([getattr(x, name) for name in c.fields if hasattr(x, name)])
+                    todo.extend([getattr(x, name) for name in __fields__(x) if name not in c.fields and hasattr(x, name)])
+
+    def check_added(self, x, items):
+        """The same for what is put into x after a key that reaches it was used"""
+        if self.clean and id(x) in self.clean:
+            self.check_key(items)
 
     # -- the stream --
 
@@ -777,8 +1192,8 @@ class _Reader:
             x = _digits(line)
         except ValueError:
             raise ValueError("could not convert string to int") from None
-        # I00 and I01 are the bools
-        self.stack.append(x == 1 if len(line) == 2 and (x == 0 or x == 1) else x)
+        # I00 and I01 are the bools (and in C any two characters that end with the digit: strtol() read them all)
+        self.stack.append(x == 1 if len(line) == 2 and 0x30 <= line[1] <= 0x31 and (x == 0 or x == 1) else x)
 
     def load_long(self):
         line = self.read_line(1)
@@ -898,9 +1313,22 @@ class _Reader:
             self.add_items(x, items)
 
     def add_items(self, x, items):
+        self.check_whole(x)
         if type(x) is list:
-            x.extend(items)
+            self.check_added(x, items)
+            if self.loose and self.typed:
+                self.check_values(items)
+            held = self.typed.get(id(x))
+            if held is None or held[1] is None:
+                x.extend(items)
+            else:
+                for value in items:
+                    plan = self.plan(value, held[1])
+                    x.append(value)
+                    if plan is not None:
+                        self.note(plan, x[-1], None, None)
         elif isinstance(x, bytearray):
+            _only_ints(items)
             x.extend(items)
         else:
             raise _no_attribute(x, "append")
@@ -914,6 +1342,8 @@ class _Reader:
             raise UnpicklingError("odd number of items for DICT")
         d = {}
         for i in range(0, len(items), 2):
+            if type(items[i]) not in _plain:
+                self.check_key(items[i])
             d[items[i]] = items[i + 1]
         self.stack.append(d)
 
@@ -936,8 +1366,26 @@ class _Reader:
             raise UnpicklingError("odd number of items for SETITEMS")
         if type(x) is not dict and type(x) is not list and not isinstance(x, bytearray):
             raise TypeError("'%s' object does not support item assignment" % _type_name(x))
+        if type(x) is dict:   # (all keys before a value is stored: x may be what a key refers to)
+            for i in range(0, len(items), 2):
+                if type(items[i]) not in _plain:
+                    self.check_key(items[i])
+        else:
+            for key in items[::2]:
+                if not isinstance(key, int):
+                    raise TypeError("%s indices must be integers or slices, not %s" % (type(x).__name__, _type_name(key)))
+            if isinstance(x, bytearray):
+                _only_ints(items[1::2])
+        self.check_whole(x)
+        self.check_added(x, items)
+        if self.loose and self.typed:
+            self.check_values(items)
+        held = self.typed.get(id(x))
         for i in range(0, len(items), 2):
+            plan = self.plan(items[i + 1], held[1]) if held is not None else None
             x[items[i]] = items[i + 1]
+            if plan is not None:
+                self.note(plan, x[items[i]], None, None)
 
     def load_empty_set(self):
         self.stack.append(set())
@@ -948,31 +1396,39 @@ class _Reader:
         if items:
             if type(x) is not set:
                 raise _no_attribute(x, "add")
+            self.check_key(items)   # (which is check_added's too)
+            if self.loose and self.typed:
+                self.check_values(items)
+            self.check_whole(x)
             x.update(items)
 
     def load_frozenset(self):
         items = self.pop_mark()
+        self.check_key(items)
         self.stack.append(frozenset(items))
 
     def load_pop(self):
         if self.stack:
-            self.stack.pop()
+            self.drop(self.stack.pop())
         elif self.metastack:
             self.stack = self.metastack.pop()
         else:
             raise self.underflow()
 
     def load_pop_mark(self):
-        self.pop_mark()
+        for x in self.pop_mark():
+            self.drop(x)
 
     def load_dup(self):
-        self.stack.append(self.top())
+        x = self.top()
+        self.stack.append(self.refer(x) if type(x) in _holders else x)
 
     def load_get(self):
         idx = _digits(self.read_line(1) + b"\n")
         if idx not in self.memo:
             raise UnpicklingError("Memo value not found at index %d" % idx)
-        self.stack.append(self.memo[idx])
+        x = self.memo[idx]
+        self.stack.append(self.refer(x) if type(x) in _holders else x)
 
     def load_put(self):
         line = self.read_line(1)
@@ -1000,11 +1456,24 @@ class _Reader:
                 return _types[name]
             if name == "NotImplemented":
                 return NotImplemented
+            if name == "getattr":
+                return _getattr
+            if self.proto >= 4 and "." in name:
+                raise AttributeError("Can't resolve path %r on module 'builtins'" % name)
             if name not in _other_builtins.split():
                 raise AttributeError("module 'builtins' has no attribute '%s'" % name)
         elif module == "_codecs":
             if name == "encode":
                 return _codecs_encode
+        elif module == "copyreg":
+            if name == "_reconstructor":
+                return _reconstructor
+        elif _find(module, name) is not None:
+            return _find(module, name)
+        elif module in _program_modules.split(" "):
+            if self.proto >= 4 and "." in name:
+                raise AttributeError("Can't resolve path %r on module %r" % (name, module))
+            raise AttributeError("module '%s' has no attribute '%s'" % (module, name))
         else:
             raise ModuleNotFoundError("No module named '%s' that the program holds: pickle of Snakehead imports none" % module)
         raise UnpicklingError("'%s.%s' is not among the names that pickle of Snakehead loads" % (module, name))
@@ -1026,7 +1495,27 @@ class _Reader:
         func = self.pop()
         if type(args) is not tuple:
             raise TypeError("argument list must be a tuple")
-        self.stack.append(_call(func, args))
+        self.stack.append(self.call(func, args))
+
+    def call(self, func, args):
+        if func is _reconstructor:
+            return self.reconstruct(args)
+        if (func is set or func is frozenset) and len(args) == 1 and _held(args[0]):
+            self.check_key(list(args[0]))
+        return _call(func, args)
+
+    def reconstruct(self, args):
+        """copyreg._reconstructor(cls, base, state), which protocols 0 and 1 call"""
+        if len(args) == 3 and type(args[0]) is type(int):
+            cls, base, state = args
+            c = _class_of(cls)
+            if c is not None and c.date:
+                raise TypeError("a call of copyreg._reconstructor() for a datetime.date is not supported by Snakehead's pickle")
+            if c is not None and (c.why is not None or (base is tuple and c.namedtuple and type(state) is tuple)):
+                return self.make(cls, state)
+            if c is not None and base is object and not c.namedtuple and state is None:
+                return self.make(cls, ())
+        raise UnpicklingError("a call of copyreg._reconstructor() with these arguments is not supported by Snakehead's pickle")
 
     def load_newobj(self):
         self.make_object("NEWOBJ", self.pop(), {})
@@ -1045,7 +1534,11 @@ class _Reader:
             raise UnpicklingError("%s kwargs argument must be a dict, not %s" % (what, _type_name(kwargs)))
         if kwargs:
             raise TypeError("%s.__new__() with keyword arguments is not supported by Snakehead yet" % cls.__name__)
-        self.stack.append(_call(cls, args))
+        if cls is type(int):
+            if len(args) != 3:
+                raise TypeError("type.__new__() takes exactly 3 arguments (%d given)" % len(args))
+            raise UnpicklingError("a stream that makes a class is not supported by Snakehead's pickle")
+        self.stack.append(self.call(cls, args) if _class_of(cls) is None else self.make(cls, args))
 
     def load_inst(self):
         if not self.metastack:
@@ -1054,7 +1547,7 @@ class _Reader:
         name = self.read_line(1).decode("ascii")
         cls = self.find_class(module, name)
         args = self.pop_mark()
-        self.stack.append(_call(cls, tuple(args)))
+        self.stack.append(self.call(cls, tuple(args)))
 
     def load_obj(self):
         if not self.metastack:
@@ -1063,7 +1556,7 @@ class _Reader:
         args = self.pop_mark()
         if not args:
             raise self.underflow()
-        self.stack.append(_call(args[0], tuple(args[1:])))
+        self.stack.append(self.call(args[0], tuple(args[1:])))
 
     def load_build(self):
         if len(self.stack) < 2:
@@ -1073,6 +1566,16 @@ class _Reader:
         slots = None
         if type(state) is tuple and len(state) == 2:
             state, slots = state
+        c = _class_of(type(x))
+        if c is not None:
+            if c.namedtuple:
+                raise UnpicklingError("a state for a '%s' object, which is a tuple" % type(x).__name__)
+            if slots is not None and (type(slots) is not dict or len(slots) > 0):
+                raise UnpicklingError("a state with slots for a '%s' object, whose class has none" % type(x).__name__)
+            if state is not None and type(state) is not dict:
+                raise UnpicklingError("state is not a dictionary")
+            self.finish(x, {} if state is None else state)
+            return
         if state is not None:
             if type(state) is not dict:
                 raise UnpicklingError("state is not a dictionary")
@@ -1215,7 +1718,7 @@ def _escape_decode(s):
 # -- what a stream may call. Each takes what a pickle gives it and no more: a number as the argument of bytes(), a range
 # as that of list() would let a few bytes of a stream ask for all the memory there is.
 
-def _encode(s, encoding="utf-8", errors="strict"):
+def _codecs_encode(s, encoding="utf-8", errors="strict"):
     if type(s) is not str or type(encoding) is not str or type(errors) is not str:
         raise TypeError("a call of _codecs.encode() with these arguments is not supported by Snakehead's pickle")
     if not encoding.isascii():
@@ -1223,7 +1726,24 @@ def _encode(s, encoding="utf-8", errors="strict"):
     return s.encode(encoding, errors)
 
 
-_codecs_encode = _Global("_codecs", "encode", _encode)
+def _getattr(cls, name):
+    """getattr() of a class of the program's: a class in it"""
+    if type(cls) is type(int) and type(name) is str:
+        found = _find(cls.__module__, cls.__qualname__ + "." + name)
+        if found is not None:
+            return found
+    raise UnpicklingError("a stream takes from a class only a class in it, in pickle of Snakehead")
+
+
+def _reconstructor(cls, base, state):
+    """copyreg's, by which protocols 0 and 1 make an object: _Reader.reconstruct does it. For a program that a stream gives
+    the function itself"""
+    raise TypeError("copyreg._reconstructor() is not supported by Snakehead but in a stream")
+
+
+_plain = {int: 1, str: 1, float: 1, bool: 1, type(None): 1, bytes: 1}   # whose hash and == are the runtime's
+_holders = {list: 1, dict: 1, tuple: 1, set: 1}
+
 
 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
           "tuple": tuple, "set": set, "frozenset": frozenset, "range": range, "type": type(int), "object": object}
@@ -1248,20 +1768,28 @@ _other_builtins = (
 )
 
 
+def _only_ints(items):
+    """What becomes an index or a byte: of an object of the program's, its __index__() would be asked"""
+    for x in items:
+        if not isinstance(x, int):
+            raise TypeError("'%s' object cannot be interpreted as an integer" % _type_name(x))
+
+
 def _held(x):
     """Whether the items of x are in memory already"""
     return isinstance(x, (list, tuple, dict, set, frozenset, str, bytes, bytearray))
 
 
 def _call(func, args):
-    if type(func) is _Global:
-        return func.make(*args)
+    if func is _codecs_encode or func is _getattr:
+        return func(*args)
     n = len(args)
     first = args[0] if n > 0 else None
     if func is type(int):
         if n == 1 and (first is None or first is NotImplemented):
             return type(first)
     elif func is range:
+        _only_ints(args)
         if n == 1:
             return range(first)
         if n == 2:
@@ -1269,11 +1797,16 @@ def _call(func, args):
         if n == 3:
             return range(first, args[1], args[2])
         raise TypeError("range expected at least 1 argument, got 0" if n == 0 else "range expected at most 3 arguments, got %d" % n)
-    elif func is list or func is tuple or func is set or func is frozenset or func is dict:
+    elif func is dict:
+        if n == 0 or (n == 1 and type(first) is dict):
+            return dict() if n == 0 else dict(first)
+    elif func is list or func is tuple or func is set or func is frozenset:
         if n == 0 or (n == 1 and _held(first)):
             return func(*args)
     elif func is bytearray or func is bytes:
         if n == 0 or (n == 1 and _held(first)) or (n > 1 and type(first) is str):
+            if n == 1 and not isinstance(first, (bytes, bytearray, str)):
+                _only_ints(first)
             return func(*args)
     elif func is int or func is float or func is bool:
         if n == 0 or (n == 1 and isinstance(first, (int, float, str, bytes))):
@@ -1284,6 +1817,17 @@ def _call(func, args):
     elif func is object:
         if n == 0:
             return object()
+    elif func is type(None) or func is type(NotImplemented):
+        if n == 0:
+            return None if func is type(None) else NotImplemented
+        raise TypeError("%s takes no arguments" % func.__name__)
+    elif type(func) is type(int):
+        c = _class_of(func)
+        if c is not None and c.date:
+            if n != 1 or type(first) is not bytes or len(first) != 4 or not 1 <= first[2] <= 12:
+                raise TypeError("a call of datetime.date() with these arguments is not supported by Snakehead's pickle")
+            return func(first[0] << 8 | first[1], first[2], first[3])
+        raise UnpicklingError("a stream that calls %s(): pickle of Snakehead makes objects of classes without a __reduce__() alone" % func.__name__)
     else:
         raise TypeError("'%s' object is not callable" % type(func).__name__)
     raise TypeError("a call of %s() with these arguments is not supported by Snakehead's pickle" % func.__name__)

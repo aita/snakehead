@@ -13,6 +13,18 @@ file dynamic_namedtuple.cppm dynamic_namedtuple.py
 149 52 t(lambda: m < (1, 3))
 157 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
 165 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 221
+222 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 224
+225 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 227
+228 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 257
+258 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 260
+261 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+g 263
+264 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
 40 19 def total(self):
 45 20 return self.x + self.y
@@ -71,9 +83,3 @@ f 261 285 43 main
 302 57 main()
 f 289 303 1 <module>
 307 0 
-g 433
-g 436
-g 439
-g 468
-g 471
-g 474

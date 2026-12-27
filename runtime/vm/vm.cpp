@@ -385,6 +385,9 @@ Object* extra_attrs(Object* o);
 Word* class_attr_of(Object* o, std::string_view name);
 Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
+Word pickle_classes();   // (dynamic.inc)
+Word pickle_blank(Word type);
+Word pickle_facts(Word type);
 std::string set_text(Object* s);
 void throw_key(Word key);
 bool sets_equal(Object* a, Object* b);
@@ -1013,8 +1016,9 @@ struct VClass {
     bool is_dataclass = false;
     std::vector<Listed> listed;
     std::vector<std::pair<std::string, std::uint8_t>> members;
-    // a ClassVar's or an InitVar's class default by name (getattr reads it): the constant
-    // (None: 0) and its type; type 0xffffffff where it is no constant
+    // a ClassVar's, an InitVar's or, in a program with dynamic code, a field's class default by name (getattr reads it):
+    // the constant (None: 0) and its type; type 0xffffffff where it is no constant (of a field the name, then, of the
+    // __init__ that has it as its parameter's default; or 0)
     std::vector<std::pair<std::string, std::pair<Word, std::uint32_t>>> member_values;
     // an object that records its fields' writes (item 6): its "<set>" bits (60 to a word, the
     // first word's field here, the others after it) and its "<order>" list
@@ -2932,6 +2936,9 @@ constexpr NativeEntry native_table[] = {
     {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
+    {"pickle.classes", NV(x) *r = pickle_classes(); NE},
+    {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
+    {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
 #if SNAKEHEAD_VM_LOADING
     {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
     {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
@@ -6968,7 +6975,7 @@ bool is_dunder_name(std::string_view n)
 std::uint8_t member_kind(const VClass* c, std::string_view n)
 {
     for (const auto& [m, k] : c->members)
-        if (m == n)
+        if (m == n && k != 9)   // (9: a field that an object may lack, for pickle)
             return k;
     return 0;
 }

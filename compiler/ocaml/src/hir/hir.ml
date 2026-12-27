@@ -1344,7 +1344,7 @@ let bit_field c name =
      with default= too): that default;
    - anything else (a redeclaration without a default or with a default_factory, an inherited
      field, a plain class): nothing of its own; the class above decides. *)
-let default_decision (k : cls) name =
+let default_decision ?(computed = fun _ -> false) (k : cls) name =
   let g = generic_of k in
   match List.find_opt (fun f -> f.fname = name && not f.fopts.finitvar) g.dfields with
   | Some _ when g.dataclass && g.dslots -> `Nothing
@@ -1352,19 +1352,29 @@ let default_decision (k : cls) name =
     let inherited = match g.base with
       | Some b -> List.exists (fun h -> h == f) (generic_of b).dfields
       | None -> false in
-    if (not inherited) && f.fdefault <> None && f.fopts.ffactory = None then `Value f else `Pass
+    if (not inherited) && ((f.fdefault <> None && f.fopts.ffactory = None) || computed f) then `Value f else `Pass
   | _ -> `Pass
 
 (* The class attribute a read of field [name] finds on an object whose class is [k], searching
    [k] and then its bases: the field record holding the default, or none. *)
-let rec class_default_of (k : cls) name =
-  match default_decision k name with
+let rec class_default_of ?computed (k : cls) name =
+  match default_decision ?computed k name with
   | `Value f -> Some f
   | `Nothing -> None
   | `Pass -> (
     match (generic_of k).base with
-    | Some b when not b.cbuiltin && b.chost = None -> class_default_of b name
+    | Some b when not b.cbuiltin && b.chost = None -> class_default_of ?computed b name
     | _ -> None)
+
+(* The variable that holds the default of a dataclass's field where that is no constant, in dynamic code: computed where the
+   class is (Dynamic.defaults), and what each object is given, as a factory's value is *)
+let computed_default (f : field) =
+  match f.fopts.ffactory_x with
+  | Some { e = Local ({ vglobal = Some _; _ } as v); _ } when String.starts_with ~prefix:Syntax.Made.dyn_default v.vname -> Some v
+  | _ -> None
+
+(* ... and class_default_of with those too: what the class itself has of the field *)
+let class_field_of (k : cls) name = class_default_of ~computed:(fun f -> computed_default f <> None) k name
 
 (* The fields with a set bit that some class of the program gives a class default
    (Unset.classes): the class that declares the field and its name. Each object records, beside

@@ -214,6 +214,20 @@ file dyntyped.cppm dyntyped.py
 94 51 class D:
 160 61 class Square:
 175 69 class Holder:
+g 213
+214 69 class Holder:
+g 217
+218 69 class Holder:
+g 220
+221 69 class Holder:
+g 327
+328 69 class Holder:
+g 383
+384 69 class Holder:
+g 455
+456 69 class Holder:
+g 459
+460 69 class Holder:
 file dyntyped.impl.cpp dyntyped.py
 28 14 def __init__(self, n: int) -> None:
 30 15 self.n = n
@@ -285,17 +299,3 @@ f 121 213 77 main
 222 113 main()
 f 217 223 1 <module>
 227 6 import copy
-g 332
-333 6 import copy
-g 336
-337 6 import copy
-g 339
-340 6 import copy
-g 441
-442 6 import copy
-g 496
-497 6 import copy
-g 566
-567 6 import copy
-g 570
-571 6 import copy

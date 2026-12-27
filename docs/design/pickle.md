@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided** (2026-12-26); step 1 of the order below is built. For 0.4 (SPEC.md section 10). What is measured below is measured on
+**Status: decided** (2026-12-26); steps 1 and a part of 2 of the order below are built. For 0.4 (SPEC.md section 10). What is measured below is measured on
 this repository's compiler and on CPython 3.14.6.
 
 `stdlib/pickle.py` is CPython's `Lib/pickle.py` as dynamic code, as `copy` and `argparse` are, over a few functions of the runtime's.
@@ -55,12 +55,28 @@ It writes and reads CPython's format, protocols 0 to 5, 5 by default.
   3. A class with a `__setstate__` of its own has a "set" bit for each field, which the compiler has already for fields that `__init__` may leave out: a read there is
      CPython's `AttributeError`.
   4. Before code of the program runs in the middle of a load (`__setstate__`, `__hash__`, `__eq__`, a function a `__reduce__` named), its arguments are
-     walked for an unfinished object of a class without those bits. Only where one is within reach, it is an `UnpicklingError` that names both classes
-     and the way out: a `__setstate__` of the unfinished one's class, or a `__reduce__`. CPython runs the code.
+     walked for an unfinished object of a class without those bits. Only where one is within reach, it is an `UnpicklingError` that names it. CPython runs the
+     code. A key is asked again later, when another is compared with it: so all that a key reaches is remembered, and what the stream puts into one of these afterwards is walked too (all keys of a SETITEMS before its
+     first value is stored: a key may reach the dict that they go into). Each
+     object is walked once.
   5. **A `__setstate__` that only stores what it is given runs all the same**: the usual tree, whose nodes refer to their parent. The compiler sees
      that the method (and what it calls of its own class) takes values out of the state, tests their types and puts them into fields of `self`, and does
      nothing else: it reads no other object's field, compares, hashes and shows nothing, and calls nothing of the program. No one can then see that
      the parent is unfinished. To run such calls later, after the parent's own BUILD, would not do: the parent's state may read the child.
+
+## One object in two places
+
+Typed code holds a `list[int]` in a form of its own, so `loads()` copies a list of the stream into it, where CPython puts the list itself. A dict and a set are
+taken themselves, but the lists in a `dict[str, list[int]]` are copied. A list that the stream has in one place is no different for it. One in two must
+not become two in silence:
+
+- The compiler says of each field whether typed code holds it so, and what is in it (`Dyn_tables.held_text`; on the VM the image's types say it). A field of type
+  `Any` takes what it is given, and nothing in it is looked at: a registry that thousands of objects share costs nothing, and it may be deep or refer to itself.
+- What goes to such a place is walked before it is taken, as deep as the hint is and no deeper (`_Reader.plan`), as a dict's items change with it. Afterwards what
+  is another object than it was is noted (`note`). A typed dict or list that the stream adds to later is treated the same.
+- The opcodes that refer to the memo count each reference to a list, dict, set or tuple. After it was copied, a reference gives the attribute's; a second attribute of the
+  same type is given the first one's list; at the end of the stream, one that was copied and has a reference that no such place accounts for is an `UnpicklingError`.
+- `tests/pickle_test.py --graphs` compares random graphs with CPython, and says which of them must be read.
 
 ## The bytes
 
@@ -101,7 +117,9 @@ Data from a stranger must not be loaded, as with CPython: it can call any functi
 ## Order
 
 1. Built-in types, `dumps()` and `loads()` (built).
-2. Classes, dataclasses, enums, named tuples; typed containers; sharing and cycles; the rules for unfinished objects.
+2. Classes, dataclasses, named tuples, typed containers, cycles, and `datetime.date`, which pyperformance's benchmark has (built, for classes that define nothing of
+   the protocol; what is left is refused by name). Typed dicts and sets are held by reference since ([typed-tables.md](typed-tables.md)), so that no table opens them. A typed list
+   is a copy of the stream's: two fields of one type share one again, any other sharing is refused ("One object in two places"). Rules 1, 2 and 4 are built; 3 and 5 come with `__setstate__`. Not built: enums.
 3. `__reduce__`, `__reduce_ex__`, `__getstate__`, `__setstate__`, `__getnewargs__`, `__getnewargs_ex__`, `copyreg`; exceptions; then `copy`.
 4. `dump()`, `load()`, `Pickler`, `Unpickler` and classes derived from them: `persistent_id`, `persistent_load`, `find_class`, `reducer_override`, `dispatch_table`.
 

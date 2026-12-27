@@ -3512,6 +3512,7 @@ const Func* seen_method(const VClass* c, std::string_view name)
     return nullptr;
 }
 
+VClass* pickled_class(Word type);
 Word* class_attr(const VClass* c, std::string_view name)
 {
     const int i = class_attr_place(c, name);
@@ -3615,19 +3616,28 @@ Word field_names(const VClass* c)
         shade_word(fields_of(t)[i] = of_str(str(c->fields[c->eq_fields[i]])));
     return wp(t);
 }
-// What the class of a dataclass itself has of a field: its default, which its __init__ gives by
+// What the class of a dataclass itself has of a field or an InitVar: its default, which the image gives as a constant, or
+// as the __init__ whose parameter has it
 bool class_default(const VClass* c, std::string_view name, Word* out)
 {
-    if (field_of(c, name) < 0 || c->slots)   // (with __slots__ a class has a descriptor there)
-        return false;
-    const Func* const init = find_named(linker.funcs, c->link + ".__init__");
-    if (init == nullptr)
-        return false;
-    for (const Func::Param& p : init->params)
-        if (p.name == name && p.dflt != 0 && p.dflt != 7) {
-            *out = default_word(p, init->image);
-            return true;
-        }
+    if (!c->slots)   // (with __slots__ a class has a descriptor there)
+        for (const auto& [m, kind] : c->members)
+            if (kind == 3 && m == name) {
+                for (const auto& [n, value] : c->member_values)
+                    if (n == name && value.second != 0xffffffff) {
+                        *out = box_dynamic(value.first, c->image, value.second);
+                        return true;
+                    }
+                    else if (n == name && value.first.p != nullptr)
+                        if (const Func* const init = find_named(linker.funcs, as_str_text(value.first)); init != nullptr)
+                            for (const Func::Param& p : init->params)
+                                if (p.name == name && p.dflt != 0 && p.dflt != 7 && p.dflt != 8) {
+                                    *out = default_word(p, init->image);
+                                    return true;
+                                }
+                *out = wp(nullptr);
+                return throw_refused<snakehead::NotImplementedError>("reading '" + std::string(name) + "' of the class '" + short_name(c) + "' is not supported by Snakehead yet"), true;
+            }
     return false;
 }
 // Of a typed class with __slots__: that name, and on the class the descriptor of each slot, which CPython has there
@@ -3675,6 +3685,10 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             if (c->namedtuple && (name == "_fields" || name == "_make")) {
                 *out = name == "_fields" ? field_names(c) : new_native_bound(v, name);
                 return true;
+            }
+            if (c->namedtuple && field_of(c, name) >= 0) {
+                *out = wp(nullptr);
+                return throw_refused<snakehead::NotImplementedError>("reading '" + std::string(name) + "' of the class '" + short_name(c) + "' is not supported by Snakehead yet"), true;
             }
             if (find_method(c, name) != nullptr && !is_property(c, name) && !name.starts_with("$")) {   // C.m: a function of an object of C
                 *out = new_native_bound(v, name);
@@ -3859,7 +3873,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
                 if (!name.empty() && name[0] != '$' && name.find('@') == std::string_view::npos)
                     add(name, !is_property(c, name));
             for (const auto& [name, kind] : c->members)
-                if (!name.empty() && name[0] != '$')
+                if (!name.empty() && name[0] != '$' && kind != 9)
                     add(name, kind == 1);
             const std::size_t dot = module_end(c);
             const std::string prefix = c->link.substr(0, dot + 1) + "_dyncls_" + c->link.substr(dot + 1) + "$_";
@@ -6629,6 +6643,9 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return wp(nullptr);
         }
         Word out;
+        if (name == "hasattr")   // (a NamedTuple class has a property there, which type_getattr refuses)
+            if (const VClass* const c = pickled_class(x[0]); c != nullptr && c->namedtuple && field_of(c, attr) >= 0)
+                return box_bool(true);
         if (try_getattr(x[0], attr, &out))
             return raised() ? Word() : name == "hasattr" ? box_bool(true) : out;
         if (script_class(x[0]) == nullptr && snakehead::dyn::builtin_attribute(to_any(x[0]), attr)) {
@@ -7421,4 +7438,90 @@ Word job_new(Word ex)
     if (fields_of(ex.p)[0].u != 0)
         return raise_text<RuntimeError>("cannot schedule new futures after shutdown"), wp(nullptr);
     return wp(new_words(future_class, "Future", 3, 0));
+}
+
+// -- pickle (stdlib/_snakehead_pickle.py; snakehead::pickle in modules.hpp says what each gives) --
+
+VClass* pickled_class(Word type)
+{
+    if (is_typebox(type))
+        for (const auto& [n, c] : linker.classes)
+            if (c->descp == reinterpret_cast<const Descriptor*>(fields_of(type.p)[0].p))
+                return c->image == nullptr || c->host_based ? nullptr : c;
+    return nullptr;
+}
+Word pickle_classes()
+{
+    list<Word> out;
+    for (const auto& [n, c] : linker.classes)
+        if (c->image != nullptr && !c->host_based)
+            out.append(box_type(c->descp));
+    return wp(out.object());
+}
+Word pickle_blank(Word type)
+{
+    VClass* c = pickled_class(type);
+    return c == nullptr || c->exception ? wp(nullptr) : wp(new_object(c));
+}
+// Dyn_tables.held_text's
+std::string held_text(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    std::string all;
+    switch (d.tag) {
+    case T_OPT: return held_text(im, d.a);
+    case T_LIST: return "l" + held_text(im, d.a);
+    case T_DICT: return "d" + held_text(im, d.b);
+    case T_TUPOF:
+        all = held_text(im, d.a);
+        return all == "." ? all : "u" + all;
+    case T_TUPLE:
+        for (const std::uint32_t i : d.items)
+            all += held_text(im, i);
+        return all.find_first_not_of('.') == std::string::npos ? "." : "(" + all + ")";
+    case T_ANY:   // (a union's: the types of its containers)
+    case T_UNION: {
+        int n = 0;
+        for (const std::uint32_t i : d.items)
+            if (const std::string one = held_text(im, i); one != ".")
+                all += one, n++;
+        return n == 0 ? "." : n == 1 ? all : "<" + all + ">";
+    }
+    default: return ".";
+    }
+}
+Word pickle_facts(Word type)
+{
+    const VClass* c = pickled_class(type);
+    if (c == nullptr)
+        return wp(nullptr);
+    list<Word> out;
+    out.append(of_str(str(std::string_view(c->exception ? "exception" : c->namedtuple ? "namedtuple" : c->slots ? "slots" : c->frozen ? "frozen" : "object"))));
+    std::string special;
+    for (const VClass* k = c; k != nullptr; k = k->base_vc)
+        for (const auto& [n, f] : k->methods)
+            if (n.starts_with("__"))
+                special += std::string(n) + " ";
+    if (class_attr(c, "__slots__") != nullptr)
+        special += "__slots__ ";
+    for (const auto& [m, kind] : c->members)
+        if (kind == 5)   // (is_property)
+            special += "=" + std::string(m) + " ";
+    out.append(of_str(str(std::string_view(special))));
+    std::string modules;
+    for (const VClass* k = c; k != nullptr; k = k->base_vc)
+        modules += snakehead::type_attr_module(k->descp).text() + " ";
+    out.append(of_str(str(std::string_view(modules))));
+    std::string held;
+    for (std::size_t i = 0; i < c->fields.size(); i++)
+        if (!c->fields[i].starts_with("<"))
+            if (const std::string what = held_text(c->image, c->field_types[i]); what != ".")
+                held += std::string(c->fields[i]) + ":" + what + ";";
+    out.append(of_str(str(std::string_view(held))));
+    for (const std::string_view f : c->fields)
+        if (!f.starts_with("<")) {
+            out.append(of_str(str(f)));
+            out.append(box_bool(std::none_of(c->members.begin(), c->members.end(), [&](const auto& m) { return m.second == 9 && m.first == f; })));
+        }
+    return wp(out.object());
 }
