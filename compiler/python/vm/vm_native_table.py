@@ -385,6 +385,7 @@ KNOWN = {
     "re.in_category": True,
     "re.index_of_offset": True,
     "re.iscased": True,
+    "re.json_plain_end": True,
     "re.load": True,
     "re.lower": True,
     "re.lower_char": True,
