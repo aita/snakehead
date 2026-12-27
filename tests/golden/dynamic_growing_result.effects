@@ -1,0 +1,4 @@
+nest: noraise; may allocate: line 8 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+main: noraise; may allocate: line 13 calls nest, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 8)
+$init: noraise; may allocate: line 16 calls main, which calls nest, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 8)
+$start: noraise; may allocate: line 16 calls $init, which calls main, which calls nest, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 8)
