@@ -346,12 +346,13 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       (* none yet, or a cache without a PATH (cut short when the disk was full): take it again *)
       let bat = match vcvars () with Some b -> b | None -> failwith "MSVC not found (vswhere / vcvars64.bat)" in
       mkdir_p build_dir;
-      let script = Filename.concat build_dir "msvc_env.bat" in
+      (* (not in the build directory: cmd splits a path at a "=", which its name may have) *)
+      let script = Filename.temp_file "snakehead_msvc_env" ".bat" in
       write_file script (Printf.sprintf "@call \"%s\" >nul 2>nul\r\n@set\r\n" bat);
       (* cmd reads a forward slash as the start of an option: give it a Windows path *)
       let abs = if Filename.is_relative script then Filename.concat (Sys.getcwd ()) script else script in
       let win = String.map (fun c -> if c = '/' then '\\' else c) abs in
-      let out = capture "cmd" [ "/c"; win ] in
+      let out = Fun.protect ~finally:(fun () -> try Sys.remove script with Sys_error _ -> ()) (fun () -> capture "cmd" [ "/c"; win ]) in
       let lines = List.filter (fun l -> String.contains l '=')
           (List.map (fun l -> String.trim l) (String.split_on_char '\n' out)) in
       (* cache only an environment with a PATH: a failed capture is not kept; written beside

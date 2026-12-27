@@ -288,9 +288,10 @@ AI void copy(W* to, const W* from, u32 n)
 // `callee`'s frame pushed as push_frame does (its arguments at `base`, its registers up to `end`),
 // and on to its code; the interpreter does it where there is no code or no room
 #define PUSH(RET, CLEAR) PUSH_FOR(RET, CLEAR, NEAR(J_CONT))
+#define NO_ROOM(code) (code == nullptr || fr >= J_frames_last || reinterpret_cast<u64>(end) > NEAR(J_regs_end))
 #define PUSH_FOR(RET, CLEAR, BACK) \
     const Code code = *reinterpret_cast<const Code*>(callee + H(FN_JIT)); \
-    if (unlikely(code == nullptr || fr >= J_frames_last || reinterpret_cast<u64>(end) > NEAR(J_regs_end))) \
+    if (unlikely(NO_ROOM(code))) \
         EXIT; \
     if (end > J_regs_used) \
         J_regs_used = end; \
@@ -1315,10 +1316,16 @@ STENCIL(DCALL)
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     CALL_TO(to);
 }
-// (the class of a target, and its arguments converted where it says so; with an exception pending they are not)
+// (the class of a target; and its arguments converted where it says so. Not before it is known that the frame will be pushed:
+// the interpreter, which makes the call where it is not, converts them itself, and a word converted twice is another value.
+// What PUSH_FOR asks after it is the same still: no conversion runs the program's code)
 AI const void* class_of(const Target* to) { return reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(to->cls) & ~converts); }
 #define CONVERTED(to) \
     if ((reinterpret_cast<std::uintptr_t>(to->cls) & converts) != 0) { \
+        const char* const callee = static_cast<const char*>(to->callee); \
+        W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end); \
+        if (unlikely(NO_ROOM(*reinterpret_cast<const Code*>(callee + H(FN_JIT))))) \
+            EXIT; \
         fr->ip = reinterpret_cast<const u32*>(H64(J_IP)); \
         if (unlikely(J_convert(base, to) != 0)) \
             return H64(J_RAISED); \

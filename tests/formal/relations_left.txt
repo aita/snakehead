@@ -1,9 +1,9 @@
-# indexes: 3800 of 4479; 3509 of 4220; 1724 of 1890
-# divisors: 223 of 224; 167 of 168; 108 of 108
-# shift counts: 546 of 548; 372 of 372; 124 of 138
-# pop()s: 146 of 176; 145 of 175; 83 of 87
-# bounds: 32582 of 34231; none claimed; none claimed
-# programs with threads, not checked: 109 of 1654; 109 of 1642; 95 of 1500
+# indexes: 3909 of 4609; 3513 of 4226; 1728 of 1896
+# divisors: 234 of 235; 167 of 168; 108 of 108
+# shift counts: 575 of 577; 372 of 372; 124 of 138
+# pop()s: 147 of 178; 145 of 175; 83 of 87
+# bounds: 33795 of 35541; none claimed; none claimed
+# programs with threads, not checked: 109 of 1662; 109 of 1649; 95 of 1507
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -390,6 +390,8 @@ tests/cases/dynamic_expandtabs.py:
 tests/cases/dynamic_fall_off.py:
 tests/cases/dynamic_field_of_base_joined.py:
 tests/cases/dynamic_float_power_args.py:
+tests/cases/dynamic_flow_converted.py:
+tests/cases/dynamic_flow_proofs.py:
 tests/cases/dynamic_free_unbound.py:
 tests/cases/dynamic_function_attributes.py:
 tests/cases/dynamic_generator_attributes.py:
@@ -451,6 +453,8 @@ tests/cases/dynamic_itertools_held.py:
 tests/cases/dynamic_itertools_of_generators.py:
 tests/cases/dynamic_lambda_defaults.py:
 tests/cases/dynamic_len_large.py:
+tests/cases/dynamic_list_from_itself.py:
+  Counter.step: index
 tests/cases/dynamic_list_items_stored.py:
 tests/cases/dynamic_list_of_tuples.py:
 tests/cases/dynamic_lists_by_reference.py:
@@ -700,6 +704,7 @@ tests/cases/dynamic_recursion_displays.py:
 tests/cases/dynamic_refusal_texts.py:
 tests/cases/dynamic_replaced_methods.py:
 tests/cases/dynamic_repr_cycles.py:
+tests/cases/dynamic_repr_holds_itself.py:
 tests/cases/dynamic_return_print.py:
 tests/cases/dynamic_same_tuple.py:
 tests/cases/dynamic_set_changed_by_eq.py:
@@ -709,6 +714,8 @@ tests/cases/dynamic_set_strs.py:
 tests/cases/dynamic_slices_raise.py:
 tests/cases/dynamic_slots.py:
 tests/cases/dynamic_sort_calls.py:
+  Rng.randrange: bound 0 to 2147483647 (x2)
+  Rng.randrange: bound 0 to 32767
 tests/cases/dynamic_sort_changed.py:
 tests/cases/dynamic_special_results.py:
 tests/cases/dynamic_spread_order.py:
@@ -1480,6 +1487,7 @@ tests/cases/noalloc_generic_local.py:
 tests/cases/none_again_attribute.py:
 tests/cases/none_in_displays.py:
 tests/cases/none_lists_hinted.py:
+tests/cases/none_only_variable.py:
 tests/cases/none_values_in_line.py:
 tests/cases/none_yielded.py:
 tests/cases/nonlocal_narrowed.py:
@@ -1696,6 +1704,8 @@ tests/cases/released_int_slots.py:
 tests/cases/repeat_order.py:
 tests/cases/replace_of_expression.py:
 tests/cases/replace_rebinding.py:
+tests/cases/repr_holds_itself.py:
+  main: index
 tests/cases/reraise_nothing.py:
 tests/cases/reraise_uncaught.py:
 tests/cases/round_default_overridden.py:
@@ -3361,6 +3371,7 @@ tests/infer/forward.py:
 tests/infer/generic_calls.py:
 tests/infer/generic_constrained.py:
 tests/infer/joins.py:
+tests/infer/list_from_itself.py:
 tests/infer/made_later.py:
 tests/infer/module_vars.py:
 tests/infer/optional.py:
@@ -3489,3 +3500,86 @@ tests/corpus/std_names_by_text.py:
   Random._init_by_array: bound 624 to 281474976710656
   Random._sample_indices: index
 tests/corpus/stored_names_std.py:
+  BytesIO.read: bound 0 to
+  BytesIO.readline: bound  to 281474976710655
+  BytesIO.readline: bound 0 to
+  BytesIO.write: bound  to 281474976710655
+  BytesIO.write: bound  to 562949953421311
+  BytesIO.write: bound 1 to (x2)
+  Decimal.__format__: bound 0 to 1688849860263936
+  Decimal.__format__: bound 0 to 281474976710655
+  Decimal.__format__: bound 0 to 281474976710656
+  Decimal.__format__: bound 1 to
+  Decimal.__format__: bound 3 to 281474976710658
+  Decimal.__hash__: bound  to -1
+  Decimal.__hash__: bound 1 to
+  Decimal._divide: bound 0 to
+  Decimal._divide: bound 1 to
+  Decimal._fix: bound  to 281474976710655
+  Decimal._fix: bound 1 to
+  Decimal._iseven: bound  to 0
+  Decimal._iseven: bound  to 281474976710655
+  Decimal._iseven: index
+  Decimal._logical: bound -281474976710656 to 281474976710656 (x2)
+  Decimal._logical: bound 0 to 281474976710656 (x7)
+  Decimal._remainder_near: bound 0 to
+  Decimal._remainder_near: bound 1 to
+  Decimal._rescale: bound  to 281474976710655
+  Decimal._rescale: bound 0 to
+  Decimal._text: bound 0 to
+  Decimal.as_integer_ratio: bound  to -1 (x2)
+  Decimal.as_integer_ratio: bound 1 to (x4)
+  Decimal.shift: bound  to -1
+  Decimal.shift: bound -281474976710655 to -1
+  Decimal.shift: bound 0 to 281474976710656
+  Decimal.shift: bound 1 to
+  Decimal.shift: bound 1 to 281474976710655
+  Fraction.__int__: bound  to -1
+  Fraction.__int__: bound 0 to
+  Fraction.__int__: bound 1 to
+  Fraction._format_float_style: bound 0 to 140737488355328
+  Fraction._format_float_style: bound 0 to 1407374883553280
+  Fraction._format_float_style: bound 0 to 281474976710655
+  Fraction._format_float_style: bound 0 to 281474976710656 (x2)
+  Fraction._format_float_style: bound 0 to 844424930131968
+  Fraction._format_float_style: bound 3 to 281474976710658
+  Match._expand: index
+  Pattern._state: pop()
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  StringIO.write: bound 1 to
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  Tokenizer._advance: bound -281474976710655 to 281474976710656
+  Tokenizer._advance: bound -281474976710656 to 281474976710655
+  Tokenizer._advance: index
+  _Linker.block: bound -281474976710653 to 281474976710656
+  _Linker.block: bound -281474976710656 to 281474976710653
+  _common_prefix: index (x2)
+  _escape: bound -1 to 562949953421311
+  _escape: bound 0 to 562949953421312
+  _get_charset_prefix: index (x2)
+  _marked: index (x6)
+  _match: bound -281474976710655 to 281474976710656
+  _match: bound -281474976710656 to 281474976710655
+  _optimize_charset: bound 0 to 253
+  _optimize_charset: bound 0 to 254
+  _optimize_charset: bound 2 to 256
+  _optimize_charset: bound 3 to 256
+  _optimize_charset: index
+  _parse_repeat: index (x2)
+  _parse_spec: bound 0 to 562949953421314
+  _parse_spec: bound 0 to 844424930131970 (x4)
+  _parse_spec: bound 0 to 844424930131971 (x2)
+  _parse_spec: bound 1 to 844424930131971 (x3)
+  _parse_spec: bound 1 to 844424930131972 (x2)
+  _parse_sub: index
+  _round_to_figures: bound -281474976710656 to 281474976710657 (x2)
+  _round_to_figures: bound -562949953421310 to 281474976710659
+  _round_to_figures: bound -562949953421311 to 281474976710658
+  _round_to_figures: bound 0 to 1
+  _simple: index

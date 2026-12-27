@@ -148,3 +148,20 @@ numbers()
 iterators()
 walrus()
 calls_back()
+
+
+# The `break` of an inner loop's else block leaves the outer loop, and the function comes to its end
+def through_an_else(k):
+    while True:
+        for _ in range(k):
+            if k > 1:
+                break
+        else:
+            break
+        return "a"
+
+
+show(a_str(Box(through_an_else(2)).v))
+none = Box(through_an_else(1))
+show(none.v is None)
+show(none.v)

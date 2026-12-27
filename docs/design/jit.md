@@ -338,7 +338,7 @@ of one length are compared by their first eight bytes there, which is all there 
 **What typed code made of dynamic code asks** (2026-12-27). The more types the compiler finds, the more fields and parameters have one that code without types gives an
 `Any` to. A method with such a parameter was in no cell (the argument has to be converted), and a store into such a field went by
 `dyn_setattr`, which wrote out the text of an error that did not come. are-we-fast-yet's Richards had gone from 517 to 771 million instructions
-with better inference, and is at 453 now: the converting call is in the cell, marked so that the cold code finds it and calls `h_convert`; numbers are stored
+with better inference, and is at 453 now: the converting call is in the cell, marked so that the cold code finds it and calls `h_convert`, once it is known that there is room for the frame (the interpreter converts them itself where there is none); numbers are stored
 by `SETATTR_MORE`, objects by `plain_word`, which looks at the class.
 
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds

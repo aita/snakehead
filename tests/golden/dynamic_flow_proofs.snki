@@ -15,14 +15,14 @@ class N: heap
   def __init__(v: int, nx: N | None) -> None: noalloc; escapes v, nx
 class Sink: heap
   field text: Any
-  field flushed: Any
+  field flushed: bool
   def __init__() -> None: may raise RecursionError; noalloc
   def write(s: str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes s
-  def flush() -> None: may raise RecursionError; noalloc
+  def flush() -> None: noalloc
 class Asked: heap
-  field times: Any
-  def __init__() -> None: may raise RecursionError; noalloc
-  def p() -> bool: may raise RecursionError; noalloc
+  field times: int | None
+  def __init__() -> None: noalloc
+  def p() -> bool: noalloc
 def an_int(n: Any) -> Any: noalloc; escapes n
 def a_float(n: Any) -> Any: noalloc; escapes n
 def a_str(n: Any) -> Any: noalloc; escapes n
@@ -36,6 +36,7 @@ def iterators() -> None: may raise TypeError, AttributeError, ValueError, IndexE
 def used(x: N | None) -> bool: noalloc
 def walrus() -> None: may raise AttributeError, UnicodeEncodeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def calls_back() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def through_an_else(k: int) -> Any: may raise KeyboardInterrupt, RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface a18dd3b2ad85b76f6035bfbb72c76c5d
+cpp-interface e14a54057dc56ac42e2bb8763807f0b7
