@@ -223,28 +223,31 @@ void read_after()
 }
 
 // L26: def on_one_path(flag):
-Any on_one_path(bool flag)
+Any on_one_path(Any flag)
 {
     SNK_DEF("on_one_path", 26, Any);
 
     Any result = {};
     bool returning = false;
-    Any n = py::dyn::unbound();  SNK_ROOTS(result, n, (str) tmp_2);
+    Any n = py::dyn::unbound();  SNK_ROOTS(flag, result, n, (str) tmp_3);
     n = py::box(Int(5));  SNK_KEEP(n); SNK_GC();
-    if (flag) {
+    // L28: if flag:
+    //          del n
+    bool tmp_1 = py::dyn::truth(flag);  SNK_DROP(flag); SNK_CHECK(28);
+    if (tmp_1) {
         // L29: del n
         n = py::dyn::unbound();  SNK_KEEP(n);
     }
     SNK_TRY {
         // L31: return n
-        Any tmp_1 = py::dyn::bound(n, "n");  SNK_CHECK(31);
-        result = tmp_1;  SNK_KEEP(result);
+        Any tmp_2 = py::dyn::bound(n, "n");  SNK_CHECK(31);
+        result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError, e) {
         returning = false;
         // L33: return str(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(33);
+        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
     if (returning)
@@ -437,8 +440,10 @@ void snk_h_top()
     py::print(plain_1);  SNK_CHECK_GC(143);
     dynamic_del_name::read_after();  SNK_CHECK(144);
     // L145: print(on_one_path(True), on_one_path(False))
-    Any held145 = dynamic_del_name::on_one_path(true);  SNK_KEEP(held145); SNK_CHECK(145);
-    Any held145_2 = dynamic_del_name::on_one_path(false);  SNK_KEEP(held145_2); SNK_CHECK(145);
+    Any held145 = dynamic_del_name::on_one_path(py::box(true));
+            SNK_KEEP(held145); SNK_CHECK_GC(145);
+    Any held145_2 = dynamic_del_name::on_one_path(py::box(false));
+            SNK_KEEP(held145_2); SNK_CHECK_GC(145);
     py::print_in_turn(held145, held145_2);  SNK_CHECK_GC(145);
     // L146: print(in_a_loop())
     Any in_a_loop_1 = dynamic_del_name::in_a_loop();  SNK_KEEP(in_a_loop_1); SNK_CHECK(146);

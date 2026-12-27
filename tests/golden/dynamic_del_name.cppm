@@ -85,7 +85,7 @@ SNK_SMALL Any plain(Any xs);
 void read_after();
 
 // L26: def on_one_path(flag):
-Any on_one_path(bool flag);
+Any on_one_path(Any flag);
 
 // L36: def in_a_loop():
 Any in_a_loop();

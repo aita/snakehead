@@ -941,7 +941,7 @@ bool Service_Zudyn_co_Service_price::snk_h_step(Any& out)
         }
         rate = inner_1->returned;
         // L36: return self.base * rate
-        tmp_4 = py::dyn::mul(self->base, rate);  SNK_GC();
+        tmp_4 = py::dyn::mul(py::box(self->base), rate);  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 36);  SNK_GC();
             state = -1;
@@ -1389,9 +1389,7 @@ Generator<Any, Any, Any>* Wait::snk_u_ZuZuawait_Zu()
 // L31: def __init__(self, base):
 void Service::init_(Int base)
 {
-    SNK_DEF("__init__", 31, void);
-
-    this->base = py::stored<Any>(this, py::box(base));
+    this->base = py::stored<Int>(this, base);
 }
 
 // L34: async def price(self, item):
@@ -1738,12 +1736,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
-            SNK_ROOTS((Any) fibonacci_1, (Any) drive_1, (Any) ask_1, (Any) drive_2,
-                    (Service*) service_1, (Any) price_1, (Any) held65, (Dearer*) dearer_1,
-                    (Any) price_2, (Any) held65_2, (Any) none_1, (Any) held66, (Any) named_1,
-                    (Any) held66_2, (Any) careful_1, (Any) held79, (Any) tmp_1, (Any) held79_2,
-                    (Any) careful_2, (Any) held87, (Any) held87_2, (str) held87_3, (Any) tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
+            SNK_ROOTS((Any) fibonacci_1, (Any) drive_1, (Any) ask_1, (Any) drive_2, (Any) price_1,
+                    (Any) held65, (Any) price_2, (Any) held65_2, (Any) none_1, (Any) held66,
+                    (Any) named_1, (Any) held66_2, (Any) careful_1, (Any) held79, (Any) tmp_1,
+                    (Any) held79_2, (Any) careful_2, (Any) held87, (Any) held87_2, (str) held87_3,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (py::shadow::ErasedWide) held, (Any) run_item_1, (str) print_arg0,
                     (Any) outer_1, (Any) drive_3);
     // L63: print(drive(fibonacci(12), []))
@@ -1762,12 +1759,12 @@ void snk_h_top()
             SNK_KEEP(drive_2); SNK_CHECK_GC(64);
     py::print(drive_2);  SNK_CHECK_GC(64);
     // L65: print(drive(Service(3).price("tea"), [5]), drive(Dearer(3).price("tea"), [5]))
-    Service* service_1 = py::init(py::make<Service>(), 3);  SNK_KEEP(service_1); SNK_CHECK(65);
-    Any price_1 = service_1->price(py::box(str("tea")));  SNK_KEEP(price_1); SNK_CHECK_GC(65);
+    Any price_1 = py::init(py::make<Service>(), 3)->price(py::box(str("tea")));
+            SNK_KEEP(price_1); SNK_CHECK_GC(65);
     Any held65 = dynamic_coroutines_driven::drive(price_1, py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(held65); SNK_CHECK_GC(65);
-    Dearer* dearer_1 = py::init(py::make<Dearer>(), 3);  SNK_KEEP(dearer_1); SNK_CHECK(65);
-    Any price_2 = dearer_1->price(py::box(str("tea")));  SNK_KEEP(price_2); SNK_CHECK_GC(65);
+    Any price_2 = py::init(py::make<Dearer>(), 3)->price(py::box(str("tea")));
+            SNK_KEEP(price_2); SNK_CHECK_GC(65);
     Any held65_2 = dynamic_coroutines_driven::drive(price_2, py::box(list<Any>{py::box(Int(5))}));
             SNK_KEEP(held65_2); SNK_CHECK_GC(65);
     py::print_in_turn(held65, held65_2);  SNK_CHECK_GC(65);
@@ -1882,9 +1879,9 @@ void snk_h_top()
              static constexpr py::dyn::FuncInfo info{"<lambda>", nullptr, 0}; return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_7);
-            SNK_DROP(ask_1, careful_1, careful_2, dearer_1, drive_1, drive_2, fibonacci_1, named_1);
-            SNK_DROP(none_1, price_1, price_2, service_1, held65_2, held65, held66_2, held66);
-            SNK_DROP(held79_2, held79, held87_2, held87_3, held87, tmp_1); SNK_CHECK_GC(99);
+            SNK_DROP(ask_1, careful_1, careful_2, drive_1, drive_2, fibonacci_1, named_1, none_1);
+            SNK_DROP(price_1, price_2, held65_2, held65, held66_2, held66, held79_2, held79);
+            SNK_DROP(held87_2, held87_3, held87, tmp_1); SNK_CHECK_GC(99);
     {
         auto&& held = list<Any>{tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7};  SNK_KEEP(held);
 

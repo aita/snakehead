@@ -132,24 +132,24 @@ g 598
 599 105 lambda: next(c),
 g 601
 602 105 lambda: next(c),
-g 622
-623 105 lambda: next(c),
-g 626
-627 105 lambda: next(c),
-g 629
-630 105 lambda: next(c),
-g 632
-633 105 lambda: next(c),
-g 635
-636 105 lambda: next(c),
-g 638
-639 105 lambda: next(c),
-g 642
-643 105 lambda: next(c),
-g 661
-662 105 lambda: next(c),
-g 664
-665 105 lambda: next(c),
+g 624
+625 105 lambda: next(c),
+g 628
+629 105 lambda: next(c),
+g 631
+632 105 lambda: next(c),
+g 634
+635 105 lambda: next(c),
+g 637
+638 105 lambda: next(c),
+g 640
+641 105 lambda: next(c),
+g 644
+645 105 lambda: next(c),
+g 663
+664 105 lambda: next(c),
+g 666
+667 105 lambda: next(c),
 file dynamic_coroutines_driven.impl.cpp dynamic_coroutines_driven.py
 45 16 async def fibonacci(n: int) -> int:
 61 17 if n <= 1:
@@ -203,96 +203,95 @@ c 1269 1345 114 _dyn_co_inner_gen
 1382 11 def __await__(self):
 f 1383 1387 11 __await__
 1390 31 def __init__(self, base):
-1394 32 self.base = base
-f 1391 1395 31 __init__
-1398 34 async def price(self, item):
-f 1399 1403 34 _dyn_co_Service_price
-f 1407 1421 34 price
-1424 39 async def none():
-f 1425 1429 39 _dyn_co_Service_none
-f 1433 1445 39 none
-1448 43 async def named(cls):
-f 1449 1453 43 _dyn_co_Service_named
-f 1457 1469 43 named
-1472 48 async def price(self, item):
-f 1473 1477 48 _dyn_co_Dearer_price
-f 1481 1493 48 price
-1496 16 async def fibonacci(n: int) -> int:
-f 1497 1509 16 fibonacci
-1512 22 async def ask(name, *more, times=1, **kept):
-f 1513 1531 22 ask
-1534 52 def drive(coro, answers):
-1542 53 asked = []
-1544 54 value = None
-1545 55 while True:
-1546 56 try:
-1548 57 asked.append(coro.send(value))
-l 1547 1553
-1554 59 return e.value, asked
-l 1554 1557
-1558 56 try:
-1560 60 value = answers.pop(0)
-1564 55 while True:
-f 1535 1565 52 drive
-1568 69 async def careful():
-f 1569 1584 69 careful
-1587 90 async def twice():
-f 1588 1599 90 twice
-1602 95 async def no_awaitable():
-f 1603 1613 95 no_awaitable
-1615 114 async def inner(k):
-f 1616 1620 114 _dyn_co_inner
-f 1623 1632 114 inner
-1635 113 def outer(n):
-1639 114 async def inner(k):
-1643 117 return inner(n)
-f 1636 1645 113 outer
-1647 100 lambda: fibonacci(1).send(1),
-f 1648 1661 100 <lambda>
-1663 101 lambda: twice().send(None),
-f 1664 1676 101 <lambda>
-1678 102 lambda: no_awaitable().send(None),
-f 1679 1692 102 <lambda>
-1694 103 lambda: c.send(None),
-f 1695 1706 103 <lambda>
-1708 104 lambda: iter(c),
-f 1709 1716 104 <lambda>
-1718 105 lambda: next(c),
-f 1719 1726 105 <lambda>
-1729 0 
-1751 63 print(drive(fibonacci(12), []))
-1757 64 print(drive(ask("q", 1, 2, times=2, k=3), ["a", "b"]))
-1765 65 print(drive(Service(3).price("tea"), [5]), drive(Dearer(3).price("tea"), [5]))
-1775 66 print(drive(Service.none(), []), drive(Dearer.named(), [0]))
-1784 78 c = careful()
-1787 79 print(c.send(None), c.throw(ValueError("bad")))
-1801 80 try:
-1802 81 c.send("last")
-l 1802 1808
-1809 83 print(e.value)
-l 1809 1810
-1812 84 c = careful()
-1814 85 c.send(None)
-1819 86 c.close()
-1826 87 print(c.__name__, c.__qualname__, type(c).__name__)
-1855 99 for run in (
-g 1858
-1859 99 for run in (
-g 1863
-1864 99 for run in (
-g 1868
-1869 99 for run in (
-g 1873
-1874 99 for run in (
-g 1878
-1879 99 for run in (
-g 1883
-1884 99 for run in (
-1896 107 try:
-1898 108 print(run())
-l 1897 1901
-1903 110 print(type(e).__name__, e)
-l 1902 1906
-1911 120 print(drive(outer(4), [6]))
-f 1730 1915 1 <module>
-1919 0 
+1392 32 self.base = base
+1396 34 async def price(self, item):
+f 1397 1401 34 _dyn_co_Service_price
+f 1405 1419 34 price
+1422 39 async def none():
+f 1423 1427 39 _dyn_co_Service_none
+f 1431 1443 39 none
+1446 43 async def named(cls):
+f 1447 1451 43 _dyn_co_Service_named
+f 1455 1467 43 named
+1470 48 async def price(self, item):
+f 1471 1475 48 _dyn_co_Dearer_price
+f 1479 1491 48 price
+1494 16 async def fibonacci(n: int) -> int:
+f 1495 1507 16 fibonacci
+1510 22 async def ask(name, *more, times=1, **kept):
+f 1511 1529 22 ask
+1532 52 def drive(coro, answers):
+1540 53 asked = []
+1542 54 value = None
+1543 55 while True:
+1544 56 try:
+1546 57 asked.append(coro.send(value))
+l 1545 1551
+1552 59 return e.value, asked
+l 1552 1555
+1556 56 try:
+1558 60 value = answers.pop(0)
+1562 55 while True:
+f 1533 1563 52 drive
+1566 69 async def careful():
+f 1567 1582 69 careful
+1585 90 async def twice():
+f 1586 1597 90 twice
+1600 95 async def no_awaitable():
+f 1601 1611 95 no_awaitable
+1613 114 async def inner(k):
+f 1614 1618 114 _dyn_co_inner
+f 1621 1630 114 inner
+1633 113 def outer(n):
+1637 114 async def inner(k):
+1641 117 return inner(n)
+f 1634 1643 113 outer
+1645 100 lambda: fibonacci(1).send(1),
+f 1646 1659 100 <lambda>
+1661 101 lambda: twice().send(None),
+f 1662 1674 101 <lambda>
+1676 102 lambda: no_awaitable().send(None),
+f 1677 1690 102 <lambda>
+1692 103 lambda: c.send(None),
+f 1693 1704 103 <lambda>
+1706 104 lambda: iter(c),
+f 1707 1714 104 <lambda>
+1716 105 lambda: next(c),
+f 1717 1724 105 <lambda>
+1727 0 
+1748 63 print(drive(fibonacci(12), []))
+1754 64 print(drive(ask("q", 1, 2, times=2, k=3), ["a", "b"]))
+1762 65 print(drive(Service(3).price("tea"), [5]), drive(Dearer(3).price("tea"), [5]))
+1772 66 print(drive(Service.none(), []), drive(Dearer.named(), [0]))
+1781 78 c = careful()
+1784 79 print(c.send(None), c.throw(ValueError("bad")))
+1798 80 try:
+1799 81 c.send("last")
+l 1799 1805
+1806 83 print(e.value)
+l 1806 1807
+1809 84 c = careful()
+1811 85 c.send(None)
+1816 86 c.close()
+1823 87 print(c.__name__, c.__qualname__, type(c).__name__)
+1852 99 for run in (
+g 1855
+1856 99 for run in (
+g 1860
+1861 99 for run in (
+g 1865
+1866 99 for run in (
+g 1870
+1871 99 for run in (
+g 1875
+1876 99 for run in (
+g 1880
+1881 99 for run in (
+1893 107 try:
+1895 108 print(run())
+l 1894 1898
+1900 110 print(type(e).__name__, e)
+l 1899 1903
+1908 120 print(drive(outer(4), [6]))
+f 1728 1912 1 <module>
+1916 0 

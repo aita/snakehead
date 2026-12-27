@@ -10,8 +10,8 @@ def fibonacci(n: int) -> Any: may raise RecursionError, KeyboardInterrupt; may a
 def _dyn_co_ask(name: Any, more: Any, times: Any, kept: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes name, more, times, kept
 def ask(name: Any, _dyn_more: tuple[Any, ...], times: Any, _dyn_kept: dict[str, Any]) -> Any: may raise RecursionError; may allocate; escapes name, _dyn_more, times, _dyn_kept
 class Service: heap
-  field base: Any
-  def __init__(base: int) -> None: may raise RecursionError; noalloc; escapes base
+  field base: int
+  def __init__(base: int) -> None: noalloc; escapes base
   def _dyn_co_Service_price(item: Any) -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self, item
   def price(item: Any) -> Any: virtual; may raise RecursionError; may allocate; escapes self, item; overridden in dynamic_coroutines_driven.Dearer
   def _dyn_co_Service_none() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate
@@ -37,4 +37,4 @@ def Dearer__dyn_co_Dearer_price(self: Dearer, item: Any) -> Generator[Any, Any, 
 def _dyn_co_inner_gen(n: int, k: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes n, k
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
-cpp-interface c9e4cd3792bc6d4a037e84bdc96d2e85
+cpp-interface 280aeb0b50005f3ac83e8cfb02af970c

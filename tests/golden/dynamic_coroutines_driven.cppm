@@ -51,7 +51,7 @@ struct Wait : Object {
 struct Service : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any base{};
+    Int base{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int base);
@@ -612,7 +612,9 @@ inline const bool snk_dyn_Wait_registered_ = py::dyn::register_class(&snk_dyn_Wa
 
 // the names of class Service for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Service_fields_[] = {
-    py::dyn::any_field("base", [](Object* o) -> Any* { return &static_cast<Service*>(o)->base; }),
+    {"base", [](Object* o) -> Any { return py::box(static_cast<Service*>(o)->base); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Service*>(o)->base = py::stored<Int>(o, x); }, true},
 };
 inline const py::dyn::Param snk_dyn_Service_params0_[] = {{"base", 0, false}};
 inline const py::dyn::Param snk_dyn_Service_params1_[] = {{"item", 0, false}};
