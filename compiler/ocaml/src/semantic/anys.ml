@@ -147,6 +147,8 @@ let trial = ref false
 (* Whether an error takes every name of its function at once: after many loads, so that there are no more of
    them than functions (Front.load_program) *)
 let coarse = ref false
+(* (a trial: how many loads were taken) *)
+let loads = ref 0
 
 (* the modules whose names of [start] are in the set *)
 let started : (string, unit) Hashtbl.t = Hashtbl.create 4

@@ -12171,6 +12171,7 @@ and check_stmt_counted fs (st : A.stmt) : stmt list =
     try check_stmt_settled fs st with (Syntax.Diag.Error _ | Implicit.Pending _ | Implicit.Settled | Implicit.Unfilled _) as ex
       when (match ex with Implicit.Pending _ -> waits_for_none ex | Implicit.Unfilled _ -> !Implicit.last_chance | _ -> true) ->
       (match ex with Implicit.Unfilled (_, _, f) -> Syntax.Diag.file := f | _ -> ());
+      Implicit.left_statement st;
       incr Implicit.impure;   (* (an instance used again would not tell what failed in it) *)
       let l, msg = match ex with Syntax.Diag.Error (l, m) | Implicit.Unfilled (l, m, _) -> (l, m) | _ -> (st.sloc, Anys.cascade) in
       let where, at = if !Anys.suspect <> None || Anys.ours !Syntax.Diag.file then (!Syntax.Diag.file, l) else (file, st.sloc) in
@@ -12249,7 +12250,7 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
        | _ -> ());
       []
     | (Syntax.Diag.Error _ | Implicit.Unfilled _) as ex
-      when !Implicit.unresolved > 0 && (match ex with Implicit.Unfilled _ -> not !Implicit.in_root | _ -> true) ->
+      when Implicit.may_be_of_unknown () && (match ex with Implicit.Unfilled _ -> not !Implicit.in_root | _ -> true) ->
       (* a partial type not settled yet may be why: left out until it is, and what it is in is checked again *)
       Implicit.touch (); incr Implicit.left_out;
       if !Implicit.swallowed = None then

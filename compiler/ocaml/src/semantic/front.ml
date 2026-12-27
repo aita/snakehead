@@ -3299,12 +3299,20 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
     (* (with the solver's hints an error seldom spreads further than its own names) *)
-    Anys.coarse := !runs > (if !Flow.all_names then 60 else 30);
+    Anys.loads := !runs; Anys.coarse := !runs > (if !Flow.all_names then 60 else 30);
     Typed_loops.dropped := false;
     Late_fields.start_run (); absent_read := None; absent_ended := false;
     let as_before = Anys.kept () in
     let once_more () = as_before (); last_reach := None; last_unreached := None in
-    match load_program_once ~first:(!runs = 1) ~again ~project source with
+    let t0 = Sys.time () in
+    let told how =
+      if Sys.getenv_opt "SNAKEHEAD_LOADS" <> None then
+        prerr_endline (Printf.sprintf "load %d: %.2f s, %d failures, %d added, %d names, trial %b, %s: %s" !runs (Sys.time () -. t0) (List.length !Anys.failures) (Hashtbl.length Anys.added)
+          (Hashtbl.length Anys.names) !Anys.trial how (match !Anys.failures with (f, l, m, _) :: _ -> Printf.sprintf "%s:%d %s" f l.line (String.sub m 0 (min 60 (String.length m))) | [] -> "")) in
+    let load () = match load_program_once ~first:(!runs = 1) ~again ~project source with
+      | p -> told "ok"; p
+      | exception e -> told (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "error %s:%d %s" !Syntax.Diag.file l.line (String.sub m 0 (min 60 (String.length m))) | e -> Printexc.to_string e); raise e in
+    match load () with
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
     (* (what was one name for a field and a method are two in the next) *)
@@ -3851,7 +3859,7 @@ and load_program_once ~first ~again ~project source : program =
         | is -> { m with items = is @ m.items }) modules in
     if !Implicit.active then begin
       (* (with the solver's hints beside other errors too, which would take a load of their own) *)
-      if Hashtbl.length Anys.added = 0 || !Anys.flow_first then Implicit.run_unseen ();
+      if Implicit.several || Hashtbl.length Anys.added = 0 || !Anys.flow_first then Implicit.run_unseen ();
       Implicit.run_postponed ~go_on:(Hashtbl.length Types.mixed_mods > 0) ()
     end;
     Check.recheck_attributes ();

@@ -302,12 +302,14 @@ let readers : (string, inst list) Hashtbl.t = Hashtbl.create 64
 let waiting_made : (string * string * string) list ref = ref []
 let kept : (string * string, string) Hashtbl.t = Hashtbl.create 16   (* (record and what it is of -> names, the first made on top) *)
 
+let here () = match !stack with i :: _ -> i | [] -> !cur_root
+
 (* What [unresolved] counts: each place that met a type its record does not say yet, newest first *)
-type wait = { mutable waits : bool }
+type wait = { mutable waits : bool; of_ : string; by : inst }
 let waiting : wait list ref = ref []
 let waits_for : (string, wait) Hashtbl.t = Hashtbl.create 16
 let wait key =
-  let w = { waits = true } in
+  let w = { waits = true; of_ = key; by = here () } in
   incr unresolved;
   waiting := w :: !waiting;
   Hashtbl.add waits_for key w
@@ -315,10 +317,26 @@ let wait key =
 let wait_ends key =
   List.iter (fun w -> if w.waits then (w.waits <- false; decr unresolved)) (Hashtbl.find_all waits_for key)
 
+(* Whether an error may be of a type not known yet (a trial: from the load SNAKEHEAD_ERRORS_AFTER on; before it, any while there is one). Of a
+   local's only in the function that has it, in those that called it (its result may hold the type) and in those given
+   such a type; of any other's, a field's or a parameter's, everywhere *)
+let after = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_ERRORS_AFTER") int_of_string_opt) ~default:24
+let by_function () = !Anys.loads > after && Hashtbl.length Anys.trees > 0
+let mentions_waiting : (ty -> bool) ref = ref (fun _ -> true)
+let may_be_of_unknown () =
+  !unresolved > 0 && (not (by_function ()) || begin
+      let i = here () in
+      List.exists (fun (_, t) -> !mentions_waiting t) i.args
+      || begin
+        let seen = Hashtbl.create 16 in
+        let rec calls (c : inst) = c == i || (not (Hashtbl.mem seen c.key) && (Hashtbl.replace seen c.key (); List.exists calls c.callers)) in
+        List.exists (fun w -> w.waits && (not (String.starts_with ~prefix:"local@" w.of_) || calls w.by)) !waiting
+      end
+    end)
+
 (* How often each has changed in this run *)
 let changes : (string, int) Hashtbl.t = Hashtbl.create 64
 
-let here () = match !stack with i :: _ -> i | [] -> !cur_root
 
 let note_reader ?(by = here ()) k =
   if !local then
@@ -346,7 +364,7 @@ let checks_one key =
   end
 
 let note_caller (i : inst) =
-  if !local then begin
+  if !local || by_function () then begin
     let c = here () in
     match i.callers with d :: _ when d == c -> () | l -> i.callers <- c :: l
   end
@@ -565,13 +583,59 @@ let replayed key (e : entry) ~(fields : (cls * field) list) ~(done_ : cls list) 
     p.fdone <- List.rev_append done_ p.fdone
   | [] -> ()
 
+(* -- the functions no call reached, several in a run (a trial) ------------------------------
+
+   A statement that failed or settled a record is checked again later, and may then call, with types, a function that no
+   call has reached: such a function waits for another run. Which they are is told by names alone: those the
+   statement mentions, those that functions, methods and constructors of such names mention, and so on. *)
+let several = Sys.getenv_opt "SNAKEHEAD_SEVERAL_UNSEEN" <> None
+let mentioned : (string, (string, unit) Hashtbl.t) Hashtbl.t = Hashtbl.create 64   (* by a function's name (a class's: its __init__'s) *)
+let mentioned_in : A.module_ list ref = ref []
+let waits : (string, unit) Hashtbl.t = Hashtbl.create 64   (* the names that a statement left out may yet call *)
+let mentions into (s : A.stmt) =
+  let module W = Syntax.Ast_walk in
+  let rec expr (e : A.expr) =
+    (match e.desc with A.Name n | A.Attribute (_, n) -> Hashtbl.replace into n () | _ -> ());
+    List.iter expr (W.children e) in
+  let rec stmt (s : A.stmt) =
+    List.iter expr (W.own_exprs s);
+    List.iter (List.iter stmt) (W.blocks s);
+    match s.s with A.FunctionDef f -> List.iter stmt f.body | A.ClassDef c -> List.iter stmt c.cbody | _ -> () in
+  stmt s
+let left_statement (s : A.stmt) =
+  if several && !active then begin
+    let trees = Hashtbl.fold (fun _ (_, m) acc -> m :: acc) Anys.trees [] in
+    if not (List.compare_lengths trees !mentioned_in = 0 && List.for_all2 ( == ) trees !mentioned_in) then begin
+      mentioned_in := trees;
+      Hashtbl.reset mentioned;
+      List.iter (fun (fn : Anys.fn) ->
+          let name = match fn.cls with Some c when fn.f.fname = "__init__" -> c | _ -> fn.f.fname in
+          let into = match Hashtbl.find_opt mentioned name with Some t -> t | None -> let t = Hashtbl.create 16 in Hashtbl.replace mentioned name t; t in
+          List.iter (mentions into) fn.f.body) (Anys.functions ())
+    end;
+    let own = Hashtbl.create 16 in
+    mentions own s;
+    let rec reach n = if not (Hashtbl.mem waits n) then begin
+        Hashtbl.replace waits n ();
+        Option.iter (Hashtbl.iter (fun m () -> reach m)) (Hashtbl.find_opt mentioned n)
+      end in
+    Hashtbl.iter (fun n () -> reach n) own
+  end
+
 (* Those no call reached: one after the other, as each may call others with types *)
 let rec run_unseen () =
   run_postponed ~last:false ~go_on:true ();
-  if !Anys.failures = [] && not !settled_some then
+  if several || !Anys.failures = [] && not !settled_some then
     match List.partition (fun (k, _) -> Hashtbl.mem called k) (List.rev !unseen) with
     | _, [] -> ()
-    | _, (_, f) :: rest -> unseen := List.rev rest; root f; run_unseen ()
+    | _, rest ->
+      let may_wait k = match List.rev (String.split_on_char '.' k) with
+        | "__init__" :: c :: _ -> Hashtbl.mem waits c
+        | n :: _ -> Hashtbl.mem waits n
+        | [] -> false in
+      match List.partition (fun (k, _) -> several && may_wait k) rest with
+      | _, [] -> ()
+      | waiting, (_, f) :: rest -> unseen := List.rev (waiting @ rest); root f; run_unseen ()
 
 let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's) *)
 
@@ -586,7 +650,7 @@ let assume_appended () =
   found <> []
 
 let reset_run () =
-  unseen := []; all_declared := false; Hashtbl.reset partial_vars;
+  Hashtbl.reset waits; unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
   Hashtbl.reset instances; Hashtbl.reset done_of; Hashtbl.reset parts; Hashtbl.reset appended; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues; functions := []; Hashtbl.reset group_calls;
   Hashtbl.reset readers; Hashtbl.reset changes; checked := 0; waiting_made := []; Hashtbl.reset kept; Hashtbl.reset defined_by; declared := []; waiting := []; Hashtbl.reset waits_for; left_out := 0; passing := []; waiting_fields := []; again := 0; cur_root := no_root;
@@ -647,6 +711,8 @@ let rec mentions_placeholder (t : ty) =
   | TFunc (ps, r) -> List.exists mentions_placeholder (r :: ps)
   | TGen (a, b, c) -> List.exists mentions_placeholder [ a; b; c ]
   | _ -> false
+
+let () = mentions_waiting := mentions_placeholder
 
 (* The parameter placeholder an unannotated parameter is declared with, outside an instance. *)
 let param_placeholder = TVar "?param"
