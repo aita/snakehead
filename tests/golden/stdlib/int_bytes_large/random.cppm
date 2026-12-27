@@ -124,11 +124,7 @@ struct Random : Object {
     list<Int> _weighted(Int n, Optional<list<double>> weights, Optional<list<double>> cum_weights,
             Int k);
 
-<<<<<<< HEAD
-    template <class T> T choice(list<T> seq);
-=======
     template <class T> SNK_SMALL T choice(list<T> seq);
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
 
     template <class T> void shuffle(list<T> x);
 

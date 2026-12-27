@@ -5,8 +5,7 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// Hints that count as none: of a type that cannot be made here, and of one that the function itself
-//         contradicts.
+// Hints that count as none: of a type that cannot be made here.
 module;
 
 #include "snakehead/check.hpp"
@@ -24,8 +23,8 @@ using py::Any, py::Generator, py::Int, py::Object, py::list, py::str;
 
 export namespace snk::dynamic_hints_dropped {
 
-// L27: @dataclass
-// L28: class Row:
+// L12: @dataclass
+// L13: class Row:
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -41,7 +40,7 @@ struct Row : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L35: class Tray:
+// L20: class Tray:
 struct Tray : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -49,19 +48,19 @@ struct Tray : Object {
     Any xs{};
     Any dyn_attrs_{};
 
-    // L36: def __init__(self, xs: list[int]) -> None:
+    // L21: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);
 
-    // L40: def any_big(self, xs: Iterable[Optional[int]]) -> bool:
+    // L25: def any_big(self, xs: Iterable[Optional[int]]) -> bool:
     bool any_big(Any xs);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any t{};
 inline Row* r{};
+inline Tray* t{};
 
-// L48: def gen(xs) -> Iterable[Optional[int]]:
+// L33: def gen(xs) -> Iterable[Optional[int]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct gen final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -70,7 +69,7 @@ struct gen final : Generator<Any, py::NoneType, py::NoneType> {
     static constexpr bool holds_exc = false;
     list<Int> xs;
     Int x;
-    Any snk_h_boolop_50_14;
+    Any snk_h_boolop_35_14;
     list<Int> x_seq_1;
     py::iterator_of<list<Int>> x_it_1;
     bool tmp_1;
@@ -93,23 +92,17 @@ struct gen final : Generator<Any, py::NoneType, py::NoneType> {
 // L8: def half(xs: range) -> range:
 SNK_SMALL Any half(Any xs);
 
-// L12: def nothing_given(n) -> int:
-SNK_SMALL Any nothing_given(Int n);
-
-// L17: def another() -> int:
-SNK_SMALL str another();
-
-// L21: def rebound(n: int) -> str:
-SNK_SMALL str rebound(Int n);
-
-// L44: def kept(x: float, n: int) -> float:
+// L29: def kept(x: float, n: int) -> float:
 SNK_SMALL double kept(double x, Int n);
+
+// L38: def grouped(xs):
+Any grouped(list<Int> xs);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, t);
     py::trace(tracer, r);
+    py::trace(tracer, t);
 }
 
 // dynamic_hints_dropped.py's top, which the initialisation runs.
@@ -119,9 +112,10 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Hints that count as none: of a type that cannot be made here, and of one that the function
-//         itself contradicts.""" from collections.abc import Iterable from dataclasses import
-//         dataclass
+// L48: print(grouped([1, 2]), grouped([1, 2, 3, 4])) print(half(range(10))) r = Row("a", range(2),
+//         ["x", None]) r.notes.append(1) print(r, r == Row("a", range(2), ["x", None], [1])) t =
+//         Tray([1, 5]) print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
+//         print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
 void snk_h_start();
 
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
@@ -149,8 +143,9 @@ inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<Any>>(list<Any>())
         : py::dyn::to_list(a[3])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Row>(), a0_, a[1], a[2], a3_)));
-        }, "Row.__init__", 131, snk_dyn_Row_data_, 4, &py::dyn::clone_object<Row>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Row>(), a0_, a[1], a[2], a3_))); }, "Row.__init__", 131,
+        snk_dyn_Row_data_, 4, &py::dyn::clone_object<Row>};
 inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 
 // the names of class Tray for dynamic code (snakehead::dyn::ClassTable)
@@ -178,7 +173,7 @@ inline const py::dyn::ClassTable snk_dyn_Tray_{&Tray::descriptor, snk_dyn_Tray_f
          const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Tray>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tray>(), a0_))); },
         "Tray.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tray>};
 inline const bool snk_dyn_Tray_registered_ = py::dyn::register_class(&snk_dyn_Tray_);
 

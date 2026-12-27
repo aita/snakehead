@@ -260,10 +260,7 @@ void snk_h_top()
     }
     // L60: kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
     Any snk_u_4 = dynamic_array::g->data;  SNK_KEEP(snk_u_4);
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 3; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 3, 1);  SNK_KEEP(comp); SNK_GC();
     py::array<Int> tmp_5 = py::array_of_list<Int, 'i'>(comp);  SNK_KEEP(tmp_5); SNK_CHECK_GC(60);
     Any snk_u_5 = py::box(tmp_5);  SNK_KEEP(snk_u_5); SNK_GC();
     dynamic_array::kept = py::stored_global<dict<str, Any>>(
@@ -299,6 +296,7 @@ void snk_h_top()
                     SNK_DROP(held63, held63_2, held63_4, held63_5); SNK_CHECK(63);
         }
     }
+            SNK_CHECK(61);
     // L64: print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
     Any snk_u_6 = dynamic_array::g->data;  SNK_KEEP(snk_u_6);
     Any item_1{};

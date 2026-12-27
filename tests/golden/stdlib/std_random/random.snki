@@ -74,8 +74,4 @@ def paretovariate(alpha: float) -> float: may raise IndexError, OverflowError, Z
 def weibullvariate(alpha: float, beta: float) -> float: may raise IndexError, OverflowError, ZeroDivisionError, ValueError; may allocate
 def binomialvariate(n: int, p: float) -> int: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, KeyboardInterrupt, RecursionError; may allocate; escapes n
 def $init() -> None: may raise ValueError, IndexError; may allocate
-<<<<<<< HEAD
-cpp-interface 2296bb54f3b519557fdc9c41035fa505
-=======
 cpp-interface a4699d4fd2a2216676cd91e10c964d53
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88

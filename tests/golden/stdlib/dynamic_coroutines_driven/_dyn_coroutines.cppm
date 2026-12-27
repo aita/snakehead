@@ -112,8 +112,9 @@ inline const py::dyn::ClassTable snk_dyn_coroutine_{&coroutine::descriptor,
         [](Object* o) -> Any* { return &static_cast<coroutine*>(o)->dyn_attrs_; },
         snk_dyn_coroutine_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<coroutine>(), a[0], a[1]))); },
-        "coroutine.__init__", 0, nullptr, 0, &py::dyn::clone_object<coroutine>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<coroutine>(), a[0], a[1]))); }, "coroutine.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<coroutine>};
 inline const bool snk_dyn_coroutine_registered_ = py::dyn::register_class(&snk_dyn_coroutine_);
 
 }  // namespace snk::_dyn_coroutines

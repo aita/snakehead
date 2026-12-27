@@ -510,7 +510,7 @@ const py::GcType Other_::gc_type{sizeof(Other_), &py::trace_object<Other_>, null
         &Other_::descriptor};
 const py::Descriptor Other_::descriptor{"json._encode._Other", &Exception::descriptor,
         &Other_::gc_type, "json._encode", py::type_id("json._encode", "_Other"), py::Kind::Class,
-        py::DescFlags::complete, py::object_offset_of<Other_>, 2,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Other_>, 2,
         py::ancestors<BaseException, Exception>, &Other_Zutable_};
 
 void PlainEncoder::trace_fields(py::Tracer& t) const
@@ -528,7 +528,8 @@ const py::GcType PlainEncoder::gc_type{sizeof(PlainEncoder), &py::trace_object<P
         nullptr, false, 0, &PlainEncoder::descriptor};
 const py::Descriptor PlainEncoder::descriptor{"json._encode.PlainEncoder", nullptr,
         &PlainEncoder::gc_type, "json._encode", py::type_id("json._encode", "PlainEncoder"),
-        py::Kind::Class, py::DescFlags::closed | py::DescFlags::complete,
+        py::Kind::Class,
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
         py::object_offset_of<PlainEncoder>, 0, nullptr, &PlainEncoder_table_};
 
 }  // namespace snk::json::_encode

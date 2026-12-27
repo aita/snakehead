@@ -90,7 +90,7 @@ Any on_one_path(bool flag);
 // L36: def in_a_loop():
 Any in_a_loop();
 
-template <class T> Any targets(list<T> pairs);
+template <class T> SNK_SMALL Any targets(list<T> pairs);
 
 template <> inline Any targets<std::pair<Int, Int>>(list<std::pair<Int, Int>> pairs)
 {

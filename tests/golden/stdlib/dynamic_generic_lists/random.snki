@@ -56,8 +56,4 @@ class _Shared(Random): heap
   def random() -> float: noalloc
 def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError; may allocate; escapes start, stop, step
 def $init() -> None: may raise ValueError, IndexError; may allocate
-<<<<<<< HEAD
-cpp-interface 4592e9c032aeed573acaf960ae7037b7
-=======
 cpp-interface 3182cc7c71716cafdafb1be31b345750
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88

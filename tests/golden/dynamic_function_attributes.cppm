@@ -128,46 +128,8 @@ inline const py::dyn::ClassTable snk_dyn_Has_{&Has::descriptor, nullptr, 0, null
         snk_dyn_Has_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Has*>(o)->dyn_attrs_; },
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-<<<<<<< HEAD
          return py::box(static_cast<const Object*>(py::make<Has>())); }, "Has", 0, nullptr, 0,
         &py::dyn::clone_object<Has>};
 inline const bool snk_dyn_Has_registered_ = py::dyn::register_class(&snk_dyn_Has_);
-=======
-         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
-        &py::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-
-// the names of class Fast for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Fast_fields_[] = {
-    {"fast", [](Object* o) -> Any { return py::box(static_cast<Fast*>(o)->fast); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
-        py::set_field(static_cast<Fast*>(o), &Fast::fast, &Fast::fields_set_, 0) = x; }, true,
-        nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Fast*>(o), &Fast::fields_set_,
-        0); }},
-};
-inline const py::dyn::Param snk_dyn_Fast_params0_[] = {{"fast", 0, false}};
-inline const py::dyn::Method snk_dyn_Fast_methods_[] = {
-    {"__init__", snk_dyn_Fast_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bool(a[0]); if (py::raised()) return Any();
-        static_cast<Fast*>(o)->init_(a0_); return Any(); }},
-    {"run", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Fast*>(o)->run()); }},
-    {"quick", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Fast*>(o)->quick()); }},
-};
-inline const py::dyn::Param snk_dyn_Fast_init_[] = {{"fast", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Fast_{&Fast::descriptor, snk_dyn_Fast_fields_, 1,
-        snk_dyn_Fast_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Fast*>(o)->dyn_attrs_; }, snk_dyn_Fast_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_bool(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Fast>(), a0_))); },
-        "Fast.__init__", 0, nullptr, 0, &py::dyn::clone_object<Fast>};
-inline const bool snk_dyn_Fast_registered_ = py::dyn::register_class(&snk_dyn_Fast_);
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
 
 }  // namespace snk::dynamic_function_attributes

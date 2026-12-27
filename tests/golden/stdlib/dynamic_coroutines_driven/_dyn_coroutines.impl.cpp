@@ -177,9 +177,7 @@ Any awaited(Any x)
     //          x._snk_state = 2   # (from here on the one that awaits it has it)
     //          return x._snk_gen
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(tmp_1); SNK_CHECK(55);
-    bool tmp_2 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {tmp_1, py::box(&coroutine::descriptor)}));  SNK_CHECK(55);
+    bool tmp_2 = py::dyn::is_same(tmp_1, py::box(&coroutine::descriptor));  SNK_CHECK(55);
     if (tmp_2) {
         // L56: if x._snk_state != 0:
         //          if x._snk_state == 2:
@@ -253,6 +251,6 @@ const py::GcType coroutine::gc_type{sizeof(coroutine), &py::trace_object<corouti
         0, &coroutine::descriptor};
 const py::Descriptor coroutine::descriptor{"_dyn_coroutines.coroutine", nullptr,
         &coroutine::gc_type, "_dyn_coroutines", py::type_id("_dyn_coroutines", "coroutine"),
-        py::Kind::Class, 0, py::object_offset_of<coroutine>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<coroutine>};
 
 }  // namespace snk::_dyn_coroutines

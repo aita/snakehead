@@ -6,7 +6,6 @@
 // does not read like the Python.
 module;
 
-#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -57,10 +56,7 @@ void ascii85()
     bytes tmp_10 = py::bytes_literal<"      ">();  SNK_KEEP(tmp_10); SNK_GC();
     bytes tmp_11 = py::bytes_literal<"\377">() * 9;  SNK_KEEP(tmp_11); SNK_GC();
     bytes tmp_12 = py::bytes_literal<"www.python.org">();  SNK_KEEP(tmp_12); SNK_GC();
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t elt = 0; elt < 255; elt++) {  SNK_GC();
-        comp.append(py::small(elt));
-    }
+    list<Int> comp = py::range_list(0, 255, 1);  SNK_KEEP(comp); SNK_GC();
     bytes tmp_13 = bytes::of_ints(comp);  SNK_KEEP(tmp_13); SNK_DROP(comp); SNK_CHECK_GC(11);
     bytes tmp_14 = py::bytes_literal<"\000\000\000\000    \000\000\000\000x">();
             SNK_KEEP(tmp_14); SNK_GC();
@@ -96,7 +92,8 @@ void ascii85()
                                         if (back.slice(0, py::len(data)) != data ||
                                                 py::small(py::len(back).value() -
                                                 py::len(data).value()) !=
-                                                (pad ? Int(py::mod64(-py::len(data).value(), 4))
+                                                (pad
+                                                ? py::small(py::mod64(-py::len(data).value(), 4))
                                                 : Int(0))) {
                                             py::print("wrong", data, text, back);
                                         }

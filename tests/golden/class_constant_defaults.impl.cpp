@@ -112,7 +112,8 @@ void Walk::trace_fields(py::Tracer&) const {}
 
 const py::GcType Walk::gc_type{sizeof(Walk), nullptr, nullptr, false, 0, &Walk::descriptor};
 const py::Descriptor Walk::descriptor{"Walk", nullptr, &Walk::gc_type, "__main__",
-        py::type_id("__main__", "Walk"), py::Kind::Class, 0, py::object_offset_of<Walk>};
+        py::type_id("__main__", "Walk"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Walk>};
 
 void Below::trace_fields(py::Tracer& t) const
 {
@@ -122,7 +123,7 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), nullptr, Walk::gc_type.finalize, false, 0,
         &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Walk::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Walk>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Walk>};
 
 }  // namespace snk::class_constant_defaults

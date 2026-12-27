@@ -731,34 +731,8 @@ list<Int> Random::_sample_indices(Int n, Int k)
     Int j;  SNK_KEEP(j);
     if (n <= setsize) {
         // L311: pool = list(range(n))
-<<<<<<< HEAD
-        list<Int> comp;  SNK_KEEP(comp);
-        const bool comp_own_1 = comp.unshared();
-        Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
-        Int elt_to_1 = n;  SNK_KEEP(elt_to_1);
-        std::int64_t elt_a_1 = 0;
-        std::int64_t elt_b_1 = 0;
-        bool elt_cut_1 = false;
-        py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
-                SNK_KEEP(elt_from_1, elt_to_1);
-        if (elt_cut_1) {
-            py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
-                    SNK_KEEP(elt_range_1);
-            Int elt_big_1;  SNK_KEEP(elt_big_1);
-            for (; elt_range_1.next(elt_big_1); ) {
-                        SNK_KEEP(elt_big_1); SNK_KEEP_MOVED(elt_range_1);
-                comp.append(elt_big_1, py::Asked{comp_own_1});
-            }
-        } else {
-            for (std::int64_t elt = elt_a_1; elt < elt_b_1; elt++) {
-                comp.append(elt, py::Asked{comp_own_1});
-            }
-        }
-        list<Int> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
-=======
         list<Int> comp = py::range_list(0, n, 1);
         list<Int> pool = comp;  SNK_KEEP(pool);
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
         // L312: for i in range(k):
         //           j = self._randbelow(n - i)
         //           result.append(pool[j])

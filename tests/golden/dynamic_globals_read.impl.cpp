@@ -19,8 +19,7 @@ import snakehead;
 namespace snk::dynamic_globals_read {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::KeyError, py::NameError, py::TypeError, py::fn, py::list,
-        py::str;
+using py::Any, py::Int, py::KeyError, py::NameError, py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_globals_read.py";
 
@@ -254,18 +253,15 @@ Any run(Any cases)
     Any case_ = py::dyn::unbound();
     Any obj = py::dyn::unbound();
     Any count = py::dyn::unbound();
-            SNK_ROOTS(cases, out_, case_, obj, count, (Any) _dyn_case_21_4, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) _dyn_global_1,
-                    (std::pair<Any, Any>) values_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(cases, out_, case_, obj, count, (Any) _dyn_case_21_4, (py::dyn::Loop) loop_1,
+                    (Any) _dyn_global_1, (std::pair<Any, Any>) values_1, (Any) tmp_1, (Any) tmp_2);
     out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     Any _dyn_case_21_4;  SNK_KEEP(_dyn_case_21_4);
     // L21: for case in cases:
     //          obj, count = globals()[case]
     //          out.append((obj, range(count)))
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {cases}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_case_21_4)) {  SNK_KEEP(_dyn_case_21_4); SNK_GC_POLL(21);
+    py::dyn::Loop loop_1 = py::dyn::loop(cases);  SNK_KEEP(loop_1); SNK_CHECK_GC(21);
+    while (loop_1.next(_dyn_case_21_4)) {  SNK_KEEP(_dyn_case_21_4); SNK_GC_POLL(21);
         case_ = _dyn_case_21_4;  SNK_KEEP(case_);
         // L22: obj, count = globals()[case]
         Any _dyn_global_1 = dynamic_globals_read::_dyn_global(case_, Any(), py::box(false),
@@ -275,13 +271,13 @@ Any run(Any cases)
         obj = values_1.first;  SNK_KEEP(obj);
         count = values_1.second;  SNK_KEEP(count);
         // L23: out.append((obj, range(count)))
-        Any tmp_2 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_2); SNK_CHECK(23);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "range", {count});
-                SNK_KEEP(tmp_3); SNK_DROP(_dyn_global_1, values_1); SNK_CHECK(23);
-        py::dyn::callmethod(site_append_2, tmp_2, {py::box(std::pair<Any, Any>{obj, tmp_3})});
-                SNK_DROP(tmp_2, tmp_3); SNK_CHECK(23);
+        Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(23);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "range", {count});
+                SNK_KEEP(tmp_2); SNK_DROP(_dyn_global_1, values_1); SNK_CHECK(23);
+        py::dyn::callmethod(site_append_2, tmp_1, {py::box(std::pair<Any, Any>{obj, tmp_2})});
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK(23);
     }
-            SNK_KEEP(_dyn_case_21_4); SNK_CHECK(21);
+            SNK_DROP(_dyn_case_21_4, case_, cases, count, loop_1, obj); SNK_CHECK_GC(21);
     return out_;
 }
 

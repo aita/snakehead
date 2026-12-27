@@ -25,4 +25,4 @@ class DictBase: heap
   def update(other: Any, _dyn_kwds: dict[str, Any]) -> None: virtual; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes other, _dyn_kwds; overridden in _dyn_vars.ObjectDict
 def _fill(d: Any, other: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes d, other
 def $init() -> None: may allocate
-cpp-interface 8c420fb45c7c4a46b804094b12a856c2
+cpp-interface d00a9300944aca33a210784c3e8c07c5

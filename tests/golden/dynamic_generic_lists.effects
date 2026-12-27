@@ -77,12 +77,7 @@ choice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 $init: may raise ValueError, IndexError; may allocate: line 12 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
 [dynamic_generic_lists.py]
 D.__init__: may raise IndexError; may allocate: line 5 allocates a Random object (it escapes: stored in a field at line 5)
-<<<<<<< HEAD
-D.pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 6 runs a dynamic operation, which may do anything
-D.mix: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 runs a dynamic operation, which may do anything
-=======
 D.pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 6 calls Random.$own_6_choice_Random, which runs a dynamic operation, which may do anything (line 363)
 D.mix: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 calls Random.$own_7_shuffle_Random, which calls Random.shuffle, which calls Random._randbelow, which calls Random.getrandbits, which may allocate a big int (line 189)
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
 $init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 3 calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)
 $start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 3 calls $init, which calls $init, which allocates a _Shared object (it escapes: stored in a module variable at line 623) (line 623)

@@ -1,49 +1,46 @@
 snakehead-sourcemap 1
 file dynamic_hints_dropped.cppm dynamic_hints_dropped.py
-29 28 class Row:
-45 35 class Tray:
-66 48 def gen(xs) -> Iterable[Optional[int]]:
+28 13 class Row:
+44 20 class Tray:
+65 33 def gen(xs) -> Iterable[Optional[int]]:
+g 160
+161 33 def gen(xs) -> Iterable[Optional[int]]:
 g 165
-166 48 def gen(xs) -> Iterable[Optional[int]]:
-g 170
-171 48 def gen(xs) -> Iterable[Optional[int]]:
+166 33 def gen(xs) -> Iterable[Optional[int]]:
 file dynamic_hints_dropped.impl.cpp dynamic_hints_dropped.py
-36 36 def __init__(self, xs: list[int]) -> None:
-41 37 self.span: range = range(len(xs))
-45 38 self.xs = xs
-f 37 48 36 __init__
-51 40 def any_big(self, xs: Iterable[Optional[int]]) -> bool:
-56 41 return any(x > 3 for x in xs if x)
-l 60 76
-l 77 83
-f 52 85 40 any_big
-100 49 for x in xs:
-106 50 yield x or None
-c 91 120 48 gen
-147 8 def half(xs: range) -> range:
-152 9 return xs[: len(xs) // 2]
-f 148 158 8 half
-161 12 def nothing_given(n) -> int:
-165 13 if n > 5:
-166 14 return n
-168 13 if n > 5:
-f 162 169 12 nothing_given
-172 17 def another() -> int:
-174 18 return "a str"
-178 21 def rebound(n: int) -> str:
-182 22 text: int = "abc"
-184 23 text = text * n
-186 24 return text
-f 179 187 21 rebound
-190 44 def kept(x: float, n: int) -> float:
-192 45 return x
-196 0 
-215 53 print(half(range(10)), nothing_given(3), nothing_given(7), another(), rebound(2))
-226 54 r = Row("a", range(2), ["x", None])
-231 55 r.notes.append(1)
-233 56 print(r, r == Row("a", range(2), ["x", None], [1]))
-244 57 t = Tray([1, 5])
-248 58 print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
-277 59 print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
-f 197 287 1 <module>
-291 0 
+35 21 def __init__(self, xs: list[int]) -> None:
+40 22 self.span: range = range(len(xs))
+44 23 self.xs = xs
+f 36 47 21 __init__
+50 25 def any_big(self, xs: Iterable[Optional[int]]) -> bool:
+55 26 return any(x > 3 for x in xs if x)
+l 58 72
+l 73 79
+f 51 81 25 any_big
+96 34 for x in xs:
+102 35 yield x or None
+c 87 116 33 gen
+143 8 def half(xs: range) -> range:
+148 9 return xs[: len(xs) // 2]
+f 144 154 8 half
+157 29 def kept(x: float, n: int) -> float:
+159 30 return x
+163 38 def grouped(xs):
+169 39 out: list[list[bytes]] = [[bytes([x])] for x in xs]
+186 40 while len(out) > 2:
+190 41 more = []
+194 42 for ys in out[1:]:
+199 43 more.append(ys + [xs[0]])
+206 44 out = more
+208 45 return out
+f 164 209 38 grouped
+212 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))
+229 49 print(half(range(10)))
+234 50 r = Row("a", range(2), ["x", None])
+239 51 r.notes.append(1)
+241 52 print(r, r == Row("a", range(2), ["x", None], [1]))
+252 53 t = Tray([1, 5])
+256 54 print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
+266 55 print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
+f 213 275 1 <module>
+279 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))

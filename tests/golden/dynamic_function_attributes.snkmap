@@ -3,96 +3,72 @@ file dynamic_function_attributes.cppm dynamic_function_attributes.py
 28 61 class Has:
 86 46 def start(at):
 file dynamic_function_attributes.impl.cpp dynamic_function_attributes.py
-<<<<<<< HEAD
 27 0 
-l 35 45
-l 46 58
-f 28 62 0 _dyn_attr_bench$data$of
-l 73 83
-l 84 96
-f 66 100 0 _dyn_attr_bench$runs$of
-l 111 124
-l 125 137
-f 104 141 0 _dyn_attr_count$n$of
-l 152 162
-l 163 175
-f 145 179 0 _dyn_attr_count$of$of
-l 190 204
-l 205 217
-f 183 221 0 _dyn_attr_fib$cache$of
-228 5 def bench(n):
-236 6 if bench.data is None:
-241 7 bench.data = list(range(n))
-248 8 bench.runs += 1
-256 9 return sum(bench.data), bench.runs
-f 229 266 5 bench
-269 17 def fib(n):
-273 18 """With its results kept."""
-279 19 if n in fib.cache:
-285 20 return fib.cache[n]
-293 21 fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
-312 22 return r
-f 270 313 17 fib
-316 34 def count():
-320 35 count.n += 1
-331 36 return count.n
-f 317 334 34 count
-336 46 def start(at):
-341 47 count.n, count.of = at, "outer"
-f 337 346 46 start
-349 45 def outer():
-353 46 def start(at):
-355 49 start(4)
-357 50 return count()
-f 350 359 45 outer
-362 57 def shadowed(count):
-368 58 return count.n
-f 363 370 57 shadowed
-373 0 
-397 12 bench.data = None
-399 13 bench.runs = 0
-402 14 print(bench(3), bench(9))
-409 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
-417 26 try:
-418 27 fib(3)
-l 418 419
-421 29 print(e)
-l 420 423
-425 30 fib.cache = {}
-431 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-446 39 try:
-447 40 count()
-l 447 448
-450 42 print(e)
-l 449 452
-454 53 count.of = None
-457 54 print(outer(), count(), count.of, count.n)
-465 62 n = "its own"
-470 65 print(shadowed(Has()), [count() for _ in range(3)])
-488 66 for count.n in (10, 20):
-503 67 print(count())
-f 374 507 1 <module>
-511 0 
-=======
-24 9 def run(self):
-26 10 return "A.run"
-30 18 def __init__(self, fast):
-36 19 if fast:
-38 20 self.run = self.quick
-45 21 self.fast = fast
-f 31 46 18 __init__
-49 23 def run(self):
-51 24 return "slow"
-55 26 def quick(self):
-57 27 return "quick"
-61 4 def other(self):
-65 5 return "other"
-f 62 66 4 other
-69 0 
-82 14 run = other
-g 88
-89 14 run = other
-94 30 print(A().run(), B().run(), Fast(True).run(), Fast(False).run())
-f 70 114 1 <module>
-118 0 
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
+l 34 42
+l 43 53
+f 28 55 0 _dyn_attr_bench$data$of
+l 65 73
+l 74 84
+f 59 86 0 _dyn_attr_bench$runs$of
+l 96 107
+l 108 118
+f 90 120 0 _dyn_attr_count$n$of
+l 130 138
+l 139 149
+f 124 151 0 _dyn_attr_count$of$of
+l 161 173
+l 174 184
+f 155 186 0 _dyn_attr_fib$cache$of
+193 5 def bench(n):
+201 6 if bench.data is None:
+206 7 bench.data = list(range(n))
+213 8 bench.runs += 1
+221 9 return sum(bench.data), bench.runs
+f 194 231 5 bench
+234 17 def fib(n):
+238 18 """With its results kept."""
+244 19 if n in fib.cache:
+250 20 return fib.cache[n]
+258 21 fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
+277 22 return r
+f 235 278 17 fib
+281 34 def count():
+285 35 count.n += 1
+296 36 return count.n
+f 282 299 34 count
+301 46 def start(at):
+306 47 count.n, count.of = at, "outer"
+f 302 311 46 start
+314 45 def outer():
+318 46 def start(at):
+320 49 start(4)
+322 50 return count()
+f 315 324 45 outer
+327 57 def shadowed(count):
+333 58 return count.n
+f 328 335 57 shadowed
+338 0 
+362 12 bench.data = None
+364 13 bench.runs = 0
+367 14 print(bench(3), bench(9))
+374 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+382 26 try:
+383 27 fib(3)
+l 383 384
+386 29 print(e)
+l 385 388
+390 30 fib.cache = {}
+396 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+411 39 try:
+412 40 count()
+l 412 413
+415 42 print(e)
+l 414 417
+419 53 count.of = None
+422 54 print(outer(), count(), count.of, count.n)
+430 62 n = "its own"
+435 65 print(shadowed(Has()), [count() for _ in range(3)])
+453 66 for count.n in (10, 20):
+468 67 print(count())
+f 339 472 1 <module>
+476 0 

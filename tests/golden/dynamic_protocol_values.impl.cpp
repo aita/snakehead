@@ -354,8 +354,8 @@ void Both::trace_fields(py::Tracer& t) const
 const py::GcType Both::gc_type{sizeof(Both), &py::trace_object<Both>, Goes::gc_type.finalize, false,
         0, &Both::descriptor};
 const py::Descriptor Both::descriptor{"Both", &Goes::descriptor, &Both::gc_type, "__main__",
-        py::type_id("__main__", "Both"), py::Kind::Class, 0, py::object_offset_of<Both>, 1,
-        py::ancestors<Goes>};
+        py::type_id("__main__", "Both"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Both>, 1, py::ancestors<Goes>};
 
 void Unmarked::trace_fields(py::Tracer& t) const
 {
@@ -415,7 +415,7 @@ void RunnerY::trace_fields(py::Tracer& t) const
 const py::GcType RunnerY::gc_type{sizeof(RunnerY), &py::trace_object<RunnerY>,
         Runner::gc_type.finalize, false, 0, &RunnerY::descriptor};
 const py::Descriptor RunnerY::descriptor{"RunnerY", &Runner::descriptor, &RunnerY::gc_type,
-        "__main__", py::type_id("__main__", "RunnerY"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "RunnerY"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<RunnerY>, 1, py::ancestors<Runner>};
 
 void NoStop::trace_fields(py::Tracer& t) const
@@ -433,7 +433,7 @@ void Nominal::trace_fields(py::Tracer& t) const
 const py::GcType Nominal::gc_type{sizeof(Nominal), &py::trace_object<Nominal>,
         Goes::gc_type.finalize, false, 0, &Nominal::descriptor};
 const py::Descriptor Nominal::descriptor{"Nominal", &Goes::descriptor, &Nominal::gc_type,
-        "__main__", py::type_id("__main__", "Nominal"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Nominal"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Nominal>, 1, py::ancestors<Goes>};
 
 void NominalX::trace_fields(py::Tracer& t) const
@@ -445,8 +445,8 @@ void NominalX::trace_fields(py::Tracer& t) const
 const py::GcType NominalX::gc_type{sizeof(NominalX), &py::trace_object<NominalX>,
         HasX::gc_type.finalize, false, 0, &NominalX::descriptor};
 const py::Descriptor NominalX::descriptor{"NominalX", &HasX::descriptor, &NominalX::gc_type,
-        "__main__", py::type_id("__main__", "NominalX"), py::Kind::Class, 0,
-        py::object_offset_of<NominalX>, 1, py::ancestors<HasX>};
+        "__main__", py::type_id("__main__", "NominalX"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NominalX>, 1, py::ancestors<HasX>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

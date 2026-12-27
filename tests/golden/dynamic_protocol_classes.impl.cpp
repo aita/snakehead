@@ -68,26 +68,13 @@ void snk_h_top()
             {py::box(&HasArea::descriptor), py::box(str("area")), py::box(str("")),
             py::box(false)});  SNK_CHECK_GC(7);
 
-<<<<<<< HEAD
     // L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None))
-    Any total_1 = dynamic_protocol_classes::total(
-            list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
-            SNK_KEEP(total_1); SNK_CHECK(31);
-    Any either_1 = dynamic_protocol_classes::either(py::box(Int(1)));
-            SNK_KEEP(either_1); SNK_CHECK_GC(31);
-    Any either_2 = dynamic_protocol_classes::either(py::box(str("a")));
-            SNK_KEEP(either_2); SNK_CHECK_GC(31);
-    Any either_3 = dynamic_protocol_classes::either(Any());  SNK_KEEP(either_3); SNK_CHECK_GC(31);
-    py::print(total_1, either_1, either_2, either_3);
-            SNK_DROP(either_1, either_2, either_3, total_1); SNK_CHECK_GC(31);
-=======
     Int total_1 = dynamic_protocol_classes::total(
             list<Square*>{py::init(py::make<Square>(), 2), py::init(py::make<Square>(), 3)});
-            SNK_KEEP(total_1); SNK_CHECK_GC(31);
+            SNK_KEEP(total_1); SNK_CHECK(31);
     py::print(total_1, dynamic_protocol_classes::either(py::box(Int(1))),
             dynamic_protocol_classes::either(py::box(str("a"))),
             dynamic_protocol_classes::either(Any()));  SNK_CHECK_GC(31);
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88
     dynamic_protocol_classes::m = py::stored_global<Movie*>(
             py::make<Movie>(py::KeyOrder<2>{0, 1}, "Alien", 1979));
     py::print(dynamic_protocol_classes::m->year, dynamic_protocol_classes::m->title);

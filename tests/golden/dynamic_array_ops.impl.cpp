@@ -406,8 +406,8 @@ std::pair<list<Any>, Any> growing()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any b = py::dyn::unbound();
-            SNK_ROOTS(b, (list<Any>) out_, (Any) x, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Int) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(b, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1, (Int) tmp_1,
+                    (Any) tmp_2);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(b); SNK_CHECK_GC(225);
@@ -417,22 +417,20 @@ std::pair<list<Any>, Any> growing()
     //           out.append(x)
     //           if len(b) < 5:
     //               b.append(x * 2)
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {b}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(227);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(227);
+    py::dyn::Loop loop_1 = py::dyn::loop(b);  SNK_KEEP(loop_1); SNK_CHECK_GC(227);
+    while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(227);
         out_.append(x);  SNK_CHECK(228);
         // L229: if len(b) < 5:
         //           b.append(x * 2)
-        Int tmp_2 = py::dyn::len(b);  SNK_KEEP(tmp_2); SNK_CHECK(229);
-        if (tmp_2 < 5) {
+        Int tmp_1 = py::dyn::len(b);  SNK_KEEP(tmp_1); SNK_CHECK(229);
+        if (tmp_1 < 5) {
             // L230: b.append(x * 2)
-            Any tmp_3 = py::dyn::method_there(site_append_1, b);  SNK_KEEP(tmp_3); SNK_CHECK(230);
-            Any tmp_4 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(230);
-            py::dyn::callmethod(site_append_2, tmp_3, {tmp_4});  SNK_DROP(tmp_3); SNK_CHECK(230);
+            Any tmp_2 = py::dyn::method_there(site_append_1, b);  SNK_KEEP(tmp_2); SNK_CHECK(230);
+            Any tmp_3 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(230);
+            py::dyn::callmethod(site_append_2, tmp_2, {tmp_3});  SNK_DROP(tmp_2); SNK_CHECK(230);
         }
     }
-            SNK_KEEP(x); SNK_CHECK(227);
+            SNK_DROP(loop_1, x); SNK_CHECK_GC(227);
     return {out_, b};
 }
 
@@ -1002,8 +1000,7 @@ Any lambda_closure_38::operator()()
     SNK_DEF("<lambda>", 154, Any);
 
     // L154: [1 for x in [a] if (lambda v: v)(x) is a]
-    list<Any> comp;
-            SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Any) x, (Any) snk_u, (Any) snk_u_1);
+    list<Any> comp;  SNK_ROOTS(comp, (py::shadow::ErasedWide) held, (Any) x, (Any) snk_u);
     // L154: [1 for x in [a] if (lambda v: v)(x) is a]
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 154);  SNK_GC();
@@ -1014,9 +1011,8 @@ Any lambda_closure_38::operator()()
             Any snk_u = lambda_closure_37{}(x);  SNK_KEEP(snk_u);
             SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
                     "name 'a' is not defined"), 154);
-            Any snk_u_1 = dynamic_array_ops::a;  SNK_KEEP(snk_u_1);
-            bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {snk_u, snk_u_1}));
-                    SNK_DROP(snk_u, snk_u_1); SNK_CHECK(154);
+            Any snk_u_1 = dynamic_array_ops::a;
+            bool tmp_1 = py::dyn::is_same(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(154);
             if (tmp_1) {
                 comp.append(py::box(Int(1)));  SNK_CHECK(154);
             }
@@ -1442,28 +1438,27 @@ Any lambda_closure_68::operator()()
     static constinit const py::dyn::Site site_index_2{"index"};
     static constinit const py::dyn::Site site_count_1{"count"};
     static constinit const py::dyn::Site site_count_2{"count"};
-            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7);
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
     // L261: (a.index(E()), a.count(E()), E() in a)
 
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 261);  SNK_GC();
     Any tmp_1 = py::dyn::method_there(site_index_1, dynamic_array_ops::a);
             SNK_KEEP(tmp_1); SNK_CHECK(261);
-    Any tmp_2 = py::box(py::make<E>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(261);
-    Any tmp_3 = py::dyn::callmethod(site_index_2, tmp_1, {tmp_2});  SNK_KEEP(tmp_3); SNK_CHECK(261);
-    SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
-            "name 'a' is not defined"), 261);  SNK_GC();
-    Any tmp_4 = py::dyn::method_there(site_count_1, dynamic_array_ops::a);
-            SNK_KEEP(tmp_4); SNK_CHECK(261);
-    Any tmp_5 = py::box(py::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK_GC(261);
-    Any tmp_6 = py::dyn::callmethod(site_count_2, tmp_4, {tmp_5});  SNK_KEEP(tmp_6); SNK_CHECK(261);
-    Any tmp_7 = py::box(py::make<E>());  SNK_KEEP(tmp_7); SNK_CHECK(261);
+    Any tmp_2 = py::dyn::callmethod(site_index_2, tmp_1, {py::box(py::make<E>())});
+            SNK_KEEP(tmp_2); SNK_CHECK(261);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 261);  SNK_GC(); SNK_GC();
-    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_7, dynamic_array_ops::a}));
-            SNK_DROP(tmp_1, tmp_2, tmp_4, tmp_5, tmp_7); SNK_CHECK_GC(261);
-    return py::box(std::tuple<Any, Any, Any>{tmp_3, tmp_6, py::box(tmp_8)});
+    Any tmp_3 = py::dyn::method_there(site_count_1, dynamic_array_ops::a);
+            SNK_KEEP(tmp_3); SNK_CHECK(261);
+    Any tmp_4 = py::dyn::callmethod(site_count_2, tmp_3, {py::box(py::make<E>())});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(261);
+    Any tmp_5 = py::box(py::make<E>());  SNK_KEEP(tmp_5); SNK_CHECK(261);
+    SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
+            "name 'a' is not defined"), 261);  SNK_GC(); SNK_GC();
+    bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_5, dynamic_array_ops::a}));
+            SNK_DROP(tmp_1, tmp_3, tmp_5); SNK_CHECK_GC(261);
+    return py::box(std::tuple<Any, Any, Any>{tmp_2, tmp_4, py::box(tmp_6)});
 }
 
 Any lambda_closure_69::operator()()
@@ -1514,8 +1509,7 @@ Any lambda_closure_70::operator()()
     Any tmp_6 = py::dyn::getslice(dynamic_array_ops::a, Any(), Any(), Any());
             SNK_KEEP(tmp_6); SNK_CHECK_GC(268);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "type", {tmp_6});  SNK_KEEP(tmp_7); SNK_CHECK_GC(268);
-    bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_5, tmp_7}));
-            SNK_CHECK_GC(268);
+    bool tmp_8 = py::dyn::is_same(tmp_5, tmp_7);  SNK_CHECK_GC(268);
     Any tmp_9 = py::box(
             py::line_arg(tmp_8));  SNK_KEEP(tmp_9);
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
@@ -2559,8 +2553,8 @@ void I::trace_fields(py::Tracer& t) const
 const py::GcType I::gc_type{sizeof(I), &py::trace_object<I>, nullptr, false, 0, &I::descriptor};
 const py::Descriptor I::descriptor{"I", nullptr, &I::gc_type, "__main__",
         py::type_id("__main__", "I"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<I>, 0, nullptr,
-        &I_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<I>, 0, nullptr, &I_table_};
 
 void F::trace_fields(py::Tracer& t) const
 {
@@ -2570,8 +2564,8 @@ void F::trace_fields(py::Tracer& t) const
 const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, nullptr, false, 0, &F::descriptor};
 const py::Descriptor F::descriptor{"F", nullptr, &F::gc_type, "__main__",
         py::type_id("__main__", "F"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<F>, 0, nullptr,
-        &F_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<F>, 0, nullptr, &F_table_};
 
 void E::trace_fields(py::Tracer& t) const
 {

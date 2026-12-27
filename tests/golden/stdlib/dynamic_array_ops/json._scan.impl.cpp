@@ -343,7 +343,7 @@ Any Scanner::number(Int start, str missing)
     // L152: pos = pos + 1 if data[pos] == 48 else self.digits(pos)
     Int value_1;  SNK_KEEP(value_1);
     if (data[pos] == 48) {
-        value_1 = Int(pos.value() + 1);  SNK_KEEP(value_1);
+        value_1 = py::small(pos.value() + 1);  SNK_KEEP(value_1);
     } else {
         Int digits_1 = digits(pos);  SNK_CHECK(152);
         value_1 = digits_1;  SNK_KEEP(value_1);
@@ -927,7 +927,7 @@ const py::GcType ScanError::gc_type{sizeof(ScanError), &py::trace_object<ScanErr
         0, &ScanError::descriptor};
 const py::Descriptor ScanError::descriptor{"json._scan.ScanError", &Exception::descriptor,
         &ScanError::gc_type, "json._scan", py::type_id("json._scan", "ScanError"), py::Kind::Class,
-        py::DescFlags::complete, py::object_offset_of<ScanError>, 2,
+        py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<ScanError>, 2,
         py::ancestors<BaseException, Exception>, &ScanError_table_};
 
 void Scanner::trace_fields(py::Tracer& t) const
@@ -945,7 +945,7 @@ const py::GcType Scanner::gc_type{sizeof(Scanner), &py::trace_object<Scanner>, n
         &Scanner::descriptor};
 const py::Descriptor Scanner::descriptor{"json._scan.Scanner", nullptr, &Scanner::gc_type,
         "json._scan", py::type_id("json._scan", "Scanner"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<Scanner>, 0, nullptr,
-        &Scanner_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<Scanner>, 0, nullptr, &Scanner_table_};
 
 }  // namespace snk::json::_scan

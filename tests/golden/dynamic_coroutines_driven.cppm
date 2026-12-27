@@ -54,7 +54,7 @@ struct Service : Object {
     Any base{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any base);
+    SNK_SMALL void init_(Int base);
 
     SNK_SMALL Generator<Any, Any, Any>* _dyn_co_Service_price(Any item);
 
@@ -85,8 +85,6 @@ struct Dearer : Service {
 
 inline Any c{};
 inline Any run{};
-inline Any _dyn_run_99_0{};
-inline bool snk_h_set_Zudyn_run_99_0{};
 inline bool snk_h_set_run{};
 
 }  // namespace snk::dynamic_coroutines_driven
@@ -102,9 +100,9 @@ struct _dyn_co_fibonacci final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Int n;
+    Any snk_h_from_it;
     Any returned_1;
     Any returned_2;
-    Any snk_h_from_it;
     Any fibonacci_1;
     Any awaited_1;
     Any tmp_1;
@@ -185,10 +183,10 @@ struct _dyn_co_careful final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    Any operand_1;
-    Any returned_1;
     Any snk_h_from_it;
     ValueError* e = nullptr;
+    str operand_1;
+    Any returned_1;
     str tmp_3;
     Any awaited_2;
     Any tmp_4;
@@ -240,9 +238,9 @@ struct _dyn_co_twice final : Generator<Any, Any, Any> {
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
     Any c;
+    Any snk_h_from_it;
     Any returned_1;
     Any returned_2;
-    Any snk_h_from_it;
     Any fibonacci_1;
     Any awaited_1;
     Any tmp_1;
@@ -395,8 +393,8 @@ struct Service_Zudyn_co_Service_named final : Generator<Any, Any, Any> {
     static inline constinit const py::dyn::Site site_name_1{"__name__"};
     Service* snk_h_class_object = nullptr;
     Any operand_1;
-    Any returned_1;
     Any snk_h_from_it;
+    Any returned_1;
     Any tmp_1;
     Any awaited_1;
     Any tmp_2;
@@ -428,8 +426,8 @@ struct Dearer_Zudyn_co_Dearer_price final : Generator<Any, Any, Any> {
     void close_dropped() override { py::close_generator(this); }
     Dearer* self = nullptr;
     Any item;
-    Any returned_1;
     Any snk_h_from_it;
+    Any returned_1;
     Any price_1;
     Any awaited_1;
     Any tmp_1;
@@ -464,7 +462,7 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    Any n;
+    Int n;
     Any k;
     Any returned_1;
     Any snk_h_from_it;
@@ -474,7 +472,7 @@ struct _dyn_co_inner_gen final : Generator<Any, Any, Any> {
     Any tmp_3;
     Generator<Any, Any, Any>* inner_1 = nullptr;
 
-    _dyn_co_inner_gen(Any n, Any k);
+    _dyn_co_inner_gen(Int n, Any k);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Any& out);
@@ -513,7 +511,7 @@ SNK_SMALL Any no_awaitable();
 
 // L114: async def inner(k):
 struct _dyn_co_inner_closure_6 {
-    Any n;
+    Int n;
     Generator<Any, Any, Any>* operator()(Any k);
 
     void trace_fields(py::Tracer& t) const;
@@ -528,7 +526,7 @@ struct inner_closure_7 {
 };
 
 // L113: def outer(n):
-Any outer(Any n);
+Any outer(Int n);
 
 // L100: lambda:
 struct lambda_closure_0 {
@@ -577,7 +575,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, c);
     py::trace(tracer, run);
-    py::trace(tracer, _dyn_run_99_0);
 }
 
 // dynamic_coroutines_driven.py's top, which the initialisation runs.
@@ -609,7 +606,7 @@ inline const py::dyn::ClassTable snk_dyn_Wait_{&Wait::descriptor, snk_dyn_Wait_f
         snk_dyn_Wait_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Wait*>(o)->dyn_attrs_; }, snk_dyn_Wait_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Wait>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wait>(), a[0]))); },
         "Wait.__init__", 0, nullptr, 0, &py::dyn::clone_object<Wait>};
 inline const bool snk_dyn_Wait_registered_ = py::dyn::register_class(&snk_dyn_Wait_);
 
@@ -622,8 +619,9 @@ inline const py::dyn::Param snk_dyn_Service_params1_[] = {{"item", 0, false}};
 inline const py::dyn::Param snk_dyn_Service_params2_[] = {{"item", 0, false}};
 inline const py::dyn::Method snk_dyn_Service_methods_[] = {
     {"__init__", snk_dyn_Service_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Service*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Service*>(o)->init_(a0_); return Any(); }},
     {"_dyn_co_Service_price", snk_dyn_Service_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::dyn::from_generator(static_cast<Service*>(o)->_dyn_co_Service_price(a[0])); }},
@@ -649,8 +647,9 @@ inline const py::dyn::ClassTable snk_dyn_Service_{&Service::descriptor, snk_dyn_
         snk_dyn_Service_methods_, 7, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Service*>(o)->dyn_attrs_; },
         snk_dyn_Service_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Service>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Service>(), a0_))); },
         "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Service>};
 inline const bool snk_dyn_Service_registered_ = py::dyn::register_class(&snk_dyn_Service_);
 
@@ -668,8 +667,9 @@ inline const py::dyn::Method snk_dyn_Dearer_methods_[] = {
 inline const py::dyn::Param snk_dyn_Dearer_init_[] = {{"base", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Dearer_{&Dearer::descriptor, nullptr, 0,
         snk_dyn_Dearer_methods_, 2, nullptr, 0, nullptr, snk_dyn_Dearer_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Dearer>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Dearer>(), a0_))); },
         "Service.__init__", 0, nullptr, 0, &py::dyn::clone_object<Dearer>};
 inline const bool snk_dyn_Dearer_registered_ = py::dyn::register_class(&snk_dyn_Dearer_);
 

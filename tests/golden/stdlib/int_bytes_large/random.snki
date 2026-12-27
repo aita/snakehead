@@ -54,8 +54,4 @@ def seed(a: int | None) -> None: may allocate
 def getrandbits(k: int) -> int: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate
 def randbytes(n: int) -> bytes: may raise ValueError, OverflowError, IndexError, MemoryError; may allocate; escapes n
 def $init() -> None: may raise ValueError, IndexError; may allocate
-<<<<<<< HEAD
-cpp-interface 6a670ad1e7b1f877508ae60c87aa2027
-=======
 cpp-interface ac5f5171d8b899e4927fc922a696acbb
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88

@@ -288,7 +288,7 @@ inline const py::dyn::ClassTable snk_dyn_WithX_{&WithX::descriptor, snk_dyn_With
         snk_dyn_WithX_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<WithX*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<WithX>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<WithX>()))); },
         "WithX.__init__", 0, nullptr, 0, &py::dyn::clone_object<WithX>};
 inline const bool snk_dyn_WithX_registered_ = py::dyn::register_class(&snk_dyn_WithX_);
 
@@ -330,8 +330,8 @@ inline const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, nullptr, 0, sn
         1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_; },
         nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Late>()))); }, "Late.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<Late>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Late>()))); },
+        "Late.__init__", 0, nullptr, 0, &py::dyn::clone_object<Late>};
 inline const bool snk_dyn_Late_registered_ = py::dyn::register_class(&snk_dyn_Late_);
 
 // the names of class Runner for dynamic code (snakehead::dyn::ClassTable)
@@ -407,7 +407,7 @@ inline const py::dyn::Param snk_dyn_NominalX_init_[] = {{"x", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_NominalX_{&NominalX::descriptor, snk_dyn_NominalX_fields_,
         1, snk_dyn_NominalX_methods_, 1, nullptr, 0, nullptr, snk_dyn_NominalX_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<NominalX>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NominalX>(), a[0]))); },
         "NominalX.__init__", 0, nullptr, 0, &py::dyn::clone_object<NominalX>};
 inline const bool snk_dyn_NominalX_registered_ = py::dyn::register_class(&snk_dyn_NominalX_);
 

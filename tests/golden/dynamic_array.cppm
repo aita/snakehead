@@ -129,7 +129,7 @@ inline const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shap
         [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Shape>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a[0]))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
 inline const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_Shape_);
 
@@ -173,8 +173,9 @@ inline const py::dyn::ClassTable snk_dyn_Grid_{&Grid::descriptor, snk_dyn_Grid_f
         ? static_cast<Optional<list<Any>>>(Optional<list<Any>>{py::nothing})
         : py::dyn::to_union<Optional<list<Any>>>(a[2], "list[Any] | None"));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Grid>(), a0_, a1_, a2_))); },
-        "Grid.__init__", 0, nullptr, 0, &py::dyn::clone_object<Grid>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Grid>(), a0_, a1_, a2_))); }, "Grid.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Grid>};
 inline const bool snk_dyn_Grid_registered_ = py::dyn::register_class(&snk_dyn_Grid_);
 
 }  // namespace snk::dynamic_array

@@ -230,7 +230,8 @@ void chain::trace_fields(py::Tracer& t) const
 const py::GcType chain::gc_type{sizeof(chain), &py::trace_object<chain>, nullptr, false, 0,
         &chain::descriptor};
 const py::Descriptor chain::descriptor{"itertools.chain", nullptr, &chain::gc_type, "itertools",
-        py::type_id("itertools", "chain"), py::Kind::Class, 0, py::object_offset_of<chain>};
+        py::type_id("itertools", "chain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<chain>};
 
 void _chained::trace_fields(py::Tracer& t) const
 {

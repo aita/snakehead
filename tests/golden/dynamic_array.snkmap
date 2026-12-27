@@ -64,9 +64,10 @@ l 249 254
 256 59 print(e)
 l 255 258
 262 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
-272 61 for name, v in kept.items():
-282 62 v.append(9)
-285 63 print(name, v, len(v), v[-1], sum(v))
-303 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
-f 147 315 1 <module>
-319 20 a = canvas(3, 2, 7)
+269 61 for name, v in kept.items():
+279 62 v.append(9)
+282 63 print(name, v, len(v), v[-1], sum(v))
+299 61 for name, v in kept.items():
+301 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
+f 147 313 1 <module>
+317 20 a = canvas(3, 2, 7)

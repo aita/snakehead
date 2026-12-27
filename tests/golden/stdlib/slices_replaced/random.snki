@@ -55,8 +55,4 @@ def randrange(start: int, stop: int | None, step: int) -> int: may raise TypeErr
 def _snk_choice_of_range(start: int, stop: int, step: int) -> int: may raise ValueError, ZeroDivisionError, IndexError, OverflowError, MemoryError; may allocate
 def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueError, MemoryError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-<<<<<<< HEAD
-cpp-interface 35e2bf80ca445913f6663870ccdc97f3
-=======
 cpp-interface 31ee7719d8f52d5db7dcf3ce7c32ed17
->>>>>>> eb2095e7f7878f639ea0b99d3e5b82b3c0e8fb88

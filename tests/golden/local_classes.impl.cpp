@@ -7,95 +7,195 @@
 // Classes defined in the functions of typed code.
 module;
 
+#include <cstdint>
+#include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module local_classes;
 
 import snakehead;
+import functools;
 
 namespace snk::local_classes {
 
 namespace py = snakehead;
-using py::Int, py::list, py::str;
+using py::Int, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "local_classes.py";
 
 // (the __init__ @dataclass generates)
-void snk_u_totalZpZllocalsZgZpSum::init_(Int n)
+void snk_u_totalZpZflocalsZgZpSum::init_(Int n)
 {
     this->n = py::stored<Int>(this, n);
 }
 
-// L11: def add(self, other: "Sum") -> "Sum":
-SNK_SMALL snk_u_totalZpZllocalsZgZpSum* snk_u_totalZpZllocalsZgZpSum::add(
-        snk_u_totalZpZllocalsZgZpSum* other)
+// L12: def add(self, other: "Sum") -> "Sum":
+SNK_SMALL snk_u_totalZpZflocalsZgZpSum* snk_u_totalZpZflocalsZgZpSum::add(
+        snk_u_totalZpZflocalsZgZpSum* other)
 {
     SNK_ROOTS_IN(py::ctx(), this, other);
 
-    return py::init_rooted(py::make<snk_u_totalZpZllocalsZgZpSum>(), this->n + other->n);
+    return py::init_rooted(py::make<snk_u_totalZpZflocalsZgZpSum>(), this->n + other->n);
 }
 
-// L23: def __init__(self, name: str) -> None:
-SNK_SMALL void snk_u_ShelfZpsizesZpZllocalsZgZpBook::init_(str name)
+// L24: def __init__(self, name: str) -> None:
+SNK_SMALL void snk_u_ShelfZpsizesZpZflocalsZgZpBook::init_(str name)
 {
     this->name = py::stored<str>(this, name);
 }
 
-// L26: def __repr__(self) -> str:
-SNK_SMALL str snk_u_ShelfZpsizesZpZllocalsZgZpBook::repr_()
+// L27: def __repr__(self) -> str:
+SNK_SMALL str snk_u_ShelfZpsizesZpZflocalsZgZpBook::repr_()
 {
-    SNK_DEF("__repr__", 26, str);
+    SNK_DEF("__repr__", 27, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this);
     return py::format("<", this->name, ">");
 }
 
-// L21: def sizes(self, names: list[str]) -> list[str]:
+// L22: def sizes(self, names: list[str]) -> list[str]:
 list<str> Shelf::sizes(list<str> names)
 {
-    SNK_DEF("sizes", 21, list<str>);
+    SNK_DEF("sizes", 22, list<str>);
 
-    list<snk_u_ShelfZpsizesZpZllocalsZgZpBook*> comp;
-            SNK_ROOTS(names, comp, (str) n, (list<snk_u_ShelfZpsizesZpZllocalsZgZpBook*>) books,
-                    (list<str>) comp_2, (snk_u_ShelfZpsizesZpZllocalsZgZpBook*) b,
-                    (snk_u_ShelfZpsizesZpZllocalsZgZpBook*) item_1);
+    list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*> comp;
+            SNK_ROOTS(names, comp, (str) n, (list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*>) books,
+                    (list<str>) comp_2, (snk_u_ShelfZpsizesZpZflocalsZgZpBook*) b,
+                    (snk_u_ShelfZpsizesZpZflocalsZgZpBook*) item_1);
 
-    for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(29);
+    for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(30);
 
 
-        comp.append(py::init(py::make<snk_u_ShelfZpsizesZpZllocalsZgZpBook>(), n));
+        comp.append(py::init(py::make<snk_u_ShelfZpsizesZpZflocalsZgZpBook>(), n));
     }
             SNK_DROP(names);
 
-    list<snk_u_ShelfZpsizesZpZllocalsZgZpBook*> books = comp;  SNK_KEEP(books); SNK_DROP(comp);
-    // L30: return [repr(b) for b in books] + [type(books[0]).__name__]
+    list<snk_u_ShelfZpsizesZpZflocalsZgZpBook*> books = comp;  SNK_KEEP(books); SNK_DROP(comp);
+    // L31: return [repr(b) for b in books] + [type(books[0]).__name__]
     list<str> comp_2;  SNK_KEEP(comp_2);
-    for (snk_u_ShelfZpsizesZpZllocalsZgZpBook* b : books) {  SNK_KEEP(b); SNK_GC_POLL(30);
-        str tmp_1 = str(repr_text(b));  SNK_CHECK(30);
+    for (snk_u_ShelfZpsizesZpZflocalsZgZpBook* b : books) {  SNK_KEEP(b); SNK_GC_POLL(31);
+        str tmp_1 = str(repr_text(b));  SNK_CHECK(31);
         comp_2.append(tmp_1);
     }
-    snk_u_ShelfZpsizesZpZllocalsZgZpBook* item_1 = nullptr;
-    SNK_REQUIRE(books.item(0, item_1), 30);  SNK_KEEP(item_1); SNK_DROP(books);
+    snk_u_ShelfZpsizesZpZflocalsZgZpBook* item_1 = nullptr;
+    SNK_REQUIRE(books.item(0, item_1), 31);  SNK_KEEP(item_1); SNK_DROP(books);
     return comp_2 + list<str>{py::type_attr_name(py::type_of(item_1))};
 }
 
-// L6: def total(xs: list[int]) -> int:
+// L36: @cache def of(self, x: int) -> int:
+SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(
+        Int x)
+{
+    SNK_DEF("of", 36, Int);
+
+    py::print("of", x);  SNK_CHECK(38);
+    return x * x;
+}
+
+// L36: cache def of(self, x: int) -> int:
+SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::of(Int x)
+{
+    SNK_DEF("of", 36, Int);  SNK_ROOTS((Int) cached_squaresZpZflocalsZgZpSquareZd_of_1);
+
+    // L36: cache
+    Int cached_squaresZpZflocalsZgZpSquareZd_of_1 =
+            local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, this, x);
+            SNK_KEEP(cached_squaresZpZflocalsZgZpSquareZd_of_1); SNK_CHECK_GC(36);
+    return cached_squaresZpZflocalsZgZpSquareZd_of_1;
+}
+
+// L7: def total(xs: list[int]) -> int:
 Int total(list<Int> xs)
 {
-    SNK_DEF("total", 6, Int);
-    SNK_ROOTS(xs, (py::stack<snk_u_totalZpZllocalsZgZpSum>) sum_obj,
-            (py::stack<snk_u_totalZpZllocalsZgZpSum>) sum_obj_1,
-            (snk_u_totalZpZllocalsZgZpSum*) out_, (Int) x);
+    SNK_DEF("total", 7, Int);
+    SNK_ROOTS(xs, (py::stack<snk_u_totalZpZflocalsZgZpSum>) sum_obj,
+            (py::stack<snk_u_totalZpZflocalsZgZpSum>) sum_obj_1,
+            (snk_u_totalZpZflocalsZgZpSum*) out_, (Int) x);
 
-    py::stack<snk_u_totalZpZllocalsZgZpSum> sum_obj;  SNK_KEEP(sum_obj);
-    py::stack<snk_u_totalZpZllocalsZgZpSum> sum_obj_1;  SNK_KEEP(sum_obj_1);
+    py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj;  SNK_KEEP(sum_obj);
+    py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj_1;  SNK_KEEP(sum_obj_1);
 
-    snk_u_totalZpZllocalsZgZpSum* out_ = py::init_rooted(sum_obj.make(), 0);
+    snk_u_totalZpZflocalsZgZpSum* out_ = py::init_rooted(sum_obj.make(), 0);
             SNK_KEEP(out_); SNK_GC();
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(16);
         out_ = out_->add(py::init_rooted(sum_obj_1.make(), x));  SNK_KEEP(out_);
     }
     return out_->n;
+}
+
+// L36: e def of(self, x: int) -> int:
+Int snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(Int how, snk_u_squaresZpZflocalsZgZpSquare* self,
+        Int x)
+{
+    SNK_LIB_FRAME(Int);
+
+    std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int> key =
+            std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int>{how, self, x};
+            SNK_ROOTS_IN(py::ctx(), self, x, key, (Int) item_1);
+    if (local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of.contains(key)) {
+        local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of += 1;
+        local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of =
+                py::stored_global<Int>(local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of);
+        // L36: cache
+        Int item_1{};
+        SNK_REQUIRE(local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of.item(key, item_1),
+                36);  SNK_KEEP(item_1);
+        return item_1;
+    }
+    local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of += 1;
+    local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of =
+            py::stored_global<Int>(local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of);
+    Int result = self->snk_u_Zucached_local_classes_23_squaresZpZflocalsZgZpSquare_of(x);
+            SNK_CHECK(36);
+    local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of.set(key, result);
+    return result;
+}
+
+// L36: def of(self, x: int) -> int:
+Int snk_h_value_squaresZpZflocalsZgZpSquareZd_of(snk_u_squaresZpZflocalsZgZpSquare* self, Int x)
+{
+    SNK_LIB_FRAME(Int);
+
+    // L36: cache
+    Int cached_squaresZpZflocalsZgZpSquareZd_of_1 =
+            local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, self, x);
+            SNK_CHECK(36);
+    return cached_squaresZpZflocalsZgZpSquareZd_of_1;
+}
+
+// L36: def of(self, x: int) -> int:
+::snk::functools::CacheInfo* snk_h_info_squaresZpZflocalsZgZpSquareZd_of()
+{
+    return py::init_rooted(py::make<::snk::functools::CacheInfo>(),
+            local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of,
+            local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of,
+            Optional<Int>{py::nothing},
+            py::len(local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of));
+}
+
+// L36: def of(self, x: int) -> int:
+void snk_h_clear_squaresZpZflocalsZgZpSquareZd_of()
+{
+    local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of.clear();
+    local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of = 0;
+    local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of = 0;
+}
+
+// L34: def squares(n: int) -> int:
+SNK_SMALL Int squares(Int n)
+{
+    SNK_DEF("squares", 34, Int);
+
+    snk_u_squaresZpZflocalsZgZpSquare* s = py::make<snk_u_squaresZpZflocalsZgZpSquare>();
+            SNK_ROOTS(n, s, (Int) cached_squaresZpZflocalsZgZpSquareZd_of_1);
+    // L42: return s.of(n) + s.of(n)
+    Int cached_squaresZpZflocalsZgZpSquareZd_of_1 =
+            local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, s, n);
+            SNK_KEEP(cached_squaresZpZflocalsZgZpSquareZd_of_1); SNK_CHECK_GC(42);
+    Int cached_squaresZpZflocalsZgZpSquareZd_of_2 =
+            local_classes::snk_h_cached_squaresZpZflocalsZgZpSquareZd_of(3, s, n);  SNK_CHECK(42);
+    return cached_squaresZpZflocalsZgZpSquareZd_of_1 + cached_squaresZpZflocalsZgZpSquareZd_of_2;
 }
 
 // local_classes.py's top, which the initialisation runs.
@@ -105,14 +205,20 @@ void snk_h_top()
     SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Int) total_1, (list<str>) sizes_1);
 
     py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of =
+            py::stored_global<dict<std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int>, Int>>(
+            dict<std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int>, Int>());  SNK_GC();
+    local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of = 0;
+    local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of = 0;
 
-    // L33: print(total([1, 2, 3]))
-    Int total_1 = local_classes::total(list<Int>{1, 2, 3});  SNK_KEEP(total_1); SNK_CHECK_GC(33);
-    py::print(total_1);  SNK_CHECK_GC(33);
-    // L34: print(Shelf().sizes(["a", "bc"]))
+    // L45: print(total([1, 2, 3]), squares(3))
+    Int total_1 = local_classes::total(list<Int>{1, 2, 3});  SNK_KEEP(total_1); SNK_CHECK(45);
+    Int squares_1 = local_classes::squares(3);  SNK_CHECK(45);
+    py::print(total_1, squares_1);  SNK_CHECK_GC(45);
+    // L46: print(Shelf().sizes(["a", "bc"]))
     list<str> sizes_1 = shelf_obj.make()->sizes(list<str>{"a", "bc"});
-            SNK_KEEP(sizes_1); SNK_CHECK_GC(34);
-    py::print(sizes_1);  SNK_DROP(sizes_1); SNK_CHECK_GC(34);
+            SNK_KEEP(sizes_1); SNK_CHECK_GC(46);
+    py::print(sizes_1);  SNK_DROP(sizes_1); SNK_CHECK_GC(46);
 }
 
 // The module's initialisation (local_classes.py's top): it runs once, at the first import of the
@@ -124,40 +230,63 @@ void snk_h_init()
         return;
     }
     done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
+    }
     snk_h_top();
     if (py::raised()) {
         done = false;
     }
 }
 
-// L33: print(total([1, 2, 3])) print(Shelf().sizes(["a", "bc"]))
+// L1: """Classes defined in the functions of typed code.""" from dataclasses import dataclass from
+//         functools import cache def total(xs: list[int]) -> int:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    local_classes::snk_h_init();  SNK_CHECK(33);
+    local_classes::snk_h_init();  SNK_CHECK(1);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void snk_u_totalZpZllocalsZgZpSum::trace_fields(py::Tracer& t) const
+void snk_u_totalZpZflocalsZgZpSum::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(snk_u_totalZpZllocalsZgZpSum, "total.<locals>.Sum", "__main__");
+const py::GcType snk_u_totalZpZflocalsZgZpSum::gc_type{sizeof(snk_u_totalZpZflocalsZgZpSum),
+        &py::trace_object<snk_u_totalZpZflocalsZgZpSum>, nullptr, false, 0,
+        &snk_u_totalZpZflocalsZgZpSum::descriptor};
+const py::Descriptor snk_u_totalZpZflocalsZgZpSum::descriptor{"total.<locals>.Sum", nullptr,
+        &snk_u_totalZpZflocalsZgZpSum::gc_type, "__main__",
+        py::type_id("__main__", "total.<locals>.Sum"), py::Kind::Class, 0,
+        py::object_offset_of<snk_u_totalZpZflocalsZgZpSum>};
 
-void snk_u_ShelfZpsizesZpZllocalsZgZpBook::trace_fields(py::Tracer& t) const
+void snk_u_ShelfZpsizesZpZflocalsZgZpBook::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(snk_u_ShelfZpsizesZpZllocalsZgZpBook, "Shelf.sizes.<locals>.Book", "__main__");
+SNK_CLASS_TABLES(snk_u_ShelfZpsizesZpZflocalsZgZpBook, "Shelf.sizes.<locals>.Book", "__main__");
 
 void Shelf::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shelf::gc_type{sizeof(Shelf), nullptr, nullptr, false, 0, &Shelf::descriptor};
 const py::Descriptor Shelf::descriptor{"Shelf", nullptr, &Shelf::gc_type, "__main__",
-        py::type_id("__main__", "Shelf"), py::Kind::Class, 0, py::object_offset_of<Shelf>};
+        py::type_id("__main__", "Shelf"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shelf>};
+
+void snk_u_squaresZpZflocalsZgZpSquare::trace_fields(py::Tracer&) const {}
+
+const py::GcType snk_u_squaresZpZflocalsZgZpSquare::gc_type{
+        sizeof(snk_u_squaresZpZflocalsZgZpSquare), nullptr, nullptr, false, 0,
+        &snk_u_squaresZpZflocalsZgZpSquare::descriptor};
+const py::Descriptor snk_u_squaresZpZflocalsZgZpSquare::descriptor{"squares.<locals>.Square",
+        nullptr, &snk_u_squaresZpZflocalsZgZpSquare::gc_type, "__main__",
+        py::type_id("__main__", "squares.<locals>.Square"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<snk_u_squaresZpZflocalsZgZpSquare>};
 
 }  // namespace snk::local_classes
