@@ -17,7 +17,7 @@ import io;
 namespace snk::str_hash_kept {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_hash_kept.py";
 
@@ -302,5 +302,34 @@ const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, f
         &Same::descriptor};
 const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__",
         py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>};
+// the names of class Same for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Same_fields_[] = {
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Same*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Same*>(o)->text = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Same_params0_[] = {{"text", 0, false}};
+static const py::dyn::Param snk_dyn_Same_params2_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Same_methods_[] = {
+    {"__init__", snk_dyn_Same_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Same*>(o)->init_(a0_); return Any(); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Same*>(o)->hash_()); }},
+    {"__eq__", snk_dyn_Same_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Same_init_[] = {{"text", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, snk_dyn_Same_fields_, 1,
+        snk_dyn_Same_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; }, snk_dyn_Same_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Same>(), a0_))); },
+        "Same.__init__", 0, nullptr, 0, &py::dyn::clone_object<Same>};
+static const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
 
 }  // namespace snk::str_hash_kept

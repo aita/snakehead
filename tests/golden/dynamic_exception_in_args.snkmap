@@ -1,10 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_exception_in_args.cppm dynamic_exception_in_args.py
 26 2 class L(Exception):
-g 57
-58 2 class L(Exception):
-g 60
-61 2 class L(Exception):
 file dynamic_exception_in_args.impl.cpp dynamic_exception_in_args.py
 25 3 def __str__(self):
 27 4 return "loud"
@@ -24,3 +20,7 @@ f 38 60 10 f
 79 21 print(L("c"), [L("c")], repr(L("c")))
 f 64 86 1 <module>
 90 17 f(L("a"))
+g 132
+133 17 f(L("a"))
+g 135
+136 17 f(L("a"))

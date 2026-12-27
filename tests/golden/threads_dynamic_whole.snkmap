@@ -20,68 +20,6 @@ file threading.cppm ../../stdlib/threading.py
 467 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
 469 670 def run() -> None:
 470 672 return run
-g 493
-494 672 return run
-g 496
-497 672 return run
-g 503
-504 672 return run
-g 506
-507 672 return run
-g 509
-510 672 return run
-g 512
-513 672 return run
-g 530
-531 672 return run
-g 533
-534 672 return run
-g 540
-541 672 return run
-g 543
-544 672 return run
-g 546
-547 672 return run
-g 549
-550 672 return run
-g 591
-592 672 return run
-g 599
-600 672 return run
-g 606
-607 672 return run
-g 609
-610 672 return run
-g 612
-613 672 return run
-g 615
-616 672 return run
-g 619
-620 672 return run
-g 622
-623 672 return run
-g 629
-630 672 return run
-g 633
-634 672 return run
-g 664
-665 672 return run
-g 667
-668 672 return run
-g 670
-671 672 return run
-g 673
-674 672 return run
-g 676
-677 672 return run
-g 711
-712 672 return run
-g 714
-715 672 return run
-g 717
-718 672 return run
-g 723
-724 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -318,6 +256,68 @@ l 769 773
 796 400 _counter_lock = Lock()
 798 401 _counter: int = 0
 803 30 TIMEOUT_MAX: float = 9223372036.0
+g 889
+890 30 TIMEOUT_MAX: float = 9223372036.0
+g 892
+893 30 TIMEOUT_MAX: float = 9223372036.0
+g 899
+900 30 TIMEOUT_MAX: float = 9223372036.0
+g 902
+903 30 TIMEOUT_MAX: float = 9223372036.0
+g 905
+906 30 TIMEOUT_MAX: float = 9223372036.0
+g 908
+909 30 TIMEOUT_MAX: float = 9223372036.0
+g 925
+926 30 TIMEOUT_MAX: float = 9223372036.0
+g 928
+929 30 TIMEOUT_MAX: float = 9223372036.0
+g 935
+936 30 TIMEOUT_MAX: float = 9223372036.0
+g 938
+939 30 TIMEOUT_MAX: float = 9223372036.0
+g 941
+942 30 TIMEOUT_MAX: float = 9223372036.0
+g 944
+945 30 TIMEOUT_MAX: float = 9223372036.0
+g 985
+986 30 TIMEOUT_MAX: float = 9223372036.0
+g 993
+994 30 TIMEOUT_MAX: float = 9223372036.0
+g 1000
+1001 30 TIMEOUT_MAX: float = 9223372036.0
+g 1003
+1004 30 TIMEOUT_MAX: float = 9223372036.0
+g 1006
+1007 30 TIMEOUT_MAX: float = 9223372036.0
+g 1009
+1010 30 TIMEOUT_MAX: float = 9223372036.0
+g 1013
+1014 30 TIMEOUT_MAX: float = 9223372036.0
+g 1016
+1017 30 TIMEOUT_MAX: float = 9223372036.0
+g 1023
+1024 30 TIMEOUT_MAX: float = 9223372036.0
+g 1027
+1028 30 TIMEOUT_MAX: float = 9223372036.0
+g 1057
+1058 30 TIMEOUT_MAX: float = 9223372036.0
+g 1060
+1061 30 TIMEOUT_MAX: float = 9223372036.0
+g 1063
+1064 30 TIMEOUT_MAX: float = 9223372036.0
+g 1066
+1067 30 TIMEOUT_MAX: float = 9223372036.0
+g 1069
+1070 30 TIMEOUT_MAX: float = 9223372036.0
+g 1103
+1104 30 TIMEOUT_MAX: float = 9223372036.0
+g 1106
+1107 30 TIMEOUT_MAX: float = 9223372036.0
+g 1109
+1110 30 TIMEOUT_MAX: float = 9223372036.0
+g 1115
+1116 30 TIMEOUT_MAX: float = 9223372036.0
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 27 104 def repr_(obj, /):

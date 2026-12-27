@@ -5,26 +5,6 @@ file dynamic_repr_holds_itself.cppm dynamic_repr_holds_itself.py
 68 23 class InSet:
 88 32 class Nested:
 107 40 class InTuple:
-g 150
-151 40 class InTuple:
-g 154
-155 40 class InTuple:
-g 180
-181 40 class InTuple:
-g 183
-184 40 class InTuple:
-g 201
-202 40 class InTuple:
-g 204
-205 40 class InTuple:
-g 233
-234 40 class InTuple:
-g 236
-237 40 class InTuple:
-g 253
-254 40 class InTuple:
-g 256
-257 40 class InTuple:
 file dynamic_repr_holds_itself.impl.cpp dynamic_repr_holds_itself.py
 g 27
 33 7 def __init__(self, n):
@@ -90,3 +70,23 @@ f 157 165 44 __repr__
 f 169 274 48 main
 277 74 main()
 f 278 282 1 <module>
+g 362
+363 74 main()
+g 366
+367 74 main()
+g 391
+392 74 main()
+g 394
+395 74 main()
+g 411
+412 74 main()
+g 414
+415 74 main()
+g 442
+443 74 main()
+g 445
+446 74 main()
+g 461
+462 74 main()
+g 464
+465 74 main()

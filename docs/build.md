@@ -373,7 +373,18 @@ from the module's C++ tree:
   `Toolchain.lto` false) keeps the member functions inside their classes, in the header,
   implicitly inline, as before B4b: there no link inlines a method into another module, and
   release must not get slower at run time. Such a build compiles a module's includers
-  again for a method edit, which matters in dev, not in release.
+  again for a method edit, and each module compiles the methods of all it imports.
+  **`--separate-methods`** (`build(separate_methods=True)`) moves them to the source there too, in a build directory of its own
+  (`gcc-13-linux-release-separate`); with link-time optimisation, and in dev, it changes nothing. A generated program of
+  10,000 lines with hints (`bench/compile_time`), seconds, one build each, and three programs of two or more modules, median of 5 runs, on 4 CPUs:
+
+  | | GCC 13 | with the option | clang 18 without lld | with the option |
+  |---|---:|---:|---:|---:|
+  | build | 62.5 | 24.5 | 27.3 | 17.8 |
+  | build after an edit of one line | 42.6 | 8.4 | 17.3 | 7.2 |
+  | run: `vecbench`, nothing but calls of another module's small methods | 0.98 | 1.14 | 0.34 | 0.94 |
+  | run: bodies that pull each other, a method of 7 lines | 0.37 | 0.40 | 0.42 | 0.43 |
+  | run: a heap of tasks, whose own module has the inner calls | 0.17 | 0.17 | 0.08 | 0.09 |
 - **The includes do not nest with the chain of imports.** A header includes the headers of the
   modules it imports, so a chain of modules nested its includes as deep as the chain, and clang
   stops at 200 (`#include nested too deeply`, with no flag to raise it): the 400-module chain of

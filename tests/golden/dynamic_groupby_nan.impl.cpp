@@ -19,7 +19,7 @@ import itertools;
 namespace snk::dynamic_groupby_nan {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_groupby_nan.py";
 
@@ -246,5 +246,26 @@ const py::Descriptor Never::descriptor{"Never", nullptr, &Never::gc_type, "__mai
         py::type_id("__main__", "Never"), py::Kind::Class, 0, py::object_offset_of<Never>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class Never for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Never_params0_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Never_methods_[] = {
+    {"__eq__", snk_dyn_Never_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->hash_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Never*>(o)->repr_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Never_{&Never::descriptor, nullptr, 0,
+        snk_dyn_Never_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Never*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Never>())); }, "Never", 0, nullptr, 0,
+        &py::dyn::clone_object<Never>};
+static const bool snk_dyn_Never_registered_ = py::dyn::register_class(&snk_dyn_Never_);
 
 }  // namespace snk::dynamic_groupby_nan

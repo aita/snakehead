@@ -71,36 +71,4 @@ void snk_h_init();
 //         function and a function taken as a value.""" class Vec:
 void snk_h_start();
 
-// the names of class Vec for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Vec_fields_[] = {
-    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Vec*>(o)->items; }),
-};
-inline const py::dyn::Param snk_dyn_Vec_params0_[] = {{"size", 0, true}, {"fill", 0, true}};
-inline const py::dyn::Param snk_dyn_Vec_params1_[] = {{"by", 0, true}, {"fill", 0, true}};
-inline const py::dyn::Method snk_dyn_Vec_methods_[] = {
-    {"__init__", snk_dyn_Vec_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); static_cast<Vec*>(o)->init_(a0_, a1_); return Any(); }},
-    {"grow", snk_dyn_Vec_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(2) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
-        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
-        return py::box(static_cast<Vec*>(o)->grow(a0_, a1_)); }},
-};
-inline const py::dyn::Param snk_dyn_Vec_init_[] = {{"size", 0, true}, {"fill", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
-        snk_dyn_Vec_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(0))) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
-        "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
-inline const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
-
 }  // namespace snk::dynamic_defaults_left_out

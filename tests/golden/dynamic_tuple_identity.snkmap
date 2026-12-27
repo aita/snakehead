@@ -9,8 +9,6 @@ file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
 35 46 return a is b
 file dynamic_tuple_identity.cppm dynamic_tuple_identity.py
 26 5 class P:
-g 72
-73 5 class P:
 file dynamic_tuple_identity.impl.cpp dynamic_tuple_identity.py
 26 6 def __init__(self, pos):
 28 7 self.pos = pos
@@ -27,3 +25,5 @@ f 33 37 8 pick
 69 15 print(operator.is_(xs[0], p), id(xs[0]) == id(p), c.pos == "s")
 f 41 81 1 <module>
 85 4 import operator
+g 127
+128 4 import operator

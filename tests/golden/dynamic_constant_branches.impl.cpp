@@ -20,7 +20,8 @@ import struct_;
 namespace snk::dynamic_constant_branches {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::bytearray, py::bytes, py::fn, py::str, py::tuple_of;
+using py::Any, py::AttributeError, py::Int, py::Object, py::bytearray, py::bytes, py::fn, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_constant_branches.py";
 
@@ -498,5 +499,40 @@ void C::trace_fields(py::Tracer& t) const
 SNK_CLASS_TABLES(C, "C", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(Int(static_cast<P*>(o)->v)); }, nullptr, true},
+};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<P*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
+        snk_dyn_P_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>()))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_C_attrs_[] = {
+    {"x", [](Object* ) -> Any { return dynamic_constant_branches::snk_u_Zudyncls_CZd_x; },
+        [](Object* , const Any& v) { dynamic_constant_branches::snk_u_Zudyncls_CZd_x =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_constant_branches::snk_u_Zudyncls_CZd_x},
+    {"_y", [](Object* ) -> Any { return dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy; },
+        [](Object* , const Any& v) { dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_constant_branches::snk_u_Zudyncls_CZd_Zuy},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_C_attrs_, 2, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_constant_branches

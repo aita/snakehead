@@ -21,8 +21,8 @@ import struct_;
 namespace snk::dynamic_struct_unset {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NameError, py::bytearray, py::bytes, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Int, py::NameError, py::Object, py::bytearray, py::bytes, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_struct_unset.py";
 
@@ -808,5 +808,32 @@ void T::trace_fields(py::Tracer& t) const
 SNK_CLASS_TABLES(T, "T", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class U for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_U_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->go(); }},
+};
+static const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<U>())); }, "U", 0, nullptr, 0,
+        &py::dyn::clone_object<U>};
+static const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_T_params0_[] = {{"d", 0, false}, {"fmt", 0, false}};
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"take", snk_dyn_T_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<T*>(o)->take(a[0], a[1]); }},
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->go(); }},
+};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
+        &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_struct_unset

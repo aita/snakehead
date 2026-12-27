@@ -28,7 +28,7 @@ import snakehead_files;
 namespace snk::dynamic_paths {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 // L11: def __fspath__(self):
 SNK_SMALL str P::snk_u_ZuZufspath_Zu()
@@ -250,5 +250,17 @@ void P::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(P, "P", "__main__");
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__fspath__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->snk_u_ZuZufspath_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, nullptr, 0, snk_dyn_P_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<P>())); }, "P", 0, nullptr, 0,
+        &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_paths

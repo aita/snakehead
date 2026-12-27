@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_unassigned_globals {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NameError, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Int, py::NameError, py::Object, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_unassigned_globals.py";
 
@@ -452,5 +452,20 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->go(); }},
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->str_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 }  // namespace snk::dynamic_unassigned_globals

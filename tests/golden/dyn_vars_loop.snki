@@ -18,4 +18,4 @@ class P: heap dataclass
 def pairs(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes o
 def $init() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 6ba8b3cab43e4c6db6060f816e4fcc9a
+cpp-interface 2a46f0c6692160adc40974043bfeffa0

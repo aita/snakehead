@@ -3,18 +3,6 @@ file dyn_eq_object.cppm dyn_eq_object.py
 26 5 class Named:
 49 20 class Louder(Named):
 65 29 class Declines:
-g 117
-118 29 class Declines:
-g 121
-122 29 class Declines:
-g 124
-125 29 class Declines:
-g 141
-142 29 class Declines:
-g 144
-145 29 class Declines:
-g 160
-161 29 class Declines:
 file dyn_eq_object.impl.cpp dyn_eq_object.py
 24 6 def __init__(self, name):
 26 7 self.name = name
@@ -54,3 +42,15 @@ f 121 148 36 ask
 245 48 ask(d, ["yes", "no", 1, None, d])
 f 152 252 1 <module>
 256 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 329
+330 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 333
+334 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 336
+337 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 352
+353 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 355
+356 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]
+g 370
+371 40 values = ["one", "two", 3, 3.0, None, (1, 2), [1], Named("one")]

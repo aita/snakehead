@@ -27,8 +27,6 @@ l 172 177
 178 58 return seen
 f 140 179 49 targets
 185 71 def read():
-g 221
-222 71 def read():
 file dynamic_del_name.impl.cpp dynamic_del_name.py
 28 117 def take(self, thing):
 36 118 self.thing = thing
@@ -171,3 +169,5 @@ f 408 435 126 in_finally
 491 154 in_finally()
 f 439 492 1 <module>
 496 143 print(plain([1, 2, 3]))
+g 555
+556 143 print(plain([1, 2, 3]))

@@ -18,8 +18,8 @@ import itertools;
 namespace snk::dynamic_itertools_given {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::IndexError, py::Int, py::Iterator, py::Optional, py::TypeError,
-        py::ValueError, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Generator, py::IndexError, py::Int, py::Iterator, py::Object, py::Optional,
+        py::TypeError, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_itertools_given.py";
 
@@ -321,5 +321,40 @@ void bad::trace_fields(py::Tracer& t) const
 SNK_GENERATOR_TABLES(bad, "bad");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Bag_fields_[] = {
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Bag*>(o)->xs; }),
+};
+static const py::dyn::Param snk_dyn_Bag_params0_[] = {{"xs", 0, false}};
+static const py::dyn::Method snk_dyn_Bag_methods_[] = {
+    {"__init__", snk_dyn_Bag_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Bag*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_Bag_init_[] = {{"xs", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fields_, 1,
+        snk_dyn_Bag_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>(), a[0]))); },
+        "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};
+static const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
+// the names of class Row for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Row_params0_[] = {{"i", 0, false}};
+static const py::dyn::Method snk_dyn_Row_methods_[] = {
+    {"__getitem__", snk_dyn_Row_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Row*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, nullptr, 0, snk_dyn_Row_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Row>())); }, "Row", 0, nullptr, 0,
+        &py::dyn::clone_object<Row>};
+static const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 
 }  // namespace snk::dynamic_itertools_given

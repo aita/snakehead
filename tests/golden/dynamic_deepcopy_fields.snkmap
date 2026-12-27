@@ -170,10 +170,6 @@ l 920 924
 file dynamic_deepcopy_fields.cppm dynamic_deepcopy_fields.py
 26 7 class K:
 39 12 class T:
-g 85
-86 12 class T:
-g 109
-110 12 class T:
 file dynamic_deepcopy_fields.impl.cpp dynamic_deepcopy_fields.py
 25 8 def __init__(self, a):
 27 9 self.a = a
@@ -204,3 +200,7 @@ g 162
 168 36 print(copy.deepcopy(T()).objects["a"].a)
 f 144 180 1 <module>
 184 4 import copy
+g 240
+241 4 import copy
+g 263
+264 4 import copy

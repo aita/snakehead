@@ -38,7 +38,7 @@ import snakehead_osbase;
 namespace snk::os {
 
 namespace py = snakehead;
-using py::Int, py::OSError, py::Object, py::str;
+using py::Any, py::Int, py::OSError, py::Object, py::str;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_sys_strerror)(std::int64_t);
@@ -1724,5 +1724,40 @@ const py::Descriptor terminal_size::descriptor{"os.terminal_size", nullptr, &ter
 static const bool terminal_size_repr_registered_ =
         py::register_object_repr(&terminal_size::descriptor,
         [](Object* o) -> str { return static_cast<terminal_size*>(o)->repr_(); });
+// the names of class terminal_size for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_terminal_size_fields_[] = {
+    {"columns", [](Object* o) -> Any { return py::box(static_cast<terminal_size*>(o)->columns); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<terminal_size*>(o)->columns = py::stored<Int>(o, x); }, true},
+    {"lines", [](Object* o) -> Any { return py::box(static_cast<terminal_size*>(o)->lines); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<terminal_size*>(o)->lines = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_terminal_size_params0_[] = {{"size", 0, false}};
+static const py::dyn::Method snk_dyn_terminal_size_methods_[] = {
+    {"__init__", snk_dyn_terminal_size_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
+        if (py::raised()) return Any(); static_cast<terminal_size*>(o)->init_(a0_); return Any();
+        }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<terminal_size*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_terminal_size_init_[] = {{"size", 0, false}};
+static const py::dyn::ClassTable snk_dyn_terminal_size_{&terminal_size::descriptor,
+        snk_dyn_terminal_size_fields_, 2, snk_dyn_terminal_size_methods_, 2, nullptr, 0, nullptr,
+        snk_dyn_terminal_size_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<terminal_size>(), a0_)));
+        }, "terminal_size.__init__", 0, nullptr, 0, &py::dyn::clone_object<terminal_size>};
+static const bool snk_dyn_terminal_size_registered_ =
+        py::dyn::register_class(&snk_dyn_terminal_size_);
 
 }  // namespace snk::os

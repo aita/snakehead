@@ -23,7 +23,7 @@ import threading;
 namespace snk::threads_dynamic_shared {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_shared.py";
 
@@ -648,5 +648,12 @@ void Thing::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Thing, "Thing", "__main__");
+// the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Thing>())); }, "Thing", 0, nullptr, 0,
+        &py::dyn::clone_object<Thing>};
+static const bool snk_dyn_Thing_registered_ = py::dyn::register_class(&snk_dyn_Thing_);
 
 }  // namespace snk::threads_dynamic_shared

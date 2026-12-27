@@ -2,10 +2,6 @@ snakehead-sourcemap 1
 file dynamic_properties.cppm dynamic_properties.py
 25 2 class P:
 44 39 class Q(P):
-g 89
-90 39 class Q(P):
-g 113
-114 39 class Q(P):
 file dynamic_properties.impl.cpp dynamic_properties.py
 23 3 def __init__(self, x):
 25 4 self.x = x
@@ -54,3 +50,5 @@ l 149 150
 l 151 154
 f 67 155 1 <module>
 159 0 
+g 214
+g 237

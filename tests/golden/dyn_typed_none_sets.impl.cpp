@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dyn_typed_none_sets {
 
 namespace py = snakehead;
-using py::Any, py::TypeError, py::fn, py::list, py::set, py::str;
+using py::Any, py::Object, py::TypeError, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "dyn_typed_none_sets.py";
 
@@ -360,5 +360,49 @@ void lambda_closure_8::trace_fields(py::Tracer&) const {}
 void lambda_closure_9::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_10::trace_fields(py::Tracer&) const {}
+
+// the names of class Animal for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Animal_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Animal*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Animal*>(o)->n = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Animal_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Animal_methods_[] = {
+    {"__init__", snk_dyn_Animal_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Animal*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Animal_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Animal_{&Animal::descriptor, snk_dyn_Animal_fields_, 1,
+        snk_dyn_Animal_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Animal*>(o)->dyn_attrs_; },
+        snk_dyn_Animal_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Animal>(), a0_))); },
+        "Animal.__init__", 0, nullptr, 0, &py::dyn::clone_object<Animal>};
+static const bool snk_dyn_Animal_registered_ = py::dyn::register_class(&snk_dyn_Animal_);
+// the names of class Zoo for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Zoo_fields_[] = {
+    {"some", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Zoo*>(o)->some); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<Animal*>, Animal*>(v, "set[Animal]", py::dyn::Given::Keep,
+        [](const Any& x) -> Animal* { return py::dyn::to_object<Animal>(x, false); });
+        if (py::raised()) return; static_cast<Zoo*>(o)->some = py::stored<set<Animal*>>(o, x); }},
+};
+static const py::dyn::Method snk_dyn_Zoo_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Zoo*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Zoo_{&Zoo::descriptor, snk_dyn_Zoo_fields_, 1,
+        snk_dyn_Zoo_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Zoo*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Zoo>()))); },
+        "Zoo.__init__", 0, nullptr, 0, &py::dyn::clone_object<Zoo>};
+static const bool snk_dyn_Zoo_registered_ = py::dyn::register_class(&snk_dyn_Zoo_);
 
 }  // namespace snk::dyn_typed_none_sets

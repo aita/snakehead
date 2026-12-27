@@ -97,12 +97,4 @@ void snk_h_init();
 //         by methods, and iterators that several threads step.""" import threading class Thing:
 void snk_h_start();
 
-// the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Thing>())); }, "Thing", 0, nullptr, 0,
-        &py::dyn::clone_object<Thing>};
-inline const bool snk_dyn_Thing_registered_ = py::dyn::register_class(&snk_dyn_Thing_);
-
 }  // namespace snk::threads_dynamic_shared

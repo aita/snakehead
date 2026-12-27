@@ -56,8 +56,6 @@ f 288 294 16 smaller
 296 16 def smaller(a, b):
 301 17 return min(a, b)
 f 297 304 16 smaller
-g 371
-372 17 return min(a, b)
 file dynamic_types_kept.impl.cpp dynamic_types_kept.py
 32 41 def __init__(self, w=COUNT, h=RATE):
 36 42 self.w = w
@@ -163,3 +161,4 @@ l 806 812
 824 114 for one in in_turn((3, "b", 2.5)):
 f 241 825 1 <module>
 829 0 
+g 914

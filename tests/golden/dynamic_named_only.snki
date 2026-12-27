@@ -24,4 +24,4 @@ def handler(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, Ind
 def last(xs: list[int]) -> int: noalloc
 def $init() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise IndexError, KeyError, UnicodeEncodeError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 82aa042d48a2c23c622470833ae1ef1b
+cpp-interface 933e0c9ee1e18a62ceb7177353cdc756

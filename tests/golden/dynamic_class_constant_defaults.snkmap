@@ -1,12 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_class_constant_defaults.cppm dynamic_class_constant_defaults.py
 30 5 class Search:
-g 78
-79 5 class Search:
-g 83
-84 5 class Search:
-g 88
-89 5 class Search:
 file dynamic_class_constant_defaults.impl.cpp dynamic_class_constant_defaults.py
 28 10 def go(self, xs, how=FIRST, n=n):
 33 11 return xs[0] if how == Search.FIRST else xs[-1], how, n
@@ -28,3 +22,6 @@ f 49 53 15 again
 126 27 print(s.again(), Search.plain(), s.n)
 f 63 133 1 <module>
 137 0 
+g 179
+g 184
+g 189

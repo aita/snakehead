@@ -71,20 +71,4 @@ void snk_h_init();
 // L5: n = 0 def f(v):
 void snk_h_start();
 
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
-        &py::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
-        &py::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-
 }  // namespace snk::dynamic_isinstance_unions

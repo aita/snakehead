@@ -24,7 +24,8 @@ import operator_;
 namespace snk::dynamic_flow_containers_leave {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::dict, py::fn, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_flow_containers_leave.py";
 
@@ -632,5 +633,254 @@ const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, fals
 const py::Descriptor Own::descriptor{"Own", &Exception::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 2, py::ancestors<BaseException, Exception>};
+// the names of class V for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_V_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<V*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_V_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_V_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_V_methods_[] = {
+    {"__init__", snk_dyn_V_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<V*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_V_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_V_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1,
+        snk_dyn_V_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
+static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_S_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<S*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_S_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_S_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_S_methods_[] = {
+    {"__init__", snk_dyn_S_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<S*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_S_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<S*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_S_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, snk_dyn_S_fields_, 1,
+        snk_dyn_S_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, snk_dyn_S_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>(), a[0]))); },
+        "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class N for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_N_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<N*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_N_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_N_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_N_methods_[] = {
+    {"__init__", snk_dyn_N_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<N*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__sub__", snk_dyn_N_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<N*>(o)->operator-(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_N_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1,
+        snk_dyn_N_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, snk_dyn_N_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a[0]))); },
+        "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};
+static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<R*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_R_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_R_params1_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_R_params2_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__init__", snk_dyn_R_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<R*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__rmul__", snk_dyn_R_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->snk_u_ZuZurmul_Zu(a[0])); }},
+    {"__mul__", snk_dyn_R_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->operator*(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_R_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 1,
+        snk_dyn_R_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, snk_dyn_R_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a[0]))); },
+        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_T_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<T*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_T_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_T_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"__init__", snk_dyn_T_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<T*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_T_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<T*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_T_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 1,
+        snk_dyn_T_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, snk_dyn_T_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a[0]))); },
+        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<D*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_D_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_D_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_D_methods_[] = {
+    {"__init__", snk_dyn_D_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<D*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_D_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<D*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_D_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 1,
+        snk_dyn_D_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, snk_dyn_D_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a[0]))); },
+        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
+// the names of class L for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_L_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<L*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_L_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_L_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_L_methods_[] = {
+    {"__init__", snk_dyn_L_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<L*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_L_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<L*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_L_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_L_{&L::descriptor, snk_dyn_L_fields_, 1,
+        snk_dyn_L_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<L*>(o)->dyn_attrs_; }, snk_dyn_L_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<L>(), a[0]))); },
+        "L.__init__", 0, nullptr, 0, &py::dyn::clone_object<L>};
+static const bool snk_dyn_L_registered_ = py::dyn::register_class(&snk_dyn_L_);
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<A*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_A_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"__init__", snk_dyn_A_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_A_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_A_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
+        snk_dyn_A_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
+        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Box*>(o)->xs; }),
+};
+static const py::dyn::Param snk_dyn_Box_params0_[] = {{"xs", 0, false}};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", snk_dyn_Box_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"xs", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
+        snk_dyn_Box_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
+// the names of class Kept for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Kept_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<Kept*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_Kept_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Kept_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_Kept_methods_[] = {
+    {"__init__", snk_dyn_Kept_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Kept*>(o)->init_(a[0]);
+        return Any(); }},
+    {"__add__", snk_dyn_Kept_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Kept*>(o)->operator+(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Kept_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Kept_{&Kept::descriptor, snk_dyn_Kept_fields_, 1,
+        snk_dyn_Kept_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Kept*>(o)->dyn_attrs_; }, snk_dyn_Kept_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Kept>(), a[0]))); },
+        "Kept.__init__", 0, nullptr, 0, &py::dyn::clone_object<Kept>};
+static const bool snk_dyn_Kept_registered_ = py::dyn::register_class(&snk_dyn_Kept_);
+// the names of class Dropper for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Dropper_params0_[] = {{"k", 0, false}};
+static const py::dyn::Method snk_dyn_Dropper_methods_[] = {
+    {"__delitem__", snk_dyn_Dropper_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Dropper*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Dropper_{&Dropper::descriptor, nullptr, 0,
+        snk_dyn_Dropper_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Dropper*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Dropper>())); }, "Dropper", 0, nullptr,
+        0, &py::dyn::clone_object<Dropper>};
+static const bool snk_dyn_Dropper_registered_ = py::dyn::register_class(&snk_dyn_Dropper_);
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Own_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Own*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Own*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Own_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, snk_dyn_Own_fields_, 1, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; },
+        snk_dyn_Own_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Kept>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Own>(), a0_))); },
+        "Own.__init__", 0, nullptr, 0, &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_flow_containers_leave

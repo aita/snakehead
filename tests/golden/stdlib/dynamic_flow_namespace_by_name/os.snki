@@ -8,4 +8,4 @@ class terminal_size: heap
   def __repr__() -> str: may raise ValueError; may allocate
 def get_terminal_size(fd: int) -> terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fd
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 24623fff6a3f2fdd86dc7cf59101488b
+cpp-interface c4e4915643bdccbca91794b14d3f7bec

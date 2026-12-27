@@ -3,14 +3,6 @@ file dynamic_set_changed_by_eq.cppm dynamic_set_changed_by_eq.py
 26 3 class K:
 49 25 ACT.append(lambda: big.clear())
 57 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 120
-121 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 124
-125 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 127
-128 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 130
-131 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
 file dynamic_set_changed_by_eq.impl.cpp dynamic_set_changed_by_eq.py
 24 4 def __init__(self, x, h):
 26 5 self.x = x
@@ -93,3 +85,7 @@ f 145 332 23 main
 343 70 main()
 f 336 344 1 <module>
 348 0 
+g 425
+g 429
+g 432
+g 435

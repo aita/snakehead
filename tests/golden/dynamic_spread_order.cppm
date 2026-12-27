@@ -229,34 +229,4 @@ void snk_h_init();
 //         beside *xs, after.""" def only(*a, end=""):
 void snk_h_start();
 
-// the names of class M for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_M_params0_[] = {{"_dyn_a", 3, false}, {"end", 2, true}};
-inline const py::dyn::Method snk_dyn_M_methods_[] = {
-    {"only", snk_dyn_M_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_tuple(a[0]);
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
-        if (py::raised()) return Any(); return static_cast<M*>(o)->only(a0_, a1_); }},
-};
-inline const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
-        &py::dyn::clone_object<M>};
-inline const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
-
-// the names of class Items for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Items_methods_[] = {
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::from_iterator(static_cast<Items*>(o)->snk_u_ZuZuiter_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Items_{&Items::descriptor, nullptr, 0,
-        snk_dyn_Items_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Items*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Items>())); }, "Items", 0, nullptr, 0,
-        &py::dyn::clone_object<Items>};
-inline const bool snk_dyn_Items_registered_ = py::dyn::register_class(&snk_dyn_Items_);
-
 }  // namespace snk::dynamic_spread_order

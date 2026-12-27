@@ -3,20 +3,6 @@ file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
 145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 396
-397 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 400
-401 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 403
-404 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 408
-409 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 415
-416 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 420
-421 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 424
-425 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
 62 495 def __init__(self, format: str | bytes) -> None:
 66 497 text = _text(format)
@@ -355,6 +341,20 @@ l 878 879
 1325 117 _AS_BOOL = 2  # bool() of it, and of any value
 1326 118 _TYPE_NAME = 3  # the name of any value's type
 1331 115 _AS_INT = 0  # its __index__()
+g 1411
+1412 115 _AS_INT = 0  # its __index__()
+g 1415
+1416 115 _AS_INT = 0  # its __index__()
+g 1418
+1419 115 _AS_INT = 0  # its __index__()
+g 1423
+1424 115 _AS_INT = 0  # its __index__()
+g 1430
+1431 115 _AS_INT = 0  # its __index__()
+g 1435
+1436 115 _AS_INT = 0  # its __index__()
+g 1439
+1440 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_scopes.cppm dynamic_struct_scopes.py
 32 36 class C:
 47 47 class R:
@@ -363,24 +363,6 @@ file dynamic_struct_scopes.cppm dynamic_struct_scopes.py
 108 18 def j(): return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F in ["<b"])
 118 20 def inner(): return rd(D, F)
 129 23 def inner(F="<b"): return rd(D, F)
-g 175
-176 23 def inner(F="<b"): return rd(D, F)
-g 178
-179 23 def inner(F="<b"): return rd(D, F)
-g 182
-183 23 def inner(F="<b"): return rd(D, F)
-g 216
-217 23 def inner(F="<b"): return rd(D, F)
-g 220
-221 23 def inner(F="<b"): return rd(D, F)
-g 243
-244 23 def inner(F="<b"): return rd(D, F)
-g 246
-247 23 def inner(F="<b"): return rd(D, F)
-g 260
-261 23 def inner(F="<b"): return rd(D, F)
-g 265
-266 23 def inner(F="<b"): return rd(D, F)
 file dynamic_struct_scopes.impl.cpp dynamic_struct_scopes.py
 29 38 def __enter__(self): return "<b"
 35 39 def __exit__(self, *a): pass
@@ -468,3 +450,21 @@ f 406 419 34 p
 517 59 print(W(["<b", "<i"]).go())
 f 423 521 1 <module>
 525 4 import struct
+g 597
+598 4 import struct
+g 600
+601 4 import struct
+g 604
+605 4 import struct
+g 637
+638 4 import struct
+g 641
+642 4 import struct
+g 663
+664 4 import struct
+g 666
+667 4 import struct
+g 679
+680 4 import struct
+g 684
+685 4 import struct

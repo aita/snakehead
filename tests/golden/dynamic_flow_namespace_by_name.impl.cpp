@@ -18,7 +18,7 @@ import argparse;
 namespace snk::dynamic_flow_namespace_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_flow_namespace_by_name.py";
 
@@ -127,5 +127,22 @@ const py::Descriptor NS::descriptor{"NS", nullptr, &NS::gc_type, "__main__",
         py::type_id("__main__", "NS"), py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
         py::object_offset_of<NS>, 0, nullptr, &NS_table_};
+// the names of class NS for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_NS_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<NS*>(o)->n; }),
+    py::dyn::any_field("m", [](Object* o) -> Any* { return &static_cast<NS*>(o)->m; }),
+};
+static const py::dyn::Method snk_dyn_NS_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NS*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_NS_{&NS::descriptor, snk_dyn_NS_fields_, 2,
+        snk_dyn_NS_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<NS*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NS>()))); },
+        "NS.__init__", 0, nullptr, 0, &py::dyn::clone_object<NS>};
+static const bool snk_dyn_NS_registered_ = py::dyn::register_class(&snk_dyn_NS_);
 
 }  // namespace snk::dynamic_flow_namespace_by_name

@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_is_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_is_objects.py";
 
@@ -277,5 +277,33 @@ const py::GcType Lid::gc_type{sizeof(Lid), &py::trace_object<Lid>, Box::gc_type.
 const py::Descriptor Lid::descriptor{"Lid", &Box::descriptor, &Lid::gc_type, "__main__",
         py::type_id("__main__", "Lid"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lid>, 1, py::ancestors<Box>};
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"v", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Box*>(o)->v = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", snk_dyn_Box_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1,
+        snk_dyn_Box_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a[0]))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
+// the names of class Lid for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Lid_init_[] = {{"v", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Lid_{&Lid::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, snk_dyn_Lid_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lid>(), a[0]))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lid>};
+static const bool snk_dyn_Lid_registered_ = py::dyn::register_class(&snk_dyn_Lid_);
 
 }  // namespace snk::dynamic_is_objects

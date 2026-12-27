@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_unbound_instances {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::UnboundLocalError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::UnboundLocalError, py::list, py::str;
 
 // L33: def alone(bind):
 str alone(bool bind)
@@ -126,5 +126,12 @@ void Box::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Box, "Box", "__main__");
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Box>())); }, "Box", 0, nullptr, 0,
+        &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_unbound_instances

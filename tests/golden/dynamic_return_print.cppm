@@ -145,42 +145,4 @@ void snk_h_init();
 // L0: """return print(a, b): None, whatever the values printed are.""" class S:
 void snk_h_start();
 
-// the names of class S for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_S_params0_[] = {{"k", 0, false}, {"v", 0, false}};
-inline const py::dyn::Param snk_dyn_S_params1_[] = {{"k", 0, false}};
-inline const py::dyn::Param snk_dyn_S_params2_[] = {{"k", 0, false}};
-inline const py::dyn::Method snk_dyn_S_methods_[] = {
-    {"__setitem__", snk_dyn_S_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<S*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
-    {"__delitem__", snk_dyn_S_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<S*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
-    {"say", snk_dyn_S_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<S*>(o)->say(a[0]);
-        }},
-};
-inline const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 3,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
-        &py::dyn::clone_object<S>};
-inline const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
-
-// the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"__str__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<T*>(o)->str_()); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<T*>(o)->repr_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
-        &py::dyn::clone_object<T>};
-inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
-
 }  // namespace snk::dynamic_return_print

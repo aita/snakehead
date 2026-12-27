@@ -11,4 +11,4 @@ def one(k: int, held: Any) -> None: may raise AttributeError, ValueError, IndexE
 def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 8bbc40b3deb46c6611066118400af781
+cpp-interface 0c14712cbf6e806244fee7687dc846c6

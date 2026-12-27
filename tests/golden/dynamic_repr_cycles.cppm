@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_repr_cycles {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::ValueError, py::str;
+using py::Any, py::Exception, py::Int, py::ValueError, py::str;
 
 }  // namespace snk::dynamic_repr_cycles
 
@@ -59,18 +59,5 @@ void snk_h_init();
 
 // L27: f(1) e = f(2) c = ValueError("in") for i in range(150):
 void snk_h_start();
-
-// the names of class X for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_X_methods_[] = {
-    {"__str__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<X*>(o)->str_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
-        &py::dyn::clone_object<X>};
-inline const bool snk_dyn_X_registered_ = py::dyn::register_class(&snk_dyn_X_);
 
 }  // namespace snk::dynamic_repr_cycles

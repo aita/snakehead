@@ -22,8 +22,8 @@ import collections;
 namespace snk::dynamic_mapping_views {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::KeyError, py::TypeError, py::dict, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::KeyError, py::Object, py::TypeError, py::dict,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_mapping_views.py";
 
@@ -735,5 +735,20 @@ const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>,
 const py::Descriptor Sub::descriptor{"Sub", &::snk::_dyn_collections::ChainMap::descriptor,
         &Sub::gc_type, "__main__", py::type_id("__main__", "Sub"), py::Kind::Class, 0,
         py::object_offset_of<Sub>, 1, py::ancestors<::snk::_dyn_collections::ChainMap>};
+// the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Sub_params0_[] = {{"key", 0, false}};
+static const py::dyn::Method snk_dyn_Sub_methods_[] = {
+    {"__missing__", snk_dyn_Sub_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Sub*>(o)->snk_u_ZuZumissing_Zu(a[0]); }},
+};
+static const py::dyn::Param snk_dyn_Sub_init_[] = {{"_dyn_maps", 3, false}};
+static const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_Sub_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sub>(), a0_))); },
+        "ChainMap.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sub>};
+static const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_mapping_views

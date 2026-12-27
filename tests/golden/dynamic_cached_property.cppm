@@ -93,35 +93,4 @@ void snk_h_init();
 // L0: """functools.cached_property in dynamic code.""" def g(n):
 void snk_h_start();
 
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_A_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<A*>(o)->x; }),
-};
-inline const py::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_A_methods_[] = {
-    {"__init__", snk_dyn_A_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->init_(a[0]);
-        return Any(); }},
-    {"_snk_compute_v", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<A*>(o)->_snk_compute_v()); }},
-};
-inline const py::dyn::Field snk_dyn_A_attrs_[] = {
-    {"v", [](Object* o) -> Any { return static_cast<A*>(o)->v(); }, &py::dyn::property_set, false,
-        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
-        if (!py::raised()) static_cast<A*>(o)->snk_h_set_v(x_); }},
-    {"n", [](Object* ) -> Any { return dynamic_cached_property::snk_u_Zudyncls_AZd_n; },
-        [](Object* , const Any& v) { dynamic_cached_property::snk_u_Zudyncls_AZd_n =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_cached_property::snk_u_Zudyncls_AZd_n},
-};
-inline const py::dyn::Param snk_dyn_A_init_[] = {{"x", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
-        snk_dyn_A_methods_, 2, snk_dyn_A_attrs_, 2,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
-        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-
 }  // namespace snk::dynamic_cached_property

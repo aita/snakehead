@@ -55,7 +55,7 @@ type result = {
   mutable fns : fn_fill list;
   vars : var_fill list;
   units : unit_in list;
-  dropped : A.loc list;  (** unannotated functions never called (D7): not compiled *)
+  dropped : (string * A.loc) list;  (** unannotated functions never called (D7), each by its module: not compiled *)
 }
 
 let last : result option ref = ref None
@@ -392,21 +392,32 @@ let import_lines (body : A.stmt list) =
 
 let future_import = "from __future__ import annotations"
 
+(* [items] by [key], for what looks one up for each function of the program: the first of a key, and all of it in order *)
+let first_by key items =
+  let t = Hashtbl.create 64 in
+  List.iter (fun x -> let k = key x in if not (Hashtbl.mem t k) then Hashtbl.replace t k x) items;
+  Hashtbl.find_opt t
+let all_by key items =
+  let t = Hashtbl.create 64 in
+  List.iter (fun x -> let k = key x in Hashtbl.replace t k (x :: Option.value (Hashtbl.find_opt t k) ~default:[])) (List.rev items);
+  fun k -> Option.value (Hashtbl.find_opt t k) ~default:[]
+
 (* The module [u]'s tree with the hints written, and the unannotated functions never called
    left out. *)
 let apply (r : result) (u : unit_in) : A.module_ =
   if r.fns = [] && r.vars = [] && r.dropped = [] then u.ast
   else begin
-    let form_of (s : A.stmt) = List.find_map (fun ff -> if ff.fu.py = u.py && ff.fstmt.sloc = s.sloc then (match ff.forms with f :: _ -> Some f | [] -> None) else None) r.fns in
-    let local_hint (l : A.loc) =
-      match List.find_map (fun ff -> if ff.fu.py <> u.py then None else match ff.forms with f :: _ -> List.assoc_opt l f.locals | [] -> None) r.fns with
-      | Some t -> Some t
-      | None -> List.find_map (fun v -> if v.vu.py = u.py && v.vloc = l then Some v.vhint else None) r.vars in
+    let own = List.filter_map (fun ff -> if ff.fu.py = u.py then (match ff.forms with f :: _ -> Some (ff.fstmt.sloc, f) | [] -> None) else None) r.fns in
+    let form = first_by fst own in
+    let form_of (s : A.stmt) = Option.map snd (form s.sloc) in
+    let locals = first_by fst (List.concat_map (fun (_, f) -> f.locals) own
+                               @ List.filter_map (fun v -> if v.vu.py = u.py then Some (v.vloc, v.vhint) else None) r.vars) in
+    let local_hint (l : A.loc) = Option.map snd (locals l) in
     let rec stmts (b : A.stmt list) = List.filter_map stmt b
     and stmt (s : A.stmt) : A.stmt option =
       let blocks d = Some { s with s = d } in
       match s.s with
-      | A.FunctionDef _ when List.mem s.sloc r.dropped -> None
+      | A.FunctionDef _ when List.mem (u.cname, s.sloc) r.dropped -> None
       | A.FunctionDef f -> (
         match form_of s with
         | Some fm ->
@@ -1053,9 +1064,10 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
       | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
     let pre = { (empty units) with vars = List.filter_map (fun (m, (l : A.loc), target, hint) ->
         Option.map (fun (u : unit_in) -> { vu = u; vloc = l; vtarget = target; vhint = hint; vqual = qual_at u l }) (List.find_opt (fun (u : unit_in) -> u.cname = m) units)) flow_vars } in
-    let forced_of fi = List.find_map (fun (fj, fm) -> if fj == fi then Some fm else None) forced in
+    let forced_at = all_by (fun (fi, _) -> fi.ikey) forced and flow_at = first_by (fun (m, (l : A.loc), _, _) -> (m, l)) flow_fns in
+    let forced_of fi = List.find_map (fun (fj, fm) -> if fj == fi then Some fm else None) (forced_at fi.ikey) in
     pre.fns <- List.filter_map (fun fi ->
-        let given = List.find_map (fun (m, (l : A.loc), params, ret) -> if m = fi.iu.cname && l = fi.istmt.sloc then Some (params, ret) else None) flow_fns in
+        let given = Option.map (fun (_, _, params, ret) -> (params, ret)) (flow_at (fi.iu.cname, fi.istmt.sloc)) in
         let fm = match forced_of fi, given with
           | None, None -> None
           | Some fm, None -> Some fm
@@ -1183,7 +1195,9 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
         let notes = if Hashtbl.mem Types.marked_mods fi.iu.cname || Hashtbl.mem Types.mixed_mods fi.iu.cname then dynamic_notes else notes in
         notes := !notes @ [ (fi.iu.display, fi.istmt.sloc, fi.iqual) ]) uncalled;
     (* each function's hints *)
-    let insts fkey = List.rev (List.filter (fun (i : Implicit.inst) -> i.fkey = fkey && i.done_) !Implicit.order) in
+    let insts = all_by (fun (i : Implicit.inst) -> i.fkey) (List.rev (List.filter (fun (i : Implicit.inst) -> i.done_) !Implicit.order)) in
+    let hints_of = all_by (fun (_, _, _, _, k) -> k) !Implicit.hints in
+    let methods_named = all_by (fun fi -> fi.idef.fname) (List.filter (fun fi -> fi.imethod) fns) in
     (* in a dynamic module, what has no one type is an Any in the next run: the others are looked at too *)
     let settled (u : unit_in) f =
       if not (Hashtbl.mem Types.mixed_mods u.cname) then f ()
@@ -1195,9 +1209,9 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
           let slots = List.map (fun x -> SParam x) ps @ (if fi.idef.returns = None then [ SRet ] else []) in
           let is = insts fi.ikey in
           (* the locals settled in its instances *)
-          let local_hints = List.filter (fun (m, (l : A.loc), _, _, k) ->
-              m = fi.iu.cname && List.exists (fun (i : Implicit.inst) -> i.key = k) is
-              && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) !Implicit.hints in
+          let local_hints = List.filter (fun (m, (l : A.loc), _, _, _) ->
+              m = fi.iu.cname && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc)
+              (List.concat_map hints_of (List.sort_uniq compare (List.map (fun (i : Implicit.inst) -> i.key) is))) in
           let local_slots = List.sort_uniq compare (List.map (fun (_, (l : A.loc), t, _, _) -> (l.line, l.col, l, t)) local_hints)
                             |> List.map (fun (_, _, l, t) -> SLocal (l, t)) in
           let slots = slots @ local_slots in
@@ -1221,8 +1235,8 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
                                         (match fi.icls with
                                          | Some cn -> (match class_def units fi.iu cn with
                                              | Some (_, c) -> base_method units fi.iu c fi.idef.fname <> None
-                                                              || List.exists (fun fj -> fj.imethod && fj.idef.fname = fi.idef.fname && fj.icls <> fi.icls
-                                                                                         && (match fj.icls with Some cj -> (match class_def units fj.iu cj with Some (_, cc) -> base_method units fj.iu cc fi.idef.fname <> None | None -> false) | None -> false)) fns
+                                                              || List.exists (fun fj -> fj.icls <> fi.icls
+                                                                                         && (match fj.icls with Some cj -> (match class_def units fj.iu cj with Some (_, cc) -> base_method units fj.iu cc fi.idef.fname <> None | None -> false) | None -> false)) (methods_named fi.idef.fname)
                                              | None -> false)
                                          | None -> false)) in
             let forms = forms_of fi ~family slots vs in
@@ -1230,25 +1244,29 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
           end
         end) fns in
     (* the forced hints join the inferred ones *)
+    let place_of (ff : fn_fill) = (ff.fu.py, ff.fstmt.sloc) in
+    let pre_at = first_by place_of pre.fns and filled = first_by place_of fills in
     let fills = List.map (fun (ff : fn_fill) ->
-        match List.find_opt (fun (p : fn_fill) -> p.fstmt.sloc = ff.fstmt.sloc && p.fu.py = ff.fu.py) pre.fns with
+        match pre_at (place_of ff) with
         | Some p -> let pf = List.hd p.forms in
           { ff with forms = List.map (fun fm -> { fm with params = pf.params @ fm.params; ret = (match fm.ret with Some r -> Some r | None -> pf.ret) }) ff.forms }
         | None -> ff) fills
-                @ List.filter (fun (p : fn_fill) -> not (List.exists (fun (ff : fn_fill) -> p.fstmt.sloc = ff.fstmt.sloc && p.fu.py = ff.fu.py) fills)) pre.fns in
+                @ List.filter (fun (p : fn_fill) -> filled (place_of p) = None) pre.fns in
     (* the locals settled outside the functions filled (in written functions, fields of a
        class made once): one type each *)
-    let in_fill (m, (l : A.loc)) =
-      List.exists (fun ff -> ff.fu.cname = m && List.exists (fun fm -> List.mem_assoc l fm.locals) ff.forms) fills in
-    let grouped = List.fold_left (fun acc (m, l, t, ty, _) ->
-        if in_fill (m, l) then acc
-        else match List.find_opt (fun (m', l', t', _) -> m' = m && l' = l && t' = t) acc with
-          | Some _ -> List.map (fun (m', l', t', tys) -> if m' = m && l' = l && t' = t then (m', l', t', ty :: tys) else (m', l', t', tys)) acc
-          | None -> acc @ [ (m, l, t, [ ty ]) ]) [] (List.rev !Implicit.hints) in
+    let in_fill = first_by Fun.id (List.concat_map (fun ff -> List.concat_map (fun fm -> List.map (fun (l, _) -> (ff.fu.cname, l)) fm.locals) ff.forms) fills) in
+    let free = List.filter (fun (m, l, _, _, _) -> in_fill (m, l) = None) (List.rev !Implicit.hints) in
+    let at (m, (l : A.loc), t, _, _) = (m, l, t) in
+    let types_at = all_by at free and seen = Hashtbl.create 64 in
+    let grouped = List.filter_map (fun h ->
+        let (m, l, t) as k = at h in
+        if Hashtbl.mem seen k then None
+        else (Hashtbl.replace seen k (); Some (m, l, t, List.rev_map (fun (_, _, _, ty, _) -> ty) (types_at k)))) free in
+    let fns_of = all_by (fun fi -> fi.iu.cname) fns in
     let vars = List.filter_map (fun (m, (l : A.loc), t, tys) ->
         let u = List.find (fun (u : unit_in) -> u.cname = m) units in
         settled u @@ fun () ->
-        let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) fns with
+        let qual = match List.filter (fun fi -> l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) (fns_of m) with
           | [] -> ""
           | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
         match join_all (List.map resolve tys) with
@@ -1261,7 +1279,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
             error u l "cannot infer one type for field %s: it gets %s (generic classes are not inferred yet); add a hint" t seen
           else error u l "cannot infer one type for %s: %s; add a hint" t seen) grouped in
     Anys.finish_run ();
-    ({ fns = fills; vars = vars @ pre.vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
+    ({ fns = fills; vars = vars @ pre.vars; units; dropped = List.map (fun fi -> (fi.iu.cname, fi.istmt.sloc)) uncalled }, units)
   end
 
 (* After the checker rejected [r]'s current form of a function at [loc] inside it: the next

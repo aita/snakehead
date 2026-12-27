@@ -215,12 +215,4 @@ void snk_h_init();
 //         True))
 void snk_h_start();
 
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Box>())); }, "Box", 0, nullptr, 0,
-        &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
-
 }  // namespace snk::dynamic_unbound_instances

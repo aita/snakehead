@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generic_base {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object;
+using py::Int, py::Object;
 
 }  // namespace snk::dynamic_generic_base
 
@@ -92,34 +92,5 @@ void snk_h_init();
 
 // L26: print(f(B()), f(C()), B().w())
 void snk_h_start();
-
-// the names of class B for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_B_methods_[] = {
-    {"v", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<B*>(o)->B::v()); }},
-    {"w", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<B*>(o)->w()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, nullptr, 0, snk_dyn_B_methods_, 2,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<B>())); }, "B", 0, nullptr, 0,
-        &py::dyn::clone_object<B>};
-inline const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
-
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"v", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<C*>(o)->v()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
-        &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_generic_base

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_mul_errors {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::bytearray, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::bytearray, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_mul_errors.py";
 
@@ -191,5 +191,52 @@ void lambda_closure_1::trace_fields(py::Tracer& t) const
     py::trace(t, this->s);
     py::trace(t, this->x);
 }
+
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_R_params0_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__rmul__", snk_dyn_R_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->snk_u_ZuZurmul_Zu(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, nullptr, 0, snk_dyn_R_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<R>())); }, "R", 0, nullptr, 0,
+        &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
+// the names of class M for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_M_params0_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_M_methods_[] = {
+    {"__mul__", snk_dyn_M_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<M*>(o)->operator*(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
+        &py::dyn::clone_object<M>};
+static const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
+        &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class Three for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Three_methods_[] = {
+    {"__index__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Three*>(o)->snk_u_ZuZuindex_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Three_{&Three::descriptor, nullptr, 0,
+        snk_dyn_Three_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Three*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Three>())); }, "Three", 0, nullptr, 0,
+        &py::dyn::clone_object<Three>};
+static const bool snk_dyn_Three_registered_ = py::dyn::register_class(&snk_dyn_Three_);
 
 }  // namespace snk::dynamic_mul_errors

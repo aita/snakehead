@@ -8,8 +8,6 @@ file dynamic_lambda_defaults.cppm dynamic_lambda_defaults.py
 153 28 g = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
 178 29 h = lambda x, acc=[], k=n + 1: [acc.append(x), len(acc), k][1:]
 206 52 add = lambda x, y=n: x + y
-g 264
-265 52 add = lambda x, y=n: x + y
 file dynamic_lambda_defaults.impl.cpp dynamic_lambda_defaults.py
 29 42 def __init__(self, n):
 33 43 self.fs = {}
@@ -96,3 +94,5 @@ l 585 588
 622 54 print(add(1), list(map(add, [1, 2])))
 f 510 633 1 <module>
 637 13 print(loop(3))
+g 770
+771 13 print(loop(3))

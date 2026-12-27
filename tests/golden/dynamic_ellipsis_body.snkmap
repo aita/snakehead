@@ -1,10 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_ellipsis_body.cppm dynamic_ellipsis_body.py
 25 3 class A:
-g 60
-61 3 class A:
-g 63
-64 3 class A:
 file dynamic_ellipsis_body.impl.cpp dynamic_ellipsis_body.py
 23 4 def hook(self): ...
 27 5 def value(self):
@@ -19,3 +15,7 @@ l 56 63
 l 64 67
 f 41 68 1 <module>
 72 11 print(A().hook(), nothing())
+g 104
+105 11 print(A().hook(), nothing())
+g 107
+108 11 print(A().hook(), nothing())

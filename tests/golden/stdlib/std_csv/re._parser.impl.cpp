@@ -34,7 +34,8 @@ import re._constants;
 namespace snk::re::_parser {
 
 namespace py = snakehead;
-using py::IndexError, py::Int, py::Optional, py::bytes, py::dict, py::list, py::none, py::str;
+using py::Any, py::IndexError, py::Int, py::Object, py::Optional, py::bytes, py::dict, py::list,
+        py::none, py::str;
 using py::operator*;
 
 // L366: def __init__(self, string: str, istext: bool) -> None:
@@ -563,5 +564,92 @@ const py::GcType Tokenizer::gc_type{sizeof(Tokenizer), &py::trace_object<Tokeniz
 const py::Descriptor Tokenizer::descriptor{"re._parser.Tokenizer", nullptr, &Tokenizer::gc_type,
         "re._parser", py::type_id("re._parser", "Tokenizer"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Tokenizer>};
+// the names of class Tokenizer for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Tokenizer_fields_[] = {
+    {"istext", [](Object* o) -> Any { return py::box(static_cast<Tokenizer*>(o)->istext); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->istext = x; }, true},
+    {"string", [](Object* o) -> Any { return py::box(static_cast<Tokenizer*>(o)->string); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->string = py::stored<str>(o, x); }, true},
+    {"index", [](Object* o) -> Any { return py::box(static_cast<Tokenizer*>(o)->index); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->index = py::stored<Int>(o, x); }, true},
+    {"next", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Tokenizer*>(o)->next); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<Tokenizer*>(o)->next = py::stored<Optional<str>>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Tokenizer_params0_[] =
+        {{"string", 0, false}, {"istext", 0, false}};
+static const py::dyn::Param snk_dyn_Tokenizer_params1_[] = {{"char", 0, false}};
+static const py::dyn::Param snk_dyn_Tokenizer_params2_[] = {{"charset", 0, false}};
+static const py::dyn::Param snk_dyn_Tokenizer_params5_[] = {{"n", 0, false}, {"charset", 0, false}};
+static const py::dyn::Param snk_dyn_Tokenizer_params6_[] =
+        {{"terminator", 0, false}, {"name", 0, false}};
+static const py::dyn::Param snk_dyn_Tokenizer_params8_[] = {{"index", 0, false}};
+static const py::dyn::Param snk_dyn_Tokenizer_params9_[] = {{"msg", 0, false}, {"offset", 0, true}};
+static const py::dyn::Param snk_dyn_Tokenizer_params10_[] =
+        {{"name", 0, false}, {"offset", 0, false}};
+static const py::dyn::Method snk_dyn_Tokenizer_methods_[] = {
+    {"__init__", snk_dyn_Tokenizer_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        if (py::raised()) return Any(); static_cast<Tokenizer*>(o)->init_(a0_, a1_); return Any();
+        }},
+    {"match", snk_dyn_Tokenizer_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->match(a0_)); }},
+    {"next_in", snk_dyn_Tokenizer_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->next_in(a0_)); }},
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Tokenizer*>(o)->get()); }},
+    {"take", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tokenizer*>(o)->take()); }},
+    {"getwhile", snk_dyn_Tokenizer_params5_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->getwhile(a0_, a1_)); }},
+    {"getuntil", snk_dyn_Tokenizer_params6_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Tokenizer*>(o)->getuntil(a0_, a1_)); }},
+    {"tell", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tokenizer*>(o)->tell()); }},
+    {"seek", snk_dyn_Tokenizer_params8_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Tokenizer*>(o)->seek(a0_); return Any(); }},
+    {"error", snk_dyn_Tokenizer_params9_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<Tokenizer*>(o)->error(a0_, a1_));
+        }},
+    {"checkgroupname", snk_dyn_Tokenizer_params10_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        if (py::raised()) return Any(); static_cast<Tokenizer*>(o)->checkgroupname(a0_, a1_);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Tokenizer_init_[] =
+        {{"string", 0, false}, {"istext", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Tokenizer_{&Tokenizer::descriptor,
+        snk_dyn_Tokenizer_fields_, 4, snk_dyn_Tokenizer_methods_, 11, nullptr, 0, nullptr,
+        snk_dyn_Tokenizer_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Tokenizer>(), a0_, a1_))); }, "Tokenizer.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Tokenizer>};
+static const bool snk_dyn_Tokenizer_registered_ = py::dyn::register_class(&snk_dyn_Tokenizer_);
 
 }  // namespace snk::re::_parser

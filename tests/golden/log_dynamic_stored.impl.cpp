@@ -136,5 +136,32 @@ SNK_CLASS_TABLES(P, "P", "__main__");
 static const bool P_repr_registered_ =
         py::register_object_repr(&P::descriptor,
         [](Object* o) -> str { return static_cast<P*>(o)->repr_(); });
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+    {"warning", [](Object* o) -> Any { return py::box(Int(static_cast<P*>(o)->warning)); }, nullptr,
+        true},
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__init__", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P*>(o)->init_(a0_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
+        snk_dyn_P_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::log_dynamic_stored

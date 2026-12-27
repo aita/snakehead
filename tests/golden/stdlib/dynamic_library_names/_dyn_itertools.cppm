@@ -121,36 +121,4 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// the names of class chain for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_chain_fields_[] = {
-    py::dyn::any_field("_snk_items",
-        [](Object* o) -> Any* { return &static_cast<chain*>(o)->_snk_items; }),
-};
-inline const py::dyn::Param snk_dyn_chain_params0_[] = {{"_dyn_iterables", 3, false}};
-inline const py::dyn::Param snk_dyn_chain_params1_[] = {{"iterable", 0, false}};
-inline const py::dyn::Method snk_dyn_chain_methods_[] = {
-    {"__init__", snk_dyn_chain_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
-        static_cast<chain*>(o)->init_(a0_); return Any(); }},
-    {"from_iterable", snk_dyn_chain_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<chain*>(o)->from_iterable(a[0]); }, true},
-    {"__iter__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<chain*>(o)->snk_u_ZuZuiter_Zu(); }},
-    {"__next__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<chain*>(o)->snk_u_ZuZunext_Zu(); }},
-};
-inline const py::dyn::Param snk_dyn_chain_init_[] = {{"_dyn_iterables", 3, false}};
-inline const py::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chain_fields_, 1,
-        snk_dyn_chain_methods_, 4, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<chain*>(o)->dyn_attrs_; }, snk_dyn_chain_init_,
-        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<chain>(), a0_))); },
-        "chain.__init__", 0, nullptr, 0, &py::dyn::clone_object<chain>};
-inline const bool snk_dyn_chain_registered_ = py::dyn::register_class(&snk_dyn_chain_);
-
 }  // namespace snk::_dyn_itertools

@@ -4,8 +4,6 @@ file dynamic_zip_strict.cppm dynamic_zip_strict.py
 54 30 def numbers(n):
 93 50 print(next(z), attempt(lambda: next(z)), attempt(lambda: next(z, "over")))
 107 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
-g 138
-139 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
 file dynamic_zip_strict.impl.cpp dynamic_zip_strict.py
 30 38 def __bool__(self):
 34 39 print("asked")
@@ -66,3 +64,4 @@ g 351
 474 56 print([a + b for a, b in zip([1, 2], [3, 4], strict=True)], attempt(lambda: [a for a, b in zip([1, 2], [3], strict=True)]))
 f 221 497 1 <module>
 501 0 
+g 558

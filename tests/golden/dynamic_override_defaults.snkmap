@@ -4,14 +4,6 @@ file dynamic_override_defaults.cppm dynamic_override_defaults.py
 40 11 class B(A):
 51 16 class C(B):
 62 21 class D(C):
-g 103
-104 21 class D(C):
-g 117
-118 21 class D(C):
-g 132
-133 21 class D(C):
-g 147
-148 21 class D(C):
 file dynamic_override_defaults.impl.cpp dynamic_override_defaults.py
 26 7 def label(self):
 28 8 return "A"
@@ -38,3 +30,11 @@ f 78 93 34 of_b
 124 42 print([x.label() for x in [A(), B(), C(), D()]])
 f 97 134 1 <module>
 138 38 for o in (B(), C(), D()):
+g 208
+209 38 for o in (B(), C(), D()):
+g 221
+222 38 for o in (B(), C(), D()):
+g 235
+236 38 for o in (B(), C(), D()):
+g 249
+250 38 for o in (B(), C(), D()):

@@ -127,26 +127,4 @@ void snk_h_init();
 //         pow(1, 2, 3, 4)))
 void snk_h_start();
 
-// the names of class Whole for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Whole_params0_[] = {{"n", 0, true}};
-inline const py::dyn::Param snk_dyn_Whole_params1_[] = {{"e", 0, false}, {"m", 0, true}};
-inline const py::dyn::Method snk_dyn_Whole_methods_[] = {
-    {"__round__", snk_dyn_Whole_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
-        if (py::raised()) return Any(); return static_cast<Whole*>(o)->snk_u_ZuZuround_Zu(a0_); }},
-    {"__pow__", snk_dyn_Whole_params1_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<Whole*>(o)->snk_u_ZuZupow_Zu(a[0], a1_)); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Whole_{&Whole::descriptor, nullptr, 0,
-        snk_dyn_Whole_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Whole*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Whole>())); }, "Whole", 0, nullptr, 0,
-        &py::dyn::clone_object<Whole>};
-inline const bool snk_dyn_Whole_registered_ = py::dyn::register_class(&snk_dyn_Whole_);
-
 }  // namespace snk::dynamic_named_arguments

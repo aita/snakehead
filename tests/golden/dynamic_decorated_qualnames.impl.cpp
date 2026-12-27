@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_decorated_qualnames {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_decorated_qualnames.py";
 
@@ -373,5 +373,13 @@ void inner_closure_2::trace_fields(py::Tracer& t) const
 void snk_u_Zudecorated_nestedZd_2_closure_3::trace_fields(py::Tracer&) const {}
 
 void b_closure_4::trace_fields(py::Tracer&) const {}
+
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_decorated_qualnames

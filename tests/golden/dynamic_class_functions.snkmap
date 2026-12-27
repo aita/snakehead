@@ -5,22 +5,6 @@ file dynamic_class_functions.cppm dynamic_class_functions.py
 70 35 class C(B):
 78 39 class I(NamedTuple):
 115 71 table = {"m": B.m, "v": lambda o: o.v}
-g 160
-161 71 table = {"m": B.m, "v": lambda o: o.v}
-g 163
-164 71 table = {"m": B.m, "v": lambda o: o.v}
-g 165
-166 71 table = {"m": B.m, "v": lambda o: o.v}
-g 169
-170 71 table = {"m": B.m, "v": lambda o: o.v}
-g 172
-173 71 table = {"m": B.m, "v": lambda o: o.v}
-g 192
-193 71 table = {"m": B.m, "v": lambda o: o.v}
-g 220
-221 71 table = {"m": B.m, "v": lambda o: o.v}
-g 223
-224 71 table = {"m": B.m, "v": lambda o: o.v}
 file dynamic_class_functions.impl.cpp dynamic_class_functions.py
 29 9 def __init__(self, v):
 31 10 self.v = v
@@ -81,3 +65,11 @@ g 323
 333 72 print([f(C(7)) for f in table.values()])
 f 198 345 1 <module>
 349 0 
+g 431
+g 434
+g 436
+g 440
+g 443
+g 462
+g 488
+g 491

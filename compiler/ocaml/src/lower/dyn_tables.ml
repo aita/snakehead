@@ -385,5 +385,5 @@ let class_decls ~cpp_name ~default_of mod_vars (c : cls) =
     let text, table, _ = class_table ~purpose:Dynamic_code ~cpp_name ~default_of mod_vars c in
     (* (pickle finds the program's own classes and makes objects of them: stdlib/_snakehead_pickle.py) *)
     if not (pickled c) then [ text ]
-    else [ text; Printf.sprintf "inline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>, %s};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"
+    else [ text ^ Printf.sprintf "\ninline snakehead::dyn::PickledClass %spickled_{&%s, &snakehead::dyn::blank_object<%s>, %s};\ninline const bool %sfiled_ = snakehead::dyn::register_pickled(&%spickled_);"
                    table table (cls_cpp c) (c_string (held_fields c)) table table ]

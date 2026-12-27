@@ -19,7 +19,7 @@ namespace snk::dynamic_exception_notes {
 
 namespace py = snakehead;
 using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Int, py::KeyError,
-        py::OSError, py::TypeError, py::ValueError, py::list, py::str;
+        py::OSError, py::Object, py::TypeError, py::ValueError, py::list, py::str;
 
 // L5: def notes(e):
 SNK_SMALL Any notes(Any e)
@@ -142,5 +142,12 @@ const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, fals
 const py::Descriptor Own::descriptor{"Own", &Exception::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 2, py::ancestors<BaseException, Exception>};
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
+        &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_exception_notes

@@ -13,12 +13,6 @@ f 54 68 18 run
 78 21 return "no " + command
 82 22 return f(arg)
 f 71 85 18 run
-g 113
-114 22 return f(arg)
-g 116
-117 22 return f(arg)
-g 119
-120 22 return f(arg)
 file dynamic_names_computed.impl.cpp dynamic_names_computed.py
 24 6 def __init__(self):
 28 7 self.cells = [1, 2]
@@ -35,3 +29,9 @@ f 25 31 6 __init__
 70 28 print(b.name)
 f 48 71 1 <module>
 75 25 b = Board()
+g 121
+122 25 b = Board()
+g 124
+125 25 b = Board()
+g 127
+128 25 b = Board()

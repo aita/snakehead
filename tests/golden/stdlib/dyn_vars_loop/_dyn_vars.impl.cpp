@@ -589,5 +589,119 @@ const py::Descriptor ObjectDict::descriptor{"_dyn_vars.ObjectDict",
 static const bool ObjectDict_repr_registered_ =
         py::register_object_repr(&ObjectDict::descriptor,
         [](Object* o) -> str { return static_cast<ObjectDict*>(o)->repr_(); });
+// the names of class ObjectDict for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ObjectDict_fields_[] = {
+    py::dyn::any_field("_snk_of",
+        [](Object* o) -> Any* { return &static_cast<ObjectDict*>(o)->_snk_of; }),
+};
+static const py::dyn::Param snk_dyn_ObjectDict_params0_[] = {{"of", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params6_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params7_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params11_[] =
+        {{"key", 0, false}, {"default", 0, true}};
+static const py::dyn::Param snk_dyn_ObjectDict_params12_[] =
+        {{"key", 0, false}, {"value", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params13_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params14_[] = {{"key", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params16_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params17_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params18_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params20_[] =
+        {{"key", 0, false}, {"default", 0, true}};
+static const py::dyn::Param snk_dyn_ObjectDict_params21_[] =
+        {{"key", 0, false}, {"_dyn_default", 3, false}};
+static const py::dyn::Param snk_dyn_ObjectDict_params24_[] =
+        {{"other", 1, true}, {"_dyn_kwds", 4, false}};
+static const py::dyn::Method snk_dyn_ObjectDict_methods_[] = {
+    {"__init__", snk_dyn_ObjectDict_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<ObjectDict*>(o)->init_(a[0]); return Any(); }},
+    {"_snk_held", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->_snk_held(); }},
+    {"_snk_named", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->_snk_named(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ObjectDict*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__reversed__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->snk_u_ZuZureversed_Zu(); }},
+    {"__contains__", snk_dyn_ObjectDict_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ObjectDict*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+    {"__eq__", snk_dyn_ObjectDict_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ObjectDict*>(o)->eq_(a[0])); }},
+    {"keys", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->keys(); }},
+    {"values", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->values(); }},
+    {"items", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->items(); }},
+    {"get", snk_dyn_ObjectDict_params11_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); return static_cast<ObjectDict*>(o)->get(a[0], a1_); }},
+    {"__setitem__", snk_dyn_ObjectDict_params12_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<ObjectDict*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
+    {"__delitem__", snk_dyn_ObjectDict_params13_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<ObjectDict*>(o)->snk_u_ZuZudelitem_Zu(a[0]); return Any(); }},
+    {"__getitem__", snk_dyn_ObjectDict_params14_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<ObjectDict*>(o)->repr_()); }},
+    {"__or__", snk_dyn_ObjectDict_params16_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->snk_u_ZuZuor_Zu(a[0]); }},
+    {"__ror__", snk_dyn_ObjectDict_params17_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->snk_u_ZuZuror_Zu(a[0]); }},
+    {"__ior__", snk_dyn_ObjectDict_params18_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->snk_u_ZuZuior_Zu(a[0]); }},
+    {"copy", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->copy(); }},
+    {"setdefault", snk_dyn_ObjectDict_params20_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); return static_cast<ObjectDict*>(o)->setdefault(a[0], a1_);
+        }},
+    {"pop", snk_dyn_ObjectDict_params21_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        return static_cast<ObjectDict*>(o)->pop(a[0], a1_); }},
+    {"popitem", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<ObjectDict*>(o)->popitem(); }},
+    {"clear", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<ObjectDict*>(o)->clear();
+        return Any(); }},
+    {"update", snk_dyn_ObjectDict_params24_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
+        static_cast<ObjectDict*>(o)->update(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_ObjectDict_init_[] = {{"of", 0, false}};
+static const py::dyn::ClassTable snk_dyn_ObjectDict_{&ObjectDict::descriptor,
+        snk_dyn_ObjectDict_fields_, 1, snk_dyn_ObjectDict_methods_, 25, nullptr, 0, nullptr,
+        snk_dyn_ObjectDict_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<ObjectDict>(), a[0])));
+        }, "ObjectDict.__init__", 0, nullptr, 0, &py::dyn::clone_object<ObjectDict>};
+static const bool snk_dyn_ObjectDict_registered_ = py::dyn::register_class(&snk_dyn_ObjectDict_);
 
 }  // namespace snk::_dyn_vars

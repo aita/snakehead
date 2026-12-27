@@ -35,7 +35,8 @@ import snakehead;
 namespace snk::textwrap {
 
 namespace py = snakehead;
-using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::ValueError, py::fn, py::list, py::none,
+        py::str;
 using py::operator*;
 
 // L144: def __init__(self, width: int = 70, initial_indent: str = "", subsequent_indent: str = "",
@@ -592,5 +593,159 @@ const py::Descriptor TextWrapper::descriptor{"textwrap.TextWrapper", nullptr, &T
         "textwrap", py::type_id("textwrap", "TextWrapper"), py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
         py::object_offset_of<TextWrapper>, 0, nullptr, &TextWrapper_table_};
+// the names of class TextWrapper for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_TextWrapper_fields_[] = {
+    {"width", [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->width); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->width = py::stored<Int>(o, x); }, true},
+    {"initial_indent",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->initial_indent); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->initial_indent = py::stored<str>(o, x); }, true},
+    {"subsequent_indent",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->subsequent_indent); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->subsequent_indent = py::stored<str>(o, x); }, true},
+    {"expand_tabs",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->expand_tabs); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->expand_tabs = x; }, true},
+    {"replace_whitespace",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->replace_whitespace); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->replace_whitespace = x; }, true},
+    {"fix_sentence_endings",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->fix_sentence_endings);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v);
+        if (py::raised()) return; static_cast<TextWrapper*>(o)->fix_sentence_endings = x; }, true},
+    {"break_long_words",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->break_long_words); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->break_long_words = x; }, true},
+    {"drop_whitespace",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->drop_whitespace); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->drop_whitespace = x; }, true},
+    {"break_on_hyphens",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->break_on_hyphens); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->break_on_hyphens = x; }, true},
+    {"tabsize", [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->tabsize); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->tabsize = py::stored<Int>(o, x); }, true},
+    {"max_lines",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<TextWrapper*>(o)->max_lines); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->max_lines = py::stored<Optional<Int>>(o, x); }, true},
+    {"placeholder",
+        [](Object* o) -> Any { return py::box(static_cast<TextWrapper*>(o)->placeholder); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<TextWrapper*>(o)->placeholder = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_TextWrapper_params0_[] =
+        {{"width", 0, true}, {"initial_indent", 0, true}, {"subsequent_indent", 0, true},
+        {"expand_tabs", 0, true}, {"replace_whitespace", 0, true},
+        {"fix_sentence_endings", 0, true}, {"break_long_words", 0, true},
+        {"drop_whitespace", 0, true}, {"break_on_hyphens", 0, true}, {"tabsize", 0, true},
+        {"max_lines", 2, true}, {"placeholder", 2, true}};
+static const py::dyn::Param snk_dyn_TextWrapper_params1_[] = {{"text", 0, false}};
+static const py::dyn::Param snk_dyn_TextWrapper_params2_[] = {{"chunks", 0, false}};
+static const py::dyn::Param snk_dyn_TextWrapper_params3_[] =
+        {{"reversed_chunks", 0, false}, {"cur_line", 0, false}, {"cur_len", 0, false},
+        {"width", 0, false}};
+static const py::dyn::Param snk_dyn_TextWrapper_params4_[] = {{"chunks", 0, false}};
+static const py::dyn::Param snk_dyn_TextWrapper_params5_[] = {{"text", 0, false}};
+static const py::dyn::Param snk_dyn_TextWrapper_params6_[] = {{"text", 0, false}};
+static const py::dyn::Method snk_dyn_TextWrapper_methods_[] = {
+    {"__init__", snk_dyn_TextWrapper_params0_, 12,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(70) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[3])); const auto a4_ =
+        (py::dyn::missing(a[4]) ? static_cast<bool>(true) : py::dyn::to_bool(a[4]));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[5])); const auto a6_ =
+        (py::dyn::missing(a[6]) ? static_cast<bool>(true) : py::dyn::to_bool(a[6]));
+        const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[7])); const auto a8_ =
+        (py::dyn::missing(a[8]) ? static_cast<bool>(true) : py::dyn::to_bool(a[8]));
+        const auto a9_ = (py::dyn::missing(a[9]) ? static_cast<Int>(8) : py::dyn::to_int(a[9]));
+        const auto a10_ = (py::dyn::missing(a[10])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[10], "int | None"));
+        const auto a11_ = (py::dyn::missing(a[11]) ? static_cast<str>(" [...]")
+        : py::dyn::to_str(a[11])); if (py::raised()) return Any();
+        static_cast<TextWrapper*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
+        a11_); return Any(); }},
+    {"_split", snk_dyn_TextWrapper_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<TextWrapper*>(o)->_split(a0_), "list[str]"); }},
+    {"_fix_sentence_endings", snk_dyn_TextWrapper_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Refuse>(a[0],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return Any(); static_cast<TextWrapper*>(o)->_fix_sentence_endings(a0_);
+        return Any(); }},
+    {"_handle_long_word", snk_dyn_TextWrapper_params3_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Refuse>(a[0],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        const auto a1_ = py::dyn::given<py::dyn::Given::Refuse>(a[1],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        const auto a2_ = py::dyn::to_int(a[2]); const auto a3_ = py::dyn::to_int(a[3]);
+        if (py::raised()) return Any();
+        static_cast<TextWrapper*>(o)->_handle_long_word(a0_, a1_, a2_, a3_); return Any(); }},
+    {"_wrap_chunks", snk_dyn_TextWrapper_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Refuse>(a[0],
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<TextWrapper*>(o)->_wrap_chunks(a0_), "list[str]"); }},
+    {"wrap", snk_dyn_TextWrapper_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<TextWrapper*>(o)->wrap(a0_), "list[str]"); }},
+    {"fill", snk_dyn_TextWrapper_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<TextWrapper*>(o)->fill(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_TextWrapper_init_[] =
+        {{"width", 0, true}, {"initial_indent", 0, true}, {"subsequent_indent", 0, true},
+        {"expand_tabs", 0, true}, {"replace_whitespace", 0, true},
+        {"fix_sentence_endings", 0, true}, {"break_long_words", 0, true},
+        {"drop_whitespace", 0, true}, {"break_on_hyphens", 0, true}, {"tabsize", 0, true},
+        {"max_lines", 2, true}, {"placeholder", 2, true}};
+static const py::dyn::ClassTable snk_dyn_TextWrapper_{&TextWrapper::descriptor,
+        snk_dyn_TextWrapper_fields_, 12, snk_dyn_TextWrapper_methods_, 7, nullptr, 0, nullptr,
+        snk_dyn_TextWrapper_init_, 12,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(70) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("") : py::dyn::to_str(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[3])); const auto a4_ =
+        (py::dyn::missing(a[4]) ? static_cast<bool>(true) : py::dyn::to_bool(a[4]));
+        const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[5])); const auto a6_ =
+        (py::dyn::missing(a[6]) ? static_cast<bool>(true) : py::dyn::to_bool(a[6]));
+        const auto a7_ = (py::dyn::missing(a[7]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[7])); const auto a8_ =
+        (py::dyn::missing(a[8]) ? static_cast<bool>(true) : py::dyn::to_bool(a[8]));
+        const auto a9_ = (py::dyn::missing(a[9]) ? static_cast<Int>(8) : py::dyn::to_int(a[9]));
+        const auto a10_ = (py::dyn::missing(a[10])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[10], "int | None"));
+        const auto a11_ = (py::dyn::missing(a[11]) ? static_cast<str>(" [...]")
+        : py::dyn::to_str(a[11])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<TextWrapper>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_,
+        a10_, a11_))); }, "TextWrapper.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<TextWrapper>};
+static const bool snk_dyn_TextWrapper_registered_ = py::dyn::register_class(&snk_dyn_TextWrapper_);
 
 }  // namespace snk::textwrap

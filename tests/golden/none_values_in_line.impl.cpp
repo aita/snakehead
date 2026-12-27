@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::none_values_in_line {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list;
+using py::Any, py::Int, py::Object, py::list;
 
 constexpr const char* snk_file_ = "none_values_in_line.py";
 
@@ -90,5 +90,30 @@ const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Base::gc_type
 const py::Descriptor Sub::descriptor{"Sub", &Base::descriptor, &Sub::gc_type, "__main__",
         py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Sub>, 1, py::ancestors<Base>};
+// the names of class Base for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Base_methods_[] = {
+    {"note", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->Base::note();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
+        &py::dyn::clone_object<Base>};
+static const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
+// the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Sub_methods_[] = {
+    {"note", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sub*>(o)->note();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Sub>())); }, "Sub", 0, nullptr, 0,
+        &py::dyn::clone_object<Sub>};
+static const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::none_values_in_line

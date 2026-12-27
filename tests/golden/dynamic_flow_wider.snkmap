@@ -246,32 +246,6 @@ file dynamic_flow_wider.cppm dynamic_flow_wider.py
 208 100 def lists():
 235 173 def throwing():
 269 109 def __iter__(self):
-g 355
-356 109 def __iter__(self):
-g 358
-359 109 def __iter__(self):
-g 361
-362 109 def __iter__(self):
-g 364
-365 109 def __iter__(self):
-g 367
-368 109 def __iter__(self):
-g 370
-371 109 def __iter__(self):
-g 386
-387 109 def __iter__(self):
-g 404
-405 109 def __iter__(self):
-g 407
-408 109 def __iter__(self):
-g 425
-426 109 def __iter__(self):
-g 428
-429 109 def __iter__(self):
-g 431
-432 109 def __iter__(self):
-g 483
-484 109 def __iter__(self):
 file dynamic_flow_wider.impl.cpp dynamic_flow_wider.py
 36 11 def __init__(self, n):
 40 12 self.n = n
@@ -502,3 +476,29 @@ f 1226 1264 245 buffers
 1278 257 buffers()
 f 1268 1279 1 <module>
 1283 5 import copy
+g 1459
+1460 5 import copy
+g 1462
+1463 5 import copy
+g 1465
+1466 5 import copy
+g 1468
+1469 5 import copy
+g 1471
+1472 5 import copy
+g 1474
+1475 5 import copy
+g 1489
+1490 5 import copy
+g 1506
+1507 5 import copy
+g 1509
+1510 5 import copy
+g 1526
+1527 5 import copy
+g 1529
+1530 5 import copy
+g 1532
+1533 5 import copy
+g 1580
+1581 5 import copy

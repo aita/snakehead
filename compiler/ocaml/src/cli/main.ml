@@ -81,6 +81,10 @@ options:
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
+  --separate-methods build, run: a release build without link-time optimisation (GCC, clang without lld)
+                     compiles each method once, in its module, and not in every module that imports it:
+                     faster to build, and calls of another module's methods are not inlined; also
+                     build(separate_methods=True)
   --libs=auto|system|static|source
                      build, run, vm --run: where the C library of a standard module (zlib) comes from: the
                      system's where it is found, else sources of a pinned version that are fetched, checked
@@ -222,6 +226,7 @@ type opts = {
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
   mutable small : bool option;  (** --size=small, --size=normal *)
+  mutable separate_methods : bool;  (** --separate-methods, or the project's build(separate_methods=True) *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
   mutable ast_compare : bool;
@@ -325,6 +330,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "size" -> o.small <- Some (text = "small")
   | "cpu" -> o.cpu <- value
   | "static-cxx" -> o.static_cxx <- true
+  | "separate-methods" -> o.separate_methods <- true
   | "shipping" -> o.shipping <- true
   | "gc" -> o.gc <- value
   | "no-ast-compare" -> o.ast_compare <- false
@@ -367,7 +373,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
   | [] -> (no_test_options, [])
 
 let parse_opts ?tests args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
@@ -443,12 +449,13 @@ let compile_with_gc o =
   end
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~build_dir =
+let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?(separate_methods = false) ?cpu o ~build_dir =
   (fun t -> match (match o.cpu with Some _ as c -> c | None -> cpu) with
     | None -> t
     | Some c when Driver.Toolchain.valid_cpu c -> Driver.Toolchain.with_cpu c t
     | Some c -> failwith (Printf.sprintf "--cpu takes a processor's name (x86-64-v3, native, baseline), not %S" c)) @@
   (fun t -> if Option.value o.small ~default:small then Driver.Toolchain.with_small t else t) @@
+  (fun t -> if o.separate_methods || separate_methods then Driver.Toolchain.with_separate_methods t else t) @@
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
   match String.split_on_char '=' o.cc with
@@ -841,7 +848,7 @@ let () =
         place kind;
         (* (an .AppImage is for systems whose C++ library is another, or missing) *)
         let static_cxx = project.static_cxx || (kind = "native" && List.mem "appimage" packs) in
-        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
+        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
         let exe = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
         (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
@@ -887,7 +894,7 @@ let () =
           Driver.Toolchain.mkdir_p build_dir;
           Out_channel.with_open_bin with_re ignore
         end;
-        let tc = toolchain ~release:true ~small:project.small ~static_cxx:project.static_cxx ?cpu:project.cpu o ~build_dir in
+        let tc = toolchain ~release:true ~small:project.small ~static_cxx:project.static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir in
         (match tc.kind with Driver.Toolchain.Emscripten _ -> failwith "test --native runs the program here: not with --cc wasm" | _ -> ());
         let exe = Driver.Build.build tc ~project:t.project ?runtime:o.runtime ~explain:o.explain ~modules:false ~libs ?jobs:o.jobs ~build_dir t.source in
         Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~options:test_options (exe, [])

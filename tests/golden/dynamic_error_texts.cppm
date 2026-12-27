@@ -79,12 +79,4 @@ void snk_h_init();
 //         bytes, an attribute stored on a number or None, an index past 64 bits.""" def g(o, n):
 void snk_h_start();
 
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
-        &py::dyn::clone_object<A>};
-inline const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
-
 }  // namespace snk::dynamic_error_texts

@@ -170,12 +170,6 @@ l 920 924
 file field_ranges_by_name.cppm field_ranges_by_name.py
 26 6 class Box:
 44 19 class Other:
-g 95
-96 19 class Other:
-g 98
-99 19 class Other:
-g 115
-116 19 class Other:
 file field_ranges_by_name.impl.cpp field_ranges_by_name.py
 25 7 def __init__(self):
 27 8 self.plain: int = 1
@@ -206,3 +200,9 @@ f 53 63 24 give
 169 39 print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
 f 67 183 1 <module>
 187 3 import copy
+g 245
+246 3 import copy
+g 248
+249 3 import copy
+g 264
+265 3 import copy

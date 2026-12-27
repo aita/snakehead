@@ -2,16 +2,6 @@ snakehead-sourcemap 1
 file dynamic_array.cppm dynamic_array.py
 29 10 class Shape:
 46 36 class Grid:
-g 120
-121 36 class Grid:
-g 123
-124 36 class Grid:
-g 149
-150 36 class Grid:
-g 157
-158 36 class Grid:
-g 161
-162 36 class Grid:
 file dynamic_array.impl.cpp dynamic_array.py
 30 11 def __init__(self, sides):
 34 12 self.sides = sides
@@ -71,3 +61,13 @@ l 255 258
 301 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
 f 147 313 1 <module>
 317 20 a = canvas(3, 2, 7)
+g 375
+376 20 a = canvas(3, 2, 7)
+g 378
+379 20 a = canvas(3, 2, 7)
+g 403
+404 20 a = canvas(3, 2, 7)
+g 411
+412 20 a = canvas(3, 2, 7)
+g 415
+416 20 a = canvas(3, 2, 7)

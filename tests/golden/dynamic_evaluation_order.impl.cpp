@@ -21,8 +21,8 @@ import _dyn_builtins;
 namespace snk::dynamic_evaluation_order {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::RuntimeError,
+        py::StopIteration, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_evaluation_order.py";
 
@@ -732,5 +732,101 @@ SNK_GENERATOR_TABLES(Bag_ZuZuiter_Zu, "Bag___iter__");
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
+
+// the names of class Square for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Square_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Square*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Square*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Square_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_Square_params1_[] = {{"sep", 0, true}, {"end", 0, true}};
+static const py::dyn::Method snk_dyn_Square_methods_[] = {
+    {"__init__", snk_dyn_Square_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Square*>(o)->init_(a0_); return Any(); }},
+    {"label", snk_dyn_Square_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("=") : py::dyn::to_str(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>(".") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Square*>(o)->Square::label(a0_, a1_)); }},
+};
+static const py::dyn::Param snk_dyn_Square_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Square_fields_, 1,
+        snk_dyn_Square_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Square*>(o)->dyn_attrs_; },
+        snk_dyn_Square_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
+        "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Square>};
+static const bool snk_dyn_Square_registered_ = py::dyn::register_class(&snk_dyn_Square_);
+// the names of class Tile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Tile_params0_[] = {{"sep", 0, true}, {"end", 0, true}};
+static const py::dyn::Method snk_dyn_Tile_methods_[] = {
+    {"label", snk_dyn_Tile_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("~") : py::dyn::to_str(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("!") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any(); return py::box(static_cast<Tile*>(o)->label(a0_, a1_)); }},
+};
+static const py::dyn::Param snk_dyn_Tile_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Tile_{&Tile::descriptor, nullptr, 0, snk_dyn_Tile_methods_,
+        1, nullptr, 0, nullptr, snk_dyn_Tile_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tile>(), a0_))); },
+        "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tile>};
+static const bool snk_dyn_Tile_registered_ = py::dyn::register_class(&snk_dyn_Tile_);
+// the names of class Row for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Row_fields_[] = {
+    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Row*>(o)->cells; }),
+};
+static const py::dyn::Param snk_dyn_Row_params0_[] = {{"_dyn_cells", 3, false}, {"last", 2, true}};
+static const py::dyn::Method snk_dyn_Row_methods_[] = {
+    {"__init__", snk_dyn_Row_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
+        if (py::raised()) return Any(); static_cast<Row*>(o)->init_(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Row_init_[] = {{"_dyn_cells", 3, false}, {"last", 2, true}};
+static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 1,
+        snk_dyn_Row_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, snk_dyn_Row_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Row>(), a0_, a1_))); },
+        "Row.__init__", 0, nullptr, 0, &py::dyn::clone_object<Row>};
+static const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
+// the names of class Wide for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Wide_params0_[] = {{"names", 0, false}};
+static const py::dyn::Method snk_dyn_Wide_methods_[] = {
+    {"__init__", snk_dyn_Wide_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Wide*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Wide_init_[] = {{"names", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Wide_{&Wide::descriptor, nullptr, 0, snk_dyn_Wide_methods_,
+        1, nullptr, 0, nullptr, snk_dyn_Wide_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Wide>(), a[0]))); },
+        "Wide.__init__", 0, nullptr, 0, &py::dyn::clone_object<Wide>};
+static const bool snk_dyn_Wide_registered_ = py::dyn::register_class(&snk_dyn_Wide_);
+// the names of class Bag for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Bag_methods_[] = {
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Bag*>(o)->snk_u_ZuZuiter_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, nullptr, 0, snk_dyn_Bag_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Bag>())); }, "Bag", 0, nullptr, 0,
+        &py::dyn::clone_object<Bag>};
+static const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 
 }  // namespace snk::dynamic_evaluation_order

@@ -19,7 +19,7 @@ import abc;
 namespace snk::dynamic_import_dataclasses {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NotImplementedError, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Object, py::str;
 
 constexpr const char* snk_file_ = "dynamic_import_dataclasses.py";
 
@@ -208,5 +208,89 @@ const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, S::gc_type.finalize
 const py::Descriptor T::descriptor{"T", &S::descriptor, &T::gc_type, "__main__",
         py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<T>, 2, py::ancestors<::snk::abc::ABC, S>};
+// the names of class J for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_J_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<J*>(o)->a; }),
+    py::dyn::any_field("t", [](Object* o) -> Any* { return &static_cast<J*>(o)->t; }),
+};
+static const py::dyn::Field snk_dyn_J_attrs_[] = {
+    {"t", [](Object*) -> Any { return Any(Any()); }, nullptr},
+};
+static const py::dyn::Param snk_dyn_J_init_[] = {{"a", 0, false}, {"t", 0, true}};
+static const py::dyn::DataField snk_dyn_J_data_[] = {
+    {"a", 15},
+    {"t", 15},
+};
+static const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 2, nullptr, 0,
+        snk_dyn_J_attrs_, 1, nullptr, snk_dyn_J_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<J>(), a[0], a1_))); },
+        "J.__init__", 167, snk_dyn_J_data_, 2, &py::dyn::clone_object<J>};
+static const bool snk_dyn_J_registered_ = py::dyn::register_class(&snk_dyn_J_);
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_E_attrs_[] = {
+    {"__members__",
+        [](Object* ) -> Any { return dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_import_dataclasses::snk_u_Zudyncls_EZd_ZuZumembers_Zu},
+    {"A", [](Object* ) -> Any { return dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A; },
+        [](Object* , const Any& v) { dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_import_dataclasses::snk_u_Zudyncls_EZd_A},
+};
+static const py::dyn::Param snk_dyn_E_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_E_attrs_, 2, nullptr, snk_dyn_E_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a[0], a[1]))); },
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
+// the names of class I for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_I_attrs_[] = {
+    {"__members__",
+        [](Object* ) -> Any { return dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu;
+        },
+        [](Object* , const Any& v) { dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_import_dataclasses::snk_u_Zudyncls_IZd_ZuZumembers_Zu},
+    {"B", [](Object* ) -> Any { return dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B; },
+        [](Object* , const Any& v) { dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_import_dataclasses::snk_u_Zudyncls_IZd_B},
+};
+static const py::dyn::Param snk_dyn_I_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_I_attrs_, 2, nullptr, snk_dyn_I_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a[0], a[1]))); },
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
+static const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_S_methods_[] = {
+    {"f", nullptr, 0, nullptr},
+};
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
+        &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"f", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->f(); }},
+};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
+        &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_import_dataclasses

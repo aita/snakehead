@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::_dyn_coroutines {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::RuntimeError, py::TypeError, py::str;
+using py::Any, py::BaseException, py::Int, py::Object, py::RuntimeError, py::TypeError, py::str;
 
 // L9: def __init__(self, gen, name):
 SNK_SMALL void coroutine::init_(Any gen, Any name)
@@ -252,5 +252,55 @@ const py::GcType coroutine::gc_type{sizeof(coroutine), &py::trace_object<corouti
 const py::Descriptor coroutine::descriptor{"_dyn_coroutines.coroutine", nullptr,
         &coroutine::gc_type, "_dyn_coroutines", py::type_id("_dyn_coroutines", "coroutine"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<coroutine>};
+// the names of class coroutine for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_coroutine_fields_[] = {
+    py::dyn::any_field("_snk_gen",
+        [](Object* o) -> Any* { return &static_cast<coroutine*>(o)->_snk_gen; }),
+    py::dyn::any_field("_snk_state",
+        [](Object* o) -> Any* { return &static_cast<coroutine*>(o)->_snk_state; }),
+    py::dyn::any_field("__name__",
+        [](Object* o) -> Any* { return &static_cast<coroutine*>(o)->snk_u_ZuZuname_Zu; }),
+    py::dyn::any_field("__qualname__",
+        [](Object* o) -> Any* { return &static_cast<coroutine*>(o)->snk_u_ZuZuqualname_Zu; }),
+};
+static const py::dyn::Param snk_dyn_coroutine_params0_[] = {{"gen", 0, false}, {"name", 0, false}};
+static const py::dyn::Param snk_dyn_coroutine_params5_[] = {{"value", 0, false}};
+static const py::dyn::Param snk_dyn_coroutine_params6_[] = {{"value", 0, false}};
+static const py::dyn::Method snk_dyn_coroutine_methods_[] = {
+    {"__init__", snk_dyn_coroutine_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<coroutine*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<coroutine*>(o)->repr_()); }},
+    {"__await__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine*>(o)->snk_u_ZuZuawait_Zu(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<coroutine*>(o)->snk_u_ZuZuiter_Zu(); return Any(); }},
+    {"_snk_go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<coroutine*>(o)->_snk_go();
+        return Any(); }},
+    {"send", snk_dyn_coroutine_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine*>(o)->send(a[0]); }},
+    {"throw", snk_dyn_coroutine_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<coroutine*>(o)->throw_(a[0]); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<coroutine*>(o)->close();
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_coroutine_init_[] = {{"gen", 0, false}, {"name", 0, false}};
+static const py::dyn::ClassTable snk_dyn_coroutine_{&coroutine::descriptor,
+        snk_dyn_coroutine_fields_, 4, snk_dyn_coroutine_methods_, 8, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<coroutine*>(o)->dyn_attrs_; },
+        snk_dyn_coroutine_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<coroutine>(), a[0], a[1]))); }, "coroutine.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<coroutine>};
+static const bool snk_dyn_coroutine_registered_ = py::dyn::register_class(&snk_dyn_coroutine_);
 
 }  // namespace snk::_dyn_coroutines

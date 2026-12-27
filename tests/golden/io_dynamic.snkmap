@@ -54,274 +54,6 @@ file io.cppm ../../stdlib/io.py
 1586 1731 def __next__(self) -> str:
 1612 2150 def __iter__(self) -> Iterator[str]:
 1640 2170 def __next__(self) -> str:
-g 1823
-1824 2170 def __next__(self) -> str:
-g 1826
-1827 2170 def __next__(self) -> str:
-g 1829
-1830 2170 def __next__(self) -> str:
-g 1832
-1833 2170 def __next__(self) -> str:
-g 1835
-1836 2170 def __next__(self) -> str:
-g 1838
-1839 2170 def __next__(self) -> str:
-g 1841
-1842 2170 def __next__(self) -> str:
-g 1844
-1845 2170 def __next__(self) -> str:
-g 1847
-1848 2170 def __next__(self) -> str:
-g 1853
-1854 2170 def __next__(self) -> str:
-g 1856
-1857 2170 def __next__(self) -> str:
-g 1862
-1863 2170 def __next__(self) -> str:
-g 1891
-1892 2170 def __next__(self) -> str:
-g 1897
-1898 2170 def __next__(self) -> str:
-g 1901
-1902 2170 def __next__(self) -> str:
-g 1907
-1908 2170 def __next__(self) -> str:
-g 1913
-1914 2170 def __next__(self) -> str:
-g 1920
-1921 2170 def __next__(self) -> str:
-g 1924
-1925 2170 def __next__(self) -> str:
-g 1927
-1928 2170 def __next__(self) -> str:
-g 1930
-1931 2170 def __next__(self) -> str:
-g 1933
-1934 2170 def __next__(self) -> str:
-g 1936
-1937 2170 def __next__(self) -> str:
-g 1942
-1943 2170 def __next__(self) -> str:
-g 1948
-1949 2170 def __next__(self) -> str:
-g 1955
-1956 2170 def __next__(self) -> str:
-g 1960
-1961 2170 def __next__(self) -> str:
-g 1974
-1975 2170 def __next__(self) -> str:
-g 1990
-1991 2170 def __next__(self) -> str:
-g 1996
-1997 2170 def __next__(self) -> str:
-g 2000
-2001 2170 def __next__(self) -> str:
-g 2028
-2029 2170 def __next__(self) -> str:
-g 2037
-2038 2170 def __next__(self) -> str:
-g 2040
-2041 2170 def __next__(self) -> str:
-g 2043
-2044 2170 def __next__(self) -> str:
-g 2046
-2047 2170 def __next__(self) -> str:
-g 2049
-2050 2170 def __next__(self) -> str:
-g 2052
-2053 2170 def __next__(self) -> str:
-g 2055
-2056 2170 def __next__(self) -> str:
-g 2058
-2059 2170 def __next__(self) -> str:
-g 2061
-2062 2170 def __next__(self) -> str:
-g 2064
-2065 2170 def __next__(self) -> str:
-g 2069
-2070 2170 def __next__(self) -> str:
-g 2072
-2073 2170 def __next__(self) -> str:
-g 2078
-2079 2170 def __next__(self) -> str:
-g 2084
-2085 2170 def __next__(self) -> str:
-g 2087
-2088 2170 def __next__(self) -> str:
-g 2091
-2092 2170 def __next__(self) -> str:
-g 2095
-2096 2170 def __next__(self) -> str:
-g 2133
-2134 2170 def __next__(self) -> str:
-g 2138
-2139 2170 def __next__(self) -> str:
-g 2141
-2142 2170 def __next__(self) -> str:
-g 2144
-2145 2170 def __next__(self) -> str:
-g 2147
-2148 2170 def __next__(self) -> str:
-g 2150
-2151 2170 def __next__(self) -> str:
-g 2153
-2154 2170 def __next__(self) -> str:
-g 2156
-2157 2170 def __next__(self) -> str:
-g 2159
-2160 2170 def __next__(self) -> str:
-g 2198
-2199 2170 def __next__(self) -> str:
-g 2204
-2205 2170 def __next__(self) -> str:
-g 2207
-2208 2170 def __next__(self) -> str:
-g 2210
-2211 2170 def __next__(self) -> str:
-g 2213
-2214 2170 def __next__(self) -> str:
-g 2216
-2217 2170 def __next__(self) -> str:
-g 2222
-2223 2170 def __next__(self) -> str:
-g 2226
-2227 2170 def __next__(self) -> str:
-g 2232
-2233 2170 def __next__(self) -> str:
-g 2237
-2238 2170 def __next__(self) -> str:
-g 2243
-2244 2170 def __next__(self) -> str:
-g 2249
-2250 2170 def __next__(self) -> str:
-g 2252
-2253 2170 def __next__(self) -> str:
-g 2281
-2282 2170 def __next__(self) -> str:
-g 2287
-2288 2170 def __next__(self) -> str:
-g 2290
-2291 2170 def __next__(self) -> str:
-g 2293
-2294 2170 def __next__(self) -> str:
-g 2296
-2297 2170 def __next__(self) -> str:
-g 2300
-2301 2170 def __next__(self) -> str:
-g 2306
-2307 2170 def __next__(self) -> str:
-g 2309
-2310 2170 def __next__(self) -> str:
-g 2343
-2344 2170 def __next__(self) -> str:
-g 2349
-2350 2170 def __next__(self) -> str:
-g 2352
-2353 2170 def __next__(self) -> str:
-g 2355
-2356 2170 def __next__(self) -> str:
-g 2358
-2359 2170 def __next__(self) -> str:
-g 2361
-2362 2170 def __next__(self) -> str:
-g 2367
-2368 2170 def __next__(self) -> str:
-g 2371
-2372 2170 def __next__(self) -> str:
-g 2377
-2378 2170 def __next__(self) -> str:
-g 2382
-2383 2170 def __next__(self) -> str:
-g 2388
-2389 2170 def __next__(self) -> str:
-g 2392
-2393 2170 def __next__(self) -> str:
-g 2398
-2399 2170 def __next__(self) -> str:
-g 2401
-2402 2170 def __next__(self) -> str:
-g 2435
-2436 2170 def __next__(self) -> str:
-g 2441
-2442 2170 def __next__(self) -> str:
-g 2445
-2446 2170 def __next__(self) -> str:
-g 2450
-2451 2170 def __next__(self) -> str:
-g 2456
-2457 2170 def __next__(self) -> str:
-g 2462
-2463 2170 def __next__(self) -> str:
-g 2466
-2467 2170 def __next__(self) -> str:
-g 2469
-2470 2170 def __next__(self) -> str:
-g 2472
-2473 2170 def __next__(self) -> str:
-g 2475
-2476 2170 def __next__(self) -> str:
-g 2478
-2479 2170 def __next__(self) -> str:
-g 2484
-2485 2170 def __next__(self) -> str:
-g 2489
-2490 2170 def __next__(self) -> str:
-g 2496
-2497 2170 def __next__(self) -> str:
-g 2501
-2502 2170 def __next__(self) -> str:
-g 2549
-2550 2170 def __next__(self) -> str:
-g 2566
-2567 2170 def __next__(self) -> str:
-g 2569
-2570 2170 def __next__(self) -> str:
-g 2572
-2573 2170 def __next__(self) -> str:
-g 2581
-2582 2170 def __next__(self) -> str:
-g 2584
-2585 2170 def __next__(self) -> str:
-g 2587
-2588 2170 def __next__(self) -> str:
-g 2590
-2591 2170 def __next__(self) -> str:
-g 2593
-2594 2170 def __next__(self) -> str:
-g 2596
-2597 2170 def __next__(self) -> str:
-g 2599
-2600 2170 def __next__(self) -> str:
-g 2602
-2603 2170 def __next__(self) -> str:
-g 2608
-2609 2170 def __next__(self) -> str:
-g 2613
-2614 2170 def __next__(self) -> str:
-g 2616
-2617 2170 def __next__(self) -> str:
-g 2619
-2620 2170 def __next__(self) -> str:
-g 2623
-2624 2170 def __next__(self) -> str:
-g 2626
-2627 2170 def __next__(self) -> str:
-g 2632
-2633 2170 def __next__(self) -> str:
-g 2638
-2639 2170 def __next__(self) -> str:
-g 2687
-2688 2170 def __next__(self) -> str:
-g 2691
-2692 2170 def __next__(self) -> str:
-g 2694
-2695 2170 def __next__(self) -> str:
-g 2697
-2698 2170 def __next__(self) -> str:
-g 2700
-2701 2170 def __next__(self) -> str:
-g 2704
-2705 2170 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -1940,12 +1672,276 @@ l 6663 6666
 6767 2547 _stdout: TextIOWrapper | None = None
 6768 2548 _stderr: TextIOWrapper | None = None
 6773 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7141
+7142 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7144
+7145 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7147
+7148 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7150
+7151 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7153
+7154 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7156
+7157 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7159
+7160 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7162
+7163 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7165
+7166 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7171
+7172 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7174
+7175 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7180
+7181 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7208
+7209 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7214
+7215 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7218
+7219 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7224
+7225 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7230
+7231 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7237
+7238 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7241
+7242 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7244
+7245 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7247
+7248 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7250
+7251 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7253
+7254 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7259
+7260 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7265
+7266 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7272
+7273 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7277
+7278 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7290
+7291 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7305
+7306 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7311
+7312 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7315
+7316 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7342
+7343 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7351
+7352 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7354
+7355 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7357
+7358 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7360
+7361 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7363
+7364 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7366
+7367 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7369
+7370 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7372
+7373 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7375
+7376 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7378
+7379 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7383
+7384 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7386
+7387 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7392
+7393 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7398
+7399 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7401
+7402 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7405
+7406 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7409
+7410 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7446
+7447 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7451
+7452 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7454
+7455 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7457
+7458 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7460
+7461 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7463
+7464 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7466
+7467 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7469
+7470 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7472
+7473 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7510
+7511 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7516
+7517 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7519
+7520 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7522
+7523 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7525
+7526 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7528
+7529 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7534
+7535 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7538
+7539 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7544
+7545 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7549
+7550 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7555
+7556 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7561
+7562 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7564
+7565 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7592
+7593 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7598
+7599 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7601
+7602 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7604
+7605 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7607
+7608 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7611
+7612 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7617
+7618 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7620
+7621 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7653
+7654 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7659
+7660 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7662
+7663 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7665
+7666 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7668
+7669 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7671
+7672 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7677
+7678 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7681
+7682 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7687
+7688 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7692
+7693 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7698
+7699 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7702
+7703 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7708
+7709 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7711
+7712 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7744
+7745 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7750
+7751 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7754
+7755 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7759
+7760 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7765
+7766 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7771
+7772 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7775
+7776 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7778
+7779 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7781
+7782 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7784
+7785 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7787
+7788 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7793
+7794 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7798
+7799 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7805
+7806 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7810
+7811 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7857
+7858 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7874
+7875 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7877
+7878 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7880
+7881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7889
+7890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7892
+7893 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7895
+7896 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7898
+7899 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7901
+7902 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7904
+7905 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7907
+7908 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7910
+7911 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7916
+7917 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7921
+7922 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7924
+7925 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7927
+7928 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7931
+7932 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7934
+7935 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7940
+7941 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7946
+7947 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7994
+7995 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7998
+7999 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8001
+8002 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8004
+8005 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8007
+8008 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8011
+8012 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
-g 136
-137 29 class float_info:
-g 139
-140 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 31 36 def __init__(self) -> None:
 33 37 self.max = 1.7976931348623157e308
@@ -1970,6 +1966,10 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 85 26 _sys_maxunicode: int = 0x10FFFF
 87 55 _sys_float_info = float_info()
 93 24 _sys_platform: str = _platform()
+g 173
+174 24 _sys_platform: str = _platform()
+g 176
+177 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1583 21 EPERM = lib.sys_errno(0)
@@ -2045,52 +2045,10 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1898 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-466 22 class AllowMissing:
-478 40 class stat_result:
-520 134 class Environ:
-568 178 def __iter__(self) -> Iterator[str]:
-g 643
-644 178 def __iter__(self) -> Iterator[str]:
-g 709
-710 178 def __iter__(self) -> Iterator[str]:
-g 712
-713 178 def __iter__(self) -> Iterator[str]:
-g 717
-718 178 def __iter__(self) -> Iterator[str]:
-g 720
-721 178 def __iter__(self) -> Iterator[str]:
-g 742
-743 178 def __iter__(self) -> Iterator[str]:
-g 745
-746 178 def __iter__(self) -> Iterator[str]:
-g 749
-750 178 def __iter__(self) -> Iterator[str]:
-g 754
-755 178 def __iter__(self) -> Iterator[str]:
-g 758
-759 178 def __iter__(self) -> Iterator[str]:
-g 762
-763 178 def __iter__(self) -> Iterator[str]:
-g 765
-766 178 def __iter__(self) -> Iterator[str]:
-g 768
-769 178 def __iter__(self) -> Iterator[str]:
-g 771
-772 178 def __iter__(self) -> Iterator[str]:
-g 778
-779 178 def __iter__(self) -> Iterator[str]:
-g 781
-782 178 def __iter__(self) -> Iterator[str]:
-g 784
-785 178 def __iter__(self) -> Iterator[str]:
-g 787
-788 178 def __iter__(self) -> Iterator[str]:
-g 790
-791 178 def __iter__(self) -> Iterator[str]:
-g 795
-796 178 def __iter__(self) -> Iterator[str]:
-g 802
-803 178 def __iter__(self) -> Iterator[str]:
+465 22 class AllowMissing:
+477 40 class stat_result:
+519 134 class Environ:
+567 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -2226,6 +2184,48 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2102 29 ALLOW_MISSING = AllowMissing()
 2105 237 environ = Environ()
 2111 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2188
+2189 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2253
+2254 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2256
+2257 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2261
+2262 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2264
+2265 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2285
+2286 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2288
+2289 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2292
+2293 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2297
+2298 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2301
+2302 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2305
+2306 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2308
+2309 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2311
+2312 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2314
+2315 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2321
+2322 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2324
+2325 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2327
+2328 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2330
+2331 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2333
+2334 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2338
+2339 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2345
+2346 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1586 89 def splitroot(p: StrPath) -> tuple[str, str, str]:

@@ -224,20 +224,6 @@ file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 229 88 def groupby(iterable, key=None):
 277 109 def starmap(function, iterable, /):
 318 115 def zip_longest(*iterables, fillvalue=None):
-g 391
-392 115 def zip_longest(*iterables, fillvalue=None):
-g 395
-396 115 def zip_longest(*iterables, fillvalue=None):
-g 398
-399 115 def zip_longest(*iterables, fillvalue=None):
-g 401
-402 115 def zip_longest(*iterables, fillvalue=None):
-g 429
-430 115 def zip_longest(*iterables, fillvalue=None):
-g 432
-433 115 def zip_longest(*iterables, fillvalue=None):
-g 435
-436 115 def zip_longest(*iterables, fillvalue=None):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 46 23 for element in it:
 48 24 total = total + element if func is None else func(total, element)
@@ -322,6 +308,13 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 789 0 
 796 11 _missing = object()
 802 0 
+g 1004
+g 1008
+g 1011
+g 1014
+g 1041
+g 1044
+g 1047
 file operator_.cppm ../../stdlib/operator.py
 file operator_.impl.cpp ../../stdlib/operator.py
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py

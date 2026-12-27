@@ -100,24 +100,4 @@ void snk_h_init();
 // L0: class Place:
 void snk_h_start();
 
-// the names of class Place for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Place_fields_[] = {
-    py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<Place*>(o)->pos; }),
-};
-inline const py::dyn::Param snk_dyn_Place_params0_[] = {{"pos", 0, false}};
-inline const py::dyn::Method snk_dyn_Place_methods_[] = {
-    {"__init__", snk_dyn_Place_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Place*>(o)->init_(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Place_init_[] = {{"pos", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Place_{&Place::descriptor, snk_dyn_Place_fields_, 1,
-        snk_dyn_Place_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Place*>(o)->dyn_attrs_; }, snk_dyn_Place_init_,
-        1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Place>(), a[0]))); },
-        "Place.__init__", 0, nullptr, 0, &py::dyn::clone_object<Place>};
-inline const bool snk_dyn_Place_registered_ = py::dyn::register_class(&snk_dyn_Place_);
-
 }  // namespace snk::dynamic_tuple_boxes

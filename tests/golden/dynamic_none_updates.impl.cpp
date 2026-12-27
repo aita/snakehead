@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_none_updates {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list;
+using py::Any, py::Int, py::Object, py::TypeError, py::list;
 
 constexpr const char* snk_file_ = "dynamic_none_updates.py";
 
@@ -269,5 +269,72 @@ void B3::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(B3, "B3", "__main__");
+// the names of class B for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_B_fields_[] = {
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<B*>(o)->xs; }),
+};
+static const py::dyn::Method snk_dyn_B_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->init_();
+        return Any(); }},
+    {"fill", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B*>(o)->fill();
+        return Any(); }},
+    {"swap", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B*>(o)->swap(); }},
+};
+static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 1,
+        snk_dyn_B_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B>()))); },
+        "B.__init__", 0, nullptr, 0, &py::dyn::clone_object<B>};
+static const bool snk_dyn_B_registered_ = py::dyn::register_class(&snk_dyn_B_);
+// the names of class B2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_B2_fields_[] = {
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<B2*>(o)->xs; }),
+};
+static const py::dyn::Method snk_dyn_B2_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B2*>(o)->init_();
+        return Any(); }},
+    {"fill", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B2*>(o)->fill();
+        return Any(); }},
+    {"swap", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<B2*>(o)->swap()); }},
+};
+static const py::dyn::ClassTable snk_dyn_B2_{&B2::descriptor, snk_dyn_B2_fields_, 1,
+        snk_dyn_B2_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<B2*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B2>()))); },
+        "B2.__init__", 0, nullptr, 0, &py::dyn::clone_object<B2>};
+static const bool snk_dyn_B2_registered_ = py::dyn::register_class(&snk_dyn_B2_);
+// the names of class B3 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_B3_fields_[] = {
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<B3*>(o)->xs; }),
+};
+static const py::dyn::Method snk_dyn_B3_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B3*>(o)->init_();
+        return Any(); }},
+    {"fill", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<B3*>(o)->fill();
+        return Any(); }},
+    {"swap", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B3*>(o)->swap();
+        }},
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<B3*>(o)->go(); }},
+};
+static const py::dyn::ClassTable snk_dyn_B3_{&B3::descriptor, snk_dyn_B3_fields_, 1,
+        snk_dyn_B3_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<B3*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<B3>()))); },
+        "B3.__init__", 0, nullptr, 0, &py::dyn::clone_object<B3>};
+static const bool snk_dyn_B3_registered_ = py::dyn::register_class(&snk_dyn_B3_);
 
 }  // namespace snk::dynamic_none_updates

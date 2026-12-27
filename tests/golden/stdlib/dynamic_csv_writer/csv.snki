@@ -25,4 +25,4 @@ class Reader: heap
 def reader(csvfile: Iterator[str], dialect: Dialect | str, delimiter: str | None, quotechar: str | None, escapechar: str | None, doublequote: bool | None, skipinitialspace: bool | None, lineterminator: str | None, quoting: int | None, strict: bool | None) -> Reader: may raise csv._core.Error, KeyError, AttributeError, TypeError, ValueError; may allocate; escapes csvfile, dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator, quoting, strict
 def Reader__snk_iterate(self: Reader) -> Iterator[list[str]]: generator; may raise OverflowError, MemoryError, Exception, IndexError, RuntimeError, KeyError, TypeError, RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeDecodeError, LookupError, OSError, BaseException, UnicodeEncodeError, AttributeError, csv._core.Error, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes self
 def $init() -> None: may allocate
-cpp-interface 8c1ecb8d740a8c0ea71b929de072237e
+cpp-interface 871344b417fdee10f75193dcc0aa6819

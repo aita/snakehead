@@ -479,5 +479,63 @@ const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
 static const bool P_repr_registered_ =
         py::register_object_repr(&P::descriptor,
         [](Object* o) -> str { return static_cast<P*>(o)->repr_(); });
+// the names of class Graph for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Graph_fields_[] = {
+    py::dyn::any_field("adj", [](Object* o) -> Any* { return &static_cast<Graph*>(o)->adj; }),
+};
+static const py::dyn::Param snk_dyn_Graph_params0_[] = {{"edges", 0, false}};
+static const py::dyn::Param snk_dyn_Graph_params1_[] = {{"s", 0, false}};
+static const py::dyn::Param snk_dyn_Graph_params2_[] = {{"s", 0, false}, {"t", 0, false}};
+static const py::dyn::Method snk_dyn_Graph_methods_[] = {
+    {"__init__", snk_dyn_Graph_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Graph*>(o)->init_(a[0]);
+        return Any(); }},
+    {"dijkstra", snk_dyn_Graph_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Graph*>(o)->dijkstra(a[0]); }},
+    {"path", snk_dyn_Graph_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Graph*>(o)->path(a[0], a[1]); }},
+};
+static const py::dyn::Param snk_dyn_Graph_init_[] = {{"edges", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Graph_{&Graph::descriptor, snk_dyn_Graph_fields_, 1,
+        snk_dyn_Graph_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Graph*>(o)->dyn_attrs_; }, snk_dyn_Graph_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Graph>(), a[0]))); },
+        "Graph.__init__", 0, nullptr, 0, &py::dyn::clone_object<Graph>};
+static const bool snk_dyn_Graph_registered_ = py::dyn::register_class(&snk_dyn_Graph_);
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<P*>(o)->y; }),
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"_make", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<P*>(o)->_make(a[0]); }, true},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields; },
+        [](Object* , const Any& v) { dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_program_graph::snk_u_Zudyncls_PZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::DataField snk_dyn_P_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
+        snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_program_graph

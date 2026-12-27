@@ -25,7 +25,7 @@ import _dyn_functools;
 namespace snk::nan_containers_dynamic {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::Optional, py::dict, py::fn, py::list, py::str;
+using py::Any, py::Int, py::KeyError, py::Object, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "nan_containers_dynamic.py";
 
@@ -478,5 +478,51 @@ const py::GcType Box::gc_type{sizeof(Box), &py::trace_object<Box>, nullptr, fals
         &Box::descriptor};
 const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
         py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+// the names of class Vec for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Vec_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Vec*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<Vec*>(o)->x = x; }, true},
+    {"y", [](Object* o) -> Any { return py::box(static_cast<Vec*>(o)->y); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Vec*>(o)->y = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Field snk_dyn_Vec_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields;
+        },
+        [](Object* , const Any& v) { nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::DataField snk_dyn_Vec_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2, nullptr, 0,
+        snk_dyn_Vec_attrs_, 1, nullptr, snk_dyn_Vec_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_, a1_))); },
+        "Vec.__new__", 51, snk_dyn_Vec_data_, 2, &py::dyn::clone_object<Vec>};
+static const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"w", [](Object* o) -> Any { return py::box(static_cast<Box*>(o)->w); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
+        static_cast<Box*>(o)->w = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, false}};
+static const py::dyn::DataField snk_dyn_Box_data_[] = {
+    {"w", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 1, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; },
+        snk_dyn_Box_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_))); },
+        "Box.__init__", 131, snk_dyn_Box_data_, 1, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::nan_containers_dynamic

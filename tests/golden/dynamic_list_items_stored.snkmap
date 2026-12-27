@@ -1,8 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_list_items_stored.cppm dynamic_list_items_stored.py
 33 7 class Node:
-g 79
-80 7 class Node:
 file dynamic_list_items_stored.impl.cpp dynamic_list_items_stored.py
 32 8 def __init__(self, k):
 34 9 self.k = k
@@ -67,3 +65,5 @@ l 212 213
 f 161 229 56 main
 232 73 main()
 f 233 237 1 <module>
+g 280
+281 73 main()

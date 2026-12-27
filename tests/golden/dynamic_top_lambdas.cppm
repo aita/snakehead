@@ -102,38 +102,4 @@ void snk_h_init();
 // L24: for t in [lambda: C().go(0), lambda: D().ho(0)]:
 void snk_h_start();
 
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"go", snk_dyn_C_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<C*>(o)->go(a[0]);
-        }},
-};
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, snk_dyn_C_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
-        &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
-
-// the names of class D for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_D_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_D_params1_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_D_methods_[] = {
-    {"ho", snk_dyn_D_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<D*>(o)->ho(a0_)); }},
-    {"last", snk_dyn_D_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        return py::box(static_cast<D*>(o)->last(a0_)); }},
-};
-inline const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, nullptr, 0, snk_dyn_D_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<D>())); }, "D", 0, nullptr, 0,
-        &py::dyn::clone_object<D>};
-inline const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
-
 }  // namespace snk::dynamic_top_lambdas

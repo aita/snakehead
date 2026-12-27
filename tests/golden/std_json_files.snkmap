@@ -58,274 +58,6 @@ file io.cppm ../../stdlib/io.py
 1586 1731 def __next__(self) -> str:
 1612 2150 def __iter__(self) -> Iterator[str]:
 1640 2170 def __next__(self) -> str:
-g 1823
-1824 2170 def __next__(self) -> str:
-g 1826
-1827 2170 def __next__(self) -> str:
-g 1829
-1830 2170 def __next__(self) -> str:
-g 1832
-1833 2170 def __next__(self) -> str:
-g 1835
-1836 2170 def __next__(self) -> str:
-g 1838
-1839 2170 def __next__(self) -> str:
-g 1841
-1842 2170 def __next__(self) -> str:
-g 1844
-1845 2170 def __next__(self) -> str:
-g 1847
-1848 2170 def __next__(self) -> str:
-g 1853
-1854 2170 def __next__(self) -> str:
-g 1856
-1857 2170 def __next__(self) -> str:
-g 1862
-1863 2170 def __next__(self) -> str:
-g 1891
-1892 2170 def __next__(self) -> str:
-g 1897
-1898 2170 def __next__(self) -> str:
-g 1901
-1902 2170 def __next__(self) -> str:
-g 1907
-1908 2170 def __next__(self) -> str:
-g 1913
-1914 2170 def __next__(self) -> str:
-g 1920
-1921 2170 def __next__(self) -> str:
-g 1924
-1925 2170 def __next__(self) -> str:
-g 1927
-1928 2170 def __next__(self) -> str:
-g 1930
-1931 2170 def __next__(self) -> str:
-g 1933
-1934 2170 def __next__(self) -> str:
-g 1936
-1937 2170 def __next__(self) -> str:
-g 1942
-1943 2170 def __next__(self) -> str:
-g 1948
-1949 2170 def __next__(self) -> str:
-g 1955
-1956 2170 def __next__(self) -> str:
-g 1960
-1961 2170 def __next__(self) -> str:
-g 1974
-1975 2170 def __next__(self) -> str:
-g 1990
-1991 2170 def __next__(self) -> str:
-g 1996
-1997 2170 def __next__(self) -> str:
-g 2000
-2001 2170 def __next__(self) -> str:
-g 2028
-2029 2170 def __next__(self) -> str:
-g 2037
-2038 2170 def __next__(self) -> str:
-g 2040
-2041 2170 def __next__(self) -> str:
-g 2043
-2044 2170 def __next__(self) -> str:
-g 2046
-2047 2170 def __next__(self) -> str:
-g 2049
-2050 2170 def __next__(self) -> str:
-g 2052
-2053 2170 def __next__(self) -> str:
-g 2055
-2056 2170 def __next__(self) -> str:
-g 2058
-2059 2170 def __next__(self) -> str:
-g 2061
-2062 2170 def __next__(self) -> str:
-g 2064
-2065 2170 def __next__(self) -> str:
-g 2069
-2070 2170 def __next__(self) -> str:
-g 2072
-2073 2170 def __next__(self) -> str:
-g 2078
-2079 2170 def __next__(self) -> str:
-g 2084
-2085 2170 def __next__(self) -> str:
-g 2087
-2088 2170 def __next__(self) -> str:
-g 2091
-2092 2170 def __next__(self) -> str:
-g 2095
-2096 2170 def __next__(self) -> str:
-g 2133
-2134 2170 def __next__(self) -> str:
-g 2138
-2139 2170 def __next__(self) -> str:
-g 2141
-2142 2170 def __next__(self) -> str:
-g 2144
-2145 2170 def __next__(self) -> str:
-g 2147
-2148 2170 def __next__(self) -> str:
-g 2150
-2151 2170 def __next__(self) -> str:
-g 2153
-2154 2170 def __next__(self) -> str:
-g 2156
-2157 2170 def __next__(self) -> str:
-g 2159
-2160 2170 def __next__(self) -> str:
-g 2198
-2199 2170 def __next__(self) -> str:
-g 2204
-2205 2170 def __next__(self) -> str:
-g 2207
-2208 2170 def __next__(self) -> str:
-g 2210
-2211 2170 def __next__(self) -> str:
-g 2213
-2214 2170 def __next__(self) -> str:
-g 2216
-2217 2170 def __next__(self) -> str:
-g 2222
-2223 2170 def __next__(self) -> str:
-g 2226
-2227 2170 def __next__(self) -> str:
-g 2232
-2233 2170 def __next__(self) -> str:
-g 2237
-2238 2170 def __next__(self) -> str:
-g 2243
-2244 2170 def __next__(self) -> str:
-g 2249
-2250 2170 def __next__(self) -> str:
-g 2252
-2253 2170 def __next__(self) -> str:
-g 2281
-2282 2170 def __next__(self) -> str:
-g 2287
-2288 2170 def __next__(self) -> str:
-g 2290
-2291 2170 def __next__(self) -> str:
-g 2293
-2294 2170 def __next__(self) -> str:
-g 2296
-2297 2170 def __next__(self) -> str:
-g 2300
-2301 2170 def __next__(self) -> str:
-g 2306
-2307 2170 def __next__(self) -> str:
-g 2309
-2310 2170 def __next__(self) -> str:
-g 2343
-2344 2170 def __next__(self) -> str:
-g 2349
-2350 2170 def __next__(self) -> str:
-g 2352
-2353 2170 def __next__(self) -> str:
-g 2355
-2356 2170 def __next__(self) -> str:
-g 2358
-2359 2170 def __next__(self) -> str:
-g 2361
-2362 2170 def __next__(self) -> str:
-g 2367
-2368 2170 def __next__(self) -> str:
-g 2371
-2372 2170 def __next__(self) -> str:
-g 2377
-2378 2170 def __next__(self) -> str:
-g 2382
-2383 2170 def __next__(self) -> str:
-g 2388
-2389 2170 def __next__(self) -> str:
-g 2392
-2393 2170 def __next__(self) -> str:
-g 2398
-2399 2170 def __next__(self) -> str:
-g 2401
-2402 2170 def __next__(self) -> str:
-g 2435
-2436 2170 def __next__(self) -> str:
-g 2441
-2442 2170 def __next__(self) -> str:
-g 2445
-2446 2170 def __next__(self) -> str:
-g 2450
-2451 2170 def __next__(self) -> str:
-g 2456
-2457 2170 def __next__(self) -> str:
-g 2462
-2463 2170 def __next__(self) -> str:
-g 2466
-2467 2170 def __next__(self) -> str:
-g 2469
-2470 2170 def __next__(self) -> str:
-g 2472
-2473 2170 def __next__(self) -> str:
-g 2475
-2476 2170 def __next__(self) -> str:
-g 2478
-2479 2170 def __next__(self) -> str:
-g 2484
-2485 2170 def __next__(self) -> str:
-g 2489
-2490 2170 def __next__(self) -> str:
-g 2496
-2497 2170 def __next__(self) -> str:
-g 2501
-2502 2170 def __next__(self) -> str:
-g 2549
-2550 2170 def __next__(self) -> str:
-g 2566
-2567 2170 def __next__(self) -> str:
-g 2569
-2570 2170 def __next__(self) -> str:
-g 2572
-2573 2170 def __next__(self) -> str:
-g 2581
-2582 2170 def __next__(self) -> str:
-g 2584
-2585 2170 def __next__(self) -> str:
-g 2587
-2588 2170 def __next__(self) -> str:
-g 2590
-2591 2170 def __next__(self) -> str:
-g 2593
-2594 2170 def __next__(self) -> str:
-g 2596
-2597 2170 def __next__(self) -> str:
-g 2599
-2600 2170 def __next__(self) -> str:
-g 2602
-2603 2170 def __next__(self) -> str:
-g 2608
-2609 2170 def __next__(self) -> str:
-g 2613
-2614 2170 def __next__(self) -> str:
-g 2616
-2617 2170 def __next__(self) -> str:
-g 2619
-2620 2170 def __next__(self) -> str:
-g 2623
-2624 2170 def __next__(self) -> str:
-g 2626
-2627 2170 def __next__(self) -> str:
-g 2632
-2633 2170 def __next__(self) -> str:
-g 2638
-2639 2170 def __next__(self) -> str:
-g 2687
-2688 2170 def __next__(self) -> str:
-g 2691
-2692 2170 def __next__(self) -> str:
-g 2694
-2695 2170 def __next__(self) -> str:
-g 2697
-2698 2170 def __next__(self) -> str:
-g 2700
-2701 2170 def __next__(self) -> str:
-g 2704
-2705 2170 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -1944,312 +1676,572 @@ l 6664 6667
 6768 2547 _stdout: TextIOWrapper | None = None
 6769 2548 _stderr: TextIOWrapper | None = None
 6774 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7157
+7158 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7160
+7161 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7163
+7164 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7166
+7167 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7169
+7170 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7172
+7173 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7175
+7176 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7178
+7179 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7181
+7182 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7187
+7188 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7190
+7191 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7196
+7197 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7224
+7225 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7230
+7231 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7234
+7235 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7240
+7241 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7246
+7247 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7253
+7254 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7257
+7258 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7260
+7261 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7263
+7264 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7266
+7267 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7269
+7270 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7275
+7276 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7281
+7282 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7288
+7289 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7293
+7294 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7306
+7307 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7321
+7322 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7327
+7328 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7331
+7332 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7358
+7359 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7367
+7368 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7370
+7371 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7373
+7374 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7376
+7377 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7379
+7380 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7382
+7383 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7385
+7386 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7388
+7389 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7391
+7392 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7394
+7395 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7399
+7400 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7402
+7403 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7408
+7409 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7414
+7415 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7417
+7418 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7421
+7422 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7425
+7426 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7462
+7463 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7467
+7468 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7470
+7471 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7473
+7474 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7476
+7477 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7479
+7480 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7482
+7483 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7485
+7486 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7488
+7489 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7526
+7527 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7532
+7533 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7535
+7536 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7538
+7539 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7541
+7542 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7544
+7545 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7550
+7551 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7554
+7555 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7560
+7561 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7565
+7566 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7571
+7572 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7577
+7578 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7580
+7581 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7608
+7609 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7614
+7615 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7617
+7618 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7620
+7621 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7623
+7624 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7627
+7628 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7633
+7634 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7636
+7637 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7669
+7670 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7675
+7676 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7678
+7679 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7681
+7682 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7684
+7685 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7687
+7688 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7693
+7694 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7697
+7698 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7703
+7704 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7708
+7709 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7714
+7715 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7718
+7719 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7724
+7725 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7727
+7728 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7760
+7761 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7766
+7767 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7770
+7771 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7775
+7776 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7781
+7782 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7787
+7788 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7791
+7792 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7794
+7795 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7797
+7798 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7800
+7801 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7803
+7804 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7809
+7810 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7814
+7815 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7821
+7822 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7826
+7827 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7873
+7874 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7890
+7891 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7893
+7894 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7896
+7897 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7905
+7906 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7908
+7909 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7911
+7912 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7914
+7915 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7917
+7918 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7920
+7921 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7923
+7924 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7926
+7927 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7932
+7933 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7937
+7938 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7940
+7941 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7943
+7944 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7947
+7948 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7950
+7951 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7956
+7957 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7962
+7963 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8010
+8011 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8014
+8015 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8017
+8018 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8020
+8021 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8023
+8024 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8027
+8028 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
-g 197
-198 56 class Scanner:
-g 201
-202 56 class Scanner:
-g 205
-206 56 class Scanner:
-g 209
-210 56 class Scanner:
-g 214
-215 56 class Scanner:
-g 218
-219 56 class Scanner:
-g 223
-224 56 class Scanner:
-g 227
-228 56 class Scanner:
-g 231
-232 56 class Scanner:
-g 235
-236 56 class Scanner:
-g 240
-241 56 class Scanner:
-g 245
-246 56 class Scanner:
-g 250
-251 56 class Scanner:
-g 254
-255 56 class Scanner:
-g 258
-259 56 class Scanner:
 file json._scan.impl.cpp ../../stdlib/json/_scan.py
-39 40 def __init__(self, msg: str, pos: int) -> None:
-43 41 super().__init__(msg)
-44 42 self.msg = msg
-45 43 self.pos = pos
-49 57 def __init__(self, text: str, strict: bool) -> None:
-53 58 self.text = text
-55 59 self.data = text.encode("utf-8", "surrogatepass")
-57 60 self.strict = strict
-58 61 self.ascii = len(self.data) == len(text)
-59 62 self.size = len(self.data)
-60 64 self.keys: dict[str, str] = {}
-61 66 self.end = 0
-66 68 def place(self, pos: int) -> int:
-70 70 if self.ascii:
-71 71 return pos
-73 72 n = 0
-77 73 for i in range(min(pos, self.size)):
-89 74 if self.data[i] & 0xC0 != 0x80:
-92 75 n += 1
-99 74 if self.data[i] & 0xC0 != 0x80:
-102 75 n += 1
-106 76 return n + max(pos - self.size, 0)
-111 78 def byte_at(self, place: int) -> int:
-115 80 if self.ascii:
-116 81 return place
-118 82 n = 0
-124 83 for i in range(self.size):
-138 84 if self.data[i] & 0xC0 != 0x80:
-141 85 if n == place:
-142 86 return i
-144 87 n += 1
-153 84 if self.data[i] & 0xC0 != 0x80:
-156 85 if n == place:
-157 86 return i
-159 87 n += 1
-163 88 return self.size + place - n
-168 90 def slice(self, start: int, stop: int) -> str:
-172 92 return _part_of(self.text, i64(start), i64(stop))
-178 94 def space(self, pos: int) -> int:
-182 96 data = self.data
-183 97 while pos < self.size:
-185 98 c = data[pos]
-188 99 if c != 32 and c != 10 and c != 13 and c != 9:
-189 100 break
-191 101 pos += 1
-193 102 return pos
-199 104 def value(self, pos: int, missing: str = "") -> Any:
-205 107 if pos >= self.size:
-207 108 raise ScanError(missing, pos)
-210 109 c = self.data[pos]
-213 110 if c == 34:   # "
-215 111 return self.string(pos + 1)
-218 112 if c == 123:   # {
-220 113 return self.object(pos + 1)
-224 114 if c == 91:   # [
-226 115 return self.array(pos + 1)
-230 116 if c == 45 or 48 <= c <= 57:
-232 117 return self.number(pos, missing)
-235 118 if c == 110 and self.data.startswith(b"null", pos):
-236 119 self.end = pos + 4
-237 120 return None
-240 121 if c == 116 and self.data.startswith(b"true", pos):
-241 122 self.end = pos + 4
-242 123 return True
-245 124 if c == 102 and self.data.startswith(b"false", pos):
-246 125 self.end = pos + 5
-247 126 return False
-250 127 if c == 78 and self.data.startswith(b"NaN", pos):
-251 128 self.end = pos + 3
-253 129 return float("nan")
-257 130 if c == 73 and self.data.startswith(b"Infinity", pos):
-258 131 self.end = pos + 8
-260 132 return float("inf")
-265 133 raise ScanError(missing, pos)
-269 135 def digits(self, pos: int) -> int:
-273 136 data = self.data
-276 137 while pos < self.size and 48 <= data[pos] <= 57:
-291 138 pos += 1
-293 139 return pos
-297 141 def number(self, start: int, missing: str) -> Any:
-301 142 data = self.data
-302 143 size = self.size
-303 144 pos = start
-309 145 if data[pos] == 45:
-315 146 pos += 1
-316 147 if self.data.startswith(b"Infinity", pos):
-317 148 self.end = pos + 8
-319 149 return float("-inf")
-325 150 if pos >= size or not 48 <= data[pos] <= 57:
-339 151 raise ScanError(missing, start)
-343 152 pos = pos + 1 if data[pos] == 48 else self.digits(pos)
-351 153 real = False
-355 154 if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
-368 155 real = True
-369 156 pos = self.digits(pos + 1)
-380 157 if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
-384 158 at = pos + 1
-387 159 if data[at] == 43 or data[at] == 45:
-390 160 at += 1
-395 161 if at < size and 48 <= data[at] <= 57:
-405 162 real = True
-406 163 pos = self.digits(at)
-411 164 self.end = pos
-412 165 if not real and pos - start <= _DIGITS:
-413 166 n = 0
-417 167 for i in range(start, pos):
-431 168 if data[i] != 45:
-434 169 n = n * 10 + (data[i] - 48)
-442 168 if data[i] != 45:
-445 169 n = n * 10 + (data[i] - 48)
-449 170 return -n if data[start] == 45 else n
-452 171 text = self.slice(start, pos)
-453 172 if real:
-455 173 return float(text)
-459 174 return int(text)
-465 176 def string(self, pos: int) -> str:
-469 178 stop = self.plain(pos, pos - 1)
-473 179 if self.data[stop] == 34:
-476 180 self.end = stop + 1
-477 181 return self.slice(pos, stop)
-480 182 return self.escaped(pos, stop)
-486 184 def plain(self, pos: int, begin: int) -> int:
-490 186 data = self.data
-491 187 size = self.size
-492 188 while pos < size:
-494 189 c = data[pos]
-497 190 if c == 34 or c == 92:
-498 191 return pos
-500 192 if c < 32 and self.strict:
-502 193 raise ScanError("Invalid control character at", pos)
-505 194 pos += 1
-509 195 raise ScanError("Unterminated string starting at", begin)
-515 197 def escaped(self, start: int, stop: int) -> str:
-519 199 begin = start - 1
-520 200 chunks: list[str] = []
-521 201 while True:
-522 202 if stop > start:
-523 203 chunks.append(self.slice(start, stop))
-528 204 if self.data[stop] == 34:
-531 205 self.end = stop + 1
-532 206 return "".join(chunks)
-535 207 chunks.append(self.escape(stop + 1, begin))
-537 208 start = self.end
-538 209 stop = self.plain(start, begin)
-546 211 def escape(self, pos: int, begin: int) -> str:
-550 213 data = self.data
-553 214 if pos >= self.size:
-555 215 raise ScanError("Unterminated string starting at", begin)
-560 216 c = data[pos]
-563 217 self.end = pos + 1
-564 218 if c == 110:
-565 219 return "\n"
-567 220 if c == 34:
-568 221 return '"'
-570 222 if c == 92:
-571 223 return "\\"
-573 224 if c == 47:
-574 225 return "/"
-576 226 if c == 116:
-577 227 return "\t"
-579 228 if c == 114:
-580 229 return "\r"
-582 230 if c == 98:
-583 231 return "\b"
-585 232 if c == 102:
-586 233 return "\f"
-588 234 if c != 117:
-590 235 raise ScanError("Invalid \\escape", pos - 1)
-593 236 code = self.hex4(pos)
-594 237 pos += 5
-601 238 if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos + 1] == 117:
-608 239 low = self.hex4(pos + 1)
-609 240 if 0xDC00 <= low <= 0xDFFF:
-610 241 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
-614 242 pos += 6
-620 243 self.end = pos
-622 244 return chr(code)
-628 246 def hex4(self, pos: int) -> int:
-634 248 if pos + 5 >= self.size:
-636 249 raise ScanError("Invalid \\uXXXX escape", pos)
-638 250 code = 0
-639 251 for i in range(pos + 1, pos + 5):
-646 252 d = _hex_digit(self.data[i])
-649 253 if d < 0:
-651 254 raise ScanError("Invalid \\uXXXX escape", pos)
-654 255 code = code * 16 + d
-657 256 return code
-661 258 def array(self, pos: int) -> list[Any]:
-665 259 data = self.data
-666 260 size = self.size
-667 261 values: list[Any] = []
-668 262 pos = self.space(pos)
-672 263 if pos < size and data[pos] == 93:
-676 264 self.end = pos + 1
-677 265 return values
-682 266 while True:
-684 268 c = data[pos] if pos < size else 0
-693 269 if c == 91:
-695 270 values.append(self.array(pos + 1))
-697 271 elif c == 123:
-699 272 values.append(self.object(pos + 1))
-703 274 values.append(self.value(pos, "Expecting value"))
-706 275 pos = self.space(self.end)
-708 276 c = data[pos] if pos < size else 0
-717 277 if c == 93:
-718 278 self.end = pos + 1
-719 279 return values
-721 280 if c != 44:
-723 281 raise ScanError("Expecting ',' delimiter", pos)
-725 282 comma = pos
-726 283 pos = self.space(pos + 1)
-729 284 if pos < size and data[pos] == 93:
-734 285 raise ScanError("Illegal trailing comma before end of array", comma)
-744 287 def object(self, pos: int) -> dict[str, Any]:
-748 288 data = self.data
-749 289 size = self.size
-750 290 pairs: dict[str, Any] = {}
-751 291 pos = self.space(pos)
-753 292 c = data[pos] if pos < size else 0
-762 293 if c == 125:
-763 294 self.end = pos + 1
-764 295 return pairs
-769 296 if c != 34:
-771 297 raise ScanError("Expecting property name enclosed in double quotes", pos)
-774 298 while True:
-775 299 key = self.string(pos + 1)
-776 300 key = self.keys.setdefault(key, key)
-777 301 pos = self.space(self.end)
-780 302 if pos >= size or data[pos] != 58:
-788 303 raise ScanError("Expecting ':' delimiter", pos)
-790 304 pos = self.space(pos + 1)
-792 305 c = data[pos] if pos < size else 0
-801 306 if c == 91:
-803 307 pairs[key] = self.array(pos + 1)
-805 308 elif c == 123:
-807 309 pairs[key] = self.object(pos + 1)
-811 311 pairs[key] = self.value(pos, "Expecting value")
-815 312 pos = self.space(self.end)
-817 313 c = data[pos] if pos < size else 0
-826 314 if c == 125:
-827 315 self.end = pos + 1
-828 316 return pairs
-830 317 if c != 44:
-832 318 raise ScanError("Expecting ',' delimiter", pos)
-834 319 comma = pos
-835 320 pos = self.space(pos + 1)
-837 321 c = data[pos] if pos < size else 0
-846 322 if c == 125:
-848 323 raise ScanError("Illegal trailing comma before end of object", comma)
-851 324 if c != 34:
-853 325 raise ScanError("Expecting property name enclosed in double quotes", pos)
-866 33 def _part_of(s: str, a: i64, b: i64, /) -> str: ...
-872 46 def _hex_digit(c: int) -> int:
-874 47 if 48 <= c <= 57:
-875 48 return c - 48
-877 49 if 97 <= c <= 102:
-878 50 return c - 87
-880 51 if 65 <= c <= 70:
-881 52 return c - 55
-883 53 return -1
-891 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+40 40 def __init__(self, msg: str, pos: int) -> None:
+44 41 super().__init__(msg)
+45 42 self.msg = msg
+46 43 self.pos = pos
+50 57 def __init__(self, text: str, strict: bool) -> None:
+54 58 self.text = text
+56 59 self.data = text.encode("utf-8", "surrogatepass")
+58 60 self.strict = strict
+59 61 self.ascii = len(self.data) == len(text)
+60 62 self.size = len(self.data)
+61 64 self.keys: dict[str, str] = {}
+62 66 self.end = 0
+67 68 def place(self, pos: int) -> int:
+71 70 if self.ascii:
+72 71 return pos
+74 72 n = 0
+78 73 for i in range(min(pos, self.size)):
+90 74 if self.data[i] & 0xC0 != 0x80:
+93 75 n += 1
+100 74 if self.data[i] & 0xC0 != 0x80:
+103 75 n += 1
+107 76 return n + max(pos - self.size, 0)
+112 78 def byte_at(self, place: int) -> int:
+116 80 if self.ascii:
+117 81 return place
+119 82 n = 0
+125 83 for i in range(self.size):
+139 84 if self.data[i] & 0xC0 != 0x80:
+142 85 if n == place:
+143 86 return i
+145 87 n += 1
+154 84 if self.data[i] & 0xC0 != 0x80:
+157 85 if n == place:
+158 86 return i
+160 87 n += 1
+164 88 return self.size + place - n
+169 90 def slice(self, start: int, stop: int) -> str:
+173 92 return _part_of(self.text, i64(start), i64(stop))
+179 94 def space(self, pos: int) -> int:
+183 96 data = self.data
+184 97 while pos < self.size:
+186 98 c = data[pos]
+189 99 if c != 32 and c != 10 and c != 13 and c != 9:
+190 100 break
+192 101 pos += 1
+194 102 return pos
+200 104 def value(self, pos: int, missing: str = "") -> Any:
+206 107 if pos >= self.size:
+208 108 raise ScanError(missing, pos)
+211 109 c = self.data[pos]
+214 110 if c == 34:   # "
+216 111 return self.string(pos + 1)
+219 112 if c == 123:   # {
+221 113 return self.object(pos + 1)
+225 114 if c == 91:   # [
+227 115 return self.array(pos + 1)
+231 116 if c == 45 or 48 <= c <= 57:
+233 117 return self.number(pos, missing)
+236 118 if c == 110 and self.data.startswith(b"null", pos):
+237 119 self.end = pos + 4
+238 120 return None
+241 121 if c == 116 and self.data.startswith(b"true", pos):
+242 122 self.end = pos + 4
+243 123 return True
+246 124 if c == 102 and self.data.startswith(b"false", pos):
+247 125 self.end = pos + 5
+248 126 return False
+251 127 if c == 78 and self.data.startswith(b"NaN", pos):
+252 128 self.end = pos + 3
+254 129 return float("nan")
+258 130 if c == 73 and self.data.startswith(b"Infinity", pos):
+259 131 self.end = pos + 8
+261 132 return float("inf")
+266 133 raise ScanError(missing, pos)
+270 135 def digits(self, pos: int) -> int:
+274 136 data = self.data
+277 137 while pos < self.size and 48 <= data[pos] <= 57:
+292 138 pos += 1
+294 139 return pos
+298 141 def number(self, start: int, missing: str) -> Any:
+302 142 data = self.data
+303 143 size = self.size
+304 144 pos = start
+310 145 if data[pos] == 45:
+316 146 pos += 1
+317 147 if self.data.startswith(b"Infinity", pos):
+318 148 self.end = pos + 8
+320 149 return float("-inf")
+326 150 if pos >= size or not 48 <= data[pos] <= 57:
+340 151 raise ScanError(missing, start)
+344 152 pos = pos + 1 if data[pos] == 48 else self.digits(pos)
+352 153 real = False
+356 154 if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
+369 155 real = True
+370 156 pos = self.digits(pos + 1)
+381 157 if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
+385 158 at = pos + 1
+388 159 if data[at] == 43 or data[at] == 45:
+391 160 at += 1
+396 161 if at < size and 48 <= data[at] <= 57:
+406 162 real = True
+407 163 pos = self.digits(at)
+412 164 self.end = pos
+413 165 if not real and pos - start <= _DIGITS:
+414 166 n = 0
+418 167 for i in range(start, pos):
+432 168 if data[i] != 45:
+435 169 n = n * 10 + (data[i] - 48)
+443 168 if data[i] != 45:
+446 169 n = n * 10 + (data[i] - 48)
+450 170 return -n if data[start] == 45 else n
+453 171 text = self.slice(start, pos)
+454 172 if real:
+456 173 return float(text)
+460 174 return int(text)
+466 176 def string(self, pos: int) -> str:
+470 178 stop = self.plain(pos, pos - 1)
+474 179 if self.data[stop] == 34:
+477 180 self.end = stop + 1
+478 181 return self.slice(pos, stop)
+481 182 return self.escaped(pos, stop)
+487 184 def plain(self, pos: int, begin: int) -> int:
+491 186 data = self.data
+492 187 size = self.size
+493 188 while pos < size:
+495 189 c = data[pos]
+498 190 if c == 34 or c == 92:
+499 191 return pos
+501 192 if c < 32 and self.strict:
+503 193 raise ScanError("Invalid control character at", pos)
+506 194 pos += 1
+510 195 raise ScanError("Unterminated string starting at", begin)
+516 197 def escaped(self, start: int, stop: int) -> str:
+520 199 begin = start - 1
+521 200 chunks: list[str] = []
+522 201 while True:
+523 202 if stop > start:
+524 203 chunks.append(self.slice(start, stop))
+529 204 if self.data[stop] == 34:
+532 205 self.end = stop + 1
+533 206 return "".join(chunks)
+536 207 chunks.append(self.escape(stop + 1, begin))
+538 208 start = self.end
+539 209 stop = self.plain(start, begin)
+547 211 def escape(self, pos: int, begin: int) -> str:
+551 213 data = self.data
+554 214 if pos >= self.size:
+556 215 raise ScanError("Unterminated string starting at", begin)
+561 216 c = data[pos]
+564 217 self.end = pos + 1
+565 218 if c == 110:
+566 219 return "\n"
+568 220 if c == 34:
+569 221 return '"'
+571 222 if c == 92:
+572 223 return "\\"
+574 224 if c == 47:
+575 225 return "/"
+577 226 if c == 116:
+578 227 return "\t"
+580 228 if c == 114:
+581 229 return "\r"
+583 230 if c == 98:
+584 231 return "\b"
+586 232 if c == 102:
+587 233 return "\f"
+589 234 if c != 117:
+591 235 raise ScanError("Invalid \\escape", pos - 1)
+594 236 code = self.hex4(pos)
+595 237 pos += 5
+602 238 if 0xD800 <= code <= 0xDBFF and pos + 1 < self.size and data[pos] == 92 and data[pos + 1] == 117:
+609 239 low = self.hex4(pos + 1)
+610 240 if 0xDC00 <= low <= 0xDFFF:
+611 241 code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
+615 242 pos += 6
+621 243 self.end = pos
+623 244 return chr(code)
+629 246 def hex4(self, pos: int) -> int:
+635 248 if pos + 5 >= self.size:
+637 249 raise ScanError("Invalid \\uXXXX escape", pos)
+639 250 code = 0
+640 251 for i in range(pos + 1, pos + 5):
+647 252 d = _hex_digit(self.data[i])
+650 253 if d < 0:
+652 254 raise ScanError("Invalid \\uXXXX escape", pos)
+655 255 code = code * 16 + d
+658 256 return code
+662 258 def array(self, pos: int) -> list[Any]:
+666 259 data = self.data
+667 260 size = self.size
+668 261 values: list[Any] = []
+669 262 pos = self.space(pos)
+673 263 if pos < size and data[pos] == 93:
+677 264 self.end = pos + 1
+678 265 return values
+683 266 while True:
+685 268 c = data[pos] if pos < size else 0
+694 269 if c == 91:
+696 270 values.append(self.array(pos + 1))
+698 271 elif c == 123:
+700 272 values.append(self.object(pos + 1))
+704 274 values.append(self.value(pos, "Expecting value"))
+707 275 pos = self.space(self.end)
+709 276 c = data[pos] if pos < size else 0
+718 277 if c == 93:
+719 278 self.end = pos + 1
+720 279 return values
+722 280 if c != 44:
+724 281 raise ScanError("Expecting ',' delimiter", pos)
+726 282 comma = pos
+727 283 pos = self.space(pos + 1)
+730 284 if pos < size and data[pos] == 93:
+735 285 raise ScanError("Illegal trailing comma before end of array", comma)
+745 287 def object(self, pos: int) -> dict[str, Any]:
+749 288 data = self.data
+750 289 size = self.size
+751 290 pairs: dict[str, Any] = {}
+752 291 pos = self.space(pos)
+754 292 c = data[pos] if pos < size else 0
+763 293 if c == 125:
+764 294 self.end = pos + 1
+765 295 return pairs
+770 296 if c != 34:
+772 297 raise ScanError("Expecting property name enclosed in double quotes", pos)
+775 298 while True:
+776 299 key = self.string(pos + 1)
+777 300 key = self.keys.setdefault(key, key)
+778 301 pos = self.space(self.end)
+781 302 if pos >= size or data[pos] != 58:
+789 303 raise ScanError("Expecting ':' delimiter", pos)
+791 304 pos = self.space(pos + 1)
+793 305 c = data[pos] if pos < size else 0
+802 306 if c == 91:
+804 307 pairs[key] = self.array(pos + 1)
+806 308 elif c == 123:
+808 309 pairs[key] = self.object(pos + 1)
+812 311 pairs[key] = self.value(pos, "Expecting value")
+816 312 pos = self.space(self.end)
+818 313 c = data[pos] if pos < size else 0
+827 314 if c == 125:
+828 315 self.end = pos + 1
+829 316 return pairs
+831 317 if c != 44:
+833 318 raise ScanError("Expecting ',' delimiter", pos)
+835 319 comma = pos
+836 320 pos = self.space(pos + 1)
+838 321 c = data[pos] if pos < size else 0
+847 322 if c == 125:
+849 323 raise ScanError("Illegal trailing comma before end of object", comma)
+852 324 if c != 34:
+854 325 raise ScanError("Expecting property name enclosed in double quotes", pos)
+867 33 def _part_of(s: str, a: i64, b: i64, /) -> str: ...
+873 46 def _hex_digit(c: int) -> int:
+875 47 if 48 <= c <= 57:
+876 48 return c - 48
+878 49 if 97 <= c <= 102:
+879 50 return c - 87
+881 51 if 65 <= c <= 70:
+882 52 return c - 55
+884 53 return -1
+892 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1012
+1013 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1016
+1017 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1020
+1021 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1024
+1025 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1029
+1030 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1033
+1034 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1038
+1039 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1042
+1043 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1046
+1047 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1050
+1051 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1055
+1056 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1060
+1061 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1065
+1066 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1069
+1070 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
+g 1073
+1074 28 _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 file json.decoder.cppm ../../stdlib/json/decoder.py
 48 29 class JSONDecodeError(ValueError):
 91 284 class JSONDecoder:
-g 239
-240 284 class JSONDecoder:
-g 249
-250 284 class JSONDecoder:
-g 253
-254 284 class JSONDecoder:
-g 256
-257 284 class JSONDecoder:
 file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 37 40 def __init__(self, msg: str, doc: str, pos: int) -> None:
 42 41 lineno: int = doc[:pos].count("\n") + 1
@@ -2514,21 +2506,17 @@ l 968 968
 g 1490
 1491 91 scanstring = py_scanstring
 1498 19 from json._scan import ScanError, Scanner
+g 1614
+1615 19 from json._scan import ScanError, Scanner
+g 1624
+1625 19 from json._scan import ScanError, Scanner
+g 1628
+1629 19 from json._scan import ScanError, Scanner
+g 1631
+1632 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
-g 192
-193 94 class PlainEncoder:
-g 200
-201 94 class PlainEncoder:
-g 203
-204 94 class PlainEncoder:
-g 207
-208 94 class PlainEncoder:
-g 211
-212 94 class PlainEncoder:
-g 216
-217 94 class PlainEncoder:
 file json._encode.impl.cpp ../../stdlib/json/_encode.py
 37 95 def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None, item_separator: str, key_separator: str) -> None:
 40 96 self.ensure_ascii = ensure_ascii
@@ -2680,40 +2668,22 @@ l 164 166
 478 17 _HEX = "0123456789abcdef"
 481 20 _DEPTH = 50
 486 17 _HEX = "0123456789abcdef"
+g 587
+588 17 _HEX = "0123456789abcdef"
+g 595
+596 17 _HEX = "0123456789abcdef"
+g 598
+599 17 _HEX = "0123456789abcdef"
+g 602
+603 17 _HEX = "0123456789abcdef"
+g 606
+607 17 _HEX = "0123456789abcdef"
+g 611
+612 17 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 67 25 class JSONEncoder:
 106 187 class _Writer:
 150 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 235
-236 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 251
-252 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 254
-255 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 257
-258 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 260
-261 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 263
-264 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 268
-269 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 317
-318 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 320
-321 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 323
-324 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 326
-327 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 329
-330 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 332
-333 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 335
-336 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
-g 338
-339 167 def iterencode(self, o: Any, _one_shot: bool = False) -> Iterator[str]:
 file json.encoder.impl.cpp ../../stdlib/json/encoder.py
 37 190 def __init__(self, encoder):
 43 191 self.encoder = encoder
@@ -2892,6 +2862,36 @@ l 700 710
 1005 19 from json._encode import PlainEncoder, float_text
 1008 0 
 1013 19 from json._encode import PlainEncoder, float_text
+g 1124
+1125 19 from json._encode import PlainEncoder, float_text
+g 1140
+1141 19 from json._encode import PlainEncoder, float_text
+g 1143
+1144 19 from json._encode import PlainEncoder, float_text
+g 1146
+1147 19 from json._encode import PlainEncoder, float_text
+g 1149
+1150 19 from json._encode import PlainEncoder, float_text
+g 1152
+1153 19 from json._encode import PlainEncoder, float_text
+g 1157
+1158 19 from json._encode import PlainEncoder, float_text
+g 1205
+1206 19 from json._encode import PlainEncoder, float_text
+g 1208
+1209 19 from json._encode import PlainEncoder, float_text
+g 1211
+1212 19 from json._encode import PlainEncoder, float_text
+g 1214
+1215 19 from json._encode import PlainEncoder, float_text
+g 1217
+1218 19 from json._encode import PlainEncoder, float_text
+g 1220
+1221 19 from json._encode import PlainEncoder, float_text
+g 1223
+1224 19 from json._encode import PlainEncoder, float_text
+g 1226
+1227 19 from json._encode import PlainEncoder, float_text
 file json.cppm ../../stdlib/json/__init__.py
 file json.impl.cpp ../../stdlib/json/__init__.py
 132 127 def dump(obj: Any, fp: Any, *, skipkeys: bool = False, ensure_ascii: bool = True, check_circular: bool = True,
@@ -3015,52 +3015,10 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1898 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
-466 22 class AllowMissing:
-478 40 class stat_result:
-520 134 class Environ:
-568 178 def __iter__(self) -> Iterator[str]:
-g 662
-663 178 def __iter__(self) -> Iterator[str]:
-g 728
-729 178 def __iter__(self) -> Iterator[str]:
-g 731
-732 178 def __iter__(self) -> Iterator[str]:
-g 736
-737 178 def __iter__(self) -> Iterator[str]:
-g 739
-740 178 def __iter__(self) -> Iterator[str]:
-g 761
-762 178 def __iter__(self) -> Iterator[str]:
-g 764
-765 178 def __iter__(self) -> Iterator[str]:
-g 768
-769 178 def __iter__(self) -> Iterator[str]:
-g 773
-774 178 def __iter__(self) -> Iterator[str]:
-g 777
-778 178 def __iter__(self) -> Iterator[str]:
-g 781
-782 178 def __iter__(self) -> Iterator[str]:
-g 784
-785 178 def __iter__(self) -> Iterator[str]:
-g 787
-788 178 def __iter__(self) -> Iterator[str]:
-g 790
-791 178 def __iter__(self) -> Iterator[str]:
-g 797
-798 178 def __iter__(self) -> Iterator[str]:
-g 800
-801 178 def __iter__(self) -> Iterator[str]:
-g 803
-804 178 def __iter__(self) -> Iterator[str]:
-g 806
-807 178 def __iter__(self) -> Iterator[str]:
-g 809
-810 178 def __iter__(self) -> Iterator[str]:
-g 814
-815 178 def __iter__(self) -> Iterator[str]:
-g 821
-822 178 def __iter__(self) -> Iterator[str]:
+465 22 class AllowMissing:
+477 40 class stat_result:
+519 134 class Environ:
+567 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -3211,6 +3169,48 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2181 29 ALLOW_MISSING = AllowMissing()
 2184 237 environ = Environ()
 2190 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2276
+2277 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2341
+2342 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2344
+2345 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2349
+2350 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2352
+2353 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2373
+2374 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2376
+2377 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2380
+2381 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2385
+2386 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2389
+2390 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2393
+2394 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2396
+2397 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2399
+2400 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2402
+2403 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2409
+2410 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2412
+2413 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2415
+2416 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2418
+2419 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2421
+2422 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2426
+2427 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+g 2433
+2434 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1589 37 def normcase(s: StrPath) -> str:
@@ -3368,10 +3368,6 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 2048 12 from errno import ENOENT
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
-g 136
-137 29 class float_info:
-g 139
-140 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 31 36 def __init__(self) -> None:
 33 37 self.max = 1.7976931348623157e308
@@ -3396,6 +3392,10 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 85 26 _sys_maxunicode: int = 0x10FFFF
 87 55 _sys_float_info = float_info()
 93 24 _sys_platform: str = _platform()
+g 176
+177 24 _sys_platform: str = _platform()
+g 179
+180 24 _sys_platform: str = _platform()
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 43 44 def join(a: StrPath, *p: StrPath) -> str:
@@ -3628,38 +3628,6 @@ file os.cppm ../../stdlib/os/__init__.py
 470 181 class DirEntry:
 516 232 class ScandirIterator:
 556 242 def __next__(self) -> DirEntry:
-g 750
-751 242 def __next__(self) -> DirEntry:
-g 755
-756 242 def __next__(self) -> DirEntry:
-g 758
-759 242 def __next__(self) -> DirEntry:
-g 761
-762 242 def __next__(self) -> DirEntry:
-g 766
-767 242 def __next__(self) -> DirEntry:
-g 771
-772 242 def __next__(self) -> DirEntry:
-g 774
-775 242 def __next__(self) -> DirEntry:
-g 777
-778 242 def __next__(self) -> DirEntry:
-g 782
-783 242 def __next__(self) -> DirEntry:
-g 803
-804 242 def __next__(self) -> DirEntry:
-g 811
-812 242 def __next__(self) -> DirEntry:
-g 814
-815 242 def __next__(self) -> DirEntry:
-g 817
-818 242 def __next__(self) -> DirEntry:
-g 820
-821 242 def __next__(self) -> DirEntry:
-g 823
-824 242 def __next__(self) -> DirEntry:
-g 827
-828 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
 1594 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1596 185 self.name = name
@@ -3822,20 +3790,42 @@ l 1983 1984
 2436 76 O_DIRECTORY = lib.sys_open_flag(10)
 2440 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
 2447 19 from io import open as fdopen
+g 2520
+2521 19 from io import open as fdopen
+g 2525
+2526 19 from io import open as fdopen
+g 2528
+2529 19 from io import open as fdopen
+g 2531
+2532 19 from io import open as fdopen
+g 2536
+2537 19 from io import open as fdopen
+g 2541
+2542 19 from io import open as fdopen
+g 2544
+2545 19 from io import open as fdopen
+g 2547
+2548 19 from io import open as fdopen
+g 2552
+2553 19 from io import open as fdopen
+g 2572
+2573 19 from io import open as fdopen
+g 2580
+2581 19 from io import open as fdopen
+g 2583
+2584 19 from io import open as fdopen
+g 2586
+2587 19 from io import open as fdopen
+g 2589
+2590 19 from io import open as fdopen
+g 2592
+2593 19 from io import open as fdopen
+g 2596
+2597 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
 73 158 class Segment:
-g 162
-163 158 class Segment:
-g 173
-174 158 class Segment:
-g 201
-202 158 class Segment:
-g 207
-208 158 class Segment:
-g 242
-243 158 class Segment:
 file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 34 161 def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 38 162 self.many = recursive and part == "**"
@@ -3978,6 +3968,16 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 401 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
 403 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
 408 14 ANY = 0       # ?
+g 493
+494 14 ANY = 0       # ?
+g 504
+505 14 ANY = 0       # ?
+g 531
+532 14 ANY = 0       # ?
+g 537
+538 14 ANY = 0       # ?
+g 571
+572 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 35 2 """Filename matching with shell patterns.
@@ -4006,106 +4006,102 @@ file shutil.cppm ../../stdlib/shutil.py
 458 33 class SameFileError(Error):
 468 37 class SpecialFileError(OSError):
 file shutil.impl.cpp ../../stdlib/shutil.py
-1592 62 def _samefile(src: str, dst: str) -> bool:
-1597 63 try:
-1599 64 return os.path.samefile(src, dst)
-l 1598 1605
-1606 66 return False
-l 1606 1607
-1608 63 try:
-1620 69 def copyfile(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> str:
-1625 76 a = os.fspath(src)
-1626 77 b = os.fspath(dst)
-1633 78 if _samefile(a, b):
-1636 79 raise SameFileError(f"{a!r} and {b!r} are the same file")
-1639 80 for fn in (a, b):
-1644 81 try:
-1646 82 mode = os.stat(fn).st_mode
-l 1645 1651
-1652 85 continue
-l 1652 1653
-1654 81 try:
-1656 87 if stat.S_ISFIFO(mode):
-1658 88 raise SpecialFileError(f"`{fn}` is a named pipe")
-1666 89 if not follow_symlinks and os.path.islink(a):
-1672 90 os.symlink(os.readlink(a), b)
-1679 91 return b
-1697 92 with open(a, "rb", buffering=0) as fsrc:
-1707 93 try:
-1716 94 with open(b, "wb", buffering=0) as fdst:
-1727 95 n = 1
-1728 96 while n != 0:
-1730 97 n = lib.sys_copy(fsrc.fileno(), fdst.fileno())
-1736 98 if n == EINTR:
-1737 99 check_signals()
-1738 100 elif n < 0:
-1740 101 raise two_path_error(n, a, b)
-l 1725 1745
-l 1708 1746
-1749 104 if not os.path.exists(b):
-1754 105 raise FileNotFoundError(f"Directory does not exist: {b}") from e
-1759 106 raise
-l 1747 1760
-l 1705 1761
-1762 107 return b
-1775 123 def copystat(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> None:
-1783 134 if not follow_symlinks and os.path.islink(src) and os.path.islink(dst):
-1788 135 return
-1792 136 st = os.stat(src)
-1798 137 os.utime(dst, ns=(st.st_atime_ns, st.st_mtime_ns))
-1801 138 os.chmod(dst, stat.S_IMODE(st.st_mode))
-1809 291 def _unlink(path: str) -> None:
-1813 292 os.unlink(path)
-1818 295 def _rmdir(path: str) -> None:
-1822 296 os.rmdir(path)
-1827 299 def _list(path: str) -> None:
-1831 300 os.listdir(path)
-1849 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
-1856 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
-1866 315 if n < 0:
-1868 316 raise os_error(n)
-1871 317 if n == 0 or ignore_errors:
-1872 318 return
-1902 319 for note in taken(n).split(b"\0"):
-1907 320 if not note:
-1908 321 continue
-1910 322 what = chr(note[0])
-1911 323 space = note.find(b" ")
-1912 324 failed = decode_name(note[space + 1:])
-1917 325 e = path_error(int(note[1:space].decode("ascii")), failed)
-1921 326 if what == "i":
-1922 327 e = OSError("Cannot call rmtree on a symbolic link")
-1925 328 if onexc is None:
-1926 329 if what == "u" and sys.platform != "win32":
-1929 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
-1939 332 raise e
-1941 333 if what == "u" and sys.platform != "win32":
-1943 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
-1950 336 if what == "r":
-1951 338 try:
-1952 339 os.rmdir(failed)
-1954 340 continue
-l 1952 1955
-1957 342 continue
-l 1956 1958
-1960 344 e = again
-l 1959 1961
-1962 338 try:
-1965 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
-1972 2 """Utility functions for copying and archiving files and directory trees.
-1979 12 import fnmatch
-1980 13 import os
-1982 23 _BUFSIZE = 256 * 1024
-1987 2 """Utility functions for copying and archiving files and directory trees.
+1593 62 def _samefile(src: str, dst: str) -> bool:
+1598 63 try:
+1600 64 return os.path.samefile(src, dst)
+l 1599 1606
+1607 66 return False
+l 1607 1608
+1609 63 try:
+1621 69 def copyfile(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> str:
+1626 76 a = os.fspath(src)
+1627 77 b = os.fspath(dst)
+1634 78 if _samefile(a, b):
+1637 79 raise SameFileError(f"{a!r} and {b!r} are the same file")
+1640 80 for fn in (a, b):
+1645 81 try:
+1647 82 mode = os.stat(fn).st_mode
+l 1646 1652
+1653 85 continue
+l 1653 1654
+1655 81 try:
+1657 87 if stat.S_ISFIFO(mode):
+1659 88 raise SpecialFileError(f"`{fn}` is a named pipe")
+1667 89 if not follow_symlinks and os.path.islink(a):
+1673 90 os.symlink(os.readlink(a), b)
+1680 91 return b
+1698 92 with open(a, "rb", buffering=0) as fsrc:
+1708 93 try:
+1717 94 with open(b, "wb", buffering=0) as fdst:
+1728 95 n = 1
+1729 96 while n != 0:
+1731 97 n = lib.sys_copy(fsrc.fileno(), fdst.fileno())
+1737 98 if n == EINTR:
+1738 99 check_signals()
+1739 100 elif n < 0:
+1741 101 raise two_path_error(n, a, b)
+l 1726 1746
+l 1709 1747
+1750 104 if not os.path.exists(b):
+1755 105 raise FileNotFoundError(f"Directory does not exist: {b}") from e
+1760 106 raise
+l 1748 1761
+l 1706 1762
+1763 107 return b
+1776 123 def copystat(src: StrPath, dst: StrPath, follow_symlinks: bool = True) -> None:
+1784 134 if not follow_symlinks and os.path.islink(src) and os.path.islink(dst):
+1789 135 return
+1793 136 st = os.stat(src)
+1799 137 os.utime(dst, ns=(st.st_atime_ns, st.st_mtime_ns))
+1802 138 os.chmod(dst, stat.S_IMODE(st.st_mode))
+1810 291 def _unlink(path: str) -> None:
+1814 292 os.unlink(path)
+1819 295 def _rmdir(path: str) -> None:
+1823 296 os.rmdir(path)
+1828 299 def _list(path: str) -> None:
+1832 300 os.listdir(path)
+1850 303 def rmtree(path: StrPath, ignore_errors: bool = False, *,
+1857 314 n = lib.sys_rmtree(encode_path(os.fspath(path)), 1 if ignore_errors or onexc is not None else 0)
+1867 315 if n < 0:
+1869 316 raise os_error(n)
+1872 317 if n == 0 or ignore_errors:
+1873 318 return
+1903 319 for note in taken(n).split(b"\0"):
+1908 320 if not note:
+1909 321 continue
+1911 322 what = chr(note[0])
+1912 323 space = note.find(b" ")
+1913 324 failed = decode_name(note[space + 1:])
+1918 325 e = path_error(int(note[1:space].decode("ascii")), failed)
+1922 326 if what == "i":
+1923 327 e = OSError("Cannot call rmtree on a symbolic link")
+1926 328 if onexc is None:
+1927 329 if what == "u" and sys.platform != "win32":
+1930 331 raise path_error(int(note[1:space].decode("ascii")), os.path.dirname(failed))
+1940 332 raise e
+1942 333 if what == "u" and sys.platform != "win32":
+1944 335 e = path_error(int(note[1:space].decode("ascii")), os.path.basename(failed))
+1951 336 if what == "r":
+1952 338 try:
+1953 339 os.rmdir(failed)
+1955 340 continue
+l 1953 1956
+1958 342 continue
+l 1957 1959
+1961 344 e = again
+l 1960 1962
+1963 338 try:
+1966 345 onexc(_unlink if what == "u" else _rmdir if what == "r" else _list, failed, e)
+1973 2 """Utility functions for copying and archiving files and directory trees.
+1980 12 import fnmatch
+1981 13 import os
+1983 23 _BUFSIZE = 256 * 1024
+1988 2 """Utility functions for copying and archiving files and directory trees.
 file snakehead_glob.cppm ../../stdlib/snakehead_glob.py
 53 20 class Globber:
 77 67 def _recursive(self, path: str, joined: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 125 57 def _children(self, path: str, part: str, parts: list[str], at: int) -> Iterator[str]:
 158 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 238
-239 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
-g 244
-245 29 def select(self, path: str, parts: list[str], at: int, exists: bool) -> Iterator[str]:
 file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 75 31 n = len(parts)
 76 32 if at == n:
@@ -4179,6 +4175,10 @@ l 494 495
 504 12 import os
 510 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
 515 12 import os
+g 649
+650 12 import os
+g 655
+656 12 import os
 file pathlib.cppm ../../stdlib/pathlib.py
 77 67 class PurePath:
 295 416 class PurePosixPath(PurePath):
@@ -4188,136 +4188,6 @@ file pathlib.cppm ../../stdlib/pathlib.py
 498 858 class WindowsPath(Path):
 521 589 def _selected(self, parts: list[str], case_sensitive: bool | None, recurse_symlinks: bool) -> Iterator["Path"]:
 557 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 682
-683 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 691
-692 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 700
-701 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 709
-710 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 715
-716 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 721
-722 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 724
-725 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 727
-728 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 730
-731 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 733
-734 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 738
-739 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 741
-742 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 745
-746 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 749
-750 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 753
-754 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 757
-758 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 760
-761 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 764
-765 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 768
-769 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 772
-773 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 780
-781 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 786
-787 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 789
-790 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 792
-793 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 801
-802 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 920
-921 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 923
-924 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 926
-927 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 931
-932 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 934
-935 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 939
-940 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 944
-945 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 949
-950 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 952
-953 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 955
-956 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 958
-959 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 961
-962 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 964
-965 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 967
-968 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 970
-971 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 975
-976 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 978
-979 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 992
-993 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1004
-1005 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1008
-1009 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1021
-1022 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1024
-1025 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1033
-1034 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1043
-1044 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1046
-1047 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1051
-1052 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1054
-1055 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1060
-1061 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1068
-1069 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1072
-1073 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1077
-1078 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1080
-1081 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1085
-1086 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1090
-1091 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1099
-1100 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1108
-1109 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1113
-1114 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1118
-1119 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1125
-1126 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
-g 1130
-1131 607 def walk(self, top_down: bool = True, on_error: Callable[[OSError], None] | None = None,
 file pathlib.impl.cpp ../../stdlib/pathlib.py
 55 77 def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:
 59 78 self._windows = False
@@ -4820,6 +4690,136 @@ l 2307 2316
 2956 27 from snakehead_glob import Globber
 2957 28 from snakehead_pattern import Pattern, match_parts
 2962 17 import ntpath
+g 3141
+3142 17 import ntpath
+g 3150
+3151 17 import ntpath
+g 3159
+3160 17 import ntpath
+g 3168
+3169 17 import ntpath
+g 3174
+3175 17 import ntpath
+g 3180
+3181 17 import ntpath
+g 3183
+3184 17 import ntpath
+g 3186
+3187 17 import ntpath
+g 3189
+3190 17 import ntpath
+g 3192
+3193 17 import ntpath
+g 3197
+3198 17 import ntpath
+g 3200
+3201 17 import ntpath
+g 3204
+3205 17 import ntpath
+g 3208
+3209 17 import ntpath
+g 3212
+3213 17 import ntpath
+g 3216
+3217 17 import ntpath
+g 3219
+3220 17 import ntpath
+g 3223
+3224 17 import ntpath
+g 3227
+3228 17 import ntpath
+g 3231
+3232 17 import ntpath
+g 3239
+3240 17 import ntpath
+g 3245
+3246 17 import ntpath
+g 3248
+3249 17 import ntpath
+g 3251
+3252 17 import ntpath
+g 3260
+3261 17 import ntpath
+g 3376
+3377 17 import ntpath
+g 3379
+3380 17 import ntpath
+g 3382
+3383 17 import ntpath
+g 3387
+3388 17 import ntpath
+g 3390
+3391 17 import ntpath
+g 3395
+3396 17 import ntpath
+g 3400
+3401 17 import ntpath
+g 3405
+3406 17 import ntpath
+g 3408
+3409 17 import ntpath
+g 3411
+3412 17 import ntpath
+g 3414
+3415 17 import ntpath
+g 3417
+3418 17 import ntpath
+g 3420
+3421 17 import ntpath
+g 3423
+3424 17 import ntpath
+g 3426
+3427 17 import ntpath
+g 3431
+3432 17 import ntpath
+g 3434
+3435 17 import ntpath
+g 3448
+3449 17 import ntpath
+g 3460
+3461 17 import ntpath
+g 3464
+3465 17 import ntpath
+g 3477
+3478 17 import ntpath
+g 3480
+3481 17 import ntpath
+g 3489
+3490 17 import ntpath
+g 3499
+3500 17 import ntpath
+g 3502
+3503 17 import ntpath
+g 3507
+3508 17 import ntpath
+g 3510
+3511 17 import ntpath
+g 3516
+3517 17 import ntpath
+g 3524
+3525 17 import ntpath
+g 3528
+3529 17 import ntpath
+g 3533
+3534 17 import ntpath
+g 3536
+3537 17 import ntpath
+g 3541
+3542 17 import ntpath
+g 3546
+3547 17 import ntpath
+g 3555
+3556 17 import ntpath
+g 3564
+3565 17 import ntpath
+g 3569
+3570 17 import ntpath
+g 3574
+3575 17 import ntpath
+g 3581
+3582 17 import ntpath
+g 3586
+3587 17 import ntpath
 file std_json_files.cppm std_json_files.py
 file std_json_files.impl.cpp std_json_files.py
 29 8 def main() -> None:

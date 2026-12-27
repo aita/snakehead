@@ -43,6 +43,7 @@ def changed(x):
     said = []
     for y in everything(x):
         if type(y) is not Free:
+            y.xs.append(2)   # (dynamic code changes them too)
             said.append(knots.tell(y))
     return " ".join(said)
 

@@ -3,14 +3,6 @@ file dynamic_slices_raise.cppm dynamic_slices_raise.py
 28 11 class Bad:
 40 16 class Bad2:
 69 6 def g():
-g 128
-129 6 def g():
-g 144
-145 6 def g():
-g 147
-148 6 def g():
-g 150
-151 6 def g():
 file dynamic_slices_raise.impl.cpp dynamic_slices_raise.py
 27 12 def __iter__(self):
 32 13 raise KeyError("it")
@@ -63,3 +55,7 @@ g 238
 251 55 tries(f, [1, 2, 3, 4], v())
 f 169 262 1 <module>
 266 0 
+g 319
+g 334
+g 337
+g 340

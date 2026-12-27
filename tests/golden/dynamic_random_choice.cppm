@@ -77,22 +77,4 @@ void snk_h_init();
 // L3: import random def go(xs):
 void snk_h_start();
 
-// the names of class Tens for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Tens_params1_[] = {{"i", 0, false}};
-inline const py::dyn::Method snk_dyn_Tens_methods_[] = {
-    {"__len__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Tens*>(o)->snk_u_ZuZulen_Zu()); }},
-    {"__getitem__", snk_dyn_Tens_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Tens*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Tens_{&Tens::descriptor, nullptr, 0, snk_dyn_Tens_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Tens*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Tens>())); }, "Tens", 0, nullptr, 0,
-        &py::dyn::clone_object<Tens>};
-inline const bool snk_dyn_Tens_registered_ = py::dyn::register_class(&snk_dyn_Tens_);
-
 }  // namespace snk::dynamic_random_choice

@@ -25,8 +25,8 @@ import snakehead;
 namespace snk::dynamic_types_kept {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::bytearray,
-        py::bytes, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::RuntimeError, py::StopIteration,
+        py::bytearray, py::bytes, py::list, py::str;
 
 // L41: def __init__(self, w=COUNT, h=RATE):
 void Box::init_(Any w, Any h)
@@ -902,5 +902,34 @@ void in_turn::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(in_turn, "in_turn");
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    py::dyn::any_field("w", [](Object* o) -> Any* { return &static_cast<Box*>(o)->w; }),
+    py::dyn::any_field("h", [](Object* o) -> Any* { return &static_cast<Box*>(o)->h; }),
+    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Box*>(o)->cells; }),
+};
+static const py::dyn::Param snk_dyn_Box_params0_[] = {{"w", 0, true}, {"h", 0, true}};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", snk_dyn_Box_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
+        if (py::raised()) return Any(); static_cast<Box*>(o)->init_(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, true}, {"h", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
+        snk_dyn_Box_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_types_kept

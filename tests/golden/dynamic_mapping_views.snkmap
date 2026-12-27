@@ -16,210 +16,6 @@ file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 397 663 class ChainMap:
 481 623 def _items_of(mapping):
 519 628 def _values_of(mapping):
-g 606
-607 628 def _values_of(mapping):
-g 609
-610 628 def _values_of(mapping):
-g 612
-613 628 def _values_of(mapping):
-g 615
-616 628 def _values_of(mapping):
-g 618
-619 628 def _values_of(mapping):
-g 621
-622 628 def _values_of(mapping):
-g 624
-625 628 def _values_of(mapping):
-g 627
-628 628 def _values_of(mapping):
-g 630
-631 628 def _values_of(mapping):
-g 633
-634 628 def _values_of(mapping):
-g 636
-637 628 def _values_of(mapping):
-g 639
-640 628 def _values_of(mapping):
-g 642
-643 628 def _values_of(mapping):
-g 645
-646 628 def _values_of(mapping):
-g 648
-649 628 def _values_of(mapping):
-g 652
-653 628 def _values_of(mapping):
-g 657
-658 628 def _values_of(mapping):
-g 661
-662 628 def _values_of(mapping):
-g 664
-665 628 def _values_of(mapping):
-g 667
-668 628 def _values_of(mapping):
-g 696
-697 628 def _values_of(mapping):
-g 702
-703 628 def _values_of(mapping):
-g 705
-706 628 def _values_of(mapping):
-g 708
-709 628 def _values_of(mapping):
-g 711
-712 628 def _values_of(mapping):
-g 714
-715 628 def _values_of(mapping):
-g 717
-718 628 def _values_of(mapping):
-g 720
-721 628 def _values_of(mapping):
-g 723
-724 628 def _values_of(mapping):
-g 749
-750 628 def _values_of(mapping):
-g 752
-753 628 def _values_of(mapping):
-g 755
-756 628 def _values_of(mapping):
-g 758
-759 628 def _values_of(mapping):
-g 761
-762 628 def _values_of(mapping):
-g 791
-792 628 def _values_of(mapping):
-g 794
-795 628 def _values_of(mapping):
-g 797
-798 628 def _values_of(mapping):
-g 800
-801 628 def _values_of(mapping):
-g 803
-804 628 def _values_of(mapping):
-g 806
-807 628 def _values_of(mapping):
-g 809
-810 628 def _values_of(mapping):
-g 812
-813 628 def _values_of(mapping):
-g 815
-816 628 def _values_of(mapping):
-g 818
-819 628 def _values_of(mapping):
-g 821
-822 628 def _values_of(mapping):
-g 824
-825 628 def _values_of(mapping):
-g 827
-828 628 def _values_of(mapping):
-g 830
-831 628 def _values_of(mapping):
-g 845
-846 628 def _values_of(mapping):
-g 848
-849 628 def _values_of(mapping):
-g 851
-852 628 def _values_of(mapping):
-g 875
-876 628 def _values_of(mapping):
-g 878
-879 628 def _values_of(mapping):
-g 881
-882 628 def _values_of(mapping):
-g 913
-914 628 def _values_of(mapping):
-g 918
-919 628 def _values_of(mapping):
-g 923
-924 628 def _values_of(mapping):
-g 926
-927 628 def _values_of(mapping):
-g 929
-930 628 def _values_of(mapping):
-g 932
-933 628 def _values_of(mapping):
-g 935
-936 628 def _values_of(mapping):
-g 938
-939 628 def _values_of(mapping):
-g 942
-943 628 def _values_of(mapping):
-g 947
-948 628 def _values_of(mapping):
-g 952
-953 628 def _values_of(mapping):
-g 955
-956 628 def _values_of(mapping):
-g 958
-959 628 def _values_of(mapping):
-g 961
-962 628 def _values_of(mapping):
-g 964
-965 628 def _values_of(mapping):
-g 984
-985 628 def _values_of(mapping):
-g 999
-1000 628 def _values_of(mapping):
-g 1002
-1003 628 def _values_of(mapping):
-g 1017
-1018 628 def _values_of(mapping):
-g 1020
-1021 628 def _values_of(mapping):
-g 1058
-1059 628 def _values_of(mapping):
-g 1062
-1063 628 def _values_of(mapping):
-g 1065
-1066 628 def _values_of(mapping):
-g 1068
-1069 628 def _values_of(mapping):
-g 1072
-1073 628 def _values_of(mapping):
-g 1075
-1076 628 def _values_of(mapping):
-g 1078
-1079 628 def _values_of(mapping):
-g 1081
-1082 628 def _values_of(mapping):
-g 1084
-1085 628 def _values_of(mapping):
-g 1087
-1088 628 def _values_of(mapping):
-g 1090
-1091 628 def _values_of(mapping):
-g 1093
-1094 628 def _values_of(mapping):
-g 1096
-1097 628 def _values_of(mapping):
-g 1099
-1100 628 def _values_of(mapping):
-g 1102
-1103 628 def _values_of(mapping):
-g 1107
-1108 628 def _values_of(mapping):
-g 1112
-1113 628 def _values_of(mapping):
-g 1115
-1116 628 def _values_of(mapping):
-g 1118
-1119 628 def _values_of(mapping):
-g 1121
-1122 628 def _values_of(mapping):
-g 1124
-1125 628 def _values_of(mapping):
-g 1127
-1128 628 def _values_of(mapping):
-g 1131
-1132 628 def _values_of(mapping):
-g 1134
-1135 628 def _values_of(mapping):
-g 1138
-1139 628 def _values_of(mapping):
-g 1144
-1145 628 def _values_of(mapping):
-g 1147
-1148 628 def _values_of(mapping):
-g 1150
-1151 628 def _values_of(mapping):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 37 19 def __init__(self):
 42 20 self._snk_d = {}
@@ -615,10 +411,110 @@ l 2333 2335
 2617 0 
 2622 791 def update(self, other=(), /, **kwds):
 2628 0 
+g 2866
+g 2869
+g 2872
+g 2875
+g 2878
+g 2881
+g 2884
+g 2887
+g 2890
+g 2893
+g 2896
+g 2899
+g 2902
+g 2905
+g 2908
+g 2912
+g 2917
+g 2921
+g 2924
+g 2927
+g 2955
+g 2961
+g 2964
+g 2967
+g 2970
+g 2973
+g 2976
+g 2979
+g 2982
+g 3007
+g 3010
+g 3013
+g 3016
+g 3019
+g 3048
+g 3051
+g 3054
+g 3057
+g 3060
+g 3063
+g 3066
+g 3069
+g 3072
+g 3075
+g 3078
+g 3081
+g 3084
+g 3087
+g 3101
+g 3104
+g 3107
+g 3129
+g 3132
+g 3135
+g 3166
+g 3171
+g 3176
+g 3179
+g 3182
+g 3185
+g 3188
+g 3191
+g 3195
+g 3200
+g 3205
+g 3208
+g 3211
+g 3214
+g 3217
+g 3236
+g 3250
+g 3253
+g 3267
+g 3270
+g 3307
+g 3311
+g 3314
+g 3317
+g 3321
+g 3324
+g 3327
+g 3330
+g 3333
+g 3336
+g 3339
+g 3342
+g 3345
+g 3348
+g 3351
+g 3356
+g 3361
+g 3364
+g 3367
+g 3370
+g 3373
+g 3376
+g 3380
+g 3383
+g 3387
+g 3393
+g 3396
+g 3399
 file dynamic_mapping_views.cppm dynamic_mapping_views.py
 31 30 class Sub(ChainMap):
-g 88
-89 30 class Sub(ChainMap):
 file dynamic_mapping_views.impl.cpp dynamic_mapping_views.py
 31 31 def __missing__(self, key): return key * 2
 f 32 39 31 __missing__
@@ -688,3 +584,5 @@ l 681 684
 695 58 ordered()
 f 304 696 1 <module>
 700 3 import collections
+g 742
+743 3 import collections

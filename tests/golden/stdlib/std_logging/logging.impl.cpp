@@ -36,8 +36,8 @@ import traceback;
 namespace snk::logging {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::NotImplementedError, py::Optional, py::TypeError,
-        py::ValueError, py::dict, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::NotImplementedError, py::Object, py::Optional,
+        py::TypeError, py::ValueError, py::dict, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L74: def __init__(self, name: str, level: int, msg: Any, args: Any, exc_text: str) -> None:
@@ -1832,5 +1832,339 @@ const py::GcType Logger::gc_type{sizeof(Logger), &py::trace_object<Logger>, null
 const py::Descriptor Logger::descriptor{"logging.Logger", nullptr, &Logger::gc_type, "logging",
         py::type_id("logging", "Logger"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Logger>};
+// the names of class LogRecord for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_LogRecord_fields_[] = {
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->name; }),
+    py::dyn::any_field("levelno",
+        [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->levelno; }),
+    py::dyn::any_field("levelname",
+        [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->levelname; }),
+    py::dyn::any_field("msg", [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->msg; }),
+    py::dyn::any_field("args", [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->args; }),
+    py::dyn::any_field("created",
+        [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->created; }),
+    py::dyn::any_field("msecs", [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->msecs;
+        }),
+    py::dyn::any_field("exc_text",
+        [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->exc_text; }),
+    py::dyn::any_field("message",
+        [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->message; }),
+};
+static const py::dyn::Param snk_dyn_LogRecord_params0_[] =
+        {{"name", 0, false}, {"level", 0, false}, {"msg", 0, false}, {"args", 0, false},
+        {"exc_text", 0, false}};
+static const py::dyn::Method snk_dyn_LogRecord_methods_[] = {
+    {"__init__", snk_dyn_LogRecord_params0_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a4_ = py::dyn::to_str(a[4]); if (py::raised()) return Any();
+        static_cast<LogRecord*>(o)->init_(a0_, a1_, a[2], a[3], a4_); return Any(); }},
+    {"getMessage", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<LogRecord*>(o)->getMessage()); }},
+};
+static const py::dyn::Param snk_dyn_LogRecord_init_[] =
+        {{"name", 0, false}, {"level", 0, false}, {"msg", 0, false}, {"args", 0, false},
+        {"exc_text", 0, false}};
+static const py::dyn::ClassTable snk_dyn_LogRecord_{&LogRecord::descriptor,
+        snk_dyn_LogRecord_fields_, 9, snk_dyn_LogRecord_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<LogRecord*>(o)->dyn_attrs_; },
+        snk_dyn_LogRecord_init_, 5,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a4_ = py::dyn::to_str(a[4]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<LogRecord>(), a0_, a1_, a[2], a[3], a4_))); },
+        "LogRecord.__init__", 0, nullptr, 0, &py::dyn::clone_object<LogRecord>};
+static const bool snk_dyn_LogRecord_registered_ = py::dyn::register_class(&snk_dyn_LogRecord_);
+// the names of class Formatter for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Formatter_fields_[] = {
+    py::dyn::any_field("_fmt", [](Object* o) -> Any* { return &static_cast<Formatter*>(o)->_fmt; }),
+    py::dyn::any_field("datefmt",
+        [](Object* o) -> Any* { return &static_cast<Formatter*>(o)->datefmt; }),
+};
+static const py::dyn::Param snk_dyn_Formatter_params0_[] =
+        {{"fmt", 0, true}, {"datefmt", 0, true}, {"style", 0, true}};
+static const py::dyn::Param snk_dyn_Formatter_params1_[] =
+        {{"record", 0, false}, {"datefmt", 0, true}};
+static const py::dyn::Param snk_dyn_Formatter_params3_[] = {{"record", 0, false}};
+static const py::dyn::Method snk_dyn_Formatter_methods_[] = {
+    {"__init__", snk_dyn_Formatter_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("%") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any(); static_cast<Formatter*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+    {"formatTime", snk_dyn_Formatter_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        return py::box(static_cast<Formatter*>(o)->formatTime(a[0], a1_)); }},
+    {"usesTime", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Formatter*>(o)->usesTime()); }},
+    {"format", snk_dyn_Formatter_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Formatter*>(o)->format(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Formatter_init_[] =
+        {{"fmt", 0, true}, {"datefmt", 0, true}, {"style", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Formatter_{&Formatter::descriptor,
+        snk_dyn_Formatter_fields_, 2, snk_dyn_Formatter_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Formatter*>(o)->dyn_attrs_; },
+        snk_dyn_Formatter_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("%") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Formatter>(), a0_, a1_, a2_))); }, "Formatter.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Formatter>};
+static const bool snk_dyn_Formatter_registered_ = py::dyn::register_class(&snk_dyn_Formatter_);
+// the names of class Handler for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Handler_fields_[] = {
+    py::dyn::any_field("level", [](Object* o) -> Any* { return &static_cast<Handler*>(o)->level; }),
+    py::dyn::any_field("formatter",
+        [](Object* o) -> Any* { return &static_cast<Handler*>(o)->formatter; }),
+};
+static const py::dyn::Param snk_dyn_Handler_params0_[] = {{"level", 0, true}};
+static const py::dyn::Param snk_dyn_Handler_params1_[] = {{"level", 0, false}};
+static const py::dyn::Param snk_dyn_Handler_params2_[] = {{"fmt", 0, false}};
+static const py::dyn::Param snk_dyn_Handler_params3_[] = {{"record", 0, false}};
+static const py::dyn::Param snk_dyn_Handler_params4_[] = {{"record", 0, false}};
+static const py::dyn::Param snk_dyn_Handler_params5_[] = {{"record", 0, false}};
+static const py::dyn::Param snk_dyn_Handler_params6_[] =
+        {{"record", 0, false}, {"error", 0, false}};
+static const py::dyn::Method snk_dyn_Handler_methods_[] = {
+    {"__init__", snk_dyn_Handler_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
+        if (py::raised()) return Any(); static_cast<Handler*>(o)->init_(a0_); return Any(); }},
+    {"setLevel", snk_dyn_Handler_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Handler*>(o)->setLevel(a[0]); return Any(); }},
+    {"setFormatter", snk_dyn_Handler_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Handler*>(o)->setFormatter(a[0]); return Any(); }},
+    {"format", snk_dyn_Handler_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Handler*>(o)->format(a[0])); }},
+    {"emit", snk_dyn_Handler_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Handler*>(o)->Handler::emit(a[0]); return Any(); }},
+    {"handle", snk_dyn_Handler_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Handler*>(o)->Handler::handle(a[0]); return Any(); }},
+    {"handleError", snk_dyn_Handler_params6_, 2, nullptr},
+};
+static const py::dyn::Param snk_dyn_Handler_init_[] = {{"level", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Handler_{&Handler::descriptor, snk_dyn_Handler_fields_, 2,
+        snk_dyn_Handler_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Handler*>(o)->dyn_attrs_; },
+        snk_dyn_Handler_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Handler>(), a0_))); },
+        "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<Handler>};
+static const bool snk_dyn_Handler_registered_ = py::dyn::register_class(&snk_dyn_Handler_);
+// the names of class StreamHandler for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_StreamHandler_fields_[] = {
+    py::dyn::any_field("stream",
+        [](Object* o) -> Any* { return &static_cast<StreamHandler*>(o)->stream; }),
+};
+static const py::dyn::Param snk_dyn_StreamHandler_params0_[] = {{"stream", 0, true}};
+static const py::dyn::Param snk_dyn_StreamHandler_params1_[] = {{"record", 0, false}};
+static const py::dyn::Method snk_dyn_StreamHandler_methods_[] = {
+    {"__init__", snk_dyn_StreamHandler_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        if (py::raised()) return Any(); static_cast<StreamHandler*>(o)->init_(a0_); return Any();
+        }},
+    {"emit", snk_dyn_StreamHandler_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<StreamHandler*>(o)->emit(a[0]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_StreamHandler_init_[] = {{"stream", 0, true}};
+static const py::dyn::ClassTable snk_dyn_StreamHandler_{&StreamHandler::descriptor,
+        snk_dyn_StreamHandler_fields_, 1, snk_dyn_StreamHandler_methods_, 2, nullptr, 0, nullptr,
+        snk_dyn_StreamHandler_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<StreamHandler>(), a0_)));
+        }, "StreamHandler.__init__", 0, nullptr, 0, &py::dyn::clone_object<StreamHandler>};
+static const bool snk_dyn_StreamHandler_registered_ =
+        py::dyn::register_class(&snk_dyn_StreamHandler_);
+// the names of class NullHandler for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_NullHandler_params0_[] = {{"record", 0, false}};
+static const py::dyn::Param snk_dyn_NullHandler_params1_[] = {{"record", 0, false}};
+static const py::dyn::Method snk_dyn_NullHandler_methods_[] = {
+    {"handle", snk_dyn_NullHandler_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<NullHandler*>(o)->handle(a[0]); return Any(); }},
+    {"emit", snk_dyn_NullHandler_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<NullHandler*>(o)->emit(a[0]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_NullHandler_init_[] = {{"level", 0, true}};
+static const py::dyn::ClassTable snk_dyn_NullHandler_{&NullHandler::descriptor, nullptr, 0,
+        snk_dyn_NullHandler_methods_, 2, nullptr, 0, nullptr, snk_dyn_NullHandler_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(logging::snk_h_default_HandlerZd_ZuZuinit_ZuZd_level) : a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<NullHandler>(), a0_)));
+        }, "Handler.__init__", 0, nullptr, 0, &py::dyn::clone_object<NullHandler>};
+static const bool snk_dyn_NullHandler_registered_ = py::dyn::register_class(&snk_dyn_NullHandler_);
+// the names of class Logger for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Logger_fields_[] = {
+    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Logger*>(o)->name; }),
+    py::dyn::any_field("level", [](Object* o) -> Any* { return &static_cast<Logger*>(o)->level; }),
+    py::dyn::any_field("parent", [](Object* o) -> Any* { return &static_cast<Logger*>(o)->parent;
+        }),
+    py::dyn::any_field("propagate",
+        [](Object* o) -> Any* { return &static_cast<Logger*>(o)->propagate; }),
+    {"handlers", [](Object* o) -> Any { return py::box(static_cast<Logger*>(o)->handlers); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Logger*>(o)->handlers = py::stored<list<Any>>(o, x); }},
+    py::dyn::any_field("disabled",
+        [](Object* o) -> Any* { return &static_cast<Logger*>(o)->disabled; }),
+};
+static const py::dyn::Param snk_dyn_Logger_params0_[] = {{"name", 0, false}, {"level", 0, true}};
+static const py::dyn::Param snk_dyn_Logger_params1_[] = {{"level", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params3_[] = {{"level", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params4_[] = {{"hdlr", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params5_[] = {{"hdlr", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params7_[] = {{"suffix", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params8_[] =
+        {{"level", 0, false}, {"msg", 0, false}, {"args", 0, false}, {"kwargs", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params9_[] = {{"record", 0, false}};
+static const py::dyn::Param snk_dyn_Logger_params10_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params11_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params12_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params13_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params14_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params15_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params16_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params17_[] =
+        {{"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Param snk_dyn_Logger_params18_[] =
+        {{"level", 0, false}, {"msg", 0, false}, {"args", 3, false}, {"kwargs", 4, false}};
+static const py::dyn::Method snk_dyn_Logger_methods_[] = {
+    {"__init__", snk_dyn_Logger_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level) : a[1]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->init_(a0_, a1_); return Any(); }},
+    {"setLevel", snk_dyn_Logger_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Logger*>(o)->setLevel(a[0]); return Any(); }},
+    {"getEffectiveLevel", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Logger*>(o)->getEffectiveLevel()); }},
+    {"isEnabledFor", snk_dyn_Logger_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Logger*>(o)->isEnabledFor(a0_)); }},
+    {"addHandler", snk_dyn_Logger_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Logger*>(o)->addHandler(a[0]); return Any(); }},
+    {"removeHandler", snk_dyn_Logger_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Logger*>(o)->removeHandler(a[0]); return Any(); }},
+    {"hasHandlers", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Logger*>(o)->hasHandlers()); }},
+    {"getChild", snk_dyn_Logger_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return static_cast<Logger*>(o)->getChild(a0_); }},
+    {"_log", snk_dyn_Logger_params8_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Logger*>(o)->_log(a0_, a[1], a[2], a[3]); return Any(); }},
+    {"handle", snk_dyn_Logger_params9_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Logger*>(o)->handle(a[0]);
+        return Any(); }},
+    {"debug", snk_dyn_Logger_params10_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->debug(a[0], a1_, a2_);
+        return Any(); }},
+    {"info", snk_dyn_Logger_params11_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->info(a[0], a1_, a2_); return Any();
+        }},
+    {"warning", snk_dyn_Logger_params12_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->warning(a[0], a1_, a2_);
+        return Any(); }},
+    {"warn", snk_dyn_Logger_params13_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->warn(a[0], a1_, a2_); return Any();
+        }},
+    {"error", snk_dyn_Logger_params14_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->error(a[0], a1_, a2_);
+        return Any(); }},
+    {"exception", snk_dyn_Logger_params15_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->exception(a[0], a1_, a2_);
+        return Any(); }},
+    {"critical", snk_dyn_Logger_params16_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->critical(a[0], a1_, a2_);
+        return Any(); }},
+    {"fatal", snk_dyn_Logger_params17_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); const auto a2_ = py::dyn::to_dict(a[2]);
+        if (py::raised()) return Any(); static_cast<Logger*>(o)->fatal(a[0], a1_, a2_);
+        return Any(); }},
+    {"log", snk_dyn_Logger_params18_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a2_ = py::dyn::to_tuple(a[2]);
+        const auto a3_ = py::dyn::to_dict(a[3]); if (py::raised()) return Any();
+        static_cast<Logger*>(o)->log(a0_, a[1], a2_, a3_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Logger_init_[] = {{"name", 0, false}, {"level", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Logger_{&Logger::descriptor, snk_dyn_Logger_fields_, 6,
+        snk_dyn_Logger_methods_, 19, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Logger*>(o)->dyn_attrs_; },
+        snk_dyn_Logger_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Any>(logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Logger>(), a0_, a1_)));
+        }, "Logger.__init__", 0, nullptr, 0, &py::dyn::clone_object<Logger>};
+static const bool snk_dyn_Logger_registered_ = py::dyn::register_class(&snk_dyn_Logger_);
 
 }  // namespace snk::logging

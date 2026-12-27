@@ -16,4 +16,4 @@ def _turned(table: dict[str, str]) -> dict[str, str]: may raise RuntimeError; ma
 def new_name(module: str, name: str) -> tuple[str, str]: may raise ValueError; may allocate; escapes module, name
 def old_name(module: str, name: str) -> tuple[str, str]: may raise RuntimeError, ValueError; may allocate; escapes module, name
 def $init() -> None: noalloc
-cpp-interface 2e2f68707ca6e98cebca9421b4591807
+cpp-interface 951523d50027f8c18140582119688fe8

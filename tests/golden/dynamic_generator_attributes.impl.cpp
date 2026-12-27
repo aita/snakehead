@@ -20,8 +20,8 @@ import snakehead;
 namespace snk::dynamic_generator_attributes {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::StopIteration, py::TypeError, py::fn,
-        py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::StopIteration, py::TypeError,
+        py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_generator_attributes.py";
 
@@ -671,5 +671,21 @@ const py::Descriptor _genexpr_49_50_gen::descriptor{"_genexpr_49_50_gen", nullpt
 void _genexpr_31_27_closure_0::trace_fields(py::Tracer&) const {}
 
 void _genexpr_49_50_closure_1::trace_fields(py::Tracer&) const {}
+
+// the names of class It for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_It_methods_[] = {
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<It*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<It*>(o)->snk_u_ZuZunext_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, nullptr, 0, snk_dyn_It_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<It>())); }, "It", 0, nullptr, 0,
+        &py::dyn::clone_object<It>};
+static const bool snk_dyn_It_registered_ = py::dyn::register_class(&snk_dyn_It_);
 
 }  // namespace snk::dynamic_generator_attributes

@@ -103,6 +103,14 @@ let is_str_registration t =
 let record_mark = "// The module's public functions and classes by name, for a host (snakehead/program.hpp)."
 let is_record_definition t = String.starts_with ~prefix:record_mark t
 
+(* The names of a class for dynamic code (Lowering.Dyn_tables), which start with this comment and end with their
+   registration: nothing else names them, so they are the source's or the implementation unit's, and no
+   importer compiles them again. *)
+let is_dynamic_table t = String.starts_with ~prefix:"// the names of class " t && contains t " for dynamic code (snakehead::dyn::ClassTable)"
+let own_table t =
+  let line l = if String.starts_with ~prefix:"inline const " l || String.starts_with ~prefix:"inline snakehead::dyn::PickledClass " l then "static" ^ String.sub l 6 (String.length l - 6) else l in
+  String.concat "\n" (List.map line (String.split_on_char '\n' t))
+
 let rec collapse_blanks = function
   | DBlank :: (DBlank :: _ as rest) -> collapse_blanks rest
   | d :: rest -> d :: collapse_blanks rest
@@ -248,6 +256,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
   | DText t when is_gc_type_definition t -> ([], [ DBlank; d ])
   | DText t when is_descriptor_definition t -> ([], [ d ])
   | DText t when (is_str_registration t || is_record_definition t) -> ([], [ d ])
+  | DText t when is_dynamic_table t -> ([], [ DBlank; DText (own_table t) ])
   | DText t when is_ffi_definition t -> ([], [ d ])
   | DText t when is_ffi_declaration t -> ([ d ], [ d ])
   | DText t when String.starts_with ~prefix:"constexpr " t -> ([ DText ("inline " ^ t) ], [])
@@ -264,7 +273,7 @@ let rec split_decl ?(members = true) ?(templates = members) d : decl list * decl
 
 (* What the collector and reflection read of the classes, and no line of the program's: a source has it at its end. *)
 let is_table = function
-  | DText t -> not (String.starts_with ~prefix:"template" t) && (is_gc_type_definition t || is_descriptor_definition t || is_str_registration t)
+  | DText t -> not (String.starts_with ~prefix:"template" t) && (is_gc_type_definition t || is_descriptor_definition t || is_str_registration t || is_dynamic_table t)
   | DFunc f -> f.prefix = "" && String.ends_with ~suffix:"::trace_fields" f.name
   | _ -> false
 

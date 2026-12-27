@@ -19,8 +19,8 @@ import csv._writer;
 namespace snk::std_csv {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::Optional, py::TypeError, py::ValueError,
-        py::dict, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::Iterator, py::Object, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_csv.py";
 
@@ -532,5 +532,33 @@ void Out::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Out, "Out", "__main__");
+// the names of class Out for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Out_fields_[] = {
+    {"parts",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Out*>(o)->parts, "list[str]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<Out*>(o)->parts = py::stored<list<str>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Out*>(o)->parts, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Out_params1_[] = {{"s", 0, false}};
+static const py::dyn::Method snk_dyn_Out_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->init_();
+        return Any(); }},
+    {"write", snk_dyn_Out_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Out*>(o)->write(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 1,
+        snk_dyn_Out_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Out>()))); },
+        "Out.__init__", 0, nullptr, 0, &py::dyn::clone_object<Out>};
+static const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::std_csv

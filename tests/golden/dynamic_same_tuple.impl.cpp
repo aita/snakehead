@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_same_tuple {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 constexpr const char* snk_file_ = "dynamic_same_tuple.py";
 
@@ -270,5 +270,32 @@ const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, 
 const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
         py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>, 0, nullptr,
         nullptr, &py::detail::namedtuple_items<P>};
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
+    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<P*>(o)->y; }),
+};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields; },
+        [](Object* , const Any& v) { dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, false}};
+static const py::dyn::DataField snk_dyn_P_data_[] = {
+    {"x", 15},
+    {"y", 15},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
+        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 
 }  // namespace snk::dynamic_same_tuple

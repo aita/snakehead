@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_hint_fits {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_hint_fits.py";
 
@@ -323,5 +323,98 @@ const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, S::gc_type.fi
 const py::Descriptor Own::descriptor{"Own", &S::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 1, py::ancestors<S>};
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_P_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_P_params1_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__init__", snk_dyn_P_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<P*>(o)->init_(a0_); return Any(); }},
+    {"add", snk_dyn_P_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<P*>(o)->add(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 1,
+        snk_dyn_P_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<P*>(o)->dyn_attrs_; }, snk_dyn_P_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class Near for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Near_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Near_{&Near::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, snk_dyn_Near_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Near>(), a0_))); },
+        "P.__init__", 0, nullptr, 0, &py::dyn::clone_object<Near>};
+static const bool snk_dyn_Near_registered_ = py::dyn::register_class(&snk_dyn_Near_);
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_S_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_S_methods_[] = {
+    {"send", snk_dyn_S_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<S*>(o)->send(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, nullptr, 0, snk_dyn_S_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<S>())); }, "S", 0, nullptr, 0,
+        &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class Given for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Given_fields_[] = {
+    py::dyn::any_field("send", [](Object* o) -> Any* { return &static_cast<Given*>(o)->send; }),
+};
+static const py::dyn::Param snk_dyn_Given_params0_[] = {{"send", 0, false}};
+static const py::dyn::Method snk_dyn_Given_methods_[] = {
+    {"__init__", snk_dyn_Given_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Given*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Given_init_[] = {{"send", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Given_{&Given::descriptor, snk_dyn_Given_fields_, 1,
+        snk_dyn_Given_methods_, 1, nullptr, 0, nullptr, snk_dyn_Given_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Given>(), a[0]))); },
+        "Given.__init__", 0, nullptr, 0, &py::dyn::clone_object<Given>};
+static const bool snk_dyn_Given_registered_ = py::dyn::register_class(&snk_dyn_Given_);
+// the names of class Text for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Text_attrs_[] = {
+    {"send", [](Object* ) -> Any { return dynamic_hint_fits::snk_u_Zudyncls_TextZd_send; },
+        [](Object* , const Any& v) { dynamic_hint_fits::snk_u_Zudyncls_TextZd_send =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_hint_fits::snk_u_Zudyncls_TextZd_send},
+};
+static const py::dyn::ClassTable snk_dyn_Text_{&Text::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Text_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Text>())); }, "Text", 0, nullptr, 0,
+        &py::dyn::clone_object<Text>};
+static const bool snk_dyn_Text_registered_ = py::dyn::register_class(&snk_dyn_Text_);
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Own_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Own_methods_[] = {
+    {"send", snk_dyn_Own_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Own*>(o)->send(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, snk_dyn_Own_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
+        &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_hint_fits

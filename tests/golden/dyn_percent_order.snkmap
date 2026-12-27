@@ -1,12 +1,6 @@
 snakehead-sourcemap 1
 file dyn_percent_order.cppm dyn_percent_order.py
 28 8 class A:
-g 83
-84 8 class A:
-g 87
-88 8 class A:
-g 90
-91 8 class A:
 file dyn_percent_order.impl.cpp dyn_percent_order.py
 26 9 def __init__(self, n):
 28 10 self.n = n
@@ -52,3 +46,6 @@ f 63 87 47 f
 218 54 f((1, 2), "z")
 f 91 220 1 <module>
 224 0 
+g 268
+g 272
+g 275

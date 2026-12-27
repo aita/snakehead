@@ -86,22 +86,4 @@ void snk_h_init();
 // L4: import argparse def show(x):
 void snk_h_start();
 
-// the names of class NS for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_NS_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<NS*>(o)->n; }),
-    py::dyn::any_field("m", [](Object* o) -> Any* { return &static_cast<NS*>(o)->m; }),
-};
-inline const py::dyn::Method snk_dyn_NS_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NS*>(o)->init_();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_NS_{&NS::descriptor, snk_dyn_NS_fields_, 2,
-        snk_dyn_NS_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<NS*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NS>()))); },
-        "NS.__init__", 0, nullptr, 0, &py::dyn::clone_object<NS>};
-inline const bool snk_dyn_NS_registered_ = py::dyn::register_class(&snk_dyn_NS_);
-
 }  // namespace snk::dynamic_flow_namespace_by_name

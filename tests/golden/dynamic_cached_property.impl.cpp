@@ -21,7 +21,7 @@ import functools;
 namespace snk::dynamic_cached_property {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_cached_property.py";
 
@@ -195,5 +195,35 @@ const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
         py::object_offset_of<A>, 0, nullptr, &A_table_};
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_A_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<A*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_A_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"__init__", snk_dyn_A_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->init_(a[0]);
+        return Any(); }},
+    {"_snk_compute_v", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<A*>(o)->_snk_compute_v()); }},
+};
+static const py::dyn::Field snk_dyn_A_attrs_[] = {
+    {"v", [](Object* o) -> Any { return static_cast<A*>(o)->v(); }, &py::dyn::property_set, false,
+        nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+        if (!py::raised()) static_cast<A*>(o)->snk_h_set_v(x_); }},
+    {"n", [](Object* ) -> Any { return dynamic_cached_property::snk_u_Zudyncls_AZd_n; },
+        [](Object* , const Any& v) { dynamic_cached_property::snk_u_Zudyncls_AZd_n =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_cached_property::snk_u_Zudyncls_AZd_n},
+};
+static const py::dyn::Param snk_dyn_A_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 1,
+        snk_dyn_A_methods_, 2, snk_dyn_A_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, snk_dyn_A_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<A>(), a[0]))); },
+        "A.__init__", 0, nullptr, 0, &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 }  // namespace snk::dynamic_cached_property

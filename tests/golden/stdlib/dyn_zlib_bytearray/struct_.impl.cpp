@@ -54,8 +54,8 @@ import snakehead;
 namespace snk::struct_ {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::BufferError, py::Exception, py::Int, py::bytearray, py::bytes,
-        py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::BufferError, py::Exception, py::Int, py::Object,
+        py::bytearray, py::bytes, py::dict, py::list, py::str, py::tuple_of;
 
 // L87: def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None:
 SNK_SMALL void _write_int(bytearray out_, Int at, Int size, bool little, Int value)
@@ -785,5 +785,12 @@ const py::GcType error::gc_type{sizeof(error), &py::trace_object<error>, nullptr
 const py::Descriptor error::descriptor{"struct.error", &Exception::descriptor, &error::gc_type,
         "struct", py::type_id("struct", "error"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<error>, 2, py::ancestors<BaseException, Exception>};
+// the names of class error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_error_{&error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<error>())); }, "error", 0, nullptr, 0,
+        &py::dyn::clone_object<error>};
+static const bool snk_dyn_error_registered_ = py::dyn::register_class(&snk_dyn_error_);
 
 }  // namespace snk::struct_

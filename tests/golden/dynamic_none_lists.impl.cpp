@@ -24,8 +24,8 @@ import snakehead;
 namespace snk::dynamic_none_lists {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Optional, py::TypeError, py::dict, py::list, py::none,
-        py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::TypeError, py::dict, py::list,
+        py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_none_lists.py";
@@ -503,5 +503,146 @@ void Cells::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Cells, "Cells", "__main__");
+// the names of class D for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_D_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<D*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<D*>(o)->n = py::stored<Int>(o, x); }, true},
+    {"next", [](Object* o) -> Any { return py::box(static_cast<D*>(static_cast<D*>(o)->next)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<D>(v, true);
+        if (py::raised()) return; static_cast<D*>(o)->next = x; }},
+};
+static const py::dyn::Param snk_dyn_D_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_D_methods_[] = {
+    {"__init__", snk_dyn_D_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<D*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_D_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_D_{&D::descriptor, snk_dyn_D_fields_, 2,
+        snk_dyn_D_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<D*>(o)->dyn_attrs_; }, snk_dyn_D_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<D>(), a0_))); },
+        "D.__init__", 0, nullptr, 0, &py::dyn::clone_object<D>};
+static const bool snk_dyn_D_registered_ = py::dyn::register_class(&snk_dyn_D_);
+// the names of class Piles for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Piles_fields_[] = {
+    {"piles",
+        [](Object* o) -> Any { return [](const auto& snk_u) -> Any { return snk_u.index() == 0
+        ? py::dyn::box_list<true>(std::get<0>(snk_u), "list[D | None]") : snk_u.index() == 1 ? Any()
+        : Any(); }(static_cast<Piles*>(o)->piles); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> Optional<list<D*>> {
+         return [](const Any& o) -> Optional<list<D*>> { return o.is_none()
+        ? Optional<list<D*>>(std::monostate{})
+        : Optional<list<D*>>(py::dyn::to_list_by<D*, true>(o, "list[D | None]",
+        [](const Any& x) -> D* { return py::dyn::to_object<D>(x, true); })); }(v); });
+        if (py::raised()) return; static_cast<Piles*>(o)->piles =
+        py::stored<Optional<list<D*>>>(o, x); }},
+    {"count", [](Object* o) -> Any { return py::box(Int(static_cast<Piles*>(o)->count)); }, nullptr,
+        true},
+};
+static const py::dyn::Param snk_dyn_Piles_params1_[] = {{"d", 0, false}, {"i", 0, false}};
+static const py::dyn::Param snk_dyn_Piles_params2_[] = {{"i", 0, false}};
+static const py::dyn::Method snk_dyn_Piles_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Piles*>(o)->init_();
+        return Any(); }},
+    {"push", snk_dyn_Piles_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<D>(a[0], false);
+        const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
+        static_cast<Piles*>(o)->push(a0_, a1_); return Any(); }},
+    {"pop", snk_dyn_Piles_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Piles*>(o)->pop(a0_)); }},
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Piles*>(o)->go()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Piles_{&Piles::descriptor, snk_dyn_Piles_fields_, 2,
+        snk_dyn_Piles_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Piles*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Piles>()))); },
+        "Piles.__init__", 0, nullptr, 0, &py::dyn::clone_object<Piles>};
+static const bool snk_dyn_Piles_registered_ = py::dyn::register_class(&snk_dyn_Piles_);
+// the names of class Late for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Late_fields_[] = {
+    {"v",
+        [](Object* o) -> Any { return [](const auto& snk_u) -> Any { return snk_u.index() == 0
+        ? py::dyn::box_list(std::get<0>(snk_u), "list[int]") : snk_u.index() == 1 ? Any() : Any();
+        }(static_cast<Late*>(o)->v); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> Optional<list<Int>> {
+         return [](const Any& o) -> Optional<list<Int>> { return o.is_none()
+        ? Optional<list<Int>>(std::monostate{}) : Optional<list<Int>>(py::dyn::to_list_int(o));
+        }(v); }); if (py::raised()) return;
+        static_cast<Late*>(o)->v = py::stored<Optional<list<Int>>>(o, x); }},
+};
+static const py::dyn::Method snk_dyn_Late_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Late*>(o)->init_();
+        return Any(); }},
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Late*>(o)->go()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, snk_dyn_Late_fields_, 1,
+        snk_dyn_Late_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Late>()))); },
+        "Late.__init__", 0, nullptr, 0, &py::dyn::clone_object<Late>};
+static const bool snk_dyn_Late_registered_ = py::dyn::register_class(&snk_dyn_Late_);
+// the names of class Cells for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Cells_fields_[] = {
+    {"cells",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Cells*>(o)->cells,
+        "list[int | None]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Optional<Int>> {
+         return py::dyn::to_list_by<Optional<Int>>(v, "list[int | None]",
+        [](const Any& x) -> Optional<Int> {
+         return py::dyn::to_union<Optional<Int>>(x, "int | None"); }); }); if (py::raised()) return;
+        static_cast<Cells*>(o)->cells = py::stored<list<Optional<Int>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Cells*>(o)->cells, set, fill); }},
+    {"rows", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Cells*>(o)->rows); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<dict<str, list<Int>>> { return o.is_none()
+        ? Optional<dict<str, list<Int>>>(std::monostate{})
+        : Optional<dict<str, list<Int>>>(
+        py::dyn::to_dict_by<str, list<Int>>(o, "dict[str, list[int]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> list<Int> { return py::dyn::to_list_int(x); })); }(v);
+        if (py::raised()) return; static_cast<Cells*>(o)->rows =
+        py::stored<Optional<dict<str, list<Int>>>>(o, x); }},
+};
+static const py::dyn::Param snk_dyn_Cells_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Cells_methods_[] = {
+    {"__init__", snk_dyn_Cells_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Cells*>(o)->init_(a0_); return Any(); }},
+    {"fill", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Cells*>(o)->fill()); }},
+};
+static const py::dyn::Param snk_dyn_Cells_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Cells_{&Cells::descriptor, snk_dyn_Cells_fields_, 2,
+        snk_dyn_Cells_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Cells*>(o)->dyn_attrs_; }, snk_dyn_Cells_init_,
+        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cells>(), a0_))); },
+        "Cells.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cells>};
+static const bool snk_dyn_Cells_registered_ = py::dyn::register_class(&snk_dyn_Cells_);
 
 }  // namespace snk::dynamic_none_lists

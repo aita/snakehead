@@ -3,12 +3,6 @@ file recursion_defaults.cppm recursion_defaults.py
 0 31 main()
 30 21 class Walk:
 43 34 class Steps:
-g 91
-92 34 class Steps:
-g 109
-110 34 class Steps:
-g 114
-115 34 class Steps:
 file recursion_defaults.impl.cpp recursion_defaults.py
 0 31 main()
 28 22 def go(self, n, seen=None):
@@ -43,3 +37,9 @@ f 139 163 26 main
 f 167 186 1 <module>
 190 0 
 209 26 def main():
+g 235
+236 26 def main():
+g 252
+253 26 def main():
+g 257
+258 26 def main():

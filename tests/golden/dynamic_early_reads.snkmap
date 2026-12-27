@@ -8,12 +8,6 @@ file dynamic_early_reads.cppm dynamic_early_reads.py
 61 33 tried(lambda: GIVEN)
 68 35 tried(lambda a: a + a, k)
 75 45 tried(lambda a: a + a, k)
-g 112
-113 45 tried(lambda a: a + a, k)
-g 116
-117 45 tried(lambda a: a + a, k)
-g 119
-120 45 tried(lambda a: a + a, k)
 file dynamic_early_reads.impl.cpp dynamic_early_reads.py
 24 15 def __init__(self, x):
 26 16 self.x = x
@@ -78,3 +72,6 @@ g 232
 233 46 tried(repr, k)
 f 138 237 1 <module>
 241 0 
+g 293
+g 297
+g 300

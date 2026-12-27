@@ -4,12 +4,6 @@ file dynamic_list_from_itself.cppm dynamic_list_from_itself.py
 41 22 class Node:
 55 28 class Leaf(Node):
 63 40 class Counter:
-g 190
-191 40 class Counter:
-g 228
-229 40 class Counter:
-g 231
-232 40 class Counter:
 file dynamic_list_from_itself.impl.cpp dynamic_list_from_itself.py
 32 23 def __init__(self, name, seen):
 34 24 self.name = name
@@ -91,3 +85,9 @@ f 522 551 97 texts
 628 112 print(later(3), flags(3), reached(3), texts(3))
 f 555 634 1 <module>
 638 104 for w in widgets(4):
+g 763
+764 104 for w in widgets(4):
+g 799
+800 104 for w in widgets(4):
+g 802
+803 104 for w in widgets(4):

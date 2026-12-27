@@ -75,32 +75,4 @@ void snk_h_init();
 //         b):
 void snk_h_start();
 
-// the names of class P for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_P_fields_[] = {
-    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<P*>(o)->x; }),
-    py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<P*>(o)->y; }),
-};
-inline const py::dyn::Method snk_dyn_P_methods_[] = {
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<P*>(o)->repr_()); }},
-};
-inline const py::dyn::Field snk_dyn_P_attrs_[] = {
-    {"_fields", [](Object* ) -> Any { return dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields; },
-        [](Object* , const Any& v) { dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_same_tuple::snk_u_Zudyncls_PZd_Zufields},
-};
-inline const py::dyn::Param snk_dyn_P_init_[] = {{"x", 0, false}, {"y", 0, false}};
-inline const py::dyn::DataField snk_dyn_P_data_[] = {
-    {"x", 15},
-    {"y", 15},
-};
-inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
-        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
-        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
-inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
-
 }  // namespace snk::dynamic_same_tuple

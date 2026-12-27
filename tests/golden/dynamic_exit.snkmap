@@ -8,34 +8,6 @@ file dynamic_exit.cppm dynamic_exit.py
 101 108 class Nones:
 116 128 class Keep:
 142 59 def gen(m: W):
-g 211
-212 59 def gen(m: W):
-g 230
-231 59 def gen(m: W):
-g 233
-234 59 def gen(m: W):
-g 236
-237 59 def gen(m: W):
-g 253
-254 59 def gen(m: W):
-g 269
-270 59 def gen(m: W):
-g 272
-273 59 def gen(m: W):
-g 289
-290 59 def gen(m: W):
-g 292
-293 59 def gen(m: W):
-g 308
-309 59 def gen(m: W):
-g 311
-312 59 def gen(m: W):
-g 330
-331 59 def gen(m: W):
-g 333
-334 59 def gen(m: W):
-g 336
-337 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
 30 5 def __bool__(self):
 34 6 print("asked")
@@ -182,3 +154,17 @@ l 566 569
 572 154 keep(Keep())
 f 414 574 1 <module>
 578 0 
+g 678
+g 696
+g 699
+g 702
+g 718
+g 733
+g 736
+g 752
+g 755
+g 770
+g 773
+g 791
+g 794
+g 797

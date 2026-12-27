@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_protocol_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::TypeError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_protocol_values.py";
 
@@ -449,5 +449,183 @@ const py::Descriptor NominalX::descriptor{"NominalX", &HasX::descriptor, &Nomina
         py::DescFlags::identity_eq, py::object_offset_of<NominalX>, 1, py::ancestors<HasX>};
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class HasX for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_HasX_{&HasX::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<HasX*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<HasX>())); }, "HasX", 0, nullptr, 0,
+        &py::dyn::clone_object<HasX>};
+static const bool snk_dyn_HasX_registered_ = py::dyn::register_class(&snk_dyn_HasX_);
+// the names of class Goes for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Goes_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Goes*>(o)->go();
+        return Any(); }},
+    {"stop", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Goes*>(o)->stop();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Goes_{&Goes::descriptor, nullptr, 0, snk_dyn_Goes_methods_,
+        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Goes*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Goes>())); }, "Goes", 0, nullptr, 0,
+        &py::dyn::clone_object<Goes>};
+static const bool snk_dyn_Goes_registered_ = py::dyn::register_class(&snk_dyn_Goes_);
+// the names of class Both for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Both_{&Both::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Both>())); }, "Both", 0, nullptr, 0,
+        &py::dyn::clone_object<Both>};
+static const bool snk_dyn_Both_registered_ = py::dyn::register_class(&snk_dyn_Both_);
+// the names of class Unmarked for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Unmarked_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Unmarked*>(o)->go();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Unmarked_{&Unmarked::descriptor, nullptr, 0,
+        snk_dyn_Unmarked_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Unmarked*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Unmarked>())); }, "Unmarked", 0,
+        nullptr, 0, &py::dyn::clone_object<Unmarked>};
+static const bool snk_dyn_Unmarked_registered_ = py::dyn::register_class(&snk_dyn_Unmarked_);
+// the names of class Empty for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Empty_{&Empty::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Empty*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Empty>())); }, "Empty", 0, nullptr, 0,
+        &py::dyn::clone_object<Empty>};
+static const bool snk_dyn_Empty_registered_ = py::dyn::register_class(&snk_dyn_Empty_);
+// the names of class WithX for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_WithX_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<WithX*>(o)->x; }),
+};
+static const py::dyn::Method snk_dyn_WithX_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<WithX*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_WithX_{&WithX::descriptor, snk_dyn_WithX_fields_, 1,
+        snk_dyn_WithX_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<WithX*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<WithX>()))); },
+        "WithX.__init__", 0, nullptr, 0, &py::dyn::clone_object<WithX>};
+static const bool snk_dyn_WithX_registered_ = py::dyn::register_class(&snk_dyn_WithX_);
+// the names of class ClassX for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_ClassX_attrs_[] = {
+    {"x", [](Object* ) -> Any { return dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x; },
+        [](Object* , const Any& v) { dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x},
+};
+static const py::dyn::ClassTable snk_dyn_ClassX_{&ClassX::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_ClassX_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<ClassX*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<ClassX>())); }, "ClassX", 0, nullptr, 0,
+        &py::dyn::clone_object<ClassX>};
+static const bool snk_dyn_ClassX_registered_ = py::dyn::register_class(&snk_dyn_ClassX_);
+// the names of class PropX for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_PropX_attrs_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<PropX*>(o)->x()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::ClassTable snk_dyn_PropX_{&PropX::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_PropX_attrs_, 1, [](Object* o) -> Any* { return &static_cast<PropX*>(o)->dyn_attrs_;
+        }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<PropX>())); }, "PropX", 0, nullptr, 0,
+        &py::dyn::clone_object<PropX>};
+static const bool snk_dyn_PropX_registered_ = py::dyn::register_class(&snk_dyn_PropX_);
+// the names of class Late for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Late_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Late*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, nullptr, 0, snk_dyn_Late_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Late*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Late>()))); },
+        "Late.__init__", 0, nullptr, 0, &py::dyn::clone_object<Late>};
+static const bool snk_dyn_Late_registered_ = py::dyn::register_class(&snk_dyn_Late_);
+// the names of class Runner for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Runner_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Runner*>(o)->go()); }},
+    {"stop", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Runner*>(o)->stop()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Runner_{&Runner::descriptor, nullptr, 0,
+        snk_dyn_Runner_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Runner*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Runner>())); }, "Runner", 0, nullptr, 0,
+        &py::dyn::clone_object<Runner>};
+static const bool snk_dyn_Runner_registered_ = py::dyn::register_class(&snk_dyn_Runner_);
+// the names of class RunnerY for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_RunnerY_attrs_[] = {
+    {"y", [](Object* ) -> Any { return dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y; },
+        [](Object* , const Any& v) { dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y},
+};
+static const py::dyn::ClassTable snk_dyn_RunnerY_{&RunnerY::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_RunnerY_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<RunnerY>())); }, "RunnerY", 0, nullptr,
+        0, &py::dyn::clone_object<RunnerY>};
+static const bool snk_dyn_RunnerY_registered_ = py::dyn::register_class(&snk_dyn_RunnerY_);
+// the names of class NoStop for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_NoStop_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<NoStop*>(o)->go()); }},
+};
+static const py::dyn::Field snk_dyn_NoStop_attrs_[] = {
+    {"stop", [](Object* ) -> Any { return dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop; },
+        [](Object* , const Any& v) { dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop},
+};
+static const py::dyn::ClassTable snk_dyn_NoStop_{&NoStop::descriptor, nullptr, 0,
+        snk_dyn_NoStop_methods_, 1, snk_dyn_NoStop_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<NoStop*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<NoStop>())); }, "NoStop", 0, nullptr, 0,
+        &py::dyn::clone_object<NoStop>};
+static const bool snk_dyn_NoStop_registered_ = py::dyn::register_class(&snk_dyn_NoStop_);
+// the names of class Nominal for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Nominal_{&Nominal::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Nominal>())); }, "Nominal", 0, nullptr,
+        0, &py::dyn::clone_object<Nominal>};
+static const bool snk_dyn_Nominal_registered_ = py::dyn::register_class(&snk_dyn_Nominal_);
+// the names of class NominalX for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_NominalX_fields_[] = {
+    py::dyn::any_field("x", [](Object* o) -> Any* { return &static_cast<NominalX*>(o)->x; }),
+};
+static const py::dyn::Param snk_dyn_NominalX_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_NominalX_methods_[] = {
+    {"__init__", snk_dyn_NominalX_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<NominalX*>(o)->init_(a[0]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_NominalX_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_NominalX_{&NominalX::descriptor, snk_dyn_NominalX_fields_,
+        1, snk_dyn_NominalX_methods_, 1, nullptr, 0, nullptr, snk_dyn_NominalX_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NominalX>(), a[0]))); },
+        "NominalX.__init__", 0, nullptr, 0, &py::dyn::clone_object<NominalX>};
+static const bool snk_dyn_NominalX_registered_ = py::dyn::register_class(&snk_dyn_NominalX_);
 
 }  // namespace snk::dynamic_protocol_values

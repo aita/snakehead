@@ -1,8 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_same_tuple.cppm dynamic_same_tuple.py
 31 16 P = namedtuple("P", "x y")
-g 85
-86 16 P = namedtuple("P", "x y")
 file dynamic_same_tuple.impl.cpp dynamic_same_tuple.py
 36 16 P = namedtuple("P", "x y")
 f 37 48 16 __repr__
@@ -21,3 +19,4 @@ f 52 79 6 same
 193 18 print(p*1 is p, p[:] is p, p+() is p, p*1, p[:], type(p*1).__name__, type(p[:]).__name__, type(p+()).__name__, type(()+p).__name__)
 f 83 229 1 <module>
 233 0 
+g 280

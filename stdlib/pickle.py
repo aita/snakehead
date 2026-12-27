@@ -905,6 +905,7 @@ class _Reader:
             x = cls(*args)
             for i, plan in enumerate(plans):
                 if plan is not None:
+                    __put__(x, c.fields[i], args[i], True)   # (as put() has it, which a call has not)
                     self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
             return x
         if c.date:
@@ -972,12 +973,16 @@ class _Reader:
         if self.loose:
             self.check_values(value)
         c = _class_of(type(x))
-        plan = self.plan(value, c.held.get(name))
+        held = None
+        first = self.copied.get(id(value)) if type(value) is list else None
+        if first is not None and first[1] is not None:   # (one that another attribute has already: the same, if it takes that)
+            held = getattr(first[1], first[2])
+        plan = None if held is not None else self.plan(value, c.held.get(name))
         try:
-            if c.frozen:
-                __put__(x, name, value)
-            else:
-                setattr(x, name, value)
+            if held is not None:
+                value = held
+            # (True: no one else holds the lists in it; one that the stream refers to again is note()'s and load()'s to see)
+            __put__(x, name, value, True)
         except AttributeError as e:
             raise UnpicklingError("the state of a '%s' object has '%s', which the class has not: %s" % (type(x).__name__, name, e)) from None
         except TypeError as e:
@@ -987,6 +992,10 @@ class _Reader:
             raise TypeError("the attribute '%s' of a '%s' object: %s" % (name, type(x).__name__, why)) from None
         if plan is not None:
             self.note(plan, getattr(x, name), x, name)
+        elif first is not None:
+            if held is None or id(getattr(x, name)) != id(held):
+                raise _shared(value, name)
+            first[3] += 1
 
     def plan(self, value, held):
         """What note() is to look at once a place that is held so has taken value: value, its form and the same for what is in
@@ -1186,14 +1195,12 @@ class _Reader:
 
     def load_int(self):
         line = self.read_line(1)
-        if line[0] == 0:   # (strtol() reads nothing there)
-            line = b"0"
         try:
-            x = _digits(line)
+            x = _digits(line) if line[0] != 0 else 0   # (strtol() reads nothing there)
         except ValueError:
             raise ValueError("could not convert string to int") from None
-        # I00 and I01 are the bools (and in C any two characters that end with the digit: strtol() read them all)
-        self.stack.append(x == 1 if len(line) == 2 and 0x30 <= line[1] <= 0x31 and (x == 0 or x == 1) else x)
+        # I00 and I01 are the bools (and in C any two characters that strtol() read to their end, or to a NUL)
+        self.stack.append(x == 1 if len(line) == 2 and (0x30 <= line[1] <= 0x31 or 0 in line) and (x == 0 or x == 1) else x)
 
     def load_long(self):
         line = self.read_line(1)

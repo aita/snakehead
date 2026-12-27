@@ -49,31 +49,4 @@ struct Sub : Base {
 // L15: def main():
 void main();
 
-// the names of class Base for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Base_methods_[] = {
-    {"note", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Base*>(o)->Base::note();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
-        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
-        &py::dyn::clone_object<Base>};
-inline const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
-
-// the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Sub_methods_[] = {
-    {"note", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Sub*>(o)->note();
-        return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1,
-        nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Sub>())); }, "Sub", 0, nullptr, 0,
-        &py::dyn::clone_object<Sub>};
-inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
-
 }  // namespace snk::none_values_in_line

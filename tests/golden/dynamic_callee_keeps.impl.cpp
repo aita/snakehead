@@ -23,7 +23,8 @@ import snakehead;
 namespace snk::dynamic_callee_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::ValueError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_callee_keeps.py";
 
@@ -937,5 +938,84 @@ void lambda_closure_4::trace_fields(py::Tracer&) const {}
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Node*>(o)->name = py::stored<str>(o, x); }, true},
+    {"items", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->items); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Node*>(o)->items = py::stored<list<Any>>(o, x); }},
+};
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"name", 0, false}};
+static const py::dyn::Param snk_dyn_Node_params2_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Node_params3_[] =
+        {{"first", 0, false}, {"_dyn_rest", 3, false}, {"last", 2, true}, {"_dyn_more", 4, false}};
+static const py::dyn::Param snk_dyn_Node_params4_[] =
+        {{"a", 0, false}, {"b", 0, true}, {"c", 0, true}};
+static const py::dyn::Param snk_dyn_Node_params5_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Node*>(o)->init_(a0_); return Any(); }},
+    {"alone", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Node*>(o)->alone()); }},
+    {"swap", snk_dyn_Node_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Node*>(o)->swap(a[0]); }},
+    {"many", snk_dyn_Node_params3_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("z"))) : a[2]);
+        const auto a3_ = py::dyn::to_dict(a[3]); if (py::raised()) return Any();
+        return static_cast<Node*>(o)->many(a[0], a1_, a2_, a3_); }},
+    {"defaulted", snk_dyn_Node_params4_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node>(a[0], false);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("c"))) : a[2]);
+        if (py::raised()) return Any(); return static_cast<Node*>(o)->defaulted(a0_, a1_, a2_); }},
+    {"__call__", snk_dyn_Node_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Node*>(o)->snk_u_ZuZucall_Zu(a[0]); }},
+};
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"name", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 2,
+        snk_dyn_Node_methods_, 6, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },
+        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
+// the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Holder_fields_[] = {
+    {"f",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'f' of a 'Holder'"), Any(); }, nullptr, true},
+};
+static const py::dyn::Param snk_dyn_Holder_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Holder_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Holder*>(o)->init_();
+        return Any(); }},
+    {"drop", snk_dyn_Holder_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<Holder*>(o)->drop(a0_)); }},
+    {"fire", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Holder*>(o)->fire()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Holder_fields_, 1,
+        snk_dyn_Holder_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>()))); },
+        "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
+static const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 
 }  // namespace snk::dynamic_callee_keeps

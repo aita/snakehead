@@ -94,29 +94,4 @@ void snk_h_init();
 // L4: import copy class C:
 void snk_h_start();
 
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_C_fields_[] = {
-    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<C*>(o)->a; }),
-    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<C*>(o)->b; }),
-};
-inline const py::dyn::Param snk_dyn_C_params2_[] = {{"state", 0, false}};
-inline const py::dyn::Method snk_dyn_C_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<C*>(o)->init_();
-        return Any(); }},
-    {"__reduce__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<C*>(o)->snk_u_ZuZureduce_Zu(); }},
-    {"__setstate__", snk_dyn_C_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<C*>(o)->snk_u_ZuZusetstate_Zu(a[0]); return Any(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 2,
-        snk_dyn_C_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>()))); },
-        "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
-
 }  // namespace snk::dynamic_copied_vars

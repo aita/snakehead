@@ -33,7 +33,7 @@ options.py: ok
 |---|---|
 | `dynamic`, `pedantic`, `TAG-warnings=...` | the module that has the comment |
 | `int=`, `no-bigint`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
-| `gc=`, `kind=`, `libs=`, `static-cxx`, `modules`, `hash-seed=` | the main file only |
+| `gc=`, `kind=`, `libs=`, `static-cxx`, `separate-methods`, `modules`, `hash-seed=` | the main file only |
 
 The build profile (`release`, `dev`, `size=`) cannot be written in a file, because one program is built both
 ways, and neither can paths or tools (`cc`, `-o`). A file that tries says so:
@@ -63,7 +63,7 @@ build(release=True, pedantic=True, paths=["../shared"])
 | `release=True` | `--release` |
 | `pedantic=True`, `dynamic=True` (or a list of modules) | `--pedantic`, `--dynamic` |
 | `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
-| `static_cxx=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
+| `static_cxx=True`, `separate_methods=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
 | `hash_seed=0` | `--hash-seed 0` |
 | `paths=[...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 

@@ -3,22 +3,6 @@ file dynamic_methods_give_family.cppm dynamic_methods_give_family.py
 27 3 class Value:
 43 14 class Text(Value):
 55 20 class Record(Value):
-g 105
-106 20 class Record(Value):
-g 108
-109 20 class Record(Value):
-g 111
-112 20 class Record(Value):
-g 131
-132 20 class Record(Value):
-g 151
-152 20 class Record(Value):
-g 154
-155 20 class Record(Value):
-g 157
-158 20 class Record(Value):
-g 160
-161 20 class Record(Value):
 file dynamic_methods_give_family.impl.cpp dynamic_methods_give_family.py
 23 15 def __init__(self, text):
 27 16 super().__init__()
@@ -59,3 +43,19 @@ f 99 127 35 show
 163 46 show(found, k)
 f 131 168 1 <module>
 172 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 237
+238 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 240
+241 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 243
+244 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 262
+263 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 281
+282 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 284
+285 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 287
+288 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
+g 290
+291 44 found = {"t": Text("a"), "r": Record({"b": Text("c"), "a": 1}), "n": 5}
