@@ -31,6 +31,7 @@ aug_narrowed_container
 aug_reflected
 aug_stores_back
 aug_target_first
+bare_local_outside
 big_displays
 big_int_arguments
 big_int_owners
@@ -94,6 +95,7 @@ closure_shared_targets
 closure_varargs
 closures
 closures_assign_set_fields
+codec_name_surrogate
 comp_nested
 composed_names
 comprehension_enumerate
@@ -208,6 +210,7 @@ dict_key_hashes
 dict_key_own_hash
 dict_keys_taken
 dict_methods
+dict_of_none
 dict_pop_none
 dict_pop_none_calls
 dict_popitem_in_eq
@@ -260,6 +263,7 @@ dynamic_array_ops
 dynamic_assert_message
 dynamic_bare_hints
 dynamic_bare_hints_inferred
+dynamic_bare_local
 dynamic_bool_in_union
 dynamic_bytes
 dynamic_bytes_basics
@@ -281,6 +285,7 @@ dynamic_class_lambdas
 dynamic_class_named_as_std
 dynamic_class_names
 dynamic_class_scope
+dynamic_codec_name_surrogate
 dynamic_compare_types
 dynamic_computed_names
 dynamic_constant_branches
@@ -316,6 +321,7 @@ dynamic_dict_probes
 dynamic_early_calls
 dynamic_early_reads
 dynamic_ellipsis_body
+dynamic_enum_call
 dynamic_enum_reflected
 dynamic_eq_declined
 dynamic_eq_no_method
@@ -345,6 +351,7 @@ dynamic_flow_proofs
 dynamic_flow_wider
 dynamic_fraction_args
 dynamic_free_unbound
+dynamic_from_number
 dynamic_function_attributes
 dynamic_generator_as_iterator
 dynamic_generator_attributes
@@ -372,6 +379,7 @@ dynamic_hints_dropped
 dynamic_hints_import
 dynamic_import_dataclasses
 dynamic_in_tuple_of_values
+dynamic_index_fast_paths
 dynamic_init_again
 dynamic_inplace
 dynamic_int_base
@@ -402,6 +410,7 @@ dynamic_math_floor
 dynamic_math_log
 dynamic_math_prod
 dynamic_method_keys
+dynamic_method_names
 dynamic_methods_give_family
 dynamic_module_stores
 dynamic_mul_errors
@@ -410,6 +419,7 @@ dynamic_named_only
 dynamic_namedtuple
 dynamic_namedtuple_class
 dynamic_namedtuple_eq
+dynamic_namedtuple_hash
 dynamic_namedtuple_values
 dynamic_names_computed
 dynamic_nested_class_names
@@ -460,6 +470,7 @@ dynamic_repr_cycles
 dynamic_repr_holds_itself
 dynamic_return_print
 dynamic_same_tuple
+dynamic_self_by_name
 dynamic_set_changed_by_eq
 dynamic_set_looked_for
 dynamic_set_small_table
@@ -474,6 +485,7 @@ dynamic_spread_order
 dynamic_star_of_failed
 dynamic_statistics
 dynamic_statistics_ints
+dynamic_statistics_means
 dynamic_std_functions
 dynamic_std_operators
 dynamic_string_template
@@ -484,10 +496,13 @@ dynamic_struct_scopes
 dynamic_struct_unset
 dynamic_tee_again
 dynamic_text_in_order
+dynamic_throw_value
 dynamic_top_lambdas
 dynamic_tuple_boxes
 dynamic_tuple_identity
 dynamic_type_parameter_names
+dynamic_type_questions
+dynamic_type_union
 dynamic_type_values
 dynamic_typed_list_changes
 dynamic_typed_list_places
@@ -502,6 +517,7 @@ dynamic_union_alias
 dynamic_vars_order
 dynamic_when_run
 dynamic_when_run_mixed
+dynamic_wraps_names_read
 dynamic_yield_from
 dynamic_yield_from_mixed
 dynamic_zip_strict
@@ -746,6 +762,7 @@ generic_features
 generic_generator_methods
 generic_hashed
 generic_key_raises
+generic_none_is_none
 generic_none_union_nested
 generic_optional
 generic_optional_generators
@@ -905,6 +922,7 @@ jobs_ordered
 jobs_result_kept
 jobs_snakehead_futures
 journal
+json_plain_runs
 json_scanstring
 jump_cancelled
 key_collects
@@ -1043,6 +1061,7 @@ none_again_attribute
 none_in_displays
 none_lists_hinted
 none_only_variable
+none_values
 none_values_in_line
 none_yielded
 nonlocal_narrowed
@@ -1393,6 +1412,7 @@ struct_large_offset
 struct_large_offset64
 struct_memoryview
 struct_pack_into_mmap
+struct_size_unset
 subclassed
 sum_objects
 super_calls

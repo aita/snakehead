@@ -9636,7 +9636,7 @@ Any neg_other(Any a) { return run(Op::Neg, "", {a}); }
 // its value, and what raises, comes after all of them, in a function of its own (this one then saves no register)
 [[gnu::noinline]] Any getitem_rest(Any a, Any key);
 // The item of an array at i; false where it has none there
-SNAKEHEAD_INLINE bool array_at(const Any& a, std::int64_t i, Any& out)
+static bool array_at(const Any& a, std::int64_t i, Any& out)
 {
     const auto* const o = static_cast<const ArrayObject*>(a.object_unchecked());
     if (o->code != 'd')
