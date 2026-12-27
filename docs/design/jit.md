@@ -123,7 +123,7 @@ again. So a cell may only be filled with what the interpreter's own cache would 
 | stencil | learnt from | it tests | on another value |
 |---|---|---|---|
 | `DGETATTR`, `DSETATTR` | `dyn_attr_fast` and its `FieldEntry` of the instruction: only a field read or written as it is (`at`: an Any that is no union's; read also a str, an object of a class, or either or None; written of a class neither frozen nor a named tuple); in the cold code alone (`other_way`) one read as an int, a float or a bool, and one of a class that records its fields' writes | the object's class: the cell's first, then the others (`ATTR_MORE`, `SETATTR_MORE`); there the field's bit too where writes are recorded | `h_attr`: the interpreter's functions, and the cell again |
-| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any; the result one, or a type `BOXED` knows | the object's class, as above (`DCALL_MORE`); the callee has code; room for a frame | `h_fill`: the cell again, a frame pushed with conversions, or the call done by `dyn_exec` |
+| `DCALL` | `dyn_direct` with the flags `D_DIRECT` alone: a script class's method, every argument by position, each parameter an Any, or of a type that the argument is converted to at each call (`h_convert`, from the cold code); the result an Any, or a type `BOXED` knows | the object's class, as above (`DCALL_MORE`); the callee has code; room for a frame | `h_fill`: the cell again, a frame pushed with conversions, or the call done by `dyn_exec` |
 | `DCALLF` | `dyn_direct` as for `DCALL`, of a function value that is no bound method | the function: the cell's first, then the others (`DCALLF_MORE`); it has code; room for a frame | `h_fill` |
 | `CALLF` | nothing: the function is in the value | it is no bound method and has code | `h_callf` |
 | `DYN` of a call by keywords (`h_fill`), `CALLM` | nothing: the function is looked up at each call | | |
@@ -334,6 +334,12 @@ of one length are compared by their first eight bytes there, which is all there 
 | Queens, 100 | 507 | 184 |
 | Json, 10 | 914 | 321 |
 | CD, 20 | 498 | 418 |
+
+**What typed code made of dynamic code asks** (2026-12-27). The more types the compiler finds, the more fields and parameters have one that code without types gives an
+`Any` to. A method with such a parameter was in no cell (the argument has to be converted), and a store into such a field went by
+`dyn_setattr`, which wrote out the text of an error that did not come. are-we-fast-yet's Richards had gone from 517 to 771 million instructions
+with better inference, and is at 453 now: the converting call is in the cell, marked so that the cold code finds it and calls `h_convert`, once it is known that there is room for the frame (the interpreter converts them itself where there is none); numbers are stored
+by `SETATTR_MORE`, objects by `plain_word`, which looks at the class.
 
 What is left to the interpreter: `RAISE`, `RERAISE`, `NEWEXC`, `EXCSTR`, `PRINT`, `ECHO`, `BIND`, `BINDV` and `HALT`. `tests/vm_jit_test.py` holds
 this list (`NOT_COMPILED`) and runs 16 common loops without hints and 13 with them, compiled after 100 calls or rounds: it fails where one leaves
