@@ -55,7 +55,7 @@ type result = {
   mutable fns : fn_fill list;
   vars : var_fill list;
   units : unit_in list;
-  dropped : A.loc list;  (** unannotated functions never called (D7): not compiled *)
+  dropped : (string * A.loc) list;  (** unannotated functions never called (D7), each by its module: not compiled *)
 }
 
 let last : result option ref = ref None
@@ -406,7 +406,7 @@ let apply (r : result) (u : unit_in) : A.module_ =
     and stmt (s : A.stmt) : A.stmt option =
       let blocks d = Some { s with s = d } in
       match s.s with
-      | A.FunctionDef _ when List.mem s.sloc r.dropped -> None
+      | A.FunctionDef _ when List.mem (u.cname, s.sloc) r.dropped -> None
       | A.FunctionDef f -> (
         match form_of s with
         | Some fm ->
@@ -1261,7 +1261,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
             error u l "cannot infer one type for field %s: it gets %s (generic classes are not inferred yet); add a hint" t seen
           else error u l "cannot infer one type for %s: %s; add a hint" t seen) grouped in
     Anys.finish_run ();
-    ({ fns = fills; vars = vars @ pre.vars; units; dropped = List.map (fun fi -> fi.istmt.sloc) uncalled }, units)
+    ({ fns = fills; vars = vars @ pre.vars; units; dropped = List.map (fun fi -> (fi.iu.cname, fi.istmt.sloc)) uncalled }, units)
   end
 
 (* After the checker rejected [r]'s current form of a function at [loc] inside it: the next
