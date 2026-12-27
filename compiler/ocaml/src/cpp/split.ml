@@ -108,7 +108,7 @@ let is_record_definition t = String.starts_with ~prefix:record_mark t
    importer compiles them again. *)
 let is_dynamic_table t = String.starts_with ~prefix:"// the names of class " t && contains t " for dynamic code (snakehead::dyn::ClassTable)"
 let own_table t =
-  let line l = if String.starts_with ~prefix:"inline const " l then "static" ^ String.sub l 6 (String.length l - 6) else l in
+  let line l = if List.exists (fun prefix -> String.starts_with ~prefix l) [ "inline const "; "inline snakehead::dyn::PickledClass " ] then "static" ^ String.sub l 6 (String.length l - 6) else l in
   String.concat "\n" (List.map line (String.split_on_char '\n' t))
 
 let rec collapse_blanks = function

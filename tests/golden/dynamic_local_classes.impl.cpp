@@ -1045,6 +1045,9 @@ static const py::dyn::Field snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_fields_[]
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(o)->y = py::stored<Int>(o, x); }, true},
 };
+static const py::dyn::Field snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_attrs_[] = {
+    {"y", [](Object*) -> Any { return py::box(Int(3)); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_[] =
         {{"x", 0, false}, {"tags", 0, true}, {"y", 0, true}};
 static const py::dyn::DataField snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_data_[] = {
@@ -1054,7 +1057,8 @@ static const py::dyn::DataField snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_data_
 };
 static const py::dyn::ClassTable snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_{
         &snk_u_OuterZppointsZpZflocalsZgZpP::descriptor,
-        snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_fields_, 3, nullptr, 0, nullptr, 0,
+        snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_fields_, 3, nullptr, 0,
+        snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<snk_u_OuterZppointsZpZflocalsZgZpP*>(
         o)->dyn_attrs_; }, snk_dyn_snk_u_OuterZppointsZpZflocalsZgZpP_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);

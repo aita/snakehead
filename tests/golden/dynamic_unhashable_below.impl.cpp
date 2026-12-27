@@ -462,13 +462,16 @@ static const bool snk_dyn_D6_registered_ = py::dyn::register_class(&snk_dyn_D6_)
 static const py::dyn::Field snk_dyn_D7_fields_[] = {
     py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<D7*>(o)->b; }),
 };
+static const py::dyn::Field snk_dyn_D7_attrs_[] = {
+    {"b", [](Object*) -> Any { return Any(py::box(Int(2))); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_D7_init_[] = {{"a", 0, false}, {"b", 0, true}};
 static const py::dyn::DataField snk_dyn_D7_data_[] = {
     {"a", 15},
     {"b", 15},
 };
 static const py::dyn::ClassTable snk_dyn_D7_{&D7::descriptor, snk_dyn_D7_fields_, 1, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_D7_init_, 2,
+        snk_dyn_D7_attrs_, 1, nullptr, snk_dyn_D7_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(2))) : a[1]);
         if (py::raised()) return Any();

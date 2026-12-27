@@ -273,12 +273,15 @@ static const py::dyn::Method snk_dyn_Row_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Row*>(o)->add();
         return Any(); }},
 };
+static const py::dyn::Field snk_dyn_Row_attrs_[] = {
+    {"count", [](Object*) -> Any { return py::box(Int(0)); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_Row_init_[] = {{"count", 0, true}};
 static const py::dyn::DataField snk_dyn_Row_data_[] = {
     {"count", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 1,
-        snk_dyn_Row_methods_, 1, nullptr, 0,
+        snk_dyn_Row_methods_, 1, snk_dyn_Row_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; }, snk_dyn_Row_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));

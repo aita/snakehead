@@ -117,7 +117,7 @@ def is_dynamic_table(t: str) -> bool:
 
 
 def own_table(t: str) -> str:
-    return "\n".join(["static" + ln[6:] if ln.startswith("inline const ") else ln for ln in t.split("\n")])
+    return "\n".join(["static" + ln[6:] if ln.startswith(("inline const ", "inline snakehead::dyn::PickledClass ")) else ln for ln in t.split("\n")])
 
 
 def goes_to_source(t: str) -> bool:

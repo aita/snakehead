@@ -169,10 +169,6 @@ l 920 924
 1189 0 
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
 37 15 class Field:
-g 103
-104 15 class Field:
-g 106
-107 15 class Field:
 file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 35 16 def __init__(self, name, options):
 39 17 self.name = name
@@ -211,6 +207,10 @@ file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
 275 80 def asdict(obj, *, dict_factory=dict):
 281 119 def astuple(obj, *, tuple_factory=tuple):
 288 12 import copy
+g 339
+340 12 import copy
+g 342
+343 12 import copy
 file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 31 10 class L:
 54 17 class M(L):
@@ -218,10 +218,6 @@ file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 82 40 class G:
 106 61 class A:
 126 83 class F:
-g 325
-326 83 class F:
-g 328
-329 83 class F:
 file dynamic_dataclass_attributes.impl.cpp dynamic_dataclass_attributes.py
 g 36
 g 42
@@ -288,3 +284,7 @@ f 286 308 88 refused
 413 97 refused(F())
 f 312 414 1 <module>
 418 5 import copy
+g 644
+645 5 import copy
+g 647
+648 5 import copy

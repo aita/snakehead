@@ -213,13 +213,16 @@ static const py::dyn::Field snk_dyn_J_fields_[] = {
     py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<J*>(o)->a; }),
     py::dyn::any_field("t", [](Object* o) -> Any* { return &static_cast<J*>(o)->t; }),
 };
+static const py::dyn::Field snk_dyn_J_attrs_[] = {
+    {"t", [](Object*) -> Any { return Any(Any()); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_J_init_[] = {{"a", 0, false}, {"t", 0, true}};
 static const py::dyn::DataField snk_dyn_J_data_[] = {
     {"a", 15},
     {"t", 15},
 };
 static const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_J_init_, 2,
+        snk_dyn_J_attrs_, 1, nullptr, snk_dyn_J_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();

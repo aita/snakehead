@@ -677,6 +677,9 @@ static const py::dyn::Field snk_dyn_A_fields_[] = {
     py::dyn::any_field("y", [](Object* o) -> Any* { return &static_cast<A*>(o)->y; }),
     py::dyn::any_field("z", [](Object* o) -> Any* { return &static_cast<A*>(o)->z; }),
 };
+static const py::dyn::Field snk_dyn_A_attrs_[] = {
+    {"y", [](Object*) -> Any { return Any(Any()); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_A_init_[] = {{"x", 0, false}, {"y", 0, true}, {"z", 0, true}};
 static const py::dyn::DataField snk_dyn_A_data_[] = {
     {"x", 15},
@@ -684,7 +687,7 @@ static const py::dyn::DataField snk_dyn_A_data_[] = {
     {"z", 14},
 };
 static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, snk_dyn_A_fields_, 3, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; },
+        snk_dyn_A_attrs_, 1, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; },
         snk_dyn_A_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
@@ -704,6 +707,9 @@ static const py::dyn::Field snk_dyn_B_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<B*>(o)->k = py::stored<Int>(o, x); }, true},
 };
+static const py::dyn::Field snk_dyn_B_attrs_[] = {
+    {"k", [](Object*) -> Any { return py::box(Int(7)); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_B_init_[] = {{"a", 0, false}, {"n", 0, true}, {"k", 2, true}};
 static const py::dyn::DataField snk_dyn_B_data_[] = {
     {"a", 15},
@@ -711,7 +717,7 @@ static const py::dyn::DataField snk_dyn_B_data_[] = {
     {"k", 31},
 };
 static const py::dyn::ClassTable snk_dyn_B_{&B::descriptor, snk_dyn_B_fields_, 3, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; },
+        snk_dyn_B_attrs_, 1, [](Object* o) -> Any* { return &static_cast<B*>(o)->dyn_attrs_; },
         snk_dyn_B_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<A>(a[0], false);
@@ -728,13 +734,16 @@ static const py::dyn::Field snk_dyn_F_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_float(v); if (py::raised()) return;
         static_cast<F*>(o)->q = x; }, true},
 };
+static const py::dyn::Field snk_dyn_F_attrs_[] = {
+    {"q", [](Object*) -> Any { return py::box(double(1.5)); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_F_init_[] = {{"p", 0, false}, {"q", 0, true}};
 static const py::dyn::DataField snk_dyn_F_data_[] = {
     {"p", 15},
     {"q", 15},
 };
 static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 2, nullptr, 0,
-        nullptr, 0, nullptr, snk_dyn_F_init_, 2,
+        snk_dyn_F_attrs_, 1, nullptr, snk_dyn_F_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<double>(1.5)
         : py::dyn::to_float(a[1])); if (py::raised()) return Any();
@@ -748,13 +757,17 @@ static const py::dyn::Field snk_dyn_Q_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Q*>(o)->w = py::stored<Int>(o, x); }, true},
 };
+static const py::dyn::Field snk_dyn_Q_attrs_[] = {
+    {"m", [](Object*) -> Any { return Any(py::box(Int(3))); }, nullptr},
+    {"w", [](Object*) -> Any { return py::box(Int(1)); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"w", 0, true}};
 static const py::dyn::DataField snk_dyn_Q_data_[] = {
     {"m", 7},
     {"w", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
+        snk_dyn_Q_attrs_, 2, [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; },
         snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));

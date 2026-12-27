@@ -170,8 +170,6 @@ l 920 924
 file std_deepcopy_fields.cppm std_deepcopy_fields.py
 130 20 class P:
 148 24 class Tree:
-g 316
-317 24 class Tree:
 file std_deepcopy_fields.impl.cpp std_deepcopy_fields.py
 g 41
 g 47
@@ -214,3 +212,5 @@ f 95 149 46 main
 158 60 main()
 f 153 159 1 <module>
 163 3 import copy
+g 344
+345 3 import copy

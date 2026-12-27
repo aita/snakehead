@@ -640,6 +640,11 @@ static const py::dyn::Field snk_dyn_Row_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_tuple(v); if (py::raised()) return;
         static_cast<Row*>(o)->where = py::stored<tuple_of<Any>>(o, x); }},
 };
+static const py::dyn::Field snk_dyn_Row_attrs_[] = {
+    {"where",
+        [](Object*) -> Any { return py::box(
+        tuple_of<Any>(dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)); }, nullptr},
+};
 static const py::dyn::Param snk_dyn_Row_init_[] =
         {{"cells", 0, false}, {"by_name", 0, false}, {"where", 0, true}};
 static const py::dyn::DataField snk_dyn_Row_data_[] = {
@@ -648,7 +653,7 @@ static const py::dyn::DataField snk_dyn_Row_data_[] = {
     {"where", 15},
 };
 static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 3, nullptr, 0,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
+        snk_dyn_Row_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
         snk_dyn_Row_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_list(a[0]);
         const auto a2_ = (py::dyn::missing(a[2])
