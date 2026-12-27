@@ -585,7 +585,12 @@ let assume_appended () =
   List.iter (fun (k, t) -> set_partial k (ty_name t)) found;
   found <> []
 
+(* What each partial type was settled as in this run: record -> type. In dynamic code a run goes on past what it settles
+   (Settled), and may come to another use of the same one *)
+let settled_as : (string, ty) Hashtbl.t = Hashtbl.create 8
+
 let reset_run () =
+  Hashtbl.reset settled_as;
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
   Hashtbl.reset instances; Hashtbl.reset done_of; Hashtbl.reset parts; Hashtbl.reset appended; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues; functions := []; Hashtbl.reset group_calls;
