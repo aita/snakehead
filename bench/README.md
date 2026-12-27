@@ -202,6 +202,59 @@ The most memory a process of five iterations holds, MB:
 | Mandelbrot | 4.2 | 4.8 | 4.1 | 11.0 | 189.5 | 12.1 | 44.1 | 3.7 |
 | NBody | 4.4 | 6.0 | 4.1 | 11.1 | 190.0 | 12.5 | 44.7 | 3.7 |
 
+### With the types of the whole program solved first
+
+0.4 at 81f040db1, 2026-12-27, the same machine, the fastest of three runs. are-we-fast-yet, milliseconds an iteration: none is
+slower than under PyPy, and all 14 build; 0.33 of its time on (geometric) average.
+
+| program | Snakehead | PyPy | Snakehead / PyPy |
+|---|---:|---:|---:|
+| Mandelbrot | 30.13 | 35.46 | 0.85 |
+| Richards | 54.86 | 68.83 | 0.80 |
+| Havlak | 451 | 627 | 0.72 |
+| Bounce | 35.81 | 58.02 | 0.62 |
+| DeltaBlue | 30.71 | 52.45 | 0.59 |
+| Json | 42.80 | 79.76 | 0.54 |
+| Storage | 33.76 | 67.40 | 0.50 |
+| Sieve | 30.36 | 61.54 | 0.49 |
+| CD | 62.69 | 134 | 0.47 |
+| Permute | 25.62 | 135 | 0.19 |
+| Queens | 13.39 | 87.60 | 0.15 |
+| Towers | 14.78 | 139 | 0.11 |
+| NBody | 11.95 | 113 | 0.11 |
+| List | 8.10 | 134 | 0.06 |
+
+pyperformance, milliseconds a call; 0.91 of PyPy's time without unpack_sequence, logging_silent and gc_traversal, whose
+ratios say little (PyPy leaves out the work of the first two, and the third times one call of the collector):
+
+| program | Snakehead | PyPy | Snakehead / PyPy |
+|---|---:|---:|---:|
+| unpack_sequence | 0.041 | 0.00004 | 925.95 |
+| logging_silent | 0.00059 | 0.00001 | 84.43 |
+| pprint_pformat | 1784 | 498 | 3.58 |
+| json_loads | 0.430 | 0.128 | 3.35 |
+| pprint_safe_repr | 761 | 259 | 2.94 |
+| meteor_contest | 129 | 54.53 | 2.37 |
+| regex_dna | 147 | 81.71 | 1.79 |
+| json_dumps | 8.28 | 6.05 | 1.37 |
+| pathlib | 7.64 | 5.72 | 1.34 |
+| richards_super | 1.07 | 1.01 | 1.06 |
+| richards | 1.20 | 1.18 | 1.02 |
+| nqueens | 33.39 | 35.95 | 0.93 |
+| telco | 11.56 | 12.91 | 0.90 |
+| regex_v8 | 17.51 | 20.43 | 0.86 |
+| chaos | 5.42 | 7.38 | 0.73 |
+| fannkuch | 51.66 | 75.36 | 0.69 |
+| nbody | 4.89 | 7.71 | 0.63 |
+| float | 3.08 | 5.18 | 0.60 |
+| barnes_hut | 146 | 285 | 0.51 |
+| spectral_norm | 3.47 | 7.09 | 0.49 |
+| decimal_pi | 669 | 1459 | 0.46 |
+| logging_simple | 0.011 | 0.027 | 0.40 |
+| logging_format | 0.014 | 0.038 | 0.37 |
+| go | 21.57 | 115 | 0.19 |
+| gc_traversal | 0.013 | 1.66 | 0.01 |
+
 ## Compile time, against Go and Rust
 
 ```
