@@ -2592,6 +2592,7 @@ let worth () =
   let share = if !all = 0 then 100 else 100 * !hinted / !all in
   share >= 30 && (share >= 50 || !hinted >= 10)
 
+let () = Anys.flow_untyped := (fun k -> !solved && hint_of k = None)
 let () = Anys.flow_operand := (fun k fname ->
     !solved && List.mem fname (Lazy.force operator_methods)
     && (if !all_names then not (Hashtbl.mem Anys.names k || Hashtbl.mem postponed k) && candidate k else Hashtbl.mem live k))

@@ -392,8 +392,8 @@ hinted one, "an Any value where only T was seen", and the hints go in waves, one
    `argparse`, `copy`, `dataclasses`, `tempfile` or `configparser` was among them, as the module's own code computes names. That code
    was read: `argparse` does it for the namespace, which is its own object unless the program gives it one, `copy` for
    what it copies, `dataclasses` for objects of decorated classes, which are not followed anyway, and the last two only have parameters
-   called `dir` and `vars` (`Flow.own_names`). Also those whose first load ends in an error before the solver's turn (duum). Solving in a later load was tried: duum had 542
-   names an `Any` in place of 478 with one round, and 22 names typed for half as much time again with eight.
+   called `dir` and `vars` (`Flow.own_names`). duum's first
+   load ends before the solver's turn, as it reads a name that a module has not (`uno.mus_play`, asked for with `hasattr`): section 11.
 3. Two to four types in one set (112 names of are-we-fast-yet, 197 of the tests' shapes and pyperformance, 237 of the
    cases): section 8, item 3.
 4. What the solver does not follow: a value given to code that is not followed, and what that code may then call (about 1,090 names
@@ -476,6 +476,27 @@ arguments and the fields they reach as `Any`s.
   longer took their types from its body, and an override agrees with what it overrides. It has the types of its
   overrides now, where the program has any `Any` at all (`Flow.overrides`).
 - **`type(x).__name__` and `type(x) is C`** only name the class. Any other `type(x)` of what may be anything may be called to make an object.
+
+**duum.** A read of a module's name that is not there ends the load of an ordinary program. In the first load of a program with the marker it
+is noted, the tree gets what dynamic code has there (an AttributeError when it runs), the solver has its turn, and the load ends for it
+then (`Front.absent_read`). Four rules of the turned order had to change for a program of that size, each for all programs:
+
+- An error about an `Any` and a name with the solver's hint took the hint from the name only if the step had no other name. With an `Any` in it that was one
+  already, the error came again in every load until every name was one. The hint goes now when nothing else is left (`Anys.hints_too`).
+- After 30 loads an error made every name of its function an `Any`. With the hints that is after 60: more `Any`s made more errors.
+- Functions that nothing calls are looked at beside other errors, not in a load of their own; after 30 loads no names are tried again at the end.
+- A loop gets its typed copy ([dynamic-speed.md](dynamic-speed.md), 5) also for a name that the solver has no type for. Such a name is an `Any` by what the inference
+  finds and not in the set of `Any`s. Without this duum ran at 0.58 of its speed, with 350 `Any`s fewer: the count of `Any`s does not tell the speed.
+
+| duum | 0.4 before | now |
+|---|---|---|
+| names left `Any` | 969 | 617 |
+| loads | 31 | 31 |
+| the compiler alone (`cpp`), seconds | 12.2 | 13.9 |
+| frames a second, the fastest of three | 330 | 367 |
+
+The pictures and the state of 1,200 frames and 54 views are CPython's. The compiler is slower than before by a seventh: as many loads, but each
+goes further before it ends (203,000 statements checked, 182,000 before).
 
 **Measured** (2026-12-27), 0.4 before and after, loads, user seconds of `check` and names left `Any`:
 

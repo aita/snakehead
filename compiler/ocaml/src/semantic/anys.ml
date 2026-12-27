@@ -289,6 +289,8 @@ let goes_to : (key -> key list) ref = ref (fun _ -> [])
 let flow_live : (key -> bool) ref = ref (fun _ -> false)
 let flow_blame : (key list list -> key list) ref = ref (fun _ -> [])
 (* (whether the type tried is one that a call from dynamic code converts to exactly: a built-in type, a class, None) *)
+(* (whether the solver has no one type for the name: it may be an Any by what the inference finds, and is not in the set then) *)
+let flow_untyped : (key -> bool) ref = ref (fun _ -> false)
 let flow_operand : (key -> string -> bool) ref = ref (fun _ _ -> false)   (* (whether the solver gives the parameter of the operator's method a hint) *)
 let flow_plain : (key -> bool) ref = ref (fun _ -> false)
 let upgrading = ref false
@@ -303,6 +305,7 @@ let asked : key list list ref option ref = ref None
 
 (* Adds the keys not in the set yet, and the names that they are the values of; whether there were any,
    or some were new in this load *)
+let hints_too = ref false   (* (every step of the error about [ks] has been gone through, and gave nothing new) *)
 let rec add ks =
   match !asked with Some acc -> acc := !acc @ [ ks ]; false | None ->
   if not (!upgrading || !flow_first) then add_ ks
@@ -315,7 +318,7 @@ let rec add ks =
       (match c with
        (* (an error: the names of the step that have no hint of the solver's are Anys, as ever; a step of none but
           names with one is theirs, and they lose it) *)
-       | Stopped _ -> if others <> [] then add_ others else if mine <> [] then (flow_postponed := mine @ !flow_postponed; true) else false
+       | Stopped _ -> (others <> [] && add_ others) || (mine <> [] && (others = [] || !hints_too) && (flow_postponed := mine @ !flow_postponed; true))
        | No_call_seen | By (Read _ | Called _) -> flow_postponed := List.filter (fun k -> not (!flow_plain k)) mine @ !flow_postponed; add_ others
        | _ -> flow_postponed := mine @ !flow_postponed; add_ others)
     | c ->
@@ -701,6 +704,8 @@ and widen_at (file, (l : A.loc), (msg : string)) =
       | Some (_, fn :: _) -> Seq.exists (fun fns -> add (clean (List.concat_map function_names fns))) (around all fn)
       | _ -> false in
     List.exists (fun ks -> add (clean ks)) steps
+    (* (a step may be of an Any and of names with the solver's hint: they lose it, or the error comes again in every load) *)
+    || (!flow_first && !asked = None && (hints_too := true; Fun.protect ~finally:(fun () -> hints_too := false) (fun () -> List.exists (fun ks -> add (clean ks)) steps)))
     || !asked = None && not !upgrading && not (!running || !went_on) && (wider () || all_of_them (Printf.sprintf "%s:%d:%d: %s" file l.line (l.col + 1) msg))
 
 (* The names that an error is about, the nearest first: what widen would add for it, step after step, with none
