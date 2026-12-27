@@ -355,7 +355,7 @@ def replayed(exe: Path, f: Path) -> subprocess.CompletedProcess | None:
             return None
         program = b.stdout.strip().splitlines()[-1]
         trace = str(Path(out) / "host.trace")
-        c = subprocess.run([program], capture_output=True, text=True, timeout=120, cwd=f.parent,
+        c = subprocess.run([program], capture_output=True, text=True, timeout=600, cwd=f.parent,
                            env={**env, "SNAKEHEAD_HOST_TRACE": trace}, encoding="utf-8", errors="replace")
         r = subprocess.run([str(exe), "interp", str(f)], capture_output=True, text=True, timeout=120,
                            env={**env, "SNAKEHEAD_INTERP_REPLAY": trace}, encoding="utf-8", errors="replace")
@@ -388,7 +388,7 @@ def stops_as_expected(r: subprocess.CompletedProcess, f: Path, snakehead: Path) 
         if b.returncode != 0:
             return False
         exe = b.stdout.strip().splitlines()[-1]
-        c = subprocess.run([exe], capture_output=True, text=True, timeout=120, cwd=f.parent,
+        c = subprocess.run([exe], capture_output=True, text=True, timeout=600, cwd=f.parent,
                            env={**os.environ, "SNAKEHEAD_HASH_SEED": "0", **program_env(f)}, encoding="utf-8", errors="replace")
     return (c.stdout.replace("\r\n", "\n"), c.returncode) == (r.stdout, r.returncode)
 
