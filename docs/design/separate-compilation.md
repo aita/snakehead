@@ -122,7 +122,7 @@ J must rebuild every unit that depends on the joined ones, so it is for what is 
 ## 6. Inference across the border
 
 - **All parameters and the result hinted**: nothing changes, and nothing of the body is read. This is the fast path, and most of the standard library.
-  A mode in which such hints are final, and what has none becomes a variant, a Protocol or an `Any` in place of an error: [hinted.md](hinted.md).
+  An option makes such hints final in dynamic code too: [trust-hints.md](trust-hints.md).
 - **An unhinted private function**: its callers are in the unit. As today.
 - **An unhinted public function of typed code** is a template to others. The unit compiles it for its own callers' types and gives those instances in its interface. A user whose types match one calls it. Another checks the body again from
   `unit.snkb`, in the defining module's names, and holds the instance, keyed by function and types; two users' equal instances are one at the link. The result's type is the instance's.
