@@ -508,12 +508,8 @@ goes further before it ends (203,000 statements checked, 182,000 before).
 | `tests/cases/dyn*.py`, 244 | 1,763, 1,779 | 35, 37 | 10,566, 10,538 of 12,654 |
 | programs that import `argparse`; `json` and `re` and `argparse` | the same | the same | the same; solved now |
 
-| instructions | before | after | |
-|---|---|---|---|
-| CD | 83.4M | 81.5M | -2.3% |
-| Havlak | 5,048M | 4,997M | -1.0% |
-| DeltaBlue | 7.41M | 7.40M | -0.2% |
-| Json, Richards | | | the same |
+Instructions an iteration: Json, NBody and Richards the same to a thousandth, DeltaBlue -0.2%, Havlak -0.3 to -1.0%. CD varies between -2% and +3%
+from one build to the next, so nothing can be said of it.
 
 **When the turned order is not tried.** Where the solver has a hint for less than 30 of 100 names, or for less than half of them and for fewer
 than ten, the turned order ended as the present one in nearly every program, whose loads came on top. The present order is taken at once
