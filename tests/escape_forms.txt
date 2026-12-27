@@ -666,13 +666,13 @@ loop_list does: N: heap (it escapes: stored in a list at line 48)
 loop_handed keeps: N: heap (it escapes: passed to f_loop_handed_keeps, which keeps it at line 53)
 loop_handed reads: N: frame
 function keeps (dynamic): N: heap (it escapes: passed to f_function_keeps, which keeps it at line 47)
-function reads (dynamic): N: heap (it escapes: passed to f_function_reads, which keeps it at line 47)
+function reads (dynamic): N: frame
 function_twice_removed keeps (dynamic): N: heap (it escapes: passed to f_function_twice_removed_keeps, which keeps it at line 50)
-function_twice_removed reads (dynamic): N: heap (it escapes: passed to f_function_twice_removed_reads, which keeps it at line 50)
+function_twice_removed reads (dynamic): N: frame
 function_default keeps (dynamic): N: heap (it escapes: passed to f_function_default_keeps, which keeps it at line 48)
-function_default reads (dynamic): N: heap (it escapes: passed to f_function_default_reads, which keeps it at line 48)
+function_default reads (dynamic): N: frame
 function_optional keeps (dynamic): N: heap (it escapes: passed to f_function_optional_keeps, which keeps it at line 48)
-function_optional reads (dynamic): N: heap (it escapes: passed to f_function_optional_reads, which keeps it at line 48)
+function_optional reads (dynamic): N: frame
 function_union keeps (dynamic): N: heap (it escapes: passed to f_function_union_keeps, which keeps it at line 48)
 function_union reads (dynamic): N: frame
 function_varargs keeps (dynamic): N: heap (it escapes: passed as *args at line 48)
@@ -684,9 +684,9 @@ function_list reads (dynamic): N: heap (it escapes: stored in a literal at line 
 function_tuple keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)
 function_tuple reads (dynamic): N: heap (it escapes: stored in a literal at line 47)
 function_alias keeps (dynamic): N: heap (it escapes: passed to f_function_alias_keeps, which keeps it at line 49)
-function_alias reads (dynamic): N: heap (it escapes: passed to f_function_alias_reads, which keeps it at line 49)
+function_alias reads (dynamic): N: frame
 function_generic keeps (dynamic): N: heap (it escapes: passed to f_function_generic_keeps, which keeps it at line 47)
-function_generic reads (dynamic): N: heap (it escapes: passed to f_function_generic_reads, which keeps it at line 47)
+function_generic reads (dynamic): N: frame
 function_generic_list keeps (dynamic): N: heap (it escapes: passed to f_function_generic_list_keeps, which keeps it at line 53)
 function_generic_list reads (dynamic): N: heap (it escapes: passed to f_function_generic_list_reads, which keeps it at line 53)
 function_protocol keeps (dynamic): C_function_protocol_keeps: heap (it escapes: passed to f_function_protocol_keeps, which keeps it at line 57)
@@ -702,10 +702,10 @@ function_gives_part reads (dynamic): N: heap (it escapes: passed to f_function_g
 function_value keeps (dynamic): N: heap (it escapes: passed to f_function_value_keeps, which keeps it at line 50)
 function_value reads (dynamic): N: heap (it escapes: passed to f_function_value_reads, which keeps it at line 50)
 function_recursive keeps (dynamic): N: heap (it escapes: passed to f_function_recursive_keeps, which keeps it at line 49)
-function_recursive reads (dynamic): N: heap (it escapes: passed to f_function_recursive_reads, which keeps it at line 49)
+function_recursive reads (dynamic): N: frame
 lambda does (dynamic): N: heap (it escapes: captured by a closure at line 46)
 closure keeps (dynamic): N: heap (it escapes: captured by a closure at line 44)
-closure reads (dynamic): N: heap (it escapes: stored in a variable a closure shares at line 42)
+closure reads (dynamic): N: heap (it escapes: captured by a closure at line 44)
 generator_argument keeps (dynamic): N: heap (it escapes: passed to g_generator_argument_keeps, which keeps it at line 47)
 generator_argument reads (dynamic): N: heap (it escapes: passed to g_generator_argument_reads, which keeps it at line 47)
 generator_kept does (dynamic): N: heap (it escapes: passed to g_generator_kept, which keeps it at line 48)
@@ -715,23 +715,23 @@ method_self reads (dynamic): C_method_self_reads: frame
 method_self reads (dynamic): C_method_self_reads: frame
 method_other keeps (dynamic): C_method_other_keeps: heap (it escapes: passed to C_method_other_keeps.m, which keeps it at line 50)
 method_other keeps (dynamic): C_method_other_keeps: frame
-method_other reads (dynamic): C_method_other_reads: heap (it escapes: passed to C_method_other_reads.m, which keeps it at line 50)
+method_other reads (dynamic): C_method_other_reads: frame
 method_other reads (dynamic): C_method_other_reads: frame
 method_generic keeps (dynamic): C_method_generic_keeps: heap (it escapes: passed to C_method_generic_keeps.m, which keeps it at line 50)
 method_generic keeps (dynamic): C_method_generic_keeps: frame
-method_generic reads (dynamic): C_method_generic_reads: heap (it escapes: passed to C_method_generic_reads.m, which keeps it at line 50)
+method_generic reads (dynamic): C_method_generic_reads: frame
 method_generic reads (dynamic): C_method_generic_reads: frame
 method_static keeps (dynamic): N: heap (it escapes: passed to C_method_static_keeps.m, which keeps it at line 50)
-method_static reads (dynamic): N: heap (it escapes: passed to C_method_static_reads.m, which keeps it at line 50)
+method_static reads (dynamic): N: frame
 method_class keeps (dynamic): N: heap (it escapes: passed to C_method_class_keeps.m, which keeps it at line 50)
-method_class reads (dynamic): N: heap (it escapes: passed to C_method_class_reads.m, which keeps it at line 50)
+method_class reads (dynamic): N: frame
 method_gives_self keeps (dynamic): C_method_gives_self_keeps: heap (it escapes: passed to C_method_gives_self_keeps.m, which keeps it at line 48)
 method_gives_self reads (dynamic): C_method_gives_self_reads: heap (it escapes: passed to C_method_gives_self_reads.m, which keeps it at line 48)
 method_override keeps (dynamic): C_method_override_keeps: heap (it escapes: passed to f_method_override_keeps, which keeps it at line 57)
 method_override reads (dynamic): C_method_override_reads: frame
 method_super keeps (dynamic): N: heap (it escapes: passed to C_method_super_keeps.m, which keeps it at line 55)
 method_super keeps (dynamic): C_method_super_keeps: frame
-method_super reads (dynamic): N: heap (it escapes: passed to C_method_super_reads.m, which keeps it at line 55)
+method_super reads (dynamic): N: frame
 method_super reads (dynamic): C_method_super_reads: frame
 method_super_self keeps (dynamic): C_method_super_self_keeps: heap (it escapes: passed to C_method_super_self_keeps.m, which keeps it at line 54)
 method_super_self reads (dynamic): C_method_super_self_reads: frame
@@ -739,18 +739,18 @@ method_bound keeps (dynamic): C_method_bound_keeps: heap (it escapes: kept by a 
 method_bound keeps (dynamic): C_method_bound_keeps: frame
 method_bound reads (dynamic): C_method_bound_reads: heap (it escapes: kept by a bound method at line 50)
 method_bound reads (dynamic): C_method_bound_reads: frame
-method_bound_passed keeps (dynamic): C_method_bound_passed_keeps: heap (it escapes: passed to a built-in at line 53)
+method_bound_passed keeps (dynamic): C_method_bound_passed_keeps: heap (it escapes: kept by a bound method at line 53)
 method_bound_passed keeps (dynamic): C_method_bound_passed_keeps: frame
-method_bound_passed reads (dynamic): C_method_bound_passed_reads: heap (it escapes: passed to a built-in at line 53)
+method_bound_passed reads (dynamic): C_method_bound_passed_reads: heap (it escapes: kept by a bound method at line 53)
 method_bound_passed reads (dynamic): C_method_bound_passed_reads: frame
 override_wider keeps (dynamic): N: heap (it escapes: passed to f_override_wider_keeps, which keeps it at line 58)
 override_wider keeps (dynamic): C_override_wider_keeps: frame
 override_wider reads (dynamic): N: heap (it escapes: passed to f_override_wider_reads, which keeps it at line 58)
-override_wider reads (dynamic): C_override_wider_reads: heap (it escapes: passed to f_override_wider_reads, which keeps it at line 58)
+override_wider reads (dynamic): C_override_wider_reads: frame
 override_wider_self keeps (dynamic): N: frame
 override_wider_self keeps (dynamic): C_override_wider_self_keeps: heap (it escapes: passed to f_override_wider_self_keeps, which keeps it at line 58)
-override_wider_self reads (dynamic): N: heap (it escapes: passed to f_override_wider_self_reads, which keeps it at line 58)
-override_wider_self reads (dynamic): C_override_wider_self_reads: heap (it escapes: passed to f_override_wider_self_reads, which keeps it at line 58)
+override_wider_self reads (dynamic): N: frame
+override_wider_self reads (dynamic): C_override_wider_self_reads: frame
 override_wider_own keeps (dynamic): N: heap (it escapes: passed to C_override_wider_own_keeps.m, which keeps it at line 58)
 override_wider_own keeps (dynamic): C_override_wider_own_keeps: frame
 override_wider_own reads (dynamic): N: heap (it escapes: passed to C_override_wider_own_reads.m, which keeps it at line 58)
@@ -758,19 +758,19 @@ override_wider_own reads (dynamic): C_override_wider_own_reads: frame
 override_wider_below keeps (dynamic): N: heap (it escapes: passed to f_override_wider_below_keeps, which keeps it at line 63)
 override_wider_below keeps (dynamic): D_override_wider_below_keeps: frame
 override_wider_below reads (dynamic): N: heap (it escapes: passed to f_override_wider_below_reads, which keeps it at line 63)
-override_wider_below reads (dynamic): D_override_wider_below_reads: heap (it escapes: passed to f_override_wider_below_reads, which keeps it at line 63)
+override_wider_below reads (dynamic): D_override_wider_below_reads: frame
 override_wider_twice keeps (dynamic): N: heap (it escapes: passed to f_override_wider_twice_keeps, which keeps it at line 63)
 override_wider_twice keeps (dynamic): D_override_wider_twice_keeps: frame
 override_wider_twice reads (dynamic): N: heap (it escapes: passed to f_override_wider_twice_reads, which keeps it at line 63)
-override_wider_twice reads (dynamic): D_override_wider_twice_reads: heap (it escapes: passed to f_override_wider_twice_reads, which keeps it at line 63)
+override_wider_twice reads (dynamic): D_override_wider_twice_reads: frame
 override_wider_super keeps (dynamic): N: heap (it escapes: passed to f_override_wider_super_keeps, which keeps it at line 58)
 override_wider_super keeps (dynamic): C_override_wider_super_keeps: frame
-override_wider_super reads (dynamic): N: heap (it escapes: passed to f_override_wider_super_reads, which keeps it at line 58)
-override_wider_super reads (dynamic): C_override_wider_super_reads: heap (it escapes: passed to f_override_wider_super_reads, which keeps it at line 58)
+override_wider_super reads (dynamic): N: frame
+override_wider_super reads (dynamic): C_override_wider_super_reads: frame
 override_wider_parameter keeps (dynamic): N: heap (it escapes: passed to f_override_wider_parameter_keeps, which keeps it at line 59)
-override_wider_parameter keeps (dynamic): C_override_wider_parameter_keeps: heap (it escapes: passed to f_override_wider_parameter_keeps, which keeps it at line 59)
+override_wider_parameter keeps (dynamic): C_override_wider_parameter_keeps: frame
 override_wider_parameter reads (dynamic): N: heap (it escapes: passed to f_override_wider_parameter_reads, which keeps it at line 59)
-override_wider_parameter reads (dynamic): C_override_wider_parameter_reads: heap (it escapes: passed to f_override_wider_parameter_reads, which keeps it at line 59)
+override_wider_parameter reads (dynamic): C_override_wider_parameter_reads: frame
 override_wider_bound keeps (dynamic): N: heap (it escapes: passed to a function value at line 59)
 override_wider_bound keeps (dynamic): C_override_wider_bound_keeps: heap (it escapes: kept by a bound method at line 58)
 override_wider_bound reads (dynamic): N: heap (it escapes: passed to a function value at line 59)
@@ -796,25 +796,25 @@ override_operator reads (dynamic): C_override_operator_reads: heap (it escapes: 
 property keeps (dynamic): C_property_keeps: heap (it escapes: passed to C_property_keeps.p, which keeps it at line 50)
 property reads (dynamic): C_property_reads: frame
 constructor keeps (dynamic): N: heap (it escapes: passed to C_constructor_keeps(), which keeps it at line 49)
-constructor keeps (dynamic): C_constructor_keeps: heap (it escapes: passed to a built-in at line 50)
-constructor reads (dynamic): N: heap (it escapes: passed to C_constructor_reads(), which keeps it at line 49)
+constructor keeps (dynamic): C_constructor_keeps: frame
+constructor reads (dynamic): N: frame
 constructor reads (dynamic): C_constructor_reads: frame
 constructor_self keeps (dynamic): C_constructor_self_keeps: heap (its __init__ keeps self)
 constructor_self reads (dynamic): C_constructor_self_reads: frame
 constructor_field keeps (dynamic): N: heap (it escapes: passed to C_constructor_field_keeps(), which keeps it at line 48)
-constructor_field keeps (dynamic): C_constructor_field_keeps: heap (it escapes: passed to a built-in at line 49)
+constructor_field keeps (dynamic): C_constructor_field_keeps: frame
 constructor_field reads (dynamic): N: heap (it escapes: passed to C_constructor_field_reads(), which keeps it at line 48)
-constructor_field reads (dynamic): C_constructor_field_reads: heap (it escapes: passed to a built-in at line 49)
+constructor_field reads (dynamic): C_constructor_field_reads: frame
 constructor_base keeps (dynamic): N: heap (it escapes: passed to C_constructor_base_keeps(), which keeps it at line 54)
 constructor_base keeps (dynamic): C_constructor_base_keeps: frame
-constructor_base reads (dynamic): N: heap (it escapes: passed to C_constructor_base_reads(), which keeps it at line 54)
+constructor_base reads (dynamic): N: frame
 constructor_base reads (dynamic): C_constructor_base_reads: frame
 constructor_base_self keeps (dynamic): C_constructor_base_self_keeps: heap (its __init__ keeps self)
 constructor_base_self reads (dynamic): C_constructor_base_self_reads: frame
 dataclass_field keeps (dynamic): N: heap (it escapes: passed to C_dataclass_field_keeps(), which keeps it at line 47)
 dataclass_field keeps (dynamic): C_dataclass_field_keeps: frame
 dataclass_field reads (dynamic): N: heap (it escapes: passed to C_dataclass_field_reads(), which keeps it at line 47)
-dataclass_field reads (dynamic): C_dataclass_field_reads: heap (it escapes: passed to a built-in at line 48)
+dataclass_field reads (dynamic): C_dataclass_field_reads: frame
 dataclass_post_init keeps (dynamic): N: heap (it escapes: passed to C_dataclass_post_init_keeps(), which keeps it at line 50)
 dataclass_post_init keeps (dynamic): C_dataclass_post_init_keeps: frame
 dataclass_post_init reads (dynamic): N: heap (it escapes: passed to C_dataclass_post_init_reads(), which keeps it at line 50)
@@ -822,7 +822,7 @@ dataclass_post_init reads (dynamic): C_dataclass_post_init_reads: frame
 value_field keeps (dynamic): N: heap (it escapes: passed to C_value_field_keeps(), which keeps it at line 47)
 value_field keeps (dynamic): C_value_field_keeps: frame
 value_field reads (dynamic): N: heap (it escapes: passed to C_value_field_reads(), which keeps it at line 47)
-value_field reads (dynamic): C_value_field_reads: heap (it escapes: passed to a built-in at line 48)
+value_field reads (dynamic): C_value_field_reads: frame
 add_left keeps (dynamic): C_add_left_keeps: heap (it escapes: passed to a built-in at line 50)
 add_left keeps (dynamic): C_add_left_keeps: heap (it escapes: passed to a built-in at line 50)
 add_left reads (dynamic): C_add_left_reads: heap (it escapes: passed to a built-in at line 50)
@@ -841,7 +841,7 @@ add_reflected reads (dynamic): C_add_reflected_reads: heap (it escapes: passed t
 add_reflected reads (dynamic): C_add_reflected_reads: frame
 add_in_place keeps (dynamic): C_add_in_place_keeps: heap (it escapes: passed to C_add_in_place_keeps.__iadd__, which keeps it at line 50)
 add_in_place keeps (dynamic): C_add_in_place_keeps: heap (it escapes: passed to C_add_in_place_keeps.__iadd__, which keeps it at line 50)
-add_in_place reads (dynamic): C_add_in_place_reads: heap (it escapes: passed to C_add_in_place_reads.__iadd__, which keeps it at line 50)
+add_in_place reads (dynamic): C_add_in_place_reads: frame
 add_in_place reads (dynamic): C_add_in_place_reads: heap (it escapes: passed to C_add_in_place_reads.__iadd__, which keeps it at line 50)
 add_in_place_self keeps (dynamic): C_add_in_place_self_keeps: heap (it escapes: passed to C_add_in_place_self_keeps.__iadd__, which keeps it at line 50)
 add_in_place_self keeps (dynamic): C_add_in_place_self_keeps: frame
@@ -1139,9 +1139,9 @@ text_format keeps (dynamic): C_text_format_keeps: heap (it escapes: passed to C_
 text_format keeps (dynamic): C_text_format_keeps: frame
 text_format reads (dynamic): C_text_format_reads: frame
 text_format reads (dynamic): C_text_format_reads: frame
-text_format_optional keeps (dynamic): C_text_format_optional_keeps: heap (it escapes: passed to a built-in at line 51)
+text_format_optional keeps (dynamic): C_text_format_optional_keeps: heap (it escapes: printed by a __str__ that keeps it at line 51)
 text_format_optional keeps (dynamic): C_text_format_optional_keeps: frame
-text_format_optional reads (dynamic): C_text_format_optional_reads: heap (it escapes: passed to a built-in at line 51)
+text_format_optional reads (dynamic): C_text_format_optional_reads: frame
 text_format_optional reads (dynamic): C_text_format_optional_reads: frame
 text_format_union keeps (dynamic): C_text_format_union_keeps: heap (it escapes: passed to a built-in at line 51)
 text_format_union keeps (dynamic): C_text_format_union_keeps: frame
@@ -1187,10 +1187,10 @@ sorted_less keeps (dynamic): C_sorted_less_keeps: heap (it escapes: stored in a 
 sorted_less keeps (dynamic): C_sorted_less_keeps: heap (it escapes: stored in a literal at line 50)
 sorted_less reads (dynamic): C_sorted_less_reads: heap (it escapes: stored in a literal at line 50)
 sorted_less reads (dynamic): C_sorted_less_reads: heap (it escapes: stored in a literal at line 50)
-maximum keeps (dynamic): C_maximum_keeps: heap (it escapes: passed to a built-in at line 53)
-maximum keeps (dynamic): C_maximum_keeps: heap (it escapes: passed to a built-in at line 53)
-maximum reads (dynamic): C_maximum_reads: heap (it escapes: passed to a built-in at line 53)
-maximum reads (dynamic): C_maximum_reads: heap (it escapes: passed to a built-in at line 53)
+maximum keeps (dynamic): C_maximum_keeps: heap (it escapes: stored in a literal at line 53)
+maximum keeps (dynamic): C_maximum_keeps: heap (it escapes: stored in a literal at line 53)
+maximum reads (dynamic): C_maximum_reads: heap (it escapes: stored in a literal at line 53)
+maximum reads (dynamic): C_maximum_reads: heap (it escapes: stored in a literal at line 53)
 sort_less keeps (dynamic): C_sort_less_keeps: heap (it escapes: stored in a literal at line 50)
 sort_less keeps (dynamic): C_sort_less_keeps: heap (it escapes: stored in a literal at line 50)
 sort_less reads (dynamic): C_sort_less_reads: heap (it escapes: stored in a literal at line 50)
@@ -1203,16 +1203,16 @@ bisect_less keeps (dynamic): C_bisect_less_keeps: heap (it escapes: passed to bi
 bisect_less keeps (dynamic): C_bisect_less_keeps: heap (it escapes: stored in a literal at line 50)
 bisect_less reads (dynamic): C_bisect_less_reads: heap (it escapes: passed to bisect_left, which keeps it at line 50)
 bisect_less reads (dynamic): C_bisect_less_reads: heap (it escapes: stored in a literal at line 50)
-maximum_greater keeps (dynamic): C_maximum_greater_keeps: heap (it escapes: passed to a built-in at line 50)
-maximum_greater keeps (dynamic): C_maximum_greater_keeps: heap (it escapes: passed to a built-in at line 50)
-maximum_greater reads (dynamic): C_maximum_greater_reads: heap (it escapes: passed to a built-in at line 50)
-maximum_greater reads (dynamic): C_maximum_greater_reads: heap (it escapes: passed to a built-in at line 50)
+maximum_greater keeps (dynamic): C_maximum_greater_keeps: heap (it escapes: stored in a literal at line 50)
+maximum_greater keeps (dynamic): C_maximum_greater_keeps: heap (it escapes: stored in a literal at line 50)
+maximum_greater reads (dynamic): C_maximum_greater_reads: heap (it escapes: stored in a literal at line 50)
+maximum_greater reads (dynamic): C_maximum_greater_reads: heap (it escapes: stored in a literal at line 50)
 or_value does (dynamic): M_or_value: heap (it escapes: passed to a built-in at line 50)
 or_value does (dynamic): M_or_value: heap (it escapes: passed to a built-in at line 50)
 or_value_read does (dynamic): M_or_value_read: heap (it escapes: passed to a built-in at line 49)
 or_value_read does (dynamic): M_or_value_read: heap (it escapes: passed to a built-in at line 49)
 protocol_narrowed keeps (dynamic): C_protocol_narrowed_keeps: heap (it escapes: passed to f_protocol_narrowed_keeps, which keeps it at line 58)
-protocol_narrowed reads (dynamic): C_protocol_narrowed_reads: heap (it escapes: passed to f_protocol_narrowed_reads, which keeps it at line 58)
+protocol_narrowed reads (dynamic): C_protocol_narrowed_reads: frame
 map_function keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)
 map_function reads (dynamic): N: heap (it escapes: stored in a literal at line 47)
 zip_items keeps (dynamic): N: heap (it escapes: stored in a literal at line 43)
@@ -1224,7 +1224,7 @@ any_kept reads (dynamic): N: heap (it escapes: stored in a list at line 43)
 any_read keeps (dynamic): N: heap (it escapes: stored in a list at line 45)
 any_read reads (dynamic): N: frame
 list_append keeps (dynamic): N: heap (it escapes: stored in a list at line 44)
-list_append reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+list_append reads (dynamic): N: heap (it escapes: stored in a list at line 44)
 list_insert does (dynamic): N: heap (it escapes: stored in a container at line 43)
 list_extend does (dynamic): N: heap (it escapes: stored in a literal at line 43)
 list_add does (dynamic): N: heap (it escapes: stored in a literal at line 43)
@@ -1251,7 +1251,7 @@ reduced keeps (dynamic): N: heap (it escapes: stored in a literal at line 47)
 reduced reads (dynamic): N: heap (it escapes: stored in a literal at line 47)
 deque_append keeps (dynamic): N: heap (it escapes: passed to deque.append, which keeps it at line 44)
 deque_append keeps (dynamic): deque: heap (its __init__ keeps self)
-deque_append reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+deque_append reads (dynamic): N: heap (it escapes: passed to deque.append, which keeps it at line 44)
 deque_append reads (dynamic): deque: heap (its __init__ keeps self)
 dict_key does (dynamic): M_dict_key: heap (it escapes: passed to a built-in at line 48)
 set_literal does (dynamic): M_set_literal: heap (it escapes: passed to a built-in at line 48)
@@ -1269,7 +1269,7 @@ copied reads (dynamic): N: heap (it escapes: passed to copy, which keeps it at l
 typed_local does (dynamic): N: heap (it escapes: returned at line 44)
 set_attribute does (dynamic): N: heap (it escapes: passed to a built-in at line 43)
 is_instance_narrowed keeps (dynamic): C_is_instance_narrowed_keeps: heap (it escapes: stored in a list at line 49)
-is_instance_narrowed reads (dynamic): C_is_instance_narrowed_reads: heap (it escapes: passed to a built-in at line 49)
+is_instance_narrowed reads (dynamic): C_is_instance_narrowed_reads: frame
 field_narrowed keeps (dynamic): C_field_narrowed_keeps: heap (it escapes: stored in a field at line 47)
 field_narrowed keeps (dynamic): Holder: frame
 field_narrowed reads (dynamic): C_field_narrowed_reads: heap (it escapes: stored in a field at line 47)
@@ -1289,7 +1289,7 @@ thread_method reads (dynamic): C_thread_method_reads: heap (it escapes: kept by 
 thread_method reads (dynamic): Thread: heap (it escapes: passed to Thread.start, which keeps it at line 50)
 thread_closure keeps (dynamic): N: heap (it escapes: captured by a closure at line 45)
 thread_closure keeps (dynamic): Thread: heap (it escapes: passed to Thread.start, which keeps it at line 48)
-thread_closure reads (dynamic): N: heap (it escapes: stored in a variable a closure shares at line 43)
+thread_closure reads (dynamic): N: heap (it escapes: captured by a closure at line 45)
 thread_closure reads (dynamic): Thread: heap (it escapes: passed to Thread.start, which keeps it at line 48)
 thread_lambda keeps (dynamic): N: heap (it escapes: stored in a variable a closure shares at line 46)
 thread_lambda keeps (dynamic): Thread: heap (it escapes: passed to a built-in at line 48)
@@ -1302,7 +1302,7 @@ thread_run reads (dynamic): T_thread_run_reads: heap (it escapes: passed to Thre
 lock_held keeps (dynamic): Lock: heap (it escapes: stored in a field at line 46)
 lock_held keeps (dynamic): C_lock_held_keeps: heap (it escapes: stored in a list at line 51)
 lock_held reads (dynamic): Lock: heap (it escapes: stored in a field at line 46)
-lock_held reads (dynamic): C_lock_held_reads: heap (it escapes: passed to a built-in at line 50)
+lock_held reads (dynamic): C_lock_held_reads: frame
 random_choice keeps (dynamic): N: heap (it escapes: stored in a literal at line 44)
 random_choice reads (dynamic): N: heap (it escapes: stored in a literal at line 44)
 random_choices keeps (dynamic): N: heap (it escapes: stored in a literal at line 44)
@@ -1324,21 +1324,21 @@ store_field does (dynamic): N: heap (it escapes: stored in a field at line 43)
 store_global does (dynamic): N: heap (it escapes: stored in a module variable at line 44)
 store_item keeps (dynamic): N: heap (it escapes: stored in a container at line 44)
 store_item keeps (dynamic): N: heap (it escapes: stored in a literal at line 43)
-store_item reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+store_item reads (dynamic): N: heap (it escapes: stored in a container at line 44)
 store_item reads (dynamic): N: heap (it escapes: stored in a literal at line 43)
 store_dict keeps (dynamic): N: heap (it escapes: passed to a built-in at line 44)
 store_dict reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
 store_own_field does (dynamic): N: frame
 conditional keeps (dynamic): N: heap (it escapes: stored in a list at line 44)
 conditional keeps (dynamic): N: heap (it escapes: stored in a list at line 44)
-conditional reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
-conditional reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+conditional reads (dynamic): N: frame
+conditional reads (dynamic): N: frame
 conditional_kept does (dynamic): N: heap (it escapes: stored in a list at line 43)
 conditional_kept does (dynamic): N: heap (it escapes: stored in a list at line 43)
-or_condition does (dynamic): M_or_condition: heap (it escapes: passed to a built-in at line 49)
-and_condition does (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+or_condition does (dynamic): M_or_condition: frame
+and_condition does (dynamic): N: frame
 optional keeps (dynamic): N: heap (it escapes: stored in a list at line 45)
-optional reads (dynamic): N: heap (it escapes: passed to a built-in at line 45)
+optional reads (dynamic): N: frame
 union keeps (dynamic): N: heap (it escapes: stored in a list at line 45)
 union reads (dynamic): N: frame
 union_wider keeps (dynamic): N: heap (it escapes: stored in a list at line 46)
@@ -1346,9 +1346,9 @@ union_wider reads (dynamic): N: frame
 subclass_narrowed keeps (dynamic): C_subclass_narrowed_keeps: heap (it escapes: passed to C_subclass_narrowed_keeps.m, which keeps it at line 51)
 subclass_narrowed reads (dynamic): C_subclass_narrowed_reads: frame
 match_class keeps (dynamic): N: heap (it escapes: stored in a list at line 46)
-match_class reads (dynamic): N: heap (it escapes: passed to a built-in at line 46)
+match_class reads (dynamic): N: frame
 walrus keeps (dynamic): N: heap (it escapes: stored in a list at line 44)
-walrus reads (dynamic): N: heap (it escapes: passed to a built-in at line 44)
+walrus reads (dynamic): N: frame
 unpack keeps (dynamic): N: heap (it escapes: stored in a literal at line 43)
 unpack reads (dynamic): N: heap (it escapes: stored in a literal at line 43)
 tuple_item keeps (dynamic): N: heap (it escapes: stored in a literal at line 43)
@@ -1383,4 +1383,4 @@ awaited reads (dynamic): N: heap (in a generator)
 loop_last_two does (dynamic): N: heap (in a loop, another local holds it too)
 loop_list does (dynamic): N: heap (it escapes: stored in a list at line 45)
 loop_handed keeps (dynamic): N: heap (it escapes: passed to f_loop_handed_keeps, which keeps it at line 49)
-loop_handed reads (dynamic): N: heap (it escapes: passed to f_loop_handed_reads, which keeps it at line 49)
+loop_handed reads (dynamic): N: frame
