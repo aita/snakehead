@@ -130,6 +130,7 @@ from hir.hir import (
     Yield,
     YieldFrom,
 )
+from syntax.own_member import IN_TEXTS, note_text
 
 
 @dataclass
@@ -373,6 +374,7 @@ class Reader:
                     of = self.types[i]
                 case _:
                     pass
+        note_text(name)
         return Builtin(
             op.text("k"),
             name,
@@ -962,4 +964,5 @@ def read_document(doc: JObj, any_int: bool = False) -> Document:
     """The program; `any_int`: also one whose int has a fixed size, which the passes do not know."""
     if not any_int and doc.text("int") != "big":
         raise ValueError("a program whose int has a fixed size: this port folds ints of any size only")
+    IN_TEXTS.clear()
     return Document(Reader(doc).program(), found(doc.items("functions")), found(doc.items("methods")))

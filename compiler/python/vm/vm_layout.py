@@ -21,7 +21,7 @@ from hir.hir import (
 from hir.private_names import NAMES
 from hir.type_ops import field_owner
 from syntax.made import DEFAULT
-from syntax.own_member import MARK, MET, meet
+from syntax.own_member import IN_TEXTS, MARK, MET, meet
 from vm.image import Unsupported
 from vm.vm_types import Gen, base_of, class_link, generic_class, inst
 
@@ -103,6 +103,8 @@ def note_std(p: Program) -> None:
 def note_own(p: Program) -> None:
     """The members that the program has by the name of a private one of the standard library's."""
     MET.clear()
+    for marked, plain in IN_TEXTS.items():
+        MET[marked] = plain
     for c in p.classes:
         for f in [*c.fields, *c.dfields]:
             meet(f.name)

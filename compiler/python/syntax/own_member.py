@@ -72,6 +72,23 @@ def meet(name: str) -> None:
         MET[s] = s[: len(s) - len(MARK_BYTES)]
 
 
+# ... and those that only an operation of dynamic code names in its text (`getattr:_state` with the mark), as the program was read
+IN_TEXTS: dict[bytes, bytes] = {}
+
+
+def note_text(text: str) -> None:
+    if MARK not in text:
+        return
+    parts = text.split(MARK)
+    for part in parts[:-1]:
+        i = len(part)
+        while i > 0 and (part[i - 1] == "_" or part[i - 1].isalnum()):
+            i -= 1
+        if i < len(part):
+            name = part[i:].encode("utf-8")
+            IN_TEXTS[name + MARK_BYTES] = name
+
+
 def written(s: bytes) -> bytes:
     """The text with each name met in it as the program writes it. The mark after anything else is the program's own text."""
     if len(MET) > 0 and MARK_BYTES in s:
