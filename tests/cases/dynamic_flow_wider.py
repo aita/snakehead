@@ -233,10 +233,20 @@ def copies():
     show(copy.copy(3), copy.deepcopy((1, "a"))[1], copy.copy({"k": p})["k"].xs)
 
 
+def until(n):
+    while True:
+        for i in range(3):
+            if i == n:
+                return n
+        else:
+            break   # (it leaves the outer loop: the result may be None)
+
+
 def buffers():
     b = bytearray(b"abc")
     show(b[0], b[0:1], b + b"d", b"d" + b, b.decode(), b * 2, bytes(b).split(b"b")[0])
     b += b"x"
+    show(until(1), until(5))
     print(b, 98 in b, [q for q in b][-1], b.pop())
 
 
