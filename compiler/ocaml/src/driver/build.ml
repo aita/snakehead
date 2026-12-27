@@ -153,7 +153,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
 
 (* [split_members]: the header form moves member functions out of their classes (Split.split
    ~members), and both forms those of the generic classes (~templates); a release build without
-   link-time optimisation keeps them inside, so that they are inlined into other modules
+   link-time optimisation keeps them inside, so that they are inlined into other modules, unless --separate-methods
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
@@ -1179,7 +1179,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Threads.whole := not (Semantic.Project.has_host project);
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
     Semantic.Value_classes.enabled := true;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads in
     if loads then check_loads t ~modules;

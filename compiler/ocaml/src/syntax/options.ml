@@ -43,6 +43,7 @@ let table =
     valued Build "kind" (Several [ "native"; "bytecode"; "bundle"; "wasm" ]) ~key:"kind=...";
     valued Build "libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"libs=...";
     flag Build "static-cxx" ~cpp:true ~key:"static_cxx=True";
+    flag Build "separate-methods" ~key:"separate_methods=True";
     flag Build "modules" ~cpp:true ~key:"modules=True";
     flag Build "no-modules" ~cpp:true;
     flag Build "no-eager-free" ~cpp:true;
