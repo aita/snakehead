@@ -9,6 +9,8 @@
    test when the program runs decides, as ever; so it does where the flow was not solved (a host, loaded modules, a name that is
    computed). It looks for no type and changes nothing.
 
+   A place under a test of the value that the flow does not read (`if type(v) is int: f(v)`) is left to run, too.
+
    An Any that the program wrote is no conflict: `x: Any = "a"`, then `f(x)`. A bool for an int, and an int for a float, are
    conversions. *)
 open Hir
@@ -127,7 +129,7 @@ let body (fast : A.funcdef) ret b =
   let ret = match fast.body with st :: _ when Hashtbl.mem Types.hinted_rets (!cur_mod, st.sloc) -> Some ret | _ -> None in
   List.iter (iter_stmt (stmt ~ret)) b
 
-let check (p : program) =
+let look (p : program) =
   if !Flow.solved then begin
     let file = !Syntax.Diag.file in
     List.iter (fun (m : module_) ->
@@ -145,3 +147,11 @@ let check (p : program) =
         end) p.modules;
     Syntax.Diag.file := file
   end
+
+(* A conflict found is looked for again with the names in doubt (Flow.doubted) before it is one: a test that the flow does not
+   read, here or in a caller, may keep the place from running. *)
+let check (p : program) =
+  let file = !Syntax.Diag.file in
+  match look p with
+  | () -> ()
+  | exception Syntax.Diag.Error _ -> Syntax.Diag.file := file; Flow.doubted (fun () -> look p)
