@@ -33,6 +33,12 @@ _DIGITS: Final = 18 if sys.maxsize > 2147483647 else 9
 def _part_of(s: str, a: i64, b: i64, /) -> str: ...
 
 
+# the first byte of s's UTF-8 from `at` on that is a quote, a backslash or, with `controls`, a control
+# character; the number of its bytes where there is none
+@cpp("snakehead::re::json_plain_end", raises=False, allocates=None)
+def _plain_end(s: str, at: i64, controls: bool, /) -> i64: ...
+
+
 class ScanError(Exception):
     """The document is not JSON at place pos (a byte's): msg as CPython says it. msg is "" where no
     value starts at pos (CPython's StopIteration, whose message its caller gives)."""
@@ -183,15 +189,11 @@ class Scanner:
 
     def plain(self, pos: int, begin: int) -> int:
         """The first quote or backslash from pos on, in the string whose quote is at begin."""
-        data = self.data
-        size = self.size
-        while pos < size:
-            c = data[pos]
-            if c == 34 or c == 92:
-                return pos
-            if c < 32 and self.strict:
+        pos = int(_plain_end(self.text, i64(pos), self.strict))
+        if pos < self.size:
+            if self.data[pos] < 32:
                 raise ScanError("Invalid control character at", pos)
-            pos += 1
+            return pos
         raise ScanError("Unterminated string starting at", begin)
 
     def escaped(self, start: int, stop: int) -> str:

@@ -242,23 +242,24 @@ TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, RuntimeE
 $init: noraise; noalloc
 [../../stdlib/json/_scan.py]
 _part_of: noraise; may allocate: line 33 allocates a str
-ScanError.__init__: noraise; may allocate: line 41 allocates the exception's args
+_plain_end: noraise; noalloc
+ScanError.__init__: noraise; may allocate: line 47 allocates the exception's args
 _hex_digit: noraise; noalloc
-Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 59 allocates a bytes
-Scanner.place: may raise IndexError; may allocate: line 75 makes an int that has no range (`n` has no range), which may be a big int, which allocates
-Scanner.byte_at: may raise IndexError; may allocate: line 88 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
-Scanner.slice: noraise; may allocate: line 92 allocates a str
+Scanner.__init__: may raise UnicodeEncodeError, LookupError, ValueError; may allocate: line 65 allocates a bytes
+Scanner.place: may raise IndexError; may allocate: line 81 makes an int that has no range (`n` has no range), which may be a big int, which allocates
+Scanner.byte_at: may raise IndexError; may allocate: line 94 makes an int that has no range (`self.size` is a field of plain int), which may be a big int, which allocates
+Scanner.slice: noraise; may allocate: line 98 allocates a str
 Scanner.space: may raise IndexError; noalloc
-Scanner.value: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 111 calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 178)
+Scanner.value: may raise ScanError, IndexError, TypeError, ValueError; may allocate: line 117 calls Scanner.string, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 184)
 Scanner.digits: may raise IndexError; noalloc
-Scanner.number: may raise IndexError, ValueError, ScanError; may allocate: line 154 makes an int that has no range (`pos` has no range), which may be a big int, which allocates
-Scanner.string: may raise IndexError, ScanError, ValueError; may allocate: line 178 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.plain: may raise IndexError, ScanError; noalloc
-Scanner.escaped: may raise IndexError, ScanError, ValueError; may allocate: line 199 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
-Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 236 calls Scanner.hex4, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 248)
-Scanner.hex4: may raise ScanError, IndexError; may allocate: line 248 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-Scanner.array: may raise IndexError, TypeError, ScanError, ValueError; may allocate: line 261 allocates a list
-Scanner.object: may raise IndexError, ScanError, TypeError, ValueError; may allocate: line 290 allocates a dict
+Scanner.number: may raise IndexError, ValueError, ScanError; may allocate: line 160 makes an int that has no range (`pos` has no range), which may be a big int, which allocates
+Scanner.string: may raise IndexError, ScanError, ValueError; may allocate: line 184 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+Scanner.plain: may raise IndexError, ScanError; may allocate: line 192 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+Scanner.escaped: may raise IndexError, ScanError, ValueError; may allocate: line 201 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+Scanner.escape: may raise ScanError, IndexError, ValueError; may allocate: line 238 calls Scanner.hex4, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 250)
+Scanner.hex4: may raise ScanError, IndexError; may allocate: line 250 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+Scanner.array: may raise IndexError, TypeError, ScanError, ValueError; may allocate: line 263 allocates a list
+Scanner.object: may raise IndexError, ScanError, TypeError, ValueError; may allocate: line 292 allocates a dict
 $init: noraise; noalloc
 [../../stdlib/json/decoder.py]
 JSONDecodeError.__init__: noraise; may allocate: line 41 allocates a str
