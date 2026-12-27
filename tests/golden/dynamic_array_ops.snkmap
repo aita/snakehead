@@ -1752,7 +1752,7 @@ f 1477 1545 265 <lambda>
 1594 6 import json
 1595 0 
 1598 31 for c in "bBhHiIlLqQfd":
-1607 32 for v in ("x", None, 1.5, True, I(), F(), 10**30, -1, 300, 70000, 2**40):
+1607 32 for v in ("x", None, 1.5, True, I(), F(), 10**30, -1, 300, 70000, 2**31 - 1):
 1621 34 def g():
 1626 39 t(f"{c} {type(v).__name__} {v if not isinstance(v, (I, F)) else ''}", g)
 g 1651

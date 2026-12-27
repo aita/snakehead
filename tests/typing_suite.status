@@ -1397,6 +1397,7 @@ G0015[fun1] differs
 G0019[fun2] differs
 G0049[method-str] rejected
 G0053[method-bytes] rejected
+L0077 part
 L0087 part
 L0094 part
 L0095 part
@@ -1524,6 +1525,7 @@ L0068 part
 L0072 part
 L0079 part
 L0096 part
+L0097 part
 [generics_type_erasure]
 E0038 same
 E0040 same

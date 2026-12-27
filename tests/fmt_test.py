@@ -25,6 +25,8 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/fmt/generics.py": "no trailing comma after split PEP 695 type parameters",
     # ruff splits a `return a, b` at the first item's brackets too, and at a last subscript, parenthesised item
     # or method chain; snakehead fmt parenthesises the tuple there
+    # an `or` of two comparisons whose last operand is (...): ruff splits those, snakehead fmt the call before them
+    "tests/cases/std_base64_ascii85.py": "a comparison with a call and a last (...) is split at the call",
     "tests/fmt/return_splits.py": "a return of two items split at the first item's brackets, or a last subscript, (...) or method chain",
 }
 

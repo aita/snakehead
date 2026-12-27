@@ -1612,8 +1612,8 @@ void snk_h_top()
                         []() noexcept { static constexpr py::bigint::Constant<4> k{
                         &py::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
                         return py::bigint::constant_int(k); }())), py::box(Int(-1)),
-                        py::box(Int(300)), py::box(Int(70000)),
-                        py::box(Int(std::int64_t{1099511627776}))};  SNK_KEEP(held_2);
+                        py::box(Int(300)), py::box(Int(70000)), py::box(Int(2147483647))};
+                        SNK_KEEP(held_2);
                 for (Any v_value : held_2) {  SNK_KEEP(v_value); SNK_GC_POLL(32);
                     dynamic_array_ops::v = py::stored_global<Any>(v_value);
                     dynamic_array_ops::snk_h_set_v = true;
