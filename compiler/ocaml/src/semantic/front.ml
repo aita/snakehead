@@ -1021,6 +1021,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
       let ast = Super_args.module_ ast in
       let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Bare_hints.module_ u.path ast else ast in
+      let ast = Apart.module_ ~file:u.display ast in
       let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
@@ -3260,7 +3261,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
-  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Hashtbl.reset Dynamic.unordered;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
@@ -3526,19 +3527,29 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (the names that an Any reached, and are Anys now: tried without it, as in the present order) *)
       if !Flow.solved && Hashtbl.fold (fun k () any -> any || Flow.candidate k) Anys.names false then typed_more p else p
     end in
+  (* (from the start, in the order that a program is first loaded in) *)
+  let together () =
+    if !Dynamic.why then prerr_endline "apart: given up, the program does not pass so or an object's type is not known where its index is";
+    let loads = !Flow.every_load and was = !Flow.gave_up in
+    next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
+    Apart.barred := true; Flow.gave_up := false;
+    Fun.protect ~finally:(fun () -> Apart.barred := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
   let present_order () =
+    if Apart.any () then together () else begin
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None || !Dynamic.why then prerr_endline "flow first: given up, the present order instead";
     let loads = !Flow.every_load in
     Flow.gave_up := true;
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
-    Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) in
+    Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) end in
   match go false with
+  | exception Class_consts.Together -> together ()
   | p ->
     (* (every name of a module may be an Any only after the last tries, too) *)
     let turned = !Flow.all_names in
     (match typed_more p with
      | _ when turned && Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false -> present_order ()
      | p -> finish p
+     | exception Class_consts.Together -> together ()
      | exception Turned_gave_up -> present_order ())
   | exception Turned_gave_up -> present_order ()
   (* (a program is refused for what the present order says of it) *)
@@ -3871,8 +3882,10 @@ and load_program_once ~first ~again ~project source : program =
                                            reachable = u.reachable; std = Stdmods.in_dir u.path }) units in
   if not !Flow.solved && Hashtbl.length Anys.some = 0 && Hashtbl.length Types.marked_mods > 0
      && List.for_all (fun (u : Infer.unit_in) -> Stdmods.in_dir u.path || not (Hashtbl.mem Types.dynamic_mods u.cname)) units
-     && whole_program ~project st root reached then
+     && whole_program ~project st root reached then begin
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units units));
+    if Apart.found (flow_units units) then (Flow.reset (); raise Class_consts.Load_again)
+  end;
   Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
   incr Flow.every_load; Types.converted := 0;
   let flow (units : Infer.unit_in list) =

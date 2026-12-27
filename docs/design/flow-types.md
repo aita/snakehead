@@ -525,3 +525,34 @@ only now, takes 19 loads (29 without this rule, 14 while it was not solved).
 
 The measured suites use few of these constructs, so they gain little. The library's functions that call back and closed sets of two
 to four types stay the larger part (section 8).
+
+## 12. Two kinds of one name, apart
+
+An operation that is written once for two kinds of value has one type for both, which is an `Any`. Where the solver sees which
+kind each place has, the program is written with two names instead, and loaded again (`Semantic.Apart`; the solver then runs
+on the program so written):
+
+- **`__getitem__` and `__setitem__` that ask `isinstance(i, tuple)`** (`m[x, y]` an item, `m[i]` a row): the method is for one of the
+  two, the one that the related classes' methods without the test take, and a copy for the other, each without the test. An index whose
+  kind is known calls the one for it. `m[i], m[j] = m[j], m[i]` puts its values into names of its own first, then stores in order.
+- **A field that a class and one below it fill with values of two types** (an array, a list of arrays), each read and set by
+  code whose objects are of one of the two: two fields. Objects of two classes are one type here, as they meet in a class above both.
+
+A set is an upper bound, so this is what every run does. All of a name stays as it is written where one place of it is not sure: an index
+or an object of either kind or of any; an object without an `__iter__` that something goes through (by ints, which no place writes),
+where the ints' method would be the copy; the method called by its name; `m[i] += x` of the copy's kind; an attribute that the program or a
+standard module names in another way. Where the inference then has an `Any` for an object that the solver knew
+(`Class_consts.Together`), or the solver's hints are given up for the program so written, it is loaded from the start with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
+what was put apart. A traceback, an error and `--show-inferred` have the names as they are written, but for a field's in the last.
+
+**What it gives** (pyperformance's scimark, a Xeon at 2.3 GHz, clang, ms a call; the first column has the shortest ways of dynamic code for them, but none of these types):
+
+| | before | with arrays and what an index calls | with the two apart too |
+|---|---:|---:|---:|
+| lu | 8.2 | 8.2 | 2.5 |
+| sor | 21 | 20 | 3.1 |
+| monte_carlo | 14.4 | 4.9 | 4.8 |
+| sparse_mat_mult | 0.51 | 0.24 | 0.24 |
+| fft | 17.5 | 16.9 | 16.8 |
+
+`tests/index_apart_random_test.py` runs random families of such classes against CPython.

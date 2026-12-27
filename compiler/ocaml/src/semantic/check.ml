@@ -8380,6 +8380,8 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
     | None -> attr
     | Some n -> (
       match b.ty with
+      (* (an index's method has no name to be called by as it is written, and the solver's sets are of the program with the two apart) *)
+      | t when Apart.is_copy attr && (match t with TClass c | TOptional (TClass c) -> find_method c attr = None | _ -> true) -> raise Class_consts.Together
       | TAny -> Const_params.keep_general n; raise Class_consts.Load_again
       | TClass c | TOptional (TClass c) | TType (TClass c) when find_method c attr <> None -> attr
       | _ -> n) in

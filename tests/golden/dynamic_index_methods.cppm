@@ -80,7 +80,10 @@ struct ByBoth : Object {
     Any dyn_attrs_{};
 
     // L33: def __getitem__(self, at):
-    Any snk_u_ZuZugetitem_Zu(Any at);
+    SNK_SMALL Any snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at);
+
+    // L33: def __getitem__(self, at):
+    SNK_SMALL Any snk_h_ov240_ZuZugetitem_Zu(Int at);
 
     // L38: def __setitem__(self, at, v):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any at, Any v);

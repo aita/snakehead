@@ -1,0 +1,21 @@
+Flat.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 12 allocates a list
+Flat.__getitem__: may raise IndexError, AttributeError; may allocate: line 16 makes an int that has no range (`y` is a target of an unpacking), which may be a big int, which allocates
+Flat.__setitem__: may raise IndexError, OverflowError, AttributeError; may allocate: line 20 makes an int that has no range (`y` is a target of an unpacking), which may be a big int, which allocates
+Flat.size: may raise AttributeError; may allocate: line 23 makes an int that has no range (`self.width` is a field of plain int), which may be a big int, which allocates
+Rows.__init__: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError; may allocate: line 30 allocates a list
+Rows.__getitem__: may raise IndexError; noalloc
+Rows.$ov240___getitem__: may raise IndexError; noalloc
+Rows.__setitem__: may raise IndexError, OverflowError; noalloc
+Rows.$ov240___setitem__: may raise IndexError; noalloc
+Rows.copy_from: may raise ValueError, IndexError, OverflowError, TypeError, MemoryError; may allocate: line 45 allocates an iterator
+Below.first: may raise IndexError; noalloc
+Early.__init__: noraise; noalloc
+Early.__getitem__: noraise; may allocate: line 62 makes an int that has no range (`self.pairs` is a field of plain int), which may be a big int, which allocates
+Early.$ov240___getitem__: noraise; may allocate: line 62 makes an int that has no range (`self.pairs` is a field of plain int), which may be a big int, which allocates
+fill: may raise OverflowError, IndexError, AttributeError; may allocate: line 73 calls Flat.__setitem__, which makes an int that has no range (`y` is a target of an unpacking), which may be a big int, which allocates (line 20)
+swap: may raise IndexError; noalloc
+total: may raise IndexError, AttributeError; may allocate: line 84 calls Flat.__getitem__, which makes an int that has no range (`y` is a target of an unpacking), which may be a big int, which allocates (line 16)
+change: may raise IndexError, OverflowError; may allocate: line 93 makes an int that has no range (`a` is a target of an unpacking), which may be a big int, which allocates
+picks: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 98 allocates a list
+$init: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 102 allocates a Rows object (it escapes: stored in a module variable at line 102)
+$start: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 102 calls $init, which allocates a Rows object (it escapes: stored in a module variable at line 102) (line 102)

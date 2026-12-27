@@ -89,25 +89,21 @@ SNK_SMALL Any ByStr::snk_u_ZuZugetitem_Zu(str at)
 }
 
 // L33: def __getitem__(self, at):
-Any ByBoth::snk_u_ZuZugetitem_Zu(Any at)
+SNK_SMALL Any ByBoth::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> at)
 {
     SNK_DEF("__getitem__", 33, Any);
 
-    // L34: if isinstance(at, tuple):
-    //          return at[0] + at[1]
-    bool tmp_1 = py::dyn::is_tuple_value(at);  SNK_CHECK(34);
-            SNK_ROOTS(this, at, (Any) tmp_2, (Any) tmp_3, (str) tmp_5);
-    if (tmp_1) {
-        // L35: return at[0] + at[1]
-        Any tmp_2 = py::dyn::getitem(at, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
-        Any tmp_3 = py::dyn::getitem(at, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-        Any tmp_4 = py::dyn::add(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK(35);
-        return tmp_4;
-    }
+    return py::box(std::get<0>(at) + std::get<1>(at));
+}
+
+// L33: def __getitem__(self, at):
+SNK_SMALL Any ByBoth::snk_h_ov240_ZuZugetitem_Zu(Int at)
+{
+    SNK_DEF("__getitem__", 33, Any);  SNK_ROOTS((str) tmp_1);
+
     // L36: return str(at)
-    str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {at}));
-            SNK_KEEP(tmp_5); SNK_DROP(at); SNK_CHECK_GC(36);
-    return py::box(tmp_5);
+    str tmp_1 = py::to_str(at);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    return py::box(tmp_1);
 }
 
 // L38: def __setitem__(self, at, v):
@@ -395,11 +391,10 @@ void snk_h_top()
     Any held141 = py::box(comp);  SNK_KEEP(held141); SNK_GC();
     Any held141_2 = bystr_obj.make()->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(held141_2); SNK_CHECK_GC(141);
-    Any held141_3 = dynamic_index_methods::both->snk_u_ZuZugetitem_Zu(
-            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
-            SNK_KEEP(held141_3); SNK_CHECK_GC(141);
-    Any held141_4 = dynamic_index_methods::both->snk_u_ZuZugetitem_Zu(py::box(Int(3)));
-            SNK_KEEP(held141_4); SNK_CHECK_GC(141);
+    Any held141_3 = dynamic_index_methods::both->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 2});
+            SNK_KEEP(held141_3); SNK_CHECK(141);
+    Any held141_4 = dynamic_index_methods::both->snk_h_ov240_ZuZugetitem_Zu(3);
+            SNK_KEEP(held141_4); SNK_CHECK(141);
     Any held141_5 = py::dyn::getattr(site_last_1, py::box(dynamic_index_methods::both));
             SNK_KEEP(held141_5); SNK_CHECK_GC(141);
     Any held141_6 = py::dyn::getattr(site_value_1, py::box(dynamic_index_methods::both));
@@ -695,7 +690,11 @@ static const py::dyn::Param snk_dyn_ByBoth_params1_[] = {{"at", 0, false}, {"v",
 static const py::dyn::Method snk_dyn_ByBoth_methods_[] = {
     {"__getitem__", snk_dyn_ByBoth_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<ByBoth*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+         const auto a0_ = [](const Any& t) {
+         return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(a[0], 2, "tuple[int, int]"));
+        if (py::raised()) return Any(); return static_cast<ByBoth*>(o)->snk_u_ZuZugetitem_Zu(a0_);
+        }},
     {"__setitem__", snk_dyn_ByBoth_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<ByBoth*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},

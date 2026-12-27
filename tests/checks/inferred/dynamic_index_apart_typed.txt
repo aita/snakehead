@@ -1,0 +1,37 @@
+dynamic_index_apart_typed.py:9: def Flat.__init__(self: Flat, w: int, h: int) -> None
+dynamic_index_apart_typed.py:10: self.width: int
+dynamic_index_apart_typed.py:11: self.height: int
+dynamic_index_apart_typed.py:12: self.data: array[float]
+dynamic_index_apart_typed.py:14: def Flat.__getitem__(self: Flat, at: tuple[int, int]) -> float
+dynamic_index_apart_typed.py:18: def Flat.__setitem__(self: Flat, at: tuple[int, int], v: float) -> None
+dynamic_index_apart_typed.py:22: def Flat.size(self: Flat) -> int
+dynamic_index_apart_typed.py:27: def Rows.__init__(self: Rows, w: int, h: int) -> None
+dynamic_index_apart_typed.py:30: self.$own0_data: list[array[float]]
+dynamic_index_apart_typed.py:32: def Rows.__getitem__(self: Rows, at: tuple[int, int]) -> float
+dynamic_index_apart_typed.py:32: def Rows.__getitem__(self: Rows, at: int) -> array[float]
+dynamic_index_apart_typed.py:38: def Rows.__setitem__(self: Rows, at: tuple[int, int], v: float) -> None
+dynamic_index_apart_typed.py:38: def Rows.__setitem__(self: Rows, at: int, v: array[float]) -> None
+dynamic_index_apart_typed.py:44: def Rows.copy_from(self: Below, other: Rows) -> None
+dynamic_index_apart_typed.py:52: def Below.first(self: Below) -> float
+dynamic_index_apart_typed.py:57: def Early.__init__(self: Early) -> None
+dynamic_index_apart_typed.py:58: self.pairs: int
+dynamic_index_apart_typed.py:59: self.ones: int
+dynamic_index_apart_typed.py:61: def Early.__getitem__(self: Early, key: tuple[int, int]) -> int
+dynamic_index_apart_typed.py:61: def Early.__getitem__(self: Early, key: int) -> str
+dynamic_index_apart_typed.py:70: def fill(m: Flat, w: int, h: int) -> None
+dynamic_index_apart_typed.py:76: def swap(m: Rows, i: int, j: int) -> None
+dynamic_index_apart_typed.py:77: $put2: array[float]
+dynamic_index_apart_typed.py:77: $put1: array[float]
+dynamic_index_apart_typed.py:80: def total(m: Flat, w: int, h: int) -> float
+dynamic_index_apart_typed.py:81: t: float
+dynamic_index_apart_typed.py:88: def change(m: Rows) -> int
+dynamic_index_apart_typed.py:92: $put3: array[float]
+dynamic_index_apart_typed.py:96: def picks(m: Rows, up: bool) -> float
+dynamic_index_apart_typed.py:97: k: int
+dynamic_index_apart_typed.py:102: r: Rows
+dynamic_index_apart_typed.py:103: f: Flat
+dynamic_index_apart_typed.py:104: b: Below
+dynamic_index_apart_typed.py:112: top: array[float]
+dynamic_index_apart_typed.py:113: $put4: array[float]
+dynamic_index_apart_typed.py:115: e: Early
+dynamic_index_apart_typed.py: 56 names without hints: 1 are Any (parameters 0 of 24, results 0 of 11, locals 1 of 10, fields 0 of 6, module variables 0 of 5), 0 hold Any items
