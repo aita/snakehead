@@ -5817,7 +5817,8 @@ void Reader_::load_int()
     static constinit const py::dyn::Site site_append_2{"append"};
     Any line = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, line, x, (Any) tmp_1, (Any) tmp_3, (Any) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, line, x, (Any) tmp_1, (Any) tmp_3, (Any) part_chained_0,
+                    (Any) part_chained_1, (Any) value_1);
     line = read_line(py::box(Int(1)));  SNK_KEEP(line); SNK_CHECK(1041);
     // L1042: if line[0] == 0:   # (strtol() reads nothing there)
     //            line = b"0"
@@ -5836,24 +5837,42 @@ void Reader_::load_int()
                 py::with_cause(py::exception_with<ValueError>(
                 py::box(str("could not convert string to int"))), nullptr), 1047);
     } SNK_END_TRY
-    // L1049: self.stack.append(x == 1 if len(line) == 2 and (x == 0 or x == 1) else x)
+    // L1049: self.stack.append(x == 1 if len(line) == 2 and 0x30 <= line[1] <= 0x31 and (x == 0 or
+    //         x == 1) else x)
     Any tmp_3 = py::dyn::method_there(site_append_1, this->stack);
             SNK_KEEP(tmp_3); SNK_CHECK(1049);
-    Int tmp_4 = py::dyn::len(line);  SNK_DROP(line); SNK_CHECK(1049);
+    Int tmp_4 = py::dyn::len(line);  SNK_CHECK(1049);
     bool and_1 = tmp_4 == 2;
     if (and_1) {
-        bool tmp_5 = py::dyn::eq(x, py::box(Int(0)));  SNK_CHECK(1049);
-        bool or_1 = tmp_5;
+        Any part_chained_0 = py::box(Int(48));  SNK_KEEP(part_chained_0);
+        Any part_chained_1 = py::dyn::getitem(line, py::box(Int(1)));
+                SNK_KEEP(part_chained_1); SNK_CHECK(1049);
+        bool tmp_5 = py::dyn::le(part_chained_0, part_chained_1);
+                SNK_DROP(part_chained_0); SNK_CHECK(1049);
+        bool and_2 = tmp_5;
+        if (and_2) {
+            bool tmp_6 = py::dyn::le(part_chained_1, py::box(Int(49)));  SNK_CHECK(1049);
+            and_2 = tmp_6;
+        }
+                SNK_DROP(part_chained_1);
+        bool part_chained_1_result = and_2;
+        bool part_chained_0_result = part_chained_1_result;
+        and_1 = part_chained_0_result;
+    }
+            SNK_DROP(line);
+    if (and_1) {
+        bool tmp_7 = py::dyn::eq(x, py::box(Int(0)));  SNK_CHECK(1049);
+        bool or_1 = tmp_7;
         if (!or_1) {
-            bool tmp_6 = py::dyn::eq(x, py::box(Int(1)));  SNK_CHECK(1049);
-            or_1 = tmp_6;
+            bool tmp_8 = py::dyn::eq(x, py::box(Int(1)));  SNK_CHECK(1049);
+            or_1 = tmp_8;
         }
         and_1 = or_1;
     }
     Any value_1;  SNK_KEEP(value_1);
     if (and_1) {
-        bool tmp_7 = py::dyn::eq(x, py::box(Int(1)));  SNK_CHECK(1049);
-        value_1 = py::box(tmp_7);  SNK_KEEP(value_1);
+        bool tmp_9 = py::dyn::eq(x, py::box(Int(1)));  SNK_CHECK(1049);
+        value_1 = py::box(tmp_9);  SNK_KEEP(value_1);
     } else {
         value_1 = x;  SNK_KEEP(value_1);
     }

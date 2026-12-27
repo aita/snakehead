@@ -1045,8 +1045,8 @@ class _Reader:
             x = _digits(line)
         except ValueError:
             raise ValueError("could not convert string to int") from None
-        # I00 and I01 are the bools
-        self.stack.append(x == 1 if len(line) == 2 and (x == 0 or x == 1) else x)
+        # I00 and I01 are the bools (and in C any two characters that end with the digit: strtol() read them all)
+        self.stack.append(x == 1 if len(line) == 2 and 0x30 <= line[1] <= 0x31 and (x == 0 or x == 1) else x)
 
     def load_long(self):
         line = self.read_line(1)

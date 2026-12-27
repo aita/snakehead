@@ -84,7 +84,7 @@ def streams(n: int, seed: int) -> list[bytes]:
     whole = [pickle.dumps(v, p) for v in values() for p in range(6)]
     # what Python 2 wrote
     whole += [b"S'abc\\n\\x41\\101'\np0\n.", b'S"a\'b"\n.', b"U\x03abc.", b"T\x03\x00\x00\x00abc.", b"(lp0\nI1\naI01\na.", b"(dp0\nS'a'\nI1\ns.", b"L12L\n.",
-              b"\x80\x03cbuiltins\ntype\nN\x85RN\x85R.", b"\x80\x03cbuiltins\ntype\nN\x85R)R.",
+              b"I0\r\n.", b"I1 \n.", b"I 1\n.", b"I+1\n.", b"I01\r\n.", b"\x80\x03cbuiltins\ntype\nN\x85RN\x85R.", b"\x80\x03cbuiltins\ntype\nN\x85R)R.",
               b"c__builtin__\nxrange\n(I0\nI3\nI1\ntR.", b"(i__builtin__\nlist\n.", b"(c__builtin__\nset\no.", b"c__builtin__\nunicode\n."]
     r = random.Random(seed)
     return whole + [damaged(r, whole) for _ in range(n)]
