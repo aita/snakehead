@@ -232,7 +232,7 @@ inline const py::dyn::ClassTable snk_dyn_Reader_{&Reader::descriptor, snk_dyn_Re
         [](Object* o) -> Any* { return &static_cast<Reader*>(o)->dyn_attrs_; },
         snk_dyn_Reader_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Reader>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Reader>(), a[0]))); },
         "Reader.__init__", 0, nullptr, 0, &py::dyn::clone_object<Reader>};
 inline const bool snk_dyn_Reader_registered_ = py::dyn::register_class(&snk_dyn_Reader_);
 

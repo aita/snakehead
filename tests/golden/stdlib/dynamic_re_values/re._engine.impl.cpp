@@ -2814,7 +2814,8 @@ void Node_::trace_fields(py::Tracer& t) const
 const py::GcType Node_::gc_type{sizeof(Node_), &py::trace_object<Node_>, nullptr, false, 0,
         &Node_::descriptor};
 const py::Descriptor Node_::descriptor{"re._engine._Node", nullptr, &Node_::gc_type, "re._engine",
-        py::type_id("re._engine", "_Node"), py::Kind::Class, 0, py::object_offset_of<Node_>};
+        py::type_id("re._engine", "_Node"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Node_>};
 
 void Linker_::trace_fields(py::Tracer& t) const
 {
@@ -2827,8 +2828,8 @@ void Linker_::trace_fields(py::Tracer& t) const
 const py::GcType Linker_::gc_type{sizeof(Linker_), &py::trace_object<Linker_>, nullptr, false, 0,
         &Linker_::descriptor};
 const py::Descriptor Linker_::descriptor{"re._engine._Linker", nullptr, &Linker_::gc_type,
-        "re._engine", py::type_id("re._engine", "_Linker"), py::Kind::Class, 0,
-        py::object_offset_of<Linker_>};
+        "re._engine", py::type_id("re._engine", "_Linker"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Linker_>};
 
 void First_::trace_fields(py::Tracer& t) const
 {
@@ -2840,8 +2841,8 @@ void First_::trace_fields(py::Tracer& t) const
 const py::GcType First_::gc_type{sizeof(First_), &py::trace_object<First_>, nullptr, false, 0,
         &First_::descriptor};
 const py::Descriptor First_::descriptor{"re._engine._First", nullptr, &First_::gc_type,
-        "re._engine", py::type_id("re._engine", "_First"), py::Kind::Class, 0,
-        py::object_offset_of<First_>};
+        "re._engine", py::type_id("re._engine", "_First"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<First_>};
 
 void Program::trace_fields(py::Tracer& t) const
 {
@@ -2862,8 +2863,8 @@ void Program::trace_fields(py::Tracer& t) const
 const py::GcType Program::gc_type{sizeof(Program), &py::trace_object<Program>, nullptr, false, 0,
         &Program::descriptor};
 const py::Descriptor Program::descriptor{"re._engine.Program", nullptr, &Program::gc_type,
-        "re._engine", py::type_id("re._engine", "Program"), py::Kind::Class, 0,
-        py::object_offset_of<Program>};
+        "re._engine", py::type_id("re._engine", "Program"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Program>};
 
 void Repeat_::trace_fields(py::Tracer& t) const
 {
@@ -2876,8 +2877,8 @@ void Repeat_::trace_fields(py::Tracer& t) const
 const py::GcType Repeat_::gc_type{sizeof(Repeat_), &py::trace_object<Repeat_>, nullptr, false, 0,
         &Repeat_::descriptor};
 const py::Descriptor Repeat_::descriptor{"re._engine._Repeat", nullptr, &Repeat_::gc_type,
-        "re._engine", py::type_id("re._engine", "_Repeat"), py::Kind::Class, 0,
-        py::object_offset_of<Repeat_>};
+        "re._engine", py::type_id("re._engine", "_Repeat"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Repeat_>};
 
 void Frame_::trace_fields(py::Tracer& t) const
 {
@@ -2897,8 +2898,8 @@ void Frame_::trace_fields(py::Tracer& t) const
 const py::GcType Frame_::gc_type{sizeof(Frame_), &py::trace_object<Frame_>, nullptr, false, 0,
         &Frame_::descriptor};
 const py::Descriptor Frame_::descriptor{"re._engine._Frame", nullptr, &Frame_::gc_type,
-        "re._engine", py::type_id("re._engine", "_Frame"), py::Kind::Class, 0,
-        py::object_offset_of<Frame_>};
+        "re._engine", py::type_id("re._engine", "_Frame"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Frame_>};
 
 void State::trace_fields(py::Tracer& t) const
 {
@@ -2922,6 +2923,7 @@ void State::trace_fields(py::Tracer& t) const
 const py::GcType State::gc_type{sizeof(State), &py::trace_object<State>, nullptr, false, 0,
         &State::descriptor};
 const py::Descriptor State::descriptor{"re._engine.State", nullptr, &State::gc_type, "re._engine",
-        py::type_id("re._engine", "State"), py::Kind::Class, 0, py::object_offset_of<State>};
+        py::type_id("re._engine", "State"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<State>};
 
 }  // namespace snk::re::_engine

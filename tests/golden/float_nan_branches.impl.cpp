@@ -10,6 +10,7 @@
 // a conditional expression, of a parameter, a field and an element, against itself and a constant.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module float_nan_branches;
@@ -82,20 +83,20 @@ Int steps(double x)
 {
     SNK_DEF("steps", 43, Int);
 
-    Int n = 0;
-    while (!(x > 3.0) && n < 5) {  SNK_GC_WITH(n); SNK_POLL(45);
+    std::int64_t n = 0;
+    while (!(x > 3.0) && n < 5) {  SNK_POLL(45);
         x += 1.0;
-        n = py::own::add<1>(n, Int(1));
+        n += 1;
     }
-    return n;
+    return py::small(n);
 }
 
 // L51: def main() -> None:
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (str) snk_u, (Box*) b,
-            (str) print_arg0, (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (Box*) b, (str) print_arg0,
+            (py::shadow::ErasedWide) held_2);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(52);
@@ -117,9 +118,9 @@ void main()
                 float_nan_branches::BIG};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(53);
             // L54: print(x, kind(x), steps(x))
-            str snk_u = float_nan_branches::kind(x);  SNK_KEEP(snk_u);
+            str snk_u = float_nan_branches::kind(x);
             Int steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
-            py::print(x, snk_u, steps_1);  SNK_DROP(snk_u); SNK_CHECK(54);
+            py::print(x, snk_u, steps_1);  SNK_CHECK(54);
             Box* b = py::init(box_obj.make(), x);  SNK_KEEP(b);
             if (b->x != b->x) {
                 py::print("a nan field");
@@ -184,6 +185,7 @@ void Box::trace_fields(py::Tracer& t) const
 
 const py::GcType Box::gc_type{sizeof(Box), nullptr, nullptr, false, 0, &Box::descriptor};
 const py::Descriptor Box::descriptor{"Box", nullptr, &Box::gc_type, "__main__",
-        py::type_id("__main__", "Box"), py::Kind::Class, 0, py::object_offset_of<Box>};
+        py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Box>};
 
 }  // namespace snk::float_nan_branches

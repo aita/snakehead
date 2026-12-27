@@ -78,10 +78,6 @@ def test_fixture(tmp_path):
     pass
 
 
-def test_yields():
-    yield 1
-
-
 
 
 class TestBox:

@@ -150,174 +150,174 @@ g 2080
 2081 2164 def __next__(self) -> str:
 g 2084
 2085 2164 def __next__(self) -> str:
-g 2121
-2122 2164 def __next__(self) -> str:
-g 2126
-2127 2164 def __next__(self) -> str:
-g 2129
-2130 2164 def __next__(self) -> str:
-g 2132
-2133 2164 def __next__(self) -> str:
-g 2135
-2136 2164 def __next__(self) -> str:
-g 2138
-2139 2164 def __next__(self) -> str:
-g 2141
-2142 2164 def __next__(self) -> str:
-g 2144
-2145 2164 def __next__(self) -> str:
-g 2147
-2148 2164 def __next__(self) -> str:
-g 2185
-2186 2164 def __next__(self) -> str:
-g 2191
-2192 2164 def __next__(self) -> str:
-g 2194
-2195 2164 def __next__(self) -> str:
-g 2197
-2198 2164 def __next__(self) -> str:
-g 2200
-2201 2164 def __next__(self) -> str:
-g 2203
-2204 2164 def __next__(self) -> str:
-g 2209
-2210 2164 def __next__(self) -> str:
-g 2213
-2214 2164 def __next__(self) -> str:
-g 2219
-2220 2164 def __next__(self) -> str:
-g 2224
-2225 2164 def __next__(self) -> str:
-g 2230
-2231 2164 def __next__(self) -> str:
-g 2236
-2237 2164 def __next__(self) -> str:
-g 2239
-2240 2164 def __next__(self) -> str:
-g 2267
-2268 2164 def __next__(self) -> str:
-g 2273
-2274 2164 def __next__(self) -> str:
+g 2122
+2123 2164 def __next__(self) -> str:
+g 2127
+2128 2164 def __next__(self) -> str:
+g 2130
+2131 2164 def __next__(self) -> str:
+g 2133
+2134 2164 def __next__(self) -> str:
+g 2136
+2137 2164 def __next__(self) -> str:
+g 2139
+2140 2164 def __next__(self) -> str:
+g 2142
+2143 2164 def __next__(self) -> str:
+g 2145
+2146 2164 def __next__(self) -> str:
+g 2148
+2149 2164 def __next__(self) -> str:
+g 2187
+2188 2164 def __next__(self) -> str:
+g 2193
+2194 2164 def __next__(self) -> str:
+g 2196
+2197 2164 def __next__(self) -> str:
+g 2199
+2200 2164 def __next__(self) -> str:
+g 2202
+2203 2164 def __next__(self) -> str:
+g 2205
+2206 2164 def __next__(self) -> str:
+g 2211
+2212 2164 def __next__(self) -> str:
+g 2215
+2216 2164 def __next__(self) -> str:
+g 2221
+2222 2164 def __next__(self) -> str:
+g 2226
+2227 2164 def __next__(self) -> str:
+g 2232
+2233 2164 def __next__(self) -> str:
+g 2238
+2239 2164 def __next__(self) -> str:
+g 2241
+2242 2164 def __next__(self) -> str:
+g 2270
+2271 2164 def __next__(self) -> str:
 g 2276
 2277 2164 def __next__(self) -> str:
 g 2279
 2280 2164 def __next__(self) -> str:
 g 2282
 2283 2164 def __next__(self) -> str:
-g 2286
-2287 2164 def __next__(self) -> str:
-g 2292
-2293 2164 def __next__(self) -> str:
+g 2285
+2286 2164 def __next__(self) -> str:
+g 2289
+2290 2164 def __next__(self) -> str:
 g 2295
 2296 2164 def __next__(self) -> str:
-g 2328
-2329 2164 def __next__(self) -> str:
-g 2334
-2335 2164 def __next__(self) -> str:
-g 2337
-2338 2164 def __next__(self) -> str:
-g 2340
-2341 2164 def __next__(self) -> str:
-g 2343
-2344 2164 def __next__(self) -> str:
-g 2346
-2347 2164 def __next__(self) -> str:
-g 2352
-2353 2164 def __next__(self) -> str:
+g 2298
+2299 2164 def __next__(self) -> str:
+g 2332
+2333 2164 def __next__(self) -> str:
+g 2338
+2339 2164 def __next__(self) -> str:
+g 2341
+2342 2164 def __next__(self) -> str:
+g 2344
+2345 2164 def __next__(self) -> str:
+g 2347
+2348 2164 def __next__(self) -> str:
+g 2350
+2351 2164 def __next__(self) -> str:
 g 2356
 2357 2164 def __next__(self) -> str:
-g 2362
-2363 2164 def __next__(self) -> str:
-g 2367
-2368 2164 def __next__(self) -> str:
-g 2373
-2374 2164 def __next__(self) -> str:
+g 2360
+2361 2164 def __next__(self) -> str:
+g 2366
+2367 2164 def __next__(self) -> str:
+g 2371
+2372 2164 def __next__(self) -> str:
 g 2377
 2378 2164 def __next__(self) -> str:
-g 2383
-2384 2164 def __next__(self) -> str:
-g 2386
-2387 2164 def __next__(self) -> str:
-g 2418
-2419 2164 def __next__(self) -> str:
-g 2424
-2425 2164 def __next__(self) -> str:
-g 2428
-2429 2164 def __next__(self) -> str:
+g 2381
+2382 2164 def __next__(self) -> str:
+g 2387
+2388 2164 def __next__(self) -> str:
+g 2390
+2391 2164 def __next__(self) -> str:
+g 2423
+2424 2164 def __next__(self) -> str:
+g 2429
+2430 2164 def __next__(self) -> str:
 g 2433
 2434 2164 def __next__(self) -> str:
-g 2440
-2441 2164 def __next__(self) -> str:
-g 2444
-2445 2164 def __next__(self) -> str:
-g 2447
-2448 2164 def __next__(self) -> str:
-g 2450
-2451 2164 def __next__(self) -> str:
-g 2453
-2454 2164 def __next__(self) -> str:
-g 2456
-2457 2164 def __next__(self) -> str:
-g 2462
-2463 2164 def __next__(self) -> str:
+g 2438
+2439 2164 def __next__(self) -> str:
+g 2445
+2446 2164 def __next__(self) -> str:
+g 2449
+2450 2164 def __next__(self) -> str:
+g 2452
+2453 2164 def __next__(self) -> str:
+g 2455
+2456 2164 def __next__(self) -> str:
+g 2458
+2459 2164 def __next__(self) -> str:
+g 2461
+2462 2164 def __next__(self) -> str:
 g 2467
 2468 2164 def __next__(self) -> str:
-g 2474
-2475 2164 def __next__(self) -> str:
+g 2472
+2473 2164 def __next__(self) -> str:
 g 2479
 2480 2164 def __next__(self) -> str:
-g 2527
-2528 2164 def __next__(self) -> str:
-g 2544
-2545 2164 def __next__(self) -> str:
-g 2547
-2548 2164 def __next__(self) -> str:
-g 2550
-2551 2164 def __next__(self) -> str:
-g 2559
-2560 2164 def __next__(self) -> str:
-g 2562
-2563 2164 def __next__(self) -> str:
-g 2565
-2566 2164 def __next__(self) -> str:
-g 2568
-2569 2164 def __next__(self) -> str:
-g 2571
-2572 2164 def __next__(self) -> str:
-g 2574
-2575 2164 def __next__(self) -> str:
-g 2577
-2578 2164 def __next__(self) -> str:
-g 2580
-2581 2164 def __next__(self) -> str:
-g 2586
-2587 2164 def __next__(self) -> str:
+g 2484
+2485 2164 def __next__(self) -> str:
+g 2532
+2533 2164 def __next__(self) -> str:
+g 2549
+2550 2164 def __next__(self) -> str:
+g 2552
+2553 2164 def __next__(self) -> str:
+g 2555
+2556 2164 def __next__(self) -> str:
+g 2564
+2565 2164 def __next__(self) -> str:
+g 2567
+2568 2164 def __next__(self) -> str:
+g 2570
+2571 2164 def __next__(self) -> str:
+g 2573
+2574 2164 def __next__(self) -> str:
+g 2576
+2577 2164 def __next__(self) -> str:
+g 2579
+2580 2164 def __next__(self) -> str:
+g 2582
+2583 2164 def __next__(self) -> str:
+g 2585
+2586 2164 def __next__(self) -> str:
 g 2591
 2592 2164 def __next__(self) -> str:
-g 2594
-2595 2164 def __next__(self) -> str:
-g 2597
-2598 2164 def __next__(self) -> str:
-g 2601
-2602 2164 def __next__(self) -> str:
-g 2604
-2605 2164 def __next__(self) -> str:
-g 2610
-2611 2164 def __next__(self) -> str:
-g 2616
-2617 2164 def __next__(self) -> str:
-g 2665
-2666 2164 def __next__(self) -> str:
-g 2669
-2670 2164 def __next__(self) -> str:
-g 2672
-2673 2164 def __next__(self) -> str:
-g 2675
-2676 2164 def __next__(self) -> str:
-g 2678
-2679 2164 def __next__(self) -> str:
-g 2682
-2683 2164 def __next__(self) -> str:
+g 2596
+2597 2164 def __next__(self) -> str:
+g 2599
+2600 2164 def __next__(self) -> str:
+g 2602
+2603 2164 def __next__(self) -> str:
+g 2606
+2607 2164 def __next__(self) -> str:
+g 2609
+2610 2164 def __next__(self) -> str:
+g 2615
+2616 2164 def __next__(self) -> str:
+g 2621
+2622 2164 def __next__(self) -> str:
+g 2670
+2671 2164 def __next__(self) -> str:
+g 2674
+2675 2164 def __next__(self) -> str:
+g 2677
+2678 2164 def __next__(self) -> str:
+g 2680
+2681 2164 def __next__(self) -> str:
+g 2683
+2684 2164 def __next__(self) -> str:
+g 2687
+2688 2164 def __next__(self) -> str:
 file io.impl.cpp ../../stdlib/io.py
 1601 101 def __init__(self) -> None:
 1603 102 self._closed = False
@@ -2075,10 +2075,14 @@ g 781
 782 178 def __iter__(self) -> Iterator[str]:
 g 784
 785 178 def __iter__(self) -> Iterator[str]:
-g 788
-789 178 def __iter__(self) -> Iterator[str]:
-g 793
-794 178 def __iter__(self) -> Iterator[str]:
+g 787
+788 178 def __iter__(self) -> Iterator[str]:
+g 790
+791 178 def __iter__(self) -> Iterator[str]:
+g 795
+796 178 def __iter__(self) -> Iterator[str]:
+g 802
+803 178 def __iter__(self) -> Iterator[str]:
 file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1585 25 def __repr__(self) -> str:
 1587 26 return "os.path.ALLOW_MISSING"
@@ -2439,46 +2443,46 @@ g 452
 453 363 class Tokenizer:
 g 455
 456 363 class Tokenizer:
-g 542
-543 363 class Tokenizer:
-g 545
-546 363 class Tokenizer:
-g 548
-549 363 class Tokenizer:
-g 552
-553 363 class Tokenizer:
-g 558
-559 363 class Tokenizer:
-g 562
-563 363 class Tokenizer:
-g 604
-605 363 class Tokenizer:
-g 613
-614 363 class Tokenizer:
-g 617
-618 363 class Tokenizer:
-g 664
-665 363 class Tokenizer:
-g 669
-670 363 class Tokenizer:
+g 550
+551 363 class Tokenizer:
+g 553
+554 363 class Tokenizer:
+g 556
+557 363 class Tokenizer:
+g 560
+561 363 class Tokenizer:
+g 566
+567 363 class Tokenizer:
+g 570
+571 363 class Tokenizer:
+g 612
+613 363 class Tokenizer:
+g 621
+622 363 class Tokenizer:
+g 625
+626 363 class Tokenizer:
 g 673
 674 363 class Tokenizer:
-g 677
-678 363 class Tokenizer:
-g 680
-681 363 class Tokenizer:
-g 683
-684 363 class Tokenizer:
-g 688
-689 363 class Tokenizer:
-g 693
-694 363 class Tokenizer:
-g 696
-697 363 class Tokenizer:
-g 700
-701 363 class Tokenizer:
-g 706
-707 363 class Tokenizer:
+g 678
+679 363 class Tokenizer:
+g 682
+683 363 class Tokenizer:
+g 686
+687 363 class Tokenizer:
+g 689
+690 363 class Tokenizer:
+g 692
+693 363 class Tokenizer:
+g 697
+698 363 class Tokenizer:
+g 702
+703 363 class Tokenizer:
+g 705
+706 363 class Tokenizer:
+g 709
+710 363 class Tokenizer:
+g 715
+716 363 class Tokenizer:
 file re._parser.impl.cpp ../../stdlib/re/_parser.py
 43 247 def __init__(self, state: State, data: list[Item]) -> None:
 45 248 self.state = state
@@ -3331,14 +3335,14 @@ file re._compiler.cppm ../../stdlib/re/_compiler.py
 78 680 class _Dis:
 g 241
 242 680 class _Dis:
-g 279
-280 680 class _Dis:
-g 284
-285 680 class _Dis:
-g 290
-291 680 class _Dis:
-g 294
-295 680 class _Dis:
+g 281
+282 680 class _Dis:
+g 286
+287 680 class _Dis:
+g 292
+293 680 class _Dis:
+g 296
+297 680 class _Dis:
 file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 43 521 def __init__(self) -> None:
 47 522 self.prefix: list[int] = []
@@ -3990,18 +3994,18 @@ g 683
 684 832 class State:
 g 740
 741 832 class State:
-g 781
-782 832 class State:
-g 839
-840 832 class State:
-g 912
-913 832 class State:
-g 915
-916 832 class State:
-g 918
-919 832 class State:
-g 921
-922 832 class State:
+g 782
+783 832 class State:
+g 840
+841 832 class State:
+g 913
+914 832 class State:
+g 916
+917 832 class State:
+g 919
+920 832 class State:
+g 922
+923 832 class State:
 file re._engine.impl.cpp ../../stdlib/re/_engine.py
 47 173 def __init__(self, op: i64) -> None:
 49 174 self.op: i64 = op
@@ -5253,468 +5257,468 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 2791 1681 return True
 2794 1682 return False
 file re.cppm ../../stdlib/re/__init__.py
-389 204 class _Template[AnyStr: (str, bytes)]:
-403 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
-405 208 self.literals: list[AnyStr] = literals
-406 209 self.groups: list[int] = groups
-428 212 class Match[AnyStr: (str, bytes)]:
-522 363 class Pattern[AnyStr: (str, bytes)]:
-626 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-680 433 st = self._state(string, pos, endpos)
-686 434 while st.search():
-691 435 found = self._found(string, pos, endpos, st)
-693 436 st.advance()
-695 437 yield found
-700 438 self._left(st)
-752 216 def __init__(self, re: "Pattern[AnyStr]", string: AnyStr, pos: int, endpos: int, st: State) -> None:
-757 217 self.re: Pattern[AnyStr] = re   # The regular expression object.
-758 218 self.string: AnyStr = string   # The string passed to match() or search().
-759 219 self.pos: int = pos   # The index into the string at which the RE engine started looking for a match.
-760 220 self.endpos: int = endpos   # The index into the string beyond which the RE engine will not go.
-761 222 self.lastindex: int | None = int(st.lastindex) if st.lastindex >= 0 else None
-764 224 self._begin: i64 = st.begin
-765 225 self._start: i64 = st.start
-766 226 self._end: i64 = st.ptr
-767 229 marks = st.marks
-768 230 n = st.lastmark + 1
-769 231 self._count: i64 = n
-771 232 self._mark0: i64 = marks[0] if n > 0 else i64(-1)
-781 233 self._mark1: i64 = marks[1] if n > 1 else i64(-1)
-791 234 self._mark2: i64 = marks[2] if n > 2 else i64(-1)
-801 235 self._mark3: i64 = marks[3] if n > 3 else i64(-1)
-810 236 self._marks: list[i64] = marks[:int(n)] if n > 4 else re._nothing
-814 238 def _index(self, group: int | str) -> int:
-819 239 if isinstance(group, str):
-820 240 i = self.re._names.get(group, -1)
-822 242 i = group
-824 243 if i < 0 or i > self.re.groups:
-826 244 raise IndexError("no such group")
-828 245 return i
-832 247 def _mark(self, k: int) -> i64:
-836 248 if self._count > 4:
-838 249 return self._marks[k]
-842 250 return self._mark0 if k == 0 else self._mark1 if k == 1 else self._mark2 if k == 2 else self._mark3
-846 252 def _from(self, i: int) -> i64:
-850 254 if i == 0:
-851 255 return self._start - self._begin
-853 256 k = 2 * i - 1
-856 257 if k >= self._count or self._mark(k - 1) < 0 or self._mark(k) < 0:
-866 258 return i64(-1)
-869 259 return self._mark(k - 1) - self._begin
-874 261 def _to(self, i: int) -> i64:
-879 263 return (self._end if i == 0 else self._mark(2 * i - 1)) - self._begin
-890 265 def _part(self, i: int) -> AnyStr | None:
-894 266 a = self._from(i)
-895 267 if a < 0:
-896 268 return None
-899 269 return _cut(self.string, a, self._to(i))
-908 271 def group(self, group: int | str = 0, /) -> AnyStr | Any:
-913 275 return self._part(self._index(group))
-919 277 def _whole(self) -> AnyStr:
-923 279 return _cut(self.string, self._start - self._begin, self._end - self._begin)
-928 281 def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
-933 283 out: list[AnyStr | Any] = []
-935 284 for group in groups:
-937 285 out.append(self.group(group))
-941 286 return tuple(out)
-946 288 def __getitem__(self, group: int | str, /) -> AnyStr | Any:
-952 290 return self._part(self._index(group))
-962 292 def groups(self, default: AnyStr | None = None) -> tuple[AnyStr | Any, ...]:
-966 297 out: list[AnyStr | Any] = []
-970 298 for i in range(1, self.re.groups + 1):
-983 299 part = self._part(i)
-984 300 out.append(default if part is None else part)
-988 299 part = self._part(i)
-989 300 out.append(default if part is None else part)
-993 301 return tuple(out)
-1001 303 def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
-1006 308 out: dict[str, AnyStr | Any] = {}
-1010 309 for name, i in self.re._names.items():
-1014 310 part = self._part(i)
-1015 311 out[name] = default if part is None else part
-1018 309 for name, i in self.re._names.items():
-1019 312 return out
-1024 314 def start(self, group: int | str = 0, /) -> int:
-1029 316 return _place(self.string, self._from(self._index(group)))
-1037 318 def end(self, group: int | str = 0, /) -> int:
-1041 320 i = self._index(group)
-1043 321 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
-1057 323 def span(self, group: int | str = 0, /) -> tuple[int, int]:
-1061 325 i = self._index(group)
-1062 326 a = self._from(i)
-1063 327 if a < 0:
-1064 328 return -1, -1
-1067 329 return _place(self.string, a), _place(self.string, self._to(i))
-1076 331 def expand(self, template: AnyStr) -> AnyStr:
-1081 333 return self._expand(self.re._template(template))
-1087 335 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
-1092 336 out: list[AnyStr] = [t.literals[0]]
-1100 337 for k in range(len(t.groups)):
-1113 338 part = self._part(t.groups[k])
-1115 339 if part is not None:
-1116 340 out.append(part)
-1120 341 out.append(t.literals[k + 1])
-1126 338 part = self._part(t.groups[k])
-1127 339 if part is not None:
-1128 340 out.append(part)
-1132 341 out.append(t.literals[k + 1])
-1138 342 return _joined(self.string, out)
-1142 345 def regs(self) -> tuple[tuple[int, int], ...]:
-1147 346 return tuple([self.span(i) for i in range(self.re.groups + 1)])
-1177 349 def lastgroup(self) -> str | None:
-1179 351 last = self.lastindex
-1180 352 if last is not None:
-1182 353 for name, i in self.re._names.items():
-1183 354 if i == last:
-1184 355 return name
-1188 356 return None
-1192 358 def __repr__(self) -> str:
-1197 359 a, b = self.span()
-1203 360 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
-1214 366 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
-1219 367 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
-1220 368 self.flags: int = flags   # The regex matching flags.
-1221 369 self.groups: int = groups   # The number of capturing groups in the pattern.
-1222 370 self._names: dict[str, int] = names
-1223 371 self._code: list[int] = code
-1224 372 self._istext: bool = _is_text(pattern)
-1226 373 self._program: Program = Program(code, groups, self._istext)
-1230 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
-1232 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
-1233 376 self._states: list[State] = []   # what matches run in, kept for the next ones
-1238 379 def groupindex(self) -> dict[str, int]:
-1242 381 return dict(self._names)
-1246 383 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-1254 384 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
-1259 385 raise OverflowError("Python int too large to convert to C ssize_t")
-1262 387 if len(self._states) > 0:
-1264 388 try:
-1265 389 st = self._states.pop()
-l 1265 1266
-1268 391 return _state_of(self._program, None, string, pos, endpos)
-l 1267 1273
-1274 388 try:
-1277 392 return _state_of(self._program, st, string, pos, endpos)
-1283 393 return _state_of(self._program, None, string, pos, endpos)
-1289 395 def _left(self, st: State) -> None:
-1293 397 st.text = None
-1294 398 if len(self._states) < 4:
-1295 399 self._states.append(st)
-1308 405 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1314 407 st = self._state(string, pos, endpos)
-1316 408 found = self._found(string, pos, endpos, st) if st.match() else None
-1326 409 self._left(st)
-1327 410 return found
-1333 412 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1340 414 st = self._state(string, pos, endpos)
-1341 415 st.match_all = True
-1343 416 found = self._found(string, pos, endpos, st) if st.match() else None
-1353 417 self._left(st)
-1354 418 return found
-1362 420 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1368 424 st = self._state(string, pos, endpos)
-1370 425 found = self._found(string, pos, endpos, st) if st.search() else None
-1380 426 self._left(st)
-1381 427 return found
-1389 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-1404 453 def _counted(self, right: bool) -> None:
-1408 455 if not right:
-1411 456 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
-1420 458 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
-1425 460 self._counted(self.groups <= 1)
-1427 461 st = self._state(string, pos, endpos)
-1428 462 out: list[AnyStr] = []
-1435 463 while st.search():
-1439 464 if self.groups == 0:
-1440 465 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-1444 467 out.append(_marked(string, st, 0))
-1447 468 st.advance()
-1450 469 self._left(st)
-1451 470 return out
-1456 472 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
-1461 474 self._counted(self.groups > 1)
-1465 475 st = self._state(string, pos, endpos)
-1466 476 out: list[tuple[AnyStr, ...]] = []
-1473 477 while st.search():
-1477 478 parts: list[AnyStr] = []
-1480 479 for i in range(self.groups):
-1493 480 parts.append(_marked(string, st, i))
-1503 481 out.append(tuple(parts))
-1504 482 st.advance()
-1507 483 self._left(st)
-1508 484 return out
-1513 486 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
-1520 488 st = self._state(string, 0, _FAR)
-1521 489 out: list[AnyStr | Any] = []
-1522 490 last = st.begin
-1523 491 n = 0
-1535 492 while (maxsplit == 0 or n < maxsplit) and st.search():
-1543 493 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1551 495 for i in range(self.groups):
-1568 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1581 497 out.append(_marked(string, st, i))
-1584 499 out.append(None)
-1594 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1607 497 out.append(_marked(string, st, i))
-1610 499 out.append(None)
-1614 500 n += 1
-1615 501 last = st.ptr
-1616 502 st.advance()
-1619 503 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1622 504 self._left(st)
-1623 505 return out
-1627 507 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
-1631 509 self._counted(self.groups == 0)
-1634 510 st = self._state(string, 0, _FAR)
-1635 511 out: list[AnyStr] = []
-1636 512 last = st.begin
-1637 513 n = 0
-1643 514 while (maxsplit == 0 or n < maxsplit) and st.search():
-1651 515 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1653 516 n += 1
-1654 517 last = st.ptr
-1655 518 st.advance()
-1658 519 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1660 520 self._left(st)
-1661 521 return out
-1668 523 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
-1674 525 return self.subn(repl, string, count)[0]
-1691 562 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
-1697 563 known = self._templates.get(repl)
-1698 564 if known is not None:
-1699 565 return known
-1701 566 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
-1705 567 t = _Template([_encoded(repl, x) for x in literals], groups)
-1712 568 if len(self._templates) >= _MAXTEMPLATES:
-1713 569 self._templates.clear()
-1715 570 self._templates[repl] = t
-1716 571 return t
-1728 581 def __repr__(self) -> str:
-1733 583 flags = self.flags
-1734 584 if self._istext and flags & (4 | 32 | 256) == 32:
-1735 585 flags &= ~32
-1739 586 text = repr(self.pattern)[:200]
-1743 587 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1763 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1765 594 return True
-1768 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1770 596 return False
-1776 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1781 600 n = len(string)
-1783 602 text = text_of_str(string)
-1784 603 begin = str_start()
-1785 604 start = begin
-1786 605 end = begin + str_size(string)
-1787 606 if pos > 0:
-1788 607 start = begin + offset_of_index(string, i64(min(pos, n)))
-1793 608 if endpos < n:
-1794 609 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1799 615 if st is None:
-1801 616 return State(program, text, begin, start, end)
-1805 617 st.again(text, begin, start, end)
-1806 618 return st
-1809 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1814 600 n = len(string)
-1816 611 text = text_of_bytes(string)
-1817 612 begin = bytes_start()
-1818 613 start = begin + i64(max(0, min(pos, n)))
-1821 614 end = begin + i64(max(0, min(endpos, n)))
-1824 615 if st is None:
-1826 616 return State(program, text, begin, start, end)
-1830 617 st.again(text, begin, start, end)
-1831 618 return st
-1836 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1838 624 return part_of(string, a, b)
-1841 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1845 626 return string[int(a):int(b)]
-1850 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1856 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1863 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1870 633 return string[:0]
-1873 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1879 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1886 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1893 633 return string[:0]
-1898 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1900 638 if at < 0:
-1901 639 return -1
-1903 641 return int(index_of_offset(string, at))
-1906 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1908 638 if at < 0:
-1909 639 return -1
-1911 643 return int(at)
-1916 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1918 647 if len(parts) == 1:
-1919 648 return parts[0]
-1922 649 return like[:0].join(parts)
-1925 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1927 647 if len(parts) == 1:
-1928 648 return parts[0]
-1931 649 return like[:0].join(parts)
-1936 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1938 654 return s
-1941 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1945 656 return s.decode("latin-1")
-1950 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1952 661 return s
-1955 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1960 663 return s.encode("latin-1")
-1971 742 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
-1976 744 if isinstance(pattern, Pattern):
-1977 745 if flags != 0:
-1979 746 raise ValueError("cannot process flags argument with a compiled pattern")
-1982 747 return pattern
-1985 748 return _compile(pattern, flags)
-1995 783 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
-1999 784 for key in cache:
-2000 785 return key
-2003 786 raise KeyError("an empty cache")
-2008 789 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-2013 792 known = _strs.get((pattern, flags))
-2015 793 if known is not None:
-2016 794 return known
-2018 795 p = _make(pattern, pattern, flags)
-2019 796 if flags & SRE_FLAG_DEBUG == 0:
-2020 797 if len(_strs) >= _MAXCACHE:
-2022 799 del _strs[_oldest(_strs)]
-2025 800 _strs[(pattern, flags)] = p
-2027 801 return p
-2030 789 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-2036 803 text = pattern.decode("latin-1")
-2037 804 found = _bytes.get((text, flags))
-2039 805 if found is not None:
-2040 806 return found
-2042 807 q = _make(pattern, text, flags)
-2044 808 if flags & SRE_FLAG_DEBUG == 0:
-2045 809 if len(_bytes) >= _MAXCACHE:
-2047 810 del _bytes[_oldest(_bytes)]
-2051 811 _bytes[(text, flags)] = q
-2053 812 return q
-2057 815 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
-2062 816 p = parse(text, _is_text(pattern), flags)
-2064 817 code = make_code(p, flags)
-2065 818 if flags & SRE_FLAG_DEBUG != 0:
-2066 819 print()
-2067 820 dis(code)
-2071 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
+355 204 class _Template[AnyStr: (str, bytes)]:
+369 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
+372 208 self.literals: list[AnyStr] = literals
+373 209 self.groups: list[int] = groups
+395 212 class Match[AnyStr: (str, bytes)]:
+488 363 class Pattern[AnyStr: (str, bytes)]:
+593 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+647 433 st = self._state(string, pos, endpos)
+653 434 while st.search():
+658 435 found = self._found(string, pos, endpos, st)
+660 436 st.advance()
+662 437 yield found
+667 438 self._left(st)
+719 216 def __init__(self, re: "Pattern[AnyStr]", string: AnyStr, pos: int, endpos: int, st: State) -> None:
+724 217 self.re: Pattern[AnyStr] = re   # The regular expression object.
+725 218 self.string: AnyStr = string   # The string passed to match() or search().
+726 219 self.pos: int = pos   # The index into the string at which the RE engine started looking for a match.
+727 220 self.endpos: int = endpos   # The index into the string beyond which the RE engine will not go.
+728 222 self.lastindex: int | None = int(st.lastindex) if st.lastindex >= 0 else None
+731 224 self._begin: i64 = st.begin
+732 225 self._start: i64 = st.start
+733 226 self._end: i64 = st.ptr
+734 229 marks = st.marks
+735 230 n = st.lastmark + 1
+736 231 self._count: i64 = n
+738 232 self._mark0: i64 = marks[0] if n > 0 else i64(-1)
+748 233 self._mark1: i64 = marks[1] if n > 1 else i64(-1)
+758 234 self._mark2: i64 = marks[2] if n > 2 else i64(-1)
+768 235 self._mark3: i64 = marks[3] if n > 3 else i64(-1)
+777 236 self._marks: list[i64] = marks[:int(n)] if n > 4 else re._nothing
+781 238 def _index(self, group: int | str) -> int:
+786 239 if isinstance(group, str):
+787 240 i = self.re._names.get(group, -1)
+789 242 i = group
+791 243 if i < 0 or i > self.re.groups:
+793 244 raise IndexError("no such group")
+795 245 return i
+799 247 def _mark(self, k: int) -> i64:
+803 248 if self._count > 4:
+805 249 return self._marks[k]
+809 250 return self._mark0 if k == 0 else self._mark1 if k == 1 else self._mark2 if k == 2 else self._mark3
+813 252 def _from(self, i: int) -> i64:
+817 254 if i == 0:
+818 255 return self._start - self._begin
+820 256 k = 2 * i - 1
+823 257 if k >= self._count or self._mark(k - 1) < 0 or self._mark(k) < 0:
+833 258 return i64(-1)
+836 259 return self._mark(k - 1) - self._begin
+841 261 def _to(self, i: int) -> i64:
+846 263 return (self._end if i == 0 else self._mark(2 * i - 1)) - self._begin
+857 265 def _part(self, i: int) -> AnyStr | None:
+861 266 a = self._from(i)
+862 267 if a < 0:
+863 268 return None
+866 269 return _cut(self.string, a, self._to(i))
+875 271 def group(self, group: int | str = 0, /) -> AnyStr | Any:
+880 275 return self._part(self._index(group))
+886 277 def _whole(self) -> AnyStr:
+890 279 return _cut(self.string, self._start - self._begin, self._end - self._begin)
+895 281 def _several(self, *groups: int | str) -> tuple[AnyStr | Any, ...]:
+900 283 out: list[AnyStr | Any] = []
+902 284 for group in groups:
+904 285 out.append(self.group(group))
+908 286 return tuple(out)
+913 288 def __getitem__(self, group: int | str, /) -> AnyStr | Any:
+919 290 return self._part(self._index(group))
+929 292 def groups(self, default: AnyStr | None = None) -> tuple[AnyStr | Any, ...]:
+933 297 out: list[AnyStr | Any] = []
+937 298 for i in range(1, self.re.groups + 1):
+950 299 part = self._part(i)
+951 300 out.append(default if part is None else part)
+955 299 part = self._part(i)
+956 300 out.append(default if part is None else part)
+960 301 return tuple(out)
+968 303 def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
+973 308 out: dict[str, AnyStr | Any] = {}
+977 309 for name, i in self.re._names.items():
+981 310 part = self._part(i)
+982 311 out[name] = default if part is None else part
+985 309 for name, i in self.re._names.items():
+986 312 return out
+991 314 def start(self, group: int | str = 0, /) -> int:
+996 316 return _place(self.string, self._from(self._index(group)))
+1004 318 def end(self, group: int | str = 0, /) -> int:
+1008 320 i = self._index(group)
+1010 321 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
+1024 323 def span(self, group: int | str = 0, /) -> tuple[int, int]:
+1028 325 i = self._index(group)
+1029 326 a = self._from(i)
+1030 327 if a < 0:
+1031 328 return -1, -1
+1034 329 return _place(self.string, a), _place(self.string, self._to(i))
+1043 331 def expand(self, template: AnyStr) -> AnyStr:
+1048 333 return self._expand(self.re._template(template))
+1054 335 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
+1059 336 out: list[AnyStr] = [t.literals[0]]
+1067 337 for k in range(len(t.groups)):
+1080 338 part = self._part(t.groups[k])
+1081 339 if part is not None:
+1082 340 out.append(part)
+1085 341 out.append(t.literals[k + 1])
+1091 338 part = self._part(t.groups[k])
+1092 339 if part is not None:
+1093 340 out.append(part)
+1096 341 out.append(t.literals[k + 1])
+1102 342 return _joined(self.string, out)
+1106 345 def regs(self) -> tuple[tuple[int, int], ...]:
+1111 346 return tuple([self.span(i) for i in range(self.re.groups + 1)])
+1141 349 def lastgroup(self) -> str | None:
+1143 351 last = self.lastindex
+1144 352 if last is not None:
+1146 353 for name, i in self.re._names.items():
+1147 354 if i == last:
+1148 355 return name
+1152 356 return None
+1156 358 def __repr__(self) -> str:
+1161 359 a, b = self.span()
+1167 360 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+1178 366 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
+1183 367 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
+1184 368 self.flags: int = flags   # The regex matching flags.
+1185 369 self.groups: int = groups   # The number of capturing groups in the pattern.
+1186 370 self._names: dict[str, int] = names
+1187 371 self._code: list[int] = code
+1188 372 self._istext: bool = _is_text(pattern)
+1190 373 self._program: Program = Program(code, groups, self._istext)
+1194 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
+1196 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
+1197 376 self._states: list[State] = []   # what matches run in, kept for the next ones
+1202 379 def groupindex(self) -> dict[str, int]:
+1206 381 return dict(self._names)
+1210 383 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+1218 384 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
+1223 385 raise OverflowError("Python int too large to convert to C ssize_t")
+1226 387 if len(self._states) > 0:
+1228 388 try:
+1229 389 st = self._states.pop()
+l 1229 1230
+1232 391 return _state_of(self._program, None, string, pos, endpos)
+l 1231 1237
+1238 388 try:
+1241 392 return _state_of(self._program, st, string, pos, endpos)
+1247 393 return _state_of(self._program, None, string, pos, endpos)
+1253 395 def _left(self, st: State) -> None:
+1257 397 st.text = None
+1258 398 if len(self._states) < 4:
+1259 399 self._states.append(st)
+1272 405 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1278 407 st = self._state(string, pos, endpos)
+1280 408 found = self._found(string, pos, endpos, st) if st.match() else None
+1290 409 self._left(st)
+1291 410 return found
+1297 412 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1304 414 st = self._state(string, pos, endpos)
+1305 415 st.match_all = True
+1307 416 found = self._found(string, pos, endpos, st) if st.match() else None
+1317 417 self._left(st)
+1318 418 return found
+1326 420 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1332 424 st = self._state(string, pos, endpos)
+1334 425 found = self._found(string, pos, endpos, st) if st.search() else None
+1344 426 self._left(st)
+1345 427 return found
+1353 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+1368 453 def _counted(self, right: bool) -> None:
+1372 455 if not right:
+1375 456 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+1384 458 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
+1389 460 self._counted(self.groups <= 1)
+1391 461 st = self._state(string, pos, endpos)
+1392 462 out: list[AnyStr] = []
+1399 463 while st.search():
+1403 464 if self.groups == 0:
+1404 465 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+1408 467 out.append(_marked(string, st, 0))
+1411 468 st.advance()
+1414 469 self._left(st)
+1415 470 return out
+1420 472 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
+1425 474 self._counted(self.groups > 1)
+1429 475 st = self._state(string, pos, endpos)
+1430 476 out: list[tuple[AnyStr, ...]] = []
+1437 477 while st.search():
+1441 478 parts: list[AnyStr] = []
+1444 479 for i in range(self.groups):
+1457 480 parts.append(_marked(string, st, i))
+1467 481 out.append(tuple(parts))
+1468 482 st.advance()
+1471 483 self._left(st)
+1472 484 return out
+1477 486 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+1484 488 st = self._state(string, 0, _FAR)
+1485 489 out: list[AnyStr | Any] = []
+1486 490 last = st.begin
+1487 491 n = 0
+1499 492 while (maxsplit == 0 or n < maxsplit) and st.search():
+1507 493 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1515 495 for i in range(self.groups):
+1532 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1545 497 out.append(_marked(string, st, i))
+1548 499 out.append(None)
+1558 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1571 497 out.append(_marked(string, st, i))
+1574 499 out.append(None)
+1578 500 n += 1
+1579 501 last = st.ptr
+1580 502 st.advance()
+1583 503 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1586 504 self._left(st)
+1587 505 return out
+1591 507 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+1595 509 self._counted(self.groups == 0)
+1598 510 st = self._state(string, 0, _FAR)
+1599 511 out: list[AnyStr] = []
+1600 512 last = st.begin
+1601 513 n = 0
+1607 514 while (maxsplit == 0 or n < maxsplit) and st.search():
+1615 515 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1617 516 n += 1
+1618 517 last = st.ptr
+1619 518 st.advance()
+1622 519 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1624 520 self._left(st)
+1625 521 return out
+1632 523 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+1638 525 return self.subn(repl, string, count)[0]
+1655 562 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+1661 563 known = self._templates.get(repl)
+1662 564 if known is not None:
+1663 565 return known
+1665 566 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
+1669 567 t = _Template([_encoded(repl, x) for x in literals], groups)
+1676 568 if len(self._templates) >= _MAXTEMPLATES:
+1677 569 self._templates.clear()
+1679 570 self._templates[repl] = t
+1680 571 return t
+1692 581 def __repr__(self) -> str:
+1697 583 flags = self.flags
+1698 584 if self._istext and flags & (4 | 32 | 256) == 32:
+1699 585 flags &= ~32
+1703 586 text = repr(self.pattern)[:200]
+1707 587 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1727 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1729 594 return True
+1732 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1734 596 return False
+1740 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1745 600 n = len(string)
+1747 602 text = text_of_str(string)
+1748 603 begin = str_start()
+1749 604 start = begin
+1750 605 end = begin + str_size(string)
+1751 606 if pos > 0:
+1752 607 start = begin + offset_of_index(string, i64(min(pos, n)))
+1757 608 if endpos < n:
+1758 609 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1763 615 if st is None:
+1765 616 return State(program, text, begin, start, end)
+1769 617 st.again(text, begin, start, end)
+1770 618 return st
+1773 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1778 600 n = len(string)
+1780 611 text = text_of_bytes(string)
+1781 612 begin = bytes_start()
+1782 613 start = begin + i64(max(0, min(pos, n)))
+1785 614 end = begin + i64(max(0, min(endpos, n)))
+1788 615 if st is None:
+1790 616 return State(program, text, begin, start, end)
+1794 617 st.again(text, begin, start, end)
+1795 618 return st
+1800 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1802 624 return part_of(string, a, b)
+1805 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1809 626 return string[int(a):int(b)]
+1814 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1820 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1827 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1834 633 return string[:0]
+1837 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1843 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1850 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1857 633 return string[:0]
+1862 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1864 638 if at < 0:
+1865 639 return -1
+1867 641 return int(index_of_offset(string, at))
+1870 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1872 638 if at < 0:
+1873 639 return -1
+1875 643 return int(at)
+1880 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1882 647 if len(parts) == 1:
+1883 648 return parts[0]
+1886 649 return like[:0].join(parts)
+1889 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1891 647 if len(parts) == 1:
+1892 648 return parts[0]
+1895 649 return like[:0].join(parts)
+1900 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1902 654 return s
+1905 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1909 656 return s.decode("latin-1")
+1914 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1916 661 return s
+1919 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1924 663 return s.encode("latin-1")
+1935 742 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
+1940 744 if isinstance(pattern, Pattern):
+1941 745 if flags != 0:
+1943 746 raise ValueError("cannot process flags argument with a compiled pattern")
+1946 747 return pattern
+1949 748 return _compile(pattern, flags)
+1959 783 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
+1963 784 for key in cache:
+1964 785 return key
+1967 786 raise KeyError("an empty cache")
+1972 789 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+1977 792 known = _strs.get((pattern, flags))
+1979 793 if known is not None:
+1980 794 return known
+1982 795 p = _make(pattern, pattern, flags)
+1983 796 if flags & SRE_FLAG_DEBUG == 0:
+1984 797 if len(_strs) >= _MAXCACHE:
+1986 799 del _strs[_oldest(_strs)]
+1989 800 _strs[(pattern, flags)] = p
+1991 801 return p
+1994 789 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+2000 803 text = pattern.decode("latin-1")
+2001 804 found = _bytes.get((text, flags))
+2003 805 if found is not None:
+2004 806 return found
+2006 807 q = _make(pattern, text, flags)
+2008 808 if flags & SRE_FLAG_DEBUG == 0:
+2009 809 if len(_bytes) >= _MAXCACHE:
+2011 810 del _bytes[_oldest(_bytes)]
+2015 811 _bytes[(text, flags)] = q
+2017 812 return q
+2021 815 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
+2026 816 p = parse(text, _is_text(pattern), flags)
+2028 817 code = make_code(p, flags)
+2029 818 if flags & SRE_FLAG_DEBUG != 0:
+2030 819 print()
+2031 820 dis(code)
+2035 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 file re.impl.cpp ../../stdlib/re/__init__.py
-150 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
-155 402 n = len(string)
-158 403 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
-165 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
-170 402 n = len(string)
-173 403 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
-182 440 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
-186 444 out: list[Any] = []
-189 445 if self.groups <= 1:
-192 446 for text in self._findall_texts(string, pos, endpos):
-195 447 out.append(text)
-200 449 for groups in self._findall_groups(string, pos, endpos):
-203 450 out.append(groups)
-206 451 return out
-212 440 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
-216 444 out: list[Any] = []
-220 445 if self.groups <= 1:
-223 446 for text in self._findall_texts(string, pos, endpos):
-226 447 out.append(text)
-231 449 for groups in self._findall_groups(string, pos, endpos):
-234 450 out.append(groups)
-237 451 return out
-244 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
-249 529 template: _Template[AnyStr] | None = None
-253 530 if isinstance(repl, (str, bytes)):
-254 531 template = self._template(repl)
-256 532 st = self._state(string, 0, _FAR)
-257 533 out: list[AnyStr] = []
-258 534 last = st.begin
-259 535 n = 0
-280 536 while (count == 0 or n < count) and st.search():
-288 537 if last < st.start:
-289 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
-292 540 if template is None:
-293 541 if not isinstance(repl, (str, bytes)):
-295 543 out.append(repl(self._found(string, 0, _FAR, st)))
-301 545 out.append(template.literals[0])
-311 546 for k in range(len(template.groups)):
-324 547 i = template.groups[k]
-327 548 if i == 0:
-328 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-333 551 out.append(_marked(string, st, i - 1))
-337 552 out.append(template.literals[k + 1])
-344 547 i = template.groups[k]
-347 548 if i == 0:
-348 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-353 551 out.append(_marked(string, st, i - 1))
-357 552 out.append(template.literals[k + 1])
-363 553 n += 1
-364 554 last = st.ptr
-365 555 st.advance()
-368 557 if last < st.end:
-369 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
-372 559 self._left(st)
-373 560 return _joined(string, out), n
-380 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
-385 529 template: _Template[AnyStr] | None = None
-389 530 if isinstance(repl, (str, bytes)):
-390 531 template = self._template(repl)
-392 532 st = self._state(string, 0, _FAR)
-393 533 out: list[AnyStr] = []
-394 534 last = st.begin
-395 535 n = 0
-416 536 while (count == 0 or n < count) and st.search():
-424 537 if last < st.start:
-425 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
-428 540 if template is None:
-429 541 if not isinstance(repl, (str, bytes)):
-431 543 out.append(repl(self._found(string, 0, _FAR, st)))
-437 545 out.append(template.literals[0])
-447 546 for k in range(len(template.groups)):
-460 547 i = template.groups[k]
-463 548 if i == 0:
-464 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-469 551 out.append(_marked(string, st, i - 1))
-473 552 out.append(template.literals[k + 1])
-480 547 i = template.groups[k]
-483 548 if i == 0:
-484 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-489 551 out.append(_marked(string, st, i - 1))
-493 552 out.append(template.literals[k + 1])
-499 553 n += 1
-500 554 last = st.ptr
-501 555 st.advance()
-504 557 if last < st.end:
-505 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
-508 559 self._left(st)
-509 560 return _joined(string, out), n
-513 573 def __eq__(self, other: object) -> bool:
-515 574 if not isinstance(other, Pattern):
-516 575 return NotImplemented
-518 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
-523 573 def __eq__(self, other: object) -> bool:
-525 574 if not isinstance(other, Pattern):
-526 575 return NotImplemented
-528 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
-533 578 def __hash__(self) -> int:
-535 579 return hash(self.pattern) ^ self.flags
-539 578 def __hash__(self) -> int:
-541 579 return hash(self.pattern) ^ self.flags
-549 192 def _flags_text(flags: int) -> str:
-551 193 names: list[str] = []
-554 194 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
-570 196 if flags & value != 0:
-571 197 names.append(name)
-572 198 flags &= ~value
-578 199 if flags != 0:
-579 200 names.append(hex(flags))
-582 201 return "|".join(names)
-590 168 def __str__(self) -> str:
-592 169 return repr(self)
-596 165 def __repr__(self) -> str:
-599 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-610 128 from ._compiler import dis, make_code
-613 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-615 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-621 128 from ._compiler import dis, make_code
+149 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+154 402 n = len(string)
+157 403 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
+164 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+169 402 n = len(string)
+172 403 return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
+181 440 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
+185 444 out: list[Any] = []
+188 445 if self.groups <= 1:
+191 446 for text in self._findall_texts(string, pos, endpos):
+194 447 out.append(text)
+199 449 for groups in self._findall_groups(string, pos, endpos):
+202 450 out.append(groups)
+205 451 return out
+211 440 def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[Any]:
+215 444 out: list[Any] = []
+219 445 if self.groups <= 1:
+222 446 for text in self._findall_texts(string, pos, endpos):
+225 447 out.append(text)
+230 449 for groups in self._findall_groups(string, pos, endpos):
+233 450 out.append(groups)
+236 451 return out
+243 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+248 529 template: _Template[AnyStr] | None = None
+252 530 if isinstance(repl, (str, bytes)):
+253 531 template = self._template(repl)
+255 532 st = self._state(string, 0, _FAR)
+256 533 out: list[AnyStr] = []
+257 534 last = st.begin
+258 535 n = 0
+279 536 while (count == 0 or n < count) and st.search():
+287 537 if last < st.start:
+288 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
+291 540 if template is None:
+292 541 if not isinstance(repl, (str, bytes)):
+294 543 out.append(repl(self._found(string, 0, _FAR, st)))
+300 545 out.append(template.literals[0])
+310 546 for k in range(len(template.groups)):
+323 547 i = template.groups[k]
+326 548 if i == 0:
+327 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+332 551 out.append(_marked(string, st, i - 1))
+336 552 out.append(template.literals[k + 1])
+343 547 i = template.groups[k]
+346 548 if i == 0:
+347 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+352 551 out.append(_marked(string, st, i - 1))
+356 552 out.append(template.literals[k + 1])
+362 553 n += 1
+363 554 last = st.ptr
+364 555 st.advance()
+367 557 if last < st.end:
+368 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
+371 559 self._left(st)
+372 560 return _joined(string, out), n
+379 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+384 529 template: _Template[AnyStr] | None = None
+388 530 if isinstance(repl, (str, bytes)):
+389 531 template = self._template(repl)
+391 532 st = self._state(string, 0, _FAR)
+392 533 out: list[AnyStr] = []
+393 534 last = st.begin
+394 535 n = 0
+415 536 while (count == 0 or n < count) and st.search():
+423 537 if last < st.start:
+424 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
+427 540 if template is None:
+428 541 if not isinstance(repl, (str, bytes)):
+430 543 out.append(repl(self._found(string, 0, _FAR, st)))
+436 545 out.append(template.literals[0])
+446 546 for k in range(len(template.groups)):
+459 547 i = template.groups[k]
+462 548 if i == 0:
+463 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+468 551 out.append(_marked(string, st, i - 1))
+472 552 out.append(template.literals[k + 1])
+479 547 i = template.groups[k]
+482 548 if i == 0:
+483 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+488 551 out.append(_marked(string, st, i - 1))
+492 552 out.append(template.literals[k + 1])
+498 553 n += 1
+499 554 last = st.ptr
+500 555 st.advance()
+503 557 if last < st.end:
+504 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
+507 559 self._left(st)
+508 560 return _joined(string, out), n
+512 573 def __eq__(self, other: object) -> bool:
+514 574 if not isinstance(other, Pattern):
+515 575 return NotImplemented
+517 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
+522 573 def __eq__(self, other: object) -> bool:
+524 574 if not isinstance(other, Pattern):
+525 575 return NotImplemented
+527 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
+532 578 def __hash__(self) -> int:
+534 579 return hash(self.pattern) ^ self.flags
+538 578 def __hash__(self) -> int:
+540 579 return hash(self.pattern) ^ self.flags
+548 192 def _flags_text(flags: int) -> str:
+550 193 names: list[str] = []
+553 194 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
+569 196 if flags & value != 0:
+570 197 names.append(name)
+571 198 flags &= ~value
+577 199 if flags != 0:
+578 200 names.append(hex(flags))
+581 201 return "|".join(names)
+589 168 def __str__(self) -> str:
+591 169 return repr(self)
+595 165 def __repr__(self) -> str:
+598 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
+609 128 from ._compiler import dis, make_code
+612 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
+614 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+620 128 from ._compiler import dis, make_code
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 50 380 def _floor(x: float, /) -> int: ...
@@ -7470,511 +7474,511 @@ file tomllib._parser.impl.cpp ../../stdlib/tomllib/_parser.py
 115 198 self._pending_flags.clear()
 119 200 def unset_all(self, key):
 125 201 cont = self._flags
-136 202 for k in key[:-1]:
-145 203 if k not in cont:
-148 204 return
-151 205 cont = cont[k]["nested"]
-157 206 cont.pop(key[-1], None)
-163 208 def set(self, key, flag, *, recursive):  # noqa: A003
-168 209 cont = self._flags
-180 210 key_parent, key_stem = key[:-1], key[-1]
-191 211 for k in key_parent:
-198 212 if k not in cont:
-202 213 cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
-215 214 cont = cont[k]["nested"]
-222 215 if key_stem not in cont:
-226 216 cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
-240 217 cont[key_stem]["recursive_flags" if recursive else "flags"].add(flag)
-248 219 def is_(self, key, flag):
-252 220 if not key:
-263 221 return False  # document root has no flags
-265 222 cont = self._flags
-274 223 for k in key[:-1]:
-283 224 if k not in cont:
-286 225 return False
-288 226 inner_cont = cont[k]
-291 227 if flag in inner_cont["recursive_flags"]:
-296 228 return True
-298 229 cont = inner_cont["nested"]
-302 230 key_stem = key[-1]
-306 231 if key_stem in cont:
-309 232 cont = cont[key_stem]
-311 233 return flag in cont["flags"] or flag in cont["recursive_flags"]
-326 234 return False
-330 238 def __init__(self) -> None:
-334 240 self.dict: dict[str, Any] = {}
-338 242 def get_or_create_nest(
-342 248 cont: Any = self.dict
-355 249 for k in key:
-362 250 if k not in cont:
-366 251 cont[k] = {}
-369 252 cont = cont[k]
-372 253 if access_lists and isinstance(cont, list):
-375 254 cont = cont[-1]
-382 255 if not isinstance(cont, dict):
-391 256 raise KeyError("There is no nest behind this key")
-396 257 return cont
-400 259 def append_nest_to_list(self, key):
-404 260 cont = self.get_or_create_nest(key[:-1])
-413 261 last_key = key[-1]
-421 262 if last_key in cont:
-424 263 list_ = cont[last_key]
-425 264 if not isinstance(list_, list):
-427 265 raise KeyError("An object other than list found behind this key")
-431 266 list_.append({})
-436 268 cont[last_key] = [{}]
-444 272 def __init__(self) -> None:
-448 273 self.data = NestedDict()
-449 274 self.flags = Flags()
-470 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-553 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-559 97 """Parse TOML from a binary file object."""
-561 98 b = fp.read()
-562 99 try:
-564 100 s = b.decode()
-l 563 566
-570 102 raise TypeError(
-l 567 575
-577 105 return loads(s, parse_float=parse_float)
-583 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-591 109 """Parse TOML from a string."""
-600 113 try:
-601 114 src = s.replace("\r\n", "\n")
-l 601 602
-606 116 raise TypeError(
-l 603 610
-611 119 pos = 0
-612 120 out = Output()
-613 121 header: Any = ()
-614 122 parse_float = make_safe_parse_float(parse_float)
-617 126 while True:
-619 128 pos = skip_chars(src, pos, TOML_WS)
-621 138 try:
-623 139 char = src[pos]
-l 622 625
-626 141 break
-l 626 627
-628 138 try:
-633 142 if char == "\n":
-635 143 pos += 1
-636 144 continue
-654 145 if char in KEY_INITIAL_CHARS:
-658 146 pos = key_value_rule(src, pos, out, header, parse_float)
-660 147 pos = skip_chars(src, pos, TOML_WS)
-675 148 elif char == "[":
-678 149 try:
-680 150 second_char: str | None = src[pos + 1]
-l 679 689
-690 152 second_char = None
-l 690 691
-693 153 out.flags.finalize_pending()
-699 154 if second_char == "[":
-701 155 pos, header = create_list_rule(src, pos, out)
-710 157 pos, header = create_dict_rule(src, pos, out)
-719 158 pos = skip_chars(src, pos, TOML_WS)
-724 159 elif char != "#":
-727 160 raise TOMLDecodeError("Invalid statement", src, pos)
-737 163 pos = skip_comment(src, pos)
-739 166 try:
-741 167 char = src[pos]
-l 740 743
-744 169 break
-l 744 745
-746 166 try:
-752 170 if char != "\n":
-757 172 "Expected newline or end of document after a statement", src, pos
-758 171 raise TOMLDecodeError(
-762 172 "Expected newline or end of document after a statement", src, pos
-763 171 raise TOMLDecodeError(
-765 174 pos += 1
-770 176 return out.data.dict
-780 277 def skip_chars(src, pos, chars):
-784 278 try:
-787 279 while src[pos] in chars:
-794 280 pos += 1
-l 785 797
-l 798 798
-799 283 return pos
-803 286 def skip_until(
-810 294 try:
-816 295 new_pos = src.index(expect, pos)
-l 815 818
-820 297 new_pos = len(src)
-824 298 if error_on_eof:
-827 299 raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
-l 819 837
-843 301 if not error_on.isdisjoint(src[pos:new_pos]):
-852 302 while src[pos] not in error_on:
-858 303 pos += 1
-861 304 raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
-872 305 return new_pos
-876 308 def skip_comment(src, pos):
-881 309 try:
-883 310 char: str | None = src[pos]
-l 882 890
-891 312 char = None
-l 891 892
-893 313 if char == "#":
-897 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
-898 314 return skip_until(
-899 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
-901 314 return skip_until(
-903 317 return pos
-907 320 def skip_comments_and_array_ws(src, pos):
-911 321 while True:
-913 322 pos_before_skip = pos
-914 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-916 324 pos = skip_comment(src, pos)
-919 325 if pos == pos_before_skip:
-921 326 return pos
-924 321 while True:
-928 329 def create_dict_rule(src, pos, out):
-943 330 pos += 1  # Skip "["
-949 331 pos = skip_chars(src, pos, TOML_WS)
-951 332 pos, key = parse_key(src, pos)
-959 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
-987 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
-997 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-1005 337 try:
-1007 338 out.data.get_or_create_nest(key)
-l 1006 1010
-1012 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1011 1018
-1024 342 if not src.startswith("]", pos):
-1031 344 "Expected ']' at the end of a table declaration", src, pos
-1032 343 raise TOMLDecodeError(
-1036 344 "Expected ']' at the end of a table declaration", src, pos
-1037 343 raise TOMLDecodeError(
-1040 346 return pos + 1, key
-1045 349 def create_list_rule(src, pos, out):
-1059 350 pos += 2  # Skip "[["
-1066 351 pos = skip_chars(src, pos, TOML_WS)
-1068 352 pos, key = parse_key(src, pos)
-1076 354 if out.flags.is_(key, Flags.FROZEN):
-1088 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1098 357 out.flags.unset_all(key)
-1104 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
-1112 360 try:
-1114 361 out.data.append_nest_to_list(key)
-l 1113 1120
-1122 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1121 1128
-1135 365 if not src.startswith("]]", pos):
-1142 367 "Expected ']]' at the end of an array declaration", src, pos
-1143 366 raise TOMLDecodeError(
-1147 367 "Expected ']]' at the end of an array declaration", src, pos
-1148 366 raise TOMLDecodeError(
-1151 369 return pos + 2, key
-1155 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1167 372 def key_value_rule(
-1185 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1217 376 key_parent, key_stem = key[:-1], key[-1]
-1223 377 abs_key_parent = header + key_parent
-1226 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-1247 380 for cont_key in relative_path_cont_keys:
-1255 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
-1270 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
-1281 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
-1301 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
-1317 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1319 389 raise TOMLDecodeError(
-1320 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
-1321 389 raise TOMLDecodeError(
-1329 393 try:
-1331 394 nest = out.data.get_or_create_nest(abs_key_parent)
-l 1330 1336
-1338 396 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1337 1344
-1347 397 if key_stem in nest:
-1351 398 raise TOMLDecodeError("Cannot overwrite a value", src, pos)
-1360 400 if isinstance(value, (dict, list)):
-1369 401 out.flags.set(header + key, Flags.FROZEN, recursive=True)
-1382 402 nest[key_stem] = value
-1383 403 return pos
-1387 406 def parse_key_value_pair(
-1391 409 pos, key = parse_key(src, pos)
-1405 410 try:
-1407 411 char: str | None = src[pos]
-l 1406 1414
-1415 413 char = None
-l 1415 1416
-1417 414 if char != "=":
-1419 415 raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
-1428 416 pos += 1
-1429 417 pos = skip_chars(src, pos, TOML_WS)
-1431 418 pos, value = parse_value(src, pos, parse_float)
-1437 419 return pos, key, value
-1441 422 def parse_key(src, pos):
-1445 423 pos, key_part = parse_key_part(src, pos)
-1456 424 key: Any = (key_part,)
-1457 425 pos = skip_chars(src, pos, TOML_WS)
-1458 426 while True:
-1460 427 try:
-1462 428 char: str | None = src[pos]
-l 1461 1469
-1470 430 char = None
-l 1470 1471
-1472 431 if char != ".":
-1473 432 return pos, key
-1476 433 pos += 1
-1477 434 pos = skip_chars(src, pos, TOML_WS)
-1479 435 pos, key_part = parse_key_part(src, pos)
-1485 436 key += (key_part,)
-1491 437 if len(key) > MAX_KEY_PARTS:
-1496 438 raise RecursionError(
-1500 441 pos = skip_chars(src, pos, TOML_WS)
-1503 426 while True:
-1507 444 def parse_key_part(src, pos):
-1511 445 try:
-1517 446 char: str | None = src[pos]
-l 1516 1524
-1525 448 char = None
-l 1525 1526
-1531 449 if char in BARE_KEY_CHARS:
-1536 450 start_pos = pos
-1537 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
-1540 452 return pos, src[start_pos:pos]
-1543 453 if char == "'":
-1545 454 return parse_literal_str(src, pos)
-1548 455 if char == '"':
-1550 456 return parse_one_line_basic_str(src, pos)
-1556 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
-1565 460 def parse_one_line_basic_str(src, pos):
-1569 461 pos += 1
-1571 462 return parse_basic_str(src, pos, multiline=False)
-1576 465 def parse_array(src, pos, parse_float):
-1582 466 pos += 1
-1588 467 array: list[Any] = []
-1590 469 pos = skip_comments_and_array_ws(src, pos)
-1593 470 if src.startswith("]", pos):
-1598 471 return pos + 1, array
-1601 472 while True:
-1603 473 pos, val = parse_value(src, pos, parse_float)
-1609 474 array.append(val)
-1610 475 pos = skip_comments_and_array_ws(src, pos)
-1613 477 c = src[pos : pos + 1]
-1618 478 if c == "]":
-1621 479 return pos + 1, array
-1626 480 if c != ",":
-1629 481 raise TOMLDecodeError("Unclosed array", src, pos)
-1636 482 pos += 1
-1638 484 pos = skip_comments_and_array_ws(src, pos)
-1641 485 if src.startswith("]", pos):
-1646 486 return pos + 1, array
-1650 472 while True:
-1654 489 def parse_inline_table(src, pos, parse_float):
-1664 490 pos += 1
-1680 491 nested_dict = NestedDict()
-1682 492 flags = Flags()
-1684 494 pos = skip_chars(src, pos, TOML_WS)
-1687 495 if src.startswith("}", pos):
-1692 496 return pos + 1, nested_dict.dict
-1698 497 while True:
-1700 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1711 499 key_parent, key_stem = key[:-1], key[-1]
-1719 500 if flags.is_(key, Flags.FROZEN):
-1730 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1739 502 try:
-1741 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-l 1740 1744
-1746 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1745 1752
-1755 506 if key_stem in nest:
-1759 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-1769 508 nest[key_stem] = value
-1770 509 pos = skip_chars(src, pos, TOML_WS)
-1772 510 c = src[pos : pos + 1]
-1776 511 if c == "}":
-1779 512 return pos + 1, nested_dict.dict
-1787 513 if c != ",":
-1790 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
-1799 515 if isinstance(value, (dict, list)):
-1808 516 flags.set(key, Flags.FROZEN, recursive=True)
-1818 517 pos += 1
-1819 518 pos = skip_chars(src, pos, TOML_WS)
-1822 497 while True:
-1826 521 def parse_basic_str_escape(
-1832 524 escape_id = src[pos : pos + 2]
-1840 525 pos += 2
-1855 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
-1872 529 if escape_id != "\\\n":
-1874 530 pos = skip_chars(src, pos, TOML_WS)
-1876 531 try:
-1878 532 char = src[pos]
-l 1877 1880
-1881 534 return pos, ""
-l 1881 1883
-1884 531 try:
-1888 535 if char != "\n":
-1891 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-1899 537 pos += 1
-1901 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-1903 539 return pos, ""
-1909 540 if escape_id == "\\u":
-1912 541 return parse_hex_char(src, pos, 4)
-1917 542 if escape_id == "\\U":
-1920 543 return parse_hex_char(src, pos, 8)
-1923 544 try:
-1925 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-l 1924 1932
-1935 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-l 1933 1941
-1942 544 try:
-1948 550 def parse_basic_str_escape_multiline(src, pos):
-1953 551 return parse_basic_str_escape(src, pos, multiline=True)
-1959 554 def parse_hex_char(src, pos, hex_len):
-1964 555 hex_str = src[pos : pos + hex_len]
-1974 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-1985 557 raise TOMLDecodeError("Invalid hex value", src, pos)
-1992 558 pos += hex_len
-1994 559 hex_int = int(str(hex_str), 16)
-2002 560 if not is_unicode_scalar_value(hex_int):
-2009 562 "Escaped character is not a Unicode scalar value", src, pos
-2010 561 raise TOMLDecodeError(
-2014 562 "Escaped character is not a Unicode scalar value", src, pos
-2015 561 raise TOMLDecodeError(
-2018 564 return pos, chr(hex_int)
-2024 567 def parse_literal_str(src, pos):
-2028 568 pos += 1  # Skip starting apostrophe
-2031 569 start_pos = pos
-2032 570 pos = skip_until(
-2035 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
-2041 576 def parse_multiline_str(src, pos, *, literal):
-2048 577 pos += 3
-2056 578 if src.startswith("\n", pos):
-2060 579 pos += 1
-2077 581 if literal:
-2079 582 delim = "'"
-2080 583 end_pos = skip_until(
-2083 590 result = src[pos:end_pos]
-2084 591 pos = end_pos + 3
-2086 593 delim = '"'
-2088 594 pos, result = parse_basic_str(src, pos, multiline=True)
-2098 598 if not src.startswith(delim, pos):
-2101 599 return pos, result
-2103 600 pos += 1
-2106 601 if not src.startswith(delim, pos):
-2110 602 return pos, result + delim
-2113 603 pos += 1
-2115 604 return pos, result + (delim * 2)
-2121 607 def parse_basic_str(src, pos, *, multiline):
-2126 608 if multiline:
-2144 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2145 610 parse_escapes = parse_basic_str_escape_multiline
-g 2152
-2153 610 parse_escapes = parse_basic_str_escape_multiline
-2155 612 error_on = ILLEGAL_BASIC_STR_CHARS
-2156 613 parse_escapes = parse_basic_str_escape
-g 2164
-2165 613 parse_escapes = parse_basic_str_escape
-2169 614 result = ""
-2170 615 start_pos = pos
-2171 616 while True:
-2172 617 try:
-2174 618 char = src[pos]
-l 2173 2176
-2178 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
-l 2177 2184
-2192 621 if char == '"':
-2196 622 if not multiline:
-2199 623 return pos + 1, result + src[start_pos:pos]
-2206 624 if src.startswith('"""', pos):
-2211 625 return pos + 3, result + src[start_pos:pos]
-2216 626 pos += 1
-2217 627 continue
-2225 628 if char == "\\":
-2228 629 result += src[start_pos:pos]
-2231 630 pos, parsed_escape = parse_escapes(src, pos)
-2237 631 result += parsed_escape
-2238 632 start_pos = pos
-2239 633 continue
-2243 634 if char in error_on:
-2247 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-2257 636 pos += 1
-2259 616 while True:
-2263 639 def parse_value(  # noqa: C901
-2271 642 try:
-2292 643 char: str | None = src[pos]
-l 2291 2299
-2300 645 char = None
-l 2300 2301
-2303 650 if char == '"':
-2306 651 if src.startswith('"""', pos):
-2311 652 return parse_multiline_str(src, pos, literal=False)
-2316 653 return parse_one_line_basic_str(src, pos)
-2321 656 if char == "'":
-2324 657 if src.startswith("'''", pos):
-2329 658 return parse_multiline_str(src, pos, literal=True)
-2334 659 return parse_literal_str(src, pos)
-2338 662 if char == "t":
-2341 663 if src.startswith("true", pos):
-2346 664 return pos + 4, True
-2350 665 if char == "f":
-2353 666 if src.startswith("false", pos):
-2358 667 return pos + 5, False
-2363 670 if char == "[":
-2365 671 return parse_array(src, pos, parse_float)
-2370 674 if char == "{":
-2372 675 return parse_inline_table(src, pos, parse_float)
-2378 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-2383 679 if datetime_match:
-2384 680 try:
-2386 681 datetime_obj = match_to_datetime(datetime_match)
-l 2385 2393
-2395 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
-l 2394 2401
-2403 684 return datetime_match.end(), datetime_obj
-2408 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-2413 686 if localtime_match:
-2415 687 return localtime_match.end(), match_to_localtime(localtime_match)
-2425 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-2430 693 if number_match:
-2432 694 return number_match.end(), match_to_number(number_match, parse_float)
-2441 697 first_three = src[pos : pos + 3]
-2446 698 if first_three in {"inf", "nan"}:
-2452 699 return pos + 3, parse_float(first_three)
-2457 700 first_four = src[pos : pos + 4]
-2462 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-2470 702 return pos + 4, parse_float(first_four)
-2476 704 raise TOMLDecodeError("Invalid value", src, pos)
-2485 707 def is_unicode_scalar_value(codepoint):
-2490 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
-2509 723 def safe_parse_float(float_str):
-2513 724 float_value = parse_float(float_str)
-2517 725 if isinstance(float_value, (dict, list)):
-2526 726 raise ValueError("parse_float must not return dicts or lists")
-2529 727 return float_value
-2539 711 def make_safe_parse_float(parse_float):
-2545 720 if parse_float is float:
-2550 721 return float
-2555 723 def safe_parse_float(float_str):
-2559 729 return safe_parse_float
-g 2564
-2570 8 import re
-2579 11 from ._re import (
-2580 0 
-2595 20 TYPE_CHECKING = False
-2599 21 if TYPE_CHECKING:
-2603 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2606 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2609 2613
-l 2614 2617
-2629 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2634 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2639 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2640 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2643 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2646 45 TOML_WS = frozenset(" \t")
-2650 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2657 47 BARE_KEY_CHARS = frozenset(
-2662 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2667 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2671 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2677 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2682 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2688 183 FROZEN = 0
-2691 186 EXPLICIT_NEST = 1
-2697 8 import re
+135 202 for k in key[:-1]:
+142 203 if k not in cont:
+145 204 return
+148 205 cont = cont[k]["nested"]
+154 206 cont.pop(key[-1], None)
+160 208 def set(self, key, flag, *, recursive):  # noqa: A003
+165 209 cont = self._flags
+176 210 key_parent, key_stem = key[:-1], key[-1]
+187 211 for k in key_parent:
+192 212 if k not in cont:
+196 213 cont[k] = {"flags": set(), "recursive_flags": set(), "nested": {}}
+209 214 cont = cont[k]["nested"]
+216 215 if key_stem not in cont:
+220 216 cont[key_stem] = {"flags": set(), "recursive_flags": set(), "nested": {}}
+234 217 cont[key_stem]["recursive_flags" if recursive else "flags"].add(flag)
+242 219 def is_(self, key, flag):
+246 220 if not key:
+257 221 return False  # document root has no flags
+259 222 cont = self._flags
+268 223 for k in key[:-1]:
+275 224 if k not in cont:
+278 225 return False
+280 226 inner_cont = cont[k]
+283 227 if flag in inner_cont["recursive_flags"]:
+288 228 return True
+290 229 cont = inner_cont["nested"]
+294 230 key_stem = key[-1]
+298 231 if key_stem in cont:
+301 232 cont = cont[key_stem]
+303 233 return flag in cont["flags"] or flag in cont["recursive_flags"]
+318 234 return False
+322 238 def __init__(self) -> None:
+326 240 self.dict: dict[str, Any] = {}
+330 242 def get_or_create_nest(
+334 248 cont: Any = self.dict
+347 249 for k in key:
+352 250 if k not in cont:
+356 251 cont[k] = {}
+359 252 cont = cont[k]
+362 253 if access_lists and isinstance(cont, list):
+365 254 cont = cont[-1]
+372 255 if not isinstance(cont, dict):
+381 256 raise KeyError("There is no nest behind this key")
+386 257 return cont
+390 259 def append_nest_to_list(self, key):
+394 260 cont = self.get_or_create_nest(key[:-1])
+403 261 last_key = key[-1]
+411 262 if last_key in cont:
+414 263 list_ = cont[last_key]
+415 264 if not isinstance(list_, list):
+417 265 raise KeyError("An object other than list found behind this key")
+421 266 list_.append({})
+426 268 cont[last_key] = [{}]
+434 272 def __init__(self) -> None:
+438 273 self.data = NestedDict()
+439 274 self.flags = Flags()
+460 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+543 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+549 97 """Parse TOML from a binary file object."""
+551 98 b = fp.read()
+552 99 try:
+554 100 s = b.decode()
+l 553 556
+560 102 raise TypeError(
+l 557 565
+567 105 return loads(s, parse_float=parse_float)
+573 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+581 109 """Parse TOML from a string."""
+590 113 try:
+591 114 src = s.replace("\r\n", "\n")
+l 591 592
+596 116 raise TypeError(
+l 593 600
+601 119 pos = 0
+602 120 out = Output()
+603 121 header: Any = ()
+604 122 parse_float = make_safe_parse_float(parse_float)
+607 126 while True:
+609 128 pos = skip_chars(src, pos, TOML_WS)
+611 138 try:
+613 139 char = src[pos]
+l 612 615
+616 141 break
+l 616 617
+618 138 try:
+623 142 if char == "\n":
+625 143 pos += 1
+626 144 continue
+644 145 if char in KEY_INITIAL_CHARS:
+648 146 pos = key_value_rule(src, pos, out, header, parse_float)
+650 147 pos = skip_chars(src, pos, TOML_WS)
+665 148 elif char == "[":
+668 149 try:
+670 150 second_char: str | None = src[pos + 1]
+l 669 679
+680 152 second_char = None
+l 680 681
+683 153 out.flags.finalize_pending()
+689 154 if second_char == "[":
+691 155 pos, header = create_list_rule(src, pos, out)
+700 157 pos, header = create_dict_rule(src, pos, out)
+709 158 pos = skip_chars(src, pos, TOML_WS)
+714 159 elif char != "#":
+717 160 raise TOMLDecodeError("Invalid statement", src, pos)
+727 163 pos = skip_comment(src, pos)
+729 166 try:
+731 167 char = src[pos]
+l 730 733
+734 169 break
+l 734 735
+736 166 try:
+742 170 if char != "\n":
+747 172 "Expected newline or end of document after a statement", src, pos
+748 171 raise TOMLDecodeError(
+752 172 "Expected newline or end of document after a statement", src, pos
+753 171 raise TOMLDecodeError(
+755 174 pos += 1
+760 176 return out.data.dict
+770 277 def skip_chars(src, pos, chars):
+774 278 try:
+777 279 while src[pos] in chars:
+784 280 pos += 1
+l 775 787
+l 788 788
+789 283 return pos
+793 286 def skip_until(
+800 294 try:
+806 295 new_pos = src.index(expect, pos)
+l 805 808
+810 297 new_pos = len(src)
+814 298 if error_on_eof:
+817 299 raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
+l 809 827
+833 301 if not error_on.isdisjoint(src[pos:new_pos]):
+842 302 while src[pos] not in error_on:
+848 303 pos += 1
+851 304 raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
+862 305 return new_pos
+866 308 def skip_comment(src, pos):
+871 309 try:
+873 310 char: str | None = src[pos]
+l 872 880
+881 312 char = None
+l 881 882
+883 313 if char == "#":
+887 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
+888 314 return skip_until(
+889 315 src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
+891 314 return skip_until(
+893 317 return pos
+897 320 def skip_comments_and_array_ws(src, pos):
+901 321 while True:
+903 322 pos_before_skip = pos
+904 323 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+906 324 pos = skip_comment(src, pos)
+909 325 if pos == pos_before_skip:
+911 326 return pos
+914 321 while True:
+918 329 def create_dict_rule(src, pos, out):
+933 330 pos += 1  # Skip "["
+939 331 pos = skip_chars(src, pos, TOML_WS)
+941 332 pos, key = parse_key(src, pos)
+949 334 if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
+977 335 raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
+987 336 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+995 337 try:
+997 338 out.data.get_or_create_nest(key)
+l 996 1000
+1002 340 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1001 1008
+1014 342 if not src.startswith("]", pos):
+1021 344 "Expected ']' at the end of a table declaration", src, pos
+1022 343 raise TOMLDecodeError(
+1026 344 "Expected ']' at the end of a table declaration", src, pos
+1027 343 raise TOMLDecodeError(
+1030 346 return pos + 1, key
+1035 349 def create_list_rule(src, pos, out):
+1049 350 pos += 2  # Skip "[["
+1056 351 pos = skip_chars(src, pos, TOML_WS)
+1058 352 pos, key = parse_key(src, pos)
+1066 354 if out.flags.is_(key, Flags.FROZEN):
+1078 355 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1088 357 out.flags.unset_all(key)
+1094 359 out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
+1102 360 try:
+1104 361 out.data.append_nest_to_list(key)
+l 1103 1110
+1112 363 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1111 1118
+1125 365 if not src.startswith("]]", pos):
+1132 367 "Expected ']]' at the end of an array declaration", src, pos
+1133 366 raise TOMLDecodeError(
+1137 367 "Expected ']]' at the end of an array declaration", src, pos
+1138 366 raise TOMLDecodeError(
+1141 369 return pos + 2, key
+1145 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+1157 372 def key_value_rule(
+1175 375 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1206 376 key_parent, key_stem = key[:-1], key[-1]
+1212 377 abs_key_parent = header + key_parent
+1215 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
+1236 380 for cont_key in relative_path_cont_keys:
+1242 382 if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
+1257 383 raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
+1268 386 out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
+1288 388 if out.flags.is_(abs_key_parent, Flags.FROZEN):
+1304 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+1306 389 raise TOMLDecodeError(
+1307 390 f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+1308 389 raise TOMLDecodeError(
+1316 393 try:
+1318 394 nest = out.data.get_or_create_nest(abs_key_parent)
+l 1317 1323
+1325 396 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1324 1331
+1334 397 if key_stem in nest:
+1338 398 raise TOMLDecodeError("Cannot overwrite a value", src, pos)
+1347 400 if isinstance(value, (dict, list)):
+1356 401 out.flags.set(header + key, Flags.FROZEN, recursive=True)
+1368 402 nest[key_stem] = value
+1369 403 return pos
+1373 406 def parse_key_value_pair(
+1377 409 pos, key = parse_key(src, pos)
+1391 410 try:
+1393 411 char: str | None = src[pos]
+l 1392 1400
+1401 413 char = None
+l 1401 1402
+1403 414 if char != "=":
+1405 415 raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
+1414 416 pos += 1
+1415 417 pos = skip_chars(src, pos, TOML_WS)
+1417 418 pos, value = parse_value(src, pos, parse_float)
+1423 419 return pos, key, value
+1427 422 def parse_key(src, pos):
+1431 423 pos, key_part = parse_key_part(src, pos)
+1442 424 key: Any = (key_part,)
+1443 425 pos = skip_chars(src, pos, TOML_WS)
+1444 426 while True:
+1446 427 try:
+1448 428 char: str | None = src[pos]
+l 1447 1455
+1456 430 char = None
+l 1456 1457
+1458 431 if char != ".":
+1459 432 return pos, key
+1462 433 pos += 1
+1463 434 pos = skip_chars(src, pos, TOML_WS)
+1465 435 pos, key_part = parse_key_part(src, pos)
+1471 436 key += (key_part,)
+1477 437 if len(key) > MAX_KEY_PARTS:
+1482 438 raise RecursionError(
+1486 441 pos = skip_chars(src, pos, TOML_WS)
+1489 426 while True:
+1493 444 def parse_key_part(src, pos):
+1497 445 try:
+1503 446 char: str | None = src[pos]
+l 1502 1510
+1511 448 char = None
+l 1511 1512
+1517 449 if char in BARE_KEY_CHARS:
+1522 450 start_pos = pos
+1523 451 pos = skip_chars(src, pos, BARE_KEY_CHARS)
+1526 452 return pos, src[start_pos:pos]
+1529 453 if char == "'":
+1531 454 return parse_literal_str(src, pos)
+1534 455 if char == '"':
+1536 456 return parse_one_line_basic_str(src, pos)
+1542 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
+1551 460 def parse_one_line_basic_str(src, pos):
+1555 461 pos += 1
+1557 462 return parse_basic_str(src, pos, multiline=False)
+1562 465 def parse_array(src, pos, parse_float):
+1568 466 pos += 1
+1574 467 array: list[Any] = []
+1576 469 pos = skip_comments_and_array_ws(src, pos)
+1579 470 if src.startswith("]", pos):
+1584 471 return pos + 1, array
+1587 472 while True:
+1589 473 pos, val = parse_value(src, pos, parse_float)
+1595 474 array.append(val)
+1596 475 pos = skip_comments_and_array_ws(src, pos)
+1599 477 c = src[pos : pos + 1]
+1604 478 if c == "]":
+1607 479 return pos + 1, array
+1612 480 if c != ",":
+1615 481 raise TOMLDecodeError("Unclosed array", src, pos)
+1622 482 pos += 1
+1624 484 pos = skip_comments_and_array_ws(src, pos)
+1627 485 if src.startswith("]", pos):
+1632 486 return pos + 1, array
+1636 472 while True:
+1640 489 def parse_inline_table(src, pos, parse_float):
+1650 490 pos += 1
+1666 491 nested_dict = NestedDict()
+1668 492 flags = Flags()
+1670 494 pos = skip_chars(src, pos, TOML_WS)
+1673 495 if src.startswith("}", pos):
+1678 496 return pos + 1, nested_dict.dict
+1684 497 while True:
+1686 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1697 499 key_parent, key_stem = key[:-1], key[-1]
+1705 500 if flags.is_(key, Flags.FROZEN):
+1716 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1725 502 try:
+1727 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
+l 1726 1730
+1732 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1731 1738
+1741 506 if key_stem in nest:
+1745 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
+1755 508 nest[key_stem] = value
+1756 509 pos = skip_chars(src, pos, TOML_WS)
+1758 510 c = src[pos : pos + 1]
+1762 511 if c == "}":
+1765 512 return pos + 1, nested_dict.dict
+1773 513 if c != ",":
+1776 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
+1785 515 if isinstance(value, (dict, list)):
+1794 516 flags.set(key, Flags.FROZEN, recursive=True)
+1804 517 pos += 1
+1805 518 pos = skip_chars(src, pos, TOML_WS)
+1808 497 while True:
+1812 521 def parse_basic_str_escape(
+1818 524 escape_id = src[pos : pos + 2]
+1826 525 pos += 2
+1841 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
+1858 529 if escape_id != "\\\n":
+1860 530 pos = skip_chars(src, pos, TOML_WS)
+1862 531 try:
+1864 532 char = src[pos]
+l 1863 1866
+1867 534 return pos, ""
+l 1867 1869
+1870 531 try:
+1874 535 if char != "\n":
+1877 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+1885 537 pos += 1
+1887 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+1889 539 return pos, ""
+1895 540 if escape_id == "\\u":
+1898 541 return parse_hex_char(src, pos, 4)
+1903 542 if escape_id == "\\U":
+1906 543 return parse_hex_char(src, pos, 8)
+1909 544 try:
+1911 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+l 1910 1918
+1921 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+l 1919 1927
+1928 544 try:
+1934 550 def parse_basic_str_escape_multiline(src, pos):
+1939 551 return parse_basic_str_escape(src, pos, multiline=True)
+1945 554 def parse_hex_char(src, pos, hex_len):
+1950 555 hex_str = src[pos : pos + hex_len]
+1960 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
+1971 557 raise TOMLDecodeError("Invalid hex value", src, pos)
+1978 558 pos += hex_len
+1980 559 hex_int = int(str(hex_str), 16)
+1988 560 if not is_unicode_scalar_value(hex_int):
+1995 562 "Escaped character is not a Unicode scalar value", src, pos
+1996 561 raise TOMLDecodeError(
+2000 562 "Escaped character is not a Unicode scalar value", src, pos
+2001 561 raise TOMLDecodeError(
+2004 564 return pos, chr(hex_int)
+2010 567 def parse_literal_str(src, pos):
+2014 568 pos += 1  # Skip starting apostrophe
+2017 569 start_pos = pos
+2018 570 pos = skip_until(
+2021 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
+2027 576 def parse_multiline_str(src, pos, *, literal):
+2034 577 pos += 3
+2042 578 if src.startswith("\n", pos):
+2046 579 pos += 1
+2063 581 if literal:
+2065 582 delim = "'"
+2066 583 end_pos = skip_until(
+2069 590 result = src[pos:end_pos]
+2070 591 pos = end_pos + 3
+2072 593 delim = '"'
+2074 594 pos, result = parse_basic_str(src, pos, multiline=True)
+2084 598 if not src.startswith(delim, pos):
+2087 599 return pos, result
+2089 600 pos += 1
+2092 601 if not src.startswith(delim, pos):
+2096 602 return pos, result + delim
+2099 603 pos += 1
+2101 604 return pos, result + (delim * 2)
+2107 607 def parse_basic_str(src, pos, *, multiline):
+2112 608 if multiline:
+2130 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2131 610 parse_escapes = parse_basic_str_escape_multiline
+g 2138
+2139 610 parse_escapes = parse_basic_str_escape_multiline
+2141 612 error_on = ILLEGAL_BASIC_STR_CHARS
+2142 613 parse_escapes = parse_basic_str_escape
+g 2150
+2151 613 parse_escapes = parse_basic_str_escape
+2155 614 result = ""
+2156 615 start_pos = pos
+2157 616 while True:
+2158 617 try:
+2160 618 char = src[pos]
+l 2159 2162
+2164 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
+l 2163 2170
+2178 621 if char == '"':
+2182 622 if not multiline:
+2185 623 return pos + 1, result + src[start_pos:pos]
+2192 624 if src.startswith('"""', pos):
+2197 625 return pos + 3, result + src[start_pos:pos]
+2202 626 pos += 1
+2203 627 continue
+2211 628 if char == "\\":
+2214 629 result += src[start_pos:pos]
+2217 630 pos, parsed_escape = parse_escapes(src, pos)
+2223 631 result += parsed_escape
+2224 632 start_pos = pos
+2225 633 continue
+2229 634 if char in error_on:
+2233 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
+2243 636 pos += 1
+2245 616 while True:
+2249 639 def parse_value(  # noqa: C901
+2257 642 try:
+2278 643 char: str | None = src[pos]
+l 2277 2285
+2286 645 char = None
+l 2286 2287
+2289 650 if char == '"':
+2292 651 if src.startswith('"""', pos):
+2297 652 return parse_multiline_str(src, pos, literal=False)
+2302 653 return parse_one_line_basic_str(src, pos)
+2307 656 if char == "'":
+2310 657 if src.startswith("'''", pos):
+2315 658 return parse_multiline_str(src, pos, literal=True)
+2320 659 return parse_literal_str(src, pos)
+2324 662 if char == "t":
+2327 663 if src.startswith("true", pos):
+2332 664 return pos + 4, True
+2336 665 if char == "f":
+2339 666 if src.startswith("false", pos):
+2344 667 return pos + 5, False
+2349 670 if char == "[":
+2351 671 return parse_array(src, pos, parse_float)
+2356 674 if char == "{":
+2358 675 return parse_inline_table(src, pos, parse_float)
+2364 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+2369 679 if datetime_match:
+2370 680 try:
+2372 681 datetime_obj = match_to_datetime(datetime_match)
+l 2371 2379
+2381 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
+l 2380 2387
+2389 684 return datetime_match.end(), datetime_obj
+2394 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+2399 686 if localtime_match:
+2401 687 return localtime_match.end(), match_to_localtime(localtime_match)
+2411 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
+2416 693 if number_match:
+2418 694 return number_match.end(), match_to_number(number_match, parse_float)
+2427 697 first_three = src[pos : pos + 3]
+2432 698 if first_three in {"inf", "nan"}:
+2438 699 return pos + 3, parse_float(first_three)
+2443 700 first_four = src[pos : pos + 4]
+2448 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
+2456 702 return pos + 4, parse_float(first_four)
+2462 704 raise TOMLDecodeError("Invalid value", src, pos)
+2471 707 def is_unicode_scalar_value(codepoint):
+2476 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+2495 723 def safe_parse_float(float_str):
+2499 724 float_value = parse_float(float_str)
+2503 725 if isinstance(float_value, (dict, list)):
+2512 726 raise ValueError("parse_float must not return dicts or lists")
+2515 727 return float_value
+2525 711 def make_safe_parse_float(parse_float):
+2531 720 if parse_float is float:
+2534 721 return float
+2539 723 def safe_parse_float(float_str):
+2543 729 return safe_parse_float
+g 2548
+2554 8 import re
+2563 11 from ._re import (
+2564 0 
+2579 20 TYPE_CHECKING = False
+2583 21 if TYPE_CHECKING:
+2587 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2590 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2593 2597
+l 2598 2601
+2613 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2618 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2623 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2624 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2627 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2630 45 TOML_WS = frozenset(" \t")
+2634 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2641 47 BARE_KEY_CHARS = frozenset(
+2646 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2651 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2655 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2661 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2666 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2672 183 FROZEN = 0
+2675 186 EXPLICIT_NEST = 1
+2681 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 

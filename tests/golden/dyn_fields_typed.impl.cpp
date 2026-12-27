@@ -169,7 +169,8 @@ void Body::trace_fields(py::Tracer& t) const
 
 const py::GcType Body::gc_type{sizeof(Body), nullptr, nullptr, false, 0, &Body::descriptor};
 const py::Descriptor Body::descriptor{"Body", nullptr, &Body::gc_type, "__main__",
-        py::type_id("__main__", "Body"), py::Kind::Class, 0, py::object_offset_of<Body>};
+        py::type_id("__main__", "Body"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Body>};
 
 void Sys::trace_fields(py::Tracer& t) const
 {
@@ -182,7 +183,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void NB::trace_fields(py::Tracer& t) const
 {
@@ -192,7 +194,7 @@ void NB::trace_fields(py::Tracer& t) const
 const py::GcType NB::gc_type{sizeof(NB), nullptr, Base::gc_type.finalize, false, 0,
         &NB::descriptor};
 const py::Descriptor NB::descriptor{"NB", &Base::descriptor, &NB::gc_type, "__main__",
-        py::type_id("__main__", "NB"), py::Kind::Class, 0, py::object_offset_of<NB>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "NB"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<NB>, 1, py::ancestors<Base>};
 
 }  // namespace snk::dyn_fields_typed

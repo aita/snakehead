@@ -491,6 +491,16 @@ private:
 // The Int of a machine integer the compiler proved to be in the small range (Lexpr.int_value).
 SNAKEHEAD_INLINE constexpr Int small(std::int64_t v) { return Int::of_word(bigint::from_small(v)); }
 
+// -2**Bits <= v <= 2**Bits: what the copy of a loop for ints within a bound asks of each (compiler/ocaml/src/opt/bounds.ml).
+template <int Bits>
+SNAKEHEAD_INLINE constexpr bool within(std::int64_t v)
+{
+    return static_cast<std::uint64_t>(v) + (std::uint64_t{1} << Bits) <= std::uint64_t{2} << Bits;
+}
+// (a small int's word is twice it)
+template <int Bits>
+SNAKEHEAD_INLINE constexpr bool within(Int v) { return v.is_small() && within<Bits + 1>(static_cast<std::int64_t>(v.word())); }
+
 // Eager freeing (docs/design/integers.md section 7): the compiler gives back at once a big
 // integer that nothing holds any more. A small word or a constant (outside the heap) is left
 // alone, and so is the word of the value that replaced it (an operation that returned its

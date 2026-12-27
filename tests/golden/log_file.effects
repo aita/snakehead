@@ -405,7 +405,7 @@ _Pipe.__init__: noraise; noalloc
 _Pipe.write: noraise; may allocate: line 324 calls a function value, which may do anything
 pipe: noraise; may allocate: line 336 allocates a _Pipe object (it escapes: kept by a bound method at line 336)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc

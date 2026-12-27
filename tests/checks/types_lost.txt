@@ -1,41 +1,17 @@
-40 programs lose every type
+16 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
-dynamic_call_errors: iterating a tuple whose items have no one type
-dynamic_chained_assignment: a T made into an Any would be another object
-dynamic_class_call_errors: iterating a tuple whose items have no one type
-dynamic_class_names: iterating a tuple whose items have no one type
-dynamic_cpp: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
-dynamic_cpp_containers: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
+dynamic_class_names: an Any value where only T was seen
 dynamic_decorated_names: write Callable[[A, B], R] (from collections.abc)
-dynamic_delete_refused: iterating a tuple whose items have no one type
 dynamic_except_as_nested: e is unbound here: an except clause's `as` name is deleted at the end of the clause (CPython raises NameError); assign it to another variable inside the clause
 dynamic_generator_kwargs: an Any value where only T was seen
+dynamic_itertools_held: a T made into an Any would be another object
+dynamic_itertools_of_generators: a T made into an Any would be another object
 dynamic_operator_order: an Any value where only T was seen
 dynamic_paths_files: a T made into an Any would be copied
 dynamic_program_graph: a T made into an Any would be copied
-dynamic_random_choice: iterating a tuple whose items have no one type
-dynamic_spread_order: iterating a tuple whose items have no one type
-dynamic_std_functions: iterating a tuple whose items have no one type
 dynamic_unassigned_globals: A.__str__() reads module variable tag, which is assigned only later in the module's top: CPython raises NameError here (assign tag before this line)
-dynlists: a T made into an Any
 dynoverride: an Any value where only T was seen
-dynsigs: a T made into an Any
-dyntuple: an Any value where only T was seen
-enum_dynamic: an Any value where only T was seen
-lentlists: a T made into an Any
-lentlists_refusals: a T made into an Any
-log_dynamic: iterating a tuple whose items have no one type
-stdliblists: an Any value where only T was seen
-vm_dynamic_collections_hints: an Any value where only T was seen
-vm_dynamic_compat_limits: a T made into an Any would be copied
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
-vm_dynamic_int_enum: an Any value where only T was seen
-vm_dynamic_library: iterating a tuple whose items have no one type
-vm_dynamic_list_method_values: iterating a tuple whose items have no one type
-vm_dynamic_live: iterating a tuple whose items have no one type
 vm_dynamic_named_tuples: a T made into an Any would be copied
-vm_dynamic_sets: an empty set or dict needs a type: annotate the variable (s: set[int] = set())
-vm_dynamic_star_objects: iterating a tuple whose items have no one type
-vm_dynamic_std_iterables: iterating a tuple whose items have no one type
-vm_dynamic_str_enum: an Any value where only T was seen
+vm_dynamic_set_comprehensions: a T made into an Any would be copied
 vm_generator_kwargs_dynamic: an Any value where only T was seen

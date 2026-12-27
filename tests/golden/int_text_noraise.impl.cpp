@@ -395,6 +395,8 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->s);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 
 }  // namespace snk::int_text_noraise

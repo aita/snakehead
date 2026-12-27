@@ -199,7 +199,7 @@ SNK_SMALL void Custom::init_(str name, Int depth)
 {
     SNK_DEF("__init__", 62, void);
 
-    Polygon::init_(name, 5, "blue");
+    Polygon::init_(name, 5, "blue");  SNK_CHECK(63);
     py::set_field(this, &Custom::depth, &Custom::fields_set_, 0) = py::stored<Int>(this, depth);
 }
 
@@ -431,7 +431,8 @@ void Named::trace_fields(py::Tracer&) const {}
 
 const py::GcType Named::gc_type{sizeof(Named), nullptr, nullptr, false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", nullptr, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>};
 
 void Shape::trace_fields(py::Tracer& t) const
 {
@@ -524,7 +525,10 @@ void Base::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
 }
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
 void Derived::trace_fields(py::Tracer& t) const
 {
@@ -544,7 +548,10 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->parent);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+const py::GcType Node::gc_type{sizeof(Node), &py::trace_object<Node>, nullptr, false, 0,
+        &Node::descriptor};
+const py::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
+        py::type_id("__main__", "Node"), py::Kind::Class, 0, py::object_offset_of<Node>};
 
 void Leaf::trace_fields(py::Tracer& t) const
 {

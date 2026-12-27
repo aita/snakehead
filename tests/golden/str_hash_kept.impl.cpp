@@ -289,6 +289,9 @@ void Same::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Same, "Same", "__main__");
+const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
+        &Same::descriptor};
+const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__",
+        py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>};
 
 }  // namespace snk::str_hash_kept

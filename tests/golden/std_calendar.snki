@@ -5,4 +5,4 @@ class Marked(calendar.TextCalendar): heap
 def main() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, MemoryError, BaseException; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, RecursionError, UnicodeEncodeError, TypeError, AttributeError, KeyError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, calendar.IllegalMonthError, calendar.IllegalWeekdayError, KeyboardInterrupt, MemoryError, BaseException; may allocate
-cpp-interface a4de880f9787dab5a8620220772a8e72
+cpp-interface 95e86a325411cd76d6d036a31612459e

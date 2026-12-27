@@ -1,0 +1,10 @@
+gen: may raise RuntimeError; may allocate: line 5 is a generator, whose call allocates its frame
+keys: may raise RuntimeError; may allocate: line 12 is a generator, whose call allocates its frame
+items: may raise RuntimeError; may allocate: line 18 is a generator, whose call allocates its frame
+twice: noraise; may allocate: line 24 is a generator, whose call allocates its frame
+pairs: may raise RuntimeError; may allocate: line 29 is a generator, whose call allocates its frame
+grower: noraise; may allocate: line 35 is a generator, whose call allocates its frame
+walks: may raise RuntimeError; may allocate: line 42 creates a generator, which allocates its frame
+main: may raise ValueError, RuntimeError; may allocate: line 48 allocates a dict
+$init: may raise ValueError, RuntimeError; may allocate: line 71 calls main, which allocates a dict (line 48)
+$start: may raise ValueError, RuntimeError; may allocate: line 71 calls $init, which calls main, which allocates a dict (line 48)

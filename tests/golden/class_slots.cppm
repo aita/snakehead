@@ -158,13 +158,13 @@ struct Node : Object {
     py::member<Node<T>> next{};
 
     // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
-    void init_(T value, Node<T>* next = nullptr);
+    SNK_SMALL void init_(T value, Node<T>* next = nullptr);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L73: def __init__(self, value: T, next: "Node[T] | None" = None) -> None:
-template <class T> void Node<T>::init_(T value, Node<T>* next)
+template <class T> SNK_SMALL void Node<T>::init_(T value, Node<T>* next)
 {
     this->value = py::stored<T>(this, value);
     this->next = next;
@@ -179,7 +179,7 @@ template <class T> void Node<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Node<T>::gc_type{sizeof(Node<T>), &py::trace_object<Node<T>>,
         nullptr, false, 0, &Node<T>::descriptor};
 template <class T> const py::Descriptor Node<T>::descriptor{"Node", nullptr, &Node<T>::gc_type,
-        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Node"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Node<T>>};
 
 // L78: @dataclass

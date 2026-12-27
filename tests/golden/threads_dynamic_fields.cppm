@@ -111,7 +111,7 @@ inline const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_f
         snk_dyn_Node_methods_, 1, snk_dyn_Node_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Node>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a[0]))); },
         "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
 inline const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 

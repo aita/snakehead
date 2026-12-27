@@ -45,7 +45,7 @@ template <class T> void Vec<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Vec<T>::gc_type{sizeof(Vec<T>), &py::trace_object<Vec<T>>,
         nullptr, false, 0, &Vec<T>::descriptor};
 template <class T> const py::Descriptor Vec<T>::descriptor{"Vec", nullptr, &Vec<T>::gc_type,
-        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Vec"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Vec<T>>};
 // L11: def __init__(self, x: T) -> None:
 template <> void Vec<Int>::init_(Int x);
@@ -56,7 +56,7 @@ template <> Int Vec<Int>::twice();
 // L14: def twice(self) -> T:
 template <> double Vec<double>::twice();
 
-template <class T> T poly(T x);
+template <class T> SNK_SMALL T poly(T x);
 
 template <> inline Int poly<Int>(Int x)
 {
@@ -81,7 +81,7 @@ template <> inline std::int32_t poly<std::int32_t>(std::int32_t x)
 }
 
 // L18: def both[T: (int, float)](x: T) -> T:
-template <class T> T both(T x)
+template <class T> SNK_SMALL T both(T x)
 {
     SNK_DEF("both", 18, T);
 
@@ -91,7 +91,7 @@ template <class T> T both(T x)
 }
 
 // L22: def made[T: (int, float)](x: T) -> T:
-template <class T> T made(T x)
+template <class T> SNK_SMALL T made(T x)
 {
     SNK_DEF("made", 22, T);
 

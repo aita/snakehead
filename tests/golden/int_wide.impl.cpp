@@ -137,15 +137,35 @@ Int held(Int x, Box* box)
 
     std::int64_t a = static_cast<std::int64_t>(x.low_bits() & 9223372036854775807ULL);
     Int total = 0;
-    list<Int> kept;  SNK_ROOTS(box, total, kept);
-    for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
-        kept.append(Int(py::Wide(a) * a + i));
-        box->n = py::stored<Int>(box, Int(py::Wide(a) * i - py::Wide(a) * a - i));
-        total = py::own::add<1>(total, py::mod64(i, 3) != 0 ? Int(py::Wide(a) * a * i + 1)
-                : Int(py::floordiv(py::Wide(a) * i * 2, 5)));  SNK_KEEP(total);
+    list<Int> kept;
+            SNK_ROOTS(box, total, kept, (Int) total_2, (Int) snk_u, (Int) item_1, (Int) item_2);
+    // ints within these bounds: the loop in 64 bits; any other: the loop as written
+    if (py::within<27>(a) && py::within<61>(total)) {
+        std::int64_t a_2 = a;
+        Int total_2 = total;  SNK_KEEP(total_2);
+        for (std::int64_t i_2 = 0; i_2 < 300; i_2++) {  SNK_GC();
+            kept.append(py::small(a_2 * a_2 + i_2));
+            box->n = py::small(a_2 * i_2 - a_2 * a_2 - i_2);
+            total_2 += py::mod64(i_2, 3) != 0 ? Int(a_2 * a_2 * i_2 + 1)
+                    : py::small(py::floordiv64(a_2 * i_2 * 2, 5));  SNK_KEEP(total_2);
+        }
+        total = total_2;  SNK_KEEP(total);
+    } else {
+        for (std::int64_t i = 0; i < 300; i++) {  SNK_GC();
+            kept.append(Int(py::Wide(a) * a + i));
+            box->n = py::stored<Int>(box, Int(py::Wide(a) * i - py::Wide(a) * a - i));
+            total += py::mod64(i, 3) != 0 ? Int(py::Wide(a) * a * i + 1)
+                    : Int(py::floordiv(py::Wide(a) * i * 2, 5));  SNK_KEEP(total);
+        }
     }
-    py::print(py::len(kept), kept.unchecked(0), kept.unchecked(299), box->n,
-            py::list_sum(kept) % 1000000007);  SNK_DROP(box, kept); SNK_CHECK_GC(59);
+    // L59: print(len(kept), kept[0], kept[299], box.n, sum(kept) % 1000000007)
+    Int snk_u = py::len(kept);  SNK_KEEP(snk_u);
+    Int item_1{};
+    SNK_REQUIRE(kept.item(0, item_1), 59);  SNK_KEEP(item_1);
+    Int item_2{};
+    SNK_REQUIRE(kept.item(299, item_2), 59);  SNK_KEEP(item_2);
+    py::print(snk_u, item_1, item_2, box->n, py::list_sum(kept) % 1000000007);
+            SNK_DROP(box, kept); SNK_CHECK_GC(59);
     return total;
 }
 
@@ -290,7 +310,7 @@ void main()
     }
             SNK_DROP(values);
     // L91: print(triangle([1.0] * 40))
-    double triangle_1 = int_wide::triangle(list<double>{1.0} * 40);  SNK_CHECK_GC(91);
+    double triangle_1 = int_wide::triangle(list<double>::filled(40, 1.0));  SNK_CHECK_GC(91);
     py::print(triangle_1);  SNK_GC();
 }
 

@@ -731,6 +731,10 @@ JH(h_is_any)
         R[opA(ins)] = wi(same_typebox(x, y) == (op == DOp::Is));
         return 0;
     }
+    if (is_typebox(x) != is_typebox(y)) {
+        R[opA(ins)] = wi(op != DOp::Is);
+        return 0;
+    }
     const VClass *const c = script_class(x), *const d = script_class(y);
     if (c == nullptr || d == nullptr || c->namedtuple || d->namedtuple)
         return h_dyn(R, ins, im, ip, cell);
@@ -1426,6 +1430,11 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
             emit(ST_LOADI, pc).v[H_KI] = UNBOUND;
             now.drop(a);
             known[a] = false;
+            return true;
+        }
+        if (name == "omitted" && omitted_box.p != nullptr) {
+            emit(ST_LOADK, pc).v[H_P] = reinterpret_cast<std::uint64_t>(&omitted_box);
+            wrote_t(a);
             return true;
         }
         if (name == "bound") {

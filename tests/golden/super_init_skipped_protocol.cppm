@@ -45,6 +45,7 @@ struct Named : Object {
     py::SetBit name_set_bit_() const { return name_set_; }
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Named.name of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -68,6 +69,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -106,6 +109,7 @@ struct Labelled : Object {
     py::SetBit size_set_bit_() const { return size_set_; }
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // Labelled.name of a T that conforms, with its set bit where T's object may not have set it (item
@@ -143,6 +147,8 @@ struct Labelled_of final : Labelled {
     explicit Labelled_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -245,7 +251,7 @@ struct Later : Shown {
 };
 
 // L57: def show(n: Named) -> str:
-template <Named_protocol Named_n> str show(Named_n n)
+template <Named_protocol Named_n> SNK_SMALL str show(Named_n n)
 {
     SNK_DEF("show", 57, str);
 
@@ -255,7 +261,7 @@ template <Named_protocol Named_n> str show(Named_n n)
 }
 
 // L61: def rename(n: Named, to: str) -> None:
-template <Named_protocol Named_n> void rename(Named_n n, str to)
+template <Named_protocol Named_n> SNK_SMALL void rename(Named_n n, str to)
 {
     SNK_DEF("rename", 61, void);
 
@@ -263,7 +269,7 @@ template <Named_protocol Named_n> void rename(Named_n n, str to)
 }
 
 // L65: def both(x: Labelled) -> str:
-template <Labelled_protocol Labelled_x> str both(Labelled_x x)
+template <Labelled_protocol Labelled_x> SNK_SMALL str both(Labelled_x x)
 {
     SNK_DEF("both", 65, str);  SNK_ROOTS(x, (str) tmp_1, (str) value_1);
 
@@ -277,7 +283,7 @@ template <Labelled_protocol Labelled_x> str both(Labelled_x x)
 }
 
 // L69: def keep(x: Labelled) -> Named:
-template <Labelled_protocol Labelled_x> Named* keep(Labelled_x x)
+template <Labelled_protocol Labelled_x> SNK_SMALL Named* keep(Labelled_x x)
 {
     SNK_DEF("keep", 69, Named*);
 

@@ -211,8 +211,9 @@ inline const py::dyn::ClassTable snk_dyn_Token_{&Token::descriptor, snk_dyn_Toke
         [](Object* o) -> Any* { return &static_cast<Token*>(o)->dyn_attrs_; }, snk_dyn_Token_init_,
         3,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Token>(), a[0], a[1], a[2])));
-        }, "Token.__init__", 0, nullptr, 0, &py::dyn::clone_object<Token>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Token>(), a[0], a[1], a[2]))); }, "Token.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Token>};
 inline const bool snk_dyn_Token_registered_ = py::dyn::register_class(&snk_dyn_Token_);
 
 // the names of class Lexer for dynamic code (snakehead::dyn::ClassTable)
@@ -247,7 +248,7 @@ inline const py::dyn::ClassTable snk_dyn_Lexer_{&Lexer::descriptor, snk_dyn_Lexe
         [](Object* o) -> Any* { return &static_cast<Lexer*>(o)->dyn_attrs_; }, snk_dyn_Lexer_init_,
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Lexer>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Lexer>(), a0_))); },
         "Lexer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Lexer>};
 inline const bool snk_dyn_Lexer_registered_ = py::dyn::register_class(&snk_dyn_Lexer_);
 
@@ -293,7 +294,7 @@ inline const py::dyn::ClassTable snk_dyn_Parser_{&Parser::descriptor, snk_dyn_Pa
         snk_dyn_Parser_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Parser>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Parser>(), a0_))); },
         "Parser.__init__", 0, nullptr, 0, &py::dyn::clone_object<Parser>};
 inline const bool snk_dyn_Parser_registered_ = py::dyn::register_class(&snk_dyn_Parser_);
 

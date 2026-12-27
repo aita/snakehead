@@ -141,7 +141,7 @@ JOBS = [
     Job("front-end", PUSH, FORMAL, [
         *FRONT_END,
         *(py(f"tests/{t}.py") for t in (
-            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
+            "field_ranges_cost_test", "port_compiles_test", "spdx_test", "ci_test", "no_stdio_test", "formal_test", "fmt_test", "infer_test", "annotate_test", "reuse_test", "check_counts_test", "cli_test", "mypy_test", "demos_test", "header_depth_test")),
         py("-m", "unittest", "discover", "-s", "tests/cpython-compat"),
         # every check relations removed and every range they cut has its certificate, checked outside the compiler
         py("tests/certificates.py", "--programs"),
@@ -154,9 +154,12 @@ JOBS = [
         py("tests/parser/diff_test.py", "--stdlib"),
         py("tests/hir_json_test.py", "-j", "1", sharded=True),
         py("tests/marker_test.py"),
+        py("tests/flow_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
+        py("tests/whose_random_test.py", "--seeds", "0:100"),
+        py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
         py("tests/cpython_lib_test.py", "--listed"),
@@ -228,6 +231,7 @@ JOBS = [
         py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
         # the program's tests on the VM, and against its compiled C++
         py("tests/test_command_test.py"),
+        py("tests/pytested_test.py"),
     ]),
     Job("ffi-linux", PUSH, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
@@ -311,6 +315,8 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),
+        py("tests/generic_optional_random_test.py", "--seeds", "0:6", "--stress"),
         py("tests/escape_forms_test.py", "--build"),
     ]),
     Job("random-gcc", NIGHT, GCC, [
@@ -337,6 +343,7 @@ JOBS = [
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
         py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
+        py("tests/hash_seed_test.py", "--cc", "msvc", "--no-vm"),
         # (shvm with the image's clang++, which finds MSVC's libraries; of vm_test the REPL alone)
         py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
         py("tests/vm_test.py", "--repl"),

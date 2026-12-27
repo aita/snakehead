@@ -117,7 +117,7 @@ inline const py::dyn::ClassTable snk_dyn_Graph_{&Graph::descriptor, snk_dyn_Grap
         [](Object* o) -> Any* { return &static_cast<Graph*>(o)->dyn_attrs_; }, snk_dyn_Graph_init_,
         1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Graph>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Graph>(), a[0]))); },
         "Graph.__init__", 0, nullptr, 0, &py::dyn::clone_object<Graph>};
 inline const bool snk_dyn_Graph_registered_ = py::dyn::register_class(&snk_dyn_Graph_);
 
@@ -149,7 +149,7 @@ inline const py::dyn::DataField snk_dyn_P_data_[] = {
 inline const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
         snk_dyn_P_methods_, 2, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<P>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a[0], a[1]))); },
         "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
 inline const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
 

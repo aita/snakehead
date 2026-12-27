@@ -294,7 +294,10 @@ void Shape_::trace_fields(py::Tracer& t) const
     py::trace(t, this->_side);
 }
 
-SNK_CLASS_TABLES(Shape_, "_Shape", "__main__");
+const py::GcType Shape_::gc_type{sizeof(Shape_), &py::trace_object<Shape_>, nullptr, false, 0,
+        &Shape_::descriptor};
+const py::Descriptor Shape_::descriptor{"_Shape", nullptr, &Shape_::gc_type, "__main__",
+        py::type_id("__main__", "_Shape"), py::Kind::Class, 0, py::object_offset_of<Shape_>};
 
 void Shape_ZuZucorners::trace_fields(py::Tracer& t) const
 {

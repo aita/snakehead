@@ -49,7 +49,7 @@ struct Steps : Object {
     Any by_name(Int k, Any o = Any());
 
     // L40: def by_place(self, k, o=None):
-    Any by_place(Any k, Any o = Any());
+    Any by_place(Int k, Any o = Any());
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -111,8 +111,9 @@ inline const py::dyn::Method snk_dyn_Steps_methods_[] = {
         if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_name(a0_, a1_); }},
     {"by_place", snk_dyn_Steps_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
-        if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_place(a[0], a1_); }},
+         const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); return static_cast<Steps*>(o)->by_place(a0_, a1_); }},
 };
 inline const py::dyn::ClassTable snk_dyn_Steps_{&Steps::descriptor, nullptr, 0,
         snk_dyn_Steps_methods_, 2, nullptr, 0,

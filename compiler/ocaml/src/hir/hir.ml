@@ -473,7 +473,8 @@ and bkind =
   | WrapFixed of fixed  (** i32(x), wrap_i32(x): x modulo the width *)
   | GenOp of string
       (** a generator value's operation, the generator first: "next" (next(g)), "next_or"
-          (next(g, default)), "send", "throw", "close" *)
+          (next(g, default)), "send", "throw", "close"; "copy": a copy of it, or None where
+          another function made it than the second argument (itertools.tee) *)
   | Round  (** round(x) of a float: an int *)
   | RoundDigits of ty  (** round(x, n) of an int or a float (the type) *)
   | DivMod of ty  (** divmod(a, b) of ints or floats (the type) *)
@@ -1240,6 +1241,9 @@ let program_reflects = ref false
 (* A dataclass's stored fields in CPython's order (its InitVars left out). *)
 let dc_fields c = List.filter (fun f -> not f.fopts.finitvar) (generic_of c).dfields
 
+(* A field outside __init__ (init=False) with no default, which __post_init__ assigns (Defassign.check_meth) *)
+let by_post_init (f : field) = not f.fopts.finit && f.fdefault = None && f.fopts.ffactory = None && not f.fopts.finitvar
+
 (* Whether a dataclass field takes part in the generated __hash__: field(hash=...), else as it
    takes part in __eq__. *)
 let hash_field f = match f.fopts.fhash with Some h -> h | None -> f.fopts.fcompare
@@ -1505,6 +1509,19 @@ let stmt_blocks (s : stmt) =
   | Try (b, hs, o, f) -> (b :: List.map (fun h -> h.hbody) hs) @ [ o; f ]
   | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
   | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> []
+
+(* The statement with each of those blocks changed *)
+let map_blocks f (s : stmt) =
+  match s.s with
+  | If (c, a, b) -> { s with s = If (c, f a, f b) }
+  | While (c, b) -> { s with s = While (c, f b) }
+  | ForRange (v, x, y, step, b) -> { s with s = ForRange (v, x, y, step, f b) }
+  | ForList (v, x, b) -> { s with s = ForList (v, x, f b) }
+  | ForIter (v, x, b) -> { s with s = ForIter (v, x, f b) }
+  | With (m, v, enter, exit, b) -> { s with s = With (m, v, enter, exit, f b) }
+  | Try (b, hs, o, fin) -> { s with s = Try (f b, List.map (fun h -> { h with hbody = f h.hbody }) hs, f o, f fin) }
+  | Assign _ | SetField _ | SetIndex _ | AugLocal _ | AugField _ | AugIndex _ | Unpack _ | ExprStmt _ | Return _
+  | Break | Continue | Pass | Raise _ | Yield _ | YieldFrom _ | Await _ | SuperInit | BaseInit _ -> s
 
 (* The statements of the comprehensions in an expression (not those inside them, which are
    found from their own statements). *)

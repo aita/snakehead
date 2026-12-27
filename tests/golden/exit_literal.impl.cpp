@@ -173,12 +173,14 @@ void Quiet::trace_fields(py::Tracer&) const {}
 
 const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
 const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+        py::type_id("__main__", "Quiet"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Quiet>};
 
 void Loud::trace_fields(py::Tracer&) const {}
 
 const py::GcType Loud::gc_type{sizeof(Loud), nullptr, nullptr, false, 0, &Loud::descriptor};
 const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
-        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
+        py::type_id("__main__", "Loud"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Loud>};
 
 }  // namespace snk::exit_literal

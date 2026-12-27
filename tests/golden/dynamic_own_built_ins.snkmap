@@ -23,30 +23,30 @@ g 82
 83 14 print(f([1, 2]), max(3, 4), max is max)
 g 95
 96 14 print(f([1, 2]), max(3, 4), max is max)
-104 17 g = max
-g 113
-114 17 g = max
-119 18 h = min
-g 128
-129 18 h = min
-134 19 s = sorted
-g 141
-142 19 s = sorted
-148 20 l = len
-g 154
-155 20 l = len
-168 22 g(3, 5),
-170 23 h(3, 5),
-172 24 g([1, 2]),
-176 25 g(1, 2, 3),
-179 26 g([], default=4),
-183 27 g("a", "bb", key=len),
-g 191
-192 27 g("a", "bb", key=len),
-196 28 h(*[3, 1]),
-198 29 s([2, 1], reverse=True),
-206 30 l("ab"),
-208 21 print(
-213 38 print(call(g, 1, 2), call(h, [4, 2]), call(l, [1]))
-f 57 226 1 <module>
-230 0 
+103 17 g = max
+g 112
+113 17 g = max
+118 18 h = min
+g 127
+128 18 h = min
+133 19 s = sorted
+g 140
+141 19 s = sorted
+147 20 l = len
+g 153
+154 20 l = len
+167 22 g(3, 5),
+169 23 h(3, 5),
+171 24 g([1, 2]),
+175 25 g(1, 2, 3),
+178 26 g([], default=4),
+182 27 g("a", "bb", key=len),
+g 190
+191 27 g("a", "bb", key=len),
+195 28 h(*[3, 1]),
+197 29 s([2, 1], reverse=True),
+205 30 l("ab"),
+207 21 print(
+212 38 print(call(g, 1, 2), call(h, [4, 2]), call(l, [1]))
+f 57 225 1 <module>
+229 0 

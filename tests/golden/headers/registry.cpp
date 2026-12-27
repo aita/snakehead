@@ -83,6 +83,7 @@ void Player::trace_fields(py::Tracer& t) const
 const py::GcType Player::gc_type{sizeof(Player), &py::trace_object<Player>, nullptr, false, 0,
         &Player::descriptor};
 const py::Descriptor Player::descriptor{"registry.Player", nullptr, &Player::gc_type, "registry",
-        py::type_id("registry", "Player"), py::Kind::Class, 0, py::object_offset_of<Player>};
+        py::type_id("registry", "Player"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Player>};
 
 }  // namespace snk::registry

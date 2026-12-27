@@ -422,7 +422,10 @@ void Item::trace_fields(py::Tracer& t) const
     py::trace(t, this->weight);
 }
 
-SNK_CLASS_TABLES(Item, "Item", "__main__");
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
 
 void Inventory::trace_fields(py::Tracer& t) const
 {
@@ -436,7 +439,10 @@ void Inventory::trace_fields(py::Tracer& t) const
     py::trace(t, this->version);
 }
 
-SNK_CLASS_TABLES(Inventory, "Inventory", "__main__");
+const py::GcType Inventory::gc_type{sizeof(Inventory), &py::trace_object<Inventory>, nullptr, false,
+        0, &Inventory::descriptor};
+const py::Descriptor Inventory::descriptor{"Inventory", nullptr, &Inventory::gc_type, "__main__",
+        py::type_id("__main__", "Inventory"), py::Kind::Class, 0, py::object_offset_of<Inventory>};
 
 void Options::trace_fields(py::Tracer& t) const
 {
@@ -445,7 +451,10 @@ void Options::trace_fields(py::Tracer& t) const
     py::trace(t, this->title);
 }
 
-SNK_CLASS_TABLES(Options, "Options", "__main__");
+const py::GcType Options::gc_type{sizeof(Options), &py::trace_object<Options>, nullptr, false, 0,
+        &Options::descriptor};
+const py::Descriptor Options::descriptor{"Options", nullptr, &Options::gc_type, "__main__",
+        py::type_id("__main__", "Options"), py::Kind::Class, 0, py::object_offset_of<Options>};
 
 void Window::trace_fields(py::Tracer& t) const
 {
@@ -455,7 +464,10 @@ void Window::trace_fields(py::Tracer& t) const
     py::trace(t, this->visible);
 }
 
-SNK_CLASS_TABLES(Window, "Window", "__main__");
+const py::GcType Window::gc_type{sizeof(Window), &py::trace_object<Window>, nullptr, false, 0,
+        &Window::descriptor};
+const py::Descriptor Window::descriptor{"Window", nullptr, &Window::gc_type, "__main__",
+        py::type_id("__main__", "Window"), py::Kind::Class, 0, py::object_offset_of<Window>};
 
 void Account::trace_fields(py::Tracer& t) const
 {
@@ -464,7 +476,10 @@ void Account::trace_fields(py::Tracer& t) const
     py::trace(t, this->secret);
 }
 
-SNK_CLASS_TABLES(Account, "Account", "__main__");
+const py::GcType Account::gc_type{sizeof(Account), &py::trace_object<Account>, nullptr, false, 0,
+        &Account::descriptor};
+const py::Descriptor Account::descriptor{"Account", nullptr, &Account::gc_type, "__main__",
+        py::type_id("__main__", "Account"), py::Kind::Class, 0, py::object_offset_of<Account>};
 
 void Size::trace_fields(py::Tracer& t) const
 {
@@ -473,7 +488,10 @@ void Size::trace_fields(py::Tracer& t) const
     py::trace(t, this->unit);
 }
 
-SNK_CLASS_TABLES(Size, "Size", "__main__");
+const py::GcType Size::gc_type{sizeof(Size), &py::trace_object<Size>, nullptr, false, 0,
+        &Size::descriptor};
+const py::Descriptor Size::descriptor{"Size", nullptr, &Size::gc_type, "__main__",
+        py::type_id("__main__", "Size"), py::Kind::Class, 0, py::object_offset_of<Size>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -492,7 +510,10 @@ void Rgb::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Rgb, "Rgb", "__main__");
+const py::GcType Rgb::gc_type{sizeof(Rgb), &py::trace_object<Rgb>, nullptr, false, 0,
+        &Rgb::descriptor};
+const py::Descriptor Rgb::descriptor{"Rgb", nullptr, &Rgb::gc_type, "__main__",
+        py::type_id("__main__", "Rgb"), py::Kind::Class, 0, py::object_offset_of<Rgb>};
 
 void Seg::trace_fields(py::Tracer& t) const
 {

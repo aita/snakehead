@@ -19,20 +19,25 @@ exception Large
 (* a call that stays a call: its arguments, the test after it *)
 let call_size = 4
 
-let rec body_size key recursive body : int option =
+let generic_func (f : func) = f.fast.type_params <> []
+let generic_meth (m : meth) = m.mast.type_params <> [] || m.mcls.tparams <> []
+
+(* [generic]: of a generic function or method. In code that is not, a call of one counts as a call: whether such code is
+   small does not depend on the generic code it calls *)
+let rec body_size ~generic key recursive body : int option =
   match Hashtbl.find_opt sizes key with
   | Some r -> r
   | None ->
     Hashtbl.replace sizes key None;   (* (nothing calls itself here; were it to, it would be large) *)
     let n = ref 0 in
     let add k = n := !n + k; if !n > limit then raise Large in
-    let callee = function Some k -> add k | None -> add call_size in
+    let callee is_generic = function Some k when generic || not is_generic -> add k | _ -> add call_size in
     let rec e (x : expr) =
       add 1;
       (match x.e with
        | Comp _ | Closure _ -> raise Large
-       | Call ((Func f | Generic (f, _)), _, _) -> callee (func_size_ f)
-       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | Operator (_, _, m, _, _) -> callee (meth_size_ m)
+       | Call ((Func f | Generic (f, _)), _, _) -> callee (generic_func f) (func_size_ f)
+       | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | Operator (_, _, m, _, _) -> callee (generic_meth m) (meth_size_ m)
        | Call _ | CallValue _ -> add call_size
        | _ -> ());
       List.iter e (children x) in
@@ -48,12 +53,12 @@ let rec body_size key recursive body : int option =
     r
 
 and func_size_ (f : func) =
-  if f.extern <> None || Names.is_hidden f.name (* a module's top: run once *) || f.generator <> None || f.fast.type_params <> [] then None
-  else body_size (func_key f) (Effects.is_recursive_func f) f.body
+  if f.extern <> None || Names.is_hidden f.name (* a module's top: run once *) || f.generator <> None then None
+  else body_size ~generic:(generic_func f) (func_key f) (Effects.is_recursive_func f) f.body
 
 and meth_size_ (m : meth) =
-  if m.mhost <> None || m.mvirtual || m.mast.type_params <> [] || m.mcls.tparams <> [] then None
-  else body_size (meth_key m) (Effects.is_recursive_meth m) m.mbody
+  if m.mhost <> None || m.mvirtual then None
+  else body_size ~generic:(generic_meth m) (meth_key m) (Effects.is_recursive_meth m) m.mbody
 
 (* What the lowering reads: a whole-program fact, as it counts the callees *)
 let func_size (f : func) =

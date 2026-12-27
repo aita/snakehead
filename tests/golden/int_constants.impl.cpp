@@ -220,7 +220,7 @@ str shows(Int n)
             SNK_ROOTS(n, xs, (list<Int>) ys, (std::pair<Int, Int>) t, (dict<Int, Int>) d,
                     (set<Int>) s, (list<Int>) comp, (list<Int>) zs, (str) tmp_1, (str) tmp_2,
                     (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) value_1);
-    list<Int> ys = list<Int>{py::int_constant<std::int64_t{9223372036854775807}>()} * 2;
+    list<Int> ys = list<Int>::filled(2, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys); SNK_GC();
     std::pair<Int, Int> t = std::pair<Int, Int>{py::int_constant<TOP>(), 1};  SNK_KEEP(t);
     dict<Int, Int> d = dict<Int, Int>{{py::int_constant<TOP>(), 1}, {2, py::int_constant<LOW>()}};
@@ -506,7 +506,9 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->ys);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::GcType P::gc_type{sizeof(P), &py::trace_object<P>, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
 
 void N::trace_fields(py::Tracer& t) const
 {

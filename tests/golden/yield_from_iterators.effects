@@ -1,0 +1,11 @@
+outer: may raise ValueError; may allocate: line 4 is a generator, whose call allocates its frame
+gen: noraise; may allocate: line 8 is a generator, whose call allocates its frame
+looped: may raise ValueError; may allocate: line 15 creates a generator, which allocates its frame
+closed: may raise StopIteration, ValueError, RuntimeError; may allocate: line 21 creates a generator, which allocates its frame
+thrown: may raise StopIteration, ValueError; may allocate: line 28 creates a generator, which allocates its frame
+one: noraise; may allocate: line 40 allocates a list
+$init: may raise NameError, ValueError, StopIteration, RuntimeError; may allocate: line 56 calls one, which allocates a list (line 40)
+$start: may raise NameError, ValueError, StopIteration, RuntimeError; may allocate: line 55 calls $init, which calls one, which allocates a list (line 40)
+lambda (line 66): noraise; may allocate: line 66 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 42): noraise; may allocate: line 42 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 44): noraise; may allocate: line 44 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

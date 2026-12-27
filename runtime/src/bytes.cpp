@@ -15,6 +15,7 @@
 #ifndef SNAKEHEAD_IN_MODULE   // as a unit of the module, the interface is already imported
 #include "snakehead/builtins.hpp"
 #include "snakehead/bytes.hpp"
+#include "snakehead/bigint.hpp"
 #include "snakehead/threads.hpp"
 #include "snakehead/os.hpp"
 #include "snakehead/core/message.hpp"
@@ -938,8 +939,11 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
         return raise_kind(FaultKind::OverflowError, "int too big to convert"), bytes();
     if (request_bytes(1, static_cast<std::uint64_t>(length.value())) > detail::max_own_bytes)
         return raise_kind(FaultKind::MemoryError, ""), bytes();
-    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
     std::string out(static_cast<std::size_t>(length.value()), negative ? '\xff' : '\0');
+#if SNAKEHEAD_BIGINT
+    bigint::to_bytes(n.word(), little, out.data(), out.size());
+#else
+    // little-endian, 7 bytes at a time (a part fits 64 bits), then the sign's
     const auto size = static_cast<std::int64_t>(out.size());
     for (std::int64_t at = 0; at * 8 < needed; at += 7) {
         std::int64_t part = (rshift(n, Int(at * 8)) & Int::wrapped((std::int64_t{1} << 56) - 1)).value();
@@ -948,6 +952,7 @@ bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed)
     }
     if (!little)
         std::reverse(out.begin(), out.end());
+#endif
     return bytes(std::string_view(out));
 }
 
@@ -990,6 +995,9 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
         const int shift = 64 - 8 * static_cast<int>(b.size);
         return Int(static_cast<std::int64_t>(word << shift) >> shift);
     }
+#if SNAKEHEAD_BIGINT
+    return Int::of_word(bigint::from_bytes(b.view(), little, is_signed));
+#else
     std::string raw(b.view());
     if (little)
         std::reverse(raw.begin(), raw.end());
@@ -1009,6 +1017,7 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
         v = v - whole_range;
     }
     return v;
+#endif
 }
 
 }  // namespace snakehead

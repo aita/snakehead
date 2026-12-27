@@ -2718,50 +2718,51 @@ l 186 190
 651 356 for k in values:
 654 357 if k in _OWN_KEYS:
 657 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-664 359 if redact is not None:
-666 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-675 361 if values is not None:
-676 362 _set_values(values)
-678 363 if level is not None:
-679 364 _set_level(level)
-681 365 if levels is not None:
-683 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-696 367 if sink is not None:
-697 368 b = _known(sink)
-698 369 _state.sink = sink
-699 370 _set_deliver(_deliver)
-700 371 _set_route(b.plan, b.low)
-706 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-713 375 if _enter_sink():
-714 376 try:
-715 377 thread = _thread()
-716 378 stack = _state.stacks.get(thread)
-719 379 sink = stack[-1] if stack is not None else _state.sink
-728 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 715 730
-731 382 _sink_raised(e)
-l 731 732
-733 384 _leave_sink()
-l 733 734
-743 464 def _untyped() -> None:
-749 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-761 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-763 516 return Logger(name, values)
-767 524 def info(msg: str, /) -> None:
-771 525 _untyped()
-772 526 _deliver({}, "", INFO, msg, "", 0, "")
-776 529 def warning(msg: str, /) -> None:
-780 530 _untyped()
-781 531 _deliver({}, "", WARNING, msg, "", 0, "")
-785 534 def error(msg: str, /) -> None:
-789 535 _untyped()
-790 536 _deliver({}, "", ERROR, msg, "", 0, "")
-794 552 def logger(name: str, /) -> Logger:
-798 553 return _logger(name, {})
-802 185 _made: Final[list[_BuiltIn]] = []
-809 348 _state: Final = _State()
-811 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-820 185 _made: Final[list[_BuiltIn]] = []
+663 356 for k in values:
+665 359 if redact is not None:
+667 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+676 361 if values is not None:
+677 362 _set_values(values)
+679 363 if level is not None:
+680 364 _set_level(level)
+682 365 if levels is not None:
+684 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+697 367 if sink is not None:
+698 368 b = _known(sink)
+699 369 _state.sink = sink
+700 370 _set_deliver(_deliver)
+701 371 _set_route(b.plan, b.low)
+707 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+714 375 if _enter_sink():
+715 376 try:
+716 377 thread = _thread()
+717 378 stack = _state.stacks.get(thread)
+720 379 sink = stack[-1] if stack is not None else _state.sink
+729 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 716 731
+732 382 _sink_raised(e)
+l 732 733
+734 384 _leave_sink()
+l 734 735
+744 464 def _untyped() -> None:
+750 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+762 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+764 516 return Logger(name, values)
+768 524 def info(msg: str, /) -> None:
+772 525 _untyped()
+773 526 _deliver({}, "", INFO, msg, "", 0, "")
+777 529 def warning(msg: str, /) -> None:
+781 530 _untyped()
+782 531 _deliver({}, "", WARNING, msg, "", 0, "")
+786 534 def error(msg: str, /) -> None:
+790 535 _untyped()
+791 536 _deliver({}, "", ERROR, msg, "", 0, "")
+795 552 def logger(name: str, /) -> Logger:
+799 553 return _logger(name, {})
+803 185 _made: Final[list[_BuiltIn]] = []
+810 348 _state: Final = _State()
+812 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+821 185 _made: Final[list[_BuiltIn]] = []
 file log_file.cppm log_file.py
 0 106 main()
 34 31 log.configure(sink=log.pipe(log.File(path, text=True), lambda r: r.with_values(more=[1])))

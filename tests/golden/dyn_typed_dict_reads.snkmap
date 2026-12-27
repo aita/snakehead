@@ -1,0 +1,624 @@
+snakehead-sourcemap 1
+file copy.cppm ../../stdlib/copy.py
+94 66 class Error(Exception):
+file copy.impl.cpp ../../stdlib/copy.py
+82 73 def copy(x: Any) -> Any:
+89 74 """Shallow copy operation on arbitrary Python objects.
+94 78 cls = type(x)
+98 80 if cls is list or cls is dict or cls is set:
+115 81 return x.copy()
+118 82 if isinstance(x, BaseException):
+121 83 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+130 84 if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
+134 85 return __clone__(x)
+138 87 copier = getattr(x, "__copy__", None)
+140 88 if copier is not None:
+142 89 return copier()
+146 91 rv = _reduced(x, "shallow")
+147 92 if rv is None:
+149 93 return __clone__(x)
+152 94 if isinstance(rv, str):
+153 95 return x
+156 96 return _reconstruct(x, None, *rv)
+g 166
+167 96 return _reconstruct(x, None, *rv)
+184 99 def _reduced(x, how):
+188 100 """What x's own __reduce_ex__ or __reduce__ gives, None without one"""
+193 101 reductor = getattr(x, "__reduce_ex__", None)
+195 102 if reductor is not None:
+197 103 return reductor(4)
+200 104 reductor = getattr(x, "__reduce__", None)
+202 105 if reductor is not None:
+204 106 return reductor()
+207 107 for name in ("__getstate__", "__setstate__", "__getnewargs__", "__getnewargs_ex__", "__getinitargs__"):
+215 108 if hasattr(x, name):
+221 109 raise Error("un(%s)copyable object of type %s: it defines %s()" % (how, type(x), name))
+237 110 return None
+248 113 def deepcopy(x: Any, memo: Any = None) -> Any:
+253 118 return _deepcopy(x, {} if memo is None else memo)
+270 121 def _deepcopy(x, memo):
+276 122 cls = type(x)
+289 124 if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+313 125 return x
+316 127 d = id(x)
+319 128 if d in memo:
+322 129 return memo[d]
+325 130 if isinstance(x, BaseException):
+328 131 raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" % cls.__name__)
+360 133 if cls is list:
+364 134 y = _deepcopy_list(x, memo)
+388 135 elif cls is dict:
+392 136 y = _deepcopy_dict(x, memo)
+414 137 elif cls is tuple:
+418 138 y = _deepcopy_tuple(x, memo)
+438 139 elif cls is set:
+443 140 y = set([_deepcopy(a, memo) for a in x])
+470 141 elif cls is frozenset:
+475 142 y = frozenset([_deepcopy(a, memo) for a in x])
+502 143 elif cls.__module__ == "builtins":   # a range, a function ...: itself
+507 144 y = __clone__(x)
+510 146 copier = getattr(x, "__deepcopy__", None)
+513 147 if copier is not None:
+514 148 y = copier(memo)
+516 150 rv = _reduced(x, "deep")
+518 151 if rv is None:
+519 152 y = _deepcopy_object(x, memo)
+522 153 elif isinstance(rv, str):
+523 154 y = x
+526 156 y = _reconstruct(x, memo, *rv)
+g 540
+541 156 y = _reconstruct(x, memo, *rv)
+581 159 if y is not x:
+583 160 memo[d] = y
+584 161 _keep_alive(x, memo) # Make sure x lives at least as long as d
+586 162 return y
+590 165 def _deepcopy_list(x, memo):
+595 166 y = []
+602 167 memo[id(x)] = y
+604 168 append = y.append
+608 169 for a in x:
+612 170 append(_deepcopy(a, memo))
+616 171 return y
+620 174 def _deepcopy_tuple(x, memo):
+624 175 y = [_deepcopy(a, memo) for a in x]
+643 178 if id(x) in memo:
+648 179 return memo[id(x)]
+656 180 for k, j in zip(x, y):
+665 181 if k is not j:
+668 182 return tuple(y)
+674 183 return x
+678 186 def _deepcopy_dict(x, memo):
+683 187 y = {}
+690 188 memo[id(x)] = y
+695 189 for key, value in x.items():
+703 190 y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+708 191 return y
+712 194 def _deepcopy_object(x, memo):
+717 195 y = __clone__(x)
+728 196 memo[id(x)] = y
+749 197 for name in __fields__(y):
+771 198 if hasattr(y, name):
+775 199 held = getattr(y, name)
+792 200 if type(held) is list and __alias__(y, name, y, name):
+804 203 key = ("field", id(held))
+808 204 first = memo.get(key)
+810 205 if first is None:
+811 206 __put__(y, name, [])
+813 207 memo[key] = (y, name)
+816 208 __fill__(y, name, [_deepcopy(value, memo) for value in held])
+828 210 __alias__(y, name, first[0], first[1])
+838 212 __put__(y, name, _deepcopy(held, memo))
+848 213 return y
+860 216 def _keep_alive(x, memo):
+866 226 try:
+868 227 memo[id(memo)].append(x)
+l 867 871
+873 230 memo[id(memo)]=[x]
+l 872 876
+880 233 def _reconstruct(x, memo, func, args,
+889 235 deep = memo is not None
+907 236 if deep and args:
+911 237 args = [_deepcopy(arg, memo) for arg in args]
+923 238 y = func(*args)
+929 239 if deep:
+932 240 memo[id(x)] = y
+936 242 if state is not None:
+939 243 if deep:
+941 244 state = _deepcopy(state, memo)
+956 245 if hasattr(y, '__setstate__'):
+960 246 y.__setstate__(state)
+966 248 if isinstance(state, tuple) and len(state) == 2:
+976 249 state, slotstate = state
+981 251 slotstate = None
+983 252 if state is not None:
+987 253 for key, value in state.items():
+995 254 __put__(y, key, value)
+1000 255 if slotstate is not None:
+1004 256 for key, value in slotstate.items():
+1013 257 __put__(y, key, value)
+1023 259 if listiter is not None:
+1031 260 if deep:
+1037 261 for item in listiter:
+1040 262 item = _deepcopy(item, memo)
+1041 263 y.append(item)
+1048 265 for item in listiter:
+1051 266 y.append(item)
+1057 267 if dictiter is not None:
+1066 268 if deep:
+1073 269 for key, value in dictiter:
+1079 270 key = _deepcopy(key, memo)
+1080 271 value = _deepcopy(value, memo)
+1081 272 y[key] = value
+1088 274 for key, value in dictiter:
+1094 275 y[key] = value
+1100 276 return y
+1108 279 def replace(obj: Any, /, **changes: Any) -> Any:
+1112 280 """Return a new object replacing specified fields with new values.
+1114 285 func = getattr(obj, '__replace__', None)
+1116 286 if func is None:
+1118 287 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1124 288 return func(**changes)
+1132 0 
+1136 68 error = Error   # backward compatibility
+1141 0 
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 104 def repr_(obj, /):
+32 105 return repr(obj)
+file dyn_typed_dict_reads.cppm dyn_typed_dict_reads.py
+0 150 main()
+32 12 class Item:
+46 17 class Shop:
+103 141 print(result(lambda: next(steps)))
+111 143 print(result(lambda: [shop.nums, next(each)][1] in s))
+124 97 ("len", lambda d: len(d)), ("bool", lambda d: bool(d)), ("not", lambda d: not d),
+145 98 ("repr", lambda d: repr(d)), ("str", lambda d: str(d)), ("format", lambda d: f"{d}"), ("format!r", lambda d: f"{d!r:>40}"),
+173 99 ("percent", lambda d: "%s" % (d,)), ("in a", lambda d: "a" in d), ("in 1", lambda d: 1 in d), ("in 1.0", lambda d: 1.0 in d), ("in True", lambda d: True in d),
+208 100 ("not in", lambda d: "q" not in d), ("in tuple", lambda d: (0, 1) in d), ("in list", lambda d: [] in d),
+229 101 ("item a", lambda d: d["a"]), ("item 1", lambda d: d[1]), ("item 1.0", lambda d: d[1.0]), ("item None", lambda d: d[None]), ("item list", lambda d: d[[]]),
+264 102 ("item tuple", lambda d: d[(0, 1)]), ("get", lambda d: d.get("a")), ("get none", lambda d: d.get("nope")), ("get default", lambda d: d.get("nope", 7)),
+292 103 ("keys", lambda d: d.keys()), ("values", lambda d: d.values()), ("items", lambda d: d.items()),
+313 104 ("len keys", lambda d: len(d.keys())), ("in keys", lambda d: "a" in d.keys()), ("in values", lambda d: 1 in d.values()), ("in items", lambda d: ("a", 1) in d.items()),
+341 105 ("keys and", lambda d: sorted(d.keys() & {"a", 1})), ("keys or", lambda d: len(d.keys() | {"a", 1})), ("keys sub", lambda d: len(d.keys() - {"a"})), ("keys eq", lambda d: d.keys() == set(d)),
+369 106 ("list", lambda d: list(d)), ("tuple", lambda d: tuple(d)), ("set", lambda d: set(d) == set(list(d))), ("loop", loop), ("reversed", lambda d: list(reversed(d))),
+397 107 ("reversed items", lambda d: list(reversed(d.items()))), ("list items", lambda d: list(d.items())), ("iter", lambda d: next(iter(d))),
+418 108 ("sorted", lambda d: sorted(d)), ("max", lambda d: max(d)), ("sum", lambda d: sum(d.values())), ("any", lambda d: any(d)), ("all", lambda d: all(d.values())),
+453 109 ("enumerate", lambda d: list(enumerate(d))), ("zip", lambda d: list(zip(d, d.values()))), ("map", lambda d: list(map(repr, d))), ("filter", lambda d: list(filter(None, d))),
+481 110 ("comprehension", lambda d: {k: v for k, v in d.items()}), ("display", lambda d: {**d, "y": 0}), ("list display", lambda d: [*d]), ("dict", lambda d: dict(d)),
+509 111 ("copy", lambda d: d.copy()), ("changed copy", changed_copy), ("update", updated), ("or", lambda d: d | {"o": 1}), ("or right", lambda d: {"o": 1} | d),
+530 112 ("spread", lambda d: spread(**d)), ("join", lambda d: "-".join(d)), ("unpacked", unpacked), ("matched", matched), ("popped", popped),
+544 113 ("eq copy", lambda d: d == d.copy()), ("eq dict", lambda d: dict(d) == d), ("eq self", lambda d: d == d), ("ne", lambda d: d != {}), ("eq list", lambda d: d == []), ("lt", lambda d: d < d),
+586 114 ("eq within", lambda d: [d] == [dict(d)]), ("in a list", lambda d: d in [1, dict(d)]), ("index", lambda d: [0, d].index(d)), ("within", lambda d: (d, [d])),
+614 115 ("isinstance", lambda d: isinstance(d, dict)), ("isinstance set", lambda d: isinstance(d, (set, list))), ("type", lambda d: type(d) is dict), ("is", lambda d: d is d),
+642 116 ("hash", lambda d: hash(d)), ("as key", lambda d: {d: 1}), ("in set", lambda d: {1, d}), ("call", lambda d: d()), ("add", lambda d: d + d), ("neg", lambda d: -d), ("int", lambda d: int(d)),
+691 117 ("nothing", lambda d: d.nothing), ("get none args", lambda d: d.get()),
+705 118 ("copy.copy", lambda d: copy.copy(d)), ("copy.deepcopy", lambda d: copy.deepcopy(d)), ("mapping", lambda d: "%(a)s" % d), ("fromkeys", lambda d: dict.fromkeys(d, 0)),
+733 119 ("hasattr", lambda d: hasattr(d, "items")), ("callable", lambda d: callable(d)), ("extend", lambda d: [0] + list(d)), ("min items", lambda d: min(d.items())),
+g 872
+873 119 ("hasattr", lambda d: hasattr(d, "items")), ("callable", lambda d: callable(d)), ("extend", lambda d: [0] + list(d)), ("min items", lambda d: min(d.items())),
+g 875
+876 119 ("hasattr", lambda d: hasattr(d, "items")), ("callable", lambda d: callable(d)), ("extend", lambda d: [0] + list(d)), ("min items", lambda d: min(d.items())),
+g 878
+879 119 ("hasattr", lambda d: hasattr(d, "items")), ("callable", lambda d: callable(d)), ("extend", lambda d: [0] + list(d)), ("min items", lambda d: min(d.items())),
+file dyn_typed_dict_reads.impl.cpp dyn_typed_dict_reads.py
+0 150 main()
+38 18 def __init__(self) -> None:
+42 19 self.words: dict[str, int] = {"a": 1, "b": 2, "c": 3}
+43 20 self.names: dict[int, str] = {3: "x", 1: "y", -1: "z"}
+44 21 self.costs: dict[str, float] = {"a": 1.5, "b": 2.0}
+46 22 self.lists: dict[str, list[int]] = {"a": [1, 2], "b": []}
+48 23 self.places: dict[tuple[int, int], str] = {(0, 1): "p", (1, 0): "q"}
+51 24 self.nested: dict[str, dict[str, int]] = {"a": {"b": 1}, "c": {}}
+54 25 self.items: dict[str, Item] = {"i": Item("i", 1)}
+56 26 self.flags: dict[int, bool] = {1: True, 2: False}
+57 27 self.empty: dict[str, int] = {}
+58 28 self.nums: set[int] = {5, 1, 9, 33}
+f 39 59 18 __init__
+62 30 def grow(self) -> None:
+66 31 self.words["new"] = 4
+67 32 self.nums.add(100)
+f 63 68 30 grow
+71 34 def same(self, d: dict[str, int]) -> bool:
+75 35 return self.words is d
+f 72 76 34 same
+79 38 def result(f, *args):
+88 39 try:
+91 40 x = f(*args)
+99 41 return type(x).__name__ + " " + repr(x)
+l 90 105
+107 43 return type(e).__name__ + ": " + str(e)
+l 106 111
+112 39 try:
+f 80 113 38 result
+116 46 def both(name, typed, plain, ops):
+127 47 for op, f in ops:
+131 48 one = result(f, typed)
+133 49 two = result(f, plain)
+135 50 print(name, op, one if one == two else "differs: " + one + " and " + two)
+f 117 139 46 both
+142 53 def loop(d):
+146 54 out = []
+150 55 for k in d:
+152 56 out.append(k)
+155 57 return out
+f 143 156 53 loop
+159 60 def changed_copy(d):
+165 61 c = d.copy()
+166 62 c["zz"] = None
+168 63 return len(d), len(c), "zz" in d
+f 160 176 60 changed_copy
+179 66 def updated(d):
+184 67 out = {"z": 0}
+187 68 out.update(d)
+188 69 return out
+f 180 189 66 updated
+192 72 def spread(**kw):
+197 73 return kw
+f 193 198 72 spread
+201 76 def unpacked(d):
+205 77 first, *rest = d
+212 78 return first, rest
+f 202 213 76 unpacked
+216 81 def matched(d):
+221 82 match d:
+226 83 case {"a": x, **rest}:
+257 84 return x, rest
+260 85 case {}:
+268 86 return "a mapping"
+272 87 return "none"
+f 217 273 81 matched
+276 90 def popped(d):
+281 91 c = dict(d)
+282 92 x = c.popitem()
+283 93 return x, c
+f 277 284 90 popped
+286 141 print(result(lambda: next(steps)))
+f 287 294 141 <lambda>
+296 143 print(result(lambda: [shop.nums, next(each)][1] in s))
+f 297 311 143 <lambda>
+314 123 def main():
+350 124 shop = Shop()
+375 125 both("words", shop.words, {"a": 1, "b": 2, "c": 3}, DICT)
+383 126 both("names", shop.names, {3: "x", 1: "y", -1: "z"}, DICT)
+391 127 both("costs", shop.costs, {"a": 1.5, "b": 2.0}, DICT)
+399 128 both("lists", shop.lists, {"a": [1, 2], "b": []}, DICT)
+407 129 both("places", shop.places, {(0, 1): "p", (1, 0): "q"}, DICT)
+417 130 both("nested", shop.nested, {"a": {"b": 1}, "c": {}}, DICT)
+430 131 both("items", shop.items, {"i": Item("i", 1)}, DICT)
+439 132 both("flags", shop.flags, {1: True, 2: False}, DICT)
+448 133 both("empty", shop.empty, {}, DICT)
+455 135 d, s = shop.words, shop.nums
+467 136 print(shop.words is d, shop.nums is s, shop.same(d), id(shop.words) == id(d), d is shop.empty)
+490 137 keys, items, steps = d.keys(), d.items(), iter(d)
+499 138 next(steps)
+500 139 shop.grow()
+504 140 print(len(d), d["new"], list(keys), list(items)[-1], 100 in s, len(s))
+519 141 print(result(lambda: next(steps)))
+g 523
+524 141 print(result(lambda: next(steps)))
+528 142 each = iter(s)
+530 143 print(result(lambda: [shop.nums, next(each)][1] in s))
+g 534
+535 143 print(result(lambda: [shop.nums, next(each)][1] in s))
+546 145 shop.lists["a"].append(3)
+555 146 print(shop.lists, shop.nested["a"], shop.nested["a"] is shop.nested["a"], shop.items["i"] is shop.items["i"], shop.items["i"].n)
+f 315 596 123 main
+598 97 ("len", lambda d: len(d)), ("bool", lambda d: bool(d)), ("not", lambda d: not d),
+f 599 605 97 <lambda>
+f 608 614 97 <lambda>
+f 617 623 97 <lambda>
+625 98 ("repr", lambda d: repr(d)), ("str", lambda d: str(d)), ("format", lambda d: f"{d}"), ("format!r", lambda d: f"{d!r:>40}"),
+f 626 633 98 <lambda>
+f 636 643 98 <lambda>
+f 646 653 98 <lambda>
+f 656 663 98 <lambda>
+665 99 ("percent", lambda d: "%s" % (d,)), ("in a", lambda d: "a" in d), ("in 1", lambda d: 1 in d), ("in 1.0", lambda d: 1.0 in d), ("in True", lambda d: True in d),
+f 666 673 99 <lambda>
+f 676 683 99 <lambda>
+f 686 693 99 <lambda>
+f 696 703 99 <lambda>
+f 706 713 99 <lambda>
+715 100 ("not in", lambda d: "q" not in d), ("in tuple", lambda d: (0, 1) in d), ("in list", lambda d: [] in d),
+f 716 723 100 <lambda>
+f 726 735 100 <lambda>
+f 738 745 100 <lambda>
+747 101 ("item a", lambda d: d["a"]), ("item 1", lambda d: d[1]), ("item 1.0", lambda d: d[1.0]), ("item None", lambda d: d[None]), ("item list", lambda d: d[[]]),
+f 748 755 101 <lambda>
+f 758 765 101 <lambda>
+f 768 774 101 <lambda>
+f 777 783 101 <lambda>
+f 786 793 101 <lambda>
+795 102 ("item tuple", lambda d: d[(0, 1)]), ("get", lambda d: d.get("a")), ("get none", lambda d: d.get("nope")), ("get default", lambda d: d.get("nope", 7)),
+f 796 803 102 <lambda>
+f 806 814 102 <lambda>
+f 817 825 102 <lambda>
+f 828 836 102 <lambda>
+838 103 ("keys", lambda d: d.keys()), ("values", lambda d: d.values()), ("items", lambda d: d.items()),
+f 839 846 103 <lambda>
+f 849 856 103 <lambda>
+f 859 866 103 <lambda>
+868 104 ("len keys", lambda d: len(d.keys())), ("in keys", lambda d: "a" in d.keys()), ("in values", lambda d: 1 in d.values()), ("in items", lambda d: ("a", 1) in d.items()),
+f 869 877 104 <lambda>
+f 880 891 104 <lambda>
+f 894 905 104 <lambda>
+f 908 920 104 <lambda>
+922 105 ("keys and", lambda d: sorted(d.keys() & {"a", 1})), ("keys or", lambda d: len(d.keys() | {"a", 1})), ("keys sub", lambda d: len(d.keys() - {"a"})), ("keys eq", lambda d: d.keys() == set(d)),
+f 923 936 105 <lambda>
+f 939 951 105 <lambda>
+f 954 966 105 <lambda>
+f 969 980 105 <lambda>
+982 106 ("list", lambda d: list(d)), ("tuple", lambda d: tuple(d)), ("set", lambda d: set(d) == set(list(d))), ("loop", loop), ("reversed", lambda d: list(reversed(d))),
+f 983 990 106 <lambda>
+f 993 1000 106 <lambda>
+f 1003 1013 106 <lambda>
+f 1016 1024 106 <lambda>
+1026 107 ("reversed items", lambda d: list(reversed(d.items()))), ("list items", lambda d: list(d.items())), ("iter", lambda d: next(iter(d))),
+f 1027 1039 107 <lambda>
+f 1042 1052 107 <lambda>
+f 1055 1063 107 <lambda>
+1065 108 ("sorted", lambda d: sorted(d)), ("max", lambda d: max(d)), ("sum", lambda d: sum(d.values())), ("any", lambda d: any(d)), ("all", lambda d: all(d.values())),
+f 1066 1073 108 <lambda>
+f 1076 1083 108 <lambda>
+f 1086 1096 108 <lambda>
+f 1099 1107 108 <lambda>
+f 1110 1131 108 <lambda>
+1133 109 ("enumerate", lambda d: list(enumerate(d))), ("zip", lambda d: list(zip(d, d.values()))), ("map", lambda d: list(map(repr, d))), ("filter", lambda d: list(filter(None, d))),
+f 1134 1143 109 <lambda>
+f 1146 1158 109 <lambda>
+g 1171
+1172 109 ("enumerate", lambda d: list(enumerate(d))), ("zip", lambda d: list(zip(d, d.values()))), ("map", lambda d: list(map(repr, d))), ("filter", lambda d: list(filter(None, d))),
+f 1161 1178 109 <lambda>
+f 1181 1190 109 <lambda>
+1192 110 ("comprehension", lambda d: {k: v for k, v in d.items()}), ("display", lambda d: {**d, "y": 0}), ("list display", lambda d: [*d]), ("dict", lambda d: dict(d)),
+f 1193 1212 110 <lambda>
+f 1215 1222 110 <lambda>
+f 1225 1232 110 <lambda>
+f 1235 1242 110 <lambda>
+1244 111 ("copy", lambda d: d.copy()), ("changed copy", changed_copy), ("update", updated), ("or", lambda d: d | {"o": 1}), ("or right", lambda d: {"o": 1} | d),
+f 1245 1252 111 <lambda>
+f 1255 1263 111 <lambda>
+f 1266 1274 111 <lambda>
+1276 112 ("spread", lambda d: spread(**d)), ("join", lambda d: "-".join(d)), ("unpacked", unpacked), ("matched", matched), ("popped", popped),
+g 1288
+1289 112 ("spread", lambda d: spread(**d)), ("join", lambda d: "-".join(d)), ("unpacked", unpacked), ("matched", matched), ("popped", popped),
+f 1277 1296 112 <lambda>
+f 1299 1307 112 <lambda>
+1309 113 ("eq copy", lambda d: d == d.copy()), ("eq dict", lambda d: dict(d) == d), ("eq self", lambda d: d == d), ("ne", lambda d: d != {}), ("eq list", lambda d: d == []), ("lt", lambda d: d < d),
+f 1310 1318 113 <lambda>
+f 1321 1328 113 <lambda>
+f 1331 1337 113 <lambda>
+f 1340 1347 113 <lambda>
+f 1350 1356 113 <lambda>
+f 1359 1365 113 <lambda>
+1367 114 ("eq within", lambda d: [d] == [dict(d)]), ("in a list", lambda d: d in [1, dict(d)]), ("index", lambda d: [0, d].index(d)), ("within", lambda d: (d, [d])),
+f 1368 1378 114 <lambda>
+f 1381 1391 114 <lambda>
+f 1394 1402 114 <lambda>
+f 1405 1409 114 <lambda>
+1411 115 ("isinstance", lambda d: isinstance(d, dict)), ("isinstance set", lambda d: isinstance(d, (set, list))), ("type", lambda d: type(d) is dict), ("is", lambda d: d is d),
+f 1412 1425 115 <lambda>
+f 1428 1436 115 <lambda>
+f 1439 1447 115 <lambda>
+f 1450 1456 115 <lambda>
+1458 116 ("hash", lambda d: hash(d)), ("as key", lambda d: {d: 1}), ("in set", lambda d: {1, d}), ("call", lambda d: d()), ("add", lambda d: d + d), ("neg", lambda d: -d), ("int", lambda d: int(d)),
+f 1459 1466 116 <lambda>
+f 1469 1476 116 <lambda>
+f 1479 1486 116 <lambda>
+f 1489 1495 116 <lambda>
+f 1498 1504 116 <lambda>
+f 1507 1513 116 <lambda>
+f 1516 1522 116 <lambda>
+1524 117 ("nothing", lambda d: d.nothing), ("get none args", lambda d: d.get()),
+f 1525 1532 117 <lambda>
+f 1535 1542 117 <lambda>
+1544 118 ("copy.copy", lambda d: copy.copy(d)), ("copy.deepcopy", lambda d: copy.deepcopy(d)), ("mapping", lambda d: "%(a)s" % d), ("fromkeys", lambda d: dict.fromkeys(d, 0)),
+f 1545 1551 118 <lambda>
+f 1554 1561 118 <lambda>
+f 1564 1571 118 <lambda>
+f 1574 1585 118 <lambda>
+1587 119 ("hasattr", lambda d: hasattr(d, "items")), ("callable", lambda d: callable(d)), ("extend", lambda d: [0] + list(d)), ("min items", lambda d: min(d.items())),
+f 1588 1595 119 <lambda>
+f 1598 1605 119 <lambda>
+f 1608 1617 119 <lambda>
+f 1620 1630 119 <lambda>
+1633 7 import copy
+1694 0 
+1748 96 DICT = [
+g 1753
+1754 96 DICT = [
+g 1761
+1762 96 DICT = [
+g 1769
+1770 96 DICT = [
+g 1777
+1778 96 DICT = [
+g 1785
+1786 96 DICT = [
+g 1793
+1794 96 DICT = [
+g 1801
+1802 96 DICT = [
+g 1809
+1810 96 DICT = [
+g 1817
+1818 96 DICT = [
+g 1825
+1826 96 DICT = [
+g 1833
+1834 96 DICT = [
+g 1841
+1842 96 DICT = [
+g 1849
+1850 96 DICT = [
+g 1857
+1858 96 DICT = [
+g 1865
+1866 96 DICT = [
+g 1873
+1874 96 DICT = [
+g 1881
+1882 96 DICT = [
+g 1889
+1890 96 DICT = [
+g 1897
+1898 96 DICT = [
+g 1905
+1906 96 DICT = [
+g 1913
+1914 96 DICT = [
+g 1921
+1922 96 DICT = [
+g 1929
+1930 96 DICT = [
+g 1937
+1938 96 DICT = [
+g 1945
+1946 96 DICT = [
+g 1953
+1954 96 DICT = [
+g 1961
+1962 96 DICT = [
+g 1969
+1970 96 DICT = [
+g 1977
+1978 96 DICT = [
+g 1985
+1986 96 DICT = [
+g 1993
+1994 96 DICT = [
+g 2001
+2002 96 DICT = [
+g 2009
+2010 96 DICT = [
+g 2017
+2018 96 DICT = [
+g 2025
+2026 96 DICT = [
+g 2033
+2034 96 DICT = [
+g 2041
+2042 96 DICT = [
+g 2049
+2050 96 DICT = [
+g 2059
+2060 96 DICT = [
+g 2067
+2068 96 DICT = [
+g 2075
+2076 96 DICT = [
+g 2083
+2084 96 DICT = [
+g 2091
+2092 96 DICT = [
+g 2099
+2100 96 DICT = [
+g 2107
+2108 96 DICT = [
+g 2115
+2116 96 DICT = [
+g 2123
+2124 96 DICT = [
+g 2131
+2132 96 DICT = [
+g 2139
+2140 96 DICT = [
+g 2147
+2148 96 DICT = [
+g 2155
+2156 96 DICT = [
+g 2163
+2164 96 DICT = [
+g 2171
+2172 96 DICT = [
+g 2179
+2180 96 DICT = [
+g 2187
+2188 96 DICT = [
+g 2195
+2196 96 DICT = [
+g 2203
+2204 96 DICT = [
+g 2213
+2214 96 DICT = [
+g 2223
+2224 96 DICT = [
+g 2231
+2232 96 DICT = [
+g 2239
+2240 96 DICT = [
+g 2247
+2248 96 DICT = [
+g 2255
+2256 96 DICT = [
+g 2265
+2266 96 DICT = [
+g 2275
+2276 96 DICT = [
+g 2285
+2286 96 DICT = [
+g 2293
+2294 96 DICT = [
+g 2301
+2302 96 DICT = [
+g 2309
+2310 96 DICT = [
+g 2317
+2318 96 DICT = [
+g 2325
+2326 96 DICT = [
+g 2333
+2334 96 DICT = [
+g 2341
+2342 96 DICT = [
+g 2349
+2350 96 DICT = [
+g 2357
+2358 96 DICT = [
+g 2365
+2366 96 DICT = [
+g 2373
+2374 96 DICT = [
+g 2381
+2382 96 DICT = [
+g 2389
+2390 96 DICT = [
+g 2397
+2398 96 DICT = [
+g 2405
+2406 96 DICT = [
+g 2413
+2414 96 DICT = [
+g 2421
+2422 96 DICT = [
+g 2429
+2430 96 DICT = [
+g 2437
+2438 96 DICT = [
+g 2445
+2446 96 DICT = [
+g 2453
+2454 96 DICT = [
+g 2461
+2462 96 DICT = [
+g 2469
+2470 96 DICT = [
+g 2477
+2478 96 DICT = [
+g 2485
+2486 96 DICT = [
+g 2493
+2494 96 DICT = [
+g 2501
+2502 96 DICT = [
+g 2509
+2510 96 DICT = [
+g 2517
+2518 96 DICT = [
+g 2525
+2526 96 DICT = [
+g 2533
+2534 96 DICT = [
+f 1634 2587 1 <module>
+2591 7 import copy
+2610 123 def main():
+2615 150 main()

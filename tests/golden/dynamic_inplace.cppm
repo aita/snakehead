@@ -74,9 +74,11 @@ void snk_h_start();
 
 // the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Holder_fields_[] = {
-    {"s",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 's' of a 'Holder'"), Any(); }, nullptr},
+    {"s", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Holder*>(o)->s); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<py::set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Holder*>(o)->s = py::stored<py::set<Int>>(o, x); }},
     {"xs",
         [](Object* o) -> Any { return py::dyn::box_list(static_cast<Holder*>(o)->xs, "list[int]");
         },
@@ -105,7 +107,7 @@ inline const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, snk_dyn_Ho
         snk_dyn_Holder_methods_, 1, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Holder>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Holder>()))); },
         "Holder.__init__", 0, nullptr, 0, &py::dyn::clone_object<Holder>};
 inline const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 
@@ -132,8 +134,8 @@ inline const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, snk_dyn_V_fields_, 1
         snk_dyn_V_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, snk_dyn_V_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<V>(), a[0]))); }, "V.__init__",
-        0, nullptr, 0, &py::dyn::clone_object<V>};
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<V>(), a[0]))); },
+        "V.__init__", 0, nullptr, 0, &py::dyn::clone_object<V>};
 inline const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
 
 }  // namespace snk::dynamic_inplace

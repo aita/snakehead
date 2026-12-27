@@ -129,8 +129,9 @@ void ParseError::trace_fields(py::Tracer& t) const
 const py::GcType ParseError::gc_type{sizeof(ParseError), &py::trace_object<ParseError>, nullptr,
         false, 0, &ParseError::descriptor};
 const py::Descriptor ParseError::descriptor{"ParseError", &Exception::descriptor,
-        &ParseError::gc_type, "__main__", py::type_id("__main__", "ParseError"), py::Kind::Class, 0,
-        py::object_offset_of<ParseError>, 2, py::ancestors<BaseException, Exception>};
+        &ParseError::gc_type, "__main__", py::type_id("__main__", "ParseError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ParseError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void KindError::trace_fields(py::Tracer& t) const
 {
@@ -140,7 +141,8 @@ void KindError::trace_fields(py::Tracer& t) const
 const py::GcType KindError::gc_type{sizeof(KindError), &py::trace_object<KindError>, nullptr, false,
         0, &KindError::descriptor};
 const py::Descriptor KindError::descriptor{"KindError", &Exception::descriptor, &KindError::gc_type,
-        "__main__", py::type_id("__main__", "KindError"), py::Kind::Class, 0,
-        py::object_offset_of<KindError>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "KindError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<KindError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::exception_args_unboxed

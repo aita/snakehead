@@ -35,7 +35,7 @@ Int f(Int k)
     SNK_DEF("f", 4, Int);
 
     // L5: xs: list[D | None] = [None] * k
-    list<D*> value_1 = list<D*>{nullptr} * k;  SNK_CHECK(5); SNK_GC_WITH(k, value_1);
+    list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_CHECK(5); SNK_GC_WITH(k, value_1);
     list<D*> xs = value_1;
     list<Optional<Int>> comp;
     // L6: [None for _ in range(k)]

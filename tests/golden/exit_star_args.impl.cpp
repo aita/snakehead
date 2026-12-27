@@ -221,20 +221,22 @@ void Told::trace_fields(py::Tracer& t) const
 const py::GcType Told::gc_type{sizeof(Told), &py::trace_object<Told>, Quiet::gc_type.finalize,
         false, 0, &Told::descriptor};
 const py::Descriptor Told::descriptor{"Told", &Quiet::descriptor, &Told::gc_type, "__main__",
-        py::type_id("__main__", "Told"), py::Kind::Class, 0, py::object_offset_of<Told>, 1,
-        py::ancestors<Quiet>};
+        py::type_id("__main__", "Told"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Told>, 1, py::ancestors<Quiet>};
 
 void Swallows::trace_fields(py::Tracer&) const {}
 
 const py::GcType Swallows::gc_type{sizeof(Swallows), nullptr, nullptr, false, 0,
         &Swallows::descriptor};
 const py::Descriptor Swallows::descriptor{"Swallows", nullptr, &Swallows::gc_type, "__main__",
-        py::type_id("__main__", "Swallows"), py::Kind::Class, 0, py::object_offset_of<Swallows>};
+        py::type_id("__main__", "Swallows"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Swallows>};
 
 void Outer::trace_fields(py::Tracer&) const {}
 
 const py::GcType Outer::gc_type{sizeof(Outer), nullptr, nullptr, false, 0, &Outer::descriptor};
 const py::Descriptor Outer::descriptor{"Outer", nullptr, &Outer::gc_type, "__main__",
-        py::type_id("__main__", "Outer"), py::Kind::Class, 0, py::object_offset_of<Outer>};
+        py::type_id("__main__", "Outer"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Outer>};
 
 }  // namespace snk::exit_star_args

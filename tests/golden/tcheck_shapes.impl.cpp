@@ -69,7 +69,7 @@ void Shape::trace_fields(py::Tracer& t) const
 const py::GcType Shape::gc_type{sizeof(Shape), &py::trace_object<Shape>, nullptr, false, 0,
         &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"tcheck_shapes.Shape", nullptr, &Shape::gc_type,
-        "tcheck_shapes", py::type_id("tcheck_shapes", "Shape"), py::Kind::Class, 0,
-        py::object_offset_of<Shape>};
+        "tcheck_shapes", py::type_id("tcheck_shapes", "Shape"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Shape>};
 
 }  // namespace snk::tcheck_shapes

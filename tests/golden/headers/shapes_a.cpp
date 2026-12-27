@@ -101,6 +101,7 @@ void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"shapes_a.Shape", nullptr, &Shape::gc_type, "shapes_a",
-        py::type_id("shapes_a", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+        py::type_id("shapes_a", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 }  // namespace snk::shapes_a

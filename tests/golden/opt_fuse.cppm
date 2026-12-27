@@ -147,7 +147,7 @@ struct add_closure_1 {
 // L131: def shared(xs: list[int]) -> int:
 Int shared(list<Int> xs);
 
-template <class T> T largest(list<T> xs);
+template <class T> SNK_SMALL T largest(list<T> xs);
 
 template <> inline Int largest<Int>(list<Int> xs)
 {

@@ -130,8 +130,8 @@ let names = [
    ("_abs _add _by_zero _cmp _cmp_rational _copy _divide _divmod _exact_product _expe _extreme _extreme_mag _finished _fix \
      _fix_nan _floordiv _half_even _is_one _iseven _isinfinity _isinteger _islogical _isnan _ln _ln_exp_bound _log10 \
      _log10_exp_bound _logical _mod _mul _nans _neg _next _normalize _ordered _ordered_float _overflow _pos _pow _power_int \
-     _power_modulo _power_real _quantize _remainder_near _rescale _round_by _round_down _round_figures _round_half_up \
-     _shift_count _sqrt _sub _text _total _truediv _underflow_bound _work",
+     _power_modulo _power_real _quantize _quotient _remainder_near _rescale _root _round_by _round_down _round_figures \
+     _round_half_up _shift_count _sqrt _sub _text _total _truediv _underflow_bound _work",
     "_exp _int _sign _special"));
   (("decimal", "_ContextManager"),
    ("",
@@ -250,11 +250,11 @@ let names = [
    ("",
     "_queue _ready"));
   (("random", "Random"),
-   ("_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start _step_below \
+   ("_bytes_of_bits _choice_of_range _choices_of_range _index_below _init_by_array _next _sample_indices _start _step_below \
      _weighted",
     "_index _state"));
   (("random", "_Shared"),
-   ("_bytes_of_words _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow _sample_indices _start \
+   ("_bytes_of_bits _choice_of_range _choices_of_range _index_below _init_by_array _next _randbelow _sample_indices _start \
      _step_below _weighted",
     "_index _state"));
   (("re", "Match"),

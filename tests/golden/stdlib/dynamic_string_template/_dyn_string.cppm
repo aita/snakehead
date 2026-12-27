@@ -230,7 +230,7 @@ inline const py::dyn::ClassTable snk_dyn_Template_{&Template::descriptor, snk_dy
         [](Object* o) -> Any* { return &static_cast<Template*>(o)->dyn_attrs_; },
         snk_dyn_Template_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Template>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Template>(), a[0]))); },
         "Template.__init__", 0, nullptr, 0, &py::dyn::clone_object<Template>};
 inline const bool snk_dyn_Template_registered_ = py::dyn::register_class(&snk_dyn_Template_);
 

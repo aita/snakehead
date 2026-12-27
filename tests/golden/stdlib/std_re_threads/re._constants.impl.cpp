@@ -273,7 +273,8 @@ void PatternError::trace_fields(py::Tracer& t) const
 const py::GcType PatternError::gc_type{sizeof(PatternError), &py::trace_object<PatternError>,
         nullptr, false, 0, &PatternError::descriptor};
 const py::Descriptor PatternError::descriptor{"re.PatternError", &Exception::descriptor,
-        &PatternError::gc_type, "re", py::type_id("re", "PatternError"), py::Kind::Class, 0,
-        py::object_offset_of<PatternError>, 2, py::ancestors<BaseException, Exception>};
+        &PatternError::gc_type, "re", py::type_id("re", "PatternError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<PatternError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::re::_constants

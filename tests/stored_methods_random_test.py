@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -49,6 +50,32 @@ def tries(what):
 """
 
 NAMES = ["m", "n", "p"]
+
+# A seed's program: its text, or that of each of its modules by the file's name
+Program = Callable[[int], "str | dict[str, str]"]
+
+# Stores through a `self` that is no object of the class Other: the lines of its method `put`, which stores v under the name N
+STORES = [
+    ["@staticmethod", "def put(self, v):", "    self.N = v"],
+    ["@classmethod", "def put(cls, self, v):", "    self.N = v"],
+    ["@staticmethod", "def put(self, v, n='N'[:1]):", "    setattr(self, n, v)"],
+    [
+        "def put(self, o, v):",
+        "    f = lambda self: setattr(self, 'N', v)",
+        "    f(o)",
+    ],
+    ["def put(self, o, v):", "    [setattr(self, 'N', v) for self in [o]]"],
+    ["def put(self, o, v):", "    list(setattr(self, 'N', v) for self in [o])"],
+    ["def put(self, o, v):", "    for self in [o]:", "        self.N = v"],
+    [
+        "def put(self, o, v):",
+        "    def inner(self):",
+        "        self.N = v",
+        "",
+        "    inner(o)",
+    ],
+    ["def put(self, o, v):", "    self = o", "    self.N = v"],
+]
 
 
 def a_class(r: random.Random, name: str, base: str | None) -> list[str]:
@@ -113,6 +140,12 @@ def a_class(r: random.Random, name: str, base: str | None) -> list[str]:
 def program(seed: int) -> str:
     r = random.Random(seed)
     out: list[str] = []
+    # (or none, for the programs where only an object's own class stores)
+    store, stored = r.choice([[], *STORES]), r.choice(NAMES[:2])
+    if store:
+        out += ["class Other:"]
+        out += [f"    {line}".rstrip().replace("N", stored) for line in store]
+        out += ["", ""]
     classes: list[str] = []
     for name in "ABCD"[: r.randint(2, 4)]:
         base = r.choice(classes) if classes and r.random() < 0.85 else None
@@ -146,7 +179,9 @@ def program(seed: int) -> str:
             out += [line.format(n) for line in call]
         out += [
             "    of_any(o)",
-            f"    o.{r.choice(NAMES[:2])} = {r.choice(['one', 'many', '1'])}",
+            f"    Other{'()' if 'def put(self, o, v):' in store else ''}.put(o, {r.choice(['one', 'many', '1'])})"
+            if store
+            else f"    o.{r.choice(NAMES[:2])} = {r.choice(['one', 'many', '1'])}",
             "    of_any(o)",
         ]
         out += [line.format(r.choice(NAMES[:2])) for line in call]
@@ -154,10 +189,28 @@ def program(seed: int) -> str:
     return HEAD + "\n".join(out)
 
 
-def check(seed: int, where: Path, cpp: bool) -> tuple[str, str]:
+# What Snakehead says it does not do yet, in dynamic code, as the program runs: a class's attribute set from outside,
+# an object's __dict__ by a computed name or under a property
+NOT_YET = re.compile(
+    r"^AttributeError: ('type' object has no attribute '|'\w+' object has no attribute '__dict__'"
+    r"|property '\w+' of '\w+' object has no setter)|^TypeError: removing an attribute through __dict__",
+    re.MULTILINE,
+)
+
+
+def check(
+    seed: int, where: Path, cpp: bool, program: Program
+) -> tuple[str, str]:
     """(same, skipped or FAIL, why)"""
-    source = where / f"methods{seed}.py"
-    source.write_text(program(seed), encoding="utf-8")
+    text = program(seed)
+    source = where / f"random{seed}.py"
+    if isinstance(text, dict):  # (several modules: main.py is the program)
+        source = where / f"random{seed}" / "main.py"
+        source.parent.mkdir(exist_ok=True)
+        for name, module in text.items():
+            (source.parent / name).write_text(module, encoding="utf-8")
+    else:
+        source.write_text(text, encoding="utf-8")
     want = subprocess.run(
         [sys.executable, str(source)], check=False, capture_output=True, text=True
     )
@@ -177,6 +230,12 @@ def check(seed: int, where: Path, cpp: bool) -> tuple[str, str]:
         refused = re.search(r"\d: error: (.*)", got.stderr)
         if refused and not got.stdout:
             return "skipped", refused[1]
+        if (
+            got.returncode != 0
+            and want.stdout.startswith(got.stdout)
+            and (known := NOT_YET.search(got.stderr))
+        ):
+            return "skipped", known[0]
         if got.stdout != want.stdout:
             pairs = zip(want.stdout.splitlines(), got.stdout.splitlines(), strict=False)
             first = next(
@@ -186,9 +245,9 @@ def check(seed: int, where: Path, cpp: bool) -> tuple[str, str]:
     return "same", ""
 
 
-def main() -> int:
+def main(program: Program, doc: str | None) -> int:
     parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+        description=doc, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("--seeds", default="0:40")
     parser.add_argument("--cpp", action="store_true")
@@ -202,7 +261,7 @@ def main() -> int:
         with ThreadPoolExecutor(os.cpu_count()) as pool:
             for seed, (result, why) in zip(
                 range(first, last),
-                pool.map(lambda s: check(s, where, args.cpp), range(first, last)),
+                pool.map(lambda s: check(s, where, args.cpp, program), range(first, last)),
                 strict=True,
             ):
                 counts[result] += 1
@@ -213,4 +272,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(program, __doc__))

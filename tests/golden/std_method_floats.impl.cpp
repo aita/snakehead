@@ -115,14 +115,10 @@ void snk_h_top()
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
     Iterator<str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
             SNK_KEEP(generator_1); SNK_DROP(counter_1);
-    SNK_TRY {
-        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
-            comp.append(elt);
-        }
-                SNK_KEEP(elt);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(21);
+    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(21);
+        comp.append(elt);
+    }
+            SNK_DROP(generator_1, elt); SNK_CHECK(21);
     comp.sort(false);  SNK_GC();
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);
@@ -173,7 +169,7 @@ void R::trace_fields(py::Tracer& t) const
 const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>,
         ::snk::random::Random::gc_type.finalize, false, 0, &R::descriptor};
 const py::Descriptor R::descriptor{"R", &::snk::random::Random::descriptor, &R::gc_type, "__main__",
-        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>, 1,
-        py::ancestors<::snk::random::Random>};
+        py::type_id("__main__", "R"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<R>, 1, py::ancestors<::snk::random::Random>};
 
 }  // namespace snk::std_method_floats

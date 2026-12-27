@@ -32,7 +32,7 @@ inline Int n{};
 // L6: def boom():
 void boom();
 
-template <class T> void g(T m);
+template <class T> SNK_SMALL void g(T m);
 
 template <> inline void g<Int>(Int m)
 {

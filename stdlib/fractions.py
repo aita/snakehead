@@ -1008,6 +1008,9 @@ class Fraction(Rational):
             return _divmod(self, other)
         return _divmod(self, Fraction(int(other)))
 
+    def __rdivmod__(self, other: int) -> "tuple[int, Fraction]":
+        return _divmod(Fraction(int(other)), self)
+
     @overload
     def __mod__(self, other: "int | Fraction") -> "Fraction": ...
     @overload

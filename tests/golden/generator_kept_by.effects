@@ -1,0 +1,34 @@
+[../../stdlib/functools.py]
+[../../stdlib/itertools.py]
+_fits: noraise; noalloc
+count: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+chain: may raise ValueError; may allocate: line 156 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 344 creates a generator, which allocates its frame
+_islice: may raise ValueError; may allocate: line 347 is a generator, whose call allocates its frame
+_advance: may raise ValueError; may allocate: line 371 resumes a generator, which may do anything
+_take: may raise ValueError; may allocate: line 377 resumes a generator, which may do anything
+[generator_kept_by.py]
+_decorated_cached: noraise; may allocate: line 10 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$cached_cached: may raise KeyError; may allocate: line 8 makes an int that has no range (`$hits_cached` is a module variable), which may be a big int, which allocates
+$value_cached: may raise KeyError; may allocate: line 8 calls $cached_cached, which makes an int that has no range (`$hits_cached` is a module variable), which may be a big int, which allocates (line 8)
+cached: may raise KeyError; may allocate: line 8 calls $cached_cached, which makes an int that has no range (`$hits_cached` is a module variable), which may be a big int, which allocates (line 8)
+$info_cached: noraise; may allocate: line 8 allocates a CacheInfo object (its field maxsize is a int | None)
+$clear_cached: noraise; noalloc
+numbers: noraise; may allocate: line 17 is a generator, whose call allocates its frame
+P.__init__: noraise; may allocate: line 25 creates a generator, which allocates its frame
+P.items: noraise; noalloc
+P.__iter__: noraise; noalloc
+Source.source: noraise; noalloc
+Q.__init__: noraise; may allocate: line 41 creates a generator, which allocates its frame
+Q.source: noraise; noalloc
+use: may raise ValueError; may allocate: line 48 resumes a generator, which may do anything
+same: noraise; noalloc
+captured: noraise; may allocate: line 89 creates a generator, which allocates its frame
+both: may raise StopIteration, ValueError; may allocate: line 98 creates a generator, which allocates its frame
+Base.items: noraise; may allocate: line 115 creates a generator, which allocates its frame
+Holds.__init__: noraise; may allocate: line 120 creates a generator, which allocates its frame
+Holds.items: noraise; noalloc
+$init: may raise KeyError, ValueError, TypeError, StopIteration, IndexError; may allocate: line 8 allocates a dict
+$start: may raise KeyError, ValueError, TypeError, StopIteration, IndexError; may allocate: line 2 calls $init, which allocates a dict (line 8)
+step (line 91): may raise StopIteration, ValueError; may allocate: line 92 resumes a generator, which may do anything
+step (line 100): may raise StopIteration, ValueError; may allocate: line 101 resumes a generator, which may do anything

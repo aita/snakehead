@@ -399,4 +399,20 @@ void raise_range_cut()
 }
 #endif
 
+list<Int> range_list(Int from, Int to, std::int64_t step)
+{
+    list<Int> out;
+    if (from.is_small() && to.is_small()) [[likely]] {
+        const std::uint64_t n = range_count(from, to, Int(step));
+        auto& items = static_cast<ListObject<Int>*>(out.object())->items;
+        items.reserve(static_cast<std::size_t>(n));
+        for (std::uint64_t i = 0; i < n; i++)   // (in uint64_t: past the last value it may wrap)
+            items.push_back_room(Int(static_cast<std::int64_t>(static_cast<std::uint64_t>(from.value()) + i * static_cast<std::uint64_t>(step))));
+        return out;
+    }
+    for (Int x = from; step > 0 ? x < to : to < x; x = x + Int(step))
+        out.append(x);
+    return out;
+}
+
 }  // namespace snakehead

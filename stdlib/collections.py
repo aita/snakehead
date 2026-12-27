@@ -417,9 +417,8 @@ class defaultdict[K, V]:
         factory = self.default_factory
         if key in self._d or factory is None:
             return self._d[key]
-        value = factory()
-        self._d[key] = value
-        return value
+        # (what the factory itself has set there stays, as in CPython 3.14)
+        return self._d.setdefault(key, factory())
 
     def __setitem__(self, key: K, value: V, /) -> None:
         self._d[key] = value

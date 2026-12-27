@@ -1,0 +1,72 @@
+snakehead-sourcemap 1
+file protocol_left_out.cppm protocol_left_out.py
+175 19 class Half(Shape):
+198 29 class Square(Half):
+217 43 class Loud(Square):
+228 49 class Direct(Shape):
+249 72 class Some[T](Source[T]):
+268 73 def __init__(self, x: T) -> None:
+270 74 self.x = x
+274 76 def get(self) -> T:
+276 77 return self.x
+280 69 def shut(self) -> None: ...
+294 80 class Words(Source[str]):
+311 85 class Fixed(Words):
+file protocol_left_out.impl.cpp protocol_left_out.py
+28 22 def twice(self) -> float:
+33 23 return self.area() * 2
+f 29 35 22 twice
+38 25 def text(self) -> str:
+43 26 return f"{self.sides} sides, {self.twice()}"
+f 39 48 25 text
+51 11 def area(self) -> float: ...
+f 52 57 11 area
+60 13 def drawn(self) -> None: ...
+63 16 def sides(self) -> int: ...
+f 64 69 16 sides
+72 30 def __init__(self, n: float) -> None:
+74 31 self.n = n
+75 32 self.name = "square"
+79 35 def area(self) -> float:
+81 36 return self.n * self.n
+85 39 def sides(self) -> int:
+87 40 return 4
+91 44 def drawn(self) -> None:
+95 45 super().drawn()
+96 46 print("drawn")
+f 92 97 44 drawn
+100 50 def __init__(self) -> None:
+102 51 self.name = "direct"
+106 53 def drawn(self) -> None:
+111 55 print("direct")
+f 107 112 53 drawn
+115 58 def area(self) -> float:
+117 59 return 1.5
+121 62 def sides(self) -> int:
+123 63 return 0
+127 81 def both(self) -> str:
+132 82 return self.get() + self.get()
+f 128 135 81 both
+138 67 def get(self) -> T: ...
+f 139 144 67 get
+147 69 def shut(self) -> None: ...
+150 86 def get(self) -> str:
+152 87 return "fix"
+156 90 def total(shapes: list[Shape]) -> float:
+160 91 for s in shapes:
+161 92 s.drawn()
+164 93 return sum([s.area() for s in shapes], 0.0)
+f 157 180 90 total
+183 96 def through(h: Half) -> str:
+187 97 h.drawn()
+189 98 return h.text()
+f 184 191 96 through
+194 101 def main() -> None:
+202 103 square, fixed = Square(3.0), Fixed()
+206 104 print(total([square, Loud(1.0), Direct()]))
+212 105 print(through(square), through(Loud(2.0)), square.name)
+217 106 fixed.shut()
+219 107 print(fixed.both(), Some(3).get())
+f 195 221 101 main
+224 110 main()
+f 225 229 1 <module>

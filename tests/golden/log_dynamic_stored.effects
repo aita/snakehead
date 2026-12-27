@@ -30,7 +30,7 @@ stderr: may raise IndexError, KeyError; may allocate: line 250 calls _planned, w
 _said: noraise; may allocate: line 281 allocates a str
 _sink_raised: noraise; may allocate: line 286 calls _said, which allocates a str (line 281)
 _State.__init__: may raise IndexError, KeyError; may allocate: line 344 calls stderr, which calls _planned, which makes an int that has no range (`_plan(kind, stream, color, time)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 216)
-configure: may raise ValueError, RuntimeError; may allocate: line 360 allocates a list
+configure: may raise RuntimeError, ValueError; may allocate: line 360 allocates a list
 _deliver: noraise; may allocate: line 377 makes an int that has no range (`_thread()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _untyped: may raise TypeError; noalloc
 Logger.__init__: noraise; noalloc
@@ -51,6 +51,6 @@ $init: may raise IndexError, KeyError; may allocate: line 185 allocates a list
 P.__init__: noraise; noalloc
 P.__repr__: noraise; may allocate: line 13 allocates a str
 keep: noraise; may allocate: line 17 allocates a list
-main: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 21 makes a function value, which allocates
-$init: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 185)
-$start: may raise ValueError, RuntimeError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 185)
+main: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 21 makes a function value, which allocates
+$init: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 185)
+$start: may raise RuntimeError, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 185)

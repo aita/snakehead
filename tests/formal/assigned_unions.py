@@ -2,6 +2,9 @@
 # next one; what a test then contradicts never runs (live), and says nothing after it (implied).
 
 
+from typing import TypeIs
+
+
 class Node:
     def __init__(self, n: int, nxt: "Node | None") -> None:
         self.n = n
@@ -69,9 +72,35 @@ def grown(ys: list[int] | None) -> int:
     return 0
 
 
+class Tree:
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+
+class Oak(Tree):
+    pass
+
+
+def of_family(n: int) -> int:  # an object of a class with subclasses: not None
+    tree: Tree | None = None
+    tree = Tree(n)
+    return tree.n
+
+
+def is_short(v: object) -> TypeIs[str]:
+    return isinstance(v, str) and len(v) < 4
+
+
+def told(v: int | str) -> int:  # the call is tested, then the test narrows
+    if is_short(v):
+        return len(v)
+    return v + 1
+
+
 def main() -> None:
     print(assigned(1, True), assigned("x", False), never(None), filled(None), filled(2), made(4), until_none("abc"))
     print(containers(None, None, None), grown([1]))
+    print(of_family(3), Oak(4).n, told("abc"), told(6))
 
 
 main()

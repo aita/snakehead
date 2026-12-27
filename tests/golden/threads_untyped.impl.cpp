@@ -21,7 +21,7 @@ import threading;
 namespace snk::threads_untyped {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_untyped.py";
 
@@ -134,20 +134,20 @@ Any work(Any n)
     static constinit const py::dyn::Site site_kind_2{"kind"};
     Any seen = py::dyn::unbound();
     Any y = py::dyn::unbound();
-            SNK_ROOTS(n, seen, y, (Any) x, (Any) z, (Any) a, (Any) b, (Int) i_2, (Int) n_2,
-                    (Any) tmp_1, (Any) tmp_2, (Any) pick_1, (Any) pick_2, (Any) tmp_5, (str) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (Any) tmp_12,
-                    (str) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_20, (Any) tmp_23, (Any) tmp_26, (Any) tmp_27, (Any) pick_3,
-                    (Any) pick_4, (Any) tmp_30, (str) tmp_31, (Any) tmp_32, (Any) tmp_33,
-                    (Any) tmp_34, (str) tmp_35, (Any) tmp_36, (Any) tmp_37, (str) tmp_38,
-                    (Any) tmp_39, (Any) tmp_41, (Any) tmp_42, (Any) tmp_44, (Any) tmp_47,
-                    (py::shadow::ErasedWide) held);
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+            SNK_ROOTS(n, seen, y, a, b, (Any) x, (Any) z, (Int) i_2, (Int) n_2, (Any) tmp_1,
+                    (Any) tmp_2, (Any) pick_1, (Any) pick_2, (Any) tmp_5, (str) tmp_6, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (Any) tmp_12,
+                    (str) tmp_13, (Any) tmp_14, (Any) item_1, (list<Int>) unpacked52_900000008,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_19, (Any) tmp_22, (Any) tmp_25,
+                    (Any) tmp_26, (Any) pick_3, (Any) pick_4, (Any) tmp_29, (str) tmp_30,
+                    (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (str) tmp_34, (Any) tmp_35,
+                    (Any) tmp_36, (str) tmp_37, (Any) tmp_38, (Any) tmp_40, (Any) tmp_41,
+                    (Any) tmp_43, (Any) tmp_46, (py::shadow::ErasedWide) held);
     seen = py::box(Int(0));  SNK_KEEP(seen); SNK_GC();
     Any x;  SNK_KEEP(x);
     Any z;  SNK_KEEP(z);
-    Any a;  SNK_KEEP(a);
-    Any b;  SNK_KEEP(b);
     if (py::dyn::is_just_int(n)) {
         Int i_2 = 0;  SNK_KEEP(i_2);
         Int n_2 = py::unbox_int(n, nullptr);  SNK_KEEP(n_2); SNK_CHECK_GC(40);
@@ -213,13 +213,12 @@ Any work(Any n)
                     seen = py::dyn::sub(tmp_14, py::box(Int(8)));
                             SNK_KEEP(seen); SNK_DROP(tmp_14); SNK_CHECK(47);
                 }
-                        SNK_DROP(pick_1, tmp_1, tmp_2);
                 SNK_REQUIRE(py::load_global(threads_untyped::shared).put(py::mod64(i_2.value(), 3),
                         py::box(list<Any>{py::box(i_2), py::box(n_2)})), 48);  SNK_CHECK(40);
                 // L49: z = shared[(i + 1) % 3]
                 Any item_1{};
                 SNK_REQUIRE(py::load_global(threads_untyped::shared).item(
-                        py::mod64(i_2.value() + 1, 3), item_1), 49);
+                        py::mod64(i_2.value() + 1, 3), item_1), 49);  SNK_KEEP(item_1);
                 z = item_1;  SNK_KEEP(z);
                 // L50: if x == y or z is None:
                 //          seen = seen + 1
@@ -227,32 +226,42 @@ Any work(Any n)
                 if (tmp_15 || z.is_none()) {
                     seen = py::dyn::add(seen, py::box(Int(1)));  SNK_KEEP(seen); SNK_CHECK(51);
                 }
-                // L52: a, b = [i, n]
-                Any tmp_16 = py::dyn::box_copy(list<Int>{i_2, n_2});
-                        SNK_KEEP(tmp_16); SNK_CHECK(52);
-                std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(tmp_16, 2));
-                        SNK_DROP(tmp_16); SNK_CHECK(52);
-                a = values_1.first;  SNK_KEEP(a);
-                b = values_1.second;  SNK_KEEP(b);
+                list<Int> unpacked52_900000008{i_2, n_2};  SNK_KEEP(unpacked52_900000008);
+                if (py::len(unpacked52_900000008) < 2) {
+                    // L52: a, b = [i, n]
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("not enough values to unpack (expected 2, got ",
+                            py::len(unpacked52_900000008), ")"))), 52);
+                }
+                if (py::len(unpacked52_900000008) > 2) {
+                    // L52: a, b = [i, n]
+                    SNK_RAISE(py::exception_with<ValueError>(
+                            py::box(py::format("too many values to unpack (expected 2, got ",
+                            py::len(unpacked52_900000008), ")"))), 52);
+                }
+                        SNK_DROP(item_1, pick_1, tmp_1, tmp_2);
+                a = py::box(unpacked52_900000008.unchecked(0));  SNK_KEEP(a);
+                b = py::box(unpacked52_900000008.unchecked(1));
+                        SNK_KEEP(b); SNK_DROP(unpacked52_900000008);
                 // L53: seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-                Any tmp_17 = py::dyn::add(seen,
+                Any tmp_16 = py::dyn::add(seen,
                         py::box(py::len(py::load_global(threads_untyped::shared))));
-                        SNK_KEEP(tmp_17); SNK_CHECK(53);
-                Any tmp_18 = py::dyn::sub(tmp_17, py::box(Int(3)));
-                        SNK_KEEP(tmp_18); SNK_DROP(tmp_17); SNK_CHECK(53);
-                Any tmp_19 = py::dyn::sub(b, py::box(n_2));  SNK_CHECK(53);
-                Any tmp_20 = py::dyn::add(tmp_18, tmp_19);
-                        SNK_KEEP(tmp_20); SNK_DROP(tmp_18); SNK_CHECK(53);
-                Any tmp_21 = py::dyn::sub(a, py::box(i_2));  SNK_CHECK(53);
-                Any tmp_22 = py::dyn::add(tmp_20, tmp_21);  SNK_DROP(tmp_20); SNK_CHECK(53);
-                Any tmp_23 = py::dyn::add(tmp_22,
+                        SNK_KEEP(tmp_16); SNK_CHECK(53);
+                Any tmp_17 = py::dyn::sub(tmp_16, py::box(Int(3)));
+                        SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK(53);
+                Any tmp_18 = py::dyn::sub(b, py::box(n_2));  SNK_CHECK(53);
+                Any tmp_19 = py::dyn::add(tmp_17, tmp_18);
+                        SNK_KEEP(tmp_19); SNK_DROP(tmp_17); SNK_CHECK(53);
+                Any tmp_20 = py::dyn::sub(a, py::box(i_2));  SNK_CHECK(53);
+                Any tmp_21 = py::dyn::add(tmp_19, tmp_20);  SNK_DROP(tmp_19); SNK_CHECK(53);
+                Any tmp_22 = py::dyn::add(tmp_21,
                         py::load_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind));
-                        SNK_KEEP(tmp_23); SNK_CHECK(53);
-                Any tmp_24 = py::dyn::getitem(py::load_global(threads_untyped::box),
+                        SNK_KEEP(tmp_22); SNK_CHECK(53);
+                Any tmp_23 = py::dyn::getitem(py::load_global(threads_untyped::box),
                         py::box(Int(1)));  SNK_CHECK(53);
-                Any tmp_25 = py::dyn::getattr(site_kind_1, tmp_24);  SNK_CHECK(53);
-                seen = py::dyn::sub(tmp_23, tmp_25);
-                        SNK_KEEP(seen); SNK_DROP(tmp_23); SNK_CHECK(53);
+                Any tmp_24 = py::dyn::getattr(site_kind_1, tmp_23);  SNK_CHECK(53);
+                seen = py::dyn::sub(tmp_22, tmp_24);
+                        SNK_KEEP(seen); SNK_DROP(tmp_22); SNK_CHECK(53);
             }
         }
     } else {
@@ -260,29 +269,29 @@ Any work(Any n)
             const std::int64_t i_end_1 = py::range_block_end(i, 2000, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L41: x = box[0].step(i)
-                Any tmp_26 = py::dyn::getitem(py::load_global(threads_untyped::box),
-                        py::box(Int(0)));  SNK_KEEP(tmp_26); SNK_CHECK(41);
-                x = py::dyn::callmethod(site_step_2, tmp_26, {py::box(Int(i))});
+                Any tmp_25 = py::dyn::getitem(py::load_global(threads_untyped::box),
+                        py::box(Int(0)));  SNK_KEEP(tmp_25); SNK_CHECK(41);
+                x = py::dyn::callmethod(site_step_2, tmp_25, {py::box(Int(i))});
                         SNK_KEEP(x); SNK_CHECK(41);
                 // L42: y = box[0].v
-                Any tmp_27 = py::dyn::getitem(py::load_global(threads_untyped::box),
-                        py::box(Int(0)));  SNK_KEEP(tmp_27); SNK_CHECK(42);
-                y = py::dyn::getattr(site_v_2, tmp_27);  SNK_KEEP(y); SNK_CHECK(42);
+                Any tmp_26 = py::dyn::getitem(py::load_global(threads_untyped::box),
+                        py::box(Int(0)));  SNK_KEEP(tmp_26); SNK_CHECK(42);
+                y = py::dyn::getattr(site_v_2, tmp_26);  SNK_KEEP(y); SNK_CHECK(42);
                 py::dyn::setitem(py::load_global(threads_untyped::table),
                         py::box(Int(py::mod64(i, 5))), py::box(list<Any>{n}));  SNK_CHECK(43);
                 // L44: if pick(table, "a") != 1 or pick(table, "none", i) != i:
                 //          seen = seen - 100
                 Any pick_3 = threads_untyped::pick(py::load_global(threads_untyped::table),
                         py::box(str("a")), Any());  SNK_KEEP(pick_3); SNK_CHECK(44);
-                bool tmp_28 = py::dyn::ne(pick_3, py::box(Int(1)));  SNK_CHECK(44);
-                bool or_2 = tmp_28;
+                bool tmp_27 = py::dyn::ne(pick_3, py::box(Int(1)));  SNK_CHECK(44);
+                bool or_2 = tmp_27;
                 if (!or_2) {
                     Any pick_4 = threads_untyped::pick(py::load_global(threads_untyped::table),
                             py::box(str("none")), py::box(Int(i)));
                             SNK_KEEP(pick_4); SNK_CHECK(44);
-                    bool tmp_29 = py::dyn::ne(pick_4, py::box(Int(i)));
+                    bool tmp_28 = py::dyn::ne(pick_4, py::box(Int(i)));
                             SNK_DROP(pick_4); SNK_CHECK(44);
-                    or_2 = tmp_29;
+                    or_2 = tmp_28;
                 }
                 if (or_2) {
                     seen = py::dyn::sub(seen, py::box(Int(100)));  SNK_KEEP(seen); SNK_CHECK(45);
@@ -290,35 +299,35 @@ Any work(Any n)
                 if (py::mod64(i, 500) == 0) {
                     // L47: seen = seen + len(repr(box[1:])) - len(repr([box[1], {"k": [1, None]}]))
                     //         + len(f"{box[1]}") - 8
-                    Any tmp_30 = py::dyn::getslice(py::load_global(threads_untyped::box),
-                            py::box(Int(1)), Any(), Any());  SNK_KEEP(tmp_30); SNK_CHECK(47);
-                    str tmp_31 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_30}));
+                    Any tmp_29 = py::dyn::getslice(py::load_global(threads_untyped::box),
+                            py::box(Int(1)), Any(), Any());  SNK_KEEP(tmp_29); SNK_CHECK(47);
+                    str tmp_30 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_29}));
+                            SNK_KEEP(tmp_30); SNK_CHECK(47);
+                    Any tmp_31 = py::dyn::add(seen, py::box(py::len(tmp_30)));
                             SNK_KEEP(tmp_31); SNK_CHECK(47);
-                    Any tmp_32 = py::dyn::add(seen, py::box(py::len(tmp_31)));
-                            SNK_KEEP(tmp_32); SNK_CHECK(47);
-                    Any tmp_33 = py::dyn::getitem(py::load_global(threads_untyped::box),
-                            py::box(Int(1)));  SNK_KEEP(tmp_33); SNK_CHECK(47);
-                    Any tmp_34 = py::dyn::run(py::dyn::Op(49), "dict_of",
+                    Any tmp_32 = py::dyn::getitem(py::load_global(threads_untyped::box),
+                            py::box(Int(1)));  SNK_KEEP(tmp_32); SNK_CHECK(47);
+                    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "dict_of",
                             {py::box(str("k")), py::box(list<Any>{py::box(Int(1)), Any()})});
-                            SNK_KEEP(tmp_34); SNK_CHECK(47);
-                    str tmp_35 = py::dyn::as_str(
+                            SNK_KEEP(tmp_33); SNK_CHECK(47);
+                    str tmp_34 = py::dyn::as_str(
                             py::dyn::run(py::dyn::Op(30), "",
-                            {py::box(list<Any>{tmp_33, tmp_34})}));
+                            {py::box(list<Any>{tmp_32, tmp_33})}));
+                            SNK_KEEP(tmp_34); SNK_CHECK(47);
+                    Any tmp_35 = py::dyn::sub(tmp_31, py::box(py::len(tmp_34)));
                             SNK_KEEP(tmp_35); SNK_CHECK(47);
-                    Any tmp_36 = py::dyn::sub(tmp_32, py::box(py::len(tmp_35)));
-                            SNK_KEEP(tmp_36); SNK_CHECK(47);
-                    Any tmp_37 = py::dyn::getitem(py::load_global(threads_untyped::box),
-                            py::box(Int(1)));  SNK_KEEP(tmp_37); SNK_CHECK(47);
-                    str tmp_38 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_37}));
-                            SNK_KEEP(tmp_38);
-                            SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_37);
+                    Any tmp_36 = py::dyn::getitem(py::load_global(threads_untyped::box),
+                            py::box(Int(1)));  SNK_KEEP(tmp_36); SNK_CHECK(47);
+                    str tmp_37 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_36}));
+                            SNK_KEEP(tmp_37);
+                            SNK_DROP(tmp_29, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_36);
                             SNK_CHECK(47);
-                    Any tmp_39 = py::dyn::add(tmp_36, py::box(py::len(py::format(tmp_38))));
-                            SNK_KEEP(tmp_39); SNK_DROP(tmp_36, tmp_38); SNK_CHECK(47);
-                    seen = py::dyn::sub(tmp_39, py::box(Int(8)));
-                            SNK_KEEP(seen); SNK_DROP(tmp_39); SNK_CHECK(47);
+                    Any tmp_38 = py::dyn::add(tmp_35, py::box(py::len(py::format(tmp_37))));
+                            SNK_KEEP(tmp_38); SNK_DROP(tmp_35, tmp_37); SNK_CHECK(47);
+                    seen = py::dyn::sub(tmp_38, py::box(Int(8)));
+                            SNK_KEEP(seen); SNK_DROP(tmp_38); SNK_CHECK(47);
                 }
-                        SNK_DROP(pick_3, tmp_26, tmp_27);
+                        SNK_DROP(pick_3, tmp_25, tmp_26);
                 SNK_REQUIRE(py::load_global(threads_untyped::shared).put(py::mod64(i, 3),
                         py::box(list<Any>{py::box(Int(i)), n})), 48);  SNK_CHECK(40);
                 // L49: z = shared[(i + 1) % 3]
@@ -328,35 +337,35 @@ Any work(Any n)
                 z = item_2;  SNK_KEEP(z);
                 // L50: if x == y or z is None:
                 //          seen = seen + 1
-                bool tmp_40 = py::dyn::eq(x, y);  SNK_CHECK(50);
-                if (tmp_40 || z.is_none()) {
+                bool tmp_39 = py::dyn::eq(x, y);  SNK_CHECK(50);
+                if (tmp_39 || z.is_none()) {
                     seen = py::dyn::add(seen, py::box(Int(1)));  SNK_KEEP(seen); SNK_CHECK(51);
                 }
                 // L52: a, b = [i, n]
-                std::pair<Any, Any> values_2 =
+                std::pair<Any, Any> values_1 =
                         py::dyn::as_pair(py::dyn::unpacked(py::box(list<Any>{py::box(Int(i)), n}),
                         2));  SNK_CHECK(52);
-                a = values_2.first;  SNK_KEEP(a);
-                b = values_2.second;  SNK_KEEP(b);
+                a = values_1.first;  SNK_KEEP(a);
+                b = values_1.second;  SNK_KEEP(b);
                 // L53: seen = seen + len(shared) - 3 + (b - n) + (a - i) + Box.kind - box[1].kind
-                Any tmp_41 = py::dyn::add(seen,
+                Any tmp_40 = py::dyn::add(seen,
                         py::box(py::len(py::load_global(threads_untyped::shared))));
-                        SNK_KEEP(tmp_41); SNK_CHECK(53);
-                Any tmp_42 = py::dyn::sub(tmp_41, py::box(Int(3)));
-                        SNK_KEEP(tmp_42); SNK_DROP(tmp_41); SNK_CHECK(53);
-                Any tmp_43 = py::dyn::sub(b, n);  SNK_CHECK(53);
-                Any tmp_44 = py::dyn::add(tmp_42, tmp_43);
-                        SNK_KEEP(tmp_44); SNK_DROP(tmp_42); SNK_CHECK(53);
-                Any tmp_45 = py::dyn::sub(a, py::box(Int(i)));  SNK_CHECK(53);
-                Any tmp_46 = py::dyn::add(tmp_44, tmp_45);  SNK_DROP(tmp_44); SNK_CHECK(53);
-                Any tmp_47 = py::dyn::add(tmp_46,
+                        SNK_KEEP(tmp_40); SNK_CHECK(53);
+                Any tmp_41 = py::dyn::sub(tmp_40, py::box(Int(3)));
+                        SNK_KEEP(tmp_41); SNK_DROP(tmp_40); SNK_CHECK(53);
+                Any tmp_42 = py::dyn::sub(b, n);  SNK_CHECK(53);
+                Any tmp_43 = py::dyn::add(tmp_41, tmp_42);
+                        SNK_KEEP(tmp_43); SNK_DROP(tmp_41); SNK_CHECK(53);
+                Any tmp_44 = py::dyn::sub(a, py::box(Int(i)));  SNK_CHECK(53);
+                Any tmp_45 = py::dyn::add(tmp_43, tmp_44);  SNK_DROP(tmp_43); SNK_CHECK(53);
+                Any tmp_46 = py::dyn::add(tmp_45,
                         py::load_global(threads_untyped::snk_u_Zudyncls_BoxZd_kind));
-                        SNK_KEEP(tmp_47); SNK_CHECK(53);
-                Any tmp_48 = py::dyn::getitem(py::load_global(threads_untyped::box),
+                        SNK_KEEP(tmp_46); SNK_CHECK(53);
+                Any tmp_47 = py::dyn::getitem(py::load_global(threads_untyped::box),
                         py::box(Int(1)));  SNK_CHECK(53);
-                Any tmp_49 = py::dyn::getattr(site_kind_2, tmp_48);  SNK_CHECK(53);
-                seen = py::dyn::sub(tmp_47, tmp_49);
-                        SNK_KEEP(seen); SNK_DROP(tmp_47); SNK_CHECK(53);
+                Any tmp_48 = py::dyn::getattr(site_kind_2, tmp_47);  SNK_CHECK(53);
+                seen = py::dyn::sub(tmp_46, tmp_48);
+                        SNK_KEEP(seen); SNK_DROP(tmp_46); SNK_CHECK(53);
             }
         }
     }
@@ -534,7 +543,7 @@ void Named::trace_fields(py::Tracer& t) const
 const py::GcType Named::gc_type{sizeof(Named), &py::trace_object<Named>, Box::gc_type.finalize,
         false, 0, &Named::descriptor};
 const py::Descriptor Named::descriptor{"Named", &Box::descriptor, &Named::gc_type, "__main__",
-        py::type_id("__main__", "Named"), py::Kind::Class, 0, py::object_offset_of<Named>, 1,
-        py::ancestors<Box>};
+        py::type_id("__main__", "Named"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Named>, 1, py::ancestors<Box>};
 
 }  // namespace snk::threads_untyped

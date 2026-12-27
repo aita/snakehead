@@ -114,7 +114,7 @@ void Rect::trace_fields(py::Tracer& t) const
 const py::GcType Rect::gc_type{sizeof(Rect), &py::trace_object<Rect>, Shape::gc_type.finalize,
         false, 0, &Rect::descriptor};
 const py::Descriptor Rect::descriptor{"Rect", &Shape::descriptor, &Rect::gc_type, "__main__",
-        py::type_id("__main__", "Rect"), py::Kind::Class, 0, py::object_offset_of<Rect>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Rect"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Rect>, 1, py::ancestors<Shape>};
 
 }  // namespace snk::generic_class_bounds

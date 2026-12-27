@@ -146,18 +146,21 @@ void A::trace_fields(py::Tracer&) const {}
 
 const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
-        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 void B::trace_fields(py::Tracer&) const {}
 
 const py::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>};
 
 void Plain::trace_fields(py::Tracer&) const {}
 
 const py::GcType Plain::gc_type{sizeof(Plain), nullptr, nullptr, false, 0, &Plain::descriptor};
 const py::Descriptor Plain::descriptor{"Plain", nullptr, &Plain::gc_type, "__main__",
-        py::type_id("__main__", "Plain"), py::Kind::Class, 0, py::object_offset_of<Plain>};
+        py::type_id("__main__", "Plain"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Plain>};
 
 }  // namespace snk::protocol_in_union

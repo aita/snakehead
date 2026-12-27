@@ -1,0 +1,42 @@
+snakehead-sourcemap 1
+file dyn_vars_order_by_path.cppm dyn_vars_order_by_path.py
+41 7 class Either:
+82 17 class Tried:
+123 27 class Below(Either):
+154 37 def names(o):
+158 38 return [k for k, v in vars(o).items()]
+f 155 172 37 names
+174 37 def names(o):
+178 38 return [k for k, v in vars(o).items()]
+f 175 192 37 names
+194 37 def names(o):
+198 38 return [k for k, v in vars(o).items()]
+f 195 212 37 names
+file dyn_vars_order_by_path.impl.cpp dyn_vars_order_by_path.py
+24 8 def __init__(self, k):
+26 9 if k:
+27 10 self.b = 1
+28 11 self.a = 2
+30 13 self.a = 3
+31 14 self.b = 4
+36 18 def __init__(self, s):
+40 19 try:
+42 20 self.n = int(s)
+45 21 self.ok = True
+l 41 46
+47 23 self.ok = False
+48 24 self.n = 0
+l 47 49
+f 37 50 18 __init__
+53 28 def __init__(self, k):
+57 29 if k:
+58 30 self.d = 0
+59 31 super().__init__(0)
+61 33 super().__init__(1)
+62 34 self.d = 1
+f 54 64 28 __init__
+67 41 print(names(Either(1)), names(Either(0)))
+81 42 print(names(Tried("1")), names(Tried("x")))
+89 43 print(names(Below(1)), names(Below(0)))
+f 68 95 1 <module>
+99 41 print(names(Either(1)), names(Either(0)))

@@ -24,10 +24,10 @@ f 149 153 27 __init__
 184 33 super().__init__(f)
 185 34 self.u = u
 f 181 186 32 __init__
-201 37 class Plain:
-209 41 class G[U](Plain):
-222 42 def __init__(self, u: U) -> None:
-224 43 self.u = u
+202 37 class Plain:
+210 41 class G[U](Plain):
+223 42 def __init__(self, u: U) -> None:
+225 43 self.u = u
 file isinstance_generic_below.impl.cpp isinstance_generic_below.py
 23 46 def num(s: str) -> int:
 25 47 return len(s)

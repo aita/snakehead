@@ -91,25 +91,25 @@ struct Box : Object {
     T x{};
 
     // L45: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L48: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     // L51: def both(self, other: K) -> tuple[T, K]:
-    template <class K> std::pair<T, K> both(K other) { return {this->x, other}; }
+    template <class K> SNK_SMALL std::pair<T, K> both(K other) { return {this->x, other}; }
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L45: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
 }
 
 // L48: def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     return this->x;
 }
@@ -122,7 +122,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L55: class Pair(Generic[K, T]):
@@ -134,13 +134,13 @@ struct Pair : Object {
     Optional<T> v{};
 
     // L56: def __init__(self, k: K, v: Optional[T] = None) -> None:
-    void init_(K k, Optional<T> v = snakehead::Optional<T>{snakehead::nothing});
+    SNK_SMALL void init_(K k, Optional<T> v = snakehead::none_of<T>());
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L56: def __init__(self, k: K, v: Optional[T] = None) -> None:
-template <class K, class T> void Pair<K, T>::init_(K k, Optional<T> v)
+template <class K, class T> SNK_SMALL void Pair<K, T>::init_(K k, Optional<T> v)
 {
     this->k = py::stored<K>(this, k);
     this->v = py::stored<Optional<T>>(this, v);
@@ -155,8 +155,8 @@ template <class K, class T> void Pair<K, T>::trace_fields(py::Tracer& t) const
 template <class K, class T> const py::GcType Pair<K, T>::gc_type{sizeof(Pair<K, T>),
         &py::trace_object<Pair<K, T>>, nullptr, false, 0, &Pair<K, T>::descriptor};
 template <class K, class T> const py::Descriptor Pair<K, T>::descriptor{"Pair", nullptr,
-        &Pair<K, T>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
-        py::object_offset_of<Pair<K, T>>};
+        &Pair<K, T>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pair<K, T>>};
 
 // L61: class Named(Box[T]):
 template <class T>
@@ -165,13 +165,13 @@ struct Named : Box<T> {
     static const py::Descriptor descriptor;
 
     // L62: def label(self) -> str:
-    str label();
+    SNK_SMALL str label();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L62: def label(self) -> str:
-template <class T> str Named<T>::label()
+template <class T> SNK_SMALL str Named<T>::label()
 {
     return "named";
 }
@@ -184,11 +184,11 @@ template <class T> void Named<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Named<T>::gc_type{sizeof(Named<T>), &py::trace_object<Named<T>>,
         Box<T>::gc_type.finalize, false, 0, &Named<T>::descriptor};
 template <class T> const py::Descriptor Named<T>::descriptor{"Named", &Box<T>::descriptor,
-        &Named<T>::gc_type, "__main__", py::type_id("__main__", "Named"), py::Kind::Class, 0,
-        py::object_offset_of<Named<T>>, 1, py::ancestors<Box<T>>};
+        &Named<T>::gc_type, "__main__", py::type_id("__main__", "Named"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Named<T>>, 1, py::ancestors<Box<T>>};
 
 // L23: def first(xs: list[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 23, T);
 
@@ -199,7 +199,7 @@ template <class T> T first(list<T> xs)
 }
 
 // L27: def swap(p: tuple[T, K]) -> "tuple[K, T]":
-template <class T, class K> std::pair<K, T> swap(std::pair<T, K> p)
+template <class T, class K> SNK_SMALL std::pair<K, T> swap(std::pair<T, K> p)
 {
     SNK_DEF("swap", 27, std::pair<K, T>);
 
@@ -207,7 +207,7 @@ template <class T, class K> std::pair<K, T> swap(std::pair<T, K> p)
 }
 
 // L31: def double(x: N) -> N:
-template <class N> N double_(N x)
+template <class N> SNK_SMALL N double_(N x)
 {
     SNK_DEF("double", 31, N);
 
@@ -215,7 +215,7 @@ template <class N> N double_(N x)
 }
 
 // L35: def named(a: A) -> A:
-template <class A> A named(A a)
+template <class A> SNK_SMALL A named(A a)
 {
     SNK_DEF("named", 35, A);
 
@@ -224,7 +224,7 @@ template <class A> A named(A a)
 }
 
 // L40: def joined(a: AnyStr, b: AnyStr) -> AnyStr:
-template <class AnyStr> AnyStr joined(AnyStr a, AnyStr b)
+template <class AnyStr> SNK_SMALL AnyStr joined(AnyStr a, AnyStr b)
 {
     SNK_DEF("joined", 40, AnyStr);  SNK_ROOTS(a, b);
 

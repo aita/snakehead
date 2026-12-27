@@ -996,7 +996,7 @@ void Reading::trace_fields(py::Tracer& t) const
 const py::GcType Reading::gc_type{sizeof(Reading), &py::trace_object<Reading>,
         Temperature::gc_type.finalize, false, 0, &Reading::descriptor};
 const py::Descriptor Reading::descriptor{"Reading", &Temperature::descriptor, &Reading::gc_type,
-        "__main__", py::type_id("__main__", "Reading"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Reading"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Reading>, 1, py::ancestors<Temperature>};
 
 void Strict::trace_fields(py::Tracer& t) const
@@ -1008,7 +1008,7 @@ void Strict::trace_fields(py::Tracer& t) const
 const py::GcType Strict::gc_type{sizeof(Strict), &py::trace_object<Strict>,
         Temperature::gc_type.finalize, false, 0, &Strict::descriptor};
 const py::Descriptor Strict::descriptor{"Strict", &Temperature::descriptor, &Strict::gc_type,
-        "__main__", py::type_id("__main__", "Strict"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Strict"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Strict>, 1, py::ancestors<Temperature>};
 
 void NoKeyword::trace_fields(py::Tracer& t) const
@@ -1019,14 +1019,15 @@ void NoKeyword::trace_fields(py::Tracer& t) const
 const py::GcType NoKeyword::gc_type{sizeof(NoKeyword), &py::trace_object<NoKeyword>,
         Temperature::gc_type.finalize, false, 0, &NoKeyword::descriptor};
 const py::Descriptor NoKeyword::descriptor{"NoKeyword", &Temperature::descriptor,
-        &NoKeyword::gc_type, "__main__", py::type_id("__main__", "NoKeyword"), py::Kind::Class, 0,
-        py::object_offset_of<NoKeyword>, 1, py::ancestors<Temperature>};
+        &NoKeyword::gc_type, "__main__", py::type_id("__main__", "NoKeyword"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<NoKeyword>, 1, py::ancestors<Temperature>};
 
 void Shape::trace_fields(py::Tracer&) const {}
 
 const py::GcType Shape::gc_type{sizeof(Shape), nullptr, nullptr, false, 0, &Shape::descriptor};
 const py::Descriptor Shape::descriptor{"Shape", nullptr, &Shape::gc_type, "__main__",
-        py::type_id("__main__", "Shape"), py::Kind::Class, 0, py::object_offset_of<Shape>};
+        py::type_id("__main__", "Shape"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Shape>};
 
 void Square::trace_fields(py::Tracer& t) const
 {
@@ -1036,8 +1037,8 @@ void Square::trace_fields(py::Tracer& t) const
 const py::GcType Square::gc_type{sizeof(Square), nullptr, Shape::gc_type.finalize, false, 0,
         &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", &Shape::descriptor, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>, 1,
-        py::ancestors<Shape>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>, 1, py::ancestors<Shape>};
 
 void Unit::trace_fields(py::Tracer& t) const
 {
@@ -1047,8 +1048,8 @@ void Unit::trace_fields(py::Tracer& t) const
 const py::GcType Unit::gc_type{sizeof(Unit), nullptr, Square::gc_type.finalize, false, 0,
         &Unit::descriptor};
 const py::Descriptor Unit::descriptor{"Unit", &Square::descriptor, &Unit::gc_type, "__main__",
-        py::type_id("__main__", "Unit"), py::Kind::Class, 0, py::object_offset_of<Unit>, 2,
-        py::ancestors<Shape, Square>};
+        py::type_id("__main__", "Unit"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Unit>, 2, py::ancestors<Shape, Square>};
 
 void Point::trace_fields(py::Tracer& t) const
 {
@@ -1057,7 +1058,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->tags);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 static const bool Point_repr_registered_ =
         py::register_object_repr(&Point::descriptor,
         [](Object* o) -> str { return static_cast<Point*>(o)->repr_(); });
@@ -1102,16 +1106,17 @@ void Sub::trace_fields(py::Tracer& t) const
 const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Counter::gc_type.finalize, false,
         0, &Sub::descriptor};
 const py::Descriptor Sub::descriptor{"Sub", &Counter::descriptor, &Sub::gc_type, "__main__",
-        py::type_id("__main__", "Sub"), py::Kind::Class, 0, py::object_offset_of<Sub>, 1,
-        py::ancestors<Counter>};
+        py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sub>, 1, py::ancestors<Counter>};
 
 void ParseError::trace_fields(py::Tracer&) const {}
 
 const py::GcType ParseError::gc_type{sizeof(ParseError), &py::trace_object<ParseError>, nullptr,
         false, 0, &ParseError::descriptor};
 const py::Descriptor ParseError::descriptor{"ParseError", &Exception::descriptor,
-        &ParseError::gc_type, "__main__", py::type_id("__main__", "ParseError"), py::Kind::Class, 0,
-        py::object_offset_of<ParseError>, 2, py::ancestors<BaseException, Exception>};
+        &ParseError::gc_type, "__main__", py::type_id("__main__", "ParseError"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ParseError>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void EmptyInput::trace_fields(py::Tracer& t) const
 {
@@ -1121,8 +1126,9 @@ void EmptyInput::trace_fields(py::Tracer& t) const
 const py::GcType EmptyInput::gc_type{sizeof(EmptyInput), &py::trace_object<EmptyInput>,
         ParseError::gc_type.finalize, false, 0, &EmptyInput::descriptor};
 const py::Descriptor EmptyInput::descriptor{"EmptyInput", &ParseError::descriptor,
-        &EmptyInput::gc_type, "__main__", py::type_id("__main__", "EmptyInput"), py::Kind::Class, 0,
-        py::object_offset_of<EmptyInput>, 3, py::ancestors<BaseException, Exception, ParseError>};
+        &EmptyInput::gc_type, "__main__", py::type_id("__main__", "EmptyInput"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<EmptyInput>, 3,
+        py::ancestors<BaseException, Exception, ParseError>};
 
 void Counter_upto::trace_fields(py::Tracer& t) const
 {

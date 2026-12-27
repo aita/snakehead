@@ -58,7 +58,7 @@ struct Base : Object {
     T t{};
 
     // L18: def __init__(self, t: T) -> None:
-    void init_(T t);
+    SNK_SMALL void init_(T t);
 
     // L21: def look(self) -> int:
     virtual Int look();
@@ -67,7 +67,7 @@ struct Base : Object {
 };
 
 // L18: def __init__(self, t: T) -> None:
-template <class T> void Base<T>::init_(T t)
+template <class T> SNK_SMALL void Base<T>::init_(T t)
 {
     py::store(this, this->t, py::stored<T>(this, t));
 }
@@ -86,7 +86,7 @@ template <class T> void Base<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Base<T>::gc_type{sizeof(Base<T>), &py::trace_object<Base<T>>,
         nullptr, false, 0, &Base<T>::descriptor};
 template <class T> const py::Descriptor Base<T>::descriptor{"Base", nullptr, &Base<T>::gc_type,
-        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Base<T>>};
 
 // L25: class Pair[A](Base[list[A]]):
@@ -97,13 +97,13 @@ struct Pair : Base<list<A>> {
     A a{};
 
     // L26: def __init__(self, a: A) -> None:
-    void init_(A a);
+    SNK_SMALL void init_(A a);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L26: def __init__(self, a: A) -> None:
-template <class A> void Pair<A>::init_(A a)
+template <class A> SNK_SMALL void Pair<A>::init_(A a)
 {
     SNK_DEF("__init__", 26, void);  SNK_ROOTS(this, a);
 
@@ -120,8 +120,8 @@ template <class A> void Pair<A>::trace_fields(py::Tracer& t) const
 template <class A> const py::GcType Pair<A>::gc_type{sizeof(Pair<A>), &py::trace_object<Pair<A>>,
         Base<list<A>>::gc_type.finalize, false, 0, &Pair<A>::descriptor};
 template <class A> const py::Descriptor Pair<A>::descriptor{"Pair", &Base<list<A>>::descriptor,
-        &Pair<A>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class, 0,
-        py::object_offset_of<Pair<A>>, 1, py::ancestors<Base<list<A>>>};
+        &Pair<A>::gc_type, "__main__", py::type_id("__main__", "Pair"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pair<A>>, 1, py::ancestors<Base<list<A>>>};
 
 // L31: class Fn[U](Base[Callable[[U], int]]):
 template <class U>
@@ -131,16 +131,16 @@ struct Fn : Base<fn<Int(U)>> {
     U u{};
 
     // L32: def __init__(self, f: Callable[[U], int], u: U) -> None:
-    void init_(fn<Int(U)> f, U u);
+    SNK_SMALL void init_(fn<Int(U)> f, U u);
 
     // L36: def look(self) -> int:
-    Int look() override;
+    SNK_SMALL Int look() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def __init__(self, f: Callable[[U], int], u: U) -> None:
-template <class U> void Fn<U>::init_(fn<Int(U)> f, U u)
+template <class U> SNK_SMALL void Fn<U>::init_(fn<Int(U)> f, U u)
 {
     SNK_DEF("__init__", 32, void);
 
@@ -149,7 +149,7 @@ template <class U> void Fn<U>::init_(fn<Int(U)> f, U u)
 }
 
 // L36: def look(self) -> int:
-template <class U> Int Fn<U>::look()
+template <class U> SNK_SMALL Int Fn<U>::look()
 {
     SNK_DEF("look", 36, Int);
 
@@ -166,8 +166,9 @@ template <class U> void Fn<U>::trace_fields(py::Tracer& t) const
 template <class U> const py::GcType Fn<U>::gc_type{sizeof(Fn<U>), &py::trace_object<Fn<U>>,
         Base<fn<Int(U)>>::gc_type.finalize, false, 0, &Fn<U>::descriptor};
 template <class U> const py::Descriptor Fn<U>::descriptor{"Fn", &Base<fn<Int(U)>>::descriptor,
-        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class, 0,
-        py::object_offset_of<Fn<U>>, 1, py::ancestors<Base<fn<Int(U)>>>};
+        &Fn<U>::gc_type, "__main__", py::type_id("__main__", "Fn"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Fn<U>>, 1,
+        py::ancestors<Base<fn<Int(U)>>>};
 
 // L41: def num(c: C) -> int:
 SNK_SMALL Int num(C* c);

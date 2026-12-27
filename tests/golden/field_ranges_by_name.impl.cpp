@@ -54,7 +54,9 @@ SNK_SMALL void give(Any o, Int v)
     SNK_DEF("give", 24, void);
 
     static constinit const py::dyn::Site site_given_1{"given"};  SNK_ROOTS(o, v);
-    static_cast<void>(py::dyn::is_exactly<Other>(o)
+    static_cast<void>(py::dyn::is_exactly<Box>(o)
+            ? static_cast<void>(py::dyn::as_a<Box>(o)->given =
+            py::stored<Int>(py::dyn::as_a<Box>(o), v)) : py::dyn::is_exactly<Other>(o)
             ? static_cast<void>(py::dyn::as_a<Other>(o)->given =
             py::stored<Any>(py::dyn::as_a<Other>(o), py::box(v)))
             : py::dyn::setattr(site_given_1, o, py::box(v)));  SNK_DROP(o, v); SNK_CHECK_GC(25);
@@ -70,11 +72,11 @@ void snk_h_top()
     static constinit const py::dyn::Site site_plain_1{"plain"};
     static constinit const py::dyn::Site site_plain_2{"plain"};
             SNK_ROOTS((Any) tmp_1, (Other*) other_1, (py::shadow::ErasedWide) held, (Any) o_item_1,
-                    (Any) snk_u, (Any) item_1, (py::shadow::ErasedWide) held_2, (Any) o_item_2,
-                    (Any) o_2, (Any) o_3, (Box*) tmp_2, (Any) o_4, (Box*) tmp_3, (Int) held34_2,
-                    (Any) o_5, (Box*) tmp_4, (Int) held34_3, (Any) o_6, (Any) held34_4,
-                    (Int) held34_5, (Int) held34_6, (Any) o_9, (Box*) tmp_8, (Any) item_3,
-                    (Any) held39_2, (Any) item_4, (Any) deepcopy_1, (Any) held39_3, (Int) held39_4);
+                    (Any) item_1, (py::shadow::ErasedWide) held_2, (Any) o_item_2, (Any) o_2,
+                    (Any) o_3, (Box*) tmp_2, (Any) o_4, (Box*) tmp_3, (Int) held34_2, (Any) o_5,
+                    (Box*) tmp_4, (Int) held34_3, (Any) o_6, (Any) held34_4, (Int) held34_5,
+                    (Int) held34_6, (Any) o_9, (Box*) tmp_8, (Any) item_3, (Int) tmp_9,
+                    (Any) item_4, (Any) deepcopy_1);
     ::snk::copy::snk_h_init();  SNK_GC();
 
     // L28: boxes = [Box(), Other(), Box()]
@@ -97,15 +99,19 @@ void snk_h_top()
         }
     }
     // L31: boxes[0].named = 2**80
-    Any snk_u =
+    Any item_1{};
+    SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_1), 31);  SNK_KEEP(item_1);
+    static_cast<void>(py::dyn::is_exactly<Box>(item_1)
+            ? static_cast<void>(py::dyn::as_a<Box>(item_1)->named =
+            py::stored<Int>(py::dyn::as_a<Box>(item_1),
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())))
+            : py::dyn::setattr(site_named_1, item_1,
             py::box(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
-            SNK_KEEP(snk_u); SNK_GC();
-    Any item_1{};
-    SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_1), 31);  SNK_KEEP(item_1);
-    py::dyn::setattr(site_named_1, item_1, snk_u);  SNK_CHECK(31);
+            3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()))));  SNK_CHECK_GC(31);
     {
         auto&& held_2 = field_ranges_by_name::boxes;  SNK_KEEP(held_2);
         for (Any o_item_2 : held_2) {  SNK_KEEP(o_item_2); SNK_GC();
@@ -151,7 +157,7 @@ void snk_h_top()
                     SNK_DROP(o_2);
         }
     }
-            SNK_DROP(item_1, other_1, snk_u, tmp_1);
+            SNK_DROP(item_1, other_1, tmp_1);
     // L37: c: Box = copy.copy(boxes[0])
     Any item_2{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_2), 37);
@@ -160,24 +166,20 @@ void snk_h_top()
     field_ranges_by_name::c = py::stored_global<Box*>(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK(37);
     field_ranges_by_name::c->plain = 12;
     // L39: print(c.plain, boxes[0].plain, copy.deepcopy(boxes[0]).plain, c.turn())
-    std::int64_t held39 = field_ranges_by_name::c->plain;
+    std::int64_t snk_u = field_ranges_by_name::c->plain;
     Any item_3{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_3), 39);  SNK_KEEP(item_3);
-    Any held39_2 = py::dyn::is_exactly<Box>(item_3)
-            ? py::box(Int(py::dyn::as_a<Box>(item_3)->plain))
-            : py::dyn::getattr(site_plain_1, item_3);
-            SNK_KEEP(held39_2); SNK_DROP(item_3); SNK_CHECK_GC(39);
+    Int tmp_9 = py::dyn::is_exactly<Box>(item_3) ? Int(py::dyn::as_a<Box>(item_3)->plain)
+            : py::dyn::attr_as<Int>(site_plain_1, item_3);
+            SNK_KEEP(tmp_9); SNK_DROP(item_3); SNK_CHECK(39);
     Any item_4{};
     SNK_REQUIRE(field_ranges_by_name::boxes.item(0, item_4), 39);  SNK_KEEP(item_4);
     Any deepcopy_1 = ::snk::copy::deepcopy(item_4, Any());
             SNK_KEEP(deepcopy_1); SNK_DROP(item_4); SNK_CHECK_GC(39);
-    Any held39_3 = py::dyn::is_exactly<Box>(deepcopy_1)
-            ? py::box(Int(py::dyn::as_a<Box>(deepcopy_1)->plain))
-            : py::dyn::getattr(site_plain_2, deepcopy_1);
-            SNK_KEEP(held39_3); SNK_DROP(deepcopy_1); SNK_CHECK_GC(39);
-    Int held39_4 = field_ranges_by_name::c->turn();  SNK_KEEP(held39_4);
-    py::print_in_turn(held39, held39_2, held39_3, held39_4);
-            SNK_DROP(held39_2, held39_3); SNK_CHECK_GC(39);
+    Int tmp_10 = py::dyn::is_exactly<Box>(deepcopy_1) ? Int(py::dyn::as_a<Box>(deepcopy_1)->plain)
+            : py::dyn::attr_as<Int>(site_plain_2, deepcopy_1);  SNK_DROP(deepcopy_1); SNK_CHECK(39);
+    Int turn_1 = field_ranges_by_name::c->turn();
+    py::print(snk_u, tmp_9, tmp_10, turn_1);  SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (field_ranges_by_name.py's top): it runs once, at the first import of

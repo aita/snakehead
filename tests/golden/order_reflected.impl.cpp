@@ -551,8 +551,8 @@ void Same::trace_fields(py::Tracer& t) const
 const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, Version::gc_type.finalize,
         false, 0, &Same::descriptor};
 const py::Descriptor Same::descriptor{"Same", &Version::descriptor, &Same::gc_type, "__main__",
-        py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>, 1,
-        py::ancestors<Version>};
+        py::type_id("__main__", "Same"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Same>, 1, py::ancestors<Version>};
 
 void Dev::trace_fields(py::Tracer& t) const
 {
@@ -562,8 +562,8 @@ void Dev::trace_fields(py::Tracer& t) const
 const py::GcType Dev::gc_type{sizeof(Dev), &py::trace_object<Dev>, Version::gc_type.finalize, false,
         0, &Dev::descriptor};
 const py::Descriptor Dev::descriptor{"Dev", &Version::descriptor, &Dev::gc_type, "__main__",
-        py::type_id("__main__", "Dev"), py::Kind::Class, 0, py::object_offset_of<Dev>, 1,
-        py::ancestors<Version>};
+        py::type_id("__main__", "Dev"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Dev>, 1, py::ancestors<Version>};
 
 void Nightly::trace_fields(py::Tracer& t) const
 {
@@ -573,8 +573,8 @@ void Nightly::trace_fields(py::Tracer& t) const
 const py::GcType Nightly::gc_type{sizeof(Nightly), &py::trace_object<Nightly>,
         Dev::gc_type.finalize, false, 0, &Nightly::descriptor};
 const py::Descriptor Nightly::descriptor{"Nightly", &Dev::descriptor, &Nightly::gc_type, "__main__",
-        py::type_id("__main__", "Nightly"), py::Kind::Class, 0, py::object_offset_of<Nightly>, 2,
-        py::ancestors<Version, Dev>};
+        py::type_id("__main__", "Nightly"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Nightly>, 2, py::ancestors<Version, Dev>};
 
 void Alone::trace_fields(py::Tracer& t) const
 {

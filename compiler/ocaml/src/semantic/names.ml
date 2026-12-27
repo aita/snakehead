@@ -39,8 +39,13 @@ let macros : (string, unit) Hashtbl.t =
   List.iter (fun n -> Hashtbl.replace t n ()) C_macros.names;
   t
 
+let keywords : (string, unit) Hashtbl.t =
+  let t = Hashtbl.create 256 in
+  List.iter (fun n -> Hashtbl.replace t n ()) cpp_keywords;
+  t
+
 (* (SNK_...: the macros of generated code, snakehead/check.hpp) *)
-let is_cpp_keyword name = List.mem name cpp_keywords || Hashtbl.mem macros name || String.starts_with ~prefix:"SNK_" name
+let is_cpp_keyword name = Hashtbl.mem keywords name || Hashtbl.mem macros name || String.starts_with ~prefix:"SNK_" name
 
 (* C++ reserves ([lex.name]) every identifier holding "__" anywhere and every one beginning
    with an underscore and a capital letter (and, at global scope, one beginning with an
@@ -63,7 +68,8 @@ let escape_prefix = "snk_u_"
 (* A spelling of [s] without "__" and without a leading underscore, one to one: an underscore that
    follows a letter or digit stays, any other (a leading one, the second and later of a run) is
    "Zu", a '$' (in the name of a variable the compiler makes beside a function: Dynamic.default_var) is
-   "Zd", a '.' (of a class defined inside another, `A.B`: Syntax.Nested) is "Zp" and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
+   "Zd", a '.' (of a class defined inside another, `A.B`: Syntax.Nested) is "Zp", what an instance of a generic Protocol has in its
+   name (`Source[int]`: Types.protocol_instance) is another letter after a 'Z' and a 'Z' is "ZZ" (`__init__` -> `ZuZuinit_Zu`, `x__y` -> `x_Zuy`). Decoding reads "ZZ" as
    Z, "Zu" as an underscore, "Zd" as a '$' and anything else as itself. *)
 let spell s =
   let b = Buffer.create (String.length s + 4) in
@@ -74,6 +80,15 @@ let spell s =
       | '_' -> Buffer.add_string b "Zu"
       | '$' -> Buffer.add_string b "Zd"
       | '.' -> Buffer.add_string b "Zp"
+      | '[' -> Buffer.add_string b "Zl"
+      | ']' -> Buffer.add_string b "Zr"
+      | ',' -> Buffer.add_string b "Zc"
+      | '|' -> Buffer.add_string b "Zo"
+      | '(' -> Buffer.add_string b "Zi"
+      | ')' -> Buffer.add_string b "Zj"
+      | '*' -> Buffer.add_string b "Zm"
+      | '\'' | '"' -> Buffer.add_string b "Zq"
+      | ' ' -> ()
       | c -> Buffer.add_char b c) s;
   Buffer.contents b
 
@@ -158,9 +173,22 @@ let member_stems =
    a member's name a struct the compiler writes gets (repr_, member_stems); and a name beginning
    with "snk_", the compiler's own prefix (snk_h_, snk_u_). The result holds no "__" and never
    begins with an underscore and a capital. *)
+(* An instance of a generic Protocol, `Source[int]` (Types.protocol_instance): Source_int_, where its parts have no underscore and it
+   begins with a capital, so that no name of a program has that form (one that ends in an underscore is escaped, below) *)
+let instance name =
+  if not (String.contains name '[') then None
+  else if is_upper name.[0] && String.for_all (fun c -> (c >= 'a' && c <= 'z') || is_upper c || (c >= '0' && c <= '9') || List.mem c [ '['; ']'; ','; ' '; '|' ]) name then begin
+    let b = Buffer.create (String.length name) in
+    String.iter (fun c ->
+        if List.mem c [ '['; ']'; ','; ' '; '|' ] then (if Buffer.nth b (Buffer.length b - 1) <> '_' then Buffer.add_char b '_') else Buffer.add_char b c) name;
+    Some (Buffer.contents b)
+  end
+  else Some (escape name)
+
 let cpp name =
   (* (a program's own name that would meet the C++ of one with the mark) *)
   if Syntax.Own_member.meets name then escape name else
+  match instance name with Some made -> made | None ->
   let name = Syntax.Own_member.written ~with_:(if is_hidden name then "$own" else "_") name in
   let len = String.length name in
   let a = ref 0 in

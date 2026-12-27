@@ -741,7 +741,7 @@ void Doubled::trace_fields(py::Tracer& t) const
 const py::GcType Doubled::gc_type{sizeof(Doubled), &py::trace_object<Doubled>,
         Count::gc_type.finalize, false, 0, &Doubled::descriptor};
 const py::Descriptor Doubled::descriptor{"Doubled", &Count::descriptor, &Doubled::gc_type,
-        "__main__", py::type_id("__main__", "Doubled"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Doubled"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Doubled>, 1, py::ancestors<Count>};
 
 void Lines::trace_fields(py::Tracer& t) const
@@ -762,7 +762,8 @@ void Broken::trace_fields(py::Tracer&) const {}
 
 const py::GcType Broken::gc_type{sizeof(Broken), nullptr, nullptr, false, 0, &Broken::descriptor};
 const py::Descriptor Broken::descriptor{"Broken", nullptr, &Broken::gc_type, "__main__",
-        py::type_id("__main__", "Broken"), py::Kind::Class, 0, py::object_offset_of<Broken>};
+        py::type_id("__main__", "Broken"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Broken>};
 
 void Count_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {

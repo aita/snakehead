@@ -69,6 +69,7 @@ struct Sized2 : Object {
     virtual Int size() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Sized2, stored as a Sized2 (type erasure): its functions call the object's
@@ -83,6 +84,8 @@ struct Sized2_of final : Sized2 {
     Int size() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -141,7 +144,7 @@ template <Sized2_protocol Sized2_extra> str units(list<Sized2*> xs, Sized2_extra
 }
 
 // L41: def first(xs: list[Sized2], extra: Sized2) -> tuple[int, str]:
-template <Sized2_protocol Sized2_extra> std::pair<Int, str> first(list<Sized2*> xs,
+template <Sized2_protocol Sized2_extra> SNK_SMALL std::pair<Int, str> first(list<Sized2*> xs,
         Sized2_extra extra)
 {
     SNK_DEF("first", 41, std::pair<Int, str>);
@@ -154,7 +157,8 @@ template <Sized2_protocol Sized2_extra> std::pair<Int, str> first(list<Sized2*> 
 }
 
 // L45: def larger[T: Sized2](xs: list[T], extra: Sized2) -> int:
-template <class T, Sized2_protocol Sized2_extra> Int larger(list<T> xs, Sized2_extra extra)
+template <class T, Sized2_protocol Sized2_extra> SNK_SMALL Int larger(list<T> xs,
+        Sized2_extra extra)
 {
     SNK_DEF("larger", 45, Int);
 

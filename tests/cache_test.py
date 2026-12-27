@@ -783,6 +783,37 @@ def main() -> int:
         if compiled - {"(runtime)"} != expected:
             failed += 1
             print(f"FAIL {what}: compiled {sorted(compiled)}, expected {sorted(expected or set())}")
+    # --cpu native: the keys hold the processor it stands for, not the word, so that a cache or a build directory
+    # that comes to another machine gives nothing of the first. A second processor is faked: a compiler that answers
+    # -### with $SNAKEHEAD_FAKE_CPU and otherwise is clang
+    if args.cc.split("=")[0] == "clang" and sys.platform != "win32":
+        real = args.cc.split("=", 1)[1] if "=" in args.cc else shutil.which("clang++")
+        asked = work / "asked"
+        fake = work / "fake-clang" / "clang++"
+        fake.parent.mkdir()
+        fake.write_text("#!/bin/sh\n"
+                        'for a in "$@"; do\n'
+                        '  [ "$a" = "-###" ] && { echo asked >> "$SNAKEHEAD_FAKE_ASKED"; '
+                        'echo " \\"clang\\" \\"-cc1\\" \\"-target-cpu\\" \\"$SNAKEHEAD_FAKE_CPU\\"" >&2; exit 0; }\n'
+                        "done\n"
+                        f'exec "{real}" "$@"\n', encoding="utf-8")
+        fake.chmod(0o755)
+        native = [*form, "--release", "--cpu", "native"]
+        for what, extra, cpu, again, times in (
+                ("--cpu native: a first build", native, "first", True, 1),
+                ("the same processor", native, "first", False, 1),
+                ("another processor", native, "second", True, 1),
+                ("a release build without --cpu", [*form, "--release"], "second", True, 0)):
+            asked.write_text("", encoding="utf-8")
+            fake_env = {**env, "SNAKEHEAD_FAKE_CPU": cpu, "SNAKEHEAD_FAKE_ASKED": str(asked)}
+            compiled, linked, exe, elapsed = build(args.snakehead, f"clang={fake}", chain_app, work / "build-cpu", fake_env, extra)
+            rows.append(f"| {what} | {', '.join(sorted(compiled)) or 'nothing'} | {'yes' if linked else 'no'} | {elapsed:.2f} |")
+            expected = named(chain_all) if again else set()
+            count = len(asked.read_text(encoding="utf-8").splitlines())
+            if compiled - {"(runtime)"} != expected or linked != again or count != times or (what == "another processor" and "(runtime)" not in compiled):
+                failed += 1
+                print(f"FAIL {what}: compiled {sorted(compiled)}, expected {sorted(expected or set())}; linked {linked}; "
+                      f"the compiler asked {count} times, expected {times}")
     # a compile that fails: every unit fails (a header clang does not find), and the build prints
     # the first failure of the serial order alone, as a serial build stops at it
     if args.cc.split("=")[0] == "clang":

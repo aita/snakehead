@@ -31,6 +31,7 @@ struct Shape : Object {
     virtual Int area() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Shape, stored as a Shape (type erasure): its functions call the object's
@@ -45,6 +46,8 @@ struct Shape_of final : Shape {
     Int area() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -92,7 +95,7 @@ inline fn<Int()> g{};
 SNK_SMALL void main();
 
 // L24: def area_of(s: Shape) -> int:
-template <Shape_protocol Shape_s> Int area_of(Shape_s s)
+template <Shape_protocol Shape_s> SNK_SMALL Int area_of(Shape_s s)
 {
     SNK_DEF("area_of", 24, Int);  SNK_ROOTS((fn<Int()>) g, (Int) result_1);
 

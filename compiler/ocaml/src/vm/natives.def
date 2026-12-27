@@ -111,6 +111,7 @@ bytes.of_count
 bytes.of_ints
 bytes.of_view
 chr
+decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
 decline = snakehead::decline
 dict.clear
@@ -157,6 +158,10 @@ exc.report_str = snakehead::exception_report_str
 exc.repr = snakehead::exception_repr
 exc.repr_or_none = snakehead::exception_repr_or_none
 exc.reraise
+exc.set_cause = snakehead::exception_set_cause
+exc.set_context = snakehead::exception_set_context
+exc.set_suppress = snakehead::exception_set_suppress_context
+exc.set_value = snakehead::exception_set_value
 exc.setargs = snakehead::set_exception_args
 exc.str_or_none = snakehead::exception_str_or_none
 exc.suppress_context = snakehead::exception_suppress_context
@@ -183,6 +188,7 @@ format_int = snakehead::format_int snakehead::format_u64
 format_str = snakehead::format_str
 free_var
 gen.check_sent
+gen.copy
 hash
 hash_result = snakehead::hash_result
 heap.collect = snakehead::heap::collect

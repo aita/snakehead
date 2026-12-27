@@ -77,7 +77,8 @@ void B::trace_fields(py::Tracer&) const {}
 
 const py::GcType B::gc_type{sizeof(B), nullptr, nullptr, false, 0, &B::descriptor};
 const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>};
 static const bool B_str_registered_ =
         py::register_object_str(&B::descriptor,
         [](Object* o) -> str { return static_cast<B*>(o)->str_(); });
@@ -92,15 +93,17 @@ void C::trace_fields(py::Tracer& t) const
 
 const py::GcType C::gc_type{sizeof(C), nullptr, B::gc_type.finalize, false, 0, &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 1,
-        py::ancestors<B>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 1, py::ancestors<B>};
 
 void D::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 static const bool D_repr_registered_ =
         py::register_object_repr(&D::descriptor,
         [](Object* o) -> str { return static_cast<D*>(o)->repr_(); });

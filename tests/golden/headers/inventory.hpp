@@ -234,7 +234,7 @@ struct guarded final : Generator<Int, py::NoneType, py::NoneType> {
 };
 
 // L55: def pick[T](xs: list[T], i: int) -> T:
-template <class T> T pick(list<T> xs, Int i)
+template <class T> SNK_SMALL T pick(list<T> xs, Int i)
 {
     SNK_DEF_LEAF("pick", 55, T);
 

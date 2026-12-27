@@ -163,7 +163,8 @@ void uses(Tally* t)
     std::pair<Int, Int> snk_u_11 = std::pair<Int, Int>{t->low, t->up};  SNK_KEEP(snk_u_11);
     str item_2{};
     SNK_REQUIRE(str("abc").item(py::mod64(t->up, 3), item_2), 73);  SNK_KEEP(item_2); SNK_GC();
-    list<Int> value_2 = list<Int>{0} * py::mod64(t->up, 5);  SNK_KEEP(value_2); SNK_CHECK_GC(73);
+    list<Int> value_2 = list<Int>::filled(py::mod64(t->up, 5), 0);
+            SNK_KEEP(value_2); SNK_CHECK_GC(73);
     str value_3 = str("ab") * py::mod64(t->up, 3);  SNK_KEEP(value_3); SNK_CHECK_GC(73);
     py::print(d, snk_u_10, snk_u_11, item_2, value_2, value_3);
             SNK_DROP(d, item_2, snk_u_10, snk_u_11, value_2, value_3); SNK_CHECK_GC(73);
@@ -302,8 +303,8 @@ void More::trace_fields(py::Tracer& t) const
 const py::GcType More::gc_type{sizeof(More), &py::trace_object<More>, Tally::gc_type.finalize,
         false, 0, &More::descriptor};
 const py::Descriptor More::descriptor{"More", &Tally::descriptor, &More::gc_type, "__main__",
-        py::type_id("__main__", "More"), py::Kind::Class, 0, py::object_offset_of<More>, 1,
-        py::ancestors<Tally>};
+        py::type_id("__main__", "More"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<More>, 1, py::ancestors<Tally>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

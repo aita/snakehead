@@ -16,20 +16,24 @@ from hir.hir import (
     Closure,
     Cls,
     CMethod,
+    CSuper,
     Comp,
     Expr,
     ExprStmt,
     Field,
     FieldRec,
+    If,
     Leaf,
     Meth,
     Program,
+    Raise,
     Return,
     SetField,
     Stmt,
     TClass,
     TVar,
     Ty,
+    With,
     children,
     find_method,
     generic_of,
@@ -37,6 +41,7 @@ from hir.hir import (
     stmt_exprs,
     sub_blocks,
 )
+from hir.type_ops import is_property
 from syntax.pyast import Loc, SourceError
 
 BITS = 64  # of a word of a class's set bits
@@ -88,6 +93,45 @@ def field_set_on_self(s: Stmt) -> FieldRec | None:
             return f
         case _:
             return None
+
+
+def fields_set(s: Stmt) -> list[str]:
+    """The fields of self that a statement assigns, in its blocks too, where they first come."""
+    f = field_set_on_self(s)
+    out: list[str] = []
+    if f is not None:
+        out.append(f.name)
+    else:
+        for b in stmt_blocks(s):
+            for n in fields_set_in(b):
+                add_name(out, n)
+    return out
+
+
+def fields_set_in(body: list[Stmt]) -> list[str]:
+    out: list[str] = []
+    for s in body:
+        for n in fields_set(s):
+            add_name(out, n)
+    return out
+
+
+def one_order(fresh: list[str], s: Stmt) -> bool:
+    """Whether the paths through a statement that end in it assign the fields `fresh` in one order."""
+
+    def set_in(b: list[Stmt]) -> list[str]:
+        return [n for n in fields_set_in(b) if n in fresh]
+
+    match s.s:
+        case If(_, then, orelse):
+            if not all(one_order(fresh, t) for t in then + orelse):
+                return False
+            raises = any(isinstance(t.s, Raise) for t in then + orelse)
+            return raises or set_in(then) == set_in(orelse)
+        case With(body=body):
+            return all(one_order(fresh, t) for t in body)
+        case _:
+            return all(len(set_in(b)) == 0 for b in stmt_blocks(s))
 
 
 def add_assigned(body: list[Stmt], out: dict[str, bool]) -> None:
@@ -196,6 +240,44 @@ def add_name(out: list[str], name: str) -> None:
         out.append(name)
 
 
+def by_post_init(f: FieldRec) -> bool:
+    """A field(init=False) with no default, which __post_init__ assigns."""
+    return not f.init and f.default is None and f.factory is None and not f.init_var
+
+
+def base_post_init(s: Stmt) -> tuple[Meth, list[Expr]] | None:
+    """super().__post_init__(...) as a statement: the method it calls, and its arguments."""
+    match s.s:
+        case ExprStmt(Expr(Call(CSuper(m), args))) if m.name == "__post_init__" and len(args) > 0 and is_self(args[0]):
+            return m, args[1:]
+        case _:
+            return None
+
+
+def assigned_by_post_init(c: Cls) -> list[str]:
+    return [f.name for f in generic_of(c).dfields if by_post_init(f)]
+
+
+def post_order(c: Cls) -> list[str]:
+    """The fields that a dataclass's __post_init__ assigns, in its order."""
+    out: list[str] = []
+    m = find_method(c, "__post_init__")
+    if m is not None:
+        mine = assigned_by_post_init(c)
+        for s in m.body:
+            base = base_post_init(s)
+            for n in fields_set(s) if base is None else post_order(generic_of(base[0].cls)):
+                if n in mine:
+                    add_name(out, n)
+    return out
+
+
+def dc_order(c: Cls) -> list[str]:
+    """The fields of an object of the dataclass c in the order that making it assigns them."""
+    given = [f.name for f in generic_of(c).dfields if not f.init_var and not by_post_init(f)]
+    return given + post_order(c)
+
+
 def add_init_order(c: Cls, out: list[str]) -> None:
     """The fields in the order making a c first assigns them."""
     g = generic_of(c)
@@ -211,14 +293,18 @@ def add_init_order(c: Cls, out: list[str]) -> None:
                 add_init_order(base, above)
                 for n in above:
                     add_name(out, n)
+            else:
+                for n in fields_set(s):
+                    if own_field(g, n) is not None:
+                        add_name(out, n)
         return
-    if base is not None:
+    if base is not None and not (g.dataclass and len(post_order(g)) > 0):
         add_init_order(base, out)
     if g.dataclass:
         # (not one the generated __init__ leaves to the class)
-        for d in g.dfields:
-            if not d.init_var and not class_attribute_only(g, d.name):
-                add_name(out, d.name)
+        for n in dc_order(g):
+            if not class_attribute_only(g, n):
+                add_name(out, n)
 
 
 def init_order(c: Cls) -> list[str]:
@@ -289,7 +375,7 @@ class VarsOrder:
         init = own_init(c)
         if init is None:
             if c.dataclass:
-                return [f.name for f in generic_of(c).dfields if not f.init_var]
+                return dc_order(c)
             return self.of(c.base) if c.base is not None and has_table(c.base) else out
         for s in init.body:
             f = field_set_on_self(s)
@@ -301,6 +387,10 @@ class VarsOrder:
                 for b in stmt_blocks(s):
                     for t in b:
                         self.inner(c, t, out)
+            else:
+                for n in fields_set(s):
+                    if own_field(c, n) is not None:
+                        add_name(out, n)
         # a field no path of the construction sets comes last
         if not self.nested and (c.skips_base_init or len(c.maybe_unset) > 0):
             every = table_fields(c)
@@ -321,6 +411,7 @@ class ProtocolReads:
     def __init__(self, p: Program) -> None:
         self.p = p
         self.bindings: list[tuple[Cls, Ty]] = []
+        self.places: list[Loc] = []  # of each binding
         self.checked: dict[tuple[str, str, str], bool] = {}  # by the Protocol's module and name
         self.exposed: dict[tuple[int, str], bool] = {}  # the fields that give such a one their set bit, by their class
         for m in p.modules:
@@ -329,6 +420,8 @@ class ProtocolReads:
             for c in m.classes:
                 for me in c.methods:
                     self.block(me.body)
+        for (proto, t), loc in reversed(list(zip(self.bindings, self.places))):
+            self.properties(proto, t, loc)
         changed = True
         while changed:
             changed = False
@@ -347,6 +440,21 @@ class ProtocolReads:
                             self.exposed[(g.index, a.name)] = True
                 case _:
                     pass
+
+    def properties(self, proto: Cls, t: Ty, loc: Loc) -> None:
+        """A property of the Protocol that a field gives, which has no set bit to read."""
+        match t:
+            case TClass(i) if self.protocol_of(t) is None and not self.p.classes[i].value:
+                c = self.p.classes[i]
+                for m in proto.methods:
+                    if is_property(m) and find_method(c, m.name) is None and bit_owner(c, m.name) is not None:
+                        raise SourceError(
+                            loc,
+                            f"{c.name}'s attribute {m.name}, which may not be set, as the property of the Protocol {proto.name} is not "
+                            "supported yet: set it on every path of __init__, or give the class a property of that name",
+                        )
+            case _:
+                pass
 
     def protocol_of(self, t: Ty) -> Cls | None:
         """The Protocol a value of type t is read through."""
@@ -377,11 +485,13 @@ class ProtocolReads:
                 proto = generic_of(c).erased
                 if proto is not None and len(c.targs) == 1:
                     self.bindings.append((generic_of(proto), c.targs[0]))
+                    self.places.append(Loc(x.line, x.col, x.line, x.col))
             case Call(CGeneric(f, ts), _):
                 for name, t in zip(f.tparams, ts):
                     param = self.p.protocols.get(name)
                     if param is not None:
                         self.bindings.append((generic_of(param), t))
+                        self.places.append(Loc(x.line, x.col, x.line, x.col))
             case _:
                 pass
         for y in children(x):
@@ -450,6 +560,39 @@ class Unset:
             return find_method(g, "__post_init__") is not None
         return above or (g.base is not None and g.base.host)
 
+    def post_sees(self, s: Stmt) -> bool:
+        """Whether a statement of a __post_init__ lets self be seen, the base's that it calls looked into."""
+        base = base_post_init(s)
+        if base is None:
+            return self.stmt_sees_self(s)
+        return any(self.sees_self(x) for x in base[1]) or any(self.post_sees(t) for t in base[0].body)
+
+    def late_in(self, body: list[Stmt], name: str) -> bool:
+        """Whether self may be seen in the body of a __post_init__ before it assigns the field."""
+        for s in body:
+            base = base_post_init(s)
+            if base is not None:
+                if any(f.name == name for f in generic_of(base[0].cls).dfields if not f.init_var):
+                    return self.late_in(base[0].body, name) or self.unordered(s)
+            elif name in fields_set(s):
+                match s.s:
+                    case SetField(o, v) if is_self(o):
+                        return self.sees_self(v)
+                    case _:
+                        return self.stmt_sees_self(s) or self.unordered(s)
+            if self.post_sees(s):
+                return True
+        return False
+
+    def unordered(self, s: Stmt) -> bool:
+        return self.p.reflects and len(stmt_blocks(s)) > 0 and not one_order(fields_set(s), s)
+
+    def post_late(self, c: Cls, name: str) -> bool:
+        """Whether a field that __post_init__ assigns may be read before that, also in a class below with its own."""
+        g = generic_of(c)
+        own = [m for m in g.methods if m.name == "__post_init__"]
+        return any(self.late_in(m.body, name) for m in own) or any(self.post_late(d, name) for d in g.subclasses)
+
     # -- the fields --
 
     def late_fields(self, c: Cls) -> list[str]:
@@ -458,7 +601,12 @@ class Unset:
         if init is None:
             # (the fields an ordinary class without an __init__ declares, `x: T` in its body)
             declared = not c.dataclass and c.kind == "plain"
-            return [f.name for f in c.fields if declared or f.name in c.object_values]
+            post = assigned_by_post_init(c) if c.dataclass else []
+            return [
+                f.name
+                for f in c.fields
+                if declared or f.name in c.object_values or (f.name in post and self.post_late(c, f.name))
+            ]
         base = script_base(c)
         b = c.base
         base_sees = self.construction_sees_self(base) if base is not None else b is not None and b.host
@@ -467,11 +615,14 @@ class Unset:
         late: dict[str, bool] = {}
         seen: dict[str, bool] = {}
         for s in init.body:
-            f = field_set_on_self(s)
-            if f is not None and f.name not in seen:
-                seen[f.name] = True
-                if (after_super and base_sees) or returned:
-                    late[f.name] = True
+            block = len(stmt_blocks(s)) > 0
+            fresh = [n for n in fields_set(s) if n not in seen and own_field(c, n) is not None]
+            is_late = ((after_super or (block and runs_base_init(s))) and base_sees) or returned or (block and has_return(s))
+            if is_late or (block and self.p.reflects and not one_order(fresh, s)):
+                for n in fresh:
+                    late[n] = True
+            for n in fresh:
+                seen[n] = True
             # under an if, a loop or a try too: it may have run
             after_super = after_super or runs_base_init(s)
             returned = returned or has_return(s)

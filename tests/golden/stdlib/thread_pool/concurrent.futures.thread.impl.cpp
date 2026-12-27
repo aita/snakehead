@@ -454,7 +454,7 @@ void Work_::trace_fields(py::Tracer&) const {}
 const py::GcType Work_::gc_type{sizeof(Work_), nullptr, nullptr, false, 0, &Work_::descriptor};
 const py::Descriptor Work_::descriptor{"concurrent.futures.thread._Work", nullptr, &Work_::gc_type,
         "concurrent.futures.thread", py::type_id("concurrent.futures.thread", "_Work"),
-        py::Kind::Class, 0, py::object_offset_of<Work_>};
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<Work_>};
 
 void ThreadPoolExecutor::trace_fields(py::Tracer& t) const
 {
@@ -471,8 +471,8 @@ const py::GcType ThreadPoolExecutor::gc_type{sizeof(ThreadPoolExecutor),
         &py::trace_object<ThreadPoolExecutor>, nullptr, false, 0, &ThreadPoolExecutor::descriptor};
 const py::Descriptor ThreadPoolExecutor::descriptor{"concurrent.futures.thread.ThreadPoolExecutor",
         nullptr, &ThreadPoolExecutor::gc_type, "concurrent.futures.thread",
-        py::type_id("concurrent.futures.thread", "ThreadPoolExecutor"), py::Kind::Class, 0,
-        py::object_offset_of<ThreadPoolExecutor>};
+        py::type_id("concurrent.futures.thread", "ThreadPoolExecutor"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<ThreadPoolExecutor>};
 
 void Pools_::trace_fields(py::Tracer& t) const
 {
@@ -487,8 +487,8 @@ const py::GcType Pools_::gc_type{sizeof(Pools_), &py::trace_object<Pools_>, null
         &Pools_::descriptor};
 const py::Descriptor Pools_::descriptor{"concurrent.futures.thread._Pools", nullptr,
         &Pools_::gc_type, "concurrent.futures.thread",
-        py::type_id("concurrent.futures.thread", "_Pools"), py::Kind::Class, 0,
-        py::object_offset_of<Pools_>};
+        py::type_id("concurrent.futures.thread", "_Pools"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pools_>};
 
 void call_closure_0::trace_fields(py::Tracer& t) const
 {

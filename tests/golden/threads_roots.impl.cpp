@@ -517,7 +517,8 @@ void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
-        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("__main__", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void Waits::trace_fields(py::Tracer& t) const
 {
@@ -527,8 +528,8 @@ void Waits::trace_fields(py::Tracer& t) const
 const py::GcType Waits::gc_type{sizeof(Waits), nullptr, Base::gc_type.finalize, false, 0,
         &Waits::descriptor};
 const py::Descriptor Waits::descriptor{"Waits", &Base::descriptor, &Waits::gc_type, "__main__",
-        py::type_id("__main__", "Waits"), py::Kind::Class, 0, py::object_offset_of<Waits>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Waits"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Waits>, 1, py::ancestors<Base>};
 
 void Spins::trace_fields(py::Tracer& t) const
 {
@@ -539,8 +540,8 @@ void Spins::trace_fields(py::Tracer& t) const
 const py::GcType Spins::gc_type{sizeof(Spins), nullptr, Base::gc_type.finalize, false, 0,
         &Spins::descriptor};
 const py::Descriptor Spins::descriptor{"Spins", &Base::descriptor, &Spins::gc_type, "__main__",
-        py::type_id("__main__", "Spins"), py::Kind::Class, 0, py::object_offset_of<Spins>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Spins"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Spins>, 1, py::ancestors<Base>};
 
 void Above::trace_fields(py::Tracer& t) const
 {
@@ -550,7 +551,7 @@ void Above::trace_fields(py::Tracer& t) const
 const py::GcType Above::gc_type{sizeof(Above), nullptr, Waits::gc_type.finalize, false, 0,
         &Above::descriptor};
 const py::Descriptor Above::descriptor{"Above", &Waits::descriptor, &Above::gc_type, "__main__",
-        py::type_id("__main__", "Above"), py::Kind::Class, 0, py::object_offset_of<Above>, 2,
-        py::ancestors<Base, Waits>};
+        py::type_id("__main__", "Above"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Above>, 2, py::ancestors<Base, Waits>};
 
 }  // namespace snk::threads_roots

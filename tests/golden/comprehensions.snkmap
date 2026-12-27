@@ -73,8 +73,4 @@ l 533 534
 548 82 print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
 561 83 print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
 584 84 print(list([gen(w) for w in [ws]][0]), sorted([gen(w) for w in [ws]][0]))
-l 595 599
-l 600 601
-l 613 617
-l 618 619
-f 192 622 45 main
+f 192 614 45 main

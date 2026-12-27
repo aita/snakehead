@@ -353,8 +353,8 @@ void Mover::trace_fields(py::Tracer& t) const
 const py::GcType Mover::gc_type{sizeof(Mover), &py::trace_object<Mover>, Entity::gc_type.finalize,
         false, 0, &Mover::descriptor};
 const py::Descriptor Mover::descriptor{"Mover", &Entity::descriptor, &Mover::gc_type, "__main__",
-        py::type_id("__main__", "Mover"), py::Kind::Class, 0, py::object_offset_of<Mover>, 1,
-        py::ancestors<Entity>};
+        py::type_id("__main__", "Mover"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Mover>, 1, py::ancestors<Entity>};
 
 void Player::trace_fields(py::Tracer& t) const
 {
@@ -364,8 +364,8 @@ void Player::trace_fields(py::Tracer& t) const
 const py::GcType Player::gc_type{sizeof(Player), &py::trace_object<Player>, Mover::gc_type.finalize,
         false, 0, &Player::descriptor};
 const py::Descriptor Player::descriptor{"Player", &Mover::descriptor, &Player::gc_type, "__main__",
-        py::type_id("__main__", "Player"), py::Kind::Class, 0, py::object_offset_of<Player>, 2,
-        py::ancestors<Entity, Mover>};
+        py::type_id("__main__", "Player"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Player>, 2, py::ancestors<Entity, Mover>};
 
 void Entity_parts::trace_fields(py::Tracer& t) const
 {

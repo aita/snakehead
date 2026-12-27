@@ -28,7 +28,7 @@ def message(e: Exception) -> str:
 
 def plugins() -> None:
     app = App()
-    for name in ["hello", "maths", "pack", "pack.inner", "shapes"]:
+    for name in ["hello", "maths", "pack", "pack.inner", "shapes", "optionals"]:
         m = importlib.import_module(name)
         print(m.__name__, m.register(app))
     print(app.names)

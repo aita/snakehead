@@ -111,7 +111,7 @@ str grown(list<str> words);
 // L77: def long(a: str) -> str:
 str long_(str a);
 
-template <class T> str total(list<T> xs);
+template <class T> SNK_SMALL str total(list<T> xs);
 
 template <> inline str total<Int>(list<Int> xs)
 {
