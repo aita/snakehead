@@ -7,7 +7,9 @@ Each has a family of two to four classes: `__getitem__` and `__setitem__` that a
 or take one kind alone, or are left out; fields of the same names that one class fills with a list, another with a dict, an
 array or a list of arrays. Functions index their objects with tuples, ints and strs, swap, store several at once, go through
 them, and now and then with an index or an object that may be of either, by a method's own name, or by way of what is not
-followed: there nothing may be put apart (Semantic.Apart). Where a program raises, it prints what and in which functions.
+followed: there nothing may be put apart (Semantic.Apart). One more class has a shape where taking the test's other branch
+out would say something else (a name, a yield, a `global` that stands there alone), a place in a default or a decorator, a
+field that a pattern names, a key in a `%` text, or a `tuple` of the program's own. Where a program raises, it prints what and in which functions.
 The register VM runs each; with --cpp the C++ too. At least a fifth must have something apart, or the test says little.
 """
 from __future__ import annotations
@@ -32,6 +34,62 @@ FILLS = {
 
 def indent(lines: list[str], by: int = 1) -> list[str]:
     return ["    " * by + ln for ln in lines]
+
+
+def extra(r: random.Random) -> tuple[list[str], list[str]]:
+    """What stands at the program's top, and at its end: a class of its own, whose shape is one that must not be put apart as it stands, or whose places are where few are."""
+    a, b = r.randrange(9), r.choice(['"b"', "2.5", "7", "[1]"])
+    test = r.choice(["isinstance(i, tuple)", "isinstance(i, tuple)", "not isinstance(i, tuple)"])
+    swap = test.startswith("not")
+
+    def branches(pair: list[str], one: list[str], rest: list[str]) -> list[str]:
+        if swap:
+            pair, one = one, pair
+        if r.randrange(2) and rest == []:
+            return [f"if {test}:", *indent(pair), *one]
+        return [f"if {test}:", *indent(pair), "else:", *indent(one), *rest]
+
+    def cls(body: list[str]) -> list[str]:
+        return [f"class E{r.choice(['', '(object)'])}:", *indent(["def __getitem__(self, i):", *indent(body)]), "", ""]
+    tries = ["e = E()", "for w in (lambda: e[1, 2], lambda: e[3], lambda: e[4]):", "    try:", "        print(w())",
+             "    except Exception as x:", "        print(type(x).__name__)"]
+    calls = r.choice([["e = E()", "print(e[1, 2])", "print(e[3])"], tries])
+    shape = r.randrange(9)
+    if shape == 0:   # (a name that one branch alone makes the function's own)
+        bind = r.choice([["n = len(i)"], ["for n in i:", "    pass"], ["n = 1", "del n"], ["(n := 5)"]])
+        other = r.choice([["pass"], ["pass"], ["n = i"]])
+        return [], ["n = 'global'", "", "", *cls(branches(bind, other, [f"return {r.choice(['n', '[n]', '(lambda: n)()', '[(lambda n: n)(1), n]', '([n for n in (1, 2)], n)'])} if i != 9 else 0"])), *tries]
+    if shape == 1:   # (a global statement in one)
+        return [], ["c = 0", "", "", *cls([f"if {'isinstance(i, tuple)' if r.randrange(2) else 'not isinstance(i, tuple)'}:", "    global c", f"    c = {a + 1}", "    return 'first'", "c = 20", "return c"]),
+                "e = E()", "print(e[1, 2], c)", "print(e[3], c)"]
+    if shape == 2:   # (a yield in one)
+        return [], [*cls(branches(["return 'pair'"], [r.choice(["yield i", "yield from [i, i]", "x = yield i"])], [])), "e = E()", "print(list(e[1, 2]), list(e[3]))"]
+    if shape == 3:   # (a class pattern, a text, or a hint that names the field)
+        named = r.choice([["match o:", "    case B(v=x):", "        return x", "return 'none'"], ["return '{0.v}'.format(o)"], ["return getattr(o, 'v')"], ["return o.v"], ["return hasattr(o, 'v')"]])
+        early = ["if k > 5:", "    return"] if r.randrange(3) == 0 else []
+        return [], ["class A(object):", *indent(["def __init__(self, k):", *indent([*early, "self.v = [k]"])]), "", "", "class B(A):", *indent(["def __init__(self, k):", *indent([*early, f"self.v = {b}"])]), "", "",
+                "def named(o):", *indent(named), "", "", f"print(A(1).v[0] + 1, [B(1).v, {b}], named(B(2)))",
+                "try:", f"    print(B({r.choice([2, 7])}).v)", "except AttributeError as x:", "    print(x)"]
+    if shape == 4:   # (a key in a text)
+        text = r.choice(['"%(a)s"', '"<%(k1)r>"', '"%s"'])
+        lines = r.choice([[f"t = {text} % e"], [f"t = {text}", "t %= e"], ["def put(t, o):", "    return t % o", "", "", f"t = put({text}, e)"]])
+        return [], ["class E:", "    def __getitem__(self, i):", f"        return {r.choice(['i', '[i, 1]'])}", "", "    def __repr__(self):", "        return 'E'", "", "", "e = E()", "print(e[1])", *lines, "print(t)"]
+    if shape == 5:   # (the test's own names are other things)
+        again = r.choice([["tuple = int"], ["def isinstance(a, b):", "    return True"], ["class tuple:", "    pass"], ["from math import floor as tuple"], ["isinstance = lambda a, b: False"], ["if True:", "    tuple = str"],
+                          ["for tuple in (int, float):", "    pass"], ["def rebound():", "    global tuple", "    tuple = int", "", "", "rebound()"]])
+        return again, cls(branches(["return 'pair'"], ["return 'one'"], [])) + (tries if "floor" in again[0] or "class" in again[0] else calls)
+    if shape == 6:   # (places in what a def, a class or a handler evaluates)
+        return [], [*cls(branches(["return 'pair'"], ["return i"], [])), "e = E()", "", "",
+                *r.choice([["def d(x=e[1, 0], y=e[4], *, z=e[5]):", "    return x, y + 1, z + 2", "", "", "print(d(), d(y=1))"],
+                           ["def deco(n):", "    def on(f):", "        return f", "    print(n)", "    return on", "", "", "@deco(e[3] + 1)", "def h(x):", "    return x", "", "", "print(h(2), e[2, 2])"],
+                           ["class K:", "    x = e[2] + 1", "", "    def m(self, z=e[3], w=e[1, 1]):", "        return z + 1, w", "", "", "print(K.x, K().m())"],
+                           ["def t(m, x):", "    match x:", "        case 1 if m[0] == 0:", "            return 'zero'", "        case _:", "            return m[1, 1]", "", "", "print(t(e, 1), t(e, 2))"],
+                           ["print((lambda q=e[7]: q + 1)(), [e[i] + 1 for i in range(2)], f'{e[4] + 1}', e[0, 0])"]])]
+    if shape == 7 and r.randrange(3) == 0:   # (a test in a def within, whose names it decides on)
+        return [], [*cls(["def of(j):", *indent([f"if {test}:", "    k = 1", "else:", f"    {r.choice(['k = 2', 'pass'])}", "return [j, k]"]), "return of(2)"]), *tries]
+    if shape == 7:   # (a name that both leave, or neither: may be apart)
+        return [], [*cls(branches(["x, y = i", "s = 'pair'"], ["x = i", "s = 'one'"], ["return [s, x]"])), *calls]
+    return [], [*cls([f"if {test}:", "    x = 1", "    s = 'first'", "else:", "    s = 'second'", r.choice(["return s", "return s if i != 3 else x", "return [s for x in (1, 2)]"])]), *tries]
 
 
 def program(seed: int) -> str:
@@ -113,7 +171,9 @@ def program(seed: int) -> str:
     if r.randrange(2):   # (called with nothing between: the types stay)
         calls = [c.replace("show(", "print(", 1).replace(", ", "(", 1) + ")" if r.randrange(4) and ", 11)" not in c else c for c in calls]
     r.shuffle(calls)
-    return "\n".join([*out, *calls, *(f"print(round(C{c}(1).total(), 3))" for c in range(n) if base[c] is None and "total" in "".join(out)), ""])
+    top, more = extra(r)
+    out[4:4] = top + [""] * 2 * bool(top)
+    return "\n".join([*out, *calls, *(f"print(round(C{c}(1).total(), 3))" for c in range(n) if base[c] is None and "total" in "".join(out)), "", "", *more, ""])
 
 
 def main() -> int:

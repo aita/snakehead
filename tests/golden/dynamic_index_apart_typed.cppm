@@ -113,6 +113,7 @@ inline Flat* f{};
 inline Below* b{};
 inline py::array<double> top = py::array<double>::of_object(nullptr);
 inline py::array<double> snk_h_put4 = py::array<double>::of_object(nullptr);
+inline py::array<double> snk_h_put5 = py::array<double>::of_object(nullptr);
 inline Early* e{};
 
 // L70: def fill(m, w, h):
@@ -138,6 +139,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, b);
     py::trace(tracer, top);
     py::trace(tracer, snk_h_put4);
+    py::trace(tracer, snk_h_put5);
     py::trace(tracer, e);
 }
 

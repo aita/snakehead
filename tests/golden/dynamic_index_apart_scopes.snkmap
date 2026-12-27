@@ -1,0 +1,56 @@
+snakehead-sourcemap 1
+file dynamic_index_apart_scopes.cppm dynamic_index_apart_scopes.py
+28 9 class Binds(object):
+40 18 class Stores(object):
+51 28 class Yields(object):
+69 29 def __getitem__(self, i):
+97 43 tried(lambda: binds[1, 2])
+104 44 tried(lambda: binds[1])
+file dynamic_index_apart_scopes.impl.cpp dynamic_index_apart_scopes.py
+24 10 def __getitem__(self, i):
+28 11 if isinstance(i, tuple):
+36 12 n = len(i)
+40 15 return n
+f 25 42 10 __getitem__
+59 30 if isinstance(i, tuple):
+67 31 return "pair"
+72 32 yield i
+c 48 85 29 Yields___getitem__
+112 19 def __getitem__(self, i):
+120 20 if isinstance(i, tuple):
+122 22 c = 1
+123 23 return 0
+125 24 c = 2
+126 25 return c
+f 113 127 19 __getitem__
+130 29 def __getitem__(self, i):
+f 131 135 29 __getitem__
+138 35 def tried(f):
+142 36 try:
+144 37 print(f())
+l 143 146
+147 39 print(type(e).__name__)
+l 147 148
+f 139 149 35 tried
+151 43 tried(lambda: binds[1, 2])
+f 152 160 43 <lambda>
+162 44 tried(lambda: binds[1])
+f 163 170 44 <lambda>
+173 5 n = "the module's"
+178 6 c = 0
+180 42 binds = Binds()
+183 43 tried(lambda: binds[1, 2])
+184 44 tried(lambda: binds[1])
+185 45 stores = Stores()
+187 46 print(stores[1, 2], c)
+192 47 print(stores[1], c)
+195 48 yields = Yields()
+197 49 print(list(yields[1, 2]), list(yields[3]))
+f 174 209 1 <module>
+213 5 n = "the module's"
+g 280
+281 5 n = "the module's"
+g 294
+295 5 n = "the module's"
+g 308
+309 5 n = "the module's"
