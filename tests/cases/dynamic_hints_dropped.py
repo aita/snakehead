@@ -53,3 +53,14 @@ print(r, r == Row("a", range(2), ["x", None], [1]))
 t = Tray([1, 5])
 print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
 print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
+
+
+# A parameter that is hinted again keeps the argument
+def again(y, *rest, k=2):
+    y: range
+    rest: range
+    k: range
+    return y, rest, k
+
+
+print(again(5), again(6, 7, k=8))

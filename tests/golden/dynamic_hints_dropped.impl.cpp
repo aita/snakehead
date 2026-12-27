@@ -8,6 +8,7 @@
 // Hints that count as none: of a type that cannot be made here.
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 module dynamic_hints_dropped;
@@ -18,7 +19,7 @@ namespace snk::dynamic_hints_dropped {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::bytes, py::list,
-        py::str;
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_hints_dropped.py";
 
@@ -208,13 +209,22 @@ Any grouped(list<Int> xs)
     return out_;
 }
 
+// L59: def again(y, *rest, k=2):
+SNK_SMALL Any again(Int y, tuple_of<Any> _dyn_rest, Int k)
+{
+    SNK_DEF("again", 59, Any);
+
+    Any rest = py::box(_dyn_rest);  SNK_GC_WITH(y, k, rest);
+    return py::box(std::tuple<Any, Any, Any>{py::box(y), rest, py::box(k)});
+}
+
 // dynamic_hints_dropped.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) held48, (Any) held48_2, (Any) tmp_1, (Any) half_1, (Any) tmp_2, (Any) snk_u_1,
             (Any) snk_u, (Any) tmp_3, (Any) snk_u_2, (Tray*) tray_1, (Any) snk_u_3, (Any) tmp_5,
-            (Any) held55_2, (Any) held55_3);
+            (Any) held55_2, (Any) held55_3, (Any) again_1, (Any) again_2);
 
     // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4]))
 
@@ -272,6 +282,13 @@ void snk_h_top()
     Any held55_3 = py::next_or_stop(py::make<dynamic_hints_dropped::gen>(list<Int>{7}));
             SNK_KEEP(held55_3); SNK_CHECK_GC(55);
     py::print_in_turn(held55, held55_2, held55_3);  SNK_DROP(held55_2, held55_3); SNK_CHECK_GC(55);
+
+    // L66: print(again(5), again(6, 7, k=8))
+    Any again_1 = dynamic_hints_dropped::again(5, tuple_of<Any>(), 2);
+            SNK_KEEP(again_1); SNK_CHECK_GC(66);
+    Any again_2 = dynamic_hints_dropped::again(6, tuple_of<Any>{py::box(Int(7))}, 8);
+            SNK_KEEP(again_2); SNK_CHECK_GC(66);
+    py::print(again_1, again_2);  SNK_DROP(again_1, again_2); SNK_CHECK_GC(66);
 }
 
 // The module's initialisation (dynamic_hints_dropped.py's top): it runs once, at the first import
@@ -297,7 +314,7 @@ void snk_h_init()
 // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4])) print(half(range(10))) r = Row("a", range(2),
 //         ["x", None]) r.notes.append(1) print(r, r == Row("a", range(2), ["x", None], [1])) t =
 //         Tray([1, 5]) print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
-//         print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
+//         print(kept(2.5, 1), list(gen([0, 1])), next(gen([7]))) def again(y, *rest, k=2):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

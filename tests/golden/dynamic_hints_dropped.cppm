@@ -8,6 +8,7 @@
 // Hints that count as none: of a type that cannot be made here.
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module dynamic_hints_dropped;
@@ -17,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_hints_dropped {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Object, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_hints_dropped
 
@@ -98,6 +99,9 @@ SNK_SMALL double kept(double x, Int n);
 // L38: def grouped(xs):
 Any grouped(list<Int> xs);
 
+// L59: def again(y, *rest, k=2):
+SNK_SMALL Any again(Int y, tuple_of<Any> _dyn_rest, Int k = 2);
+
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
@@ -115,7 +119,7 @@ void snk_h_init();
 // L48: print(grouped([1, 2]), grouped([1, 2, 3, 4])) print(half(range(10))) r = Row("a", range(2),
 //         ["x", None]) r.notes.append(1) print(r, r == Row("a", range(2), ["x", None], [1])) t =
 //         Tray([1, 5]) print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
-//         print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
+//         print(kept(2.5, 1), list(gen([0, 1])), next(gen([7]))) def again(y, *rest, k=2):
 void snk_h_start();
 
 // the names of class Row for dynamic code (snakehead::dyn::ClassTable)
