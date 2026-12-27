@@ -10,7 +10,7 @@ module A = Syntax.Ast
 module W = Syntax.Ast_walk
 module I = Semantic.Infer
 
-let parse_hint text = I.relocate A.no_loc (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+let parse_hint text = I.relocate A.no_loc (Syntax.Ast_walk.expr_of_text text)
 
 (* The statement at [loc] in [body], however deep. *)
 let rec find (body : A.stmt list) (loc : A.loc) : A.stmt option =

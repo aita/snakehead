@@ -5422,9 +5422,11 @@ bool any_truth(Word w)
     return true;
 }
 
-// whether w is of a type held as an Any word: any value, a bytes or a bytearray
+// whether w is of a type held as an Any word: any value, a bytes, a bytearray, an array of ints or of floats
 inline bool fits_any(Word w, const TypeDesc& d)
 {
+    if (d.a > 2)
+        return any_kind(w) == A_OBJ && is_array(w.p) && (static_cast<const ArrayObject*>(w.p)->code == 'f' || static_cast<const ArrayObject*>(w.p)->code == 'd') == (d.a == 4);
     return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
 }
 
@@ -5473,15 +5475,16 @@ const char* any_expected(const Image* im, bool cls, std::uint32_t what)
     case T_LIST: return "list";
     case T_DICT: return "dict";
     case T_TUPLE: case T_TUPOF: return "tuple";
-    case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : "object";
+    case T_ANY: return im->types[what].a == 1 ? "bytes" : im->types[what].a == 2 ? "bytearray" : im->types[what].a == 3 ? "array[int]" : im->types[what].a == 4 ? "array[float]" : "object";
     default: return "object";
     }
 }
 
 // (where: K[where - 1] names the field read, 0: none)
 // R[A] = an Any read as `what` (UNBOX): true with the value in *out; false with TypeError
-// pending (snakehead.narrow()'s text when `narrow`), as the C++ path's unbox_* and narrow_any_*
-bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, std::uint32_t where, Word* out)
+// pending (snakehead.narrow()'s text when `narrow`), as the C++ path's unbox_* and narrow_any_*. `member`: of a union,
+// which a bool of dynamic code is in as it was given: narrowed to int it is that int
+bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narrow, std::uint32_t where, Word* out, bool member = false)
 {
     const AnyKind k = any_kind(w);
     bool ok = false;
@@ -5492,6 +5495,10 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         switch (im->types[what].tag) {
         case T_INT:
             ok = k == A_INT;
+            if (member && k == A_BOOL) {
+                *out = wI(w.u == anyw::true_ ? 1 : 0);
+                return true;
+            }
             if (Word x; !ok && k == A_OBJ && enum_prim(w, false, &x))
                 ok = true, w = x;
             if (ok)
@@ -8691,7 +8698,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             const std::uint32_t what = *ip++;
             const std::uint32_t where = *ip++;
             Word out;
-            if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0, where, &out))
+            if (!any_unbox(R[opB(ins)], im, (opC(ins) & 1) != 0, what, (opC(ins) & 2) != 0, where, &out, (opC(ins) & 4) != 0))
                 return {false, {}};
             R[a] = out;
             break;

@@ -1,0 +1,22 @@
+snakehead-interface 1
+module dynamic_array_ops (dynamic_array_ops.py)
+imports copy json _dyn_vars
+def A(c: Any, _dyn_r: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes c, _dyn_r
+class I: heap
+  def __index__() -> int: noalloc
+class F: heap
+  def __float__() -> float: noalloc
+def t(label: str, f: Any) -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes f
+def mt(v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes v
+def bx() -> tuple[Any, bool, Any, Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+def two() -> tuple[Any, Any, Any, Any, Any]: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+def growing() -> tuple[list[Any], Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate
+def partial() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate
+class E: heap
+  def __eq__(o: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes o
+  def __hash__() -> int: noalloc
+def _genexpr_188_24_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, KeyboardInterrupt; may allocate; escapes _gen_iter
+def g_gen() -> Generator[Any, Any, Any]: generator; may raise KeyError, RecursionError; noalloc
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, UnicodeEncodeError, LookupError, KeyboardInterrupt; may allocate
+cpp-interface bcdb7639e9cde71f307c27adc6f02f11

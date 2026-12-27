@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_hints_dropped.cppm dynamic_hints_dropped.py
+29 13 class Row:
+45 20 class Tray:
+66 33 def gen(xs) -> Iterable[Optional[int]]:
+g 164
+165 33 def gen(xs) -> Iterable[Optional[int]]:
+g 169
+170 33 def gen(xs) -> Iterable[Optional[int]]:
+file dynamic_hints_dropped.impl.cpp dynamic_hints_dropped.py
+36 21 def __init__(self, xs: list[int]) -> None:
+41 22 self.span: range = range(len(xs))
+45 23 self.xs = xs
+f 37 48 21 __init__
+51 25 def any_big(self, xs: Iterable[Optional[int]]) -> bool:
+56 26 return any(x > 3 for x in xs if x)
+l 59 73
+l 74 80
+f 52 82 25 any_big
+97 34 for x in xs:
+103 35 yield x or None
+c 88 117 33 gen
+144 8 def half(xs: range) -> range:
+149 9 return xs[: len(xs) // 2]
+f 145 155 8 half
+158 29 def kept(x: float, n: int) -> float:
+160 30 return x
+164 38 def grouped(xs):
+170 39 out: list[list[bytes]] = [[bytes([x])] for x in xs]
+187 40 while len(out) > 2:
+191 41 more = []
+195 42 for ys in out[1:]:
+200 43 more.append(ys + [xs[0]])
+207 44 out = more
+209 45 return out
+f 165 210 38 grouped
+213 59 def again(y, *rest, k=2):
+218 63 return y, rest, k
+f 214 219 59 again
+222 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))
+239 49 print(half(range(10)))
+244 50 r = Row("a", range(2), ["x", None])
+249 51 r.notes.append(1)
+251 52 print(r, r == Row("a", range(2), ["x", None], [1]))
+262 53 t = Tray([1, 5])
+266 54 print(t.span, t.any_big(t.xs), t.any_big([None, 1]), t.any_big(iter([4])))
+276 55 print(kept(2.5, 1), list(gen([0, 1])), next(gen([7])))
+287 66 print(again(5), again(6, 7, k=8))
+f 223 292 1 <module>
+296 48 print(grouped([1, 2]), grouped([1, 2, 3, 4]))

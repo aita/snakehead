@@ -21,6 +21,7 @@
 #endif
 
 #include "any.hpp"
+#include "array.hpp"
 #include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
@@ -28,7 +29,11 @@
 SNAKEHEAD_EXPORT namespace snakehead {
 template <class T>
 class frozenset;   // (builtins.hpp)
-}
+// an array.array of dynamic code: itself, by reference
+template <class T>
+inline Any box(const array<T>& a) { return Any::of_object(&ArrayObject::descriptor, a.object()); }
+}  // namespace snakehead
+
 SNAKEHEAD_EXPORT namespace snakehead::dyn {
 
 // The operations, numbered as the compiler numbers them (compiler/ocaml/src/vm/vmgen.ml, dyn_ops):
@@ -284,6 +289,44 @@ Any int_to_bytes(const Any& self, const Any* args, std::size_t npos, const std::
 bool type_method(std::string_view type, std::string_view name, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw,
                  const BytesHost& host, Any& out);
 
+// A Protocol of dynamic code, noted as its class is made: isinstance(x, d) looks for its methods and its other members (names with
+// a blank between) and those of the Protocols it derives from. `has`: the engine's, whether x has the attribute (2: it is None)
+void note_protocol(const Descriptor* d, std::string_view methods, std::string_view others, bool checkable, int (*has)(const Any& x, std::string_view name));
+bool is_protocol(const Descriptor* d);
+
+// -- array.array (dynamic_array.cpp), for both engines --
+inline bool is_array(const Any& a) { return a.type() == &ArrayObject::descriptor; }
+inline bool is_buffer(const Any& a) { return is_bytes_like(a) || is_array(a); }
+// What these ask of an engine: f of each value of an iterable of its until it says false (false for no iterable), what an
+// object's __index__ gives (another value as it is), the float of an object with a __float__ (another value as it is), and ==
+struct ArrayHost {
+    bool (*each)(const Any& a, bool (*f)(void* with, const Any& x), void* with);
+    Any (*index)(const Any& a);
+    Any (*real)(const Any& a);
+    bool (*equal)(const Any& a, const Any& b);
+};
+std::int64_t array_size(const Any& a);
+bool array_read(const Any& a, std::int64_t i, Any& out);   // the item at i, false past the end
+list<Any> array_items(const Any& a);
+bytes array_bytes(const Any& a);
+str array_shown(const Any& a);
+// a op b with an array on either side (false: no operation of theirs), a op= b of an array, and two arrays compared
+bool array_binary(Op op, const Any& a, const Any& b, Any& out);
+bool array_inplace(Op op, const Any& a, const Any& b);
+bool array_compare(Op op, const Any& a, const Any& b);
+bool array_contains(const Any& a, const Any& x, const ArrayHost& host);
+Any array_getitem(const Any& a, const Any& key, const ArrayHost& host);
+void array_setitem(const Any& a, const Any& key, const Any& given, const ArrayHost& host);
+void array_delitem(const Any& a, const Any& key, const ArrayHost& host);
+Any array_slice(const Any& a, const Bound& lo, const Bound& hi, Int step);
+void array_setslice(const Any& a, const Bound& lo, const Bound& hi, Int step, const Any& given);
+void array_delslice(const Any& a, const Bound& lo, const Bound& hi, Int step);
+bool array_attribute(const Any& a, std::string_view name, Any& out);   // typecode, itemsize
+// a.name(args...), the number of arguments checked (check_method_args); false for a method not built
+bool array_call(const Any& self, std::string_view name, const Any* args, std::size_t npos, const ArrayHost& host, Any& out);
+// array(code, *initial)
+Any array_new(const Any& code, const Any* initial, const ArrayHost& host);
+
 // -- the C++ path's engine (the register VM has its own: runtime/vm/dynamic.inc) -----------
 // Lowered dynamic code calls these: op on the arguments, `name` the operation's text after its
 // ':' in the compiler's spelling ("upper" of "callmethod:upper", "" for none). The values the
@@ -304,6 +347,13 @@ bool to_bool(const Any& a);
 str to_str(const Any& a);
 bytes to_bytes(const Any& a);
 bytearray to_bytearray(const Any& a);
+ArrayObject* to_array_object(const Any& a, bool floats);   // ("array[int]" and "array[float]", by the typecode)
+template <class T>
+array<T> to_array(const Any& a)
+{
+    ArrayObject* const o = to_array_object(a, std::is_same_v<T, double>);
+    return o == nullptr ? array<T>() : array<T>::of_object(o);
+}
 list<Any> to_list(const Any& a);
 tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);

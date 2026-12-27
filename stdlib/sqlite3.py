@@ -7,7 +7,7 @@ Snakehead: the C library SQLite itself, which snakehead build links into a progr
 module (docs/design/native-libs.md; runtime/native/sqlite3.cpp calls it). Parameters
 are a tuple, a list or a dict of ints, floats, strs, bytes, bytearrays, bools and None. The database is a
 str. Not there: text_factory, detect_types, autocommit=, factory= and uri paths of other
-types; what has SQLite call Python (create_function(), collations, hooks); adapters and converters;
+types; collations, window functions and hooks; adapters and converters;
 backup(), blobs, iterdump() and serialize().
 
 A row is an Any, as typeshed has it, so that typed code says first what the row is, then what each column is:
@@ -25,7 +25,7 @@ Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this re
 Python, over functions of the runtime's that make one SQLite call each; the statement cache a dict.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any, Final
 
 from snakehead import cpp
@@ -102,32 +102,33 @@ def _close(connection: Any) -> None: ...
 def _exec(connection: Any, sql: str) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::script", waits=True, allocates="allocates a reply")
-def _script(connection: Any, sql: str) -> Any: ...
+# (SQLite calls the program's functions in these, by _calls: what Connection._snk_called has)
+@cpp("snakehead::sqlite3::script", waits=True, allocates="calls the program's functions, which may do anything")
+def _script(connection: Any, sql: str, calls: Callable[[int, int, int], None]) -> Any: ...
 
 
 @cpp("snakehead::sqlite3::prepare", waits=True, allocates="allocates a statement")
 def _prepare(connection: Any, sql: str) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::step", waits=True, allocates=None)
-def _step(statement: Any) -> int: ...
+@cpp("snakehead::sqlite3::step", waits=True, allocates="calls the program's functions, which may do anything")
+def _step(statement: Any, calls: Callable[[int, int, int], None]) -> int: ...
 
 
 @cpp("snakehead::sqlite3::error", waits=True, allocates="allocates a reply")
 def _error(statement: Any) -> Any: ...
 
 
-@cpp("snakehead::sqlite3::reset", waits=True, allocates=None)
-def _reset(statement: Any) -> None: ...
+@cpp("snakehead::sqlite3::reset", waits=True, allocates="calls the program's functions, which may do anything")
+def _reset(statement: Any, calls: Callable[[int, int, int], None]) -> None: ...
 
 
 @cpp("snakehead::sqlite3::bind", waits=True, allocates=None)
 def _bind(statement: Any, position: int, value: Any) -> int: ...
 
 
-@cpp("snakehead::sqlite3::next", waits=True, allocates="allocates a row")
-def _next(statement: Any) -> Any: ...
+@cpp("snakehead::sqlite3::next", waits=True, allocates="calls the program's functions, which may do anything")
+def _next(statement: Any, calls: Callable[[int, int, int], None]) -> Any: ...
 
 
 @cpp("snakehead::sqlite3::status", waits=True, allocates=None)
@@ -176,6 +177,26 @@ def _hold(connection: Any) -> None: ...
 
 @cpp("snakehead::sqlite3::let_go", allocates=None)
 def _let_go(connection: Any) -> None: ...
+
+
+@cpp("snakehead::sqlite3::define", waits=True, allocates=None)
+def _define(connection: Any, name: str, count: int, number: int, kind: int) -> bool: ...
+
+
+@cpp("snakehead::sqlite3::calling", allocates=None)
+def _calling(connection: Any) -> bool: ...
+
+
+@cpp("snakehead::sqlite3::call_values", allocates="allocates a tuple")
+def _call_values(connection: Any) -> Any: ...
+
+
+@cpp("snakehead::sqlite3::call_result", allocates=None)
+def _call_result(connection: Any, value: Any) -> int: ...
+
+
+@cpp("snakehead::sqlite3::call_failed", allocates=None)
+def _call_failed(connection: Any, how: int, message: str) -> None: ...
 
 
 @cpp("snakehead::sqlite3::tidy", raises=False, waits=True, allocates=None)
@@ -453,6 +474,10 @@ def _run_sql(connection: Any, sql: str) -> None:
     _check(reply)
 
 
+def _no_calls(what: int, number: int, aggregate: int) -> None:
+    """(of a connection that the program gave no function)"""
+
+
 class _Statement:
     def __init__(self, sql: str, handle: Any, flags: int) -> None:
         self.sql: str = sql
@@ -532,14 +557,16 @@ class Cursor:
     def _snk_drop(self) -> None:
         if self._snk_statement is None:
             return
-        handle = self.connection._snk_handle
+        connection: Connection = self.connection
+        handle = connection._snk_handle
         _hold(handle)
-        try:
-            statement = self._snk_statement
-            if statement is not None:
-                self._snk_statement = None
-                self.connection._snk_give_back(statement)
-        finally:
+        statement = self._snk_statement
+        self._snk_statement = None
+        _let_go(handle)
+        if statement is not None:
+            _reset(statement.handle, connection._snk_calls)   # (an aggregate's finalize() may run)
+            _hold(handle)
+            connection._snk_give_back(statement)
             _let_go(handle)
 
     def _snk_lock(self) -> None:
@@ -605,7 +632,7 @@ class Cursor:
             self._snk_locked = False
 
     def _snk_run_locked(self, sql: str, sets: Any, many: bool) -> None:
-        connection = self.connection
+        connection: Connection = self.connection
         self.description = None
         self._snk_drop()
         try:
@@ -622,12 +649,12 @@ class Cursor:
             row = False
             for parameters in sets:
                 self._snk_bind_all(statement, parameters)
-                status = _step(statement.handle)
+                status = _step(statement.handle, connection._snk_calls)
                 if status < 0:
                     reply = _error(statement.handle)
                     if _waits_for_dropped(reply):
-                        _reset(statement.handle)
-                        status = _step(statement.handle)
+                        _reset(statement.handle, connection._snk_calls)
+                        status = _step(statement.handle, connection._snk_calls)
                         if status < 0:
                             reply = _error(statement.handle)
                     if status < 0:
@@ -641,7 +668,7 @@ class Cursor:
                 if not row:
                     if statement.is_dml:
                         self.rowcount += _figure(connection._snk_handle, _CHANGES)
-                    _reset(statement.handle)
+                    _reset(statement.handle, connection._snk_calls)
             if not many:
                 self.lastrowid = _figure(connection._snk_handle, _LAST_ROWID)
             if not row:
@@ -666,15 +693,15 @@ class Cursor:
         self._snk_check()
         if "\0" in sql_script:
             raise ValueError("embedded null character")
-        connection = self.connection
+        connection: Connection = self.connection
         if len(sql_script.encode()) > _limit(connection._snk_handle, SQLITE_LIMIT_SQL_LENGTH, -1):
             raise DataError("query string is too large")
         # Commit if needed
         if connection.in_transaction:
             _run_sql(connection._snk_handle, "COMMIT")
-        reply = _script(connection._snk_handle, sql_script)
+        reply = _script(connection._snk_handle, sql_script, connection._snk_calls)
         if _waits_for_dropped(reply):
-            reply = _script(connection._snk_handle, _data(reply).decode())   # (from the statement that failed on)
+            reply = _script(connection._snk_handle, _data(reply).decode(), connection._snk_calls)   # (from the statement that failed on)
         _check(reply)
         return self
 
@@ -685,7 +712,10 @@ class Cursor:
         if statement is None:
             return None
         handle = statement.handle
-        row: Any = _next(handle)
+        connection: Connection = self.connection
+        self._snk_locked = len(connection._snk_functions) > 0   # (SQLite may call one, for the row after this one)
+        row: Any = _next(handle, connection._snk_calls)
+        self._snk_locked = False
         if row is None:
             text = _undecodable(handle)
             self.connection._snk_check_open()   # (another thread's close() in the meantime)
@@ -790,6 +820,9 @@ class Connection:
         self._snk_thread: int = _get_ident()
         self._snk_cache: dict[str, Any] = {}
         self._snk_cache_size: int = cached_statements
+        self._snk_functions: list[Any] = []   # those the program gave, and its aggregates' classes
+        self._snk_aggregates: dict[int, Any] = {}   # the objects of the aggregates under way
+        self._snk_calls: Callable[[int, int, int], None] = _no_calls
         self.row_factory: Any = None
         if "\0" in database:
             raise ValueError("embedded null byte")
@@ -825,9 +858,8 @@ class Connection:
         return _Statement(sql, _made(reply), flags)
 
     def _snk_give_back(self, statement: _Statement) -> None:
-        """(under _hold()) a cursor is done with a statement: into the cache, as the one used last. (One of a cursor that was
+        """(under _hold()) a cursor is done with a statement, which is reset: into the cache, as the one used last. (One of a cursor that was
         dropped in the middle of its rows is in no cache, so the collector finalizes it.)"""
-        _reset(statement.handle)
         if self._snk_cache_size > 0 and self._snk_is_open:
             self._snk_cache.pop(statement.sql, None)
             if len(self._snk_cache) >= self._snk_cache_size:
@@ -890,6 +922,69 @@ class Connection:
         """Executes multiple SQL statements at once."""
         return self.cursor().executescript(sql_script)
 
+    def create_function(self, name: str, narg: int, func: Any, *, deterministic: bool = False) -> None:
+        """Creates a new function."""
+        self._snk_define("function", name, narg, func, 1 if deterministic else 0)
+
+    def create_aggregate(self, name: str, n_arg: int, aggregate_class: Any) -> None:
+        """Creates a new aggregate."""
+        self._snk_define("aggregate", name, n_arg, aggregate_class, 2)
+
+    def _snk_define(self, what: str, name: str, count: int, func: Any, kind: int) -> None:
+        self._snk_check_thread()
+        self._snk_check_open()
+        if "\0" in name:
+            raise ValueError("embedded null character")
+        most = _limit(self._snk_handle, SQLITE_LIMIT_FUNCTION_ARG, -1)
+        if not -1 <= count <= most:
+            raise ProgrammingError(f"'narg' must be between -1 and {most}, not {count}")
+        self._snk_functions.append(func)
+        self._snk_calls = self._snk_called
+        if not _define(self._snk_handle, name, count, len(self._snk_functions) - 1, kind):
+            raise OperationalError(f"Error creating {what}")
+
+    def _snk_called(self, what: int, number: int, aggregate: int) -> None:
+        """SQLite calls a function of the program's. What it raises goes no further, as in CPython: the statement fails."""
+        failed = "user-defined function raised exception"
+        try:
+            func = self._snk_functions[number]
+            if what < 2:
+                values: Any = _call_values(self._snk_handle)
+                if not isinstance(values, tuple):
+                    raise ValueError("a text that is no UTF-8")
+            if what == 0:
+                self._snk_result(func(*values))
+                return
+            if what == 1:
+                if aggregate not in self._snk_aggregates:
+                    failed = "user-defined aggregate's '__init__' method raised error"
+                    self._snk_aggregates[aggregate] = func()
+                failed = "user-defined aggregate's 'step' method not defined"
+                step = self._snk_aggregates[aggregate].step
+                failed = "user-defined aggregate's 'step' method raised error"
+                step(*values)
+                return
+            made = self._snk_aggregates.pop(aggregate, None)
+            if made is None:   # (its class could not be called)
+                return
+            failed = "user-defined aggregate's 'finalize' method not defined"
+            finalize = made.finalize
+            failed = "user-defined aggregate's 'finalize' method raised error"
+            self._snk_result(finalize())
+        except MemoryError:
+            _call_failed(self._snk_handle, 1, "")
+        except OverflowError:
+            _call_failed(self._snk_handle, 2, "")
+        except BaseException:
+            _call_failed(self._snk_handle, 0, failed)
+
+    def _snk_result(self, value: Any) -> None:
+        trouble = _call_result(self._snk_handle, value)
+        if 2 <= trouble <= 4:
+            raise OverflowError("no place for it in SQLite")
+        if trouble != 0:
+            raise ValueError("no type of SQLite's")
+
     def commit(self) -> None:
         """Commit any pending transaction to the database.
 
@@ -914,6 +1009,8 @@ class Connection:
         Any pending transaction is not committed implicitly.
         """
         self._snk_check_thread()
+        if _calling(self._snk_handle):
+            raise ProgrammingError("a function that SQLite calls cannot close its connection")
         _hold(self._snk_handle)
         self._snk_cache = {}
         _let_go(self._snk_handle)

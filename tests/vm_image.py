@@ -54,11 +54,13 @@ def descriptor(r: Reader) -> list[int]:
             return [kind, r.u32(), r.u32()]
         case 7 | 8 | 14:
             return [kind, r.u32()]
-        case 9 | 18:
+        case 9 | 18 | 21:
             return [kind, *(r.u32() for _ in range(r.u32()))]
         case 15:
             head = [r.u32(), r.u32()]
-            return [kind, *head, *(r.u32() for _ in range(2 * r.u32())), r.u32(), r.u32()]
+            return [kind, *head, *(r.u32() for _ in range(2 * r.u32())), r.u32(), r.u32(), r.u32()]
+        case 22:
+            return [kind, r.u32(), *(r.u32() for _ in range(r.u32()))]
         case 19 | 20:
             return [kind, r.u8()]
         case _:

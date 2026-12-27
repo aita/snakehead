@@ -140,7 +140,8 @@ and scan_stmt sc (s : A.stmt) =
   | A.Expr e -> exprs [ e ]
   | A.Raise (a, b) -> exprs (Option.to_list a @ Option.to_list b)
   | A.Assert (a, b) -> exprs (a :: Option.to_list b)
-  | A.Delete _ | A.Pass | A.Break | A.Continue -> ()
+  | A.Delete ts -> List.iter (fun t -> assign (target_names t)) ts
+  | A.Pass | A.Break | A.Continue -> ()
 
 (* The variables to declare as Any: assigned, and not kept otherwise. *)
 let to_declare ~params body =
@@ -1467,6 +1468,32 @@ let bound_names (body : A.stmt list) =
     List.iter (List.iter stmt) (Ast_walk.blocks s) in
   List.iter stmt body;
   bound
+
+(* The standard modules that are functions and classes alone, many of them generic, which are no values *)
+let of_functions = [ "bisect"; "collections"; "copy"; "functools"; "heapq"; "itertools"; "operator"; "random"; "statistics" ]
+
+(* A module's `islice = itertools.islice`, a name bound once: `from itertools import islice as islice`, the same name for it. *)
+let library_names (body : A.stmt list) =
+  let bound = lazy (bound_names body) in
+  let once n = Hashtbl.find_opt (Lazy.force bound) n = Some 1 in
+  let modules = Hashtbl.create 4 in
+  let stores = lazy (
+    let found = Hashtbl.create 4 in
+    let rec stmt (s : A.stmt) =
+      (match s.s with
+       | A.Assign (ts, _) | A.Delete ts -> List.iter (fun (t : A.expr) -> match t.desc with A.Attribute (_, n) -> Hashtbl.replace found n () | _ -> ()) ts
+       | A.FunctionDef f -> List.iter stmt f.body
+       | A.ClassDef c -> List.iter stmt c.cbody
+       | _ -> ());
+      List.iter (List.iter stmt) (Ast_walk.blocks s) in
+    List.iter stmt body; found) in
+  List.map (fun (s : A.stmt) -> match s.s with
+      | A.Import als ->
+        List.iter (fun (a : A.alias) -> if List.mem a.aname of_functions then Hashtbl.replace modules (Option.value a.asname ~default:a.aname) a.aname) als; s
+      | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Attribute ({ desc = A.Name m; _ }, x); _ })
+        when Hashtbl.mem modules m && once m && once n && not (Hashtbl.mem (Lazy.force stores) x) ->
+        { s with s = A.ImportFrom (Some (Hashtbl.find modules m), [ { A.aname = x; asname = Some n; alias_loc = s.sloc } ], 0) }
+      | _ -> s) body
 
 (* A module's `T = int | str` (or Union[int, str], Optional[A]), bound once, is the alias it is meant as: isinstance(x, T) asks
    for its members, and where no other expression reads T the assignment is `T: TypeAlias = int | str`, a hint's too.

@@ -1170,6 +1170,8 @@ class Types:
         match t:
             case TNone() | TBool() | TInt() | TFloat() | TStr() | TBytes() | TByteArray() | TAny():
                 return ""
+            case TArray() if any(m.dynamic for m in self.p.modules):
+                return ""
             case TList(TAny()) | TDict(TStr(), TAny()):
                 return ""
             case TTupleOf(u):
@@ -1274,6 +1276,8 @@ class Types:
                 return self.table(t) and self.dyn_reads_as(u)
             case TUnion(ts):
                 return all(self.dyn_union_member(u) for u in ts)
+            case TArray():
+                return True
             case _:
                 return self.dyn_union_member(t)
 

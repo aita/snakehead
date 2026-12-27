@@ -106,7 +106,7 @@ constexpr BuiltinRule builtin_rules[] = {
     {"getattr", 0, many, 'a'}, {"hasattr", 0, many, 'a'}, {"hash", 1, 1, 'a'}, {"hex", 0, many, 'a'}, {"id", 0, many, 'a'}, {"in_left", 1, 1, 's'}, {"index_of", 1, 1, 'a'},
     {"int", 0, many, 'a'}, {"isinstance", 2, 2, 'b'}, {"isinstance_builtin", 2, 2, 'b'}, {"issubclass", 2, 2, 'b'}, {"iter", 0, many, 'a'}, {"list", 0, many, 'a'},
     {"map", 0, many, 'a'}, {"max", 0, many, 'a'}, {"method_held", 2, 2, 'a'}, {"method_there", 2, 2, 'a'}, {"min", 0, many, 'a'}, {"module_attribute", 2, 2, 'a'}, {"notimplemented", 0, 0, 'a'}, {"object", 0, many, 'a'},
-    {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"range", 0, many, 'a'}, {"reversed", 0, many, 'a'},
+    {"oct", 0, many, 'a'}, {"omitted", 0, 0, 'a'}, {"ord", 0, many, 'a'}, {"pow", 0, many, 'a'}, {"protocol", 4, 4, 'a'}, {"range", 0, many, 'a'}, {"reversed", 0, many, 'a'},
     {"round", 0, many, 'a'}, {"seq_index", 2, 2, 'a'}, {"set", 0, many, 'a'}, {"set_of", 0, many, 'a'}, {"set_ofc", 0, many, 'a'},
     {"setattr", 0, many, 'a'}, {"slice_bound", 2, 2, 'a'}, {"sorted", 0, many, 'a'}, {"str", 0, many, 'a'}, {"sum", 0, many, 'a'}, {"to_cause", 1, 1, 'a'}, {"to_raise", 1, 1, 'a'}, {"trunc", 1, 1, 'a'}, {"tuple", 0, many, 'a'},
     {"tuple_of", 1, 1, 'a'},
@@ -1562,6 +1562,10 @@ struct Verifier {
                     letter(b + 1, 's');
                 if (f == "vars" && n == 2)
                     letter(b + 1, 's');
+                if (f == "protocol") {   // (the engine looks whether the first is a class)
+                    letter(b + 1, 's');
+                    letter(b + 2, 's');
+                }
                 if (f == "typeobj") {
                     letter(b, 's');
                     need(at(b).x != 0 && known_.type(consts[static_cast<std::size_t>(at(b).x - 1)].text), "an unknown type");

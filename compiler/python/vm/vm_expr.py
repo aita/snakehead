@@ -629,7 +629,16 @@ def not_none(g: Gen, code: Code, x: Expr, a: Expr, use: str, name: str, d: int) 
     code.abc(NOTNONE, at, kind, 0)
     code.word(g.image.str_const(text.encode("utf-8")))
     if union:
-        member_of_reg(g, code, x.line, at, x.ty, d)
+        # (the union's own member: a tuple's is read as the list of its items in some places, Check.as_seq)
+        member = x.ty
+        match base_ty(a.ty):
+            case TUnion(ts):
+                others = [t for t in ts if t != TNone()]
+                if len(others) == 1:
+                    member = others[0]
+            case _:
+                pass
+        member_of_reg(g, code, x.line, at, member, d)
     else:
         code.move(d, at)
 
@@ -994,6 +1003,10 @@ def member_of_reg(g: Gen, code: Code, line: int, r: int, m: Ty, d: int) -> None:
         case TClass(c) if not g.program.classes[c].builtin:
             code.abc(UNBOX, d, r, 3)
             code.word(classref(g, g.program.classes[c]))
+            code.word(0)
+        case TInt():
+            code.abc(UNBOX, d, r, 6)  # (a bool that dynamic code gave: the int it is)
+            code.word(type_index(g, m, line))
             code.word(0)
         case _:
             code.abc(UNBOX, d, r, 2)

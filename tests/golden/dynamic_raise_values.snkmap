@@ -1,0 +1,50 @@
+snakehead-sourcemap 1
+file dynamic_raise_values.cppm dynamic_raise_values.py
+28 5 class Plain:
+file dynamic_raise_values.impl.cpp dynamic_raise_values.py
+27 9 def read(n):
+31 10 if n < 0:
+33 11 raise "Length Error"
+39 12 return n
+f 28 40 9 read
+43 15 def attempt(what):
+56 16 try:
+57 17 if what == 0:
+59 18 raise "text"
+65 19 if what == 1:
+67 20 raise 5
+73 21 if what == 2:
+75 22 raise Plain()
+81 23 if what == 3:
+83 24 raise Plain
+89 25 if what == 4:
+91 26 raise ("a", "b")
+97 27 if what == 5:
+99 28 raise ValueError("a real one") from "text"
+107 29 if what == 6:
+109 30 raise "text" from ValueError("cause")
+116 31 if what == 7:
+118 32 raise [ValueError("in a list")]
+127 33 if what == 8:
+129 34 raise None
+135 35 if what == 9:
+137 36 raise f"computed {what}"
+l 57 144
+146 38 return f"TypeError: {e}"
+l 145 149
+151 40 return f"ValueError: {e}"
+l 150 154
+155 16 try:
+157 41 return "nothing"
+f 44 158 15 attempt
+161 44 print(read(3))
+171 45 try:
+172 46 read(-1)
+l 172 173
+175 48 print(e, e.__cause__)
+l 174 180
+181 49 for i in range(11):
+187 50 print(i, attempt(i))
+194 51 raise "at the end"
+f 162 199 1 <module>
+203 44 print(read(3))

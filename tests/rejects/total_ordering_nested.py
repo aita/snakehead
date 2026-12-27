@@ -1,4 +1,4 @@
-# error: 6:6: functools.total_ordering is supported only as a decorator of a class at the module's top
+# error: 6:6: the class A, defined in a function, has a decorator, which would run once and not in each call of the function: not supported yet (define it in the module)
 import functools
 
 

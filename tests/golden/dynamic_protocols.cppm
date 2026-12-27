@@ -113,6 +113,8 @@ struct Bag : Sized {
 
 inline Any snk_u_Zudyncls_SqZd_sides{};
 inline Any snk_u_Zudyncls_BagZd_size{};
+inline bool snk_h_set_Zudyncls_SqZd_sides{};
+inline bool snk_h_set_Zudyncls_BagZd_size{};
 inline list<Any> snk_h_default_fZd_ys = list<Any>::of_object(nullptr);
 inline Any x{};
 inline bool snk_h_set_x{};

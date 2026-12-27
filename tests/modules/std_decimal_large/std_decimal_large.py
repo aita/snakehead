@@ -51,7 +51,7 @@ def inexact() -> None:
     try:
         print(Decimal(1) / 3)
     except MemoryError:
-        print("1 / 3: MemoryError")
+        print("1 / 3: MemoryError", decimal.getcontext().flags[decimal.InvalidOperation])
     try:
         print(Decimal(2).sqrt())
     except MemoryError:
@@ -60,6 +60,36 @@ def inexact() -> None:
         print(Decimal(3) ** -1)
     except MemoryError:
         print("3 ** -1: MemoryError")
+
+
+def far(context: Context) -> None:
+    # exponents far apart, where the digits between are zeros or nines
+    one = Decimal(1)
+    for e in [900, 1001, 5000]:
+        big = Decimal(f"1E+{e}")
+        for c in [big + one, big - one, one - big, big + Decimal("0.05"), big - Decimal(123456), Decimal(f"-37E+{e}") - 5, big + 0, 0 - big]:
+            text = str(c)
+            print(e, len(text), text[:8], text[-9:], text.count("9"), c + big - c == big)
+    print(len(str(Decimal("1E+1000000") + 1)), context.flags[decimal.InvalidOperation])
+    for number in ["1E+999999999999999999", "1E-999999999999999999"]:
+        for step in range(5):
+            x = Decimal(number)
+            context.clear_flags()
+            try:
+                if step == 0:
+                    print(str(x + 1)[:9])
+                elif step == 1:
+                    print(str(1 - x)[:9])
+                elif step == 2:
+                    print(str(x % 7)[:9])
+                elif step == 3:
+                    print(str(x // 7)[:9])
+                else:
+                    print(str(one.quantize(x))[:9])
+            except MemoryError:
+                print(number, step, "MemoryError", context.flags[decimal.InvalidOperation])
+            except decimal.InvalidOperation:
+                print(number, step, "InvalidOperation", context.flags[decimal.InvalidOperation])
 
 
 def main() -> None:
@@ -71,6 +101,7 @@ def main() -> None:
     with localcontext(prec=decimal.MAX_PREC, Emax=decimal.MAX_EMAX, Emin=decimal.MIN_EMIN) as context:
         exact(context)
         inexact()
+        far(context)
         f = factorial(Decimal(3000), Decimal(0))
         print(len(str(f)), str(f)[:20], hash(f))
 

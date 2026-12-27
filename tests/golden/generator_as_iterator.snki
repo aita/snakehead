@@ -1,0 +1,9 @@
+snakehead-interface 1
+module generator_as_iterator (generator_as_iterator.py)
+imports itertools
+def upto(n: int) -> Generator[int, None, None]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
+def words() -> Iterator[str]: generator; may raise RecursionError; noalloc
+def echo() -> Generator[str, int, None]: generator; may raise TypeError, ValueError, RecursionError; may allocate
+def $init() -> None: may raise TypeError, ValueError, KeyboardInterrupt, UnicodeEncodeError, StopIteration, RecursionError; may allocate
+def $start() -> None: may raise TypeError, ValueError, KeyboardInterrupt, UnicodeEncodeError, StopIteration, RecursionError; may allocate
+cpp-interface 5fb8e0c317af2786ba7da2212433f945

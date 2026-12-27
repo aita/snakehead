@@ -102,14 +102,14 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/decorators_exit", "cases/decorators_methods", "cases/decorators_methods_overrides",
         "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
-        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
         "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
         "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
-        "cases/std_array", "cases/std_csv_sniffer", "cases/std_itertools",
+        "cases/std_csv_sniffer", "cases/std_itertools",
         "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
