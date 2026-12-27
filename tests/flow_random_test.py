@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 HEAD = '''# snakehead: dynamic
+import copy
 from enum import Enum, IntEnum, StrEnum
 
 
@@ -127,6 +128,120 @@ class Asked:
         return self.seen
 
 
+class Vec:
+    """Operators that answer some operands and leave others to them. (A comparison that gives no bool is an error in Snakehead.)"""
+
+    def __init__(self, x):
+        self.x = x
+
+    def __repr__(self):
+        return f"Vec({self.x!r})"
+
+    def __add__(self, o):
+        if isinstance(o, Vec):
+            return Vec(self.x + o.x)
+        if isinstance(o, str):
+            return o
+        return NotImplemented
+
+    def __radd__(self, o):
+        return self.x if isinstance(o, int) else [o]
+
+    def __mul__(self, o):
+        return Vec(self.x * o) if isinstance(o, int) else NotImplemented
+
+    def __eq__(self, o):
+        if isinstance(o, Vec):
+            return self.x == o.x
+        return True if isinstance(o, str) else NotImplemented
+
+    def __lt__(self, o):
+        return self.x < o.x if isinstance(o, Vec) else True if isinstance(o, int) else NotImplemented
+
+    def __gt__(self, o):
+        return self.x > o.x if isinstance(o, Vec) else False
+
+    def __hash__(self):
+        return 1
+
+
+class Acc(Vec):
+    def __iadd__(self, o):
+        self.x = o
+        return self if isinstance(o, int) else 2.5
+
+    def __rmul__(self, o):
+        return ("rmul", o)
+
+
+class Items:
+    """Iterated by a generator."""
+
+    def __init__(self, xs):
+        self.xs = xs
+
+    def __iter__(self):
+        for q in self.xs:
+            yield q
+
+    def __len__(self):
+        return len(self.xs)
+
+
+class Walk(Items):
+    """Iterated by itself."""
+
+    def __iter__(self):
+        self.i = 0
+        return self
+
+    def __next__(self):
+        if self.i >= len(self.xs):
+            raise StopIteration
+        self.i += 1
+        return self.xs[self.i - 1]
+
+
+class Seq(Items):
+    """Iterated by its items."""
+
+    def __getitem__(self, i):
+        return self.xs[i]
+
+
+class Old:
+    def __init__(self, xs):
+        self.xs = xs
+
+    def __getitem__(self, i):
+        return self.xs[i]
+
+
+class Mine(ValueError):
+    def __init__(self, v):
+        self.v = v
+
+
+class Under2(Mine):
+    pass
+
+
+def gen(*xs):
+    for q in xs:
+        yield q
+
+
+def both(a, b):
+    yield from a
+    got = yield b
+    if got is not None:
+        yield got
+
+
+def raises(e):
+    raise e
+
+
 others = [Other(1), Other("s"), Other(None), Other(2.5), Other([1])]
 print([o.v for o in others])
 
@@ -175,7 +290,7 @@ class Maker:
         r = self.r
         n, k = self.number, self.kinds()
         start = lambda a: r.choice([f", {a}", f", start={a}"])
-        match r.randrange(29):
+        match r.randrange(42):
             case 0: return f"sum({self.seq([r.choice(['int', 'bool', 'float', 'ie'])])}{r.choice(['', start(n())])})"
             case 1: return f"next(iter({self.seq(k)}), {self.any()})"
             case 2: return f"next(iter(lambda: {self.any()}, {self.any()}), {self.any()})"
@@ -204,7 +319,30 @@ class Maker:
             case 25: return f"Planet.{r.choice('XY')}.{r.choice('ab')}"
             case 26: return f"Letter.{r.choice('AB')}.{r.choice(['tell()', 'value', 'name'])}"
             case 27: return r.choice(["Over().run()", "Under().part()", "Over().part().v", "type(Under().run()).__name__", "Over.part().v"])
-            case _: return f"{r.choice(['int', 'float', 'str', 'bool'])}({n()})"
+            case 28: return f"{r.choice(['int', 'float', 'str', 'bool'])}({n()})"
+            case 29 | 30: return f"{self.many(k)}"
+            case 31: return f"({self.vec()} {r.choice(['+', '+', '*'])} {r.choice([self.vec(), self.any()])})"
+            case 32: return f"({r.choice([self.vec(), self.of(r.choice(['int', 'str']))])} {r.choice(['+', '*'])} {self.vec()})"
+            case 33: return f"({self.vec()} {r.choice(['==', '!=', '==', '<', '>'])} {r.choice([self.vec(), self.of('int'), self.of('str')])})"
+            case 34: return f"({r.choice([self.of('int'), self.of('str')])} {r.choice(['==', '!=', '==', '<', '>'])} {self.vec()})"
+            case 35: return f"({n()} < {n()} < {self.vec()})"
+            case 36: return f"copy.{r.choice(['copy', 'deepcopy'])}({r.choice([self.any(), self.vec(), 'Box(' + self.any() + ').v', self.seq(k, 1) + '[0]'])})"
+            case 37: return f"copy.{r.choice(['copy', 'deepcopy'])}(Box({self.seq(k, 1)})).v[-1]"
+            case 38: return r.choice(["bytearray(b'ab')[1]", "bytearray(b'ab').decode()", "(bytearray(b'a') + b'b').hex()", "b'a b'.split()[0].decode()", "b'ab'.find(b'b')", "len(bytearray(b'a') * 2)",
+                                      "next(iter(bytearray(b'q')))", "bytearray(b'ab').pop()", "(b'a' + bytearray(b'b')).startswith(b'a')", "(5).bit_length()", "(2.0).is_integer()"])
+            case 39: return f"{r.choice(['Seq', 'Old'])}({self.seq(k, 1)})[{r.choice(['0', '-1'])}]"
+            case _: return f"type({self.any()}).__name__"
+
+    def vec(self) -> str:
+        return f"{self.r.choice(['Vec', 'Vec', 'Acc'])}({self.of(self.r.choice(['int', 'bool']))})"
+
+    def many(self, k: list[str]) -> str:
+        """An item of what a generator or an object of the program's gives."""
+        r = self.r
+        xs = self.seq(k, 1)
+        it = r.choice([f"gen(*{xs})", f"gen({self.any()}, {self.any()})", f"both({xs}, {self.any()})", f"Items({xs})", f"Walk({xs})", f"Old({xs})", f"Seq({xs})",
+                       f"both(Items({xs}), {self.any()})", f"both(gen(*{xs}), {self.any()})"])
+        return r.choice([f"next(iter({it}))", f"list({it})[-1]", f"[q for q in {it}][0]", f"next(iter({it}), {self.any()})", f"list(zip({it}, [1]))[0][0]", f"list(map(lambda q: q, {it}))[0]"])
 
     def case(self, i: int) -> str:
         r = self.r
@@ -215,7 +353,7 @@ class Maker:
         def shows(x: str, pad: str = "    ") -> list[str]:
             return [f"{pad}show(take{i}_{k}({x}))" for k in takes]
         out += [f"def case{i}():"]
-        kind = r.randrange(10)
+        kind = r.randrange(13)
         if kind == 0:   # a := in the test that narrows
             a, b, c = self.of("n"), self.of("n"), r.choice(["is None", "is not None"])
             out += [f"    x = {r.choice([a, b, 'None'])}",
@@ -231,6 +369,19 @@ class Maker:
         elif kind == 3:   # what the library calls on an object
             out += ["    s = Sink()", f"    print({self.any()}, file=s{r.choice(['', ', end=' + repr('!')])})", *shows("Box(s.last).v"),
                     "    a = Asked()", f"    show(hasattr(a, {'p'!r}))", *shows("Box(a.seen).v")]
+        elif kind == 10:   # what a clause catches
+            e = r.choice(["Mine(1)", "Mine('m')", "Under2(None)", "ValueError('v')", "KeyError(1)", "Mine"]) if r.random() < 0.8 else "TypeError()"
+            by = r.choice(["Mine", "ValueError", "(Mine, TypeError)", "KeyError", "Under2", "Exception", "(KeyError, Mine)", "LookupError"])
+            out += ["    try:", f"        raises({e})" if e != "Mine" else "        raises(Mine(2.5))", f"    except {by} as e:",
+                    "        show(type(e).__name__)", "        x = e", f"        show(isinstance(x, {r.choice(['Mine', 'KeyError', 'ValueError', 'Under2'])}))",
+                    "        if isinstance(x, Mine):", *shows("Box(x.v).v", "            ")]
+        elif kind == 11:   # an operator's own method with =
+            out += [f"    x = {self.vec()}", f"    b = Box({r.choice([self.vec(), '[1]', self.of('int')])})", f"    x += {self.any()}", f"    b.v += {self.vec()}" if r.random() < 0.7 else "    pass",
+                    "    show(x)", "    show(b.v)", *shows("Box(x).v")]
+        elif kind == 12:   # a loop over what gives items, and a generator that is sent a value
+            out += [f"    for q in {r.choice(['Items', 'Walk', 'Old', 'gen'])}({self.seq(self.kinds(), 1)}):", *shows("Box(q).v", "        "),
+                    f"    g = both({self.seq(self.kinds())}, {self.any()})", "    for q in g:", *shows("Box(q).v", "        "),
+                    f"    g = both([], {self.any()})", "    next(g)", f"    x = g.send({self.any()}) if {r.choice(['True', '1 < 2'])} else None", *shows("Box(x).v")]
         else:
             out += [f"    x = {self.value()}", *shows("Box(x).v")] if r.random() < 0.5 else shows(f"Box({self.value()}).v")
         out += [f"    show(take{i}_{k}({v}))" for k, v in takes.items()] + ["", "", f"print('case {i}')", "try:", f"    case{i}()", "except Exception as e:", "    print('raised', type(e).__name__)", ""]
