@@ -310,10 +310,20 @@ let rec run_unseen () =
 
 let partial_vars : (string, ty) Hashtbl.t = Hashtbl.create 8   (* (partial_var's) *)
 
+(* What is appended to a list (added to a set) with items of no type yet, where the value itself waits for that type and says a
+   part of it (Check.appended_part): record -> type. Taken where a run ends and nothing else settled the record (Infer.run) *)
+let appended : (string, ty) Hashtbl.t = Hashtbl.create 8
+
+(* Those of them that are to be assumed, now written: the next run checks each, as it does any record *)
+let assume_appended () =
+  let found = Hashtbl.fold (fun k t acc -> if Hashtbl.mem partial_res k then acc else (k, t) :: acc) appended [] in
+  List.iter (fun (k, t) -> set_partial k (ty_name t)) found;
+  found <> []
+
 let reset_run () =
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
-  Hashtbl.reset instances; Hashtbl.reset parts; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues; functions := []; Hashtbl.reset group_calls;
+  Hashtbl.reset instances; Hashtbl.reset parts; Hashtbl.reset appended; order := []; stack := []; Hashtbl.reset placeholders; next := 0; Hashtbl.reset fvalues; functions := []; Hashtbl.reset group_calls;
   Hashtbl.reset called; postponed := []; unresolved := 0; swallowed := None; hints := []
 
 (* A run starts: what the run before recorded is what this one may reuse. *)

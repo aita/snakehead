@@ -1086,6 +1086,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ?(flow = fun (_ : 
         if again () then loop n false
         else (
           match !Implicit.swallowed with
+          | Some _ when Implicit.assume_appended () -> loop (n + 1) reuse
           (* with a dynamic module: Any, and what waited for it is looked at in another run *)
           | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
             List.iter (fun k -> Implicit.set_partial k "Any") (Implicit.unsettled_each ());
