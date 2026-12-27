@@ -7,43 +7,43 @@ test_del_global_not_found_regression rejected
 test_function_no___annotations__ rejected
 test_lineno rejected
 test_non_simple_func_annotation rejected
-test_nonexistent_target rejected
+test_nonexistent_target differs
 test_scoping rejected
 test_side_effects_2 rejected
 test_ternary_expression_bug rejected
 test_unboundlocal rejected
-test_unevaluated_name rejected
+test_unevaluated_name same
 [interpreter/test/apptest_annotations_string.py]
 test_future_bug rejected
 [interpreter/test/apptest_buffer.py]
-test_original_release_then_slice_gc part
+test_original_release_then_slice_gc rejected
 test_re_finditer_keeps_buffer differs
 test_slice_does_not_double_release differs
-test_slice_gc_cycle part
-test_slice_gc_does_not_crash part
+test_slice_gc_cycle rejected
+test_slice_gc_does_not_crash rejected
 test_strided_double_slice_tobytes rejected
 [interpreter/test/apptest_class.py]
 test___class__ part
 test___new__ part
 test_class part
-test_class_attr part
-test_class_attr_inherited part
+test_class_attr same
+test_class_attr_inherited rejected
 test_float_subclass rejected
 test_getattribute rejected
 test_int_subclass rejected
 test_metaclass_explicit rejected
 test_metaclass_inherited rejected
 test_meth_doc rejected
-test_method part
-test_method_exc part
-test_qualname part
+test_method same
+test_method_exc same
+test_qualname rejected
 test_setclass_recursive rejected
 [interpreter/test/apptest_coroutine.py]
 test_StopAsyncIteration rejected
 test_ag_running_asend_send rejected
 test_ag_suspended rejected
 test_agen_aclose_await_and_yield_in_finally rejected
-test_anext_tuple rejected
+test_anext_tuple part
 test_async_aclose part
 test_async_aclose_await_in_finally part
 test_async_aclose_await_in_finally_with_exception part
@@ -53,17 +53,17 @@ test_async_anext_close rejected
 test_async_for rejected
 test_async_for_with_tuple_subclass part
 test_async_gen_exception_11 rejected
-test_async_generator rejected
+test_async_generator part
 test_async_generator_wrapped_value_is_real_type part
-test_async_genexpr rejected
-test_async_genexpr_in_regular_function rejected
-test_async_listcomp_bug rejected
+test_async_genexpr part
+test_async_genexpr_in_regular_function part
+test_async_listcomp_bug part
 test_async_with part
-test_async_with_break_non_awaitable_aexit rejected
-test_async_with_continue_non_awaitable_aexit rejected
+test_async_with_break_non_awaitable_aexit part
+test_async_with_continue_non_awaitable_aexit part
 test_async_with_exception_context rejected
 test_async_with_exit_True part
-test_async_with_return_non_awaitable_aexit rejected
+test_async_with_return_non_awaitable_aexit part
 test_async_yield part
 test_async_yield_already_finished part
 test_async_yield_asend_none_throw rejected
@@ -72,21 +72,21 @@ test_async_yield_athrow_send_after_exception rejected
 test_async_yield_athrow_send_none rejected
 test_async_yield_athrow_send_notnone rejected
 test_async_yield_athrow_throw rejected
-test_async_yield_athrow_while_running rejected
+test_async_yield_athrow_while_running part
 test_async_yield_explicit_asend_and_next rejected
 test_async_yield_explicit_asend_and_send rejected
 test_async_yield_explicit_asend_used_several_times rejected
-test_async_yield_with_await part
+test_async_yield_with_await rejected
 test_async_yield_with_explicit_send rejected
 test_asyncgen_yield_stopiteration rejected
-test_await part
+test_await same
 test_await_multiple_times_same_gen rejected
 test_cannot_iterate rejected
 test_coroutine_capture_origin rejected
 test_cr_frame_access_before_await_no_spurious_warning rejected
 test_for_error_cause rejected
-test_nested_async_with_break_non_awaitable_aexit rejected
-test_nested_comprehension rejected
+test_nested_async_with_break_non_awaitable_aexit part
+test_nested_comprehension part
 test_nested_comprehension_syntax_error_regression rejected
 test_runtime_warning rejected
 test_runtime_warning_origin_tracking rejected
@@ -103,7 +103,7 @@ test_lineno_after_with rejected
 test_lineno_in_named_except rejected
 test_lineno_reraise_through_finally rejected
 test_raise_in_generator same
-test_raise_non_exception rejected
+test_raise_non_exception same
 test_sys_exc_info_finally_nested rejected
 test_sys_exc_info_finally_nested_as_name rejected
 test_sys_exc_info_finally_reraise rejected
@@ -115,8 +115,8 @@ test_sys_exc_info_with_propagates rejected
 test_try_finally_break same
 test_try_finally_continue same
 test_with_break_exit_raises part
-test_with_try_except_reraise part
-test_yield_in_nested_try_excepts part
+test_with_try_except_reraise same
+test_yield_in_nested_try_excepts same
 [interpreter/test/apptest_exctable_dis.py]
 test_dis_try_finally part
 test_try_finally_with_in_body part
@@ -139,7 +139,7 @@ test_invalidlocal rejected
 test_issue3297 rejected
 test_localfill rejected
 test_mapping_as_locals part
-test_nested_names_are_not_confused part
+test_nested_names_are_not_confused rejected
 test_space_bug rejected
 test_specialcase_free_load part
 test_string rejected
@@ -173,7 +173,7 @@ test_default_arg same
 test_defaults_keyword_override_but_leaves_empty_positional rejected
 test_defaults_keyword_overrides same
 test_dict_merge_errors_funcname differs
-test_duplicate_key_kwargs part
+test_duplicate_key_kwargs same
 test_empty_arg_kwarg_call same
 test_func_nonascii rejected
 test_get rejected
@@ -192,16 +192,16 @@ test_kwargs_sets_positional_twice rejected
 test_kwargs_sets_wrong_positional_raises rejected
 test_kwdefaults part
 test_lambda_docstring rejected
-test_method_call part
+test_method_call same
 test_method_doc rejected
 test_method_eq rejected
-test_method_eq_bug part
-test_method_equal part
+test_method_eq_bug same
+test_method_equal same
 test_method_equals_with_identity rejected
 test_method_getattr rejected
 test_method_hash rejected
 test_method_ne_NotImplemented rejected
-test_method_repr part
+test_method_repr differs
 test_method_repr_2 differs
 test_method_w_callable rejected
 test_method_w_callable_call_function rejected
@@ -221,7 +221,7 @@ test_simple_call same
 test_simple_call_default part
 test_simple_kwargs same
 test_simple_varargs same
-test_star_badarg part
+test_star_badarg same
 test_star_error same
 test_static_class_method_repr rejected
 test_subclassing rejected
@@ -229,7 +229,7 @@ test_text_signature_set_and_clear rejected
 test_text_signature_unset_raises rejected
 test_underunder_attributes part
 test_unicode_docstring rejected
-test_unpack_dict_without_length part
+test_unpack_dict_without_length same
 test_write___doc__ rejected
 test_write_attributes_builtin_forbidden_py3 rejected
 test_write_code part
@@ -311,8 +311,8 @@ test_compare_cells rejected
 test_deeply_nested_scope_locals rejected
 test_del_cell_contents part
 test_empty_cell_contents rejected
-test_lambda_in_genexpr rejected
-test_leaking_class_locals part
+test_lambda_in_genexpr same
+test_leaking_class_locals rejected
 test_nested_scope same
 test_nested_scope2 same
 test_nested_scope3 same
@@ -356,7 +356,7 @@ test_line_tracing_nested_except part
 test_line_tracing_nested_if_with_and rejected
 test_line_tracing_return_through_finally part
 test_local_trace_function_returning_None_ignored part
-test_locals2fast_freevar_bug part
+test_locals2fast_freevar_bug rejected
 test_missing_lineno_shows_as_none part
 test_nongenerator_trace_stopiteration rejected
 test_preserve_exc_state_in_generators rejected
@@ -374,7 +374,7 @@ test_virtualref_through_traceback rejected
 [interpreter/test/apptest_raise.py]
 testCauseSyntax same
 test_accepts_traceback rejected
-test_arg_as_string rejected
+test_arg_as_string same
 test_args same
 test_bare_except_return_finally_no_context same
 test_bare_except_return_finally_runs_once same
@@ -387,7 +387,7 @@ test_context_frame_spanning_cycle_broken rejected
 test_context_getter_ignored part
 test_context_in_builtin rejected
 test_context_once_removed rejected
-test_context_preexisting_cycle part
+test_context_preexisting_cycle same
 test_context_reraise_cycle_broken rejected
 test_context_setter_ignored part
 test_context_with_suppressed part
@@ -397,7 +397,7 @@ test_internal_exception rejected
 test_invalid_cause rejected
 test_invalid_cause_setter rejected
 test_invalid_reraise rejected
-test_it part
+test_it same
 test_nested_reraise same
 test_new_returns_bad_instance rejected
 test_normalize_exception_subclasscheck rejected
@@ -406,7 +406,7 @@ test_pop_exception_value same
 test_raise_cls same
 test_raise_cls_catch part
 test_raise_with___traceback__ rejected
-test_raise_wrong part
+test_raise_wrong same
 test_reraise_1 rejected
 test_reraise_2 part
 test_reraise_3 part
@@ -418,11 +418,11 @@ test_revert_exc_info_1 rejected
 test_revert_exc_info_2 rejected
 test_sets_traceback rejected
 test_store_exception same
-test_userclass rejected
+test_userclass same
 test_userclass_catch part
-test_with_exception_context part
-test_with_exit_True part
-test_with_reraise_1 part
+test_with_exception_context same
+test_with_exit_True same
+test_with_reraise_1 same
 [interpreter/test/apptest_sys_settrace.py]
 test_16_blank_lines rejected
 test_17_none_f_trace part
@@ -488,7 +488,7 @@ test_jump_over_try_except rejected
 test_jump_simple_backwards rejected
 test_jump_simple_forwards rejected
 test_jump_to_codeless_line rejected
-test_jump_to_firstlineno rejected
+test_jump_to_firstlineno part
 test_jump_to_same_line rejected
 test_jump_within_except_block rejected
 test_large_function rejected
@@ -549,7 +549,7 @@ test_0_simplest_clear rejected
 test_E_nested_bare_except rejected
 test_F_nested_as_name rejected
 test_G_flat_try_except_pass rejected
-test_inner_with_exit_raises_suppressed_by_outer part
+test_inner_with_exit_raises_suppressed_by_outer same
 test_lru_cache_exception_no_context part
 test_lru_cache_style_with_lock_exception part
 [module/__builtin__/test/apptest_compile.py]
@@ -621,7 +621,7 @@ test_deque_repeat_big rejected
 test_deque_rmul rejected
 test_extend rejected
 test_extendleft rejected
-test_free part
+test_free rejected
 test_generic_alias rejected
 test_getitem rejected
 test_hash rejected
@@ -659,11 +659,11 @@ test_pairwise_reenter rejected
 test_posonly rejected
 test_tee part
 test_tee_instantiate part
-test_tee_same differs
+test_tee_same same
 test_tee_wrongargs part
 [module/struct/test/apptest_struct.py]
 test_1530559 same
-test___float__ part
+test___float__ same
 test_bool part
 test_boundary_error_message_with_large_offset same
 test_calcsize_native same
@@ -671,11 +671,11 @@ test_calcsize_standard same
 test_char_format same
 test_error part
 test_half_floats same
-test_index part
-test_integers part
+test_index same
+test_integers same
 test_iter_unpack rejected
 test_iter_unpack_bad_length same
-test_iter_unpack_dropped_releases_bytearray_export rejected
+test_iter_unpack_dropped_releases_bytearray_export part
 test_iter_unpack_empty_struct same
 test_iter_unpack_holds_bytearray_export part
 test_native_floats same
@@ -702,10 +702,10 @@ test_unpack_native same
 test_unpack_standard_big same
 test_unpack_standard_little same
 [objspace/std/test/apptest_boolobject.py]
-test_bool_callable part
+test_bool_callable same
 test_bool_int rejected
 test_bool_int_ops part
-test_bool_ops part
+test_bool_ops same
 test_bool_string same
 test_cant_subclass_bool part
 test_convert_to_bool rejected
@@ -790,10 +790,10 @@ test_getUnbound rejected
 test_callable_iter_reentrant_exhaustion rejected
 test_contains rejected
 test_forward_iter_reduce part
-test_iter_fail_noseq part
-test_iter_getitem part
-test_no_len_on_UserList_iter part
-test_no_len_on_UserList_iter_reversed part
+test_iter_fail_noseq same
+test_iter_getitem same
+test_no_len_on_UserList_iter same
+test_no_len_on_UserList_iter_reversed same
 test_no_len_on_UserList_reversed same
 test_no_len_on_deque_iter rejected
 test_no_len_on_list_iter same
@@ -804,7 +804,7 @@ test_no_len_on_tuple_iter same
 test_no_len_on_xrange same
 test_reversed_iter_setstate rejected
 test_reversed_mutation part
-test_user_iter part
+test_user_iter same
 [objspace/std/test/apptest_list.py]
 test_add same
 test_contains same
@@ -822,22 +822,22 @@ test_ne same
 test_reversed_subclass_overriding_len rejected
 test_setitem same
 [objspace/std/test/apptest_memoryobject.py]
-test_cast_bytearray_exports_balanced part
+test_cast_bytearray_exports_balanced rejected
 test_cast_released_during_shape_conversion rejected
 test_compare_with_released_view same
 test_derived_view_outlives_the_owners_release rejected
-test_derived_views_keep_the_export part
+test_derived_views_keep_the_export rejected
 test_derived_views_of_released_bytes_view rejected
-test_derived_views_of_released_view part
-test_dropped_derived_view_of_live_view part
-test_dropped_derived_view_releases_the_export part
+test_derived_views_of_released_view rejected
+test_dropped_derived_view_of_live_view rejected
+test_dropped_derived_view_releases_the_export rejected
 test_last_derived_release_releases_the_export differs
 test_setitem_released_during_bool_conversion rejected
 test_setitem_released_during_float_conversion rejected
 test_setitem_released_during_value_conversion rejected
 test_setitem_released_during_value_conversion_formats rejected
 test_struct_unpack_from_cast_memoryview_slice same
-test_toreadonly_does_not_release_underlying_export part
+test_toreadonly_does_not_release_underlying_export rejected
 test_tuple_setitem_released_during_value_conversion rejected
 [objspace/std/test/apptest_operation.py]
 test_int_vs_float part
@@ -906,11 +906,11 @@ test_width same
 test_zero_pad same
 [objspace/std/test/apptest_tuple.py]
 test_add same
-test_comparison rejected
+test_comparison same
 test_contains part
 test_count rejected
 test_eq same
-test_eq_other_type rejected
+test_eq_other_type same
 test_error_message_wrong_self rejected
 test_error_msg_index same
 test_error_not_iteratable same
@@ -924,13 +924,13 @@ test_is_true same
 test_iter same
 test_len same
 test_mul same
-test_mul_identity differs
+test_mul_identity same
 test_mul_subtype rejected
 test_repr same
 test_subclass_kwarg rejected
 test_tuple_new_pos_only same
 [objspace/std/test/apptest_typeobjject.py]
-test_explicitdoc part
+test_explicitdoc same
 test_implicitdoc rejected
 test_nodoc rejected
 test_nodoc_text_signature rejected
@@ -943,7 +943,7 @@ test_addition same
 test_bad_encoding differs
 test_call_special_methods rejected
 test_call_unicode part
-test_call_unicode_2 part
+test_call_unicode_2 same
 test_capitalize_bug_38 same
 test_casefold same
 test_center same
@@ -958,8 +958,8 @@ test_encode_fast_path_bug_position part
 test_encode_raw_unicode_escape rejected
 test_encode_wrong_errors rejected
 test_encoding_and_errors_cant_be_none part
-test_endswith rejected
-test_endswith_more rejected
+test_endswith same
+test_endswith_more part
 test_endswith_tuple part
 test_expandtabs same
 test_expandtabs_0 same
@@ -977,7 +977,7 @@ test_formatting_not_tuple part
 test_formatting_uchr same
 test_formatting_unicode__repr__ same
 test_formatting_unicode__str__0 rejected
-test_formatting_unicode__str__2 part
+test_formatting_unicode__str__2 same
 test_formatting_unicode__str__3 part
 test_formatting_unicode__str__4 same
 test_getitem part
@@ -990,7 +990,7 @@ test_int_from_unicode same
 test_invalid_lookup part
 test_isascii same
 test_isdecimal same
-test_isidentifier rejected
+test_isidentifier same
 test_islower same
 test_islower_isupper_with_titlecase same
 test_isnumeric same
@@ -1034,10 +1034,10 @@ test_split same
 test_split_nonascii same
 test_split_nonascii_mongolian_vowel_separator_bug same
 test_splitlines part
-test_startswith rejected
+test_startswith same
 test_startswith_endswith_convert part
-test_startswith_more rejected
-test_startswith_too_large rejected
+test_startswith_more part
+test_startswith_too_large same
 test_startswith_tuples part
 test_str_of_subclass_does_not_call_len rejected
 test_str_of_subclass_overriding_len rejected
@@ -1059,32 +1059,32 @@ test_unicode_startswith_tuple rejected
 test_unicode_subclass rejected
 test_zfill same
 [objspace/std/test/apptest_userobject.py]
-test_add part
-test_call part
+test_add same
+test_call same
 test_class_setattr rejected
 test_del part
 test_del_attr rejected
 test_del_attr_class rejected
 test_del_exception rejected
 test_descr_delete rejected
-test_descr_get part
+test_descr_get rejected
 test_descr_set rejected
 test_dict rejected
-test_emptyclass part
+test_emptyclass same
 test_getattr rejected
 test_getattribute rejected
 test_getstate rejected
-test_instance_overrides_meth part
-test_method part
+test_instance_overrides_meth same
+test_method same
 test_override_builtin_methods rejected
-test_repr part
+test_repr rejected
 test_repr_nonascii rejected
 test_subclassing rejected
 test_subclasstuple rejected
-test_subsubclass part
-test_unboundmethod part
+test_subsubclass rejected
+test_unboundmethod same
 [objspace/test/apptest_binop_overriding.py]
-test_overriding_base_binop_explict part
+test_overriding_base_binop_explict same
 [objspace/test/apptest_descriptor.py]
 test_descr_funny_new rejected
 test_failing_get rejected
@@ -1093,11 +1093,11 @@ test_issue3255 rejected
 test_member rejected
 test_non_data_descr rejected
 test_set_without_get rejected
-test_special_methods_returning_strings part
+test_special_methods_returning_strings rejected
 [objspace/test/apptest_descroperation.py]
 test_64bit_hash rejected
 test__eq__called rejected
-test_addition part
+test_addition rejected
 test_attribute_error rejected
 test_attribute_error2 part
 test_binop_rule rejected
@@ -1114,14 +1114,14 @@ test_equality_among_different_types part
 test_error_ipow same
 test_getslice rejected
 test_getslice_nolength rejected
-test_invalid_iterator part
+test_invalid_iterator same
 test_ipow same
 test_isinstance_and_issubclass rejected
 test_iterator_is_None part
-test_len_custom__int__ part
+test_len_custom__int__ same
 test_len_index rejected
-test_len_overflow part
-test_len_underflow part
+test_len_overflow same
+test_len_underflow same
 test_missing_getattribute same
 test_mod_failure same
 test_ne_high_priority part
@@ -1130,14 +1130,14 @@ test_non_callable rejected
 test_notimplemented rejected
 test_partial_ordering rejected
 test_rebind_method rejected
-test_rich_comparison part
+test_rich_comparison same
 test_sane_len rejected
 test_sequence_radd_overrides part
-test_sequence_rmul_overrides differs
+test_sequence_rmul_overrides part
 test_sequence_rmul_overrides_oldstyle part
 test_setslice part
 test_special_methods rejected
-test_string_results_unicode part
+test_string_results_unicode same
 test_string_subclass rejected
 test_subclass_addition rejected
 test_subclass_comparison rejected
