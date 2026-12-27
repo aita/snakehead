@@ -3222,6 +3222,12 @@ let judged_ignores (p : program) =
           (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
 
 (* The tables of a load that name its classes: the instances of generic Protocols, the Protocols among bases, TypeIs *)
+(* What is known of a variable or a statement by its id: ids start again *)
+let reset_by_id () =
+  Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Check.default_locals;
+  Hashtbl.reset Check.flags; Hashtbl.reset Check.first_met; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends;
+  Hashtbl.reset Narrow.held_reads; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment
+
 let reset_generic_tables () =
   Types.protocol_instances := []; Decl.named_protocols := []; Decl.made_of_named := []; Hashtbl.reset Stdmods.left_out; Hashtbl.reset Types.protocols_ready;
   Narrow.told_by := []; Narrow.told_of := []; Hashtbl.reset Decl.type_is
@@ -3512,7 +3518,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None || !Dynamic.why then prerr_endline "flow first: given up, the present order instead";
     let loads = !Flow.every_load in
     Flow.gave_up := true;
-    next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
+    next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
     Fun.protect ~finally:(fun () -> Flow.gave_up := false) (fun () -> extra_loads := loads; load_program ~project source) in
   match go false with
   | p ->
@@ -3530,7 +3536,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     let file = !Syntax.Diag.file in
     Anys.reset (); Dropped_hints.reset ();
     Types.typed_rules := true;
-    next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var;
+    next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
     (match go false with
      | p -> finish p
      | exception _ -> Syntax.Diag.file := file; fail e)
@@ -3747,10 +3753,10 @@ and load_program_once ~first ~again ~project source : program =
     if not !fresh then begin
       let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
-      Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Defassign.covering; Hashtbl.reset Context.pctx.module_globals;
+      reset_by_id ();
+      Context.pctx.instances <- []; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
-      Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hashtbl.reset Check.default_locals;
-      Hashtbl.reset Check.flags; Hashtbl.reset Narrow.shared_vars; Hashtbl.reset Narrow.walrus_ends; Hashtbl.reset Narrow.held_reads; Hashtbl.reset Check.first_met; Hir.bridges := []; Hashtbl.reset Narrow.subjects; Hashtbl.reset Narrow.by_assignment;   (* (keyed by ids that start again) *)
+      Hashtbl.reset Context.overloads; Hashtbl.reset Stubs.cache; Hir.bridges := [];
       Context.match_narrowing := []; Narrow.always_so := []; reset_generic_tables (); Decl.dc_unsafe_hash := []; Decl.dc_kw_only := []; Decl.dc_no_match_args := [];
       Hashtbl.reset Decl.final_methods; Hashtbl.reset Decl.override_methods; Hashtbl.reset Decl.final_classes;
       all_classes := []; attr_checks := []; Check.reflect_checks := []; program_reflects := false; Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset (); Hashtbl.reset exception_sites
