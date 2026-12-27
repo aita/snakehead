@@ -11564,6 +11564,44 @@ and known_part fs (e : A.expr) : ty option =
     | A.Call ({ desc = A.Name ("max" | "min" | "abs"); _ }, xs, []) -> some_of xs
     | _ -> None)
 
+(* `into.append(e)` was left out as e waits for the type of into's own items (`ws.append(W(i, [w.a for w in ws]))`,
+   `xs.append(xs[-1] + 1 if xs else 0)`): the type that the parts of e that do not wait give it, where they agree. Not where e has
+   another fault, `n if n % 2 else str(n)`, and no float in code without hints, where the ints beside it stay ints *)
+and appended_part fs (into : A.expr) (e : A.expr) =
+  let typed x = match (unwiden (check_expr fs x)).ty with
+    | t -> Some t
+    | exception (Implicit.Pending _ | Syntax.Diag.Error _ | Implicit.Unfilled _) -> None in
+  let rec waits (x : A.expr) = match x.desc with
+    | A.Lambda _ -> false
+    | A.ListComp (_, c :: _) | A.SetComp (_, c :: _) | A.DictComp (_, _, c :: _) | A.GeneratorExp (_, c :: _) -> waits c.iter
+    | _ -> (match typed x with Some t -> Implicit.mentions_placeholder t
+                             | None -> (match x.desc with A.Name _ -> true | _ -> List.exists waits (W.children x))) in
+  let number = function TInt | TBool | TFloat -> true | _ -> false in
+  let rec parts (x : A.expr) = match typed x with
+    | Some t when not (Implicit.mentions_placeholder t) -> [ t ]
+    | _ -> (
+      match x.desc with
+      | A.IfExp (_, a, b) -> parts a @ parts b
+      | A.BoolOp (_, xs) | A.Call ({ desc = A.Name ("max" | "min"); _ }, xs, []) -> List.concat_map parts xs
+      | A.UnaryOp ((A.USub | A.UAdd | A.Invert), a) -> parts a
+      | A.BinOp (a, (A.Add | A.Sub), b) -> parts a @ parts b
+      (* (a factor says little, `s * 2`, but that of a float) *)
+      | A.BinOp (a, A.Mult, b) -> List.filter (( = ) TFloat) (parts a @ parts b)
+      | A.BinOp (_, A.Div, b) when List.exists number (parts b) -> [ TFloat ]
+      | A.Call ({ desc = A.Name n; _ }, _, _) when lookup_local fs n = None -> (
+          match global_of fs n with Some (GClass c) when not c.cbuiltin && c.tparams = [] -> [ TClass c ] | _ -> [])
+      | _ -> []) in
+  match typed into with
+  | Some (TList (TVar v) | TSet (TVar v)) -> (
+      match Hashtbl.find_opt Implicit.placeholders v with
+      | Some (Implicit.PPartial (k, _)) when Implicit.find_partial k = None && not (Hashtbl.mem Implicit.appended k) && waits e -> (
+          match parts e with
+          | t :: rest when t <> TNone && t <> TAny && List.for_all (equal_ty t) rest && not (t = TFloat && mixed_now ()) ->
+            Hashtbl.replace Implicit.appended k t
+          | _ -> ())
+      | _ -> ())
+  | _ -> ()
+
 and no_end : 'a. A.loc -> string -> 'a = fun loc name ->
   error loc "this call, on a cycle of calls, passes %s an ever larger type: each type is a function of its own when compiled, and there is no end of them" name
 
@@ -12162,6 +12200,9 @@ and check_stmt_settled fs (st : A.stmt) : stmt list =
             | Implicit.Unfilled (l, msg, f) -> Some (l, msg, f)
             | _ -> None);
       Syntax.Diag.file := file;
+      (match st.s with
+       | A.Expr { desc = A.Call ({ desc = A.Attribute (into, ("append" | "add")); _ }, [ e ], []); _ } -> appended_part fs into e
+       | _ -> ());
       (* its blocks still run: a use there may settle the partial type (`if x is None: x = v`) *)
       (match st.s with
        | A.If (_, b, o) | A.While (_, b, o) | A.For (_, _, b, o) ->
