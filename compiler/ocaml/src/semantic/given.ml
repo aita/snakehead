@@ -257,12 +257,18 @@ let lent ~seen (u : use) = if u.changed then LRefuse else if u.kept || seen then
    out) does the same with the list, and says less of it. Lifetime: one program, from [fix] on *)
 let fixed : (int, lent) Hashtbl.t = Hashtbl.create 32
 let known (ps : param list) = List.map (fun (p : param) -> Hashtbl.find_opt fixed p.pvar.vid) ps
+(* (every parameter `data` of a standard module takes what holds bytes, as Check has it for a call that it knows) *)
+let of_data home (ps : param list) lents =
+  if not (Stdmods.is_std_module home) then lents
+  else List.map2 (fun (p : param) l -> if p.pname = "data" && p.pvar.vty = TBytes then LBytes else l) ps lents
 let func_lents (f : func) =
+  of_data f.fmod f.fsig.params @@
   if f.extern <> None then List.map (fun _ -> LRefuse) f.fsig.params
   else let ls = known f.fsig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
   else let u = of_func f in List.map (fun (q : param) -> lent ~seen:u.other_code (u.of_var q.pvar)) f.fsig.params
 let meth_lents (m : meth) =
+  of_data m.mcls.cmod m.msig.params @@
   if m.mcls.chost <> None then List.map (fun _ -> LRefuse) m.msig.params
   else let ls = known m.msig.params in
   if List.for_all Option.is_some ls then List.map Option.get ls
@@ -279,14 +285,14 @@ let rec typed_list (t : ty) = match t with
 let read : (int, lent) Hashtbl.t = Hashtbl.create 8
 let written (lents : unit -> lent list) (ps : param list) =
   if Hashtbl.length read > 0 then List.map (fun (p : param) -> Option.value (Hashtbl.find_opt read p.pvar.vid) ~default:LKeep) ps
-  else if Hashtbl.length Types.dynamic_mods = 0 || not (List.exists (fun (p : param) -> typed_list p.pvar.vty) ps) then List.map (fun _ -> LKeep) ps
-  else List.map2 (fun l (p : param) -> if typed_list p.pvar.vty then l else LKeep) (lents ()) ps
+  else if Hashtbl.length Types.dynamic_mods = 0 || not (List.exists (fun (p : param) -> typed_list p.pvar.vty || (p.pname = "data" && p.pvar.vty = TBytes)) ps) then List.map (fun _ -> LKeep) ps
+  else List.map2 (fun l (p : param) -> if typed_list p.pvar.vty || l = LBytes then l else LKeep) (lents ()) ps
 
 let fix (p : program) =
   Hashtbl.reset fixed;
   let set (ps : param list) lents = List.map2 (fun (q : param) l -> (q.pvar.vid, l)) ps lents in
   (* (an instance's parameters may be the function's own variables: the one that says the most then) *)
-  let rank = function LRead -> 0 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 in
+  let rank = function LRead -> 0 | LBytes -> 5 | LHold -> 1 | LKeep -> 2 | LBack -> 3 | LRefuse -> 4 in
   List.concat_map (fun (f : func) -> enter_mod f.fmod; set f.fsig.params (func_lents f)) (program_funcs p)
   @ List.concat_map (fun (m : meth) -> enter_mod m.mcls.cmod; set m.msig.params (meth_lents m)) (program_meths p)
   |> List.iter (fun (v, l) -> match Hashtbl.find_opt fixed v with

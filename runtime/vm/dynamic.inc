@@ -1851,8 +1851,14 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
     }
 }
 
+Word bytes_taken(Word w);
 Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Given how)
 {
+    if (how == Given::Bytes) [[unlikely]] {
+        if (im->types[t].tag == T_ANY && im->types[t].a == 1)
+            return bytes_taken(w);
+        how = Given::Keep;   // (a loaded module's image may say anything)
+    }
     Word out;
     only_read = how == Given::Read;
     const bool fits = dyn_to(w, im, t, &out);
@@ -6146,6 +6152,18 @@ void dyn_sort(Object* xs, Word key, bool reverse)
         return throw_text<ValueError>("list modified during sort");
 }
 
+// The bytes of what holds bytes, as they are now: itself of a bytes, a TypeError for another value
+Word bytes_taken(Word w)
+{
+    if (any_kind(w) == A_OBJ && w.p->type == &BytesObject::gc_type)
+        return w;
+    if (any_kind(w) == A_OBJ && w.p->type == &ByteArrayObject::gc_type)
+        return wbytes(bytes(std::string(bview(w).view())));
+    if (is_array_w(w))
+        return wbytes(snakehead::dyn::array_bytes(to_any(w)));
+    return throw_text<TypeError>("a bytes-like object is required, not '" + std::string(any_tp_name(w)) + "'"), Word();
+}
+
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws);
 Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
 {
@@ -6981,13 +6999,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "module_attribute")   // (m, name): a name that module m does not have
         return throw_text<AttributeError>("module '" + std::string(as_str(x[0]).view()) + "' has no attribute '" + std::string(as_str(x[1]).view()) + "'"), Word();
     if (name == "bytes_like") {   // a standard module's parameter `data`: the bytes of what holds bytes, as they are now
-        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &BytesObject::gc_type)
-            return x[0];
-        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)
-            return wbytes(bytes(std::string(bview(x[0]).view())));
-        if (is_array_w(x[0]))
-            return wbytes(snakehead::dyn::array_bytes(to_any(x[0])));
-        return throw_text<TypeError>("a bytes-like object is required, not '" + std::string(any_tp_name(x[0])) + "'"), Word();
+        return bytes_taken(x[0]);
     }
     if (name == "__clone__") {
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)

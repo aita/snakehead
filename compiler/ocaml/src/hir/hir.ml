@@ -431,6 +431,7 @@ and lent =
   | LHold  (** it reads it, and dynamic code may run meanwhile: as LKeep, until give_back *)
   | LBack  (** it changes it and does not keep it: as LHold, and give_back puts the items into the old one *)
   | LRefuse  (** it changes it, and more: a TypeError where it is given *)
+  | LBytes  (** no list: a standard function's `data: bytes`, which takes what holds bytes, as they are at the call *)
 
 and bkind =
   | Print of bool * bool  (** to stderr; with sep and end (print(sep=..., end=...)), the first two arguments *)

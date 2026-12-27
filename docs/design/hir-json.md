@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 The interchange format of the checked program: the typed HIR (`compiler/ocaml/src/hir/hir.ml`) as one JSON
 document. Back ends, optimisation passes and checkers written in other languages read the
 program from it, and a pass gives its result back to the compiler in it. This document specifies
-**version 16**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
+**version 17**. The writer is `compiler/ocaml/src/hirjson/write.ml`, the reader `read.ml` beside it.
 
 ```
 snakehead hir app.py -o app.hir.json            # the checked and analysed program
@@ -72,6 +72,7 @@ Whoever changes the format raises `Format.version` and describes the new version
 - Version 14: the type `maybe` (`T | Any`), and the uses `key` and `raises` of a failed test.
 - Version 15: the document has `host_threads`.
 - Version 16: `dynamic_to` and a parameter have `lent`.
+- Version 17: a parameter's `lent` may be `bytes`.
 
 A number is taken when a change is made, on its branch, so one may be missing here.
 
@@ -83,7 +84,7 @@ line; that layout is no part of the format.
 | Key | Value |
 |---|---|
 | `format` | `"snakehead-hir"` |
-| `version` | `16` |
+| `version` | `17` |
 | `name` | the program's name (the executable's) |
 | `source` | the file the program was compiled from, as given on the command line |
 | `int` | `"big"`: Python's int, of any size; `"wrap64"`, `"wrap32"`: 64 or 32 bits that wrap (`--int`) |
@@ -244,7 +245,7 @@ In both:
 | Key | Value | |
 |---|---|---|
 | `name`, `loc`, `doc` | str, place, str? | a name beginning with `$` is the compiler's own |
-| `params` | [parameter] | `{name, type, kind, default, var, lent}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body; `lent`: what becomes of a list that dynamic code passes for a typed one, as `dynamic_to`'s, `keep` where that is not asked. A method's `self` is not among them |
+| `params` | [parameter] | `{name, type, kind, default, var, lent}`: `kind` is `positional`, `positional_only`, `keyword_only`, `var_args` or `var_keywords` (dynamic code only); `default`: expression?; `var`: the variable it is in the body; `lent`: what becomes of a list that dynamic code passes for a typed one, as `dynamic_to`'s, `keep` where that is not asked, or `bytes`: a standard function's `data`, of the type bytes, takes the bytes of whatever holds bytes, as they are at the call. A method's `self` is not among them |
 | `result` | type | |
 | `async` | bool | |
 | `type_params` | [type parameter] | `{name, bound, loc}`; `bound`: syntax?, as written |
