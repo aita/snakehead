@@ -24,18 +24,6 @@ f 134 149 37 quiet
 l 157 160
 161 38 with m:
 f 152 164 37 quiet
-g 188
-189 38 with m:
-g 191
-192 38 with m:
-g 207
-208 38 with m:
-g 210
-211 38 with m:
-g 226
-227 38 with m:
-g 229
-230 38 with m:
 file dynamic_exit_any.impl.cpp dynamic_exit_any.py
 26 6 def __enter__(self):
 28 7 return self
@@ -88,3 +76,15 @@ l 223 224
 l 225 228
 f 146 229 1 <module>
 233 42 go(V())
+g 285
+286 42 go(V())
+g 288
+289 42 go(V())
+g 303
+304 42 go(V())
+g 306
+307 42 go(V())
+g 321
+322 42 go(V())
+g 324
+325 42 go(V())

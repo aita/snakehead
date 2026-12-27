@@ -9,4 +9,4 @@ class Same(Node): heap
   def __hash__() -> int: noalloc
 def $init() -> None: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, KeyboardInterrupt, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface 81fc49be22ca69f347b4e91c444bcdb8
+cpp-interface 725ead2cdb75f0e76af4af2ec1eefc54

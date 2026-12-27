@@ -173,26 +173,6 @@ file dyn_typed_none.cppm dyn_typed_none.py
 1304 160 "kept plain": lambda z: (keep_o(z, {"k": Animal("p")}), z.ro()),
 1311 161 "kept same": lambda z: (keep_o(z, anys(z.o)), z.ro()),
 1318 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1349
-1350 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1353
-1354 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1509
-1510 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1512
-1513 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1515
-1516 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1518
-1519 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1521
-1522 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1524
-1525 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1527
-1528 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
-g 1530
-1531 162 "text": lambda z: (repr(z.o), repr(z.t), z.o == {"k": None}),
 file dyn_typed_none.impl.cpp dyn_typed_none.py
 0 175 main()
 32 9 def __init__(self, n: str) -> None:
@@ -739,3 +719,23 @@ g 4557
 f 4070 4590 1 <module>
 4613 166 def main() -> None:
 4618 175 main()
+g 5002
+5003 175 main()
+g 5006
+5007 175 main()
+g 5161
+5162 175 main()
+g 5164
+5165 175 main()
+g 5167
+5168 175 main()
+g 5170
+5171 175 main()
+g 5173
+5174 175 main()
+g 5176
+5177 175 main()
+g 5179
+5180 175 main()
+g 5182
+5183 175 main()

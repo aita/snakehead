@@ -31,6 +31,7 @@ import snakehead;
 namespace snk::abc {
 
 namespace py = snakehead;
+using py::Any, py::Object;
 
 // ---- The classes' tables: for the collector and for reflection ----
 
@@ -40,5 +41,12 @@ const py::GcType ABC::gc_type{sizeof(ABC), nullptr, nullptr, false, 0, &ABC::des
 const py::Descriptor ABC::descriptor{"abc.ABC", nullptr, &ABC::gc_type, "abc",
         py::type_id("abc", "ABC"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<ABC>};
+// the names of class ABC for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_ABC_{&ABC::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<ABC>())); }, "ABC", 64, nullptr, 0,
+        &py::dyn::clone_object<ABC>};
+static const bool snk_dyn_ABC_registered_ = py::dyn::register_class(&snk_dyn_ABC_);
 
 }  // namespace snk::abc

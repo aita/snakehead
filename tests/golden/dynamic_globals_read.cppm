@@ -93,19 +93,4 @@ void snk_h_init();
 //         def double(x):
 void snk_h_start();
 
-// the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Shape_attrs_[] = {
-    {"sides", [](Object* ) -> Any { return dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides; },
-        [](Object* , const Any& v) { dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides =
-        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
-        &dynamic_globals_read::snk_u_Zudyncls_ShapeZd_sides},
-};
-inline const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, nullptr, 0, nullptr, 0,
-        snk_dyn_Shape_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_;
-        }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Shape>())); }, "Shape", 0, nullptr, 0,
-        &py::dyn::clone_object<Shape>};
-inline const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_Shape_);
-
 }  // namespace snk::dynamic_globals_read

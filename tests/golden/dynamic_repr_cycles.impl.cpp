@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_repr_cycles {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_repr_cycles.py";
 
@@ -142,5 +143,17 @@ const py::Descriptor X::descriptor{"X", &Exception::descriptor, &X::gc_type, "__
 static const bool X_str_registered_ =
         py::register_exception_str(&X::descriptor,
         [](BaseException* e) -> str { return static_cast<X*>(e)->str_(); });
+// the names of class X for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_X_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<X*>(o)->str_()); }},
+};
+static const py::dyn::ClassTable snk_dyn_X_{&X::descriptor, nullptr, 0, snk_dyn_X_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<X*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<X>())); }, "X", 0, nullptr, 0,
+        &py::dyn::clone_object<X>};
+static const bool snk_dyn_X_registered_ = py::dyn::register_class(&snk_dyn_X_);
 
 }  // namespace snk::dynamic_repr_cycles

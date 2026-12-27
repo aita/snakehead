@@ -19,7 +19,8 @@ import snakehead;
 namespace snk::dynamic_raise_values {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::TypeError, py::ValueError, py::list, py::str;
+using py::Any, py::BaseException, py::Int, py::Object, py::TypeError, py::ValueError, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_raise_values.py";
 
@@ -234,5 +235,12 @@ void Plain::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Plain, "Plain", "__main__");
+// the names of class Plain for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Plain_{&Plain::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Plain*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Plain>())); }, "Plain", 0, nullptr, 0,
+        &py::dyn::clone_object<Plain>};
+static const bool snk_dyn_Plain_registered_ = py::dyn::register_class(&snk_dyn_Plain_);
 
 }  // namespace snk::dynamic_raise_values

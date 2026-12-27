@@ -22,7 +22,8 @@ import snakehead;
 namespace snk::dyn_typed_dict_changes {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::dict, py::fn, py::list, py::set, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_typed_dict_changes.py";
 
@@ -1147,5 +1148,106 @@ void lambda_closure_27::trace_fields(py::Tracer&) const {}
 void lambda_closure_28::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_29::trace_fields(py::Tracer&) const {}
+
+// the names of class Item for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Item_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<Item*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Item*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Item_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_Item_methods_[] = {
+    {"__init__", snk_dyn_Item_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Item*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Item_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 1,
+        snk_dyn_Item_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },
+        "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
+static const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
+// the names of class Shop for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Shop_fields_[] = {
+    {"words", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->words); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Int>(v, "dict[str, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->words = py::stored<dict<str, Int>>(o, x); }},
+    {"names", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->names); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<Int, str>(v, "dict[int, str]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->names = py::stored<dict<Int, str>>(o, x); }},
+    {"costs", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->costs); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, double>(v, "dict[str, float]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> double { return py::dyn::to_float(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->costs = py::stored<dict<str, double>>(o, x); }},
+    {"lists", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->lists); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, list<Int>>(v, "dict[str, list[int]]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> list<Int> { return py::dyn::to_list_int(x); });
+        if (py::raised()) return; static_cast<Shop*>(o)->lists =
+        py::stored<dict<str, list<Int>>>(o, x); }},
+    {"places", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->places); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<std::pair<Int, Int>, str>(v, "dict[tuple[int, int], str]",
+        py::dyn::Given::Keep,
+        [](const Any& x) -> std::pair<Int, Int> {
+         return [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, int]")); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->places = py::stored<dict<std::pair<Int, Int>, str>>(o, x); }},
+    {"nested", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->nested); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, dict<str, Int>>(v, "dict[str, dict[str, int]]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> dict<str, Int> {
+         return py::dyn::to_dict_by<str, Int>(x, "dict[str, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->nested = py::stored<dict<str, dict<str, Int>>>(o, x); }},
+    {"items", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->items); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Item*>(v, "dict[str, Item]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Item* { return py::dyn::to_object<Item>(x, false); });
+        if (py::raised()) return; static_cast<Shop*>(o)->items = py::stored<dict<str, Item*>>(o, x);
+        }},
+    {"nums", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->nums); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->nums = py::stored<set<Int>>(o, x); }},
+    {"tags", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->tags); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<str>, str>(v, "set[str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->tags = py::stored<set<str>>(o, x); }},
+};
+static const py::dyn::Method snk_dyn_Shop_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Shop*>(o)->init_();
+        return Any(); }},
+    {"seen", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shop*>(o)->seen()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Shop_{&Shop::descriptor, snk_dyn_Shop_fields_, 9,
+        snk_dyn_Shop_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Shop*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shop>()))); },
+        "Shop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shop>};
+static const bool snk_dyn_Shop_registered_ = py::dyn::register_class(&snk_dyn_Shop_);
 
 }  // namespace snk::dyn_typed_dict_changes

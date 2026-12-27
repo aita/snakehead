@@ -58,26 +58,4 @@ void snk_h_init();
 //         collector saw each object.""" import threading class Cell:
 void snk_h_start();
 
-// the names of class Cell for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Cell_fields_[] = {
-    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Cell*>(o)->n; }),
-    {"pad", [](Object* o) -> Any { return py::box(py::load(static_cast<Cell*>(o)->pad)); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        py::store(static_cast<Cell*>(o)->pad, py::stored<list<Any>>(o, x)); }},
-};
-inline const py::dyn::Param snk_dyn_Cell_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_Cell_methods_[] = {
-    {"__init__", snk_dyn_Cell_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Cell*>(o)->init_(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Cell_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Cell_{&Cell::descriptor, snk_dyn_Cell_fields_, 2,
-        snk_dyn_Cell_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Cell*>(o)->dyn_attrs_; }, snk_dyn_Cell_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Cell>(), a[0]))); },
-        "Cell.__init__", 0, nullptr, 0, &py::dyn::clone_object<Cell>};
-inline const bool snk_dyn_Cell_registered_ = py::dyn::register_class(&snk_dyn_Cell_);
-
 }  // namespace snk::threads_dynamic_list_store

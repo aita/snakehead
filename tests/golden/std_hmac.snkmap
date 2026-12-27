@@ -1,18 +1,6 @@
 snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
-g 272
-273 93 class _Hash:
-g 277
-278 93 class _Hash:
-g 281
-282 93 class _Hash:
-g 287
-288 93 class _Hash:
-g 293
-294 93 class _Hash:
-g 296
-297 93 class _Hash:
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 68 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 72 95 self._algorithm: int = algorithm
@@ -120,18 +108,20 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 608 89 algorithms_guaranteed: set[str] = set(_NAMES)
 611 90 algorithms_available: set[str] = set(_NAMES)
 617 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 670
+671 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 675
+676 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 679
+680 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 685
+686 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 691
+692 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 694
+695 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file hmac.cppm ../../stdlib/hmac.py
 48 65 class HMAC:
-g 171
-172 65 class HMAC:
-g 180
-181 65 class HMAC:
-g 184
-185 65 class HMAC:
-g 187
-188 65 class HMAC:
-g 190
-191 65 class HMAC:
 file hmac.impl.cpp ../../stdlib/hmac.py
 51 71 def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
 58 83 if not digestmod:
@@ -191,6 +181,16 @@ file hmac.impl.cpp ../../stdlib/hmac.py
 354 0 
 356 58 def _hash(digestmod: Any, data: bytes = b"") -> hashlib._Hash:
 361 18 import hashlib
+g 421
+422 18 import hashlib
+g 430
+431 18 import hashlib
+g 434
+435 18 import hashlib
+g 437
+438 18 import hashlib
+g 440
+441 18 import hashlib
 file std_hmac.cppm std_hmac.py
 file std_hmac.impl.cpp std_hmac.py
 28 7 def main() -> None:

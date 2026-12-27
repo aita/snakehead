@@ -32,8 +32,8 @@ import zlib;
 namespace snk::_gzip {
 
 namespace py = snakehead;
-using py::BaseException, py::EOFError, py::Exception, py::Int, py::OSError, py::bytes, py::list,
-        py::str;
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::OSError, py::Object,
+        py::bytes, py::list, py::str;
 
 // L32: def _past(data: bytes, start: int, n: int) -> int:
 // The position past the n bytes at start, which must be there.
@@ -207,5 +207,12 @@ const py::Descriptor BadGzipFile::descriptor{"_gzip.BadGzipFile", &OSError::desc
         &BadGzipFile::gc_type, "_gzip", py::type_id("_gzip", "BadGzipFile"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<BadGzipFile>, 3,
         py::ancestors<BaseException, Exception, OSError>};
+// the names of class BadGzipFile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_BadGzipFile_{&BadGzipFile::descriptor, nullptr, 0, nullptr,
+        0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<BadGzipFile>())); }, "BadGzipFile", 0,
+        nullptr, 0, &py::dyn::clone_object<BadGzipFile>};
+static const bool snk_dyn_BadGzipFile_registered_ = py::dyn::register_class(&snk_dyn_BadGzipFile_);
 
 }  // namespace snk::_gzip

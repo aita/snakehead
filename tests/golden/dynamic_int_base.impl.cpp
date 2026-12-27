@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_int_base {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::TypeError, py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::TypeError, py::ValueError, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_int_base.py";
 
@@ -152,5 +153,17 @@ void Two::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Two, "Two", "__main__");
+// the names of class Two for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Two_methods_[] = {
+    {"__index__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Two*>(o)->snk_u_ZuZuindex_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Two_{&Two::descriptor, nullptr, 0, snk_dyn_Two_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Two*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Two>())); }, "Two", 0, nullptr, 0,
+        &py::dyn::clone_object<Two>};
+static const bool snk_dyn_Two_registered_ = py::dyn::register_class(&snk_dyn_Two_);
 
 }  // namespace snk::dynamic_int_base

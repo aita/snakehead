@@ -59,14 +59,6 @@ f 536 555 4 show
 568 37 t(lambda: int("x"))
 575 38 t(lambda: [][1])
 582 39 t(lambda: 1 / 0)
-g 605
-606 39 t(lambda: 1 / 0)
-g 635
-636 39 t(lambda: 1 / 0)
-g 648
-649 39 t(lambda: 1 / 0)
-g 669
-670 39 t(lambda: 1 / 0)
 file dynamic_exception_texts.impl.cpp dynamic_exception_texts.py
 26 9 def __str__(self): return "mine!"
 32 13 def __init__(self, a, b): super().__init__(a, b); self.a = a
@@ -130,3 +122,11 @@ f 110 117 39 <lambda>
 212 73 show(K2(("a",)))
 f 121 214 1 <module>
 218 18 show(OSError(2, "No such file", "a"))
+g 341
+342 18 show(OSError(2, "No such file", "a"))
+g 369
+370 18 show(OSError(2, "No such file", "a"))
+g 381
+382 18 show(OSError(2, "No such file", "a"))
+g 400
+401 18 show(OSError(2, "No such file", "a"))

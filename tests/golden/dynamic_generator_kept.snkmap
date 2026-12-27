@@ -2,12 +2,6 @@ snakehead-sourcemap 1
 file dynamic_generator_kept.cppm dynamic_generator_kept.py
 28 2 class K:
 61 6 def walk(self):
-g 120
-121 6 def walk(self):
-g 123
-124 6 def walk(self):
-g 126
-127 6 def walk(self):
 file dynamic_generator_kept.impl.cpp dynamic_generator_kept.py
 36 7 for x in [7, 8, 9, 10]:
 42 8 yield x
@@ -48,3 +42,6 @@ f 93 99 10 keeper
 294 40 print(list(k.kept))
 f 109 305 1 <module>
 309 0 
+g 363
+g 366
+g 369

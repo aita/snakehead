@@ -7,36 +7,6 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 230 238 class _Std:
 249 342 class _State:
 268 469 class Logger:
-g 512
-513 469 class Logger:
-g 583
-584 469 class Logger:
-g 587
-588 469 class Logger:
-g 622
-623 469 class Logger:
-g 644
-645 469 class Logger:
-g 648
-649 469 class Logger:
-g 672
-673 469 class Logger:
-g 692
-693 469 class Logger:
-g 696
-697 469 class Logger:
-g 700
-701 469 class Logger:
-g 704
-705 469 class Logger:
-g 708
-709 469 class Logger:
-g 712
-713 469 class Logger:
-g 716
-717 469 class Logger:
-g 720
-721 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -202,6 +172,36 @@ l 647 648
 720 348 _state: Final = _State()
 722 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 731 185 _made: Final[list[_BuiltIn]] = []
+g 886
+887 185 _made: Final[list[_BuiltIn]] = []
+g 955
+956 185 _made: Final[list[_BuiltIn]] = []
+g 959
+960 185 _made: Final[list[_BuiltIn]] = []
+g 993
+994 185 _made: Final[list[_BuiltIn]] = []
+g 1014
+1015 185 _made: Final[list[_BuiltIn]] = []
+g 1018
+1019 185 _made: Final[list[_BuiltIn]] = []
+g 1041
+1042 185 _made: Final[list[_BuiltIn]] = []
+g 1060
+1061 185 _made: Final[list[_BuiltIn]] = []
+g 1064
+1065 185 _made: Final[list[_BuiltIn]] = []
+g 1068
+1069 185 _made: Final[list[_BuiltIn]] = []
+g 1072
+1073 185 _made: Final[list[_BuiltIn]] = []
+g 1076
+1077 185 _made: Final[list[_BuiltIn]] = []
+g 1080
+1081 185 _made: Final[list[_BuiltIn]] = []
+g 1084
+1085 185 _made: Final[list[_BuiltIn]] = []
+g 1088
+1089 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic.cppm log_dynamic.py
 36 8 class P:
 52 16 class Out:
@@ -223,12 +223,6 @@ l 164 171
 l 172 184
 185 28 try:
 f 129 188 26 work
-g 212
-213 28 try:
-g 216
-217 28 try:
-g 233
-234 28 try:
 file log_dynamic.impl.cpp log_dynamic.py
 31 9 def __init__(self, x):
 33 10 self.x = x
@@ -269,3 +263,9 @@ f 69 208 34 main
 217 57 main()
 f 212 218 1 <module>
 222 5 from snakehead import log
+g 271
+272 5 from snakehead import log
+g 275
+276 5 from snakehead import log
+g 291
+292 5 from snakehead import log

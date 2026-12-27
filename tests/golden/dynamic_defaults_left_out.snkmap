@@ -1,10 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_defaults_left_out.cppm dynamic_defaults_left_out.py
 32 5 class Vec:
-g 82
-83 5 class Vec:
-g 87
-88 5 class Vec:
 file dynamic_defaults_left_out.impl.cpp dynamic_defaults_left_out.py
 30 6 def __init__(self, size=0, fill=None):
 35 7 self.items = [fill] * size
@@ -33,3 +29,5 @@ f 74 166 18 main
 179 29 main()
 f 170 180 1 <module>
 184 0 
+g 229
+g 234

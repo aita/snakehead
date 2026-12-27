@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_exception_notes {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::str;
+using py::Any, py::Exception, py::Int, py::str;
 
 }  // namespace snk::dynamic_exception_notes
 
@@ -76,13 +76,5 @@ template <> inline Any note<Int>(Any e, Int text)
 
 // L19: def main():
 void main();
-
-// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Own*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
-        &py::dyn::clone_object<Own>};
-inline const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::dynamic_exception_notes

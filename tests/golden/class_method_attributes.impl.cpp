@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::class_method_attributes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Int, py::str;
+using py::Any, py::AttributeError, py::Int, py::Object, py::str;
 
 constexpr const char* snk_file_ = "class_method_attributes.py";
 
@@ -305,5 +305,113 @@ const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, Registry::gc_
 const py::Descriptor Own::descriptor{"Own", &Registry::descriptor, &Own::gc_type, "__main__",
         py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Own>, 1, py::ancestors<Registry>};
+// the names of class Counter for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Counter_params0_[] = {{"by", 0, true}};
+static const py::dyn::Method snk_dyn_Counter_methods_[] = {
+    {"add", snk_dyn_Counter_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any(); return static_cast<Counter*>(o)->add(a0_); }, true},
+    {"reset", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Counter*>(o)->reset();
+        return Any(); }, true},
+};
+static const py::dyn::Field snk_dyn_Counter_attrs_[] = {
+    {"total", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_CounterZd_total;
+        },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_CounterZd_total =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_CounterZd_total},
+    {"label", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_CounterZd_label;
+        },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_CounterZd_label =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_CounterZd_label},
+};
+static const py::dyn::ClassTable snk_dyn_Counter_{&Counter::descriptor, nullptr, 0,
+        snk_dyn_Counter_methods_, 2, snk_dyn_Counter_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Counter*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Counter>())); }, "Counter", 0, nullptr,
+        0, &py::dyn::clone_object<Counter>};
+static const bool snk_dyn_Counter_registered_ = py::dyn::register_class(&snk_dyn_Counter_);
+// the names of class Single for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Single_methods_[] = {
+    {"get", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Single*>(o)->get();
+        }, true},
+};
+static const py::dyn::Field snk_dyn_Single_attrs_[] = {
+    {"_one", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone; },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_SingleZd_Zuone},
+};
+static const py::dyn::ClassTable snk_dyn_Single_{&Single::descriptor, nullptr, 0,
+        snk_dyn_Single_methods_, 1, snk_dyn_Single_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<Single*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Single>())); }, "Single", 0, nullptr, 0,
+        &py::dyn::clone_object<Single>};
+static const bool snk_dyn_Single_registered_ = py::dyn::register_class(&snk_dyn_Single_);
+// the names of class Registry for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Registry_params0_[] = {{"key", 0, false}};
+static const py::dyn::Method snk_dyn_Registry_methods_[] = {
+    {"add", snk_dyn_Registry_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Registry*>(o)->add(a0_); return Any(); }, true},
+    {"show", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Registry*>(o)->show(); }, true},
+    {"missing", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Registry*>(o)->missing(); }, true},
+};
+static const py::dyn::Field snk_dyn_Registry_attrs_[] = {
+    {"entries",
+        [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_RegistryZd_entries; },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_RegistryZd_entries =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_RegistryZd_entries},
+    {"tag", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_RegistryZd_tag; },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_RegistryZd_tag =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_RegistryZd_tag},
+};
+static const py::dyn::ClassTable snk_dyn_Registry_{&Registry::descriptor, nullptr, 0,
+        snk_dyn_Registry_methods_, 3, snk_dyn_Registry_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Registry*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Registry>())); }, "Registry", 0,
+        nullptr, 0, &py::dyn::clone_object<Registry>};
+static const bool snk_dyn_Registry_registered_ = py::dyn::register_class(&snk_dyn_Registry_);
+// the names of class Shares for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Shares_attrs_[] = {
+    {"tag", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_SharesZd_tag; },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_SharesZd_tag =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_SharesZd_tag},
+};
+static const py::dyn::ClassTable snk_dyn_Shares_{&Shares::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Shares_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Shares>())); }, "Shares", 0, nullptr, 0,
+        &py::dyn::clone_object<Shares>};
+static const bool snk_dyn_Shares_registered_ = py::dyn::register_class(&snk_dyn_Shares_);
+// the names of class Own for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Own_attrs_[] = {
+    {"entries", [](Object* ) -> Any { return class_method_attributes::snk_u_Zudyncls_OwnZd_entries;
+        },
+        [](Object* , const Any& v) { class_method_attributes::snk_u_Zudyncls_OwnZd_entries =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &class_method_attributes::snk_u_Zudyncls_OwnZd_entries},
+};
+static const py::dyn::ClassTable snk_dyn_Own_{&Own::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Own_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Own>())); }, "Own", 0, nullptr, 0,
+        &py::dyn::clone_object<Own>};
+static const bool snk_dyn_Own_registered_ = py::dyn::register_class(&snk_dyn_Own_);
 
 }  // namespace snk::class_method_attributes

@@ -17,7 +17,7 @@ import csv._core;
 namespace snk::dynamic_class_named_as_std {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_named_as_std.py";
 
@@ -124,5 +124,42 @@ void Dialect::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Dialect, "Dialect", "__main__");
+// the names of class excel for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_excel_attrs_[] = {
+    {"delimiter",
+        [](Object* ) -> Any { return dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter;
+        },
+        [](Object* , const Any& v) { dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_named_as_std::snk_u_Zudyncls_excelZd_delimiter},
+};
+static const py::dyn::ClassTable snk_dyn_excel_{&excel::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_excel_attrs_, 1, [](Object* o) -> Any* { return &static_cast<excel*>(o)->dyn_attrs_;
+        }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<excel>())); }, "excel", 0, nullptr, 0,
+        &py::dyn::clone_object<excel>};
+static const bool snk_dyn_excel_registered_ = py::dyn::register_class(&snk_dyn_excel_);
+// the names of class Dialect for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Dialect_attrs_[] = {
+    {"quoting",
+        [](Object* ) -> Any { return dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_quoting;
+        },
+        [](Object* , const Any& v) { dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_quoting =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_quoting},
+    {"strict",
+        [](Object* ) -> Any { return dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_strict; },
+        [](Object* , const Any& v) { dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_strict =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_named_as_std::snk_u_Zudyncls_DialectZd_strict},
+};
+static const py::dyn::ClassTable snk_dyn_Dialect_{&Dialect::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Dialect_attrs_, 2,
+        [](Object* o) -> Any* { return &static_cast<Dialect*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Dialect>())); }, "Dialect", 0, nullptr,
+        0, &py::dyn::clone_object<Dialect>};
+static const bool snk_dyn_Dialect_registered_ = py::dyn::register_class(&snk_dyn_Dialect_);
 
 }  // namespace snk::dynamic_class_named_as_std

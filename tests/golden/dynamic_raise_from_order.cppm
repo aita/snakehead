@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_raise_from_order {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Object, py::str;
+using py::Any, py::Exception, py::str;
 
 }  // namespace snk::dynamic_raise_from_order
 
@@ -71,16 +71,5 @@ void snk_h_init();
 
 // L24: for x in (1, E("a"), None, KeyError("k")):
 void snk_h_start();
-
-// the names of class E for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_E_init_[] = {{"a", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<E*>(o)->dyn_attrs_; }, snk_dyn_E_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<str>("d") : py::dyn::to_str(a[0]));
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a0_))); },
-        "E.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
-inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_raise_from_order

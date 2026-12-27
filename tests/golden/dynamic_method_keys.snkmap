@@ -2,12 +2,6 @@ snakehead-sourcemap 1
 file dynamic_method_keys.cppm dynamic_method_keys.py
 28 6 class A:
 43 25 class B:
-g 73
-74 25 class B:
-g 76
-77 25 class B:
-g 89
-90 25 class B:
 file dynamic_method_keys.impl.cpp dynamic_method_keys.py
 26 7 def m(self):
 28 8 return 1
@@ -44,3 +38,9 @@ f 111 194 33 of_values
 253 48 print(
 f 198 254 1 <module>
 258 30 of_class(A, B)
+g 297
+298 30 of_class(A, B)
+g 300
+301 30 of_class(A, B)
+g 312
+313 30 of_class(A, B)

@@ -29,14 +29,6 @@ f 156 165 23 g
 167 23 def g(x, y):
 172 24 return x in (y, None)
 f 168 177 23 g
-g 201
-202 24 return x in (y, None)
-g 204
-205 24 return x in (y, None)
-g 223
-224 24 return x in (y, None)
-g 226
-227 24 return x in (y, None)
 file dynamic_in_tuple_of_values.impl.cpp dynamic_in_tuple_of_values.py
 24 7 def __eq__(self, o):
 26 8 return False
@@ -55,3 +47,11 @@ f 44 55 19 one
 97 31 print(g(n, n), g(o, o), g("a", 1))
 f 59 103 1 <module>
 107 27 n = float("nan")
+g 157
+158 27 n = float("nan")
+g 160
+161 27 n = float("nan")
+g 178
+179 27 n = float("nan")
+g 181
+182 27 n = float("nan")

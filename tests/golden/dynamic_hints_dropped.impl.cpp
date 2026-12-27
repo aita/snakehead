@@ -18,8 +18,8 @@ import snakehead;
 namespace snk::dynamic_hints_dropped {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::bytes, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Object, py::RuntimeError, py::StopIteration, py::bytes,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_hints_dropped.py";
 
@@ -390,5 +390,62 @@ void gen::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");
+// the names of class Row for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Row_fields_[] = {
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Row*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Row*>(o)->name = py::stored<str>(o, x); }, true},
+    py::dyn::any_field("spans", [](Object* o) -> Any* { return &static_cast<Row*>(o)->spans; }),
+    py::dyn::any_field("seen", [](Object* o) -> Any* { return &static_cast<Row*>(o)->seen; }),
+    {"notes", [](Object* o) -> Any { return py::box(static_cast<Row*>(o)->notes); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Row*>(o)->notes = py::stored<list<Any>>(o, x); }},
+};
+static const py::dyn::Param snk_dyn_Row_init_[] =
+        {{"name", 0, false}, {"spans", 0, false}, {"seen", 0, false}, {"notes", 0, true}};
+static const py::dyn::DataField snk_dyn_Row_data_[] = {
+    {"name", 15},
+    {"spans", 15},
+    {"seen", 15},
+    {"notes", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fields_, 4, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Row*>(o)->dyn_attrs_; },
+        snk_dyn_Row_init_, 4,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<list<Any>>(list<Any>())
+        : py::dyn::to_list(a[3])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Row>(), a0_, a[1], a[2], a3_))); }, "Row.__init__", 131,
+        snk_dyn_Row_data_, 4, &py::dyn::clone_object<Row>};
+static const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
+// the names of class Tray for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Tray_fields_[] = {
+    py::dyn::any_field("span", [](Object* o) -> Any* { return &static_cast<Tray*>(o)->span; }),
+    py::dyn::any_field("xs", [](Object* o) -> Any* { return &static_cast<Tray*>(o)->xs; }),
+};
+static const py::dyn::Param snk_dyn_Tray_params0_[] = {{"xs", 0, false}};
+static const py::dyn::Param snk_dyn_Tray_params1_[] = {{"xs", 0, false}};
+static const py::dyn::Method snk_dyn_Tray_methods_[] = {
+    {"__init__", snk_dyn_Tray_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any(); static_cast<Tray*>(o)->init_(a0_); return Any(); }},
+    {"any_big", snk_dyn_Tray_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tray*>(o)->any_big(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Tray_init_[] = {{"xs", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Tray_{&Tray::descriptor, snk_dyn_Tray_fields_, 2,
+        snk_dyn_Tray_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Tray*>(o)->dyn_attrs_; }, snk_dyn_Tray_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tray>(), a0_))); },
+        "Tray.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tray>};
+static const bool snk_dyn_Tray_registered_ = py::dyn::register_class(&snk_dyn_Tray_);
 
 }  // namespace snk::dynamic_hints_dropped

@@ -22,8 +22,8 @@ import copy;
 namespace snk::dyn_typed_sets {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::dict, py::fn, py::frozenset, py::list, py::set, py::str,
-        py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::fn, py::frozenset, py::list,
+        py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_typed_sets.py";
 
@@ -2438,5 +2438,65 @@ void lambda_closure_75::trace_fields(py::Tracer&) const {}
 void lambda_closure_76::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_77::trace_fields(py::Tracer&) const {}
+
+// the names of class Shop for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Shop_fields_[] = {
+    {"tags", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->tags); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<str>, str>(v, "set[str]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->tags = py::stored<set<str>>(o, x); }},
+    {"nums", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->nums); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->nums = py::stored<set<Int>>(o, x); }},
+    {"pairs", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->pairs); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<std::pair<Int, Int>>, std::pair<Int, Int>>(v, "set[tuple[int, int]]",
+        py::dyn::Given::Keep,
+        [](const Any& x) -> std::pair<Int, Int> {
+         return [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, int]")); });
+        if (py::raised()) return; static_cast<Shop*>(o)->pairs =
+        py::stored<set<std::pair<Int, Int>>>(o, x); }},
+    {"none", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->none); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<set<Int>, Int>(v, "set[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->none = py::stored<set<Int>>(o, x); }},
+    {"frozen", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->frozen); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_set_by<frozenset<Int>, Int>(v, "frozenset[int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->frozen = py::stored<frozenset<Int>>(o, x); }, true},
+    {"places", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Shop*>(o)->places); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<std::pair<Int, Int>, str>(v, "dict[tuple[int, int], str]",
+        py::dyn::Given::Keep,
+        [](const Any& x) -> std::pair<Int, Int> {
+         return [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[int, int]")); },
+        [](const Any& x) -> str { return py::dyn::to_str(x); }); if (py::raised()) return;
+        static_cast<Shop*>(o)->places = py::stored<dict<std::pair<Int, Int>, str>>(o, x); }},
+};
+static const py::dyn::Method snk_dyn_Shop_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Shop*>(o)->init_();
+        return Any(); }},
+    {"seen", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shop*>(o)->seen()); }},
+    {"grow", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Shop*>(o)->grow();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Shop_{&Shop::descriptor, snk_dyn_Shop_fields_, 6,
+        snk_dyn_Shop_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Shop*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shop>()))); },
+        "Shop.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shop>};
+static const bool snk_dyn_Shop_registered_ = py::dyn::register_class(&snk_dyn_Shop_);
 
 }  // namespace snk::dyn_typed_sets

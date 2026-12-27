@@ -5,56 +5,6 @@ file dynamic_cpp_classes.cppm dynamic_cpp_classes.py
 107 78 class Empty:
 119 83 class Shape:
 141 100 class Square(Shape):
-g 202
-203 100 class Square(Shape):
-g 207
-208 100 class Square(Shape):
-g 210
-211 100 class Square(Shape):
-g 213
-214 100 class Square(Shape):
-g 216
-217 100 class Square(Shape):
-g 219
-220 100 class Square(Shape):
-g 222
-223 100 class Square(Shape):
-g 225
-226 100 class Square(Shape):
-g 228
-229 100 class Square(Shape):
-g 231
-232 100 class Square(Shape):
-g 234
-235 100 class Square(Shape):
-g 269
-270 100 class Square(Shape):
-g 272
-273 100 class Square(Shape):
-g 277
-278 100 class Square(Shape):
-g 280
-281 100 class Square(Shape):
-g 283
-284 100 class Square(Shape):
-g 286
-287 100 class Square(Shape):
-g 289
-290 100 class Square(Shape):
-g 292
-293 100 class Square(Shape):
-g 306
-307 100 class Square(Shape):
-g 324
-325 100 class Square(Shape):
-g 328
-329 100 class Square(Shape):
-g 331
-332 100 class Square(Shape):
-g 334
-335 100 class Square(Shape):
-g 360
-361 100 class Square(Shape):
 file dynamic_cpp_classes.impl.cpp dynamic_cpp_classes.py
 25 11 def __init__(self, cents, cur="EUR"):
 27 12 self.cents = cents
@@ -235,3 +185,28 @@ f 552 677 156 shapes
 701 194 shapes()
 f 681 702 1 <module>
 706 0 
+g 795
+g 800
+g 803
+g 806
+g 809
+g 812
+g 815
+g 818
+g 821
+g 824
+g 827
+g 861
+g 864
+g 869
+g 872
+g 875
+g 878
+g 881
+g 884
+g 897
+g 914
+g 918
+g 921
+g 924
+g 949

@@ -214,19 +214,4 @@ void snk_h_init();
 //         print(list(numbers(2))) print(Holder().take([1])) in_finally()
 void snk_h_start();
 
-// the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Holder_params0_[] = {{"thing", 0, false}};
-inline const py::dyn::Method snk_dyn_Holder_methods_[] = {
-    {"take", snk_dyn_Holder_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Holder*>(o)->take(a[0]); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, nullptr, 0,
-        snk_dyn_Holder_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Holder>())); }, "Holder", 0, nullptr, 0,
-        &py::dyn::clone_object<Holder>};
-inline const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
-
 }  // namespace snk::dynamic_del_name

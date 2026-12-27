@@ -38,256 +38,6 @@ file _enum.cppm ../../stdlib/_enum.py
 38 12 class Enum:
 87 79 class IntEnum(Enum):
 271 261 class StrEnum(Enum):
-g 501
-502 261 class StrEnum(Enum):
-g 504
-505 261 class StrEnum(Enum):
-g 507
-508 261 class StrEnum(Enum):
-g 510
-511 261 class StrEnum(Enum):
-g 513
-514 261 class StrEnum(Enum):
-g 516
-517 261 class StrEnum(Enum):
-g 519
-520 261 class StrEnum(Enum):
-g 522
-523 261 class StrEnum(Enum):
-g 580
-581 261 class StrEnum(Enum):
-g 583
-584 261 class StrEnum(Enum):
-g 587
-588 261 class StrEnum(Enum):
-g 590
-591 261 class StrEnum(Enum):
-g 593
-594 261 class StrEnum(Enum):
-g 596
-597 261 class StrEnum(Enum):
-g 599
-600 261 class StrEnum(Enum):
-g 602
-603 261 class StrEnum(Enum):
-g 605
-606 261 class StrEnum(Enum):
-g 608
-609 261 class StrEnum(Enum):
-g 611
-612 261 class StrEnum(Enum):
-g 614
-615 261 class StrEnum(Enum):
-g 617
-618 261 class StrEnum(Enum):
-g 620
-621 261 class StrEnum(Enum):
-g 623
-624 261 class StrEnum(Enum):
-g 628
-629 261 class StrEnum(Enum):
-g 631
-632 261 class StrEnum(Enum):
-g 634
-635 261 class StrEnum(Enum):
-g 637
-638 261 class StrEnum(Enum):
-g 640
-641 261 class StrEnum(Enum):
-g 643
-644 261 class StrEnum(Enum):
-g 646
-647 261 class StrEnum(Enum):
-g 649
-650 261 class StrEnum(Enum):
-g 652
-653 261 class StrEnum(Enum):
-g 655
-656 261 class StrEnum(Enum):
-g 658
-659 261 class StrEnum(Enum):
-g 661
-662 261 class StrEnum(Enum):
-g 664
-665 261 class StrEnum(Enum):
-g 667
-668 261 class StrEnum(Enum):
-g 670
-671 261 class StrEnum(Enum):
-g 673
-674 261 class StrEnum(Enum):
-g 676
-677 261 class StrEnum(Enum):
-g 679
-680 261 class StrEnum(Enum):
-g 682
-683 261 class StrEnum(Enum):
-g 685
-686 261 class StrEnum(Enum):
-g 688
-689 261 class StrEnum(Enum):
-g 691
-692 261 class StrEnum(Enum):
-g 694
-695 261 class StrEnum(Enum):
-g 697
-698 261 class StrEnum(Enum):
-g 700
-701 261 class StrEnum(Enum):
-g 703
-704 261 class StrEnum(Enum):
-g 706
-707 261 class StrEnum(Enum):
-g 709
-710 261 class StrEnum(Enum):
-g 712
-713 261 class StrEnum(Enum):
-g 715
-716 261 class StrEnum(Enum):
-g 718
-719 261 class StrEnum(Enum):
-g 721
-722 261 class StrEnum(Enum):
-g 724
-725 261 class StrEnum(Enum):
-g 727
-728 261 class StrEnum(Enum):
-g 730
-731 261 class StrEnum(Enum):
-g 733
-734 261 class StrEnum(Enum):
-g 736
-737 261 class StrEnum(Enum):
-g 739
-740 261 class StrEnum(Enum):
-g 872
-873 261 class StrEnum(Enum):
-g 875
-876 261 class StrEnum(Enum):
-g 879
-880 261 class StrEnum(Enum):
-g 882
-883 261 class StrEnum(Enum):
-g 885
-886 261 class StrEnum(Enum):
-g 888
-889 261 class StrEnum(Enum):
-g 891
-892 261 class StrEnum(Enum):
-g 894
-895 261 class StrEnum(Enum):
-g 897
-898 261 class StrEnum(Enum):
-g 900
-901 261 class StrEnum(Enum):
-g 903
-904 261 class StrEnum(Enum):
-g 906
-907 261 class StrEnum(Enum):
-g 909
-910 261 class StrEnum(Enum):
-g 912
-913 261 class StrEnum(Enum):
-g 915
-916 261 class StrEnum(Enum):
-g 918
-919 261 class StrEnum(Enum):
-g 921
-922 261 class StrEnum(Enum):
-g 924
-925 261 class StrEnum(Enum):
-g 927
-928 261 class StrEnum(Enum):
-g 931
-932 261 class StrEnum(Enum):
-g 935
-936 261 class StrEnum(Enum):
-g 939
-940 261 class StrEnum(Enum):
-g 943
-944 261 class StrEnum(Enum):
-g 947
-948 261 class StrEnum(Enum):
-g 951
-952 261 class StrEnum(Enum):
-g 955
-956 261 class StrEnum(Enum):
-g 959
-960 261 class StrEnum(Enum):
-g 963
-964 261 class StrEnum(Enum):
-g 967
-968 261 class StrEnum(Enum):
-g 971
-972 261 class StrEnum(Enum):
-g 975
-976 261 class StrEnum(Enum):
-g 979
-980 261 class StrEnum(Enum):
-g 983
-984 261 class StrEnum(Enum):
-g 987
-988 261 class StrEnum(Enum):
-g 991
-992 261 class StrEnum(Enum):
-g 995
-996 261 class StrEnum(Enum):
-g 999
-1000 261 class StrEnum(Enum):
-g 1003
-1004 261 class StrEnum(Enum):
-g 1007
-1008 261 class StrEnum(Enum):
-g 1011
-1012 261 class StrEnum(Enum):
-g 1015
-1016 261 class StrEnum(Enum):
-g 1019
-1020 261 class StrEnum(Enum):
-g 1023
-1024 261 class StrEnum(Enum):
-g 1027
-1028 261 class StrEnum(Enum):
-g 1031
-1032 261 class StrEnum(Enum):
-g 1035
-1036 261 class StrEnum(Enum):
-g 1039
-1040 261 class StrEnum(Enum):
-g 1043
-1044 261 class StrEnum(Enum):
-g 1047
-1048 261 class StrEnum(Enum):
-g 1051
-1052 261 class StrEnum(Enum):
-g 1055
-1056 261 class StrEnum(Enum):
-g 1059
-1060 261 class StrEnum(Enum):
-g 1063
-1064 261 class StrEnum(Enum):
-g 1067
-1068 261 class StrEnum(Enum):
-g 1071
-1072 261 class StrEnum(Enum):
-g 1075
-1076 261 class StrEnum(Enum):
-g 1079
-1080 261 class StrEnum(Enum):
-g 1083
-1084 261 class StrEnum(Enum):
-g 1087
-1088 261 class StrEnum(Enum):
-g 1091
-1092 261 class StrEnum(Enum):
-g 1095
-1096 261 class StrEnum(Enum):
-g 1099
-1100 261 class StrEnum(Enum):
-g 1103
-1104 261 class StrEnum(Enum):
-g 1107
-1108 261 class StrEnum(Enum):
 file _enum.impl.cpp ../../stdlib/_enum.py
 g 30
 36 13 def __init__(self, member_name_, member_value_):
@@ -585,17 +335,261 @@ g 30
 2338 72 return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
 2350 75 def number(v) -> bool:
 2352 76 return isinstance(v, (int, float))
+g 2407
+2408 76 return isinstance(v, (int, float))
+g 2410
+2411 76 return isinstance(v, (int, float))
+g 2413
+2414 76 return isinstance(v, (int, float))
+g 2416
+2417 76 return isinstance(v, (int, float))
+g 2419
+2420 76 return isinstance(v, (int, float))
+g 2422
+2423 76 return isinstance(v, (int, float))
+g 2425
+2426 76 return isinstance(v, (int, float))
+g 2428
+2429 76 return isinstance(v, (int, float))
+g 2485
+2486 76 return isinstance(v, (int, float))
+g 2488
+2489 76 return isinstance(v, (int, float))
+g 2492
+2493 76 return isinstance(v, (int, float))
+g 2495
+2496 76 return isinstance(v, (int, float))
+g 2498
+2499 76 return isinstance(v, (int, float))
+g 2501
+2502 76 return isinstance(v, (int, float))
+g 2504
+2505 76 return isinstance(v, (int, float))
+g 2507
+2508 76 return isinstance(v, (int, float))
+g 2510
+2511 76 return isinstance(v, (int, float))
+g 2513
+2514 76 return isinstance(v, (int, float))
+g 2516
+2517 76 return isinstance(v, (int, float))
+g 2519
+2520 76 return isinstance(v, (int, float))
+g 2522
+2523 76 return isinstance(v, (int, float))
+g 2525
+2526 76 return isinstance(v, (int, float))
+g 2528
+2529 76 return isinstance(v, (int, float))
+g 2533
+2534 76 return isinstance(v, (int, float))
+g 2536
+2537 76 return isinstance(v, (int, float))
+g 2539
+2540 76 return isinstance(v, (int, float))
+g 2542
+2543 76 return isinstance(v, (int, float))
+g 2545
+2546 76 return isinstance(v, (int, float))
+g 2548
+2549 76 return isinstance(v, (int, float))
+g 2551
+2552 76 return isinstance(v, (int, float))
+g 2554
+2555 76 return isinstance(v, (int, float))
+g 2557
+2558 76 return isinstance(v, (int, float))
+g 2560
+2561 76 return isinstance(v, (int, float))
+g 2563
+2564 76 return isinstance(v, (int, float))
+g 2566
+2567 76 return isinstance(v, (int, float))
+g 2569
+2570 76 return isinstance(v, (int, float))
+g 2572
+2573 76 return isinstance(v, (int, float))
+g 2575
+2576 76 return isinstance(v, (int, float))
+g 2578
+2579 76 return isinstance(v, (int, float))
+g 2581
+2582 76 return isinstance(v, (int, float))
+g 2584
+2585 76 return isinstance(v, (int, float))
+g 2587
+2588 76 return isinstance(v, (int, float))
+g 2590
+2591 76 return isinstance(v, (int, float))
+g 2593
+2594 76 return isinstance(v, (int, float))
+g 2596
+2597 76 return isinstance(v, (int, float))
+g 2599
+2600 76 return isinstance(v, (int, float))
+g 2602
+2603 76 return isinstance(v, (int, float))
+g 2605
+2606 76 return isinstance(v, (int, float))
+g 2608
+2609 76 return isinstance(v, (int, float))
+g 2611
+2612 76 return isinstance(v, (int, float))
+g 2614
+2615 76 return isinstance(v, (int, float))
+g 2617
+2618 76 return isinstance(v, (int, float))
+g 2620
+2621 76 return isinstance(v, (int, float))
+g 2623
+2624 76 return isinstance(v, (int, float))
+g 2626
+2627 76 return isinstance(v, (int, float))
+g 2629
+2630 76 return isinstance(v, (int, float))
+g 2632
+2633 76 return isinstance(v, (int, float))
+g 2635
+2636 76 return isinstance(v, (int, float))
+g 2638
+2639 76 return isinstance(v, (int, float))
+g 2641
+2642 76 return isinstance(v, (int, float))
+g 2644
+2645 76 return isinstance(v, (int, float))
+g 2776
+2777 76 return isinstance(v, (int, float))
+g 2779
+2780 76 return isinstance(v, (int, float))
+g 2783
+2784 76 return isinstance(v, (int, float))
+g 2786
+2787 76 return isinstance(v, (int, float))
+g 2789
+2790 76 return isinstance(v, (int, float))
+g 2792
+2793 76 return isinstance(v, (int, float))
+g 2795
+2796 76 return isinstance(v, (int, float))
+g 2798
+2799 76 return isinstance(v, (int, float))
+g 2801
+2802 76 return isinstance(v, (int, float))
+g 2804
+2805 76 return isinstance(v, (int, float))
+g 2807
+2808 76 return isinstance(v, (int, float))
+g 2810
+2811 76 return isinstance(v, (int, float))
+g 2813
+2814 76 return isinstance(v, (int, float))
+g 2816
+2817 76 return isinstance(v, (int, float))
+g 2819
+2820 76 return isinstance(v, (int, float))
+g 2822
+2823 76 return isinstance(v, (int, float))
+g 2825
+2826 76 return isinstance(v, (int, float))
+g 2828
+2829 76 return isinstance(v, (int, float))
+g 2831
+2832 76 return isinstance(v, (int, float))
+g 2835
+2836 76 return isinstance(v, (int, float))
+g 2839
+2840 76 return isinstance(v, (int, float))
+g 2843
+2844 76 return isinstance(v, (int, float))
+g 2847
+2848 76 return isinstance(v, (int, float))
+g 2851
+2852 76 return isinstance(v, (int, float))
+g 2855
+2856 76 return isinstance(v, (int, float))
+g 2859
+2860 76 return isinstance(v, (int, float))
+g 2863
+2864 76 return isinstance(v, (int, float))
+g 2867
+2868 76 return isinstance(v, (int, float))
+g 2871
+2872 76 return isinstance(v, (int, float))
+g 2875
+2876 76 return isinstance(v, (int, float))
+g 2879
+2880 76 return isinstance(v, (int, float))
+g 2883
+2884 76 return isinstance(v, (int, float))
+g 2887
+2888 76 return isinstance(v, (int, float))
+g 2891
+2892 76 return isinstance(v, (int, float))
+g 2895
+2896 76 return isinstance(v, (int, float))
+g 2899
+2900 76 return isinstance(v, (int, float))
+g 2903
+2904 76 return isinstance(v, (int, float))
+g 2907
+2908 76 return isinstance(v, (int, float))
+g 2911
+2912 76 return isinstance(v, (int, float))
+g 2915
+2916 76 return isinstance(v, (int, float))
+g 2919
+2920 76 return isinstance(v, (int, float))
+g 2923
+2924 76 return isinstance(v, (int, float))
+g 2927
+2928 76 return isinstance(v, (int, float))
+g 2931
+2932 76 return isinstance(v, (int, float))
+g 2935
+2936 76 return isinstance(v, (int, float))
+g 2939
+2940 76 return isinstance(v, (int, float))
+g 2943
+2944 76 return isinstance(v, (int, float))
+g 2947
+2948 76 return isinstance(v, (int, float))
+g 2951
+2952 76 return isinstance(v, (int, float))
+g 2955
+2956 76 return isinstance(v, (int, float))
+g 2959
+2960 76 return isinstance(v, (int, float))
+g 2963
+2964 76 return isinstance(v, (int, float))
+g 2967
+2968 76 return isinstance(v, (int, float))
+g 2971
+2972 76 return isinstance(v, (int, float))
+g 2975
+2976 76 return isinstance(v, (int, float))
+g 2979
+2980 76 return isinstance(v, (int, float))
+g 2983
+2984 76 return isinstance(v, (int, float))
+g 2987
+2988 76 return isinstance(v, (int, float))
+g 2991
+2992 76 return isinstance(v, (int, float))
+g 2995
+2996 76 return isinstance(v, (int, float))
+g 2999
+3000 76 return isinstance(v, (int, float))
+g 3003
+3004 76 return isinstance(v, (int, float))
+g 3007
+3008 76 return isinstance(v, (int, float))
+g 3011
+3012 76 return isinstance(v, (int, float))
 file dynamic_enum_reflected.cppm dynamic_enum_reflected.py
 27 9 class SE(StrEnum):
 35 13 class IE(IntEnum):
 43 17 class Own:
 77 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 177
-178 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 180
-181 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
-g 183
-184 32 for f in (lambda: SE.A + 1, lambda: SE.A + None, lambda: SE.A * "a", lambda: IE.A * None):
 file dynamic_enum_reflected.impl.cpp dynamic_enum_reflected.py
 29 18 def __init__(self, x):
 31 19 self.x = x
@@ -642,3 +636,9 @@ l 315 316
 l 308 317
 f 100 320 1 <module>
 324 4 import functools
+g 439
+440 4 import functools
+g 442
+443 4 import functools
+g 445
+446 4 import functools

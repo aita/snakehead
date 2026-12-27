@@ -21,8 +21,8 @@ import snakehead;
 namespace snk::dynamic_del_name {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::NameError, py::UnboundLocalError, py::ValueError, py::fn,
-        py::list, py::str;
+using py::Any, py::Generator, py::Int, py::NameError, py::Object, py::UnboundLocalError,
+        py::ValueError, py::fn, py::list, py::str;
 
 // L117: def take(self, thing):
 Any Holder::take(Any thing)
@@ -547,5 +547,20 @@ void read_closure_0::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
+
+// the names of class Holder for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Holder_params0_[] = {{"thing", 0, false}};
+static const py::dyn::Method snk_dyn_Holder_methods_[] = {
+    {"take", snk_dyn_Holder_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Holder*>(o)->take(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Holder_{&Holder::descriptor, nullptr, 0,
+        snk_dyn_Holder_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Holder*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Holder>())); }, "Holder", 0, nullptr, 0,
+        &py::dyn::clone_object<Holder>};
+static const bool snk_dyn_Holder_registered_ = py::dyn::register_class(&snk_dyn_Holder_);
 
 }  // namespace snk::dynamic_del_name

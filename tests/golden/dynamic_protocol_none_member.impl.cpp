@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_protocol_none_member {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_protocol_none_member.py";
 
@@ -265,5 +265,72 @@ const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Yes::gc
 const py::Descriptor Below::descriptor{"Below", &Yes::descriptor, &Below::gc_type, "__main__",
         py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Below>, 1, py::ancestors<Yes>};
+// the names of class Goes for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Goes_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Goes*>(o)->go();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Goes_{&Goes::descriptor, nullptr, 0, snk_dyn_Goes_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Goes*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Goes>())); }, "Goes", 0, nullptr, 0,
+        &py::dyn::clone_object<Goes>};
+static const bool snk_dyn_Goes_registered_ = py::dyn::register_class(&snk_dyn_Goes_);
+// the names of class Sized for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Sized_{&Sized::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Sized>())); }, "Sized", 0, nullptr, 0,
+        &py::dyn::clone_object<Sized>};
+static const bool snk_dyn_Sized_registered_ = py::dyn::register_class(&snk_dyn_Sized_);
+// the names of class No for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_No_attrs_[] = {
+    {"go", [](Object* ) -> Any { return dynamic_protocol_none_member::snk_u_Zudyncls_NoZd_go; },
+        [](Object* , const Any& v) { dynamic_protocol_none_member::snk_u_Zudyncls_NoZd_go =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_protocol_none_member::snk_u_Zudyncls_NoZd_go},
+};
+static const py::dyn::ClassTable snk_dyn_No_{&No::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_No_attrs_, 1, [](Object* o) -> Any* { return &static_cast<No*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<No>())); }, "No", 0, nullptr, 0,
+        &py::dyn::clone_object<No>};
+static const bool snk_dyn_No_registered_ = py::dyn::register_class(&snk_dyn_No_);
+// the names of class Yes for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Yes_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Yes*>(o)->go()); }},
+};
+static const py::dyn::Field snk_dyn_Yes_attrs_[] = {
+    {"size", [](Object* ) -> Any { return dynamic_protocol_none_member::snk_u_Zudyncls_YesZd_size;
+        },
+        [](Object* , const Any& v) { dynamic_protocol_none_member::snk_u_Zudyncls_YesZd_size =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_protocol_none_member::snk_u_Zudyncls_YesZd_size},
+};
+static const py::dyn::ClassTable snk_dyn_Yes_{&Yes::descriptor, nullptr, 0, snk_dyn_Yes_methods_, 1,
+        snk_dyn_Yes_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Yes*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Yes>())); }, "Yes", 0, nullptr, 0,
+        &py::dyn::clone_object<Yes>};
+static const bool snk_dyn_Yes_registered_ = py::dyn::register_class(&snk_dyn_Yes_);
+// the names of class Below for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Below_attrs_[] = {
+    {"go", [](Object* ) -> Any { return dynamic_protocol_none_member::snk_u_Zudyncls_BelowZd_go; },
+        [](Object* , const Any& v) { dynamic_protocol_none_member::snk_u_Zudyncls_BelowZd_go =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_protocol_none_member::snk_u_Zudyncls_BelowZd_go},
+};
+static const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Below_attrs_, 1, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Below>())); }, "Below", 0, nullptr, 0,
+        &py::dyn::clone_object<Below>};
+static const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 
 }  // namespace snk::dynamic_protocol_none_member

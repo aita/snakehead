@@ -3,20 +3,6 @@ file struct_.cppm ../../stdlib/struct.py
 88 52 class error(Exception):
 97 492 class Struct:
 145 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 396
-397 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 400
-401 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 403
-404 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 408
-409 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 415
-416 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 420
-421 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
-g 424
-425 457 def _records(format: str, buffer: bytes, records: int, size: int) -> Iterator[tuple[Any, ...]]:
 file struct_.impl.cpp ../../stdlib/struct.py
 62 495 def __init__(self, format: str | bytes) -> None:
 66 497 text = _text(format)
@@ -355,16 +341,24 @@ l 878 879
 1325 117 _AS_BOOL = 2  # bool() of it, and of any value
 1326 118 _TYPE_NAME = 3  # the name of any value's type
 1331 115 _AS_INT = 0  # its __index__()
+g 1411
+1412 115 _AS_INT = 0  # its __index__()
+g 1415
+1416 115 _AS_INT = 0  # its __index__()
+g 1418
+1419 115 _AS_INT = 0  # its __index__()
+g 1423
+1424 115 _AS_INT = 0  # its __index__()
+g 1430
+1431 115 _AS_INT = 0  # its __index__()
+g 1435
+1436 115 _AS_INT = 0  # its __index__()
+g 1439
+1440 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_unset.cppm dynamic_struct_unset.py
 31 13 class U:
 42 31 class T:
 144 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-g 181
-182 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-g 194
-195 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-g 197
-198 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
 file dynamic_struct_unset.impl.cpp dynamic_struct_unset.py
 30 14 def go(self): return rd(D, LATER)
 f 31 40 14 go
@@ -459,3 +453,9 @@ g 669
 762 63 print(u(D, "<h"))
 f 590 764 1 <module>
 768 4 import struct
+g 815
+816 4 import struct
+g 827
+828 4 import struct
+g 830
+831 4 import struct

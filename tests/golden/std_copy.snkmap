@@ -173,16 +173,6 @@ file std_copy.cppm std_copy.py
 140 23 class Leaf(Node):
 152 29 class Counted:
 171 41 class Frozen:
-g 232
-233 41 class Frozen:
-g 258
-259 41 class Frozen:
-g 281
-282 41 class Frozen:
-g 285
-286 41 class Frozen:
-g 288
-289 41 class Frozen:
 file std_copy.impl.cpp std_copy.py
 0 76 main()
 32 15 def __init__(self, name: str, tags: list[str]) -> None:
@@ -237,3 +227,13 @@ f 93 196 46 main
 f 200 204 1 <module>
 222 46 def main() -> None:
 227 76 main()
+g 305
+306 76 main()
+g 330
+331 76 main()
+g 352
+353 76 main()
+g 356
+357 76 main()
+g 359
+360 76 main()

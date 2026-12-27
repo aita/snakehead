@@ -276,16 +276,6 @@ f 414 434 9 f
 441 45 def h(o, x): o.q = x; return o.q
 f 442 452 45 h
 f 455 465 45 h
-g 506
-507 45 def h(o, x): o.q = x; return o.q
-g 509
-510 45 def h(o, x): o.q = x; return o.q
-g 545
-546 45 def h(o, x): o.q = x; return o.q
-g 590
-591 45 def h(o, x): o.q = x; return o.q
-g 648
-649 45 def h(o, x): o.q = x; return o.q
 file dynamic_slots.impl.cpp dynamic_slots.py
 28 7 def __init__(self, a): self.a = a; self.__p = 1
 f 29 34 7 __init__
@@ -328,3 +318,8 @@ l 238 239
 258 46 print(h(W(1), 1), h(W(1), "a"))
 f 91 263 1 <module>
 267 0 
+g 389
+g 392
+g 426
+g 468
+g 523

@@ -1,8 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_tuple_boxes.cppm dynamic_tuple_boxes.py
 54 4 class Place:
-g 110
-111 4 class Place:
 file dynamic_tuple_boxes.impl.cpp dynamic_tuple_boxes.py
 28 5 def __init__(self, pos):
 30 6 self.pos = pos
@@ -29,3 +27,4 @@ f 43 47 26 rows
 134 34 print(same(rows(3)), same(None), [t for t in same(rows(4))], {"a": rows(5)}, [rows(6), "x"])
 f 57 184 1 <module>
 188 0 
+g 230

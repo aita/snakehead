@@ -8473,5 +8473,351 @@ const py::GcType HtmlDiff_Zuline_wrapper::gc_type{sizeof(HtmlDiff_Zuline_wrapper
 const py::Descriptor HtmlDiff_Zuline_wrapper::descriptor{"HtmlDiff__line_wrapper", nullptr,
         &HtmlDiff_Zuline_wrapper::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<HtmlDiff_Zuline_wrapper>};
+// the names of class Match for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Match_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Match*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Match*>(o)->a = py::stored<Int>(o, x); }, true},
+    {"b", [](Object* o) -> Any { return py::box(static_cast<Match*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Match*>(o)->b = py::stored<Int>(o, x); }, true},
+    {"size", [](Object* o) -> Any { return py::box(static_cast<Match*>(o)->size); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Match*>(o)->size = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Match_params0_[] =
+        {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
+static const py::dyn::Param snk_dyn_Match_params3_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Match_params4_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Match_methods_[] = {
+    {"__init__", snk_dyn_Match_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_int(a[2]); if (py::raised()) return Any();
+        static_cast<Match*>(o)->init_(a0_, a1_, a2_); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Match*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Match*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__getitem__", snk_dyn_Match_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Match*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__eq__", snk_dyn_Match_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Match*>(o)->eq_(a[0])); }},
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Match*>(o)->hash_()); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Match*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_Match_init_[] =
+        {{"a", 0, false}, {"b", 0, false}, {"size", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Match_{&Match::descriptor, snk_dyn_Match_fields_, 3,
+        snk_dyn_Match_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Match*>(o)->dyn_attrs_; }, snk_dyn_Match_init_,
+        3, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_int(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Match>(), a0_, a1_, a2_))); }, "Match.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Match>};
+static const bool snk_dyn_Match_registered_ = py::dyn::register_class(&snk_dyn_Match_);
+// the names of class SequenceMatcher for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_SequenceMatcher_fields_[] = {
+    py::dyn::any_field("isjunk",
+        [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->isjunk; }),
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->a; }),
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->b; }),
+    py::dyn::any_field("autojunk",
+        [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->autojunk; }),
+};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params0_[] =
+        {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params1_[] = {{"a", 0, false}, {"b", 0, false}};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params2_[] = {{"a", 0, false}};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params3_[] = {{"b", 0, false}};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params5_[] =
+        {{"alo", 0, true}, {"ahi", 0, true}, {"blo", 0, true}, {"bhi", 0, true}};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params6_[] =
+        {{"alo", 0, false}, {"ahi", 0, false}, {"blo", 0, false}, {"bhi", 0, false}};
+static const py::dyn::Param snk_dyn_SequenceMatcher_params10_[] = {{"n", 0, true}};
+static const py::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
+    {"__init__", snk_dyn_SequenceMatcher_params0_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[3])); if (py::raised()) return Any();
+        static_cast<SequenceMatcher*>(o)->init_(a0_, a1_, a2_, a3_); return Any(); }},
+    {"set_seqs", snk_dyn_SequenceMatcher_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<SequenceMatcher*>(o)->set_seqs(a[0], a[1]); return Any(); }},
+    {"set_seq1", snk_dyn_SequenceMatcher_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<SequenceMatcher*>(o)->set_seq1(a[0]); return Any(); }},
+    {"set_seq2", snk_dyn_SequenceMatcher_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<SequenceMatcher*>(o)->set_seq2(a[0]); return Any(); }},
+    {"_SequenceMatcher__chain_b", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<SequenceMatcher*>(o)->snk_u_ZuSequenceMatcher_Zuchain_b(); return Any(); }},
+    {"find_longest_match", snk_dyn_SequenceMatcher_params5_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Int>(0) : py::dyn::to_int(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[3], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<SequenceMatcher*>(o)->find_longest_match(a0_, a1_, a2_, a3_));
+        }},
+    {"_snk_longest", snk_dyn_SequenceMatcher_params6_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<SequenceMatcher*>(o)->_snk_longest(a[0], a[1], a[2], a[3]); }},
+    {"get_matching_blocks", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<SequenceMatcher*>(o)->get_matching_blocks(),
+        "list[Match]"); }},
+    {"get_opcodes", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::box_list(static_cast<SequenceMatcher*>(o)->get_opcodes(),
+        "list[tuple[str, int, int, int, int]]"); }},
+    {"_snk_opcodes", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<SequenceMatcher*>(o)->_snk_opcodes(); }},
+    {"get_grouped_opcodes", snk_dyn_SequenceMatcher_params10_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(3) : py::dyn::to_int(a[0]));
+        if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<SequenceMatcher*>(o)->get_grouped_opcodes(a0_));
+        }},
+    {"ratio", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<SequenceMatcher*>(o)->ratio()); }},
+    {"quick_ratio", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<SequenceMatcher*>(o)->quick_ratio()); }},
+    {"real_quick_ratio", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<SequenceMatcher*>(o)->real_quick_ratio()); }},
+};
+static const py::dyn::Param snk_dyn_SequenceMatcher_init_[] =
+        {{"isjunk", 0, true}, {"a", 0, true}, {"b", 0, true}, {"autojunk", 0, true}};
+static const py::dyn::ClassTable snk_dyn_SequenceMatcher_{&SequenceMatcher::descriptor,
+        snk_dyn_SequenceMatcher_fields_, 4, snk_dyn_SequenceMatcher_methods_, 14, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<SequenceMatcher*>(o)->dyn_attrs_; },
+        snk_dyn_SequenceMatcher_init_, 4,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(str(""))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[3])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<SequenceMatcher>(), a0_, a1_, a2_, a3_))); },
+        "SequenceMatcher.__init__", 0, nullptr, 0, &py::dyn::clone_object<SequenceMatcher>};
+static const bool snk_dyn_SequenceMatcher_registered_ =
+        py::dyn::register_class(&snk_dyn_SequenceMatcher_);
+// the names of class Differ for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Differ_fields_[] = {
+    py::dyn::any_field("linejunk",
+        [](Object* o) -> Any* { return &static_cast<Differ*>(o)->linejunk; }),
+    py::dyn::any_field("charjunk",
+        [](Object* o) -> Any* { return &static_cast<Differ*>(o)->charjunk; }),
+};
+static const py::dyn::Param snk_dyn_Differ_params0_[] =
+        {{"linejunk", 0, true}, {"charjunk", 0, true}};
+static const py::dyn::Param snk_dyn_Differ_params1_[] = {{"a", 0, false}, {"b", 0, false}};
+static const py::dyn::Param snk_dyn_Differ_params2_[] =
+        {{"tag", 0, false}, {"x", 0, false}, {"lo", 0, false}, {"hi", 0, false}};
+static const py::dyn::Param snk_dyn_Differ_params3_[] =
+        {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false},
+        {"bhi", 0, false}};
+static const py::dyn::Param snk_dyn_Differ_params4_[] =
+        {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false},
+        {"bhi", 0, false}};
+static const py::dyn::Param snk_dyn_Differ_params5_[] =
+        {{"a", 0, false}, {"alo", 0, false}, {"ahi", 0, false}, {"b", 0, false}, {"blo", 0, false},
+        {"bhi", 0, false}};
+static const py::dyn::Param snk_dyn_Differ_params6_[] =
+        {{"aline", 0, false}, {"bline", 0, false}, {"atags", 0, false}, {"btags", 0, false}};
+static const py::dyn::Method snk_dyn_Differ_methods_[] = {
+    {"__init__", snk_dyn_Differ_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); static_cast<Differ*>(o)->init_(a0_, a1_); return Any(); }},
+    {"compare", snk_dyn_Differ_params1_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Differ*>(o)->compare(a[0], a[1])); }},
+    {"_dump", snk_dyn_Differ_params2_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<Differ*>(o)->_dump(a[0], a[1], a[2], a[3])); }},
+    {"_plain_replace", snk_dyn_Differ_params3_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(
+        static_cast<Differ*>(o)->_plain_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+    {"_fancy_replace", snk_dyn_Differ_params4_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(
+        static_cast<Differ*>(o)->_fancy_replace(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+    {"_fancy_helper", snk_dyn_Differ_params5_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(
+        static_cast<Differ*>(o)->_fancy_helper(a[0], a[1], a[2], a[3], a[4], a[5])); }},
+    {"_qformat", snk_dyn_Differ_params6_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<Differ*>(o)->_qformat(a[0], a[1], a[2], a[3]));
+        }},
+};
+static const py::dyn::Param snk_dyn_Differ_init_[] = {{"linejunk", 0, true}, {"charjunk", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Differ_{&Differ::descriptor, snk_dyn_Differ_fields_, 2,
+        snk_dyn_Differ_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Differ*>(o)->dyn_attrs_; },
+        snk_dyn_Differ_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Differ>(), a0_, a1_)));
+        }, "Differ.__init__", 0, nullptr, 0, &py::dyn::clone_object<Differ>};
+static const bool snk_dyn_Differ_registered_ = py::dyn::register_class(&snk_dyn_Differ_);
+// the names of class HtmlDiff for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_HtmlDiff_fields_[] = {
+    py::dyn::any_field("_tabsize",
+        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_tabsize; }),
+    py::dyn::any_field("_wrapcolumn",
+        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_wrapcolumn; }),
+    py::dyn::any_field("_linejunk",
+        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_linejunk; }),
+    py::dyn::any_field("_charjunk",
+        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->_charjunk; }),
+};
+static const py::dyn::Param snk_dyn_HtmlDiff_params0_[] =
+        {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true},
+        {"charjunk", 0, true}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params1_[] =
+        {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true},
+        {"context", 0, true}, {"numlines", 0, true}, {"charset", 2, true}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params2_[] =
+        {{"fromlines", 0, false}, {"tolines", 0, false}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params3_[] =
+        {{"data_list", 0, false}, {"line_num", 0, false}, {"text", 0, false}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params4_[] = {{"diffs", 0, false}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params5_[] = {{"diffs", 0, false}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params6_[] =
+        {{"side", 0, false}, {"flag", 0, false}, {"linenum", 0, false}, {"text", 0, false}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params8_[] =
+        {{"fromlist", 0, false}, {"tolist", 0, false}, {"flaglist", 0, false},
+        {"context", 0, false}, {"numlines", 0, false}};
+static const py::dyn::Param snk_dyn_HtmlDiff_params9_[] =
+        {{"fromlines", 0, false}, {"tolines", 0, false}, {"fromdesc", 0, true}, {"todesc", 0, true},
+        {"context", 0, true}, {"numlines", 0, true}};
+static const py::dyn::Method snk_dyn_HtmlDiff_methods_[] = {
+    {"__init__", snk_dyn_HtmlDiff_params0_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(8) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Any>(py::box(str("IS_CHARACTER_JUNK"))) : a[3]);
+        if (py::raised()) return Any(); static_cast<HtmlDiff*>(o)->init_(a0_, a1_, a2_, a3_);
+        return Any(); }},
+    {"make_file", snk_dyn_HtmlDiff_params1_, 7,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<str>("") : py::dyn::to_str(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<Int>(5) : py::dyn::to_int(a[5]));
+        const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<str>("utf-8")
+        : py::dyn::to_str(a[6])); if (py::raised()) return Any();
+        return py::box(static_cast<HtmlDiff*>(o)->make_file(a[0], a[1], a2_, a3_, a4_, a5_, a6_));
+        }},
+    {"_tab_newline_replace", snk_dyn_HtmlDiff_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<HtmlDiff*>(o)->_tab_newline_replace(a[0], a[1]); }},
+    {"_split_line", snk_dyn_HtmlDiff_params3_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<HtmlDiff*>(o)->_split_line(a[0], a[1], a[2]); return Any(); }},
+    {"_line_wrapper", snk_dyn_HtmlDiff_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<HtmlDiff*>(o)->_line_wrapper(a[0])); }},
+    {"_collect_lines", snk_dyn_HtmlDiff_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<HtmlDiff*>(o)->_collect_lines(a[0]); }},
+    {"_format_line", snk_dyn_HtmlDiff_params6_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<HtmlDiff*>(o)->_format_line(a[0], a[1], a[2], a[3]); }},
+    {"_make_prefix", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<HtmlDiff*>(o)->_make_prefix(); return Any(); }},
+    {"_convert_flags", snk_dyn_HtmlDiff_params8_, 5,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<HtmlDiff*>(o)->_convert_flags(a[0], a[1], a[2], a[3], a[4]); }},
+    {"make_table", snk_dyn_HtmlDiff_params9_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<str>("") : py::dyn::to_str(a[3]));
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<Int>(5) : py::dyn::to_int(a[5]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<HtmlDiff*>(o)->make_table(a[0], a[1], a2_, a3_, a4_, a5_)); }},
+};
+static const py::dyn::Field snk_dyn_HtmlDiff_attrs_[] = {
+    {"_file_template",
+        [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template; },
+        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zufile_template},
+    {"_styles", [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles; },
+        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zustyles},
+    {"_table_template",
+        [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template; },
+        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zutable_template},
+    {"_legend", [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend; },
+        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zulegend},
+    {"_default_prefix",
+        [](Object* ) -> Any { return difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix; },
+        [](Object* , const Any& v) { difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &difflib::snk_u_Zudyncls_HtmlDiffZd_Zudefault_prefix},
+};
+static const py::dyn::Param snk_dyn_HtmlDiff_init_[] =
+        {{"tabsize", 0, true}, {"wrapcolumn", 0, true}, {"linejunk", 0, true},
+        {"charjunk", 0, true}};
+static const py::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor, snk_dyn_HtmlDiff_fields_,
+        4, snk_dyn_HtmlDiff_methods_, 10, snk_dyn_HtmlDiff_attrs_, 5,
+        [](Object* o) -> Any* { return &static_cast<HtmlDiff*>(o)->dyn_attrs_; },
+        snk_dyn_HtmlDiff_init_, 4,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(8) : py::dyn::to_int(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3])
+        ? static_cast<Any>(py::box(str("IS_CHARACTER_JUNK"))) : a[3]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<HtmlDiff>(), a0_, a1_, a2_, a3_))); }, "HtmlDiff.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<HtmlDiff>};
+static const bool snk_dyn_HtmlDiff_registered_ = py::dyn::register_class(&snk_dyn_HtmlDiff_);
 
 }  // namespace snk::difflib

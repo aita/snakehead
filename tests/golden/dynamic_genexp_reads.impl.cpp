@@ -20,8 +20,8 @@ import snakehead;
 namespace snk::dynamic_genexp_reads {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration,
-        py::ValueError, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::RuntimeError,
+        py::StopIteration, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_genexp_reads.py";
 
@@ -4628,5 +4628,33 @@ void lambda_closure_43::trace_fields(py::Tracer& t) const
 }
 
 void _genexpr_6_6_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_C_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<C*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<C*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_C_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_C_params1_[] = {{"k", 0, false}};
+static const py::dyn::Method snk_dyn_C_methods_[] = {
+    {"__init__", snk_dyn_C_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<C*>(o)->init_(a0_); return Any(); }},
+    {"go", snk_dyn_C_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return static_cast<C*>(o)->go(a0_); }},
+};
+static const py::dyn::Param snk_dyn_C_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, snk_dyn_C_fields_, 1,
+        snk_dyn_C_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, snk_dyn_C_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<C>(), a0_))); },
+        "C.__init__", 0, nullptr, 0, &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_genexp_reads

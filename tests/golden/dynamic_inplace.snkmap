@@ -2,14 +2,6 @@ snakehead-sourcemap 1
 file dynamic_inplace.cppm dynamic_inplace.py
 26 55 class Holder:
 41 62 class V:
-g 103
-104 62 class V:
-g 125
-126 62 class V:
-g 129
-130 62 class V:
-g 133
-134 62 class V:
 file dynamic_inplace.impl.cpp dynamic_inplace.py
 23 56 def __init__(self):
 27 57 self.s = {1}
@@ -81,3 +73,11 @@ f 55 148 3 main
 f 152 157 50 pick
 160 74 main()
 f 161 165 1 <module>
+g 237
+238 74 main()
+g 258
+259 74 main()
+g 262
+263 74 main()
+g 266
+267 74 main()

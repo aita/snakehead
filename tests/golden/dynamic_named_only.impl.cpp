@@ -21,7 +21,7 @@ import operator_;
 namespace snk::dynamic_named_only {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_named_only.py";
 
@@ -344,5 +344,79 @@ const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Tool::gc_type
 const py::Descriptor Sub::descriptor{"Sub", &Tool::descriptor, &Sub::gc_type, "__main__",
         py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Sub>, 1, py::ancestors<Tool>};
+// the names of class Tool for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Tool_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Tool*>(o)->n; }),
+    py::dyn::any_field("log", [](Object* o) -> Any* { return &static_cast<Tool*>(o)->log; }),
+};
+static const py::dyn::Param snk_dyn_Tool_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params2_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params3_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params5_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params8_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params9_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Tool_params10_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Tool_methods_[] = {
+    {"__init__", snk_dyn_Tool_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tool*>(o)->init_(a[0]);
+        return Any(); }},
+    {"by_str", snk_dyn_Tool_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tool*>(o)->by_str(a[0])); }},
+    {"by_caller", snk_dyn_Tool_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tool*>(o)->by_caller(a[0])); }},
+    {"key", snk_dyn_Tool_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Tool*>(o)->key(a[0]); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tool*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__contains__", snk_dyn_Tool_params5_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tool*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+    {"hook", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tool*>(o)->Tool::hook()); }},
+    {"run_hook", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tool*>(o)->run_hook()); }},
+    {"never", snk_dyn_Tool_params8_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tool*>(o)->never(a[0]);
+        return Any(); }, true},
+    {"nor_this", snk_dyn_Tool_params9_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tool*>(o)->nor_this(a[0]);
+        return Any(); }},
+    {"nor_that", snk_dyn_Tool_params10_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Tool*>(o)->nor_that(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_Tool_attrs_[] = {
+    {"size", [](Object* o) -> Any { return static_cast<Tool*>(o)->size(); }, &py::dyn::property_set,
+        false, nullptr, nullptr, [](Object* o, const Any& v) { const auto x_ = v;
+        if (!py::raised()) static_cast<Tool*>(o)->snk_h_set_size(x_); }},
+};
+static const py::dyn::Param snk_dyn_Tool_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Tool_{&Tool::descriptor, snk_dyn_Tool_fields_, 2,
+        snk_dyn_Tool_methods_, 11, snk_dyn_Tool_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<Tool*>(o)->dyn_attrs_; }, snk_dyn_Tool_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Tool>(), a[0]))); },
+        "Tool.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tool>};
+static const bool snk_dyn_Tool_registered_ = py::dyn::register_class(&snk_dyn_Tool_);
+// the names of class Sub for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Sub_methods_[] = {
+    {"hook", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Sub*>(o)->hook()); }},
+};
+static const py::dyn::Param snk_dyn_Sub_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Sub_{&Sub::descriptor, nullptr, 0, snk_dyn_Sub_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_Sub_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Sub>(), a[0]))); },
+        "Tool.__init__", 0, nullptr, 0, &py::dyn::clone_object<Sub>};
+static const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub_);
 
 }  // namespace snk::dynamic_named_only

@@ -21,4 +21,4 @@ def Prop___iter__(self: Prop) -> Iterator[int]: generator; may raise NameError, 
 def _genexpr_73_6_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, NameError; may allocate
 def $start() -> None: may raise TypeError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, KeyboardInterrupt, NameError; may allocate
-cpp-interface f2d3a38430a2a9f094e9d46576194eec
+cpp-interface 6c9d4366752f4ee2c14c6d554c5a9abb

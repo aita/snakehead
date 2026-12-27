@@ -29,7 +29,7 @@ import _dyn_builtins;
 namespace snk::graphlib {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
         py::StopIteration, py::ValueError, py::list, py::str, py::tuple_of;
 
 // L26: def __init__(self, node):
@@ -829,5 +829,101 @@ const py::GcType TopologicalSorter_static_order::gc_type{sizeof(TopologicalSorte
 const py::Descriptor TopologicalSorter_static_order::descriptor{"TopologicalSorter_static_order",
         nullptr, &TopologicalSorter_static_order::gc_type, nullptr, 0, py::Kind::Class, 0,
         py::object_offset_of<TopologicalSorter_static_order>};
+// the names of class _NodeInfo for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_NodeInfo_p_fields_[] = {
+    py::dyn::any_field("node", [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->node; }),
+    py::dyn::any_field("npredecessors",
+        [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->npredecessors; }),
+    py::dyn::any_field("successors",
+        [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->successors; }),
+};
+static const py::dyn::Param snk_dyn_NodeInfo_p_params0_[] = {{"node", 0, false}};
+static const py::dyn::Method snk_dyn_NodeInfo_p_methods_[] = {
+    {"__init__", snk_dyn_NodeInfo_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<NodeInfo_*>(o)->init_(a[0]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_NodeInfo_p_init_[] = {{"node", 0, false}};
+static const py::dyn::ClassTable snk_dyn_NodeInfo_p_{&NodeInfo_::descriptor,
+        snk_dyn_NodeInfo_p_fields_, 3, snk_dyn_NodeInfo_p_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<NodeInfo_*>(o)->dyn_attrs_; },
+        snk_dyn_NodeInfo_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<NodeInfo_>(), a[0])));
+        }, "_NodeInfo.__init__", 0, nullptr, 0, &py::dyn::clone_object<NodeInfo_>};
+static const bool snk_dyn_NodeInfo_p_registered_ = py::dyn::register_class(&snk_dyn_NodeInfo_p_);
+// the names of class CycleError for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_CycleError_{&CycleError::descriptor, nullptr, 0, nullptr,
+        0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<CycleError*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<CycleError>())); }, "CycleError", 0,
+        nullptr, 0, &py::dyn::clone_object<CycleError>};
+static const bool snk_dyn_CycleError_registered_ = py::dyn::register_class(&snk_dyn_CycleError_);
+// the names of class TopologicalSorter for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_TopologicalSorter_fields_[] = {
+    py::dyn::any_field("_node2info",
+        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_node2info; }),
+    py::dyn::any_field("_ready_nodes",
+        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_ready_nodes; }),
+    py::dyn::any_field("_npassedout",
+        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_npassedout; }),
+    py::dyn::any_field("_nfinished",
+        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_nfinished; }),
+};
+static const py::dyn::Param snk_dyn_TopologicalSorter_params0_[] = {{"graph", 0, true}};
+static const py::dyn::Param snk_dyn_TopologicalSorter_params1_[] = {{"node", 0, false}};
+static const py::dyn::Param snk_dyn_TopologicalSorter_params2_[] =
+        {{"node", 0, false}, {"predecessors", 3, false}};
+static const py::dyn::Param snk_dyn_TopologicalSorter_params7_[] = {{"nodes", 3, false}};
+static const py::dyn::Method snk_dyn_TopologicalSorter_methods_[] = {
+    {"__init__", snk_dyn_TopologicalSorter_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        if (py::raised()) return Any(); static_cast<TopologicalSorter*>(o)->init_(a0_);
+        return Any(); }},
+    {"_get_nodeinfo", snk_dyn_TopologicalSorter_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<TopologicalSorter*>(o)->_get_nodeinfo(a[0]); }},
+    {"add", snk_dyn_TopologicalSorter_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        static_cast<TopologicalSorter*>(o)->add(a[0], a1_); return Any(); }},
+    {"prepare", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<TopologicalSorter*>(o)->prepare(); return Any(); }},
+    {"get_ready", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TopologicalSorter*>(o)->get_ready()); }},
+    {"is_active", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TopologicalSorter*>(o)->is_active()); }},
+    {"__bool__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<TopologicalSorter*>(o)->snk_u_ZuZubool_Zu()); }},
+    {"done", snk_dyn_TopologicalSorter_params7_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
+        static_cast<TopologicalSorter*>(o)->done(a0_); return Any(); }},
+    {"_find_cycle", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<TopologicalSorter*>(o)->_find_cycle(); }},
+    {"static_order", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<TopologicalSorter*>(o)->static_order()); }},
+};
+static const py::dyn::Param snk_dyn_TopologicalSorter_init_[] = {{"graph", 0, true}};
+static const py::dyn::ClassTable snk_dyn_TopologicalSorter_{&TopologicalSorter::descriptor,
+        snk_dyn_TopologicalSorter_fields_, 4, snk_dyn_TopologicalSorter_methods_, 10, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->dyn_attrs_; },
+        snk_dyn_TopologicalSorter_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<TopologicalSorter>(), a0_))); }, "TopologicalSorter.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<TopologicalSorter>};
+static const bool snk_dyn_TopologicalSorter_registered_ =
+        py::dyn::register_class(&snk_dyn_TopologicalSorter_);
 
 }  // namespace snk::graphlib

@@ -75,12 +75,6 @@ file dynamic_itertools_given.cppm dynamic_itertools_given.py
 43 13 class Row:
 59 45 def bad():
 87 52 for x in itertools.takewhile(lambda x: True, g):
-g 119
-120 52 for x in itertools.takewhile(lambda x: True, g):
-g 122
-123 52 for x in itertools.takewhile(lambda x: True, g):
-g 138
-139 52 for x in itertools.takewhile(lambda x: True, g):
 file dynamic_itertools_given.impl.cpp dynamic_itertools_given.py
 27 6 def __init__(self, xs):
 29 7 self.xs = xs
@@ -133,3 +127,9 @@ f 196 222 50 raising
 266 59 raising(bad() if len("a") else None)
 f 226 269 1 <module>
 273 2 import itertools
+g 332
+333 2 import itertools
+g 335
+336 2 import itertools
+g 350
+351 2 import itertools

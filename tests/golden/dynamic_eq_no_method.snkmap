@@ -8,16 +8,6 @@ file dynamic_eq_no_method.cppm dynamic_eq_no_method.py
 90 35 class OnlyNe:
 103 41 class Point:
 117 46 class Failed(Exception):
-g 153
-154 46 class Failed(Exception):
-g 187
-188 46 class Failed(Exception):
-g 191
-192 46 class Failed(Exception):
-g 219
-220 46 class Failed(Exception):
-g 234
-235 46 class Failed(Exception):
 file dynamic_eq_no_method.impl.cpp dynamic_eq_no_method.py
 30 9 def __init__(self, v):
 32 10 self.v = v
@@ -53,3 +43,13 @@ f 94 100 54 ne
 f 104 184 58 main
 187 72 main()
 f 188 192 1 <module>
+g 311
+312 72 main()
+g 343
+344 72 main()
+g 347
+348 72 main()
+g 373
+374 72 main()
+g 387
+388 72 main()

@@ -5,14 +5,6 @@ file dynamic_eq_declined.cppm dynamic_eq_declined.py
 52 15 class C:
 71 25 class D(C):
 79 29 class E(A):
-g 106
-107 29 class E(A):
-g 120
-121 29 class E(A):
-g 135
-136 29 class E(A):
-g 138
-139 29 class E(A):
 file dynamic_eq_declined.impl.cpp dynamic_eq_declined.py
 23 4 def __eq__(self, other):
 28 5 print("A.eq", end=" ")
@@ -45,3 +37,11 @@ f 75 94 33 f
 f 98 116 41 main
 119 48 main()
 f 120 124 1 <module>
+g 205
+206 48 main()
+g 218
+219 48 main()
+g 232
+233 48 main()
+g 235
+236 48 main()

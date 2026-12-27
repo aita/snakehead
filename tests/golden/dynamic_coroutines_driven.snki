@@ -37,4 +37,4 @@ def Dearer__dyn_co_Dearer_price(self: Dearer, item: str) -> Generator[Any, Any, 
 def _dyn_co_inner_gen(n: int, k: int) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt; may allocate; escapes n, k
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate
-cpp-interface ddcc82448df6ccae28c75b202ed734ae
+cpp-interface 41a3b12dda6ea329d8e99da9793c6343

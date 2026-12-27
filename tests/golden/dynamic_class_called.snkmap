@@ -186,34 +186,6 @@ file dynamic_class_called.cppm dynamic_class_called.py
 146 82 class Bare:
 158 88 class Quiet(Exception):
 170 94 class Stored:
-g 222
-223 94 class Stored:
-g 225
-226 94 class Stored:
-g 244
-245 94 class Stored:
-g 264
-265 94 class Stored:
-g 292
-293 94 class Stored:
-g 324
-325 94 class Stored:
-g 327
-328 94 class Stored:
-g 357
-358 94 class Stored:
-g 360
-361 94 class Stored:
-g 380
-381 94 class Stored:
-g 397
-398 94 class Stored:
-g 427
-428 94 class Stored:
-g 430
-431 94 class Stored:
-g 433
-434 94 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
 32 32 def __init__(self, x):
 37 33 if x is not None:
@@ -318,3 +290,31 @@ f 338 528 109 main
 550 133 main()
 f 532 551 1 <module>
 555 5 import copy
+g 694
+695 5 import copy
+g 697
+698 5 import copy
+g 715
+716 5 import copy
+g 734
+735 5 import copy
+g 761
+762 5 import copy
+g 791
+792 5 import copy
+g 794
+795 5 import copy
+g 823
+824 5 import copy
+g 826
+827 5 import copy
+g 845
+846 5 import copy
+g 861
+862 5 import copy
+g 889
+890 5 import copy
+g 892
+893 5 import copy
+g 895
+896 5 import copy

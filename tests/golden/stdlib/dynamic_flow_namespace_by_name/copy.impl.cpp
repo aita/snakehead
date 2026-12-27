@@ -77,8 +77,8 @@ import snakehead;
 namespace snk::copy {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::TypeError, py::dict,
-        py::fn, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::Object, py::TypeError,
+        py::dict, py::fn, py::list, py::str;
 
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x)
@@ -1216,5 +1216,12 @@ const py::Descriptor Error::descriptor{"copy.Error", &Exception::descriptor, &Er
         "copy", py::type_id("copy", "Error"), py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::complete, py::object_offset_of<Error>, 2,
         py::ancestors<BaseException, Exception>, &Error_table_};
+// the names of class Error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Error*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
+        &py::dyn::clone_object<Error>};
+static const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
 
 }  // namespace snk::copy

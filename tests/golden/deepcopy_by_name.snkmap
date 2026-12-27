@@ -170,12 +170,6 @@ l 920 924
 file deepcopy_by_name.cppm deepcopy_by_name.py
 25 5 class N:
 49 27 deep(lambda: go(5))
-g 75
-76 27 deep(lambda: go(5))
-g 79
-80 27 deep(lambda: go(5))
-g 82
-83 27 deep(lambda: go(5))
 file deepcopy_by_name.impl.cpp deepcopy_by_name.py
 24 6 def __init__(self, n):
 26 7 self.n = n
@@ -201,3 +195,9 @@ f 70 77 27 <lambda>
 88 28 print(go(3).n, copy.copy(N(4)).n)
 f 81 96 1 <module>
 100 2 import copy
+g 142
+143 2 import copy
+g 146
+147 2 import copy
+g 149
+150 2 import copy

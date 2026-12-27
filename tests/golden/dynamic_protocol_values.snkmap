@@ -15,24 +15,6 @@ file dynamic_protocol_values.cppm dynamic_protocol_values.py
 161 70 class Nominal(Goes):
 169 74 class NominalX(HasX):
 195 94 print(attempt(lambda: 1 + "a"))
-g 234
-235 94 print(attempt(lambda: 1 + "a"))
-g 237
-238 94 print(attempt(lambda: 1 + "a"))
-g 259
-260 94 print(attempt(lambda: 1 + "a"))
-g 284
-285 94 print(attempt(lambda: 1 + "a"))
-g 326
-327 94 print(attempt(lambda: 1 + "a"))
-g 340
-341 94 print(attempt(lambda: 1 + "a"))
-g 343
-344 94 print(attempt(lambda: 1 + "a"))
-g 371
-372 94 print(attempt(lambda: 1 + "a"))
-g 403
-404 94 print(attempt(lambda: 1 + "a"))
 file dynamic_protocol_values.impl.cpp dynamic_protocol_values.py
 25 13 def go(self) -> int: ...
 28 14 def stop(self) -> int: ...
@@ -95,3 +77,12 @@ l 279 282
 287 104 print(issubclass(Nominal, protocols[1]), isinstance(WithX(), HasX), isinstance(Empty(), HasX))
 f 131 302 1 <module>
 306 0 
+g 463
+g 466
+g 486
+g 509
+g 548
+g 561
+g 564
+g 590
+g 620

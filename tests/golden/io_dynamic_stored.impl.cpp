@@ -25,7 +25,7 @@ import tempfile;
 namespace snk::io_dynamic_stored {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "io_dynamic_stored.py";
 
@@ -232,5 +232,25 @@ void Out::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Out, "Out", "__main__");
+// the names of class Out for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Out_fields_[] = {
+    py::dyn::any_field("write", [](Object* o) -> Any* { return &static_cast<Out*>(o)->write; }),
+    py::dyn::any_field("read", [](Object* o) -> Any* { return &static_cast<Out*>(o)->read; }),
+    py::dyn::any_field("close", [](Object* o) -> Any* { return &static_cast<Out*>(o)->close; }),
+};
+static const py::dyn::Param snk_dyn_Out_params0_[] = {{"s", 0, false}};
+static const py::dyn::Method snk_dyn_Out_methods_[] = {
+    {"__init__", snk_dyn_Out_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Out*>(o)->init_(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Out_init_[] = {{"s", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Out_{&Out::descriptor, snk_dyn_Out_fields_, 3,
+        snk_dyn_Out_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Out*>(o)->dyn_attrs_; }, snk_dyn_Out_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Out>(), a[0]))); },
+        "Out.__init__", 0, nullptr, 0, &py::dyn::clone_object<Out>};
+static const bool snk_dyn_Out_registered_ = py::dyn::register_class(&snk_dyn_Out_);
 
 }  // namespace snk::io_dynamic_stored

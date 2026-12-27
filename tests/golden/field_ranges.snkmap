@@ -183,70 +183,6 @@ file field_ranges.cppm field_ranges.py
 239 224 class Late:
 257 239 def steps(b: Base) -> Iterator[int]:
 280 246 def add(k: int) -> int:
-g 340
-341 246 def add(k: int) -> int:
-g 343
-344 246 def add(k: int) -> int:
-g 346
-347 246 def add(k: int) -> int:
-g 367
-368 246 def add(k: int) -> int:
-g 370
-371 246 def add(k: int) -> int:
-g 388
-389 246 def add(k: int) -> int:
-g 392
-393 246 def add(k: int) -> int:
-g 412
-413 246 def add(k: int) -> int:
-g 415
-416 246 def add(k: int) -> int:
-g 466
-467 246 def add(k: int) -> int:
-g 469
-470 246 def add(k: int) -> int:
-g 473
-474 246 def add(k: int) -> int:
-g 477
-478 246 def add(k: int) -> int:
-g 481
-482 246 def add(k: int) -> int:
-g 484
-485 246 def add(k: int) -> int:
-g 487
-488 246 def add(k: int) -> int:
-g 508
-509 246 def add(k: int) -> int:
-g 511
-512 246 def add(k: int) -> int:
-g 515
-516 246 def add(k: int) -> int:
-g 540
-541 246 def add(k: int) -> int:
-g 543
-544 246 def add(k: int) -> int:
-g 546
-547 246 def add(k: int) -> int:
-g 559
-560 246 def add(k: int) -> int:
-g 580
-581 246 def add(k: int) -> int:
-g 583
-584 246 def add(k: int) -> int:
-g 587
-588 246 def add(k: int) -> int:
-g 591
-592 246 def add(k: int) -> int:
-g 611
-612 246 def add(k: int) -> int:
-g 614
-615 246 def add(k: int) -> int:
-g 618
-619 246 def add(k: int) -> int:
-g 642
-643 246 def add(k: int) -> int:
-g 646
-647 246 def add(k: int) -> int:
 file field_ranges.impl.cpp field_ranges.py
 0 346 main()
 26 10 def __init__(self) -> None:
@@ -521,3 +457,67 @@ f 529 789 285 main
 f 793 797 1 <module>
 815 285 def main() -> None:
 820 346 main()
+g 971
+972 346 main()
+g 974
+975 346 main()
+g 977
+978 346 main()
+g 997
+998 346 main()
+g 1000
+1001 346 main()
+g 1017
+1018 346 main()
+g 1021
+1022 346 main()
+g 1040
+1041 346 main()
+g 1043
+1044 346 main()
+g 1092
+1093 346 main()
+g 1095
+1096 346 main()
+g 1099
+1100 346 main()
+g 1103
+1104 346 main()
+g 1107
+1108 346 main()
+g 1110
+1111 346 main()
+g 1113
+1114 346 main()
+g 1133
+1134 346 main()
+g 1136
+1137 346 main()
+g 1140
+1141 346 main()
+g 1164
+1165 346 main()
+g 1167
+1168 346 main()
+g 1170
+1171 346 main()
+g 1182
+1183 346 main()
+g 1202
+1203 346 main()
+g 1205
+1206 346 main()
+g 1209
+1210 346 main()
+g 1213
+1214 346 main()
+g 1232
+1233 346 main()
+g 1235
+1236 346 main()
+g 1239
+1240 346 main()
+g 1262
+1263 346 main()
+g 1266
+1267 346 main()

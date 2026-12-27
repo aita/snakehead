@@ -18,7 +18,7 @@ import io;
 namespace snk::print_texts_written {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "print_texts_written.py";
 
@@ -205,5 +205,44 @@ const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, R::gc_type.finalize
 const py::Descriptor T::descriptor{"T", &R::descriptor, &T::gc_type, "__main__",
         py::type_id("__main__", "T"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<T>, 1, py::ancestors<R>};
+// the names of class R for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_R_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<R*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<R*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_R_params0_[] = {{"n", 0, false}};
+static const py::dyn::Method snk_dyn_R_methods_[] = {
+    {"__init__", snk_dyn_R_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<R*>(o)->init_(a0_); return Any(); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<R*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_R_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 1,
+        snk_dyn_R_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, snk_dyn_R_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a0_))); },
+        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<R>};
+static const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"__str__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<T*>(o)->str_()); }},
+};
+static const py::dyn::Param snk_dyn_T_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
+        nullptr, 0, nullptr, snk_dyn_T_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a0_))); },
+        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::print_texts_written

@@ -1042,8 +1042,8 @@ a typed module instead). Other modules keep today's checks.
     `sorted(reverse=)`, `min`/`max(default=)`, `sum(start=)`, `divmod`, `round`, `hash`,
     `tuple`, `set`, `dict`, `isinstance(x, tuple/set/range)`;
   - stage 3, classes: the compiler writes one `snakehead::dyn::ClassTable` for each class of a
-    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by an
-    inline variable's initialiser (`register_class`, as `register_exception_str` files an
+    dynamic module (`compiler/ocaml/src/lower/dyn_tables.ml`), filed when the program starts by a
+    variable's initialiser in the module's source or implementation unit, so that no importer compiles it again (`register_class`, as `register_exception_str` files an
     exception's `__str__`): its own fields (each read boxed, written through `to_int` and the
     rest), its own methods (a function that takes the arguments the runtime bound, converts
     them, fills an omitted one from its default, calls the member and boxes the result) with

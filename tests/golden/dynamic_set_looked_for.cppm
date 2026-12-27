@@ -96,22 +96,4 @@ void snk_h_init();
 //         remove(), as in CPython; no other method takes one.""" def attempt(f, *args):
 void snk_h_start();
 
-// the names of class Same for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_Same_params1_[] = {{"other", 0, false}};
-inline const py::dyn::Method snk_dyn_Same_methods_[] = {
-    {"__hash__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Same*>(o)->hash_()); }},
-    {"__eq__", snk_dyn_Same_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, nullptr, 0, snk_dyn_Same_methods_,
-        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; },
-        nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Same>())); }, "Same", 0, nullptr, 0,
-        &py::dyn::clone_object<Same>};
-inline const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
-
 }  // namespace snk::dynamic_set_looked_for

@@ -23,8 +23,8 @@ import snakehead;
 namespace snk::csv::_core {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError,
-        py::dict, py::list, py::none, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L42: class excel(Dialect):
@@ -1263,5 +1263,108 @@ const py::Descriptor unix_dialect::descriptor{"csv._core.unix_dialect", &Dialect
         &unix_dialect::gc_type, "csv._core", py::type_id("csv._core", "unix_dialect"),
         py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<unix_dialect>, 1,
         py::ancestors<Dialect>};
+// the names of class Error for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
+        &py::dyn::clone_object<Error>};
+static const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
+// the names of class Dialect for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Dialect_fields_[] = {
+    {"delimiter", [](Object* o) -> Any { return py::box(static_cast<Dialect*>(o)->delimiter); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::delimiter, &Dialect::fields_set_, 0) =
+        py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 0); }},
+    {"quotechar", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Dialect*>(o)->quotechar);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::quotechar, &Dialect::fields_set_, 1) =
+        py::stored<Optional<str>>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 1); }},
+    {"escapechar",
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<Dialect*>(o)->escapechar); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::escapechar, &Dialect::fields_set_, 2) =
+        py::stored<Optional<str>>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 2); }},
+    {"doublequote", [](Object* o) -> Any { return py::box(static_cast<Dialect*>(o)->doublequote); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::doublequote, &Dialect::fields_set_, 3) =
+        x; }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 3); }},
+    {"skipinitialspace",
+        [](Object* o) -> Any { return py::box(static_cast<Dialect*>(o)->skipinitialspace); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::skipinitialspace, &Dialect::fields_set_,
+        4) = x; }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 4); }},
+    {"lineterminator",
+        [](Object* o) -> Any { return py::box(static_cast<Dialect*>(o)->lineterminator); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::lineterminator, &Dialect::fields_set_,
+        5) = py::stored<str>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 5); }},
+    {"quoting", [](Object* o) -> Any { return py::box(static_cast<Dialect*>(o)->quoting); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::quoting, &Dialect::fields_set_, 6) =
+        py::stored<Int>(o, x); }, true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 6); }},
+    {"strict", [](Object* o) -> Any { return py::box(static_cast<Dialect*>(o)->strict); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        py::set_field(static_cast<Dialect*>(o), &Dialect::strict, &Dialect::fields_set_, 7) = x; },
+        true, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Dialect*>(o),
+        &Dialect::fields_set_, 7); }},
+};
+static const py::dyn::ClassTable snk_dyn_Dialect_{&Dialect::descriptor, snk_dyn_Dialect_fields_, 8,
+        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Dialect>())); }, "Dialect", 0, nullptr,
+        0, &py::dyn::clone_object<Dialect>};
+static const bool snk_dyn_Dialect_registered_ = py::dyn::register_class(&snk_dyn_Dialect_);
+// the names of class excel for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_excel_attrs_[] = {
+    {"doublequote", [](Object*) -> Any { return py::box(excel::snk_h_value_doublequote); },
+        nullptr},
+    {"quoting", [](Object*) -> Any { return py::box(Int(excel::snk_h_value_quoting)); }, nullptr},
+};
+static const py::dyn::ClassTable snk_dyn_excel_{&excel::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_excel_attrs_, 2, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<excel>())); }, "excel", 0, nullptr, 0,
+        &py::dyn::clone_object<excel>};
+static const bool snk_dyn_excel_registered_ = py::dyn::register_class(&snk_dyn_excel_);
+// the names of class excel_tab for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_excel_tab_{&excel_tab::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<excel_tab>())); }, "excel_tab", 0,
+        nullptr, 0, &py::dyn::clone_object<excel_tab>};
+static const bool snk_dyn_excel_tab_registered_ = py::dyn::register_class(&snk_dyn_excel_tab_);
+// the names of class unix_dialect for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_unix_dialect_attrs_[] = {
+    {"doublequote", [](Object*) -> Any { return py::box(unix_dialect::snk_h_value_doublequote); },
+        nullptr},
+    {"quoting", [](Object*) -> Any { return py::box(Int(unix_dialect::snk_h_value_quoting)); },
+        nullptr},
+};
+static const py::dyn::ClassTable snk_dyn_unix_dialect_{&unix_dialect::descriptor, nullptr, 0,
+        nullptr, 0, snk_dyn_unix_dialect_attrs_, 2, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<unix_dialect>())); }, "unix_dialect", 0,
+        nullptr, 0, &py::dyn::clone_object<unix_dialect>};
+static const bool snk_dyn_unix_dialect_registered_ =
+        py::dyn::register_class(&snk_dyn_unix_dialect_);
 
 }  // namespace snk::csv::_core

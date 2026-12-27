@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::flow_function_fields {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 // L8: def __init__(self):
 SNK_SMALL void Record::init_()
@@ -268,5 +268,64 @@ void double_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class Record for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Record_fields_[] = {
+    {"count", [](Object* o) -> Any { return py::box(static_cast<Record*>(o)->count); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Record*>(o)->count = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_Record_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Record*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Record_{&Record::descriptor, snk_dyn_Record_fields_, 1,
+        snk_dyn_Record_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Record*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Record>()))); },
+        "Record.__init__", 0, nullptr, 0, &py::dyn::clone_object<Record>};
+static const bool snk_dyn_Record_registered_ = py::dyn::register_class(&snk_dyn_Record_);
+// the names of class Task for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Task_fields_[] = {
+    {"link", [](Object* o) -> Any { return py::box(static_cast<Task*>(static_cast<Task*>(o)->link));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Task>(v, true);
+        if (py::raised()) return; static_cast<Task*>(o)->link = x; }},
+    {"record",
+        [](Object* o) -> Any { return py::box(static_cast<Record*>(static_cast<Task*>(o)->record));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Record>(v, false);
+        if (py::raised()) return; static_cast<Task*>(o)->record = x; }},
+    py::dyn::any_field("fn", [](Object* o) -> Any* { return &static_cast<Task*>(o)->fn; }),
+};
+static const py::dyn::Param snk_dyn_Task_params0_[] =
+        {{"link", 0, false}, {"record", 0, false}, {"fn", 0, false}};
+static const py::dyn::Param snk_dyn_Task_params1_[] = {{"step", 0, false}};
+static const py::dyn::Method snk_dyn_Task_methods_[] = {
+    {"__init__", snk_dyn_Task_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Task>(a[0], true);
+        const auto a1_ = py::dyn::to_object<Record>(a[1], false); if (py::raised()) return Any();
+        static_cast<Task*>(o)->init_(a0_, a1_, a[2]); return Any(); }},
+    {"run", snk_dyn_Task_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Task*>(o)->run(a0_)); }},
+    {"fn_of", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Task*>(o)->fn_of();
+        }},
+};
+static const py::dyn::Param snk_dyn_Task_init_[] =
+        {{"link", 0, false}, {"record", 0, false}, {"fn", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Task_{&Task::descriptor, snk_dyn_Task_fields_, 3,
+        snk_dyn_Task_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Task*>(o)->dyn_attrs_; }, snk_dyn_Task_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Task>(a[0], true);
+        const auto a1_ = py::dyn::to_object<Record>(a[1], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Task>(), a0_, a1_, a[2]))); }, "Task.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Task>};
+static const bool snk_dyn_Task_registered_ = py::dyn::register_class(&snk_dyn_Task_);
 
 }  // namespace snk::flow_function_fields

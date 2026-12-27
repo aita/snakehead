@@ -67,14 +67,6 @@ file math.impl.cpp ../../stdlib/math.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
 38 28 class chain:
 63 51 def _chained(iterables):
-g 133
-134 51 def _chained(iterables):
-g 137
-138 51 def _chained(iterables):
-g 140
-141 51 def _chained(iterables):
-g 143
-144 51 def _chained(iterables):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 38 52 for it in iterables:
 40 53 for element in it:
@@ -94,6 +86,10 @@ file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
 191 0 
 198 11 _missing = object()
 204 0 
+g 267
+g 271
+g 274
+g 277
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 34 16 def reduce(function, iterable, initial=_missing, /):

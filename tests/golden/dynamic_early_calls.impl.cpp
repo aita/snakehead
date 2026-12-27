@@ -16,8 +16,8 @@ import _dyn_builtins;
 namespace snk::dynamic_early_calls {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::NameError, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Generator, py::Int, py::Iterator, py::NameError, py::Object, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_early_calls.py";
 
@@ -709,5 +709,61 @@ void lambda_closure_4::trace_fields(py::Tracer&) const {}
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+// the names of class Base for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Base_methods_[] = {
+    {"go", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Base*>(o)->go()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Base_{&Base::descriptor, nullptr, 0, snk_dyn_Base_methods_,
+        1, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Base*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Base>())); }, "Base", 0, nullptr, 0,
+        &py::dyn::clone_object<Base>};
+static const bool snk_dyn_Base_registered_ = py::dyn::register_class(&snk_dyn_Base_);
+// the names of class Deep for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_Deep_methods_[] = {
+    {"step", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Deep*>(o)->step()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Deep_{&Deep::descriptor, nullptr, 0, snk_dyn_Deep_methods_,
+        1, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Deep>())); }, "Deep", 0, nullptr, 0,
+        &py::dyn::clone_object<Deep>};
+static const bool snk_dyn_Deep_registered_ = py::dyn::register_class(&snk_dyn_Deep_);
+// the names of class Prop for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Prop_params1_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Prop_params3_[] = {{"x", 0, true}};
+static const py::dyn::Method snk_dyn_Prop_methods_[] = {
+    {"zz", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Prop*>(o)->zz();
+        }},
+    {"__eq__", snk_dyn_Prop_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Prop*>(o)->eq_(a[0])); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<Prop*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__call__", snk_dyn_Prop_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(5))) : a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Prop*>(o)->snk_u_ZuZucall_Zu(a0_)); }},
+};
+static const py::dyn::Field snk_dyn_Prop_attrs_[] = {
+    {"p", [](Object* o) -> Any { return py::box(static_cast<Prop*>(o)->p()); },
+        &py::dyn::property_set},
+};
+static const py::dyn::ClassTable snk_dyn_Prop_{&Prop::descriptor, nullptr, 0, snk_dyn_Prop_methods_,
+        4, snk_dyn_Prop_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<Prop*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Prop>())); }, "Prop", 0, nullptr, 0,
+        &py::dyn::clone_object<Prop>};
+static const bool snk_dyn_Prop_registered_ = py::dyn::register_class(&snk_dyn_Prop_);
 
 }  // namespace snk::dynamic_early_calls

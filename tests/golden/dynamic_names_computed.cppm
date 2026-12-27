@@ -101,30 +101,4 @@ void snk_h_init();
 //         "move", 1)) setattr(b, "na" + "me", None) print(b.name)
 void snk_h_start();
 
-// the names of class Board for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Board_fields_[] = {
-    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Board*>(o)->cells; }),
-    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Board*>(o)->name; }),
-};
-inline const py::dyn::Param snk_dyn_Board_params1_[] = {{"arg", 0, false}};
-inline const py::dyn::Param snk_dyn_Board_params2_[] = {{"arg", 0, false}};
-inline const py::dyn::Method snk_dyn_Board_methods_[] = {
-    {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Board*>(o)->init_();
-        return Any(); }},
-    {"do_clear", snk_dyn_Board_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Board*>(o)->do_clear(a[0]); return Any(); }},
-    {"do_name", snk_dyn_Board_params2_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Board*>(o)->do_name(a[0]); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Board_{&Board::descriptor, snk_dyn_Board_fields_, 2,
-        snk_dyn_Board_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Board*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Board>()))); },
-        "Board.__init__", 0, nullptr, 0, &py::dyn::clone_object<Board>};
-inline const bool snk_dyn_Board_registered_ = py::dyn::register_class(&snk_dyn_Board_);
-
 }  // namespace snk::dynamic_names_computed

@@ -76,45 +76,4 @@ void snk_h_init();
 // L4: import sys class R:
 void snk_h_start();
 
-// the names of class R for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_R_fields_[] = {
-    {"n", [](Object* o) -> Any { return py::box(static_cast<R*>(o)->n); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
-        static_cast<R*>(o)->n = py::stored<Int>(o, x); }, true},
-};
-inline const py::dyn::Param snk_dyn_R_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Method snk_dyn_R_methods_[] = {
-    {"__init__", snk_dyn_R_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<R*>(o)->init_(a0_); return Any(); }},
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<R*>(o)->repr_()); }},
-};
-inline const py::dyn::Param snk_dyn_R_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_R_{&R::descriptor, snk_dyn_R_fields_, 1,
-        snk_dyn_R_methods_, 2, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<R*>(o)->dyn_attrs_; }, snk_dyn_R_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<R>(), a0_))); },
-        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<R>};
-inline const bool snk_dyn_R_registered_ = py::dyn::register_class(&snk_dyn_R_);
-
-// the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"__str__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<T*>(o)->str_()); }},
-};
-inline const py::dyn::Param snk_dyn_T_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 1,
-        nullptr, 0, nullptr, snk_dyn_T_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<T>(), a0_))); },
-        "R.__init__", 0, nullptr, 0, &py::dyn::clone_object<T>};
-inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
-
 }  // namespace snk::print_texts_written

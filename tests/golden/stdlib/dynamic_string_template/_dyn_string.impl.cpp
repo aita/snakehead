@@ -29,8 +29,8 @@ import snakehead;
 namespace snk::_dyn_string {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::KeyError, py::TypeError, py::ValueError, py::dict,
-        py::list, py::str;
+using py::Any, py::Generator, py::Int, py::KeyError, py::Object, py::TypeError, py::ValueError,
+        py::dict, py::list, py::str;
 
 Template_Zusnk_pieces::Template_Zusnk_pieces(Template* self) : self(self) {}
 
@@ -778,5 +778,57 @@ void Template_Zusnk_pieces::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(Template_Zusnk_pieces, "Template__snk_pieces");
+// the names of class Template for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Template_fields_[] = {
+    {"template", [](Object* o) -> Any { return static_cast<Template*>(o)->template_; },
+        [](Object* o, const Any& v) { py::set_field(static_cast<Template*>(o), &Template::template_,
+        &Template::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+        [](Object* o) -> bool { return py::field_is_set(static_cast<Template*>(o),
+        &Template::fields_set_, 0); }},
+};
+static const py::dyn::Param snk_dyn_Template_params0_[] = {{"template", 0, false}};
+static const py::dyn::Param snk_dyn_Template_params2_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Template_params3_[] =
+        {{"mapping", 1, true}, {"_dyn_kws", 4, false}};
+static const py::dyn::Param snk_dyn_Template_params4_[] =
+        {{"mapping", 1, true}, {"_dyn_kws", 4, false}};
+static const py::dyn::Method snk_dyn_Template_methods_[] = {
+    {"__init__", snk_dyn_Template_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Template*>(o)->init_(a[0]); return Any(); }},
+    {"_snk_pieces", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_generator(static_cast<Template*>(o)->_snk_pieces()); }},
+    {"_invalid", snk_dyn_Template_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<Template*>(o)->_invalid(a[0]); return Any(); }},
+    {"substitute", snk_dyn_Template_params3_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[0]);
+        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
+        return static_cast<Template*>(o)->substitute(a0_, a1_); }},
+    {"safe_substitute", snk_dyn_Template_params4_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Any>(Any::of_type(&py::dyn::omitted)) : a[0]);
+        const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
+        return static_cast<Template*>(o)->safe_substitute(a0_, a1_); }},
+    {"is_valid", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Template*>(o)->is_valid(); }},
+    {"get_identifiers", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Template*>(o)->get_identifiers(); }},
+};
+static const py::dyn::Param snk_dyn_Template_init_[] = {{"template", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Template_{&Template::descriptor, snk_dyn_Template_fields_,
+        1, snk_dyn_Template_methods_, 7, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Template*>(o)->dyn_attrs_; },
+        snk_dyn_Template_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Template>(), a[0]))); },
+        "Template.__init__", 0, nullptr, 0, &py::dyn::clone_object<Template>};
+static const bool snk_dyn_Template_registered_ = py::dyn::register_class(&snk_dyn_Template_);
 
 }  // namespace snk::_dyn_string

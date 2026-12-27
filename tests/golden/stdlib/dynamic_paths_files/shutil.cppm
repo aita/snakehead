@@ -33,7 +33,7 @@ import snakehead_files;
 namespace snk::shutil {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::OSError, py::Object, py::fn, py::str;
+using py::BaseException, py::Int, py::OSError, py::fn, py::str;
 
 // snakehead.ffi: the C types of the module's cdata
 constexpr py::ffi::CType ffi_type_char_{"char", py::ffi::CKind::number, sizeof(char), nullptr, -1,
@@ -581,31 +581,5 @@ void snk_h_top();
 // The module's initialisation (../../stdlib/shutil.py's top): it runs once, at the first import of
 //         the module (again after one that raised).
 void snk_h_init();
-
-// the names of class Error for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_Error_{&Error::descriptor, nullptr, 0, nullptr, 0, nullptr,
-        0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Error>())); }, "Error", 0, nullptr, 0,
-        &py::dyn::clone_object<Error>};
-inline const bool snk_dyn_Error_registered_ = py::dyn::register_class(&snk_dyn_Error_);
-
-// the names of class SameFileError for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_SameFileError_{&SameFileError::descriptor, nullptr, 0,
-        nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<SameFileError>())); }, "SameFileError",
-        0, nullptr, 0, &py::dyn::clone_object<SameFileError>};
-inline const bool snk_dyn_SameFileError_registered_ =
-        py::dyn::register_class(&snk_dyn_SameFileError_);
-
-// the names of class SpecialFileError for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_SpecialFileError_{&SpecialFileError::descriptor, nullptr,
-        0, nullptr, 0, nullptr, 0, nullptr, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<SpecialFileError>())); },
-        "SpecialFileError", 0, nullptr, 0, &py::dyn::clone_object<SpecialFileError>};
-inline const bool snk_dyn_SpecialFileError_registered_ =
-        py::dyn::register_class(&snk_dyn_SpecialFileError_);
 
 }  // namespace snk::shutil

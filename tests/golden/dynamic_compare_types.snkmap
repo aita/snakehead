@@ -9,16 +9,6 @@ file dynamic_compare_types.cppm dynamic_compare_types.py
 54 38 class N:
 66 50 class N2:
 81 58 class A2:
-g 113
-114 58 class A2:
-g 116
-117 58 class A2:
-g 138
-139 58 class A2:
-g 153
-154 58 class A2:
-g 156
-157 58 class A2:
 file dynamic_compare_types.impl.cpp dynamic_compare_types.py
 29 7 def __eq__(self, o):
 31 8 return True
@@ -71,3 +61,8 @@ g 142
 215 66 print(h(N2(), A2), h(N2(), int), h(A2, N2()))
 f 97 230 1 <module>
 234 0 
+g 302
+g 305
+g 325
+g 339
+g 342

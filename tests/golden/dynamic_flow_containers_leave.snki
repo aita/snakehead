@@ -49,4 +49,4 @@ class Own(Exception): heap
   def __init__(v: Kept) -> None: noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 0f3ad6ffc206281fcddb9bcdfd64c1af
+cpp-interface e594329a6fc1ddbd999fe14f2a243887

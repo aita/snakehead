@@ -21,8 +21,8 @@ import snakehead;
 namespace snk::dynamic_set_looked_for {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::KeyError, py::TypeError, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Exception, py::Int, py::KeyError, py::Object, py::TypeError, py::fn, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_set_looked_for.py";
 
@@ -392,5 +392,23 @@ void lambda_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class Same for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Same_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Same_methods_[] = {
+    {"__hash__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Same*>(o)->hash_()); }},
+    {"__eq__", snk_dyn_Same_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Same*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::ClassTable snk_dyn_Same_{&Same::descriptor, nullptr, 0, snk_dyn_Same_methods_,
+        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Same*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Same>())); }, "Same", 0, nullptr, 0,
+        &py::dyn::clone_object<Same>};
+static const bool snk_dyn_Same_registered_ = py::dyn::register_class(&snk_dyn_Same_);
 
 }  // namespace snk::dynamic_set_looked_for

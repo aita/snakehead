@@ -19,8 +19,8 @@ import snakehead;
 namespace snk::dynamic_exit_any {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::KeyError, py::OSError, py::ValueError, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::KeyError, py::OSError, py::Object, py::ValueError,
+        py::list, py::str, py::tuple_of;
 
 // L6: def __enter__(self):
 SNK_SMALL V* V::enter_()
@@ -278,5 +278,58 @@ void T::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(T, "T", "__main__");
+// the names of class V for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_V_params1_[] = {{"_dyn_a", 3, false}};
+static const py::dyn::Method snk_dyn_V_methods_[] = {
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<V*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_V_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<V*>(o)->exit_(a0_)); }},
+};
+static const py::dyn::ClassTable snk_dyn_V_{&V::descriptor, nullptr, 0, snk_dyn_V_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<V*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<V>())); }, "V", 0, nullptr, 0,
+        &py::dyn::clone_object<V>};
+static const bool snk_dyn_V_registered_ = py::dyn::register_class(&snk_dyn_V_);
+// the names of class M for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_M_params1_[] =
+        {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+static const py::dyn::Method snk_dyn_M_methods_[] = {
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<M*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_M_params1_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(py::detail::run_exit(static_cast<M*>(o),
+        py::dyn::to_object<BaseException>(a[1], true))); }},
+};
+static const py::dyn::ClassTable snk_dyn_M_{&M::descriptor, nullptr, 0, snk_dyn_M_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<M*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<M>())); }, "M", 0, nullptr, 0,
+        &py::dyn::clone_object<M>};
+static const bool snk_dyn_M_registered_ = py::dyn::register_class(&snk_dyn_M_);
+// the names of class T for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_T_params1_[] =
+        {{"t", 0, false}, {"v", 0, false}, {"tb", 0, false}};
+static const py::dyn::Method snk_dyn_T_methods_[] = {
+    {"__enter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<T*>(o)->enter_()); }},
+    {"__exit__", snk_dyn_T_params1_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         py::detail::run_exit(static_cast<T*>(o), py::dyn::to_object<BaseException>(a[1], true));
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
+        &py::dyn::clone_object<T>};
+static const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 }  // namespace snk::dynamic_exit_any

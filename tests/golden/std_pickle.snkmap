@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file struct_.cppm ../../stdlib/struct.py
-69 52 class error(Exception):
+68 52 class error(Exception):
 file struct_.impl.cpp ../../stdlib/struct.py
 61 59 def _snapshot(buffer: bytearray, /) -> bytearray: ...
 67 63 def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...
@@ -263,10 +263,6 @@ l 594 595
 964 115 _AS_INT = 0  # its __index__()
 file _compat_pickle.cppm ../../stdlib/_compat_pickle.py
 33 226 class _Table:
-g 132
-133 226 class _Table:
-g 141
-142 226 class _Table:
 file _compat_pickle.impl.cpp ../../stdlib/_compat_pickle.py
 34 229 def __init__(self, names: dict[str, str], modules: dict[str, str]) -> None:
 36 230 self.names = names
@@ -304,6 +300,10 @@ file _compat_pickle.impl.cpp ../../stdlib/_compat_pickle.py
 362 245 _new: _Table | None = None
 365 246 _old: _Table | None = None
 370 245 _new: _Table | None = None
+g 421
+422 245 _new: _Table | None = None
+g 430
+431 245 _new: _Table | None = None
 file pickle.cppm ../../stdlib/pickle.py
 64 55 class PickleError(Exception):
 75 60 class PicklingError(PickleError):
@@ -312,208 +312,6 @@ file pickle.cppm ../../stdlib/pickle.py
 124 139 class _Global:
 140 148 class _Writer:
 199 590 class _Reader:
-g 572
-573 590 class _Reader:
-g 575
-576 590 class _Reader:
-g 602
-603 590 class _Reader:
-g 659
-660 590 class _Reader:
-g 662
-663 590 class _Reader:
-g 665
-666 590 class _Reader:
-g 668
-669 590 class _Reader:
-g 671
-672 590 class _Reader:
-g 674
-675 590 class _Reader:
-g 677
-678 590 class _Reader:
-g 680
-681 590 class _Reader:
-g 683
-684 590 class _Reader:
-g 686
-687 590 class _Reader:
-g 689
-690 590 class _Reader:
-g 692
-693 590 class _Reader:
-g 695
-696 590 class _Reader:
-g 698
-699 590 class _Reader:
-g 701
-702 590 class _Reader:
-g 704
-705 590 class _Reader:
-g 708
-709 590 class _Reader:
-g 711
-712 590 class _Reader:
-g 714
-715 590 class _Reader:
-g 717
-718 590 class _Reader:
-g 768
-769 590 class _Reader:
-g 771
-772 590 class _Reader:
-g 774
-775 590 class _Reader:
-g 777
-778 590 class _Reader:
-g 780
-781 590 class _Reader:
-g 783
-784 590 class _Reader:
-g 786
-787 590 class _Reader:
-g 789
-790 590 class _Reader:
-g 792
-793 590 class _Reader:
-g 795
-796 590 class _Reader:
-g 798
-799 590 class _Reader:
-g 801
-802 590 class _Reader:
-g 804
-805 590 class _Reader:
-g 807
-808 590 class _Reader:
-g 810
-811 590 class _Reader:
-g 813
-814 590 class _Reader:
-g 816
-817 590 class _Reader:
-g 819
-820 590 class _Reader:
-g 822
-823 590 class _Reader:
-g 825
-826 590 class _Reader:
-g 828
-829 590 class _Reader:
-g 831
-832 590 class _Reader:
-g 834
-835 590 class _Reader:
-g 837
-838 590 class _Reader:
-g 840
-841 590 class _Reader:
-g 843
-844 590 class _Reader:
-g 846
-847 590 class _Reader:
-g 849
-850 590 class _Reader:
-g 852
-853 590 class _Reader:
-g 855
-856 590 class _Reader:
-g 858
-859 590 class _Reader:
-g 861
-862 590 class _Reader:
-g 864
-865 590 class _Reader:
-g 867
-868 590 class _Reader:
-g 870
-871 590 class _Reader:
-g 873
-874 590 class _Reader:
-g 876
-877 590 class _Reader:
-g 879
-880 590 class _Reader:
-g 882
-883 590 class _Reader:
-g 885
-886 590 class _Reader:
-g 888
-889 590 class _Reader:
-g 891
-892 590 class _Reader:
-g 894
-895 590 class _Reader:
-g 897
-898 590 class _Reader:
-g 900
-901 590 class _Reader:
-g 903
-904 590 class _Reader:
-g 906
-907 590 class _Reader:
-g 909
-910 590 class _Reader:
-g 912
-913 590 class _Reader:
-g 915
-916 590 class _Reader:
-g 918
-919 590 class _Reader:
-g 921
-922 590 class _Reader:
-g 924
-925 590 class _Reader:
-g 927
-928 590 class _Reader:
-g 930
-931 590 class _Reader:
-g 933
-934 590 class _Reader:
-g 936
-937 590 class _Reader:
-g 939
-940 590 class _Reader:
-g 942
-943 590 class _Reader:
-g 945
-946 590 class _Reader:
-g 948
-949 590 class _Reader:
-g 951
-952 590 class _Reader:
-g 954
-955 590 class _Reader:
-g 957
-958 590 class _Reader:
-g 960
-961 590 class _Reader:
-g 963
-964 590 class _Reader:
-g 966
-967 590 class _Reader:
-g 969
-970 590 class _Reader:
-g 972
-973 590 class _Reader:
-g 975
-976 590 class _Reader:
-g 978
-979 590 class _Reader:
-g 981
-982 590 class _Reader:
-g 984
-985 590 class _Reader:
-g 987
-988 590 class _Reader:
-g 990
-991 590 class _Reader:
-g 993
-994 590 class _Reader:
-g 996
-997 590 class _Reader:
-g 999
-1000 590 class _Reader:
 file pickle.impl.cpp ../../stdlib/pickle.py
 57 142 def __init__(self, module, name, make):
 59 143 self.module = module
@@ -1561,6 +1359,208 @@ g 7385
 7471 1228 _types = {"int": int, "str": str, "float": float, "bool": bool, "bytes": bytes, "bytearray": bytearray, "list": list, "dict": dict,
 7475 1233 _other_builtins = (
 7485 29 import struct
+g 7654
+7655 29 import struct
+g 7657
+7658 29 import struct
+g 7683
+7684 29 import struct
+g 7739
+7740 29 import struct
+g 7742
+7743 29 import struct
+g 7745
+7746 29 import struct
+g 7748
+7749 29 import struct
+g 7751
+7752 29 import struct
+g 7754
+7755 29 import struct
+g 7757
+7758 29 import struct
+g 7760
+7761 29 import struct
+g 7763
+7764 29 import struct
+g 7766
+7767 29 import struct
+g 7769
+7770 29 import struct
+g 7772
+7773 29 import struct
+g 7775
+7776 29 import struct
+g 7778
+7779 29 import struct
+g 7781
+7782 29 import struct
+g 7784
+7785 29 import struct
+g 7788
+7789 29 import struct
+g 7791
+7792 29 import struct
+g 7794
+7795 29 import struct
+g 7797
+7798 29 import struct
+g 7847
+7848 29 import struct
+g 7850
+7851 29 import struct
+g 7853
+7854 29 import struct
+g 7856
+7857 29 import struct
+g 7859
+7860 29 import struct
+g 7862
+7863 29 import struct
+g 7865
+7866 29 import struct
+g 7868
+7869 29 import struct
+g 7871
+7872 29 import struct
+g 7874
+7875 29 import struct
+g 7877
+7878 29 import struct
+g 7880
+7881 29 import struct
+g 7883
+7884 29 import struct
+g 7886
+7887 29 import struct
+g 7889
+7890 29 import struct
+g 7892
+7893 29 import struct
+g 7895
+7896 29 import struct
+g 7898
+7899 29 import struct
+g 7901
+7902 29 import struct
+g 7904
+7905 29 import struct
+g 7907
+7908 29 import struct
+g 7910
+7911 29 import struct
+g 7913
+7914 29 import struct
+g 7916
+7917 29 import struct
+g 7919
+7920 29 import struct
+g 7922
+7923 29 import struct
+g 7925
+7926 29 import struct
+g 7928
+7929 29 import struct
+g 7931
+7932 29 import struct
+g 7934
+7935 29 import struct
+g 7937
+7938 29 import struct
+g 7940
+7941 29 import struct
+g 7943
+7944 29 import struct
+g 7946
+7947 29 import struct
+g 7949
+7950 29 import struct
+g 7952
+7953 29 import struct
+g 7955
+7956 29 import struct
+g 7958
+7959 29 import struct
+g 7961
+7962 29 import struct
+g 7964
+7965 29 import struct
+g 7967
+7968 29 import struct
+g 7970
+7971 29 import struct
+g 7973
+7974 29 import struct
+g 7976
+7977 29 import struct
+g 7979
+7980 29 import struct
+g 7982
+7983 29 import struct
+g 7985
+7986 29 import struct
+g 7988
+7989 29 import struct
+g 7991
+7992 29 import struct
+g 7994
+7995 29 import struct
+g 7997
+7998 29 import struct
+g 8000
+8001 29 import struct
+g 8003
+8004 29 import struct
+g 8006
+8007 29 import struct
+g 8009
+8010 29 import struct
+g 8012
+8013 29 import struct
+g 8015
+8016 29 import struct
+g 8018
+8019 29 import struct
+g 8021
+8022 29 import struct
+g 8024
+8025 29 import struct
+g 8027
+8028 29 import struct
+g 8030
+8031 29 import struct
+g 8033
+8034 29 import struct
+g 8036
+8037 29 import struct
+g 8039
+8040 29 import struct
+g 8042
+8043 29 import struct
+g 8045
+8046 29 import struct
+g 8048
+8049 29 import struct
+g 8051
+8052 29 import struct
+g 8054
+8055 29 import struct
+g 8057
+8058 29 import struct
+g 8060
+8061 29 import struct
+g 8063
+8064 29 import struct
+g 8066
+8067 29 import struct
+g 8069
+8070 29 import struct
+g 8072
+8073 29 import struct
+g 8075
+8076 29 import struct
+g 8078
+8079 29 import struct
 file std_pickle.cppm std_pickle.py
 file std_pickle.impl.cpp std_pickle.py
 32 9 def main() -> None:

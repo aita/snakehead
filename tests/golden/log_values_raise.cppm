@@ -72,32 +72,4 @@ void snk_h_init();
 // L47: def main() -> None:
 void snk_h_start();
 
-// the names of class Leaves for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Leaves_methods_[] = {
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Leaves*>(o)->repr_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Leaves_{&Leaves::descriptor, nullptr, 0,
-        snk_dyn_Leaves_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Leaves*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Leaves>())); }, "Leaves", 0, nullptr, 0,
-        &py::dyn::clone_object<Leaves>};
-inline const bool snk_dyn_Leaves_registered_ = py::dyn::register_class(&snk_dyn_Leaves_);
-
-// the names of class Fails for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Fails_methods_[] = {
-    {"__repr__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Fails*>(o)->repr_()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Fails_{&Fails::descriptor, nullptr, 0,
-        snk_dyn_Fails_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Fails*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Fails>())); }, "Fails", 0, nullptr, 0,
-        &py::dyn::clone_object<Fails>};
-inline const bool snk_dyn_Fails_registered_ = py::dyn::register_class(&snk_dyn_Fails_);
-
 }  // namespace snk::log_values_raise

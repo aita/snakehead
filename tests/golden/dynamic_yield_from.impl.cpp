@@ -22,7 +22,7 @@ import _dyn_builtins;
 namespace snk::dynamic_yield_from {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError,
+using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError, py::Object,
         py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_yield_from.py";
@@ -1450,5 +1450,47 @@ void bad::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(bad, "bad");
+// the names of class It for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_It_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(Int(static_cast<It*>(o)->n)); }, nullptr, true},
+};
+static const py::dyn::Method snk_dyn_It_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<It*>(o)->init_();
+        return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<It*>(o)->snk_u_ZuZuiter_Zu()); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<It*>(o)->snk_u_ZuZunext_Zu()); }},
+};
+static const py::dyn::ClassTable snk_dyn_It_{&It::descriptor, snk_dyn_It_fields_, 1,
+        snk_dyn_It_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<It*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<It>()))); },
+        "It.__init__", 0, nullptr, 0, &py::dyn::clone_object<It>};
+static const bool snk_dyn_It_registered_ = py::dyn::register_class(&snk_dyn_It_);
+// the names of class It2 for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_It2_params0_[] = {{"v", 0, false}};
+static const py::dyn::Param snk_dyn_It2_params1_[] = {{"e", 0, false}};
+static const py::dyn::Method snk_dyn_It2_methods_[] = {
+    {"send", snk_dyn_It2_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<It2*>(o)->send(a[0]); }},
+    {"throw", snk_dyn_It2_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<It2*>(o)->throw_(a[0]); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<It2*>(o)->close();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_It2_{&It2::descriptor, nullptr, 0, snk_dyn_It2_methods_, 3,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<It2>()))); },
+        "It.__init__", 0, nullptr, 0, &py::dyn::clone_object<It2>};
+static const bool snk_dyn_It2_registered_ = py::dyn::register_class(&snk_dyn_It2_);
 
 }  // namespace snk::dynamic_yield_from

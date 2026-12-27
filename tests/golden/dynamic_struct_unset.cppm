@@ -175,32 +175,4 @@ void snk_h_init();
 // L4: import struct D = b"\x01\x00\xfe\xff" def rd(d, fmt):
 void snk_h_start();
 
-// the names of class U for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_U_methods_[] = {
-    {"go", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<U*>(o)->go(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_U_{&U::descriptor, nullptr, 0, snk_dyn_U_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<U*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<U>())); }, "U", 0, nullptr, 0,
-        &py::dyn::clone_object<U>};
-inline const bool snk_dyn_U_registered_ = py::dyn::register_class(&snk_dyn_U_);
-
-// the names of class T for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Param snk_dyn_T_params0_[] = {{"d", 0, false}, {"fmt", 0, false}};
-inline const py::dyn::Method snk_dyn_T_methods_[] = {
-    {"take", snk_dyn_T_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<T*>(o)->take(a[0], a[1]); }},
-    {"go", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<T*>(o)->go(); }},
-};
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, nullptr, 0, snk_dyn_T_methods_, 2,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<T>())); }, "T", 0, nullptr, 0,
-        &py::dyn::clone_object<T>};
-inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
-
 }  // namespace snk::dynamic_struct_unset

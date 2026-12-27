@@ -90,198 +90,6 @@ file dynamic_none.cppm dynamic_none.py
 1072 460 tried("s22", lambda: box.s22())
 1080 461 tried("s23", lambda: box.s23())
 1088 462 tried("loop", lambda: box.loop())
-g 1127
-1128 462 tried("loop", lambda: box.loop())
-g 1131
-1132 462 tried("loop", lambda: box.loop())
-g 1134
-1135 462 tried("loop", lambda: box.loop())
-g 1137
-1138 462 tried("loop", lambda: box.loop())
-g 1140
-1141 462 tried("loop", lambda: box.loop())
-g 1167
-1168 462 tried("loop", lambda: box.loop())
-g 1171
-1172 462 tried("loop", lambda: box.loop())
-g 1247
-1248 462 tried("loop", lambda: box.loop())
-g 1250
-1251 462 tried("loop", lambda: box.loop())
-g 1253
-1254 462 tried("loop", lambda: box.loop())
-g 1256
-1257 462 tried("loop", lambda: box.loop())
-g 1259
-1260 462 tried("loop", lambda: box.loop())
-g 1262
-1263 462 tried("loop", lambda: box.loop())
-g 1265
-1266 462 tried("loop", lambda: box.loop())
-g 1268
-1269 462 tried("loop", lambda: box.loop())
-g 1271
-1272 462 tried("loop", lambda: box.loop())
-g 1274
-1275 462 tried("loop", lambda: box.loop())
-g 1277
-1278 462 tried("loop", lambda: box.loop())
-g 1280
-1281 462 tried("loop", lambda: box.loop())
-g 1283
-1284 462 tried("loop", lambda: box.loop())
-g 1286
-1287 462 tried("loop", lambda: box.loop())
-g 1289
-1290 462 tried("loop", lambda: box.loop())
-g 1292
-1293 462 tried("loop", lambda: box.loop())
-g 1295
-1296 462 tried("loop", lambda: box.loop())
-g 1298
-1299 462 tried("loop", lambda: box.loop())
-g 1301
-1302 462 tried("loop", lambda: box.loop())
-g 1304
-1305 462 tried("loop", lambda: box.loop())
-g 1307
-1308 462 tried("loop", lambda: box.loop())
-g 1310
-1311 462 tried("loop", lambda: box.loop())
-g 1313
-1314 462 tried("loop", lambda: box.loop())
-g 1316
-1317 462 tried("loop", lambda: box.loop())
-g 1319
-1320 462 tried("loop", lambda: box.loop())
-g 1322
-1323 462 tried("loop", lambda: box.loop())
-g 1325
-1326 462 tried("loop", lambda: box.loop())
-g 1328
-1329 462 tried("loop", lambda: box.loop())
-g 1331
-1332 462 tried("loop", lambda: box.loop())
-g 1334
-1335 462 tried("loop", lambda: box.loop())
-g 1337
-1338 462 tried("loop", lambda: box.loop())
-g 1340
-1341 462 tried("loop", lambda: box.loop())
-g 1343
-1344 462 tried("loop", lambda: box.loop())
-g 1346
-1347 462 tried("loop", lambda: box.loop())
-g 1349
-1350 462 tried("loop", lambda: box.loop())
-g 1352
-1353 462 tried("loop", lambda: box.loop())
-g 1355
-1356 462 tried("loop", lambda: box.loop())
-g 1358
-1359 462 tried("loop", lambda: box.loop())
-g 1361
-1362 462 tried("loop", lambda: box.loop())
-g 1364
-1365 462 tried("loop", lambda: box.loop())
-g 1367
-1368 462 tried("loop", lambda: box.loop())
-g 1370
-1371 462 tried("loop", lambda: box.loop())
-g 1373
-1374 462 tried("loop", lambda: box.loop())
-g 1376
-1377 462 tried("loop", lambda: box.loop())
-g 1379
-1380 462 tried("loop", lambda: box.loop())
-g 1382
-1383 462 tried("loop", lambda: box.loop())
-g 1385
-1386 462 tried("loop", lambda: box.loop())
-g 1388
-1389 462 tried("loop", lambda: box.loop())
-g 1391
-1392 462 tried("loop", lambda: box.loop())
-g 1394
-1395 462 tried("loop", lambda: box.loop())
-g 1397
-1398 462 tried("loop", lambda: box.loop())
-g 1400
-1401 462 tried("loop", lambda: box.loop())
-g 1403
-1404 462 tried("loop", lambda: box.loop())
-g 1406
-1407 462 tried("loop", lambda: box.loop())
-g 1409
-1410 462 tried("loop", lambda: box.loop())
-g 1412
-1413 462 tried("loop", lambda: box.loop())
-g 1415
-1416 462 tried("loop", lambda: box.loop())
-g 1418
-1419 462 tried("loop", lambda: box.loop())
-g 1421
-1422 462 tried("loop", lambda: box.loop())
-g 1424
-1425 462 tried("loop", lambda: box.loop())
-g 1427
-1428 462 tried("loop", lambda: box.loop())
-g 1430
-1431 462 tried("loop", lambda: box.loop())
-g 1433
-1434 462 tried("loop", lambda: box.loop())
-g 1436
-1437 462 tried("loop", lambda: box.loop())
-g 1439
-1440 462 tried("loop", lambda: box.loop())
-g 1442
-1443 462 tried("loop", lambda: box.loop())
-g 1445
-1446 462 tried("loop", lambda: box.loop())
-g 1448
-1449 462 tried("loop", lambda: box.loop())
-g 1451
-1452 462 tried("loop", lambda: box.loop())
-g 1454
-1455 462 tried("loop", lambda: box.loop())
-g 1457
-1458 462 tried("loop", lambda: box.loop())
-g 1460
-1461 462 tried("loop", lambda: box.loop())
-g 1463
-1464 462 tried("loop", lambda: box.loop())
-g 1466
-1467 462 tried("loop", lambda: box.loop())
-g 1469
-1470 462 tried("loop", lambda: box.loop())
-g 1472
-1473 462 tried("loop", lambda: box.loop())
-g 1475
-1476 462 tried("loop", lambda: box.loop())
-g 1478
-1479 462 tried("loop", lambda: box.loop())
-g 1481
-1482 462 tried("loop", lambda: box.loop())
-g 1484
-1485 462 tried("loop", lambda: box.loop())
-g 1487
-1488 462 tried("loop", lambda: box.loop())
-g 1490
-1491 462 tried("loop", lambda: box.loop())
-g 1493
-1494 462 tried("loop", lambda: box.loop())
-g 1496
-1497 462 tried("loop", lambda: box.loop())
-g 1499
-1500 462 tried("loop", lambda: box.loop())
-g 1502
-1503 462 tried("loop", lambda: box.loop())
-g 1505
-1506 462 tried("loop", lambda: box.loop())
-g 1508
-1509 462 tried("loop", lambda: box.loop())
-g 1511
-1512 462 tried("loop", lambda: box.loop())
 file dynamic_none.impl.cpp dynamic_none.py
 34 17 def __init__(self, x):
 36 18 self.x = x
@@ -909,3 +717,195 @@ f 2445 2535 376 run
 2545 469 run(Box())
 f 2539 2546 1 <module>
 2550 466 full = Box()
+g 3061
+3062 466 full = Box()
+g 3065
+3066 466 full = Box()
+g 3068
+3069 466 full = Box()
+g 3071
+3072 466 full = Box()
+g 3074
+3075 466 full = Box()
+g 3100
+3101 466 full = Box()
+g 3104
+3105 466 full = Box()
+g 3179
+3180 466 full = Box()
+g 3182
+3183 466 full = Box()
+g 3185
+3186 466 full = Box()
+g 3188
+3189 466 full = Box()
+g 3191
+3192 466 full = Box()
+g 3194
+3195 466 full = Box()
+g 3197
+3198 466 full = Box()
+g 3200
+3201 466 full = Box()
+g 3203
+3204 466 full = Box()
+g 3206
+3207 466 full = Box()
+g 3209
+3210 466 full = Box()
+g 3212
+3213 466 full = Box()
+g 3215
+3216 466 full = Box()
+g 3218
+3219 466 full = Box()
+g 3221
+3222 466 full = Box()
+g 3224
+3225 466 full = Box()
+g 3227
+3228 466 full = Box()
+g 3230
+3231 466 full = Box()
+g 3233
+3234 466 full = Box()
+g 3236
+3237 466 full = Box()
+g 3239
+3240 466 full = Box()
+g 3242
+3243 466 full = Box()
+g 3245
+3246 466 full = Box()
+g 3248
+3249 466 full = Box()
+g 3251
+3252 466 full = Box()
+g 3254
+3255 466 full = Box()
+g 3257
+3258 466 full = Box()
+g 3260
+3261 466 full = Box()
+g 3263
+3264 466 full = Box()
+g 3266
+3267 466 full = Box()
+g 3269
+3270 466 full = Box()
+g 3272
+3273 466 full = Box()
+g 3275
+3276 466 full = Box()
+g 3278
+3279 466 full = Box()
+g 3281
+3282 466 full = Box()
+g 3284
+3285 466 full = Box()
+g 3287
+3288 466 full = Box()
+g 3290
+3291 466 full = Box()
+g 3293
+3294 466 full = Box()
+g 3296
+3297 466 full = Box()
+g 3299
+3300 466 full = Box()
+g 3302
+3303 466 full = Box()
+g 3305
+3306 466 full = Box()
+g 3308
+3309 466 full = Box()
+g 3311
+3312 466 full = Box()
+g 3314
+3315 466 full = Box()
+g 3317
+3318 466 full = Box()
+g 3320
+3321 466 full = Box()
+g 3323
+3324 466 full = Box()
+g 3326
+3327 466 full = Box()
+g 3329
+3330 466 full = Box()
+g 3332
+3333 466 full = Box()
+g 3335
+3336 466 full = Box()
+g 3338
+3339 466 full = Box()
+g 3341
+3342 466 full = Box()
+g 3344
+3345 466 full = Box()
+g 3347
+3348 466 full = Box()
+g 3350
+3351 466 full = Box()
+g 3353
+3354 466 full = Box()
+g 3356
+3357 466 full = Box()
+g 3359
+3360 466 full = Box()
+g 3362
+3363 466 full = Box()
+g 3365
+3366 466 full = Box()
+g 3368
+3369 466 full = Box()
+g 3371
+3372 466 full = Box()
+g 3374
+3375 466 full = Box()
+g 3377
+3378 466 full = Box()
+g 3380
+3381 466 full = Box()
+g 3383
+3384 466 full = Box()
+g 3386
+3387 466 full = Box()
+g 3389
+3390 466 full = Box()
+g 3392
+3393 466 full = Box()
+g 3395
+3396 466 full = Box()
+g 3398
+3399 466 full = Box()
+g 3401
+3402 466 full = Box()
+g 3404
+3405 466 full = Box()
+g 3407
+3408 466 full = Box()
+g 3410
+3411 466 full = Box()
+g 3413
+3414 466 full = Box()
+g 3416
+3417 466 full = Box()
+g 3419
+3420 466 full = Box()
+g 3422
+3423 466 full = Box()
+g 3425
+3426 466 full = Box()
+g 3428
+3429 466 full = Box()
+g 3431
+3432 466 full = Box()
+g 3434
+3435 466 full = Box()
+g 3437
+3438 466 full = Box()
+g 3440
+3441 466 full = Box()
+g 3443
+3444 466 full = Box()

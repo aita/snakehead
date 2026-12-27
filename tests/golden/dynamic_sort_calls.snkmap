@@ -322,34 +322,6 @@ file dynamic_sort_calls.cppm dynamic_sort_calls.py
 153 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
 161 157 ws.sort(reverse=True)
 168 159 ws.sort(key=lambda w: w.n % 10)
-g 214
-215 159 ws.sort(key=lambda w: w.n % 10)
-g 218
-219 159 ws.sort(key=lambda w: w.n % 10)
-g 222
-223 159 ws.sort(key=lambda w: w.n % 10)
-g 246
-247 159 ws.sort(key=lambda w: w.n % 10)
-g 250
-251 159 ws.sort(key=lambda w: w.n % 10)
-g 253
-254 159 ws.sort(key=lambda w: w.n % 10)
-g 272
-273 159 ws.sort(key=lambda w: w.n % 10)
-g 275
-276 159 ws.sort(key=lambda w: w.n % 10)
-g 298
-299 159 ws.sort(key=lambda w: w.n % 10)
-g 303
-304 159 ws.sort(key=lambda w: w.n % 10)
-g 327
-328 159 ws.sort(key=lambda w: w.n % 10)
-g 331
-332 159 ws.sort(key=lambda w: w.n % 10)
-g 354
-355 159 ws.sort(key=lambda w: w.n % 10)
-g 358
-359 159 ws.sort(key=lambda w: w.n % 10)
 file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 35 11 def __init__(self, seed):
 37 12 self.n = seed
@@ -495,3 +467,31 @@ l 745 748
 786 160 print([w.n for w in ws][:10], count)
 f 307 795 1 <module>
 799 4 import bisect
+g 896
+897 4 import bisect
+g 900
+901 4 import bisect
+g 904
+905 4 import bisect
+g 927
+928 4 import bisect
+g 931
+932 4 import bisect
+g 934
+935 4 import bisect
+g 952
+953 4 import bisect
+g 955
+956 4 import bisect
+g 977
+978 4 import bisect
+g 982
+983 4 import bisect
+g 1005
+1006 4 import bisect
+g 1009
+1010 4 import bisect
+g 1031
+1032 4 import bisect
+g 1035
+1036 4 import bisect

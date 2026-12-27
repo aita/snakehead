@@ -2,8 +2,6 @@ snakehead-sourcemap 1
 file dynamic_is_objects.cppm dynamic_is_objects.py
 29 7 class Box:
 42 12 class Lid(Box):
-g 86
-87 12 class Lid(Box):
 file dynamic_is_objects.impl.cpp dynamic_is_objects.py
 28 8 def __init__(self, v):
 33 9 self.v = v
@@ -58,3 +56,5 @@ g 203
 f 121 227 39 main
 230 58 main()
 f 231 235 1 <module>
+g 289
+290 58 main()

@@ -24,8 +24,8 @@ import snakehead;
 namespace snk::dynamic_none {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::Exception, py::Int, py::Optional, py::TypeError, py::bytes,
-        py::dict, py::fn, py::list, py::none, py::str;
+using py::Any, py::AttributeError, py::Exception, py::Int, py::Object, py::Optional, py::TypeError,
+        py::bytes, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_none.py";
@@ -3044,5 +3044,411 @@ void lambda_closure_85::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->box);
 }
+
+// the names of class Vec for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Vec_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<Vec*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Vec*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Vec_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params1_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params2_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params3_[] = {{"other", 0, false}};
+static const py::dyn::Param snk_dyn_Vec_params4_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dyn_Vec_methods_[] = {
+    {"__init__", snk_dyn_Vec_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Vec*>(o)->init_(a0_); return Any(); }},
+    {"__add__", snk_dyn_Vec_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Vec*>(o)->operator+(a[0])); }},
+    {"__radd__", snk_dyn_Vec_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Vec*>(o)->snk_u_ZuZuradd_Zu(a[0])); }},
+    {"__lt__", snk_dyn_Vec_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Vec*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+    {"__eq__", snk_dyn_Vec_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Vec*>(o)->eq_(a[0])); }},
+};
+static const py::dyn::Param snk_dyn_Vec_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 1,
+        snk_dyn_Vec_methods_, 5, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Vec*>(o)->dyn_attrs_; }, snk_dyn_Vec_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Vec>(), a0_))); },
+        "Vec.__init__", 0, nullptr, 0, &py::dyn::clone_object<Vec>};
+static const bool snk_dyn_Vec_registered_ = py::dyn::register_class(&snk_dyn_Vec_);
+// the names of class Item for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Item_fields_[] = {
+    {"w", [](Object* o) -> Any { return py::box(static_cast<Item*>(o)->w); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Item*>(o)->w = py::stored<Int>(o, x); }, true},
+    {"owner",
+        [](Object* o) -> Any { return py::box(static_cast<Item*>(static_cast<Item*>(o)->owner)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Item>(v, true);
+        if (py::raised()) return; static_cast<Item*>(o)->owner = x; }},
+};
+static const py::dyn::Param snk_dyn_Item_params0_[] = {{"w", 0, false}};
+static const py::dyn::Param snk_dyn_Item_params1_[] = {{"than", 0, false}};
+static const py::dyn::Method snk_dyn_Item_methods_[] = {
+    {"__init__", snk_dyn_Item_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Item*>(o)->init_(a0_); return Any(); }},
+    {"heavy", snk_dyn_Item_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Item*>(o)->heavy(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Item_init_[] = {{"w", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_fields_, 2,
+        snk_dyn_Item_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Item*>(o)->dyn_attrs_; }, snk_dyn_Item_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Item>(), a0_))); },
+        "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
+static const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
+// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Box_fields_[] = {
+    {"xs",
+        [](Object* o) -> Any { return [](const auto& snk_u) -> Any { return snk_u.index() == 0
+        ? py::dyn::box_list(std::get<0>(snk_u), "list[int]") : snk_u.index() == 1 ? Any() : Any();
+        }(static_cast<Box*>(o)->xs); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> Optional<list<Int>> {
+         return [](const Any& o) -> Optional<list<Int>> { return o.is_none()
+        ? Optional<list<Int>>(std::monostate{}) : Optional<list<Int>>(py::dyn::to_list_int(o));
+        }(v); }); if (py::raised()) return;
+        static_cast<Box*>(o)->xs = py::stored<Optional<list<Int>>>(o, x); }},
+    {"d", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->d); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<dict<str, Int>> { return o.is_none()
+        ? Optional<dict<str, Int>>(std::monostate{})
+        : Optional<dict<str, Int>>(py::dyn::to_dict_by<str, Int>(o, "dict[str, int]",
+        py::dyn::Given::Keep, [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); })); }(v); if (py::raised()) return;
+        static_cast<Box*>(o)->d = py::stored<Optional<dict<str, Int>>>(o, x); }},
+    {"n", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<Box*>(o)->n = py::stored<Optional<Int>>(o, x); }, true},
+    {"m", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->m); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<Int>>(v, "int | None"); if (py::raised()) return;
+        static_cast<Box*>(o)->m = py::stored<Optional<Int>>(o, x); }, true},
+    {"s", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->s); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<str>>(v, "str | None"); if (py::raised()) return;
+        static_cast<Box*>(o)->s = py::stored<Optional<str>>(o, x); }, true},
+    {"pt", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->pt); },
+        [](Object* o, const Any& v) { const auto x =
+        [](const Any& o) -> Optional<std::pair<Int, Int>> { return o.is_none()
+        ? Optional<std::pair<Int, Int>>(std::monostate{})
+        : Optional<std::pair<Int, Int>>(
+        [](const Any& t) { return std::pair<Int, Int>{py::dyn::to_int(py::dyn::item(t, 0)),
+        py::dyn::to_int(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(o, 2, "tuple[int, int]")));
+        }(v); if (py::raised()) return;
+        static_cast<Box*>(o)->pt = py::stored<Optional<std::pair<Int, Int>>>(o, x); }, true},
+    {"f", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->f); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<double>>(v, "float | None"); if (py::raised()) return;
+        static_cast<Box*>(o)->f = x; }, true},
+    {"item", [](Object* o) -> Any { return py::box(static_cast<Item*>(static_cast<Box*>(o)->item));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Item>(v, true);
+        if (py::raised()) return; static_cast<Box*>(o)->item = x; }},
+    {"call",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'call' of a 'Box'"), Any(); }, nullptr, true},
+    {"vec", [](Object* o) -> Any { return py::box(static_cast<Vec*>(static_cast<Box*>(o)->vec)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Vec>(v, true);
+        if (py::raised()) return; static_cast<Box*>(o)->vec = x; }},
+    {"b", [](Object* o) -> Any { return py::dyn::boxed(static_cast<Box*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_union<Optional<bytes>>(v, "bytes | None"); if (py::raised()) return;
+        static_cast<Box*>(o)->b = py::stored<Optional<bytes>>(o, x); }, true},
+};
+static const py::dyn::Method snk_dyn_Box_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->init_();
+        return Any(); }},
+    {"fill", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->fill();
+        return Any(); }},
+    {"e0", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e0();
+        return Any(); }},
+    {"e1", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e1();
+        return Any(); }},
+    {"e2", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e2();
+        return Any(); }},
+    {"e3", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e3();
+        return Any(); }},
+    {"e4", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e4();
+        return Any(); }},
+    {"e5", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e5();
+        return Any(); }},
+    {"e6", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e6();
+        return Any(); }},
+    {"e7", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e7();
+        return Any(); }},
+    {"e8", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e8();
+        return Any(); }},
+    {"e9", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e9();
+        return Any(); }},
+    {"e10", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e10();
+        return Any(); }},
+    {"e11", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e11();
+        return Any(); }},
+    {"e12", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e12();
+        return Any(); }},
+    {"e13", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e13();
+        return Any(); }},
+    {"e14", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e14();
+        return Any(); }},
+    {"e15", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e15();
+        return Any(); }},
+    {"e16", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e16();
+        return Any(); }},
+    {"e17", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e17();
+        return Any(); }},
+    {"e18", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e18();
+        return Any(); }},
+    {"e19", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e19();
+        return Any(); }},
+    {"e20", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e20();
+        return Any(); }},
+    {"e21", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e21();
+        return Any(); }},
+    {"e22", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e22();
+        return Any(); }},
+    {"e23", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e23();
+        return Any(); }},
+    {"e24", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e24();
+        return Any(); }},
+    {"e25", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e25();
+        return Any(); }},
+    {"e26", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e26();
+        return Any(); }},
+    {"e27", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e27();
+        return Any(); }},
+    {"e28", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e28();
+        return Any(); }},
+    {"e29", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e29();
+        return Any(); }},
+    {"e30", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e30();
+        return Any(); }},
+    {"e31", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e31();
+        return Any(); }},
+    {"e32", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e32();
+        return Any(); }},
+    {"e33", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e33();
+        return Any(); }},
+    {"e34", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e34();
+        return Any(); }},
+    {"e35", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e35();
+        return Any(); }},
+    {"e36", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e36();
+        return Any(); }},
+    {"e37", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e37();
+        return Any(); }},
+    {"e38", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e38();
+        return Any(); }},
+    {"e39", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e39();
+        return Any(); }},
+    {"e40", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e40();
+        return Any(); }},
+    {"e41", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e41();
+        return Any(); }},
+    {"e42", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e42();
+        return Any(); }},
+    {"e43", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e43();
+        return Any(); }},
+    {"e44", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e44();
+        return Any(); }},
+    {"e45", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e45();
+        return Any(); }},
+    {"e46", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e46();
+        return Any(); }},
+    {"e47", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e47();
+        return Any(); }},
+    {"e48", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e48();
+        return Any(); }},
+    {"e49", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e49();
+        return Any(); }},
+    {"e50", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e50();
+        return Any(); }},
+    {"e51", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e51();
+        return Any(); }},
+    {"e52", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e52();
+        return Any(); }},
+    {"e53", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e53();
+        return Any(); }},
+    {"e54", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e54();
+        return Any(); }},
+    {"e55", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e55();
+        return Any(); }},
+    {"e56", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e56();
+        return Any(); }},
+    {"e57", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e57();
+        return Any(); }},
+    {"e58", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e58();
+        return Any(); }},
+    {"e59", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e59();
+        return Any(); }},
+    {"e60", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->e60();
+        return Any(); }},
+    {"s0", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s0();
+        return Any(); }},
+    {"s1", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s1();
+        return Any(); }},
+    {"s2", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s2();
+        return Any(); }},
+    {"s3", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s3();
+        return Any(); }},
+    {"s4", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s4();
+        return Any(); }},
+    {"s5", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s5();
+        return Any(); }},
+    {"s6", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s6();
+        return Any(); }},
+    {"s7", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s7();
+        return Any(); }},
+    {"s8", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s8();
+        return Any(); }},
+    {"s9", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s9();
+        return Any(); }},
+    {"s10", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s10();
+        return Any(); }},
+    {"s11", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s11();
+        return Any(); }},
+    {"s12", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s12();
+        return Any(); }},
+    {"s13", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s13();
+        return Any(); }},
+    {"s14", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s14();
+        return Any(); }},
+    {"s15", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s15();
+        return Any(); }},
+    {"s16", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s16();
+        return Any(); }},
+    {"s17", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s17();
+        return Any(); }},
+    {"s18", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s18();
+        return Any(); }},
+    {"s19", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s19();
+        return Any(); }},
+    {"s20", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s20();
+        return Any(); }},
+    {"s21", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s21();
+        return Any(); }},
+    {"s22", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s22();
+        return Any(); }},
+    {"s23", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->s23();
+        return Any(); }},
+    {"loop", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->loop();
+        return Any(); }},
+    {"show", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Box*>(o)->show();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 11,
+        snk_dyn_Box_methods_, 89, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>()))); },
+        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
+static const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 
 }  // namespace snk::dynamic_none

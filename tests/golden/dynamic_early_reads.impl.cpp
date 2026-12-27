@@ -16,7 +16,7 @@ import _dyn_builtins;
 namespace snk::dynamic_early_reads {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NameError, py::fn, py::str, py::tuple_of;
+using py::Any, py::Int, py::NameError, py::Object, py::fn, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_early_reads.py";
 
@@ -279,5 +279,35 @@ void lambda_closure_0::trace_fields(py::Tracer&) const {}
 void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+// the names of class K for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_K_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<K*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<K*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_K_params0_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_K_params1_[] = {{"o", 0, false}};
+static const py::dyn::Method snk_dyn_K_methods_[] = {
+    {"__init__", snk_dyn_K_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<K*>(o)->init_(a0_); return Any(); }},
+    {"__add__", snk_dyn_K_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->operator+(a[0])); }},
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<K*>(o)->repr_()); }},
+};
+static const py::dyn::Param snk_dyn_K_init_[] = {{"x", 0, false}};
+static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
+        snk_dyn_K_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, snk_dyn_K_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a0_))); },
+        "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
+static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_early_reads

@@ -10,28 +10,6 @@ file dynamic_abstract_family.cppm dynamic_abstract_family.py
 72 37 class Circle(Shape):
 93 49 class Dot(Circle):
 104 54 class Other:
-g 147
-148 54 class Other:
-g 153
-154 54 class Other:
-g 174
-175 54 class Other:
-g 178
-179 54 class Other:
-g 181
-182 54 class Other:
-g 203
-204 54 class Other:
-g 207
-208 54 class Other:
-g 210
-211 54 class Other:
-g 225
-226 54 class Other:
-g 239
-240 54 class Other:
-g 242
-243 54 class Other:
 file dynamic_abstract_family.impl.cpp dynamic_abstract_family.py
 30 10 def __init__(self, name):
 32 11 self.name = name
@@ -94,3 +72,25 @@ f 201 245 73 main
 252 84 main()
 f 249 253 1 <module>
 257 6 from abc import ABC, abstractmethod
+g 344
+345 6 from abc import ABC, abstractmethod
+g 350
+351 6 from abc import ABC, abstractmethod
+g 370
+371 6 from abc import ABC, abstractmethod
+g 374
+375 6 from abc import ABC, abstractmethod
+g 377
+378 6 from abc import ABC, abstractmethod
+g 398
+399 6 from abc import ABC, abstractmethod
+g 402
+403 6 from abc import ABC, abstractmethod
+g 405
+406 6 from abc import ABC, abstractmethod
+g 419
+420 6 from abc import ABC, abstractmethod
+g 432
+433 6 from abc import ABC, abstractmethod
+g 435
+436 6 from abc import ABC, abstractmethod

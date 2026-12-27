@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_call_errors {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_call_errors.py";
 
@@ -300,5 +301,27 @@ void lambda_closure_1::trace_fields(py::Tracer& t) const
 }
 
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
+
+// the names of class A for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_A_params0_[] = {{"a", 0, false}, {"k", 2, true}};
+static const py::dyn::Param snk_dyn_A_params2_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::Method snk_dyn_A_methods_[] = {
+    {"m", snk_dyn_A_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+        if (py::raised()) return Any(); static_cast<A*>(o)->m(a[0], a1_); return Any(); }},
+    {"n", nullptr, 0, [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<A*>(o)->n();
+        return Any(); }},
+    {"c", snk_dyn_A_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(1))) : a[1]);
+        if (py::raised()) return Any(); static_cast<A*>(o)->c(a[0], a1_); return Any(); }, true},
+};
+static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 3,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
+        &py::dyn::clone_object<A>};
+static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
 
 }  // namespace snk::dynamic_call_errors

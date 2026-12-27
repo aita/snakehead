@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_dataclass_text {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_dataclass_text.py";
 
@@ -130,5 +130,34 @@ void K::trace_fields(py::Tracer& t) const
 const py::GcType K::gc_type{sizeof(K), &py::trace_object<K>, nullptr, false, 0, &K::descriptor};
 const py::Descriptor K::descriptor{"K", nullptr, &K::gc_type, "__main__",
         py::type_id("__main__", "K"), py::Kind::Class, 0, py::object_offset_of<K>};
+// the names of class J for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_J_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<J*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_J_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_J_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 1, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<J*>(o)->dyn_attrs_; },
+        snk_dyn_J_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<J>(), a[0]))); },
+        "J.__init__", 131, snk_dyn_J_data_, 1, &py::dyn::clone_object<J>};
+static const bool snk_dyn_J_registered_ = py::dyn::register_class(&snk_dyn_J_);
+// the names of class K for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_K_fields_[] = {
+    py::dyn::any_field("a", [](Object* o) -> Any* { return &static_cast<K*>(o)->a; }),
+};
+static const py::dyn::Param snk_dyn_K_init_[] = {{"a", 0, false}};
+static const py::dyn::DataField snk_dyn_K_data_[] = {
+    {"a", 15},
+};
+static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_K_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>(), a[0]))); },
+        "K.__init__", 167, snk_dyn_K_data_, 1, &py::dyn::clone_object<K>};
+static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_dataclass_text

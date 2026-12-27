@@ -359,34 +359,4 @@ void snk_h_init();
 //         PAIR = (1, 2) SHARED = [1] def clamp(low, x, high):
 void snk_h_start();
 
-// the names of class Box for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Box_fields_[] = {
-    py::dyn::any_field("w", [](Object* o) -> Any* { return &static_cast<Box*>(o)->w; }),
-    py::dyn::any_field("h", [](Object* o) -> Any* { return &static_cast<Box*>(o)->h; }),
-    py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Box*>(o)->cells; }),
-};
-inline const py::dyn::Param snk_dyn_Box_params0_[] = {{"w", 0, true}, {"h", 0, true}};
-inline const py::dyn::Method snk_dyn_Box_methods_[] = {
-    {"__init__", snk_dyn_Box_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
-        if (py::raised()) return Any(); static_cast<Box*>(o)->init_(a0_, a1_); return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Box_init_[] = {{"w", 0, true}, {"h", 0, true}};
-inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fields_, 3,
-        snk_dyn_Box_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Box*>(o)->dyn_attrs_; }, snk_dyn_Box_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = (py::dyn::missing(a[0])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w) : a[0]);
-        const auto a1_ = (py::dyn::missing(a[1])
-        ? static_cast<Any>(dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_h) : a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
-        "Box.__init__", 0, nullptr, 0, &py::dyn::clone_object<Box>};
-inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
-
 }  // namespace snk::dynamic_types_kept

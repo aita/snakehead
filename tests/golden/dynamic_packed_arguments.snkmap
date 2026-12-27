@@ -5,10 +5,6 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 32 68 return len(obj)
 file dynamic_packed_arguments.cppm dynamic_packed_arguments.py
 25 23 class Log:
-g 84
-85 23 class Log:
-g 88
-89 23 class Log:
 file dynamic_packed_arguments.impl.cpp dynamic_packed_arguments.py
 24 24 def __init__(self, name, *parts):
 29 25 self.name = name
@@ -44,3 +40,5 @@ g 144
 175 38 print(log.add(), log.add(3, None), log.parts, log.name)
 f 115 181 1 <module>
 185 0 
+g 232
+g 236

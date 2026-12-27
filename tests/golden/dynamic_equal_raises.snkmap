@@ -13,12 +13,6 @@ file dynamic_equal_raises.cppm dynamic_equal_raises.py
 142 58 print(len(a), tried(lambda: [E(1)] == [e]))
 150 59 print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
 171 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-g 209
-210 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-g 213
-214 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-g 216
-217 62 in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
 file dynamic_equal_raises.impl.cpp dynamic_equal_raises.py
 31 7 def __init__(self, n):
 33 8 self.n = n
@@ -106,3 +100,9 @@ f 317 325 62 <lambda>
 f 329 410 42 main
 413 69 main()
 f 414 418 1 <module>
+g 536
+537 69 main()
+g 540
+541 69 main()
+g 543
+544 69 main()

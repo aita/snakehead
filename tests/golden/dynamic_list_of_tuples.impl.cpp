@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_list_of_tuples {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_list_of_tuples.py";
 
@@ -482,5 +482,29 @@ void Q::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Q, "Q", "__main__");
+// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Q_fields_[] = {
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Q*>(o)->items; }),
+};
+static const py::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Q_methods_[] = {
+    {"__init__", snk_dyn_Q_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Q*>(o)->init_(a0_); return Any(); }},
+    {"add", snk_dyn_Q_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
+        snk_dyn_Q_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_))); },
+        "Q.__init__", 0, nullptr, 0, &py::dyn::clone_object<Q>};
+static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_list_of_tuples

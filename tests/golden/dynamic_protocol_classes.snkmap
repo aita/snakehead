@@ -3,12 +3,6 @@ file dynamic_protocol_classes.cppm dynamic_protocol_classes.py
 28 6 class HasArea(Protocol):
 40 10 class Square:
 56 18 class Movie(TypedDict):
-g 97
-98 18 class Movie(TypedDict):
-g 117
-118 18 class Movie(TypedDict):
-g 121
-122 18 class Movie(TypedDict):
 file dynamic_protocol_classes.impl.cpp dynamic_protocol_classes.py
 26 7 def area(self): ...
 29 11 def __init__(self, n):
@@ -26,3 +20,9 @@ f 45 54 23 total
 80 33 print(m["year"], m["title"])
 f 64 82 1 <module>
 86 7 def area(self): ...
+g 143
+144 7 def area(self): ...
+g 162
+163 7 def area(self): ...
+g 166
+167 7 def area(self): ...

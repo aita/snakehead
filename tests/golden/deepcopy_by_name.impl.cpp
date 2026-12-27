@@ -16,7 +16,7 @@ import copy;
 namespace snk::deepcopy_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn;
+using py::Any, py::Int, py::Object, py::fn;
 
 constexpr const char* snk_file_ = "deepcopy_by_name.py";
 
@@ -128,5 +128,34 @@ void N::trace_fields(py::Tracer& t) const
 SNK_CLASS_TABLES(N, "N", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class N for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_N_fields_[] = {
+    {"n", [](Object* o) -> Any { return py::box(static_cast<N*>(o)->n); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<N*>(o)->n = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_N_params0_[] = {{"n", 0, false}};
+static const py::dyn::Param snk_dyn_N_params1_[] = {{"memo", 0, false}};
+static const py::dyn::Method snk_dyn_N_methods_[] = {
+    {"__init__", snk_dyn_N_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<N*>(o)->init_(a0_); return Any(); }},
+    {"__deepcopy__", snk_dyn_N_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<N*>(o)->snk_u_ZuZudeepcopy_Zu(a[0])); }},
+    {"__copy__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<N*>(o)->snk_u_ZuZucopy_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_N_init_[] = {{"n", 0, false}};
+static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, snk_dyn_N_fields_, 1,
+        snk_dyn_N_methods_, 3, nullptr, 0, nullptr, snk_dyn_N_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<N>(), a0_))); },
+        "N.__init__", 0, nullptr, 0, &py::dyn::clone_object<N>};
+static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
 
 }  // namespace snk::deepcopy_by_name

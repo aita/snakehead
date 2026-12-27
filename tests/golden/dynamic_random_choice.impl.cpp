@@ -22,8 +22,8 @@ import random;
 namespace snk::dynamic_random_choice {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::IndexError, py::Int, py::KeyError, py::Optional, py::TypeError,
-        py::ValueError, py::fn, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::Exception, py::IndexError, py::Int, py::KeyError, py::Object, py::Optional,
+        py::TypeError, py::ValueError, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "dynamic_random_choice.py";
@@ -465,5 +465,23 @@ void Tens::trace_fields(py::Tracer& t) const
 SNK_CLASS_TABLES(Tens, "Tens", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class Tens for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Tens_params1_[] = {{"i", 0, false}};
+static const py::dyn::Method snk_dyn_Tens_methods_[] = {
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Tens*>(o)->snk_u_ZuZulen_Zu()); }},
+    {"__getitem__", snk_dyn_Tens_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Tens*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+};
+static const py::dyn::ClassTable snk_dyn_Tens_{&Tens::descriptor, nullptr, 0, snk_dyn_Tens_methods_,
+        2, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Tens*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Tens>())); }, "Tens", 0, nullptr, 0,
+        &py::dyn::clone_object<Tens>};
+static const bool snk_dyn_Tens_registered_ = py::dyn::register_class(&snk_dyn_Tens_);
 
 }  // namespace snk::dynamic_random_choice

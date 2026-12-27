@@ -56,16 +56,6 @@ f 176 203 29 all_ways
 220 77 def walk(l):
 227 87 def back(l):
 234 103 def clear(l):
-g 277
-278 103 def clear(l):
-g 281
-282 103 def clear(l):
-g 338
-339 103 def clear(l):
-g 357
-358 103 def clear(l):
-g 361
-362 103 def clear(l):
 file dynamic_lists_by_reference.impl.cpp dynamic_lists_by_reference.py
 g 27
 33 8 def __init__(self, n):
@@ -180,3 +170,8 @@ f 296 324 119 ints
 364 138 print(p, n, q.items)
 f 328 370 1 <module>
 374 0 
+g 450
+g 454
+g 510
+g 528
+g 532

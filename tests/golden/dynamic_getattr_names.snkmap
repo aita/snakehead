@@ -4,8 +4,6 @@ file dynamic_getattr_names.cppm dynamic_getattr_names.py
 45 10 def getattr(o, n): return "inner " + n
 64 15 def k(o, name): return [getattr(o, name) for getattr in (lambda o, n: n,)]
 74 8 print(f(O(), "a", lambda o, n: (n, 0)))
-g 102
-103 8 print(f(O(), "a", lambda o, n: (n, 0)))
 file dynamic_getattr_names.impl.cpp dynamic_getattr_names.py
 25 6 def __init__(self): self.a = 5
 31 7 def f(o, name, getattr): return getattr(o, name)
@@ -32,3 +30,4 @@ f 116 120 8 <lambda>
 147 16 print(k(O(), "a"))
 f 124 150 1 <module>
 154 0 
+g 202

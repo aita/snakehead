@@ -5,30 +5,6 @@ file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 139 207 class _Planned:
 154 342 class _State:
 173 469 class Logger:
-g 400
-401 469 class Logger:
-g 471
-472 469 class Logger:
-g 475
-476 469 class Logger:
-g 500
-501 469 class Logger:
-g 520
-521 469 class Logger:
-g 524
-525 469 class Logger:
-g 528
-529 469 class Logger:
-g 532
-533 469 class Logger:
-g 536
-537 469 class Logger:
-g 540
-541 469 class Logger:
-g 544
-545 469 class Logger:
-g 548
-549 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 58 145 def with_values(self) -> Record:
 63 147 return self._with_values({})
@@ -170,12 +146,32 @@ l 568 569
 623 348 _state: Final = _State()
 625 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
 634 185 _made: Final[list[_BuiltIn]] = []
+g 764
+765 185 _made: Final[list[_BuiltIn]] = []
+g 833
+834 185 _made: Final[list[_BuiltIn]] = []
+g 837
+838 185 _made: Final[list[_BuiltIn]] = []
+g 861
+862 185 _made: Final[list[_BuiltIn]] = []
+g 880
+881 185 _made: Final[list[_BuiltIn]] = []
+g 884
+885 185 _made: Final[list[_BuiltIn]] = []
+g 888
+889 185 _made: Final[list[_BuiltIn]] = []
+g 892
+893 185 _made: Final[list[_BuiltIn]] = []
+g 896
+897 185 _made: Final[list[_BuiltIn]] = []
+g 900
+901 185 _made: Final[list[_BuiltIn]] = []
+g 904
+905 185 _made: Final[list[_BuiltIn]] = []
+g 908
+909 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic_stored.cppm log_dynamic_stored.py
 31 7 class P:
-g 74
-75 7 class P:
-g 78
-79 7 class P:
 file log_dynamic_stored.impl.cpp log_dynamic_stored.py
 30 8 def __init__(self, x):
 32 9 self.x = x
@@ -195,3 +191,7 @@ f 58 91 20 main
 100 26 main()
 f 95 101 1 <module>
 105 4 from snakehead import log
+g 150
+151 4 from snakehead import log
+g 154
+155 4 from snakehead import log

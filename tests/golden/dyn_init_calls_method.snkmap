@@ -9,46 +9,6 @@ file dyn_init_calls_method.cppm dyn_init_calls_method.py
 141 116 class C:
 159 134 class A:
 178 144 class B:
-g 245
-246 144 class B:
-g 249
-250 144 class B:
-g 253
-254 144 class B:
-g 298
-299 144 class B:
-g 304
-305 144 class B:
-g 307
-308 144 class B:
-g 347
-348 144 class B:
-g 350
-351 144 class B:
-g 354
-355 144 class B:
-g 390
-391 144 class B:
-g 394
-395 144 class B:
-g 397
-398 144 class B:
-g 426
-427 144 class B:
-g 429
-430 144 class B:
-g 457
-458 144 class B:
-g 461
-462 144 class B:
-g 495
-496 144 class B:
-g 499
-500 144 class B:
-g 522
-523 144 class B:
-g 525
-526 144 class B:
 file dyn_init_calls_method.impl.cpp dyn_init_calls_method.py
 25 7 def __init__(self, name):
 29 8 self.root = self._place(name)
@@ -187,3 +147,23 @@ l 491 492
 l 493 496
 f 364 497 1 <module>
 501 0 
+g 638
+g 642
+g 646
+g 690
+g 696
+g 699
+g 738
+g 741
+g 745
+g 780
+g 784
+g 787
+g 815
+g 818
+g 845
+g 849
+g 882
+g 886
+g 908
+g 911

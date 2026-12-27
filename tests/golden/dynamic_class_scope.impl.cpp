@@ -18,7 +18,7 @@ import _enum;
 namespace snk::dynamic_class_scope {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_class_scope.py";
 
@@ -315,5 +315,84 @@ void lambda_closure_2::trace_fields(py::Tracer& t) const
 }
 
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
+
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_C_attrs_[] = {
+    {"x", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_x; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_x =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_x},
+    {"y", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_y; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_y =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_y},
+    {"w", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_w; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_w =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_w},
+    {"v", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_v; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_v =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_v},
+    {"u", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_u; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_u =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_u},
+    {"t", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_t; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_t =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_t},
+    {"s", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_s; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_s =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_s},
+    {"r", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_r; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_r =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_r},
+    {"q", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_q; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_q =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_q},
+    {"p", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_CZd_p; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_CZd_p =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_CZd_p},
+};
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_C_attrs_, 10, [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; },
+        nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
+// the names of class E for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_E_attrs_[] = {
+    {"__members__",
+        [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_ZuZumembers_Zu; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_ZuZumembers_Zu =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_EZd_ZuZumembers_Zu},
+    {"A", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_A; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_A =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_EZd_A},
+    {"B", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_B; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_B =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_EZd_B},
+    {"D", [](Object* ) -> Any { return dynamic_class_scope::snk_u_Zudyncls_EZd_D; },
+        [](Object* , const Any& v) { dynamic_class_scope::snk_u_Zudyncls_EZd_D =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_class_scope::snk_u_Zudyncls_EZd_D},
+};
+static const py::dyn::Param snk_dyn_E_init_[] =
+        {{"member_name_", 0, false}, {"member_value_", 0, false}};
+static const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_E_attrs_, 4, nullptr, snk_dyn_E_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a[0], a[1]))); },
+        "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
+static const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
 }  // namespace snk::dynamic_class_scope

@@ -7,4 +7,4 @@ class P: heap
 def pick(k: int, a: Any, b: str) -> Any: may raise RecursionError; noalloc; escapes a, b
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 5b3fce9fa3c6c7e1022cc4e22cb6081f
+cpp-interface a83ff3f0c9ef334c5d02f4423ae8a9c5

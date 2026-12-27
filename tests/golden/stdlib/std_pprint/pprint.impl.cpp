@@ -53,8 +53,8 @@ import snakehead;
 namespace snk::pprint {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::StopIteration, py::TypeError, py::ValueError, py::fn,
-        py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::StopIteration, py::TypeError, py::ValueError,
+        py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L48: def write(self, text):
@@ -1999,5 +1999,217 @@ const py::GcType PrettyPrinter::gc_type{sizeof(PrettyPrinter), &py::trace_object
 const py::Descriptor PrettyPrinter::descriptor{"pprint.PrettyPrinter", nullptr,
         &PrettyPrinter::gc_type, "pprint", py::type_id("pprint", "PrettyPrinter"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<PrettyPrinter>};
+// the names of class _Output for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Output_p_params0_[] = {{"text", 0, false}};
+static const py::dyn::Method snk_dyn_Output_p_methods_[] = {
+    {"write", snk_dyn_Output_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Output_*>(o)->write(a[0]);
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Output_p_{&Output_::descriptor, nullptr, 0,
+        snk_dyn_Output_p_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Output_*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Output_>())); }, "_Output", 0, nullptr,
+        0, &py::dyn::clone_object<Output_>};
+static const bool snk_dyn_Output_p_registered_ = py::dyn::register_class(&snk_dyn_Output_p_);
+// the names of class _Text for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Text_p_fields_[] = {
+    py::dyn::any_field("_snk_parts",
+        [](Object* o) -> Any* { return &static_cast<Text_*>(o)->_snk_parts; }),
+};
+static const py::dyn::Param snk_dyn_Text_p_params1_[] = {{"text", 0, false}};
+static const py::dyn::Method snk_dyn_Text_p_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Text_*>(o)->init_();
+        return Any(); }},
+    {"write", snk_dyn_Text_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Text_*>(o)->write(a[0]);
+        return Any(); }},
+    {"getvalue", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Text_*>(o)->getvalue(); }},
+};
+static const py::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_dyn_Text_p_fields_, 1,
+        snk_dyn_Text_p_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Text_*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text_>()))); },
+        "_Text.__init__", 0, nullptr, 0, &py::dyn::clone_object<Text_>};
+static const bool snk_dyn_Text_p_registered_ = py::dyn::register_class(&snk_dyn_Text_p_);
+// the names of class _safe_key for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dynp_safe_key_fields_[] = {
+    py::dyn::any_field("obj", [](Object* o) -> Any* { return &static_cast<_safe_key*>(o)->obj; }),
+};
+static const py::dyn::Param snk_dynp_safe_key_params0_[] = {{"obj", 0, false}};
+static const py::dyn::Param snk_dynp_safe_key_params1_[] = {{"other", 0, false}};
+static const py::dyn::Method snk_dynp_safe_key_methods_[] = {
+    {"__init__", snk_dynp_safe_key_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<_safe_key*>(o)->init_(a[0]); return Any(); }},
+    {"__lt__", snk_dynp_safe_key_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<_safe_key*>(o)->snk_u_ZuZult_Zu(a[0])); }},
+};
+static const py::dyn::Param snk_dynp_safe_key_init_[] = {{"obj", 0, false}};
+static const py::dyn::ClassTable snk_dynp_safe_key_{&_safe_key::descriptor,
+        snk_dynp_safe_key_fields_, 1, snk_dynp_safe_key_methods_, 2, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<_safe_key*>(o)->dyn_attrs_; },
+        snk_dynp_safe_key_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<_safe_key>(), a[0])));
+        }, "_safe_key.__init__", 0, nullptr, 0, &py::dyn::clone_object<_safe_key>};
+static const bool snk_dynp_safe_key_registered_ = py::dyn::register_class(&snk_dynp_safe_key_);
+// the names of class PrettyPrinter for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_PrettyPrinter_fields_[] = {
+    py::dyn::any_field("_depth",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_depth; }),
+    py::dyn::any_field("_indent_per_level",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_indent_per_level; }),
+    py::dyn::any_field("_width",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_width; }),
+    py::dyn::any_field("_stream",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_stream; }),
+    py::dyn::any_field("_readable",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_readable; }),
+    py::dyn::any_field("_recursive",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_recursive; }),
+    py::dyn::any_field("_compact",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_compact; }),
+    py::dyn::any_field("_sort_dicts",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_sort_dicts; }),
+    py::dyn::any_field("_underscore_numbers",
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->_underscore_numbers; }),
+};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params0_[] =
+        {{"indent", 0, true}, {"width", 0, true}, {"depth", 0, true}, {"stream", 0, true},
+        {"compact", 2, true}, {"sort_dicts", 2, true}, {"underscore_numbers", 2, true}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params1_[] = {{"object", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params2_[] = {{"object", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params3_[] = {{"object", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params4_[] = {{"object", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params5_[] =
+        {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params6_[] =
+        {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params7_[] =
+        {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params8_[] =
+        {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params9_[] =
+        {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params10_[] =
+        {{"object", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params11_[] =
+        {{"items", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params12_[] =
+        {{"items", 0, false}, {"stream", 0, false}, {"indent", 0, false}, {"allowance", 0, false},
+        {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params13_[] =
+        {{"object", 0, false}, {"context", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params14_[] =
+        {{"object", 0, false}, {"context", 0, false}, {"maxlevels", 0, false}, {"level", 0, false}};
+static const py::dyn::Param snk_dyn_PrettyPrinter_params15_[] =
+        {{"object", 0, false}, {"context", 0, false}, {"maxlevels", 0, false}, {"level", 0, false}};
+static const py::dyn::Method snk_dyn_PrettyPrinter_methods_[] = {
+    {"__init__", snk_dyn_PrettyPrinter_params0_, 7,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(80))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<bool>(true) : py::dyn::to_bool(a[5]));
+        const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[6])); if (py::raised()) return Any();
+        static_cast<PrettyPrinter*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_); return Any(); }},
+    {"pprint", snk_dyn_PrettyPrinter_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->pprint(a[0]); return Any(); }},
+    {"pformat", snk_dyn_PrettyPrinter_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PrettyPrinter*>(o)->pformat(a[0])); }},
+    {"isrecursive", snk_dyn_PrettyPrinter_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PrettyPrinter*>(o)->isrecursive(a[0])); }},
+    {"isreadable", snk_dyn_PrettyPrinter_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<PrettyPrinter*>(o)->isreadable(a[0])); }},
+    {"_format", snk_dyn_PrettyPrinter_params5_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_format(a[0], a[1], a[2], a[3], a[4], a[5]); return Any();
+        }},
+    {"_pprint_dict", snk_dyn_PrettyPrinter_params6_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_pprint_dict(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_pprint_list", snk_dyn_PrettyPrinter_params7_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_pprint_list(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_pprint_tuple", snk_dyn_PrettyPrinter_params8_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_pprint_tuple(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_pprint_set", snk_dyn_PrettyPrinter_params9_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_pprint_set(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_pprint_str", snk_dyn_PrettyPrinter_params10_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_pprint_str(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_format_dict_items", snk_dyn_PrettyPrinter_params11_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_format_dict_items(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_format_items", snk_dyn_PrettyPrinter_params12_, 6,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<PrettyPrinter*>(o)->_format_items(a[0], a[1], a[2], a[3], a[4], a[5]);
+        return Any(); }},
+    {"_repr", snk_dyn_PrettyPrinter_params13_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<PrettyPrinter*>(o)->_repr(a[0], a[1], a[2]); }},
+    {"format", snk_dyn_PrettyPrinter_params14_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<PrettyPrinter*>(o)->format(a[0], a[1], a[2], a[3]); }},
+    {"_safe_repr", snk_dyn_PrettyPrinter_params15_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<PrettyPrinter*>(o)->_safe_repr(a[0], a[1], a[2], a[3]); }},
+};
+static const py::dyn::Param snk_dyn_PrettyPrinter_init_[] =
+        {{"indent", 0, true}, {"width", 0, true}, {"depth", 0, true}, {"stream", 0, true},
+        {"compact", 2, true}, {"sort_dicts", 2, true}, {"underscore_numbers", 2, true}};
+static const py::dyn::ClassTable snk_dyn_PrettyPrinter_{&PrettyPrinter::descriptor,
+        snk_dyn_PrettyPrinter_fields_, 9, snk_dyn_PrettyPrinter_methods_, 16, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<PrettyPrinter*>(o)->dyn_attrs_; },
+        snk_dyn_PrettyPrinter_init_, 7,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(py::box(Int(1))) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(Int(80))) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[2], "int | None"));
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[4])); const auto a5_ =
+        (py::dyn::missing(a[5]) ? static_cast<bool>(true) : py::dyn::to_bool(a[5]));
+        const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[6])); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<PrettyPrinter>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_))); },
+        "PrettyPrinter.__init__", 0, nullptr, 0, &py::dyn::clone_object<PrettyPrinter>};
+static const bool snk_dyn_PrettyPrinter_registered_ =
+        py::dyn::register_class(&snk_dyn_PrettyPrinter_);
 
 }  // namespace snk::pprint

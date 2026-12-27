@@ -5,10 +5,6 @@ file dynamic_unassigned_globals.cppm dynamic_unassigned_globals.py
 84 65 print(zz, tried(lambda: zz))
 91 78 try: print(sorted([3, 1], key=lambda x: x * sign))
 98 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-g 135
-136 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
-g 137
-138 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
 file dynamic_unassigned_globals.impl.cpp dynamic_unassigned_globals.py
 24 69 def go(self): return tag
 f 25 32 69 go
@@ -115,3 +111,5 @@ g 399
 400 81 print(a, a.go(), sorted([3, 1], key=lambda x: x * sign))
 f 165 409 1 <module>
 413 0 
+g 459
+g 461

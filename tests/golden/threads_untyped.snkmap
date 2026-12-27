@@ -7,26 +7,6 @@ file threading.cppm ../../stdlib/threading.py
 220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
 222 658 def run() -> None:
 223 660 return run
-g 246
-247 660 return run
-g 249
-250 660 return run
-g 256
-257 660 return run
-g 259
-260 660 return run
-g 262
-263 660 return run
-g 265
-266 660 return run
-g 298
-299 660 return run
-g 301
-302 660 return run
-g 304
-305 660 return run
-g 310
-311 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 48 97 def __init__(self) -> None:
 50 98 self._state: int = 0
@@ -99,15 +79,29 @@ l 313 317
 340 400 _counter_lock = Lock()
 342 401 _counter: int = 0
 347 30 TIMEOUT_MAX: float = 9223372036.0
+g 395
+396 30 TIMEOUT_MAX: float = 9223372036.0
+g 398
+399 30 TIMEOUT_MAX: float = 9223372036.0
+g 405
+406 30 TIMEOUT_MAX: float = 9223372036.0
+g 408
+409 30 TIMEOUT_MAX: float = 9223372036.0
+g 411
+412 30 TIMEOUT_MAX: float = 9223372036.0
+g 414
+415 30 TIMEOUT_MAX: float = 9223372036.0
+g 446
+447 30 TIMEOUT_MAX: float = 9223372036.0
+g 449
+450 30 TIMEOUT_MAX: float = 9223372036.0
+g 452
+453 30 TIMEOUT_MAX: float = 9223372036.0
+g 458
+459 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_untyped.cppm threads_untyped.py
 30 7 class Box:
 47 20 class Named(Box):
-g 108
-109 20 class Named(Box):
-g 111
-112 20 class Named(Box):
-g 133
-134 20 class Named(Box):
 file threads_untyped.impl.cpp threads_untyped.py
 29 10 def __init__(self, v):
 33 11 self.v = v
@@ -178,3 +172,9 @@ f 126 381 38 work
 480 64 print(sorted(done), len(box[0].items), len(shared), len(shared[0]), len(table), repr(box[1:]))
 f 385 499 1 <module>
 503 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 559
+560 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 562
+563 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""
+g 583
+584 3 """Dynamic code in several threads: lists, fields and class attributes that all of them read and write."""

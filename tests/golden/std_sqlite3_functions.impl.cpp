@@ -26,8 +26,9 @@ import sqlite3;
 namespace snk::std_sqlite3_functions {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Int, py::KeyboardInterrupt, py::MemoryError, py::Optional,
-        py::OverflowError, py::ValueError, py::bytearray, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Int, py::KeyboardInterrupt, py::MemoryError, py::Object,
+        py::Optional, py::OverflowError, py::ValueError, py::bytearray, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "std_sqlite3_functions.py";
 
@@ -1171,5 +1172,125 @@ void lambda_closure_4::trace_fields(py::Tracer&) const {}
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+// the names of class S for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_S_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<S*>(o)->n; }),
+};
+static const py::dyn::Param snk_dyn_S_params1_[] = {{"_dyn_a", 3, false}};
+static const py::dyn::Method snk_dyn_S_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<S*>(o)->init_();
+        return Any(); }},
+    {"step", snk_dyn_S_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]); if (py::raised()) return Any();
+        static_cast<S*>(o)->step(a0_); return Any(); }},
+    {"finalize", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<S*>(o)->S::finalize(); }},
+};
+static const py::dyn::ClassTable snk_dyn_S_{&S::descriptor, snk_dyn_S_fields_, 1,
+        snk_dyn_S_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<S*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<S>()))); },
+        "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<S>};
+static const bool snk_dyn_S_registered_ = py::dyn::register_class(&snk_dyn_S_);
+// the names of class I for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_I_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_I_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<I*>(o)->init_();
+        return Any(); }},
+    {"step", snk_dyn_I_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<I*>(o)->step(a[0]);
+        return Any(); }},
+    {"finalize", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<I*>(o)->finalize()); }},
+};
+static const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, snk_dyn_I_methods_, 3,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<I*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>()))); },
+        "I.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
+static const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
+// the names of class N for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_N_{&N::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<N*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<N>())); }, "N", 0, nullptr, 0,
+        &py::dyn::clone_object<N>};
+static const bool snk_dyn_N_registered_ = py::dyn::register_class(&snk_dyn_N_);
+// the names of class NF for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_NF_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_NF_methods_[] = {
+    {"step", snk_dyn_NF_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NF*>(o)->step(a[0]);
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_NF_{&NF::descriptor, nullptr, 0, snk_dyn_NF_methods_, 1,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<NF*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<NF>())); }, "NF", 0, nullptr, 0,
+        &py::dyn::clone_object<NF>};
+static const bool snk_dyn_NF_registered_ = py::dyn::register_class(&snk_dyn_NF_);
+// the names of class St for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_St_params0_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_St_methods_[] = {
+    {"step", snk_dyn_St_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<St*>(o)->step(a[0]);
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_St_{&St::descriptor, nullptr, 0, snk_dyn_St_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<St>()))); },
+        "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<St>};
+static const bool snk_dyn_St_registered_ = py::dyn::register_class(&snk_dyn_St_);
+// the names of class F for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Method snk_dyn_F_methods_[] = {
+    {"finalize", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<F*>(o)->finalize();
+        }},
+};
+static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, nullptr, 0, snk_dyn_F_methods_, 1,
+        nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>()))); },
+        "S.__init__", 0, nullptr, 0, &py::dyn::clone_object<F>};
+static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
+// the names of class Joined for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Joined_fields_[] = {
+    {"parts",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Joined*>(o)->parts,
+        "list[str]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
+        if (py::raised()) return; static_cast<Joined*>(o)->parts = py::stored<list<str>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Joined*>(o)->parts, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Joined_params1_[] = {{"x", 0, false}};
+static const py::dyn::Method snk_dyn_Joined_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Joined*>(o)->init_();
+        return Any(); }},
+    {"step", snk_dyn_Joined_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Joined*>(o)->step(a[0]);
+        return Any(); }},
+    {"finalize", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Joined*>(o)->finalize()); }},
+};
+static const py::dyn::ClassTable snk_dyn_Joined_{&Joined::descriptor, snk_dyn_Joined_fields_, 1,
+        snk_dyn_Joined_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Joined*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Joined>()))); },
+        "Joined.__init__", 0, nullptr, 0, &py::dyn::clone_object<Joined>};
+static const bool snk_dyn_Joined_registered_ = py::dyn::register_class(&snk_dyn_Joined_);
 
 }  // namespace snk::std_sqlite3_functions

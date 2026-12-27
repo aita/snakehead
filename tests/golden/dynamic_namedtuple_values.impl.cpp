@@ -18,7 +18,8 @@ import snakehead;
 namespace snk::dynamic_namedtuple_values {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_values.py";
 
@@ -710,5 +711,76 @@ void lambda_closure_7::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->mk);
 }
+
+// the names of class P for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_P_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<P*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<P*>(o)->a = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("b", [](Object* o) -> Any* { return &static_cast<P*>(o)->b; }),
+};
+static const py::dyn::Method snk_dyn_P_methods_[] = {
+    {"__repr__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<P*>(o)->repr_()); }},
+};
+static const py::dyn::Field snk_dyn_P_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields;
+        },
+        [](Object* , const Any& v) { dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_P_init_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::DataField snk_dyn_P_data_[] = {
+    {"a", 15},
+    {"b", 15},
+};
+static const py::dyn::ClassTable snk_dyn_P_{&P::descriptor, snk_dyn_P_fields_, 2,
+        snk_dyn_P_methods_, 1, snk_dyn_P_attrs_, 1, nullptr, snk_dyn_P_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<P>(), a0_, a1_))); },
+        "P.__new__", 51, snk_dyn_P_data_, 2, &py::dyn::clone_object<P>};
+static const bool snk_dyn_P_registered_ = py::dyn::register_class(&snk_dyn_P_);
+// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Q_fields_[] = {
+    {"k", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->k); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Q*>(o)->k = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Q*>(o)->items; }),
+};
+static const py::dyn::Param snk_dyn_Q_params0_[] = {{"o", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params2_[] = {{"i", 0, false}};
+static const py::dyn::Method snk_dyn_Q_methods_[] = {
+    {"__iadd__", snk_dyn_Q_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZuiadd_Zu(a[0])); }},
+    {"__contains__", snk_dyn_Q_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZucontains_Zu(a[0])); }},
+    {"__getitem__", snk_dyn_Q_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Q*>(o)->snk_u_ZuZugetitem_Zu(a[0]); }},
+    {"__len__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Q*>(o)->snk_u_ZuZulen_Zu()); }},
+};
+static const py::dyn::Param snk_dyn_Q_init_[] = {{"k", 0, false}, {"items", 0, true}};
+static const py::dyn::DataField snk_dyn_Q_data_[] = {
+    {"k", 15},
+    {"items", 9},
+};
+static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
+        snk_dyn_Q_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(py::box(list<Any>())) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_, a1_))); },
+        "Q.__init__", 139, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
 
 }  // namespace snk::dynamic_namedtuple_values

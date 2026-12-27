@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_generator_kept {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_generator_kept.py";
 
@@ -352,5 +352,29 @@ void K_walk::trace_fields(py::Tracer& t) const
 }
 
 SNK_GENERATOR_TABLES(K_walk, "K_walk");
+// the names of class K for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_K_fields_[] = {
+    {"kept",
+        [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'kept' of a 'K'"),
+        Any(); }, nullptr},
+};
+static const py::dyn::Method snk_dyn_K_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<K*>(o)->init_();
+        return Any(); }},
+    {"walk", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<K*>(o)->walk()); }},
+    {"keeper", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::from_iterator(static_cast<K*>(o)->keeper()); }},
+};
+static const py::dyn::ClassTable snk_dyn_K_{&K::descriptor, snk_dyn_K_fields_, 1,
+        snk_dyn_K_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<K*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<K>()))); },
+        "K.__init__", 0, nullptr, 0, &py::dyn::clone_object<K>};
+static const bool snk_dyn_K_registered_ = py::dyn::register_class(&snk_dyn_K_);
 
 }  // namespace snk::dynamic_generator_kept

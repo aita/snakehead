@@ -1,22 +1,6 @@
 snakehead-sourcemap 1
 file _enum.cppm ../../stdlib/_enum.py
 34 12 class Enum:
-g 92
-93 12 class Enum:
-g 95
-96 12 class Enum:
-g 98
-99 12 class Enum:
-g 101
-102 12 class Enum:
-g 104
-105 12 class Enum:
-g 107
-108 12 class Enum:
-g 110
-111 12 class Enum:
-g 113
-114 12 class Enum:
 file _enum.impl.cpp ../../stdlib/_enum.py
 30 13 def __init__(self, member_name_, member_value_):
 32 14 self._name_ = member_name_
@@ -55,6 +39,22 @@ file _enum.impl.cpp ../../stdlib/_enum.py
 207 60 raise TypeError("unable to sort non-numeric values")
 211 61 values.append(m._value_)
 218 62 return max(values) + 1 if values else 1
+g 260
+261 62 return max(values) + 1 if values else 1
+g 263
+264 62 return max(values) + 1 if values else 1
+g 266
+267 62 return max(values) + 1 if values else 1
+g 269
+270 62 return max(values) + 1 if values else 1
+g 272
+273 62 return max(values) + 1 if values else 1
+g 275
+276 62 return max(values) + 1 if values else 1
+g 278
+279 62 return max(values) + 1 if values else 1
+g 281
+282 62 return max(values) + 1 if values else 1
 file dynamic_class_scope.cppm dynamic_class_scope.py
 27 6 class C:
 36 18 class E(Enum):

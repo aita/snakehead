@@ -125,12 +125,4 @@ void snk_h_init();
 //         it.""" def a(x, f=[]):
 void snk_h_start();
 
-// the names of class C for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
-        &py::dyn::clone_object<C>};
-inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
-
 }  // namespace snk::dynamic_default_calls_later

@@ -22,7 +22,7 @@ import _dyn_collections;
 namespace snk::dynamic_deque_values {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::tuple_of;
+using py::Any, py::Int, py::list, py::tuple_of;
 
 }  // namespace snk::dynamic_deque_values
 
@@ -244,30 +244,5 @@ void snk_h_init();
 
 // L3: from collections import deque ds = [deque([1, 2, 3]), None, "a"] d = ds[0] def show(f, *a):
 void snk_h_start();
-
-// the names of class Hist for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Field snk_dyn_Hist_fields_[] = {
-    {"k", [](Object* o) -> Any { return py::box(Int(static_cast<Hist*>(o)->k)); }, nullptr, true,
-        nullptr,
-        [](Object* o) -> bool { return py::field_is_set(static_cast<Hist*>(o), &Hist::fields_set_,
-        0); }},
-};
-inline const py::dyn::Param snk_dyn_Hist_params0_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Hist_params1_[] = {{"x", 0, false}};
-inline const py::dyn::Method snk_dyn_Hist_methods_[] = {
-    {"__init__", snk_dyn_Hist_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->init_(a[0]);
-        return Any(); }},
-    {"append", snk_dyn_Hist_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Hist*>(o)->append(a[0]);
-        return Any(); }},
-};
-inline const py::dyn::Param snk_dyn_Hist_init_[] = {{"n", 0, false}};
-inline const py::dyn::ClassTable snk_dyn_Hist_{&Hist::descriptor, snk_dyn_Hist_fields_, 1,
-        snk_dyn_Hist_methods_, 2, nullptr, 0, nullptr, snk_dyn_Hist_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Hist>(), a[0]))); },
-        "Hist.__init__", 0, nullptr, 0, &py::dyn::clone_object<Hist>};
-inline const bool snk_dyn_Hist_registered_ = py::dyn::register_class(&snk_dyn_Hist_);
 
 }  // namespace snk::dynamic_deque_values

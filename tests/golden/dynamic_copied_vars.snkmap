@@ -169,46 +169,6 @@ l 922 926
 1191 0 
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 46 16 class DictBase:
-g 203
-204 16 class DictBase:
-g 206
-207 16 class DictBase:
-g 209
-210 16 class DictBase:
-g 212
-213 16 class DictBase:
-g 215
-216 16 class DictBase:
-g 218
-219 16 class DictBase:
-g 221
-222 16 class DictBase:
-g 224
-225 16 class DictBase:
-g 227
-228 16 class DictBase:
-g 230
-231 16 class DictBase:
-g 233
-234 16 class DictBase:
-g 236
-237 16 class DictBase:
-g 239
-240 16 class DictBase:
-g 242
-243 16 class DictBase:
-g 245
-246 16 class DictBase:
-g 250
-251 16 class DictBase:
-g 255
-256 16 class DictBase:
-g 259
-260 16 class DictBase:
-g 262
-263 16 class DictBase:
-g 265
-266 16 class DictBase:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 36 19 def __init__(self):
 41 20 self._snk_d = {}
@@ -266,58 +226,28 @@ file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 415 0 
 420 791 def update(self, other=(), /, **kwds):
 426 0 
+g 483
+g 486
+g 489
+g 492
+g 495
+g 498
+g 501
+g 504
+g 507
+g 510
+g 513
+g 516
+g 519
+g 522
+g 525
+g 530
+g 535
+g 539
+g 542
+g 545
 file _dyn_vars.cppm ../../stdlib/_dyn_vars.py
 39 10 class ObjectDict(DictBase):
-g 192
-193 10 class ObjectDict(DictBase):
-g 195
-196 10 class ObjectDict(DictBase):
-g 198
-199 10 class ObjectDict(DictBase):
-g 201
-202 10 class ObjectDict(DictBase):
-g 204
-205 10 class ObjectDict(DictBase):
-g 207
-208 10 class ObjectDict(DictBase):
-g 210
-211 10 class ObjectDict(DictBase):
-g 213
-214 10 class ObjectDict(DictBase):
-g 216
-217 10 class ObjectDict(DictBase):
-g 219
-220 10 class ObjectDict(DictBase):
-g 222
-223 10 class ObjectDict(DictBase):
-g 225
-226 10 class ObjectDict(DictBase):
-g 229
-230 10 class ObjectDict(DictBase):
-g 232
-233 10 class ObjectDict(DictBase):
-g 235
-236 10 class ObjectDict(DictBase):
-g 238
-239 10 class ObjectDict(DictBase):
-g 241
-242 10 class ObjectDict(DictBase):
-g 244
-245 10 class ObjectDict(DictBase):
-g 247
-248 10 class ObjectDict(DictBase):
-g 250
-251 10 class ObjectDict(DictBase):
-g 253
-254 10 class ObjectDict(DictBase):
-g 258
-259 10 class ObjectDict(DictBase):
-g 262
-263 10 class ObjectDict(DictBase):
-g 265
-266 10 class ObjectDict(DictBase):
-g 268
-269 10 class ObjectDict(DictBase):
 file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 29 11 def __init__(self, of):
 33 12 self._snk_of = of
@@ -409,14 +339,58 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 537 127 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
 546 128 return ObjectDict(of)
 553 7 from _dyn_collections import DictBase
+g 616
+617 7 from _dyn_collections import DictBase
+g 619
+620 7 from _dyn_collections import DictBase
+g 622
+623 7 from _dyn_collections import DictBase
+g 625
+626 7 from _dyn_collections import DictBase
+g 628
+629 7 from _dyn_collections import DictBase
+g 631
+632 7 from _dyn_collections import DictBase
+g 634
+635 7 from _dyn_collections import DictBase
+g 637
+638 7 from _dyn_collections import DictBase
+g 640
+641 7 from _dyn_collections import DictBase
+g 643
+644 7 from _dyn_collections import DictBase
+g 646
+647 7 from _dyn_collections import DictBase
+g 649
+650 7 from _dyn_collections import DictBase
+g 653
+654 7 from _dyn_collections import DictBase
+g 656
+657 7 from _dyn_collections import DictBase
+g 659
+660 7 from _dyn_collections import DictBase
+g 662
+663 7 from _dyn_collections import DictBase
+g 665
+666 7 from _dyn_collections import DictBase
+g 668
+669 7 from _dyn_collections import DictBase
+g 671
+672 7 from _dyn_collections import DictBase
+g 674
+675 7 from _dyn_collections import DictBase
+g 677
+678 7 from _dyn_collections import DictBase
+g 682
+683 7 from _dyn_collections import DictBase
+g 686
+687 7 from _dyn_collections import DictBase
+g 689
+690 7 from _dyn_collections import DictBase
+g 692
+693 7 from _dyn_collections import DictBase
 file dynamic_copied_vars.cppm dynamic_copied_vars.py
 34 7 class C:
-g 105
-106 7 class C:
-g 108
-109 7 class C:
-g 111
-112 7 class C:
 file dynamic_copied_vars.impl.cpp dynamic_copied_vars.py
 31 8 def __init__(self):
 35 9 self.a = 1
@@ -439,3 +413,9 @@ f 54 63 15 __setstate__
 140 25 print(e.a, e.b, e.b is c.b)
 f 67 154 1 <module>
 158 4 import copy
+g 206
+207 4 import copy
+g 209
+210 4 import copy
+g 212
+213 4 import copy

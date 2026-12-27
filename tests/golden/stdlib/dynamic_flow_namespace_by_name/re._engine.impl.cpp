@@ -42,7 +42,8 @@ import re._constants;
 namespace snk::re::_engine {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::RuntimeError, py::bytearray, py::bytes, py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::RuntimeError, py::bytearray, py::bytes, py::list, py::none,
+        py::str;
 
 // L173: def __init__(self, op: i64) -> None:
 void Node_::init_(std::int64_t op)
@@ -2795,6 +2796,10 @@ bool _search(State* st)
     return false;
 }
 
+}  // namespace snk::re::_engine
+
+namespace snk::re::_engine {
+
 // ---- The classes' tables: for the collector and for reflection ----
 
 void Node_::trace_fields(py::Tracer& t) const
@@ -2937,5 +2942,411 @@ const py::Descriptor State::descriptor{"re._engine.State", nullptr, &State::gc_t
         py::type_id("re._engine", "State"), py::Kind::Class,
         py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
         py::object_offset_of<State>, 0, nullptr, &State_table_};
+// the names of class _Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_p_fields_[] = {
+    {"op",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'op' of a '_Node'"), Any(); }, nullptr, true},
+    {"arg",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'arg' of a '_Node'"), Any(); }, nullptr, true},
+    {"nxt", [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Node_*>(o)->nxt));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Node_*>(o)->nxt = x; }},
+    {"sub", [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Node_*>(o)->sub));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Node_*>(o)->sub = x; }},
+    {"lo",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lo' of a '_Node'"), Any(); }, nullptr, true},
+    {"hi",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'hi' of a '_Node'"), Any(); }, nullptr, true},
+    {"size",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'size' of a '_Node'"), Any(); }, nullptr, true},
+    {"text", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->text); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->text = py::stored<bytes>(o, x); }, true},
+    {"table", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->table); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->table = py::stored<bytes>(o, x); }, true},
+    {"wide", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->wide); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->wide = py::stored<bytes>(o, x); }, true},
+    {"high",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'high' of a '_Node'"), Any(); }, nullptr, true},
+    {"fold",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'fold' of a '_Node'"), Any(); }, nullptr, true},
+    {"negated", [](Object* o) -> Any { return py::box(static_cast<Node_*>(o)->negated); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Node_*>(o)->negated = x; }, true},
+    {"words",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Node_*>(o)->words, "list[int]");
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Node_*>(o)->words = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Node_*>(o)->words, set, fill); }},
+    {"alts",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Node_*>(o)->alts,
+        "list[_Node]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Node_*> {
+         return py::dyn::to_list_by<Node_*>(v, "list[_Node]",
+        [](const Any& x) -> Node_* { return py::dyn::to_object<Node_>(x, false); }); });
+        if (py::raised()) return; static_cast<Node_*>(o)->alts = py::stored<list<Node_*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Node_*>(o)->alts, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Node_p_params0_[] = {{"op", 0, false}};
+static const py::dyn::Method snk_dyn_Node_p_methods_[] = {
+    {"__init__", snk_dyn_Node_p_params0_, 1, nullptr},
+};
+static const py::dyn::Param snk_dyn_Node_p_init_[] = {{"op", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_p_{&Node_::descriptor, snk_dyn_Node_p_fields_, 15,
+        snk_dyn_Node_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Node_p_init_, 1, nullptr,
+        "_Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node_>};
+static const bool snk_dyn_Node_p_registered_ = py::dyn::register_class(&snk_dyn_Node_p_);
+// the names of class _Linker for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Linker_p_fields_[] = {
+    {"code",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Linker_*>(o)->code,
+        "list[int]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        if (py::raised()) return; static_cast<Linker_*>(o)->code = py::stored<list<Int>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<Linker_*>(o)->code, set, fill); }},
+    {"istext", [](Object* o) -> Any { return py::box(static_cast<Linker_*>(o)->istext); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Linker_*>(o)->istext = x; }, true},
+    {"at", [](Object* o) -> Any { return py::box(static_cast<Linker_*>(o)->at); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Linker_*>(o)->at = py::stored<Int>(o, x); }, true},
+    {"refers", [](Object* o) -> Any { return py::box(static_cast<Linker_*>(o)->refers); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Linker_*>(o)->refers = x; }, true},
+};
+static const py::dyn::Param snk_dyn_Linker_p_params0_[] =
+        {{"code", 0, false}, {"istext", 0, false}};
+static const py::dyn::Param snk_dyn_Linker_p_params1_[] =
+        {{"words", 0, false}, {"fold", 0, false}, {"negated", 0, false}};
+static const py::dyn::Param snk_dyn_Linker_p_params2_[] = {{"i", 0, false}};
+static const py::dyn::Param snk_dyn_Linker_p_params3_[] =
+        {{"i", 0, false}, {"stop", 0, false}, {"ends", 0, false}};
+static const py::dyn::Param snk_dyn_Linker_p_params4_[] =
+        {{"i", 0, false}, {"stop", 0, false}, {"last", 0, false}};
+static const py::dyn::Method snk_dyn_Linker_p_methods_[] = {
+    {"__init__", snk_dyn_Linker_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        static_cast<Linker_*>(o)->init_(a0_, a1_); return Any(); }},
+    {"set_node", snk_dyn_Linker_p_params1_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<Linker_*>(o)->set_node(a0_, a1_, a2_)); }},
+    {"one", snk_dyn_Linker_p_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Linker_*>(o)->one(a0_)); }},
+    {"block", snk_dyn_Linker_p_params3_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<Node_*> {
+         return py::dyn::to_list_by<Node_*>(v, "list[_Node]",
+        [](const Any& x) -> Node_* { return py::dyn::to_object<Node_>(x, false); }); });
+        if (py::raised()) return Any();
+        return py::dyn::box_list(static_cast<Linker_*>(o)->block(a0_, a1_, a2_), "list[_Node]"); }},
+    {"body", snk_dyn_Linker_p_params4_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = py::dyn::to_object<Node_>(a[2], false); if (py::raised()) return Any();
+        return py::box(static_cast<Linker_*>(o)->body(a0_, a1_, a2_)); }},
+};
+static const py::dyn::Param snk_dyn_Linker_p_init_[] = {{"code", 0, false}, {"istext", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Linker_p_{&Linker_::descriptor, snk_dyn_Linker_p_fields_,
+        4, snk_dyn_Linker_p_methods_, 5, nullptr, 0, nullptr, snk_dyn_Linker_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Linker_>(), a0_, a1_)));
+        }, "_Linker.__init__", 0, nullptr, 0, &py::dyn::clone_object<Linker_>};
+static const bool snk_dyn_Linker_p_registered_ = py::dyn::register_class(&snk_dyn_Linker_p_);
+// the names of class _First for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_First_p_fields_[] = {
+    {"table", [](Object* o) -> Any { return py::box(static_cast<First_*>(o)->table); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytearray(v);
+        if (py::raised()) return; static_cast<First_*>(o)->table = py::stored<bytearray>(o, x); }},
+    {"known", [](Object* o) -> Any { return py::box(static_cast<First_*>(o)->known); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<First_*>(o)->known = x; }, true},
+    {"budget", [](Object* o) -> Any { return py::box(static_cast<First_*>(o)->budget); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<First_*>(o)->budget = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_First_p_params1_[] = {{"node", 0, false}};
+static const py::dyn::Method snk_dyn_First_p_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<First_*>(o)->init_();
+        return Any(); }},
+    {"add", snk_dyn_First_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false); if (py::raised()) return Any();
+        static_cast<First_*>(o)->add(a0_); return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_First_p_{&First_::descriptor, snk_dyn_First_p_fields_, 3,
+        snk_dyn_First_p_methods_, 2, nullptr, 0, nullptr, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<First_>()))); },
+        "_First.__init__", 0, nullptr, 0, &py::dyn::clone_object<First_>};
+static const bool snk_dyn_First_p_registered_ = py::dyn::register_class(&snk_dyn_First_p_);
+// the names of class Program for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Program_fields_[] = {
+    {"groups", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->groups); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Program*>(o)->groups = py::stored<Int>(o, x); }, true},
+    {"istext", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->istext); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Program*>(o)->istext = x; }, true},
+    {"node",
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Program*>(o)->node));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Program*>(o)->node = x; }},
+    {"search_kind",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'search_kind' of a 'Program'"), Any(); }, nullptr, true},
+    {"least",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'least' of a 'Program'"), Any(); }, nullptr, true},
+    {"part", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->part); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Program*>(o)->part = py::stored<bytes>(o, x); }, true},
+    {"size",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'size' of a 'Program'"), Any(); }, nullptr, true},
+    {"byte",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'byte' of a 'Program'"), Any(); }, nullptr, true},
+    {"literal", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->literal); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Program*>(o)->literal = x; }, true},
+    {"first", [](Object* o) -> Any { return py::box(static_cast<Program*>(o)->first); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bytes(v); if (py::raised()) return;
+        static_cast<Program*>(o)->first = py::stored<bytes>(o, x); }, true},
+    {"set",
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Program*>(o)->set));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Program*>(o)->set = x; }},
+    {"run",
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Program*>(o)->run));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, true);
+        if (py::raised()) return; static_cast<Program*>(o)->run = x; }},
+};
+static const py::dyn::Param snk_dyn_Program_params0_[] =
+        {{"code", 0, false}, {"groups", 0, false}, {"istext", 0, false}};
+static const py::dyn::Method snk_dyn_Program_methods_[] = {
+    {"__init__", snk_dyn_Program_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any(); static_cast<Program*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Program_init_[] =
+        {{"code", 0, false}, {"groups", 0, false}, {"istext", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Program_{&Program::descriptor, snk_dyn_Program_fields_, 12,
+        snk_dyn_Program_methods_, 1, nullptr, 0, nullptr, snk_dyn_Program_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::given<py::dyn::Given::Keep>(a[0],
+        [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
+        const auto a1_ = py::dyn::to_int(a[1]); const auto a2_ = py::dyn::to_bool(a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Program>(), a0_, a1_, a2_))); }, "Program.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Program>};
+static const bool snk_dyn_Program_registered_ = py::dyn::register_class(&snk_dyn_Program_);
+// the names of class _Repeat for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Repeat_p_fields_[] = {
+    {"count",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'count' of a '_Repeat'"), Any(); }, nullptr, true},
+    {"node",
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Repeat_*>(o)->node));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Repeat_*>(o)->node = x; }},
+    {"prev",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Repeat_*>(static_cast<Repeat_*>(o)->prev)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Repeat_>(v, true);
+        if (py::raised()) return; static_cast<Repeat_*>(o)->prev = x; }},
+    {"last_ptr",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'last_ptr' of a '_Repeat'"), Any(); }, nullptr, true},
+};
+static const py::dyn::Param snk_dyn_Repeat_p_params0_[] = {{"node", 0, false}, {"prev", 0, false}};
+static const py::dyn::Method snk_dyn_Repeat_p_methods_[] = {
+    {"__init__", snk_dyn_Repeat_p_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false);
+        const auto a1_ = py::dyn::to_object<Repeat_>(a[1], true); if (py::raised()) return Any();
+        static_cast<Repeat_*>(o)->init_(a0_, a1_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Repeat_p_init_[] = {{"node", 0, false}, {"prev", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Repeat_p_{&Repeat_::descriptor, snk_dyn_Repeat_p_fields_,
+        4, snk_dyn_Repeat_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Repeat_p_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false);
+        const auto a1_ = py::dyn::to_object<Repeat_>(a[1], true); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Repeat_>(), a0_, a1_)));
+        }, "_Repeat.__init__", 0, nullptr, 0, &py::dyn::clone_object<Repeat_>};
+static const bool snk_dyn_Repeat_p_registered_ = py::dyn::register_class(&snk_dyn_Repeat_p_);
+// the names of class _Frame for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Frame_p_fields_[] = {
+    {"jump",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'jump' of a '_Frame'"), Any(); }, nullptr, true},
+    {"node",
+        [](Object* o) -> Any { return py::box(static_cast<Node_*>(static_cast<Frame_*>(o)->node));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Node_>(v, false);
+        if (py::raised()) return; static_cast<Frame_*>(o)->node = x; }},
+    {"ptr",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'ptr' of a '_Frame'"), Any(); }, nullptr, true},
+    {"toplevel", [](Object* o) -> Any { return py::box(static_cast<Frame_*>(o)->toplevel); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<Frame_*>(o)->toplevel = x; }, true},
+    {"count",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'count' of a '_Frame'"), Any(); }, nullptr, true},
+    {"lastmark",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastmark' of a '_Frame'"), Any(); }, nullptr, true},
+    {"lastindex",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastindex' of a '_Frame'"), Any(); }, nullptr, true},
+    {"last_ptr",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'last_ptr' of a '_Frame'"), Any(); }, nullptr, true},
+    {"rep",
+        [](Object* o) -> Any { return py::box(static_cast<Repeat_*>(static_cast<Frame_*>(o)->rep));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Repeat_>(v, true);
+        if (py::raised()) return; static_cast<Frame_*>(o)->rep = x; }},
+    {"below",
+        [](Object* o) -> Any { return py::box(static_cast<Frame_*>(static_cast<Frame_*>(o)->below));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Frame_>(v, false);
+        if (py::raised()) return; static_cast<Frame_*>(o)->below = x; }},
+    {"above",
+        [](Object* o) -> Any { return py::box(static_cast<Frame_*>(static_cast<Frame_*>(o)->above));
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Frame_>(v, true);
+        if (py::raised()) return; static_cast<Frame_*>(o)->above = x; }},
+};
+static const py::dyn::Param snk_dyn_Frame_p_params0_[] = {{"node", 0, false}};
+static const py::dyn::Method snk_dyn_Frame_p_methods_[] = {
+    {"__init__", snk_dyn_Frame_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false); if (py::raised()) return Any();
+        static_cast<Frame_*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Frame_p_init_[] = {{"node", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Frame_p_{&Frame_::descriptor, snk_dyn_Frame_p_fields_, 11,
+        snk_dyn_Frame_p_methods_, 1, nullptr, 0, nullptr, snk_dyn_Frame_p_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_object<Node_>(a[0], false); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Frame_>(), a0_))); },
+        "_Frame.__init__", 0, nullptr, 0, &py::dyn::clone_object<Frame_>};
+static const bool snk_dyn_Frame_p_registered_ = py::dyn::register_class(&snk_dyn_Frame_p_);
+// the names of class State for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_State_fields_[] = {
+    {"program",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Program*>(static_cast<State*>(o)->program)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Program>(v, false);
+        if (py::raised()) return; static_cast<State*>(o)->program = x; }},
+    py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<State*>(o)->text; }),
+    {"begin",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'begin' of a 'State'"), Any(); }, nullptr, true},
+    {"start",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'start' of a 'State'"), Any(); }, nullptr, true},
+    {"end",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'end' of a 'State'"), Any(); }, nullptr, true},
+    {"ptr",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'ptr' of a 'State'"), Any(); }, nullptr, true},
+    {"marks",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'marks' of a 'State'"), Any(); }, nullptr},
+    {"lastmark",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastmark' of a 'State'"), Any(); }, nullptr, true},
+    {"lastindex",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'lastindex' of a 'State'"), Any(); }, nullptr, true},
+    {"must_advance", [](Object* o) -> Any { return py::box(static_cast<State*>(o)->must_advance); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<State*>(o)->must_advance = x; }, true},
+    {"match_all", [](Object* o) -> Any { return py::box(static_cast<State*>(o)->match_all); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<State*>(o)->match_all = x; }, true},
+    {"repeat",
+        [](Object* o) -> Any { return py::box(
+        static_cast<Repeat_*>(static_cast<State*>(o)->repeat)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Repeat_>(v, true);
+        if (py::raised()) return; static_cast<State*>(o)->repeat = x; }},
+    {"saved",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'saved' of a 'State'"), Any(); }, nullptr},
+    {"steps",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'steps' of a 'State'"), Any(); }, nullptr, true},
+    {"top",
+        [](Object* o) -> Any { return py::box(static_cast<Frame_*>(static_cast<State*>(o)->top)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Frame_>(v, false);
+        if (py::raised()) return; static_cast<State*>(o)->top = x; }},
+};
+static const py::dyn::Param snk_dyn_State_params0_[] =
+        {{"program", 0, false}, {"text", 0, false}, {"begin", 0, false}, {"start", 0, false},
+        {"end", 0, false}};
+static const py::dyn::Param snk_dyn_State_params1_[] =
+        {{"text", 0, false}, {"begin", 0, false}, {"start", 0, false}, {"end", 0, false}};
+static const py::dyn::Method snk_dyn_State_methods_[] = {
+    {"__init__", snk_dyn_State_params0_, 5, nullptr},
+    {"again", snk_dyn_State_params1_, 4, nullptr},
+    {"reset", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<State*>(o)->reset();
+        return Any(); }},
+    {"advance", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<State*>(o)->advance();
+        return Any(); }},
+    {"match", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<State*>(o)->match()); }},
+    {"search", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<State*>(o)->search()); }},
+};
+static const py::dyn::Param snk_dyn_State_init_[] =
+        {{"program", 0, false}, {"text", 0, false}, {"begin", 0, false}, {"start", 0, false},
+        {"end", 0, false}};
+static const py::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_State_fields_, 15,
+        snk_dyn_State_methods_, 6, nullptr, 0, nullptr, snk_dyn_State_init_, 5, nullptr,
+        "State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State>};
+static const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_State_);
 
 }  // namespace snk::re::_engine

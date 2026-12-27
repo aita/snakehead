@@ -2,10 +2,6 @@ snakehead-sourcemap 1
 file dynamic_typed_place_keeps.cppm dynamic_typed_place_keeps.py
 25 8 class N:
 39 22 class Box:
-g 98
-99 22 class Box:
-g 120
-121 22 class Box:
 file dynamic_typed_place_keeps.impl.cpp dynamic_typed_place_keeps.py
 24 9 def __init__(self, n):
 26 10 self.n = n
@@ -45,3 +41,7 @@ f 92 131 51 main
 140 61 main()
 f 135 141 1 <module>
 145 13 KEPT = []
+g 200
+201 13 KEPT = []
+g 221
+222 13 KEPT = []

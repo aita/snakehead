@@ -29,66 +29,6 @@ file dynamic_replaced_methods.cppm dynamic_replaced_methods.py
 328 108 k.named = lambda: 12
 335 145 print(go(A()), go(B()), go(E(lambda: "field")))
 342 155 print(go(Field(lambda: "held")))
-g 377
-378 155 print(go(Field(lambda: "held")))
-g 381
-382 155 print(go(Field(lambda: "held")))
-g 384
-385 155 print(go(Field(lambda: "held")))
-g 401
-402 155 print(go(Field(lambda: "held")))
-g 405
-406 155 print(go(Field(lambda: "held")))
-g 408
-409 155 print(go(Field(lambda: "held")))
-g 411
-412 155 print(go(Field(lambda: "held")))
-g 428
-429 155 print(go(Field(lambda: "held")))
-g 444
-445 155 print(go(Field(lambda: "held")))
-g 447
-448 155 print(go(Field(lambda: "held")))
-g 450
-451 155 print(go(Field(lambda: "held")))
-g 453
-454 155 print(go(Field(lambda: "held")))
-g 473
-474 155 print(go(Field(lambda: "held")))
-g 477
-478 155 print(go(Field(lambda: "held")))
-g 493
-494 155 print(go(Field(lambda: "held")))
-g 496
-497 155 print(go(Field(lambda: "held")))
-g 511
-512 155 print(go(Field(lambda: "held")))
-g 514
-515 155 print(go(Field(lambda: "held")))
-g 517
-518 155 print(go(Field(lambda: "held")))
-g 520
-521 155 print(go(Field(lambda: "held")))
-g 534
-535 155 print(go(Field(lambda: "held")))
-g 537
-538 155 print(go(Field(lambda: "held")))
-g 551
-552 155 print(go(Field(lambda: "held")))
-g 567
-568 155 print(go(Field(lambda: "held")))
-g 570
-571 155 print(go(Field(lambda: "held")))
-g 603
-604 155 print(go(Field(lambda: "held")))
-g 617
-618 155 print(go(Field(lambda: "held")))
-g 620
-621 155 print(go(Field(lambda: "held")))
-g 637
-638 155 print(go(Field(lambda: "held")))
-g 669
-670 155 print(go(Field(lambda: "held")))
 file dynamic_replaced_methods.impl.cpp dynamic_replaced_methods.py
 26 5 def __init__(self, n):
 30 6 self.n = n
@@ -234,3 +174,33 @@ g 709
 710 155 print(go(Field(lambda: "held")))
 f 427 721 1 <module>
 725 0 
+g 928
+g 932
+g 935
+g 951
+g 955
+g 958
+g 961
+g 977
+g 992
+g 995
+g 998
+g 1001
+g 1020
+g 1024
+g 1039
+g 1042
+g 1056
+g 1059
+g 1062
+g 1065
+g 1078
+g 1081
+g 1094
+g 1109
+g 1112
+g 1143
+g 1156
+g 1159
+g 1175
+g 1205

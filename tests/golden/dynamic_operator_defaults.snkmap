@@ -3,22 +3,6 @@ file dynamic_operator_defaults.cppm dynamic_operator_defaults.py
 26 7 class Money:
 57 24 class Coin(Money):
 78 33 class Point:
-g 119
-120 33 class Point:
-g 123
-124 33 class Point:
-g 128
-129 33 class Point:
-g 133
-134 33 class Point:
-g 137
-138 33 class Point:
-g 157
-158 33 class Point:
-g 162
-163 33 class Point:
-g 184
-185 33 class Point:
 file dynamic_operator_defaults.impl.cpp dynamic_operator_defaults.py
 25 8 def __init__(self, n):
 27 9 self.n = n
@@ -56,3 +40,19 @@ f 179 184 36 __add__
 f 188 238 40 main
 241 48 main()
 f 242 246 1 <module>
+g 315
+316 48 main()
+g 319
+320 48 main()
+g 324
+325 48 main()
+g 329
+330 48 main()
+g 333
+334 48 main()
+g 352
+353 48 main()
+g 357
+358 48 main()
+g 378
+379 48 main()

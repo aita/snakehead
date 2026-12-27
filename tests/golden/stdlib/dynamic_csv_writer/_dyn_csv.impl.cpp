@@ -29,7 +29,8 @@ import csv._writer;
 namespace snk::_dyn_csv {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::StopIteration, py::ValueError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::StopIteration, py::ValueError, py::list,
+        py::str;
 
 // L16: def __init__(self, made):
 SNK_SMALL void _writer::init_(Any made)
@@ -513,5 +514,258 @@ const py::GcType DictWriter::gc_type{sizeof(DictWriter), &py::trace_object<DictW
 const py::Descriptor DictWriter::descriptor{"csv.DictWriter", nullptr, &DictWriter::gc_type, "csv",
         py::type_id("csv", "DictWriter"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<DictWriter>};
+// the names of class _writer for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dynp_writer_fields_[] = {
+    py::dyn::any_field("_snk_made",
+        [](Object* o) -> Any* { return &static_cast<_writer*>(o)->_snk_made; }),
+};
+static const py::dyn::Param snk_dynp_writer_params0_[] = {{"made", 0, false}};
+static const py::dyn::Param snk_dynp_writer_params1_[] = {{"row", 1, false}};
+static const py::dyn::Param snk_dynp_writer_params2_[] = {{"rows", 1, false}};
+static const py::dyn::Method snk_dynp_writer_methods_[] = {
+    {"__init__", snk_dynp_writer_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<_writer*>(o)->init_(a[0]);
+        return Any(); }},
+    {"writerow", snk_dynp_writer_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<_writer*>(o)->writerow(a[0]); }},
+    {"writerows", snk_dynp_writer_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<_writer*>(o)->writerows(a[0]); return Any(); }},
+};
+static const py::dyn::Param snk_dynp_writer_init_[] = {{"made", 0, false}};
+static const py::dyn::ClassTable snk_dynp_writer_{&_writer::descriptor, snk_dynp_writer_fields_, 1,
+        snk_dynp_writer_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<_writer*>(o)->dyn_attrs_; },
+        snk_dynp_writer_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<_writer>(), a[0]))); },
+        "_writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<_writer>};
+static const bool snk_dynp_writer_registered_ = py::dyn::register_class(&snk_dynp_writer_);
+// the names of class DictReader for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DictReader_fields_[] = {
+    py::dyn::any_field("_fieldnames",
+        [](Object* o) -> Any* { return &static_cast<DictReader*>(o)->_fieldnames; }),
+    py::dyn::any_field("restkey",
+        [](Object* o) -> Any* { return &static_cast<DictReader*>(o)->restkey; }),
+    py::dyn::any_field("restval",
+        [](Object* o) -> Any* { return &static_cast<DictReader*>(o)->restval; }),
+    py::dyn::any_field("reader",
+        [](Object* o) -> Any* { return &static_cast<DictReader*>(o)->reader; }),
+    py::dyn::any_field("line_num",
+        [](Object* o) -> Any* { return &static_cast<DictReader*>(o)->line_num; }),
+};
+static const py::dyn::Param snk_dyn_DictReader_params0_[] =
+        {{"f", 0, false}, {"fieldnames", 0, true}, {"restkey", 0, true}, {"restval", 0, true},
+        {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true},
+        {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true},
+        {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::Method snk_dyn_DictReader_methods_[] = {
+    {"__init__", snk_dyn_DictReader_params0_, 13,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<std::variant<::snk::csv::_core::Dialect*, str>>(
+        std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"})
+        : py::dyn::to_union<std::variant<::snk::csv::_core::Dialect*, str>>(a[4], "Dialect | str"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[5], "str | None"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[6], "str | None"));
+        const auto a7_ = (py::dyn::missing(a[7])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[7], "str | None"));
+        const auto a8_ = (py::dyn::missing(a[8])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[8], "bool | None"));
+        const auto a9_ = (py::dyn::missing(a[9])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[9], "bool | None"));
+        const auto a10_ = (py::dyn::missing(a[10])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[10], "str | None"));
+        const auto a11_ = (py::dyn::missing(a[11])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[11], "int | None"));
+        const auto a12_ = (py::dyn::missing(a[12])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[12], "bool | None")); if (py::raised()) return Any();
+        static_cast<DictReader*>(o)->init_(a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
+        a11_, a12_); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<DictReader*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<DictReader*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Field snk_dyn_DictReader_attrs_[] = {
+    {"fieldnames", [](Object* o) -> Any { return static_cast<DictReader*>(o)->fieldnames(); },
+        &py::dyn::property_set, false, nullptr, nullptr,
+        [](Object* o, const Any& v) { const auto x_ = v;
+        if (!py::raised()) static_cast<DictReader*>(o)->snk_h_set_fieldnames(x_); }},
+};
+static const py::dyn::Param snk_dyn_DictReader_init_[] =
+        {{"f", 0, false}, {"fieldnames", 0, true}, {"restkey", 0, true}, {"restval", 0, true},
+        {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true},
+        {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true},
+        {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::ClassTable snk_dyn_DictReader_{&DictReader::descriptor,
+        snk_dyn_DictReader_fields_, 5, snk_dyn_DictReader_methods_, 3, snk_dyn_DictReader_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<DictReader*>(o)->dyn_attrs_; },
+        snk_dyn_DictReader_init_, 13,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(Any()) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<std::variant<::snk::csv::_core::Dialect*, str>>(
+        std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"})
+        : py::dyn::to_union<std::variant<::snk::csv::_core::Dialect*, str>>(a[4], "Dialect | str"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[5], "str | None"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[6], "str | None"));
+        const auto a7_ = (py::dyn::missing(a[7])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[7], "str | None"));
+        const auto a8_ = (py::dyn::missing(a[8])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[8], "bool | None"));
+        const auto a9_ = (py::dyn::missing(a[9])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[9], "bool | None"));
+        const auto a10_ = (py::dyn::missing(a[10])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[10], "str | None"));
+        const auto a11_ = (py::dyn::missing(a[11])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[11], "int | None"));
+        const auto a12_ = (py::dyn::missing(a[12])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[12], "bool | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<DictReader>(), a[0], a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_,
+        a10_, a11_, a12_))); }, "DictReader.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DictReader>};
+static const bool snk_dyn_DictReader_registered_ = py::dyn::register_class(&snk_dyn_DictReader_);
+// the names of class DictWriter for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_DictWriter_fields_[] = {
+    py::dyn::any_field("fieldnames",
+        [](Object* o) -> Any* { return &static_cast<DictWriter*>(o)->fieldnames; }),
+    py::dyn::any_field("restval",
+        [](Object* o) -> Any* { return &static_cast<DictWriter*>(o)->restval; }),
+    py::dyn::any_field("extrasaction",
+        [](Object* o) -> Any* { return &static_cast<DictWriter*>(o)->extrasaction; }),
+    py::dyn::any_field("writer",
+        [](Object* o) -> Any* { return &static_cast<DictWriter*>(o)->writer; }),
+};
+static const py::dyn::Param snk_dyn_DictWriter_params0_[] =
+        {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true},
+        {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true},
+        {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true},
+        {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::Param snk_dyn_DictWriter_params2_[] = {{"rowdict", 0, false}};
+static const py::dyn::Param snk_dyn_DictWriter_params3_[] = {{"rowdict", 0, false}};
+static const py::dyn::Param snk_dyn_DictWriter_params4_[] = {{"rowdicts", 0, false}};
+static const py::dyn::Method snk_dyn_DictWriter_methods_[] = {
+    {"__init__", snk_dyn_DictWriter_params0_, 13,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(str("raise"))) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<std::variant<::snk::csv::_core::Dialect*, str>>(
+        std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"})
+        : py::dyn::to_union<std::variant<::snk::csv::_core::Dialect*, str>>(a[4], "Dialect | str"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[5], "str | None"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[6], "str | None"));
+        const auto a7_ = (py::dyn::missing(a[7])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[7], "str | None"));
+        const auto a8_ = (py::dyn::missing(a[8])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[8], "bool | None"));
+        const auto a9_ = (py::dyn::missing(a[9])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[9], "bool | None"));
+        const auto a10_ = (py::dyn::missing(a[10])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[10], "str | None"));
+        const auto a11_ = (py::dyn::missing(a[11])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[11], "int | None"));
+        const auto a12_ = (py::dyn::missing(a[12])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[12], "bool | None")); if (py::raised()) return Any();
+        static_cast<DictWriter*>(o)->init_(a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_, a10_,
+        a11_, a12_); return Any(); }},
+    {"writeheader", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<DictWriter*>(o)->writeheader(); }},
+    {"_dict_to_list", snk_dyn_DictWriter_params2_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<DictWriter*>(o)->_dict_to_list(a[0]); }},
+    {"writerow", snk_dyn_DictWriter_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<DictWriter*>(o)->writerow(a[0]); }},
+    {"writerows", snk_dyn_DictWriter_params4_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<DictWriter*>(o)->writerows(a[0]); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_DictWriter_init_[] =
+        {{"f", 0, false}, {"fieldnames", 0, false}, {"restval", 0, true}, {"extrasaction", 0, true},
+        {"dialect", 0, true}, {"delimiter", 2, true}, {"quotechar", 2, true},
+        {"escapechar", 2, true}, {"doublequote", 2, true}, {"skipinitialspace", 2, true},
+        {"lineterminator", 2, true}, {"quoting", 2, true}, {"strict", 2, true}};
+static const py::dyn::ClassTable snk_dyn_DictWriter_{&DictWriter::descriptor,
+        snk_dyn_DictWriter_fields_, 4, snk_dyn_DictWriter_methods_, 5, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<DictWriter*>(o)->dyn_attrs_; },
+        snk_dyn_DictWriter_init_, 13,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str(""))) : a[2]);
+        const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(str("raise"))) : a[3]);
+        const auto a4_ = (py::dyn::missing(a[4])
+        ? static_cast<std::variant<::snk::csv::_core::Dialect*, str>>(
+        std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"})
+        : py::dyn::to_union<std::variant<::snk::csv::_core::Dialect*, str>>(a[4], "Dialect | str"));
+        const auto a5_ = (py::dyn::missing(a[5])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[5], "str | None"));
+        const auto a6_ = (py::dyn::missing(a[6])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[6], "str | None"));
+        const auto a7_ = (py::dyn::missing(a[7])
+        ? static_cast<Optional<str>>(Optional<str>{py::some, ""})
+        : py::dyn::to_union<Optional<str>>(a[7], "str | None"));
+        const auto a8_ = (py::dyn::missing(a[8])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[8], "bool | None"));
+        const auto a9_ = (py::dyn::missing(a[9])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[9], "bool | None"));
+        const auto a10_ = (py::dyn::missing(a[10])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[10], "str | None"));
+        const auto a11_ = (py::dyn::missing(a[11])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[11], "int | None"));
+        const auto a12_ = (py::dyn::missing(a[12])
+        ? static_cast<Optional<bool>>(Optional<bool>{py::nothing})
+        : py::dyn::to_union<Optional<bool>>(a[12], "bool | None")); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<DictWriter>(), a[0], a[1], a2_, a3_, a4_, a5_, a6_, a7_, a8_, a9_,
+        a10_, a11_, a12_))); }, "DictWriter.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<DictWriter>};
+static const bool snk_dyn_DictWriter_registered_ = py::dyn::register_class(&snk_dyn_DictWriter_);
 
 }  // namespace snk::_dyn_csv

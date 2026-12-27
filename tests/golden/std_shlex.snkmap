@@ -3,40 +3,6 @@ file shlex.cppm ../../stdlib/shlex.py
 52 27 class _Text:
 76 50 class _NoInput:
 99 63 class shlex:
-g 201
-202 63 class shlex:
-g 204
-205 63 class shlex:
-g 207
-208 63 class shlex:
-g 210
-211 63 class shlex:
-g 227
-228 63 class shlex:
-g 230
-231 63 class shlex:
-g 233
-234 63 class shlex:
-g 300
-301 63 class shlex:
-g 309
-310 63 class shlex:
-g 313
-314 63 class shlex:
-g 319
-320 63 class shlex:
-g 322
-323 63 class shlex:
-g 325
-326 63 class shlex:
-g 328
-329 63 class shlex:
-g 331
-332 63 class shlex:
-g 340
-341 63 class shlex:
-g 343
-344 63 class shlex:
 file shlex.impl.cpp ../../stdlib/shlex.py
 43 30 def __init__(self, text):
 45 31 self.text = text
@@ -315,6 +281,23 @@ l 1911 1917
 1998 371 return s
 2001 375 return "'" + s.replace("'", "'\"'\"'") + "'"
 2005 0 
+g 2094
+g 2097
+g 2100
+g 2103
+g 2119
+g 2122
+g 2125
+g 2191
+g 2200
+g 2204
+g 2210
+g 2213
+g 2216
+g 2219
+g 2222
+g 2231
+g 2234
 file std_shlex.cppm std_shlex.py
 0 41 main()
 file std_shlex.impl.cpp std_shlex.py

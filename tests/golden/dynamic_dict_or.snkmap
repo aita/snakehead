@@ -2,14 +2,6 @@ snakehead-sourcemap 1
 file dynamic_dict_or.cppm dynamic_dict_or.py
 27 7 class P:
 40 12 class K:
-g 111
-112 12 class K:
-g 115
-116 12 class K:
-g 118
-119 12 class K:
-g 121
-122 12 class K:
 file dynamic_dict_or.impl.cpp dynamic_dict_or.py
 31 13 def __init__(self, x):
 35 14 self.x = x
@@ -68,3 +60,7 @@ f 110 282 36 main
 293 69 main()
 f 286 294 1 <module>
 298 0 
+g 372
+g 376
+g 379
+g 382

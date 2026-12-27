@@ -24,7 +24,7 @@ import snakehead;
 namespace snk::dynamic_list_items_stored {
 
 namespace py = snakehead;
-using py::Any, py::IndexError, py::Int, py::TypeError, py::list, py::str;
+using py::Any, py::IndexError, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_list_items_stored.py";
 
@@ -268,5 +268,27 @@ void Node::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Node, "Node", "__main__");
+// the names of class Node for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Node_fields_[] = {
+    {"k", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->k); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Node*>(o)->k = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Node_params0_[] = {{"k", 0, false}};
+static const py::dyn::Method snk_dyn_Node_methods_[] = {
+    {"__init__", snk_dyn_Node_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
+        static_cast<Node*>(o)->init_(a0_); return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Node_init_[] = {{"k", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Node_{&Node::descriptor, snk_dyn_Node_fields_, 1,
+        snk_dyn_Node_methods_, 1, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Node*>(o)->dyn_attrs_; }, snk_dyn_Node_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Node>(), a0_))); },
+        "Node.__init__", 0, nullptr, 0, &py::dyn::clone_object<Node>};
+static const bool snk_dyn_Node_registered_ = py::dyn::register_class(&snk_dyn_Node_);
 
 }  // namespace snk::dynamic_list_items_stored

@@ -18,7 +18,7 @@ import snakehead;
 namespace snk::dynamic_default_calls_later {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::list, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 // L10: def helper(s):
 SNK_SMALL Int helper(Any s)
@@ -188,5 +188,12 @@ void C::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(C, "C", "__main__");
+// the names of class C for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::ClassTable snk_dyn_C_{&C::descriptor, nullptr, 0, nullptr, 0, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<C*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<C>())); }, "C", 0, nullptr, 0,
+        &py::dyn::clone_object<C>};
+static const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 }  // namespace snk::dynamic_default_calls_later

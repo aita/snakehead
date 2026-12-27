@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_namedtuple_class {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::Object, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_namedtuple_class.py";
 
@@ -455,5 +456,58 @@ void lambda_closure_10::trace_fields(py::Tracer& t) const
 }
 
 void lambda_closure_11::trace_fields(py::Tracer&) const {}
+
+// the names of class Q for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Q_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->a); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Q*>(o)->a = py::stored<Int>(o, x); }, true},
+    {"b", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->b); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Q*>(o)->b = py::stored<str>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_Q_params0_[] = {{"iterable", 0, false}};
+static const py::dyn::Method snk_dyn_Q_methods_[] = {
+    {"_make", snk_dyn_Q_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Q*>(o)->_make(a[0]); }, true},
+};
+static const py::dyn::Field snk_dyn_Q_attrs_[] = {
+    {"_fields", [](Object* ) -> Any { return dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields;
+        },
+        [](Object* , const Any& v) { dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_namedtuple_class::snk_u_Zudyncls_QZd_Zufields},
+};
+static const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}, {"b", 0, true}};
+static const py::dyn::DataField snk_dyn_Q_data_[] = {
+    {"a", 15},
+    {"b", 15},
+};
+static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 2,
+        snk_dyn_Q_methods_, 1, snk_dyn_Q_attrs_, 1, nullptr, snk_dyn_Q_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<str>("b") : py::dyn::to_str(a[1]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Q>(), a0_, a1_))); },
+        "Q.__new__", 51, snk_dyn_Q_data_, 2, &py::dyn::clone_object<Q>};
+static const bool snk_dyn_Q_registered_ = py::dyn::register_class(&snk_dyn_Q_);
+// the names of class F for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_F_fields_[] = {
+    {"x", [](Object* o) -> Any { return py::box(static_cast<F*>(o)->x); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<F*>(o)->x = py::stored<Int>(o, x); }, true},
+};
+static const py::dyn::Param snk_dyn_F_init_[] = {{"x", 0, false}};
+static const py::dyn::DataField snk_dyn_F_data_[] = {
+    {"x", 15},
+};
+static const py::dyn::ClassTable snk_dyn_F_{&F::descriptor, snk_dyn_F_fields_, 1, nullptr, 0,
+        nullptr, 0, nullptr, snk_dyn_F_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<F>(), a0_))); },
+        "F.__init__", 167, snk_dyn_F_data_, 1, &py::dyn::clone_object<F>};
+static const bool snk_dyn_F_registered_ = py::dyn::register_class(&snk_dyn_F_);
 
 }  // namespace snk::dynamic_namedtuple_class

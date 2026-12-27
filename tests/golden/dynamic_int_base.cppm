@@ -60,17 +60,4 @@ void snk_h_init();
 // L0: def number(s, b):
 void snk_h_start();
 
-// the names of class Two for dynamic code (snakehead::dyn::ClassTable)
-inline const py::dyn::Method snk_dyn_Two_methods_[] = {
-    {"__index__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Two*>(o)->snk_u_ZuZuindex_Zu()); }},
-};
-inline const py::dyn::ClassTable snk_dyn_Two_{&Two::descriptor, nullptr, 0, snk_dyn_Two_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Two*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<Two>())); }, "Two", 0, nullptr, 0,
-        &py::dyn::clone_object<Two>};
-inline const bool snk_dyn_Two_registered_ = py::dyn::register_class(&snk_dyn_Two_);
-
 }  // namespace snk::dynamic_int_base

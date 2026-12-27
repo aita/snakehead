@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_getattr_names {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_getattr_names.py";
 
@@ -192,5 +192,28 @@ void getattr_closure_1::trace_fields(py::Tracer&) const {}
 void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+// the names of class O for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_O_fields_[] = {
+    {"a", [](Object* o) -> Any { return py::box(Int(static_cast<O*>(o)->a)); }, nullptr, true},
+};
+static const py::dyn::Method snk_dyn_O_methods_[] = {
+    {"__init__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<O*>(o)->init_();
+        return Any(); }},
+};
+static const py::dyn::Field snk_dyn_O_attrs_[] = {
+    {"x", [](Object* ) -> Any { return dynamic_getattr_names::snk_u_Zudyncls_OZd_x; },
+        [](Object* , const Any& v) { dynamic_getattr_names::snk_u_Zudyncls_OZd_x =
+        py::stored_global<Any>(v); }, false, nullptr, nullptr, nullptr, nullptr,
+        &dynamic_getattr_names::snk_u_Zudyncls_OZd_x},
+};
+static const py::dyn::ClassTable snk_dyn_O_{&O::descriptor, snk_dyn_O_fields_, 1,
+        snk_dyn_O_methods_, 1, snk_dyn_O_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<O*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<O>()))); },
+        "O.__init__", 0, nullptr, 0, &py::dyn::clone_object<O>};
+static const bool snk_dyn_O_registered_ = py::dyn::register_class(&snk_dyn_O_);
 
 }  // namespace snk::dynamic_getattr_names

@@ -35,8 +35,8 @@ import snakehead;
 namespace snk::shlex {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::NotImplementedError, py::Optional, py::RuntimeError, py::StopIteration,
-        py::ValueError, py::bytes, py::list, py::none, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Object, py::Optional, py::RuntimeError,
+        py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // L30: def __init__(self, text):
@@ -2082,5 +2082,179 @@ const py::GcType shlex::gc_type{sizeof(shlex), &py::trace_object<shlex>, nullptr
 const py::Descriptor shlex::descriptor{"shlex.shlex", nullptr, &shlex::gc_type, "shlex",
         py::type_id("shlex", "shlex"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<shlex>};
+// the names of class _Text for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Text_p_fields_[] = {
+    py::dyn::any_field("text", [](Object* o) -> Any* { return &static_cast<Text_*>(o)->text; }),
+    py::dyn::any_field("pos", [](Object* o) -> Any* { return &static_cast<Text_*>(o)->pos; }),
+};
+static const py::dyn::Param snk_dyn_Text_p_params0_[] = {{"text", 0, false}};
+static const py::dyn::Param snk_dyn_Text_p_params1_[] = {{"size", 0, false}};
+static const py::dyn::Method snk_dyn_Text_p_methods_[] = {
+    {"__init__", snk_dyn_Text_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Text_*>(o)->init_(a[0]);
+        return Any(); }},
+    {"read", snk_dyn_Text_p_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Text_*>(o)->read(a[0]); }},
+    {"readline", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Text_*>(o)->readline(); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Text_*>(o)->close();
+        return Any(); }},
+};
+static const py::dyn::Param snk_dyn_Text_p_init_[] = {{"text", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Text_p_{&Text_::descriptor, snk_dyn_Text_p_fields_, 2,
+        snk_dyn_Text_p_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<Text_*>(o)->dyn_attrs_; }, snk_dyn_Text_p_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Text_>(), a[0]))); },
+        "_Text.__init__", 0, nullptr, 0, &py::dyn::clone_object<Text_>};
+static const bool snk_dyn_Text_p_registered_ = py::dyn::register_class(&snk_dyn_Text_p_);
+// the names of class _NoInput for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_NoInput_p_params0_[] = {{"size", 0, false}};
+static const py::dyn::Method snk_dyn_NoInput_p_methods_[] = {
+    {"read", snk_dyn_NoInput_p_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NoInput_*>(o)->read(a[0]);
+        return Any(); }},
+    {"readline", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NoInput_*>(o)->readline();
+        return Any(); }},
+    {"close", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<NoInput_*>(o)->close();
+        return Any(); }},
+};
+static const py::dyn::ClassTable snk_dyn_NoInput_p_{&NoInput_::descriptor, nullptr, 0,
+        snk_dyn_NoInput_p_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<NoInput_*>(o)->dyn_attrs_; }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<NoInput_>())); }, "_NoInput", 0,
+        nullptr, 0, &py::dyn::clone_object<NoInput_>};
+static const bool snk_dyn_NoInput_p_registered_ = py::dyn::register_class(&snk_dyn_NoInput_p_);
+// the names of class shlex for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_shlex_fields_[] = {
+    py::dyn::any_field("instream",
+        [](Object* o) -> Any* { return &static_cast<shlex*>(o)->instream; }),
+    py::dyn::any_field("infile", [](Object* o) -> Any* { return &static_cast<shlex*>(o)->infile; }),
+    py::dyn::any_field("posix", [](Object* o) -> Any* { return &static_cast<shlex*>(o)->posix; }),
+    py::dyn::any_field("eof", [](Object* o) -> Any* { return &static_cast<shlex*>(o)->eof; }),
+    {"commenters", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->commenters); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->commenters = py::stored<str>(o, x); }, true},
+    {"wordchars", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->wordchars); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->wordchars = py::stored<str>(o, x); }, true},
+    {"whitespace", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->whitespace); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->whitespace = py::stored<str>(o, x); }, true},
+    {"whitespace_split",
+        [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->whitespace_split); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_bool(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->whitespace_split = x; }, true},
+    {"quotes", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->quotes); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->quotes = py::stored<str>(o, x); }, true},
+    {"escape", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->escape); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->escape = py::stored<str>(o, x); }, true},
+    {"escapedquotes", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->escapedquotes);
+        }, [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v);
+        if (py::raised()) return; static_cast<shlex*>(o)->escapedquotes = py::stored<str>(o, x); },
+        true},
+    py::dyn::any_field("state", [](Object* o) -> Any* { return &static_cast<shlex*>(o)->state_; }),
+    py::dyn::any_field("pushback",
+        [](Object* o) -> Any* { return &static_cast<shlex*>(o)->pushback; }),
+    {"lineno", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->lineno); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->lineno = py::stored<Int>(o, x); }, true},
+    {"debug", [](Object* o) -> Any { return py::box(static_cast<shlex*>(o)->debug); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<shlex*>(o)->debug = py::stored<Int>(o, x); }, true},
+    py::dyn::any_field("token", [](Object* o) -> Any* { return &static_cast<shlex*>(o)->token; }),
+    py::dyn::any_field("filestack",
+        [](Object* o) -> Any* { return &static_cast<shlex*>(o)->filestack; }),
+    py::dyn::any_field("source", [](Object* o) -> Any* { return &static_cast<shlex*>(o)->source; }),
+    py::dyn::any_field("_punctuation_chars",
+        [](Object* o) -> Any* { return &static_cast<shlex*>(o)->_punctuation_chars; }),
+};
+static const py::dyn::Param snk_dyn_shlex_params0_[] =
+        {{"instream", 0, true}, {"infile", 0, true}, {"posix", 0, true},
+        {"punctuation_chars", 0, true}};
+static const py::dyn::Param snk_dyn_shlex_params1_[] = {{"tok", 0, false}};
+static const py::dyn::Param snk_dyn_shlex_params2_[] =
+        {{"newstream", 0, false}, {"newfile", 0, true}};
+static const py::dyn::Param snk_dyn_shlex_params6_[] = {{"newfile", 0, false}};
+static const py::dyn::Param snk_dyn_shlex_params7_[] = {{"infile", 0, true}, {"lineno", 0, true}};
+static const py::dyn::Method snk_dyn_shlex_methods_[] = {
+    {"__init__", snk_dyn_shlex_params0_, 4,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(false)) : a[3]);
+        if (py::raised()) return Any(); static_cast<shlex*>(o)->init_(a0_, a1_, a2_, a3_);
+        return Any(); }},
+    {"push_token", snk_dyn_shlex_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<shlex*>(o)->push_token(a0_); return Any(); }},
+    {"push_source", snk_dyn_shlex_params2_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None")); if (py::raised()) return Any();
+        static_cast<shlex*>(o)->push_source(a[0], a1_); return Any(); }},
+    {"pop_source", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<shlex*>(o)->pop_source();
+        return Any(); }},
+    {"get_token", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<shlex*>(o)->get_token()); }},
+    {"read_token", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<shlex*>(o)->read_token()); }},
+    {"sourcehook", snk_dyn_shlex_params6_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<shlex*>(o)->sourcehook(a[0]); }},
+    {"error_leader", snk_dyn_shlex_params7_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[0], "str | None"));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<Int>>(Optional<Int>{py::nothing})
+        : py::dyn::to_union<Optional<Int>>(a[1], "int | None")); if (py::raised()) return Any();
+        return py::box(static_cast<shlex*>(o)->error_leader(a0_, a1_)); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<shlex*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<shlex*>(o)->snk_u_ZuZunext_Zu()); }},
+};
+static const py::dyn::Field snk_dyn_shlex_attrs_[] = {
+    {"punctuation_chars", [](Object* o) -> Any { return static_cast<shlex*>(o)->punctuation_chars();
+        }, &py::dyn::property_set},
+};
+static const py::dyn::Param snk_dyn_shlex_init_[] =
+        {{"instream", 0, true}, {"infile", 0, true}, {"posix", 0, true},
+        {"punctuation_chars", 0, true}};
+static const py::dyn::ClassTable snk_dyn_shlex_{&shlex::descriptor, snk_dyn_shlex_fields_, 19,
+        snk_dyn_shlex_methods_, 10, snk_dyn_shlex_attrs_, 1,
+        [](Object* o) -> Any* { return &static_cast<shlex*>(o)->dyn_attrs_; }, snk_dyn_shlex_init_,
+        4,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); const auto a3_ =
+        (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(false)) : a[3]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<shlex>(), a0_, a1_, a2_, a3_))); }, "shlex.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<shlex>};
+static const bool snk_dyn_shlex_registered_ = py::dyn::register_class(&snk_dyn_shlex_);
 
 }  // namespace snk::shlex

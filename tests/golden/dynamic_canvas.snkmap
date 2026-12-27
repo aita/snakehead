@@ -1,18 +1,6 @@
 snakehead-sourcemap 1
 file dynamic_canvas.cppm dynamic_canvas.py
 29 11 class Canvas:
-g 121
-122 11 class Canvas:
-g 130
-131 11 class Canvas:
-g 137
-138 11 class Canvas:
-g 144
-145 11 class Canvas:
-g 153
-154 11 class Canvas:
-g 162
-163 11 class Canvas:
 file dynamic_canvas.impl.cpp dynamic_canvas.py
 28 12 def __init__(self, w=W, h=H):
 32 13 self.w = w
@@ -92,3 +80,9 @@ f 196 262 79 main
 280 93 main()
 f 266 281 1 <module>
 285 0 
+g 356
+g 365
+g 372
+g 379
+g 388
+g 397
