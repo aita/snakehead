@@ -178,9 +178,9 @@ SNK_SMALL Any IntEnum::snk_u_ZuZuabs_Zu()
     // L118: return abs(self._value_)
     SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 118);
             SNK_ROOTS_IN(py::ctx(), this);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "",
-            {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_")});
-            SNK_CHECK(118);
+    Any tmp_1 =
+            py::dyn::absolute(py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1,
+            "_value_"));  SNK_CHECK(118);
     return tmp_1;
 }
 
@@ -2638,9 +2638,7 @@ Any own(Any x)
             or_1 = py::any_is_list(x);
         }
         if (!or_1) {
-            bool tmp_2 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {x, py::box(str("tuple"))}));  SNK_CHECK(71);
+            bool tmp_2 = py::dyn::is_tuple_value(x);  SNK_CHECK(71);
             or_1 = tmp_2;
         }
         if (!or_1) {

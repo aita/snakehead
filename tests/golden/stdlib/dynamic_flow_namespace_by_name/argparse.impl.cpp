@@ -4070,15 +4070,14 @@ Any color_option_strings_closure_2::operator()(Any strings)
 // L622: def format(tuple_size):
 Any format_closure_3::operator()(Any tuple_size)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), tuple_size);
+    SNK_LIB_FRAME(Any);
 
     // L623: if isinstance(result, tuple):
     //           return result
     //       else:
     //           return (result, ) * tuple_size
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {result->value, py::box(str("tuple"))}));  SNK_CHECK(623);
+    bool tmp_1 = py::dyn::is_tuple_value(result->value);  SNK_CHECK(623);
+            SNK_ROOTS_IN(py::ctx(), tuple_size);
     if (tmp_1) {
         return result->value;
     } else {
@@ -10204,9 +10203,7 @@ Any _get_action_name(Any argument)
                         SNK_KEEP(metavar); SNK_CHECK(776);
                 // L777: if not isinstance(metavar, tuple):
                 //           return metavar
-                bool tmp_7 = py::dyn::as_bool(
-                        py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                        {metavar, py::box(str("tuple"))}));  SNK_CHECK(777);
+                bool tmp_7 = py::dyn::is_tuple_value(metavar);  SNK_CHECK(777);
                 if (!tmp_7) {
                     return metavar;
                 }

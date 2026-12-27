@@ -290,9 +290,7 @@ Any mt(Any v)
     // L159: [x, *r]
     bool or_1 = py::any_is_list(v);  SNK_GC();
     if (!or_1) {
-        bool tmp_1 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {v, py::box(str("tuple"))}));  SNK_CHECK_GC(159);
+        bool tmp_1 = py::dyn::is_tuple_value(v);  SNK_CHECK(159);
         or_1 = tmp_1;
     }
     if (!or_1) {
@@ -1267,13 +1265,12 @@ Any lambda_closure_58::operator()()
 
 Any lambda_closure_59::operator()()
 {
-    SNK_DEF("<lambda>", 185, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 185, Any);
 
     // L185: abs(a)
     SNK_REQUIRE(py::var_is_set(dynamic_array_ops::snk_h_set_a, py::FaultKind::NameError,
             "name 'a' is not defined"), 185);  SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(26), "", {dynamic_array_ops::a});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(185);
+    Any tmp_1 = py::dyn::absolute(dynamic_array_ops::a);  SNK_CHECK(185);
     return tmp_1;
 }
 

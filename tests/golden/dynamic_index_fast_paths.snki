@@ -1,0 +1,34 @@
+snakehead-interface 1
+module dynamic_index_fast_paths (dynamic_index_fast_paths.py)
+imports _dyn_builtins
+class Rows: heap
+  field data: Any
+  def __init__(w: int, h: int) -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate
+  def __getitem__(at: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
+  def __setitem__(at: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at, v
+class Below(Rows): heap
+class Two: heap
+  def __getitem__(at: Any, more: Any) -> tuple[Any, Any]: noalloc; escapes at, more
+class Raises: heap
+  def __getitem__(at: Any) -> None: may raise KeyError, RecursionError; noalloc; escapes at
+class Bare: heap
+class Pair: heap dataclass frozen
+  field a: int
+  field b: int
+  dataclass eq repr; init(a: int, b: int)
+  def total() -> int: may allocate
+class Sized: heap
+  def __abs__() -> str: noalloc
+class Point: heap dataclass frozen
+  field x: Any
+  field y: Any
+  dataclass eq repr; init(x: Any, y: Any)
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+def attempt(f: Any, _dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes f, _dyn_args
+def item(a: Any, k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, k
+def put(a: Any, k: Any, v: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, k, v
+def is_tuple(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def absolute(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $init() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
+cpp-interface 18bfac7480dccf1b9dd997040c4d89e2

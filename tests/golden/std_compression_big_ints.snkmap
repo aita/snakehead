@@ -2413,49 +2413,49 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 940 426 for key, value in options.items():
 944 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
 948 431 given = zstd_dict
-955 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-969 433 given = zstd_dict[0]
-972 434 how = zstd_dict[1]
-977 435 if not isinstance(given, ZstdDict):
-979 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-983 437 _raise(_load_dict(stream, given._snk_dict, how))
-995 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-1000 607 """Return Zstandard compressed *data* as bytes.
-1004 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1009 619 return comp.compress(data, mode=2)
-1018 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1025 623 """Decompress one or more frames of Zstandard compressed *data*.
-1026 632 results: list[bytes] = []
-1027 633 while True:
-1029 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1033 635 results.append(decomp.decompress(data))
-1040 636 if not decomp.eof:
-1047 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1052 638 data = decomp.unused_data
-1056 639 if not data:
-1057 640 break
-1061 641 return b"".join(results)
-1068 367 def bounds(self) -> tuple[int, int]:
-1073 372 return _bounds(self.value, True)
-1081 380 def bounds(self) -> tuple[int, int]:
-1086 385 return _bounds(self.value, False)
-1091 0 
-1096 150 zstd_version: str = _version()
-1100 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1107 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1112 0 
-g 1225
-g 1230
-g 1270
-g 1276
-g 1279
-g 1323
-g 1338
-g 1343
-g 1349
-g 1354
-g 1417
-g 1429
+953 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+967 433 given = zstd_dict[0]
+970 434 how = zstd_dict[1]
+975 435 if not isinstance(given, ZstdDict):
+977 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+981 437 _raise(_load_dict(stream, given._snk_dict, how))
+993 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+998 607 """Return Zstandard compressed *data* as bytes.
+1002 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1007 619 return comp.compress(data, mode=2)
+1016 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1023 623 """Decompress one or more frames of Zstandard compressed *data*.
+1024 632 results: list[bytes] = []
+1025 633 while True:
+1027 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1031 635 results.append(decomp.decompress(data))
+1038 636 if not decomp.eof:
+1045 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1050 638 data = decomp.unused_data
+1054 639 if not data:
+1055 640 break
+1059 641 return b"".join(results)
+1066 367 def bounds(self) -> tuple[int, int]:
+1071 372 return _bounds(self.value, True)
+1079 380 def bounds(self) -> tuple[int, int]:
+1084 385 return _bounds(self.value, False)
+1089 0 
+1094 150 zstd_version: str = _version()
+1098 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1105 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1110 0 
+g 1223
+g 1228
+g 1268
+g 1274
+g 1277
+g 1321
+g 1336
+g 1341
+g 1347
+g 1352
+g 1415
+g 1427
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 81 56 class ZstdFile(CompressedFile):

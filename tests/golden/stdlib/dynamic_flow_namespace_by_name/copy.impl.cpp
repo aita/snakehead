@@ -1010,9 +1010,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
             //           state, slotstate = state
             //       else:
             //           slotstate = None
-            bool tmp_10 = py::dyn::as_bool(
-                    py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {state_, py::box(str("tuple"))}));  SNK_CHECK_GC(254);
+            bool tmp_10 = py::dyn::is_tuple_value(state_);  SNK_CHECK(254);
             bool and_1 = tmp_10;
             if (and_1) {
                 Int tmp_11 = py::dyn::len(state_);  SNK_CHECK(254);

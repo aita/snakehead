@@ -947,14 +947,12 @@ void _set_dict(Any stream, Any zstd_dict, Int how)
 
     Any given = py::dyn::unbound();
     given = zstd_dict;
-            SNK_ROOTS_IN(py::ctx(), stream, zstd_dict, how, given, (Int) tmp_2, (Any) tmp_3,
-                    (ZstdDict*) tmp_6);
     // L432: if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
     //           given = zstd_dict[0]
     //           how = zstd_dict[1]
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {zstd_dict, py::box(str("tuple"))}));  SNK_CHECK(432);
+    bool tmp_1 = py::dyn::is_tuple_value(zstd_dict);  SNK_CHECK(432);
+            SNK_ROOTS_IN(py::ctx(), stream, zstd_dict, how, given, (Int) tmp_2, (Any) tmp_3,
+                    (ZstdDict*) tmp_6);
     if (tmp_1) {
         Int tmp_2 = py::dyn::len(zstd_dict);  SNK_KEEP(tmp_2); SNK_CHECK(432);
         if (tmp_2 == 2) {

@@ -609,14 +609,12 @@ Any asked(Any x)
     SNK_DEF("asked", 41, Any);
 
     Any answers = py::dyn::unbound();
+    // L42: answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x,
+    //         set), isinstance(x, frozenset)]
+    bool tmp_1 = py::dyn::is_tuple_value(x);  SNK_CHECK(42);
             SNK_ROOTS(x, answers, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) tmp_9,
                     (Any) tmp_11, (Any) tmp_13, (Any) tmp_15, (Any) tmp_17, (Any) tmp_19,
                     (list<str>) comp, (Any) a, (py::dyn::Loop) loop_1, (Int) value_1, (str) item_1);
-    // L42: answers = [isinstance(x, tuple), isinstance(x, dict), isinstance(x, list), isinstance(x,
-    //         set), isinstance(x, frozenset)]
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {x, py::box(str("tuple"))}));  SNK_CHECK_GC(42);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
     bool or_1 = py::any_is_dict(x);  SNK_GC();
     if (!or_1) {
@@ -862,9 +860,7 @@ void main()
     Any genexpr_60_8 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_60_8); SNK_GC();
     g = genexpr_60_8;  SNK_KEEP(g);
     // L61: print(isinstance(g, tuple), type(g).__name__, next(g))
-    bool held61 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {g, py::box(str("tuple"))}));  SNK_CHECK_GC(61);
+    bool held61 = py::dyn::is_tuple_value(g);  SNK_CHECK(61);
     str held61_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {g}));
             SNK_KEEP(held61_2); SNK_CHECK_GC(61);
     Any held61_3 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(held61_3); SNK_CHECK_GC(61);
@@ -897,29 +893,27 @@ void main()
             comp.append(tmp_8);  SNK_CHECK(63);
         }
     }
-    py::print(py::box(comp));  SNK_CHECK_GC(63);
+            SNK_DROP(_dyn_x_57_4, _genexpr_60_8, found, g, genexpr_60_8, kinds, name, result_1);
+            SNK_DROP(held61_2, held61_3, snk_u, snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, values_1, x);
+    py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(63);
     // L64: print(isinstance((1, 2), (list, tuple)), isinstance([], (dict, tuple)))
     std::pair<Any, Any> part_asked = std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))};
             SNK_KEEP(part_asked); SNK_GC();
     bool or_1 = py::any_is_list(py::box(part_asked));  SNK_GC();
     if (!or_1) {
-        bool tmp_9 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {py::box(part_asked), py::box(str("tuple"))}));  SNK_CHECK_GC(64);
+        bool tmp_9 = py::dyn::is_tuple_value(py::box(part_asked));  SNK_CHECK_GC(64);
         or_1 = tmp_9;
     }
+            SNK_DROP(part_asked);
     bool part_asked_result = or_1;
     list<Any> part_asked_2;  SNK_KEEP(part_asked_2);
     bool or_2 = py::any_is_dict(py::box(part_asked_2));  SNK_GC();
     if (!or_2) {
-        bool tmp_10 = py::dyn::as_bool(
-                py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                {py::box(part_asked_2), py::box(str("tuple"))}));  SNK_CHECK_GC(64);
+        bool tmp_10 = py::dyn::is_tuple_value(py::box(part_asked_2));  SNK_CHECK_GC(64);
         or_2 = tmp_10;
     }
-            SNK_DROP(_dyn_x_57_4, _genexpr_60_8, found, g, genexpr_60_8, kinds, name, result_1);
-            SNK_DROP(comp, held61_2, held61_3, part_asked, part_asked_2, snk_u, snk_u_1, tmp_1);
-            SNK_DROP(tmp_2, tmp_3, tmp_4, tmp_5, values_1, x);
+            SNK_DROP(part_asked_2);
     bool part_asked_result_2 = or_2;
     py::print(part_asked_result, part_asked_result_2);  SNK_GC();
 }

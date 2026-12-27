@@ -21,19 +21,18 @@ import snakehead;
 namespace snk::_dyn_builtins {
 
 namespace py = snakehead;
-using py::Any, py::list, py::str;
+using py::Any, py::list;
 
 // L57: def isinstance_(obj, class_or_tuple, /):
 Any isinstance_(Any obj, Any class_or_tuple)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
-    SNK_ROOTS(obj, class_or_tuple, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1, (Any) tmp_2);
 
     // L58: if isinstance(class_or_tuple, tuple):
     //          return any([isinstance_(obj, c) for c in class_or_tuple])
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-            {class_or_tuple, py::box(str("tuple"))}));  SNK_CHECK_GC(58);
+    bool tmp_1 = py::dyn::is_tuple_value(class_or_tuple);  SNK_CHECK(58);
+            SNK_ROOTS(obj, class_or_tuple, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1,
+                    (Any) tmp_2);
     if (tmp_1) {
         // L59: return any([isinstance_(obj, c) for c in class_or_tuple])
         list<Any> comp;  SNK_KEEP(comp);
