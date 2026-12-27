@@ -493,7 +493,7 @@ then (`Front.absent_read`). Four rules of the turned order had to change for a p
 | names left `Any` | 969 | 617 |
 | loads | 31 | 31 |
 | the compiler alone (`cpp`), user seconds, the fastest of eight | 11.9 | 12.7 |
-| frames a second, the fastest of three | 330 | 367 |
+| frames a second, the fastest of three, in two measurements | 330, 332 | 367, 345 |
 
 The pictures and the state of 1,200 frames and 54 views are CPython's. The compiler takes 7% longer than before: as many loads, but each
 goes further before it ends (203,000 statements checked, 182,000 before). It was 14.0 seconds until each load stopped parsing again what it had parsed
