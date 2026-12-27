@@ -787,7 +787,9 @@ let start path =
           | A.ClassDef c -> c.cname = n
           | A.Import _ | A.ImportFrom _ -> true
           | _ -> false) body in
-      Hashtbl.fold (fun n () acc -> if Hashtbl.mem bound n || List.mem n inner then key n :: acc else acc) clauses []
+      (* (`del n` leaves it unbound) *)
+      List.map key (W.deleted_names body)
+      @ Hashtbl.fold (fun n () acc -> if Hashtbl.mem bound n || List.mem n inner then key n :: acc else acc) clauses []
       @ (if captured_too then Hashtbl.fold (fun n () acc -> if List.mem n inner && not (plainly n) then key n :: acc else acc) bound [] else []) in
     let fns = List.filter (fun fn -> fn.path = path) (functions ()) in
     cause := Unbound;

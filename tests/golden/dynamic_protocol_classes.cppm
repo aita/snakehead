@@ -88,8 +88,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None)) m =
-//         Movie(title="Alien", year=1979) print(m["year"], m["title"])
+// L7: def area(self):
 void snk_h_start();
 
 // the names of class HasArea for dynamic code (snakehead::dyn::ClassTable)

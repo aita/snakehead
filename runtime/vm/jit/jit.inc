@@ -882,7 +882,7 @@ JH(h_unbox)
     const Word w = R[opB(ins)];
     const bool cls = (opC(ins) & 1) != 0;
     Word v;
-    if (!any_unbox(w, im, cls, ip[1], (opC(ins) & 2) != 0, ip[2], &v))
+    if (!any_unbox(w, im, cls, ip[1], (opC(ins) & 2) != 0, ip[2], &v, (opC(ins) & 4) != 0))
         return 1;
     if (cell != nullptr) {
         cache.asked++;

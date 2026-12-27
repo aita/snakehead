@@ -11,6 +11,7 @@ from syntax.pyast import (
     Call,
     Compare,
     Constant,
+    Delete,
     DictComp,
     Expr,
     ExprStmt,
@@ -75,7 +76,8 @@ def pattern_names(p: Pattern) -> list[str]:
 
 
 def assigned_names(ss: list[Stmt]) -> Names:
-    """The names a body assigns (targets, defs, loop and with variables, `:=` targets), its blocks included."""
+    """The names a body assigns (targets, defs, loop and with variables, `:=` targets) or unbinds (`del n`), its
+    blocks included."""
     names: Names = {}
     assigned(ss, names)
     return names
@@ -91,6 +93,9 @@ def assigned(ss: list[Stmt], names: Names) -> None:
                 add_all(names, target_names(t))
             case FunctionDef(name):
                 names[name] = True
+            case Delete(ts):
+                for t in ts:
+                    add_all(names, target_names(t))
             case With(items, _):
                 for i in items:
                     if i.target is not None:

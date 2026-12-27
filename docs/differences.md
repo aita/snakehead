@@ -311,6 +311,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   (`expected str, got Path`), so `open(str(p))`.
 - `g.throw(cls)` in dynamic code where `cls` is a variable that holds a class, and `e.__notes__.append(...)` in dynamic code on the register VM, are a
   `TypeError` that says so: write `g.throw(ValueError)` or `g.throw(cls())`, and `e.add_note(...)`.
+- A class defined in a function is one class for all the calls of the function, where CPython makes one in each: of `def f(): class C: ...; return C()`,
+  `type(f()) is type(f())` is True, and `isinstance()` in one call takes an object made in another ([classes.md](classes.md), "Classes defined inside functions").
 - In dynamic code a method read from its class (`C.m`) is another object each time: `C.m is C.m` is False (`==` and a dict's
   key are as in CPython). It takes an object of `C` or of a class below; another object, and a static or class method of a
   class that is a value (`c = C; c.make()` where only the run knows `c`), is a `TypeError` that says so.
@@ -410,6 +412,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   `--gc mini`, whose collector scans the stack in some collections
   ([design/microcontroller.md](design/microcontroller.md)), a leftover word there may keep one for longer.
 
+- **A function that `sqlite3` calls** (`create_function()`, `create_aggregate()`) may use its connection, but not close it: `close()` in it is a
+  `ProgrammingError`, where CPython ends the statement that runs. A cursor used again in a function that its own statement calls is
+  CPython's `ProgrammingError`, and the statement goes on; CPython's cursor loses its rows then, and may crash.
 - `decimal`'s exceptions have one base each (multiple inheritance is not supported):
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
   no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`
@@ -592,9 +597,23 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `default_factory`, `hash` or `metadata`; a `Template` has no `delimiter`, `idpattern` or `braceidpattern`, and no class derives
   from it. A method of a standard class called by its name for an operand it does not take, `d.__sub__(5)`, is a TypeError, where
   CPython's gives NotImplemented (`d - 5` is CPython's TypeError). `"%d" % x` of a Decimal or a Fraction is a TypeError.
+- `Fraction(x)` of an `x` whose type is known only as the program runs takes an int, a float, a str or a Fraction; of another
+  object with `as_integer_ratio()`, a Decimal, it is a TypeError.
 - A `Protocol` in dynamic code is an ordinary class, and a hint that names one says nothing, as in CPython
-  (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one is a compile-time error in another module than
-  P's, in a tuple of classes, and of an `x` that is no name or attribute; so is `P()`, which is CPython's TypeError.
+  (`Syntax.Dyn_protocols`). `isinstance(x, P)` of a `@runtime_checkable` one, by its name or as a value (`for p in [P, Q]`), reads the
+  members of `x`, a property's getter included, where CPython looks them up without running it. `issubclass(C, P)` is an error, and so is `P()`
+  written out, which is CPython's TypeError.
+- A coroutine that dynamic code drives with `send()` gives no `RuntimeWarning` where it is never awaited, the `RuntimeError` of a `StopIteration` that
+  leaves it, or of a `GeneratorExit` that it ignores, says `generator` where CPython's says `coroutine`, its class is `_dyn_coroutines.coroutine`, not a built-in one, and
+  it has no `cr_await`, `cr_code`, `cr_frame` and `cr_running` ([concurrency.md](concurrency.md)).
+- `m.f = v` in dynamic code gives a function or a variable of another module of the program another value, for all that read it, and so it does for the functions of `re`
+  (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
+  with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
+- `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
+- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
+  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
+  TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,
   `cache`, `lru_cache`, `partial`, `reduce`, `cmp_to_key`, `accumulate`, `chain`, `groupby`, `starmap`,
   `zip_longest`, `re`, `math.prod`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `contextmanager`, `cached_property`,
@@ -608,9 +627,11 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   the class sets it on `self`; its names are written out in the class.
   Not yet there: a class derived from `dict`, `list`, `int` or `str`, and `namedtuple()` with names that
   are not written in the call, or assigned to another name than its own.
+- `del x` of a function's local unbinds it in dynamic code, as in CPython. Of a module's variable, of a name with a hint, of a
+  `nonlocal` one and in other code it is refused.
 - In dynamic code a parameter's default is made when the `def` runs, as in CPython (`def f(x=[])`), but
   for a `def` in a loop, a lambda, a parameter with a hint of a `def` within a function, and a default
-  that reads a name of the method's own class: there it must be a constant, or the call that leaves the
+  that reads a name of the method's own class, other than one of its number, str, bool or None constants: there it must be a constant, or the call that leaves the
   argument out raises a `TypeError`. A method may take other parameters than the one it
   overrides, but not a special method, nor one of another module's class (at the REPL's prompt it may).
 - In dynamic code and at the REPL's prompt these are refused as well: `...` as a

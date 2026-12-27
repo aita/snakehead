@@ -82,9 +82,11 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             continue
         if "<iterator>" in have:
             have = have | ITERATORS | {t for t in types if t.endswith("iterator")}
+        if "library_function" in have:
+            # (in CPython's library it may be a class, itertools.islice, or a method of an object that the module keeps, random.choice)
+            have = have | {"function", "builtin_function_or_method", "method", "type"}
         if "function" in have:
-            # (a function of a library's module may be a method of an object that the module keeps: random.choice)
-            have = have | {"builtin_function_or_method", "~_lru_cache_wrapper", "method"}
+            have = have | {"~_lru_cache_wrapper"}
         if "set" in have:
             have = have | {"frozenset"}
         for t in sorted(types - have):

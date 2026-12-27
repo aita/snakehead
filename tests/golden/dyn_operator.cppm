@@ -51,7 +51,6 @@ struct V : Object {
 
 inline Any xs{};
 inline Any d{};
-inline Any r{};
 inline Any ops{};
 inline Any k{};
 inline Any f{};
@@ -139,7 +138,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, xs);
     py::trace(tracer, d);
-    py::trace(tracer, r);
     py::trace(tracer, ops);
     py::trace(tracer, k);
     py::trace(tracer, f);

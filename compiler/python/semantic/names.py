@@ -80,12 +80,12 @@ def reserved(name: str) -> bool:
 
 
 # (what an instance of a generic Protocol has in its name, `Source[int]`, after the first three)
-SPELLED = {"Z": "ZZ", "$": "Zd", ".": "Zp", "[": "Zl", "]": "Zr", ",": "Zc", "|": "Zo", "(": "Zi", ")": "Zj", "*": "Zm", "'": "Zq", '"': "Zq", " ": ""}
+SPELLED = {"<": "Zf", ">": "Zg", "Z": "ZZ", "$": "Zd", ".": "Zp", "[": "Zl", "]": "Zr", ",": "Zc", "|": "Zo", "(": "Zi", ")": "Zj", "*": "Zm", "'": "Zq", '"': "Zq", " ": ""}
 
 
 def spell(s: str) -> str:
     """The name without "__" and without a leading underscore, one to one: `__init__` -> `ZuZuinit_Zu`; a $ is
-    "Zd", and a . (of a class defined inside another, `A.B`) "Zp"."""
+    "Zd", a . (of a class defined inside another, `A.B`) "Zp", and the < and > of `f.<locals>.C` "Zf" and "Zg"."""
     out: list[str] = []
     last = "_"
     for c in s:

@@ -1213,6 +1213,7 @@ let rec unboxable (t : ty) =
     else None in
   match t with
   | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
+  | TArray _ when Hashtbl.length dynamic_mods > 0 -> None
   | TLiteral (b, _) -> unboxable b
   | TMaybe t -> unboxable t
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
@@ -1606,7 +1607,7 @@ let twin_enum (t : ty) : enum_ option =
 (* An Any of dynamic code where a [target] is expected: read as one, checked when it runs. *)
 let rec dyn_reads_as (t : ty) =
   match t with
-  | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
+  | TAny | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TList TAny | TTupleOf TAny | TDict (TStr, TAny) | TNone -> true
   | TOptional t -> dyn_reads_as t
   | TMaybe t -> dyn_reads_as (or_none t)
   | TList e -> dyn_reads_as e && (match held e with TList _ | TDict _ | TOptional _ -> false | _ -> true)   (* a copy *)
@@ -1642,13 +1643,16 @@ let rec deep_copied (t : ty) =
   has_type_var t   (* not inferred yet *)
   || immutable t
   || match t with
-     | TAny | TByteArray | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
+     | TAny | TByteArray | TArray _ | TList TAny | TTupleOf TAny | TDict (TStr, TAny) -> true
      | TClass _ | TOptional (TClass _) -> unboxable t = None
      | TMaybe t -> deep_copied (or_none t)
      | TList e -> (match held e with TList _ | TDict _ | TOptional _ | TUnion _ -> false | _ -> dyn_reads_as e && deep_copied e)
      | TTuple ts -> List.for_all deep_copied ts
      | TUnion _ -> dyn_reads_as t
      | _ -> false
+
+(* how that error begins (Dropped_hints.unreadable) *)
+let any_unread = "an Any value of dynamic code"
 
 (* An Any where a type is expected, and the test that narrows it (Unchecked too) *)
 let any_place_text target = Printf.sprintf "an Any value where %s is expected" (ty_name target)
@@ -1665,7 +1669,7 @@ let dyn_to loc ~target (e : expr) =
   if dyn_reads_as target then Builtin_facts.call (DynTo (target, LKeep)) target loc [ e ]
   else if (match target with TFunc _ | TOptional (TFunc _) -> true | _ -> false) then
     error loc "a function held in an untyped name of dynamic code where %s is expected is not supported yet: it takes and gives Anys (write it there, as a lambda or as the name of a def with hints)" (ty_name target)
-  else error loc "an Any value of dynamic code where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" (ty_name target)
+  else error loc "%s where %s is expected: only None, bool, int, float, str, lists of them, dict[str, Any] and objects of classes are converted (narrow it with isinstance)" any_unread (ty_name target)
 
 (* The Literal value a constant expression is: an int, str or bool literal, -n, an Enum member,
    or a constant of one of them. *)
@@ -2004,6 +2008,12 @@ let rec expect_ty (loc : A.loc) ~target (e : expr) =
                       && List.exists (function TClass c -> c.cname = "PathLike" && Stdmods.is_std_module c.cmod | _ -> false) ts ->
     let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
     expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) (dyn "builtin:fspath" TAny loc [ e ]))
+  (* a union with a Protocol among its members (Fraction(x)): one of the others, else a TypeError as it runs *)
+  | TUnion ts, _ when e.ty = TAny && dynamic_now () && not (dyn_reads_as target)
+                      && (let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
+                          List.length tested < List.length ts && tested <> [] && List.for_all dyn_union_member tested) ->
+    let tested = List.filter (function TClass c -> not (is_protocol c) | _ -> true) ts in
+    expect_ty loc ~target (dyn_to loc ~target:(match tested with [ t ] -> t | ts -> TUnion ts) e)
   | _ when e.ty = TAny && dynamic_now () -> dyn_to loc ~target e
   (* an IntEnum's or a StrEnum's member of a dynamic module where an int or a str is expected *)
   | (TInt | TFloat | TStr), _ when (match e.ty with TClass c -> Hashtbl.mem dynamic_mods c.cmod && Dynamic.is_value_enum c | _ -> false) ->

@@ -188,6 +188,8 @@ def unbinds(leaving: bool, breaking: bool, body: list[Stmt], out: list[Var]) -> 
                 unbinds(leaving, breaking, f, out)
             case With(_, _, _, _, b):
                 unbinds(True, False, b, out)
+            case Assign(v, x) if is_unbound_value(x):  # `del v`
+                out.append(v)
             case While() | ForRange() | ForList() | ForIter():
                 # a break in a nested loop leaves that one
                 for b in stmt_blocks(s):
@@ -368,7 +370,9 @@ class Unbound:
                     ]
                 )
             case Assign(v, x):
-                return st if is_unbound_value(x) else self.add(self.after(st, [x]), v)
+                if is_unbound_value(x):
+                    return [Path(p.assigned & ~self.bit(v), p.flags) for p in st]
+                return self.add(self.after(st, [x]), v)
             case ExprStmt(Expr(e=Call(CBuiltin(Builtin("assert_fail")), xs))):
                 self.after(st, xs)
                 return []
@@ -492,7 +496,7 @@ class Unbound:
         self.bits = {}
         self.at_breaks = []
         gone: list[Var] = []
-        unbinds(True, False, body, gone)
+        unbinds(True, False, without_declarations(params, body), gone)
         assigned = 0
         self.captured = 0
         for p in params:
@@ -506,6 +510,19 @@ class Unbound:
             if not v.is_global and v.ty == TAny():
                 self.maybe_free[v.id] = True
         self.block([Path(assigned, [])], body)
+
+
+def without_declarations(params: list[Param], body: list[Stmt]) -> list[Stmt]:
+    """A body without the first "unbound" of each local that is no parameter: its declaration, which is no `del`."""
+    seen = [p.var.id for p in params]
+    out: list[Stmt] = []
+    for s in body:
+        match s.s:
+            case Assign(v, x) if is_unbound_value(x) and v.id not in seen:
+                seen.append(v.id)
+            case _:
+                out.append(s)
+    return out
 
 
 def declared_unbound(top: list[Stmt]) -> dict[int, bool]:

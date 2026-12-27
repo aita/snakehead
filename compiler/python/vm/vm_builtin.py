@@ -903,6 +903,8 @@ def takes_key(g: Gen, code: Code, x: Expr, b: Builtin, args: list[Expr], order: 
             native_call(g, code, line, "log.same_function", args, order, d)
         case "snakehead::log::set_deliver":
             native_call(g, code, line, "log.set_deliver", args, order, d)
+        case _ if any(b.cpp.startswith(f"snakehead::{module}::") for module in NATIVE_MODULES):
+            return False  # (a C library's module may call it)
         case _:
             for a in args:
                 match base_ty(a.ty):

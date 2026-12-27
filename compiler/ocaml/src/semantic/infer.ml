@@ -283,7 +283,7 @@ let rec relocate (l : A.loc) (e : A.expr) : A.expr =
     | d -> d in
   { A.desc; loc = l }
 
-let ann_expr (l : A.loc) text = relocate l (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+let ann_expr (l : A.loc) text = relocate l (Syntax.Ast_walk.expr_of_text text)
 (* ... written into the tree of the module [u] *)
 let written (u : unit_in) (l : A.loc) text = Hashtbl.replace Types.inferred_anns (u.cname, l) (); ann_expr l text
 

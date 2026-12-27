@@ -244,7 +244,7 @@ std::string tp_name(const Any& a)
     if (a.object() != nullptr && a.kind() != Kind::Type && a.type()->module != nullptr) {
         const std::string_view module = a.type()->module;
         if (module == "datetime" || (module == "decimal" && name == "Decimal")
-            || (module == "collections" && (name == "deque" || name == "defaultdict" || name == "OrderedDict")))
+            || module == "array" || (module == "collections" && (name == "deque" || name == "defaultdict" || name == "OrderedDict")))
             return std::string(module).append(".").append(name);
     }
     return std::string(name);
@@ -253,7 +253,7 @@ std::string tp_name(const Any& a)
 bool known(const Any& a)
 {
     const Kind k = a.kind();
-    return k == Kind::None || k == Kind::Bool || k == Kind::Int || k == Kind::Float || k == Kind::Str || is_bytes_like(a);
+    return k == Kind::None || k == Kind::Bool || k == Kind::Int || k == Kind::Float || k == Kind::Str || is_buffer(a);
 }
 
 bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
@@ -274,6 +274,8 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
     }
     if ((is_bytes_like(a) || is_bytes_like(b)) && bytes_binary(op, a, b, out))
         return true;
+    if ((is_array(a) || is_array(b)) && array_binary(op, a, b, out))
+        return true;
     const bool sa = a.kind() == Kind::Str || (is_bytes_like(a) && op == Op::Mul), sb = b.kind() == Kind::Str || (is_bytes_like(b) && op == Op::Mul);
     if (sa && sb && op == Op::Add) {
         out = of_str(str_of(a) + str_of(b));
@@ -286,7 +288,7 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
         out = of_str(str_of(sa ? a : b) * times);
         return true;
     }
-    if (op == Op::Mul && (sa || sb) && known(sa ? b : a))
+    if (op == Op::Mul && (sa || sb) && known(sa ? b : a) && !is_array(a) && !is_array(b))
         return type_error(std::string("can't multiply sequence by non-int of type '") + tp_name(sa ? b : a) + "'"), true;
     if (sa && op == Op::Add && known(b))   // (of an object: its __radd__ first)
         return concat_error(a, b), true;
@@ -325,6 +327,15 @@ bool compare(Op op, const Any& a, const Any& b, bool& out)
         out = from_cmp(op, x < y ? -1 : (x > y ? 1 : 0));
         return true;
     }
+    if (is_array(a) && is_array(b)) {
+        out = array_compare(op, a, b);
+        return true;
+    }
+    if ((is_bytearray(a) && is_array(b)) || (is_array(a) && is_bytearray(b))) {   // (a bytearray compares itself with any buffer)
+        const std::string_view x = byte_view(a), y = byte_view(b);
+        out = from_cmp(op, x < y ? -1 : (x > y ? 1 : 0));
+        return true;
+    }
     if (!known(a) || !known(b))
         return false;
     if (op == Op::Eq || op == Op::Ne) {   // None == None; values of different types are unequal
@@ -354,6 +365,16 @@ bool unary(Op op, const Any& a, Any& out)
                                      : repr(bytearray::of_object(static_cast<ByteArrayObject*>(a.object()))));
             return true;
         case Op::Int: case Op::Float: out = bytes_number(a, op == Op::Float); return true;
+        case Op::Neg: case Op::Pos: case Op::Invert: case Op::Abs: return unary_error(op, a), true;
+        default: return false;
+        }
+    }
+    if (is_array(a)) {
+        switch (op) {
+        case Op::Truth: out = Any::of_bool(array_size(a) != 0); return true;
+        case Op::Len: out = Any::of_int(array_size(a)); return true;
+        case Op::Str: case Op::Repr: out = of_str(array_shown(a)); return true;
+        case Op::Int: case Op::Float: out = bytes_number(a, op == Op::Float); return true;   // (its bytes read as text)
         case Op::Neg: case Op::Pos: case Op::Invert: case Op::Abs: return unary_error(op, a), true;
         default: return false;
         }
@@ -778,6 +799,11 @@ constexpr MethodArgs method_args[] = {
     {"bytearray", "append", Takes::One, 1, 1}, {"bytearray", "extend", Takes::One, 1, 1}, {"bytearray", "remove", Takes::One, 1, 1},
     {"bytearray", "insert", Takes::Positional, 2, 2}, {"bytearray", "pop", Takes::Positional, 0, 1}, {"bytearray", "clear", Takes::None, 0, 0},
     {"bytearray", "reverse", Takes::None, 0, 0}, {"bytearray", "copy", Takes::None, 0, 0},
+    {"array", "append", Takes::One, 1, 1}, {"array", "remove", Takes::One, 1, 1}, {"array", "count", Takes::One, 1, 1},
+    {"array", "fromlist", Takes::One, 1, 1}, {"array", "frombytes", Takes::One, 1, 1}, {"array", "insert", Takes::Positional, 2, 2},
+    {"array", "pop", Takes::Positional, 0, 1}, {"array", "index", Takes::Positional, 1, 3}, {"array", "clear", Takes::None, 0, 0},
+    {"array", "reverse", Takes::None, 0, 0}, {"array", "byteswap", Takes::None, 0, 0}, {"array", "tolist", Takes::None, 0, 0},
+    {"array", "tobytes", Takes::None, 0, 0}, {"array", "__copy__", Takes::None, 0, 0}, {"array", "__deepcopy__", Takes::One, 1, 1},
 };
 }  // namespace
 
@@ -1162,6 +1188,12 @@ void binary_error(Op op, const Any& a, const Any& b, bool inplace)
         return type_error(std::string("can only concatenate str (not \"") + tp_name(b) + "\") to str");
     if (op == Op::Add && is_bytes_like(a))
         return type_error(std::string("can't concat ") + tp_name(b) + " to " + tp_name(a));
+    if (op == Op::Add && is_array(a))
+        return type_error("can only append array (not \"" + tp_name(b) + "\") to array");
+    if (op == Op::Mul && (is_array(a) || (is_array(b) && a.kind() != Kind::Str && !is_bytes_like(a))))
+        return type_error("can't multiply sequence by non-int of type '" + tp_name(is_array(a) ? b : a) + "'");
+    if (op == Op::Mul && is_array(b))
+        return type_error("can't multiply sequence by non-int of type 'array.array'");
     if (op == Op::Mul && (is_bytes_like(a) || is_bytes_like(b)))
         return type_error(std::string("can't multiply sequence by non-int of type '") + tp_name(is_bytes_like(a) ? b : a) + "'");
     return type_error("unsupported operand type(s) for " + symbol + ": " + quoted(a) + " and " + quoted(b));
@@ -1229,6 +1261,10 @@ constexpr struct {
      "extend find fromhex hex index insert isalnum isalpha isascii isdigit islower isspace istitle isupper join ljust lower "
      "lstrip maketrans partition pop remove removeprefix removesuffix replace resize reverse rfind rindex rjust rpartition "
      "rsplit rstrip split splitlines startswith strip swapcase title translate upper zfill "},
+    {"array",
+     " __add__ __buffer__ __class_getitem__ __contains__ __copy__ __deepcopy__ __delitem__ __getitem__ __iadd__ __imul__ __iter__ "
+     "__len__ __mul__ __release_buffer__ __rmul__ __setitem__ append buffer_info byteswap clear count extend frombytes fromfile "
+     "fromlist fromunicode index insert itemsize pop remove reverse tobytes tofile tolist tounicode typecode "},
     {"range",
      " __bool__ __contains__ __getitem__ __iter__ __len__ __reversed__ count index start step stop "},
     {"NoneType",
@@ -1330,9 +1366,9 @@ void attribute_error(const Any& a, std::string_view name) { missing_attribute(a,
 void attribute_store_error(const Any& a, std::string_view name)
 {
     const std::string_view type = type_name(a);
-    for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "list", "tuple", "dict", "set", "frozenset", "range"})
+    for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "array", "list", "tuple", "dict", "set", "frozenset", "range"})
         if (type == plain) {
-            const bool data = a.kind() == Kind::Int || a.kind() == Kind::Bool || a.kind() == Kind::Float || type == "range";   // (n.real and the like: other words)
+            const bool data = a.kind() == Kind::Int || a.kind() == Kind::Bool || a.kind() == Kind::Float || type == "range" || is_array(a);   // (n.real and the like: other words)
             if (!data && has_builtin_method(type, name))
                 return raise_built(FaultKind::AttributeError, [&] { return quoted(a) + " object attribute '" + std::string(name) + "' is read-only"; });
             return missing_attribute(a, name, " and no __dict__ for setting new attributes");
@@ -1506,6 +1542,14 @@ struct SeqIter final : DynIterator {
         if (from.type() == &FieldList::descriptor) {
             const auto* f = static_cast<const FieldList*>(from.object());
             if (i < 0 || !f->kind->read(f->of, static_cast<std::size_t>(i), out)) {
+                store(items, Any());
+                return false;
+            }
+            store(index, i + (back ? -1 : 1));
+            return true;
+        }
+        if (is_array(from)) {   // (read as it is now)
+            if (!array_read(from, i, out)) {
                 store(items, Any());
                 return false;
             }
@@ -2838,6 +2882,10 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
         *bad = "bytearray";
         return false;
     }
+    if (is_array(a)) {
+        *bad = "array.array";
+        return false;
+    }
     if (is_plain_tuple(a) || (is_tuple(a) && !defines(a, "__hash__"_site) && !defines(a, "__eq__"_site))) {
         const nested_count depth;
         if (nested_too_deep() || !depth) {
@@ -2913,7 +2961,7 @@ std::int64_t py_hash(const Any& a, const char* as)
     std::int64_t h;
     const char* bad = nullptr;
     if (!hash_of(a, &h, &bad))
-        return type_error(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + type_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
+        return type_error(as == nullptr ? std::string("unhashable type: '") + bad + "'" : std::string("cannot use '") + tp_name(a) + "' as a " + as + " (unhashable type: '" + bad + "')"), 0;
     return h;
 }
 
@@ -4381,7 +4429,7 @@ Any make_iter(const Any& v, bool stepped = true)
         return new_iter(enum_list(members));
     if (is_seq(v))
         return seq_iter(is_field_list(v) ? v : Any::of_object(list_desc(), list_of(v).object()));
-    if (is_bytes_like(v))
+    if (is_buffer(v))
         return seq_iter(v);
     if (is_range(v)) {
         const RangeObj* r = range_obj(v);
@@ -4428,6 +4476,8 @@ list<Any> values_of(const Any& v, const char* no_items)   // (no_items: not_iter
             out.append(of_str(s[Int(i)]));
     } else if (Any members; enum_members(v, members)) {
         out = enum_list(members);
+    } else if (is_array(v)) {
+        return array_items(v);
     } else if (is_bytes_like(v)) {
         for (const char c : byte_view(v))
             out.append(Any::of_int(static_cast<std::int64_t>(static_cast<unsigned char>(c))));
@@ -4864,6 +4914,19 @@ Int slice_step(const Any& a)
     return st;
 }
 
+// what dynamic_array.cpp asks of this engine
+constexpr ArrayHost array_host{
+    [](const Any& a, bool (*f)(void*, const Any&), void* with) {
+        if ((known(a) && a.kind() != Kind::Str && !is_buffer(a)) || (has_table(a) && !has_method(a, "__iter__"_site) && !has_method(a, "__getitem__"_site))
+            || is_func(a) || is_bound(a) || a.kind() == Kind::Type)
+            return false;
+        each_value(a, [&](const Any& x) { return f(with, x); });
+        return true;
+    },
+    [](const Any& a) { return indexed(a); },
+    [](const Any& a) { return has_method(a, "__float__"_site) || has_method(a, "__index__"_site) ? eval(Op::Float, "", {a}) : a; },
+    [](const Any& a, const Any& b) { return equal(a, b); }};
+
 bool contains_any(const Any& c, const Any& x)
 {
     if (const AnyTable* const t = own_table(c))
@@ -4879,6 +4942,8 @@ bool contains_any(const Any& c, const Any& x)
     }
     if (c.kind() == Kind::Str && x.kind() != Kind::Str)
         (void)enum_prim(x, true, item);   // (a StrEnum's member is a str)
+    if (is_array(c))
+        return array_contains(c, x, array_host);
     if (raised() || contains(c, item, in))
         return in && !raised();
     if (is_seq(c)) {
@@ -4974,7 +5039,7 @@ Any unpack(const Any& v, std::int64_t n, std::int64_t after = -1)
         return type_error(std::string("cannot unpack non-iterable ") + tp_name(v) + " object"), Any();
     if (!known(v) && !is_seq(v) && !is_dict(v) && !is_set(v) && view_kind(v) < 0 && !is_range(v) && !is_iter(v))
         return not_yet(std::string("unpacking a '") + type_name(v) + "'"), Any();
-    if (v.kind() != Kind::Str && known(v) && !is_bytes_like(v))
+    if (v.kind() != Kind::Str && known(v) && !is_buffer(v))
         return type_error(std::string("cannot unpack non-iterable ") + tp_name(v) + " object"), Any();
     if (after >= 0) {   // every value is taken
         const list<Any> items = values_of(v);
@@ -5333,7 +5398,7 @@ Any str_method(const Any& self, const Spec& s, const Any* x)
             return Any();
     if (name == "join") {
         const Any& it = args[0];
-        if ((known(it) && it.kind() != Kind::Str && !is_bytes_like(it)) || (has_table(it) && !has_method(it, "__iter__"_site) && !has_method(it, "__getitem__"_site)))
+        if ((known(it) && it.kind() != Kind::Str && !is_buffer(it)) || (has_table(it) && !has_method(it, "__iter__"_site) && !has_method(it, "__getitem__"_site)))
             return type_error("can only join an iterable"), Any();
         list<str> parts;
         const list<Any> items = values_of(it);
@@ -5651,7 +5716,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
             return Any();
         }
         each_value(is_dict(args[0]) ? list_any(dict_list(args[0], 2)) : args[0], [&, i = std::int64_t{0}](const Any& kv) mutable {
-            if (known(kv) && kv.kind() != Kind::Str && !is_bytes_like(kv))
+            if (known(kv) && kv.kind() != Kind::Str && !is_buffer(kv))
                 return type_error("object is not iterable"), false;
             const list<Any> p = is_seq(kv) ? list_of(kv) : values_of(kv);
             if (raised())
@@ -5885,7 +5950,7 @@ bool view_compare(Op op, const Any& a, const Any& b)
 // what dynamic_bytes.cpp asks of this engine
 constexpr BytesHost bytes_host{
     [](const Any& a, list<Any>& out) {
-        if ((known(a) && a.kind() != Kind::Str && !is_bytes_like(a)) || (has_table(a) && !has_method(a, "__iter__"_site) && !has_method(a, "__getitem__"_site))
+        if ((known(a) && a.kind() != Kind::Str && !is_buffer(a)) || (has_table(a) && !has_method(a, "__iter__"_site) && !has_method(a, "__getitem__"_site))
             || is_func(a) || is_bound(a))
             return false;
         out = values_of(a);
@@ -5900,6 +5965,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
     if (!frame.in())
         return Any();
     if (f.kind() == Kind::Type) {   // a class: an object of it made with the arguments
+        if (is_protocol(f.type_value()))
+            return type_error("Protocols cannot be instantiated"), Any();
         const ClassTable* t = table_of(f.type_value());
         if (t == nullptr)
             if (const std::string_view of = type_short_name(f.type_value()); builtin_type(of) == f.type_value()) {
@@ -6110,6 +6177,12 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         return Any();
     if (self.kind() == Kind::Str)
         return str_method(self, s, args);
+    if (is_array(self)) {
+        Any out;
+        if (s.nkw != 0)
+            return type_error("array." + std::string(name) + "() takes no keyword arguments"), Any();
+        return array_call(self, name, args, s.npos, array_host, out) ? out : (attribute_error(self, name), Any());
+    }
     if (is_bytes_like(self)) {
         BytesResult r;
         if (!bytes_call(self, name, args, s.npos, s.kw.data(), s.nkw, bytes_host, r))
@@ -6261,8 +6334,8 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
         const std::string kind = la ? "list" : "tuple";
         return type_error("can only concatenate " + kind + " (not \"" + tp_name(b) + "\") to " + kind), Any();
     }
-    const bool sa = a.kind() == Kind::Str || is_bytes_like(a), sb = b.kind() == Kind::Str || is_bytes_like(b);
-    if (o == Op::Add && sa)
+    const bool sa = a.kind() == Kind::Str || is_buffer(a), sb = b.kind() == Kind::Str || is_buffer(b);
+    if (o == Op::Add && sa && !is_array(a))
         return concat_error(a, b), Any();
     if (o == Op::Mul && (la || lb || ta || tb || sa || sb)) {
         const bool first = la || ta || sa;
@@ -6272,7 +6345,7 @@ Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in)
             return Any();
         if (!is_intlike(k))
             return type_error(std::string("can't multiply sequence by non-int of type '") + tp_name(k) + "'"), Any();
-        if (l.kind() == Kind::Str || is_bytes_like(l))
+        if (l.kind() == Kind::Str || is_buffer(l))
             return arithmetic(o, l, k, in);
         const list<Any> items = list_of(l).stable();
         const std::int64_t given = index_sized(k, false), times = items.size() == 0 ? 0 : given;
@@ -6308,6 +6381,9 @@ Any inplace(Op o, const Any& a, const Any& b)
         return a;
     if (o == Op::Add && is_bytearray(a))   // (its __radd__ was asked)
         return concat_error(a, b), Any();
+    if (is_array(a) && (o == Op::Add ? !has_method(b, "__radd__"_site) : o == Op::Mul && !has_method(b, "__rmul__"_site)))
+        if (const Any by = o == Op::Mul ? indexed(b) : b; raised() || array_inplace(o, a, by))
+            return a;
     if (is_list(a) && o == Op::Mul && (is_intlike(b) || has_method(b, "__index__"_site))) {
         const Any k = indexed(b);
         const std::int64_t times = raised() ? 0 : index_sized(k, false);
@@ -6645,11 +6721,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return x[0];
         if (is_bytearray(x[0]))
             return box(bytes(byte_view(x[0])));
+        if (is_array(x[0]))
+            return box(array_bytes(x[0]));
         return type_error(std::string("a bytes-like object is required, not '") + tp_name(x[0]) + "'"), Any();
     }
     if (is("__clone__")) {
         if (is_bytearray(x[0]))
             return box(bytearray(byte_view(x[0])));
+        if (is_array(x[0]))
+            return array_slice(x[0], Bound(nullptr), Bound(nullptr), 1);
         if (x[0].type() == &PlainObject::descriptor)
             return Any::of_object(&PlainObject::descriptor, make<PlainObject>());
         if (is_iter(x[0]))
@@ -6973,6 +7053,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return Any();
         return Any::of_object(&PlainObject::descriptor, make<PlainObject>());
     }
+    if (is("array")) {   // array.array(typecode, items)
+        if (s.nkw != 0)
+            return type_error("array.array() takes no keyword arguments"), Any();
+        if (npos == 0 || npos > 2)
+            return type_error(npos == 0 ? "array() takes at least 1 argument (0 given)" : "array() takes at most 2 arguments (" + std::to_string(npos) + " given)"), Any();
+        return array_new(x[0], npos == 2 ? &x[1] : nullptr, array_host);
+    }
     if (is("bytes") || is("bytearray"))
         return bytes_new(is("bytearray"), x, npos, s.kw.data(), s.nkw, bytes_host);
     if (is("str") && n > 1)
@@ -7017,6 +7104,15 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("isinstance() arg 2 must be a type, a tuple of types, or a union"), Any();
         return Any::of_bool(instance_of(x[0], x[1].type_value()));
     }
+    if (is("protocol"))   // (P, its methods, its other members, whether it is @runtime_checkable)
+        return note_protocol(x[0].type_value(), str_of(x[1]).view(), str_of(x[2]).view(), x[3].bool_value(), [](const Any& a, std::string_view name) {
+            const Any with[3] = {a, of_str(str(name)), unbound()};
+            Spec get;
+            get.name = "getattr";
+            get.npos = 3;
+            const Any v = builtin(get, with, 3);
+            return raised() || v.type() == &unbound_desc ? 0 : v.is_none() ? 2 : 1;
+        }), Any();
     if (is("issubclass")) {
         if (x[0].kind() != Kind::Type)
             return type_error("issubclass() arg 1 must be a class"), Any();
@@ -7034,6 +7130,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         if (x[1].kind() != Kind::Type)
             return type_error("issubclass() arg 2 must be a class, a tuple of classes, or a union"), Any();
         const Descriptor* const d = x[0].type_value();
+        if (is_protocol(x[1].type_value()) && !subclass_of(d, x[1].type_value()))
+            return refusal("issubclass() with a Protocol is not supported in dynamic code yet"), Any();
         return Any::of_bool(subclass_of(d, x[1].type_value()) || (x[1].type_value() == &tuple_type && namedtuple_of(d) != nullptr));
     }
     if (is("reversed")) {
@@ -7053,7 +7151,7 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             it->back = true;
             return iter_any(it);
         }
-        if (is_seq(x[0]) || is_bytes_like(x[0])) {
+        if (is_seq(x[0]) || is_buffer(x[0])) {
             SeqIter* it = make<SeqIter>();
             it->items = stored_new(it, is_seq(x[0]) && !is_field_list(x[0]) ? Any::of_object(list_desc(), list_of(x[0]).object()) : x[0]);
             it->index = length(x[0]) - 1;
@@ -7295,6 +7393,7 @@ bool has_builtin_method(std::string_view type, std::string_view name)
     {"bytes", " capitalize center count decode endswith expandtabs find fromhex hex index isalnum isalpha isascii isdigit "
         "islower isspace istitle isupper join ljust lower lstrip partition removeprefix removesuffix replace rfind "
         "rindex rjust rpartition rsplit rstrip split splitlines startswith strip swapcase title translate upper zfill "},
+    {"array", " __copy__ __deepcopy__ append byteswap clear count extend frombytes fromlist index insert itemsize pop remove reverse tobytes tolist typecode "},
     {"bytearray", " append clear copy extend insert pop remove reverse capitalize center count decode endswith expandtabs find fromhex hex index isalnum isalpha isascii isdigit "
         "islower isspace istitle isupper join ljust lower lstrip partition removeprefix removesuffix replace rfind "
         "rindex rjust rpartition rsplit rstrip split splitlines startswith strip swapcase title translate upper zfill "},
@@ -7312,7 +7411,7 @@ bool has_builtin_method(std::string_view type, std::string_view name)
             return listed(m.names) || listed(" __eq__ __ne__ __str__ __repr__ ")
                 || (type != "int" && type != "bool" && type != "float" && listed(" __len__ __contains__ __iter__ "))
                 || (type != "int" && type != "bool" && type != "float" && type != "set" && type != "frozenset" && name == "__getitem__")
-                || ((type == "list" || type == "dict" || type == "bytearray") && (name == "__setitem__" || name == "__delitem__"));
+                || ((type == "list" || type == "dict" || type == "bytearray" || type == "array") && (name == "__setitem__" || name == "__delitem__"));
     if (type == "dict_keys" || type == "dict_values" || type == "dict_items" || type == "range")
         return listed(" __len__ __contains__ __iter__ ");
     if (type == "generator" && listed(" close send throw "))
@@ -7461,6 +7560,8 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
 
 bool number_attr(const Any& x, std::string_view name, Any& out)
 {
+    if (is_array(x))
+        return array_attribute(x, name, out);
     const bool whole = is_intlike(x);
     if (!whole && x.kind() != Kind::Float)
         return false;
@@ -7598,8 +7699,60 @@ bool enum_prim(const Any& a, bool text, Any& out)
 
 bool is_sequence(const Any& a)
 {
-    return is_range(a) || (a.object() != nullptr && !known(a) && collections_class(a, "deque"));
+    return is_range(a) || is_array(a) || (a.object() != nullptr && !known(a) && collections_class(a, "deque"));
 }
+
+namespace {
+// The Protocols noted: a list that only grows, read without a lock
+struct NotedProtocol {
+    const Descriptor* d;
+    std::vector<std::string> methods, others;
+    bool checkable;
+    int (*has)(const Any& x, std::string_view name);
+    const NotedProtocol* next;
+};
+constinit std::atomic<const NotedProtocol*> noted_protocols{nullptr};
+const NotedProtocol* noted_protocol(const Descriptor* d)
+{
+    for (const NotedProtocol* p = noted_protocols.load(std::memory_order_acquire); p != nullptr; p = p->next)
+        if (p->d == d)
+            return p;
+    return nullptr;
+}
+std::vector<std::string> words_of(std::string_view s)
+{
+    std::vector<std::string> out;
+    for (std::size_t at = 0; at < s.size();) {
+        const std::size_t end = std::min(s.find(' ', at), s.size());
+        out.emplace_back(s.substr(at, end - at));
+        at = end + 1;
+    }
+    return out;
+}
+// isinstance(a, the Protocol p), a no object of a class derived from it
+bool conforms(const Any& a, const NotedProtocol* p)
+{
+    if (!p->checkable)
+        return type_error("Instance and class checks can only be used with @runtime_checkable protocols"), false;
+    for (const Descriptor* b = p->d; b != nullptr; b = b->base)
+        if (const NotedProtocol* const q = noted_protocol(b)) {
+            for (const std::string& name : q->others)
+                if (q->has(a, name) == 0 || raised())
+                    return false;
+            for (const std::string& name : q->methods)
+                if (q->has(a, name) != 1 || raised())
+                    return false;
+        }
+    return true;
+}
+}  // namespace
+
+void note_protocol(const Descriptor* d, std::string_view methods, std::string_view others, bool checkable, int (*has)(const Any& x, std::string_view name))
+{
+    auto* const p = new NotedProtocol{d, words_of(methods), words_of(others), checkable, has, noted_protocols.load(std::memory_order_acquire)};
+    while (!noted_protocols.compare_exchange_weak(p->next, p, std::memory_order_acq_rel)) {}
+}
+bool is_protocol(const Descriptor* d) { return noted_protocols.load(std::memory_order_acquire) != nullptr && noted_protocol(d) != nullptr; }
 
 bool instance_of(const Any& a, const Descriptor* t)
 {
@@ -7613,7 +7766,12 @@ bool instance_of(const Any& a, const Descriptor* t)
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
     if (a.object() != nullptr && !known(a) && t == builtin_type("dict") && collections_class(a, "DictBase"))
         return true;
-    return a.object() != nullptr && !known(a) && is_subtype(a.type(), t);
+    if (a.object() != nullptr && !known(a) && is_subtype(a.type(), t))
+        return true;
+    if (noted_protocols.load(std::memory_order_relaxed) != nullptr) [[unlikely]]
+        if (const NotedProtocol* const p = noted_protocol(t))
+            return conforms(a, p);
+    return false;
 }
 
 bool operand_declined(const Descriptor* t, std::string_view name)
@@ -8456,6 +8614,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::GetItem:
         if (Any members; enum_members(x[0], members))
             return eval(Op::GetItem, "", {members, x[1]});
+        if (is_array(x[0]))
+            return array_getitem(x[0], x[1], array_host);
         if (x[0].kind() == Kind::Str || is_bytes_like(x[0])) {
             const Any at = indexed(x[1]);
             if (raised() || getitem(x[0], is_intlike(at) ? at : x[1], r))   // (an error names what was given)
@@ -8524,6 +8684,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             dict_set(x[0], x[1], x[2]);
             return Any();
         }
+        if (is_array(x[0]))
+            return array_setitem(x[0], x[1], x[2], array_host), Any();
         if (is_bytes_like(x[0])) {
             bytes_setitem(x[0], x[1], x[2], bytes_host);
             return Any();
@@ -8537,7 +8699,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         if (x[0].is_none())   // (before a bound is looked at)
             return not_subscriptable(x[0]), Any();
         // (what has no slices says so before its bounds are looked at)
-        if (x[0].kind() != Kind::Str && !is_bytes_like(x[0]) && !is_field_list(x[0]) && !is_list(x[0]) && !is_tuple(x[0]) && !is_range(x[0])) {
+        if (x[0].kind() != Kind::Str && !is_buffer(x[0]) && !is_field_list(x[0]) && !is_list(x[0]) && !is_tuple(x[0]) && !is_range(x[0])) {
             if (!known(x[0]) && !is_dict(x[0]) && !is_set(x[0]) && !has_table(x[0]))
                 return not_yet(std::string("a slice of a '") + type_name(x[0]) + "'"), Any();
             return no_slice(x[0], SliceUse::Get, is_dict(x[0]) || has_method(x[0], "__getitem__"_site)), Any();
@@ -8552,6 +8714,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
             return of_str(str_of(x[0]).slice(lo, hi, step));
         if (is_bytes_like(x[0]))
             return bytes_slice(x[0], lo, hi, step);
+        if (is_array(x[0]))
+            return array_slice(x[0], lo, hi, step);
         if (is_field_list(x[0]))
             return field_list(x[0])->kind->slice(field_list(x[0])->of, lo, hi, step);
         if (is_list(x[0]))
@@ -8561,12 +8725,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return range_slice(range_obj(x[0]), lo, hi, step);
     }
     case Op::SetSlice: {
-        if (is_bytearray(x[0])) {
+        if (is_bytearray(x[0]) || is_array(x[0])) {
             const Int by = slice_step(x[3]);
             if (raised())
                 return Any();
             if (Bound lo(nullptr), hi(nullptr); slice_bounds(x[1], x[2], lo, hi))
-                bytes_setslice(x[0], lo, hi, by, x[4], bytes_host);
+                is_array(x[0]) ? array_setslice(x[0], lo, hi, by, x[4]) : bytes_setslice(x[0], lo, hi, by, x[4], bytes_host);
             return Any();
         }
         if (!is_list(x[0]))
@@ -8587,12 +8751,12 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return Any();
     }
     case Op::DelSlice: {
-        if (is_bytearray(x[0])) {
+        if (is_bytearray(x[0]) || is_array(x[0])) {
             const Int by = slice_step(x[3]);
             if (raised())
                 return Any();
             if (Bound lo(nullptr), hi(nullptr); slice_bounds(x[1], x[2], lo, hi))
-                bytes_delslice(x[0], lo, hi, by);
+                is_array(x[0]) ? array_delslice(x[0], lo, hi, by) : bytes_delslice(x[0], lo, hi, by);
             return Any();
         }
         if (!is_list(x[0]))
@@ -8633,6 +8797,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
                 return key_error(x[1]), Any();
             return Any();
         }
+        if (is_array(x[0]))
+            return array_delitem(x[0], x[1], array_host), Any();
         if (is_bytes_like(x[0])) {
             bytes_delitem(x[0], x[1], bytes_host);
             return Any();
@@ -9239,6 +9405,9 @@ Any getitem_other(Any a, Any key)
         } else if (a.type() == &ByteArrayObject::descriptor) {
             if (const std::int64_t b = bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).at_or_none(i); b >= 0) [[likely]]
                 return Any::of_int(Int(b));
+        } else if (a.type() == &ArrayObject::descriptor) {
+            if (Any x; array_read(a, i, x)) [[likely]]
+                return x;
         }
     }
     return getitem_rest(a, key);
@@ -9297,6 +9466,8 @@ void setitem_other(Any a, Any key, Any v)
             && bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).set_if_there(i, static_cast<std::uint8_t>(b))) [[likely]]
             return;
     }
+    if (a.type() == &ArrayObject::descriptor && is_index(key))
+        return array_setitem(a, key, v, array_host);
     return setitem_rest(a, key, v);
 }
 void setitem_rest(Any a, Any key, Any v)
@@ -9569,6 +9740,13 @@ bytearray to_bytearray(const Any& a)
     if (!is_bytearray(a))
         return expected(a, "bytearray"), bytearray();
     return bytearray::of_object(static_cast<ByteArrayObject*>(a.object()));
+}
+ArrayObject* to_array_object(const Any& a, bool floats)
+{
+    auto* const o = is_array(a) ? static_cast<ArrayObject*>(a.object()) : nullptr;
+    if (o == nullptr || (o->code == 'f' || o->code == 'd') != floats)
+        return expected(a, floats ? "array[float]" : "array[int]"), nullptr;
+    return o;
 }
 void expected(const Any& a, const char* type)
 {

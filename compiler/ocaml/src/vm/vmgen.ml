@@ -68,7 +68,7 @@ type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict o
            | DUnion of int list   (* a parameter's: a union, by its members' types *)
            | DProtocol of int * int list   (* a parameter's: a Protocol, its name and its members (member_words) *)
            | DType   (* a type object: its descriptor's address *)
-           | DBytes of int   (* an Any word that holds a bytes (1) or a bytearray (2) *)
+           | DBytes of int   (* an Any word that holds a bytes (1), a bytearray (2), an array of ints (3) or of floats (4) *)
            | DEnum of int * int * (int * int) list * int * int * int   (* (.., what its members are known by to dynamic code + 1: Enum_twins) *)
                (* its name, kind, members' (name, value) consts, its own __str__'s and __repr__'s funcrefs + 1 (0 none) *)
 
@@ -612,7 +612,7 @@ let rec type_index loc (t : ty) : int =
     | TJob _ | TExecutor -> DAny
     | TTraceback -> DAny   (* (the shared runtime's entry, an object an Any word holds as it is) *)
     | TBytes -> DBytes 1 | TByteArray -> DBytes 2   (* (its object, which an Any word holds as it is: vm.cpp's any_text...) *)
-    | TArray _ -> DAny   (* (its object, which an Any word holds as it is) *)
+    | TArray t -> DBytes (if t = TInt then 3 else 4)
     | TUnion ts when union_ok t -> any_of loc ts
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
@@ -1365,7 +1365,9 @@ and into fc (x : expr) d =
        | KeyOf -> (4, "") in
      abc fc "NOTNONE" d kind 0;
      word fc (const_index (KStr text));
-     if union then member_of_reg fc loc d x.ty into_d
+     (* (the union's own member: a tuple's is read as the list of its items in some places, Check.as_seq) *)
+     let member = match base_ty a.ty with TUnion ts -> (match List.filter (fun u -> u <> TNone) ts with [ m ] -> m | _ -> x.ty) | _ -> x.ty in
+     if union then member_of_reg fc loc d member into_d
      else if d <> into_d then abc fc "MOV" into_d d 0
    | NarrowedAs (a, c, attr, use) ->
      (* the object if it is a c still; otherwise TypeError, or for None read for an attribute
@@ -1611,6 +1613,7 @@ and member_of_reg fc loc r m d =
     member_of_reg fc loc r e d;
     patch fc after (here fc)
   | TClass c when not c.cbuiltin -> abc fc "UNBOX" d r 3; word fc (classref c); word fc 0
+  | TInt -> abc fc "UNBOX" d r 6; word fc (type_index loc m); word fc 0   (* (a bool that dynamic code gave: the int it is) *)
   | _ -> abc fc "UNBOX" d r 2; word fc (type_index loc m); word fc 0
 
 (* xs += ys and xs *= n of a list: the list itself extended or repeated, as list.__iadd__ and
@@ -2833,7 +2836,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     if base <> d then abc fc "MOV" d base 0
   | Runtime when (match b.info.bcall with CFunc ("snakehead::log::same_function" | "snakehead::log::set_deliver") -> true | _ -> false) ->
     native_call (match b.info.bcall with CFunc n -> "log." ^ String.sub n 16 (String.length n - 16) | _ -> "")
-  | Runtime when b.info.bcall <> CFunc "snakehead::free_var" && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
+  (* (a C library's module may call it: vm_natives.hpp makes a snakehead::fn of it) *)
+  | Runtime when (match b.info.bcall with CFunc n -> n <> "snakehead::free_var" && Semantic.Stdmods.native_function n = None | _ -> true) && List.exists (fun (a : expr) -> match base_ty a.ty with TFunc _ -> true | _ -> false) args ->
     unsupported loc "a built-in taking a function (key=...) in the VM"
   | Runtime -> (
     match b.info.bcall with

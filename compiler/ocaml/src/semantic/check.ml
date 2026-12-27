@@ -5341,6 +5341,9 @@ and call_builtin_fn_ fs loc n args kws =
   (* (Front's, no name that a program can write) *)
   | _, [ m; x ] when n = Names.module_attribute ->
     dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
+  | _, [ x; t ] when n = Names.protocol_instance -> dyn "builtin:isinstance" TBool loc [ check_any fs x; check_any fs t ]
+  | _, p :: what when n = Names.protocol ->
+    dyn "builtin:protocol" TAny loc (check_any fs p :: List.map (fun x -> to_any loc (check_expr fs x)) what)
   | _ -> call_builtin_values fs loc n args kws
 
 (* Of dynamic code: a built-in whose result has a type where its arguments do is typed code's, which gives the same
@@ -5638,7 +5641,9 @@ and builtin_fn fs loc ~typed n args kws =
        | None ->
          error loc "%s is assigned in the enclosing function after this closure is made: a closure reads only the variables assigned before it is made (not supported yet)" n)
     | None ->
-    if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
+    (* (dynamic code's may never run: the runtime's TypeError where it does) *)
+    if n = "memoryview" && dynamic_now () && not (Syntax.Diag.is_pedantic !Syntax.Diag.file) then dyn "builtin:memoryview" TAny loc (List.map (check_any fs) args)
+    else if List.mem n python_builtin_functions then error loc "%s() is not supported yet" n
     else if List.mem n python_builtin_exceptions then
       error loc "creating the built-in exception %s is not supported: define an exception class of your own (class E(Exception))" n
     else if late_name () then undefined_name loc n   (* (its arguments are not evaluated: the name is read first) *)
@@ -6876,7 +6881,10 @@ and builtin_isinstance fs loc args kws =
   | [ a; { desc = A.Constant (A.Str "<sequence>"); _ } ], [] when dynamic_now () ->   (* (sequence_pattern's: a range, a deque) *)
     dyn "builtin:isinstance_builtin" TBool loc [ as_bound (check_expr fs a); mk (Str "<sequence>") TStr loc ]
   | [ a; t ], [] when dynamic_now () && (match t.desc with
-      | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with Some (GClass _ | GEnum _ | GTyping _) -> true | _ -> false))
+      | A.Name n -> not (builtin_name fs n || (lookup_local fs n = None && match global_of fs n with
+          | Some (GClass c) -> not (Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname))
+          | Some (GEnum _ | GTyping _) -> true
+          | _ -> false))
       | A.Tuple _ -> false
       | _ -> true) ->
     (* the types known when it runs *)
@@ -6932,7 +6940,7 @@ and isinstance_one fs loc (a : A.expr) (t : A.expr) =
       | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TTuple _ | TTupleOf _ | TDict _ when dyn_boxable [ x ] -> to_any x.loc x
       | _ -> x in
     (match t.A.desc with
-     | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p || (p.cmod <> !cur_mod && Hashtbl.mem Syntax.Dyn_protocols.names (p.cmod, p.cname)) | _ -> false) ->
+     | A.Name n when (match global_of fs n with Some (GClass p) -> is_protocol p || Hashtbl.mem Syntax.Dyn_protocols.names (p.cmod, p.cname) | _ -> false) ->
        error t.A.loc "isinstance() with a Protocol is not supported: it would need the members at run time (Protocols are checked when compiling)"
      | A.Name n when (match global_of fs n with Some (GClass p) -> is_typeddict p | _ -> false) ->
        error t.A.loc "isinstance() with a TypedDict is not allowed (CPython raises TypeError): it is a dict at run time"
@@ -8046,7 +8054,7 @@ and call_global fs ?expected loc n args kws =
     if args <> [] then error loc "a TypedDict is made from keyword arguments or a dict literal";
     td_make fs loc c (List.map (fun (k : A.keyword) ->
         match k.arg with Some n -> (n, k.kloc, k.value) | None -> error k.kloc "** arguments are not supported") kws)
-  | Some (GClass c) when is_protocol c -> error loc "%s is a Protocol: it cannot be made" c.cname
+  | Some (GClass c) when is_protocol c || Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname) -> error loc "%s is a Protocol: it cannot be made" c.cname
   | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
     builtin_exception fs loc c args kws
   | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None ->
@@ -11402,7 +11410,7 @@ and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g 
 (* A type of the inference's records read back; one that names a class [menv]'s module does not
    import is an error at [at], the place that needs the type *)
 and parse_ty ~at menv text =
-  let read menv = ann_ty menv (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0) in
+  let read menv = ann_ty menv (Syntax.Ast_walk.expr_of_text text) in
   try
     try read menv
     with Syntax.Diag.Error (l, _) when l.line = 1 && types_looked_for () ->
@@ -12397,7 +12405,16 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
        error loc "%s is a property of a host class: it cannot be deleted (Python: AttributeError)" f
      | Call (Method m, _, _) -> error loc "%s is a read-only property of %s: it cannot be deleted (Python: AttributeError)" f (property_owner m)
      | _ -> assert false)
-  | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
+  (* `del n` of a local of dynamic code: n is read, so an unbound one raises CPython's UnboundLocalError, and is unbound
+     from there on, as an `as` name is where its clause ends (check_try) *)
+  | A.Delete [ ({ desc = A.Name n; _ } as t) ] when dynamic_now () && not (List.mem n fs.nonlocals) ->
+    (match lookup_local fs n with
+     | Some { vglobal = None; vty = TAny; vforward = None; _ } ->
+       let read = mk_stmt (ExprStmt (check_expr fs t)) loc in
+       read :: check_stmt fs { A.s = A.Assign ([ t ], a_name Dynamic.unbound_name t.loc); sloc = loc }
+     | Some { vglobal = None; vforward = None; _ } -> error t.loc "del %s: only a name without a hint can be unbound" n
+     | _ -> error t.loc "del %s: only a function's local can be unbound yet" n)
+  | A.Delete _ -> error loc "del is supported only as del d[k] or del xs[i] yet (in dynamic code of a local too)"
   | A.Import _ | A.ImportFrom _ -> error loc "an import inside an if, loop, try or with is not supported: import at the top level of the module or the function (a standard module is always there; `try: import m except ImportError` has nothing to catch)"
   | A.FunctionDef f -> nested_def fs loc f
   | A.ClassDef _ -> error loc "nested classes are not supported"
@@ -13782,7 +13799,14 @@ and check_raise fs loc (e : A.expr) (cause : A.expr option) =
     | _ -> check_expr fs e
   in
   (* a value of dynamic code: an exception (an object made of it where it is a class), or CPython's TypeError as it runs *)
+  (* (and what is seen to be no exception, `raise "text"`: that TypeError where it runs) *)
   let known what target (x : expr) =
+    let x = match x.ty with
+      | TClass c when subclass c (base_exception fs.menv) -> x
+      | (TNone | TOptional _) when what = "to_cause" -> x
+      | TAny -> x
+      | _ when dynamic_now () -> to_any e.loc x
+      | _ -> x in
     if x.ty = TAny && dynamic_now () then dyn_to e.loc ~target (dyn ("builtin:" ^ what) TAny e.loc [ x ]) else x in
   let raised x = known "to_raise" (TClass (base_exception fs.menv)) x in
   let class_named (e : A.expr) = match e.desc with
@@ -14858,7 +14882,7 @@ and nested_def fs loc (f : A.funcdef) =
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
                 let text = ty_name t in
-                { x with annotation = Some (try Syntax.Parse.expr_of_string text 0 (String.length text) 1 0 with _ -> A.mk (A.Name text) loc) }
+                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text text with _ -> A.mk (A.Name text) loc) }
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (A.mk (A.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
@@ -17324,8 +17348,13 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
          modules they import, for the code after them *)
       and scoped who (b : stmt list) =
         let saved = !local_inited in
+        (* (an import inside a try, an if ...: its names are read only after it in its block, Front.nested_imports) *)
+        let rec inside (s : stmt) = List.concat_map (List.concat_map (fun t -> Option.to_list (import_of t) @ inside t)) (stmt_blocks s) in
         List.iter (fun s ->
+            let before = !local_inited in
+            List.iter (fun g -> local_inited := imported_by !local_inited g) (inside s);
             body who [ s ];
+            local_inited := before;
             Option.iter (fun g -> local_inited := imported_by !local_inited g) (import_of s)) b;
         local_inited := saved
       and stmt_ops who (st : stmt) =

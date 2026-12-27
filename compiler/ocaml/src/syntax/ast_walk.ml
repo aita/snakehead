@@ -200,8 +200,39 @@ let is_private n =
   k > 0 && n.[0] = '_' && not (k > 4 && String.sub n 0 2 = "__" && String.sub n (k - 2) 2 = "__")
 
 (* A string annotation ("Node"), parsed as the expression it holds. *)
+(* A type's text as an expression. The name of a class defined in a function, `f.<locals>.C` (Local_classes), is one name in it: read
+   under another that parses *)
+let expr_of_text s =
+  let kept = ref [] in
+  let local = "<locals>" in
+  let hidden s =
+    let n = String.length s in
+    let part c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' | '.' | '<' | '>' | '\x80' .. '\xff' -> true | _ -> false in
+    let out = Buffer.create n in
+    let rec go i =
+      if i < n then
+        if not (part s.[i]) then (Buffer.add_char out s.[i]; go (i + 1))
+        else begin
+          let j = ref i in
+          while !j < n && part s.[!j] do incr j done;
+          let word = String.sub s i (!j - i) in
+          if mentions_word "locals" word && String.contains word '<' then begin
+            let name = Printf.sprintf "_snk_local_%d" (List.length !kept) in
+            kept := (name, word) :: !kept;
+            Buffer.add_string out name
+          end else Buffer.add_string out word;
+          go !j
+        end in
+    go 0;
+    Buffer.contents out in
+  let rec find i = i + String.length local <= String.length s && (String.sub s i (String.length local) = local || find (i + 1)) in
+  let s' = if find 0 then hidden s else s in
+  let e = Parse.expr_of_string s' 0 (String.length s') 1 0 in
+  if !kept = [] then e
+  else replace_names (fun n l -> Option.map (fun w -> { A.desc = A.Name w; loc = l }) (List.assoc_opt n !kept)) e
+
 let parse_string_annotation (loc : A.loc) s =
-  try Parse.expr_of_string s 0 (String.length s) 1 0
+  try expr_of_text s
   with Diag.Error (_, msg) -> Diag.error loc "invalid annotation %S: %s" s msg
 
 (* -- definitions ------------------------------------------------------------------ *)
@@ -888,8 +919,8 @@ let overtaken (es : A.expr list) : (A.loc * string) list =
   if !any_walrus && List.exists (fun e -> walrus_in e <> []) es then ignore (seq (List.map go es));
   !found
 
-(* The names a body assigns (targets, defs, loop and with variables, `:=` targets), its blocks
-   included. *)
+(* The names a body assigns (targets, defs, loop and with variables, `:=` targets) or unbinds
+   (`del n`), its blocks included. *)
 let assigned_names (body : A.stmt list) =
   let names = Hashtbl.create 16 in
   let rec target (e : A.expr) =
@@ -905,6 +936,7 @@ let assigned_names (body : A.stmt list) =
      | A.AnnAssign (t, _, _, _) | A.AugAssign (t, _, _) -> target t
      | A.FunctionDef f -> Hashtbl.replace names f.fname ()
      | A.For (t, _, _, _) -> target t
+     | A.Delete ts -> List.iter target ts
      | A.With (items, _) -> List.iter (fun (it : A.withitem) -> Option.iter target it.optional_vars) items
      | A.Match (_, cases) ->
        List.iter (fun (c : A.match_case) -> List.iter (fun n -> Hashtbl.replace names n ()) (pattern_names c.pattern)) cases
@@ -914,6 +946,13 @@ let assigned_names (body : A.stmt list) =
   in
   List.iter stmt body;
   names
+
+(* The names that `del n` unbinds in a body, its blocks included *)
+let rec deleted_names (body : A.stmt list) =
+  List.concat_map (fun (s : A.stmt) ->
+      match s.s with
+      | A.Delete ts -> List.concat_map target_names ts
+      | _ -> List.concat_map deleted_names (blocks s)) body
 
 (* A body without its statements that assign one name, `x = v`, `x: T = v` and `x += v` (their
    values stay): the names left in it are assigned in some other way. *)
@@ -1227,6 +1266,37 @@ let rec import_class_names (body : A.stmt list) =
    `except ... as` names. *)
 let other_bindings (body : A.stmt list) =
   import_class_names body @ Hashtbl.fold (fun n () acc -> n :: acc) (handler_names body) []
+
+(* All the names a function binds in its own body: scope_bindings with those of its imports and classes *)
+let own_names (f : A.funcdef) =
+  let s = scope_bindings f in
+  let others = List.map fst (global_decls f.body) @ nonlocal_names f.body in
+  List.iter (fun n -> if not (List.mem n others) then Hashtbl.replace s n ()) (import_class_names f.body);
+  s
+
+(* The names that the lambdas and the comprehensions of a module bind, and those of its functions with [functions]:
+   where one of them is the module's too, a name is not known by its text alone *)
+let inner_names ~functions (body : A.stmt list) =
+  let found = Hashtbl.create 32 in
+  let add n = Hashtbl.replace found n () in
+  let note (e : A.expr) =
+    (match e.desc with
+     | A.Lambda (a, _) -> List.iter (fun (x : A.arg) -> add x.name) (a.posonlyargs @ a.args @ Option.to_list a.vararg @ a.kwonlyargs @ Option.to_list a.kwarg)
+     | A.ListComp (_, gs) | A.SetComp (_, gs) | A.GeneratorExp (_, gs) | A.DictComp (_, _, gs) ->
+       List.iter (fun (g : A.comprehension) -> List.iter add (target_names g.target)) gs
+     | _ -> ());
+    false in
+  let rec stmt (s : A.stmt) =
+    List.iter (fun e -> ignore (exists_expr note e)) (own_exprs s);
+    match s.s with
+    | A.FunctionDef f ->
+      if functions then Hashtbl.iter (fun n () -> add n) (own_names f);
+      List.iter (fun e -> ignore (exists_expr note e)) (f.decorators @ f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults);
+      List.iter stmt f.body
+    | A.ClassDef c -> List.iter (fun e -> ignore (exists_expr note e)) (c.bases @ c.cdecorators); List.iter stmt c.cbody
+    | _ -> List.iter (List.iter stmt) (blocks s) in
+  List.iter stmt body;
+  found
 
 (* The names a module's `if TYPE_CHECKING:` blocks import that nothing else at the module's
    level binds (an assignment, a def or class, another import, a function's `global`): CPython

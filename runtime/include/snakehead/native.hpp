@@ -153,17 +153,21 @@ using native::left;
 using native::made;
 using native::message;
 
+// What sqlite3.py runs for a function of the program's that SQLite calls: what (0 a function, 1 an aggregate's step,
+// 2 its end), the function's number, the aggregate's. It takes the call's values and gives its result by the calls below, and raises nothing.
+using Calls = fn<void(Int, Int, Int)>;
+
 Any open(const str& path, double timeout, bool uri);
 void close(const Any& connection);
 Any exec(const Any& connection, const str& sql);
-Any script(const Any& connection, const str& sql);
+Any script(const Any& connection, const str& sql, const Calls& calls);
 Any prepare(const Any& connection, const str& sql);
-Int step(const Any& statement);
+Int step(const Any& statement, const Calls& calls);
 Any error(const Any& statement);
-void reset(const Any& statement);
+void reset(const Any& statement, const Calls& calls);
 Int bind(const Any& statement, Int position, const Any& value);
 Int status(const Any& statement);
-Any next(const Any& statement);
+Any next(const Any& statement, const Calls& calls);
 str undecodable(const Any& statement);
 Int column_count(const Any& statement);
 Int parameter_count(const Any& statement);
@@ -174,6 +178,11 @@ Int limit(const Any& connection, Int category, Int value);
 void interrupt(const Any& connection);
 void hold(const Any& connection);
 void let_go(const Any& connection);
+bool define(const Any& connection, const str& name, Int count, Int number, Int kind);
+bool calling(const Any& connection);
+Any call_values(const Any& connection);
+Int call_result(const Any& connection, const Any& value);
+void call_failed(const Any& connection, Int how, const str& message);
 bool tidy();
 str version();
 bool complete(const str& sql);

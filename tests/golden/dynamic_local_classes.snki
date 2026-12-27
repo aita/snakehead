@@ -1,0 +1,48 @@
+snakehead-interface 1
+module dynamic_local_classes (dynamic_local_classes.py)
+imports copy _dyn_vars
+class Base: heap
+  def name() -> str: may raise RecursionError; may allocate
+class simple.<locals>.C: heap
+  field a: Any
+  def __init__(a: Any) -> None: noalloc; escapes a
+  def twice() -> simple.<locals>.C: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate
+  def __eq__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate; escapes other
+def simple(n: int) -> tuple[simple.<locals>.C, Any, Any, str, str, bool, bool]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate; escapes n
+class reduces.<locals>.C: heap
+  field a: Any
+  field b: Any
+  def __init__() -> None: may raise RecursionError; may allocate
+  def __reduce__() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self
+  def __setstate__(state: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self, state
+def reduces() -> Any: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate
+class raises.<locals>.Wrong(ValueError): heap
+  field what: Any
+  def __init__(what: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate; escapes what
+class raises.<locals>.Worse(raises.<locals>.Wrong): heap
+def raises(v: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes v
+class Outer.make.<locals>.Item(Base): heap
+  field v: Any
+  def __init__(v: Any) -> None: noalloc; escapes v
+  def __repr__() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate
+class Outer.points.<locals>.P: heap dataclass
+  field x: int
+  field tags: list[Any]
+  field y: int
+  dataclass eq repr; init(x: int, tags: list[Any] = factory List(elts=[]), y: int = 3)
+class Outer: heap
+  def make(xs: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes xs
+  def points() -> Any: may raise TypeError, RecursionError; may allocate
+class outer.<locals>.inner.<locals>.Deep: heap
+  def get(k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes k
+def outer(k: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes k
+class walk.<locals>.Node: heap
+  field v: Any
+  field below: Any
+  def __init__(v: Any, below: Any) -> None: noalloc; escapes v, below
+  def __iter__() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
+def walk(n: int) -> Any: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse; may allocate
+def walk.<locals>.Node___iter__(self: walk.<locals>.Node) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, KeyboardInterrupt; may allocate; escapes self
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, raises.<locals>.Wrong, raises.<locals>.Worse, UnicodeEncodeError, KeyboardInterrupt; may allocate
+cpp-interface 27279f2bb015acc491f088681c21f70d

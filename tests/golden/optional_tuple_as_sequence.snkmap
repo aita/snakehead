@@ -1,0 +1,37 @@
+snakehead-sourcemap 1
+file optional_tuple_as_sequence.cppm optional_tuple_as_sequence.py
+31 7 class Row:
+57 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+g 105
+106 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+g 108
+109 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+file optional_tuple_as_sequence.impl.cpp optional_tuple_as_sequence.py
+30 8 def __init__(self) -> None:
+32 9 self.names: tuple[Any, ...] | None = None
+36 11 def fill(self, n):
+41 12 self.names = tuple([(i, None) for i in range(n)])
+75 13 return self
+f 37 76 11 fill
+78 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+f 79 87 24 <lambda>
+f 90 98 24 <lambda>
+101 16 r = Row().fill(3)
+120 17 print(len(r.names))
+124 18 print(list(r.names), [x for x, _ in r.names], r.names[1], r.names[1:], r.names[-1])
+158 19 print((0, None) in r.names, (5, None) in r.names)
+173 20 for i, b in enumerate(r.names):
+189 21 print(i, b)
+196 22 print(tuple(r.names), r.names + (9,), r.names * 2, list(zip(r.names, "abc")), list(reversed(r.names)))
+230 23 p, q, s = r.names
+241 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+g 252
+253 24 print(p, q, s, sorted(r.names, key=lambda t: -t[0]), any(r.names), max(r.names)[0])
+277 25 empty = Row()
+278 26 try:
+280 27 print(len(empty.names))
+l 279 283
+285 29 print(e)
+l 284 287
+f 102 288 1 <module>
+292 16 r = Row().fill(3)

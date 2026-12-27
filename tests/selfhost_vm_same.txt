@@ -68,6 +68,7 @@ class_attribute_defaults
 class_attribute_narrowed
 class_attribute_reset
 class_attributes
+class_constant_defaults
 class_constant_names
 class_constants
 class_constants_body
@@ -254,9 +255,12 @@ dynabstract
 dynamic_abstract_family
 dynamic_and_or_mixed
 dynamic_any_at_one_place
+dynamic_array
+dynamic_array_ops
 dynamic_assert_message
 dynamic_bare_hints
 dynamic_bare_hints_inferred
+dynamic_bool_in_union
 dynamic_bytes
 dynamic_bytes_basics
 dynamic_bytes_errors
@@ -270,6 +274,7 @@ dynamic_chained_assignment
 dynamic_class_as_function
 dynamic_class_call_errors
 dynamic_class_called
+dynamic_class_constant_defaults
 dynamic_class_functions
 dynamic_class_lambdas
 dynamic_class_named_as_std
@@ -279,7 +284,9 @@ dynamic_compare_types
 dynamic_computed_names
 dynamic_constant_branches
 dynamic_contextmanager
+dynamic_copied_vars
 dynamic_copy_frozen
+dynamic_coroutines_driven
 dynamic_cpp
 dynamic_cpp_classes
 dynamic_cpp_containers
@@ -289,12 +296,14 @@ dynamic_dataclass_attributes
 dynamic_dataclass_eq
 dynamic_dataclass_functions
 dynamic_dataclass_text
+dynamic_declared_only
 dynamic_declined_by_name
 dynamic_decorated_names
 dynamic_decorated_qualnames
 dynamic_default_calls_later
 dynamic_defaultdict_inside
 dynamic_defaults_left_out
+dynamic_del_name
 dynamic_delete_refused
 dynamic_deque_items
 dynamic_deque_match
@@ -328,8 +337,10 @@ dynamic_field_of_base_joined
 dynamic_float_power_args
 dynamic_flow_converted
 dynamic_flow_proofs
+dynamic_fraction_args
 dynamic_free_unbound
 dynamic_function_attributes
+dynamic_generator_as_iterator
 dynamic_generator_attributes
 dynamic_generator_kept
 dynamic_generator_kwargs
@@ -341,12 +352,15 @@ dynamic_generic_lists
 dynamic_genexp_reads
 dynamic_genexp_stop
 dynamic_getattr_names
+dynamic_globals_read
 dynamic_groupby_nan
 dynamic_groupindex
 dynamic_hasattr_iterators
 dynamic_hash_of_large
 dynamic_hash_secret
 dynamic_heapq_no_list
+dynamic_hints_dropped
+dynamic_hints_import
 dynamic_import_dataclasses
 dynamic_in_tuple_of_values
 dynamic_init_again
@@ -364,10 +378,12 @@ dynamic_itertools_held
 dynamic_itertools_of_generators
 dynamic_lambda_defaults
 dynamic_len_large
+dynamic_library_names
 dynamic_list_from_itself
 dynamic_list_items_stored
 dynamic_list_of_tuples
 dynamic_lists_by_reference
+dynamic_local_classes
 dynamic_log_enums
 dynamic_loops_within_bounds
 dynamic_map_function_stops
@@ -377,6 +393,7 @@ dynamic_math_log
 dynamic_math_prod
 dynamic_method_keys
 dynamic_methods_give_family
+dynamic_module_stores
 dynamic_mul_errors
 dynamic_named_arguments
 dynamic_named_only
@@ -411,9 +428,13 @@ dynamic_properties
 dynamic_property_called
 dynamic_protocol_classes
 dynamic_protocol_modules
+dynamic_protocol_none_member
+dynamic_protocol_values
 dynamic_protocols
+dynamic_protocols_import
 dynamic_raise_from_order
 dynamic_raise_value
+dynamic_raise_values
 dynamic_raising_operations
 dynamic_random_choice
 dynamic_random_sample_given
@@ -653,6 +674,7 @@ gc_freeze
 gc_freeze_protocol
 gc_long_lists
 gc_module
+generator_as_iterator
 generator_close_raises
 generator_closed_at_collect
 generator_closures
@@ -678,6 +700,7 @@ generator_local_rename_collision
 generator_made_for_loop
 generator_method_later
 generator_nested
+generator_nested_closures
 generator_over_enum
 generator_range_edge
 generator_regions
@@ -769,8 +792,10 @@ identity
 identity_containers
 identity_keys
 identity_numbers
+if_covers_every_value
 ifexp_none_union
 implclash
+import_in_blocks
 importraise
 in_tuple_of_fields
 index_past_64_bits
@@ -798,6 +823,7 @@ inherited_field_top
 init_dispatch
 init_dispatch_more
 init_dispatch_special
+init_fields_in_branches
 init_late_fields
 init_names_later
 init_raises_midway
@@ -901,6 +927,7 @@ list_starred
 lists
 literal_in_comprehension
 literals
+local_classes
 local_declared
 locals
 log_bind
@@ -1042,6 +1069,7 @@ optional_equals_none
 optional_scalar_repr
 optional_subclass
 optional_truth
+optional_tuple_as_sequence
 or_and_values
 or_nested
 or_operand_read_once
@@ -1218,6 +1246,7 @@ std_abc
 std_argparse
 std_array
 std_base64
+std_base64_ascii85
 std_binascii
 std_bisect
 std_bz2
@@ -1299,6 +1328,7 @@ std_re_walrus
 std_shlex
 std_shutil
 std_sqlite3
+std_sqlite3_functions
 std_statistics
 std_statistics_normal
 std_statistics_spread
@@ -1532,6 +1562,7 @@ vm_dynamic_frozen_store
 vm_dynamic_frozenset
 vm_dynamic_function_groups
 vm_dynamic_function_identity
+vm_dynamic_generator_closures
 vm_dynamic_generators
 vm_dynamic_generic_methods
 vm_dynamic_getitem_params
@@ -1552,6 +1583,7 @@ vm_dynamic_late_fields
 vm_dynamic_late_fields_mixed
 vm_dynamic_late_fields_shown
 vm_dynamic_library
+vm_dynamic_list_inplace_reflected
 vm_dynamic_list_method_values
 vm_dynamic_lists_filled
 vm_dynamic_live
@@ -1602,6 +1634,7 @@ vm_dynamic_special_attrs
 vm_dynamic_special_attrs_more
 vm_dynamic_spread
 vm_dynamic_spread_order
+vm_dynamic_star_beside_tuple
 vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_std_iterables
