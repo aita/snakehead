@@ -346,6 +346,7 @@ void note_rounded(Int n, double x);   // n was given for a float: noted (snakehe
 bool to_bool(const Any& a);
 str to_str(const Any& a);
 bytes to_bytes(const Any& a);
+bytes to_bytes_taken(const Any& a);   // (Given::Bytes)
 bytearray to_bytearray(const Any& a);
 ArrayObject* to_array_object(const Any& a, bool floats);   // ("array[int]" and "array[float]", by the typecode)
 template <class T>
@@ -675,6 +676,7 @@ enum class Given : std::uint8_t {
     Hold,     // it reads it, and dynamic code may run meanwhile: as Keep, until give_back
     Back,     // it changes it and does not keep it: as Hold, and give_back puts the items into the old one
     Refuse,   // it changes it, and more: a TypeError here
+    Bytes,    // no list: a standard function's `data: bytes`, which takes the bytes of what holds bytes, as they are now
 };
 template <class T>
 void lend_all(const Any& a, const T& typed, Given how);

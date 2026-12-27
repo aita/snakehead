@@ -453,7 +453,6 @@ SUITES: dict[str, Suite] = {
         # (two tests call another with other arguments: that one's body as a method they share)
         (r"def test_(decompinc|decompressmaxlen)\(self, (.*)\):", r"def test_\1(self):\n        self.\1()\n\n    def \1(self, \2):"),
         (r"\bself\.test_(decompinc|decompressmaxlen)\(", r"self.\1("), (r"(?m)^        del data$", "        data = None")], rewrite=inlined, not_run={
-        "CompressObjectTestCase.test_pair": "a bytearray given to the bytes parameter of a library's method, called on an object of a type that is not known",
         **{f"ExceptionTestCase.{t}": "calls a function as a value without zdict, whose default is a bytes" for t in (
             "test_badcompressobj", "test_baddecompressobj")},
         "CompressTestCase.test_keywords": "a call that is an error when compiling",

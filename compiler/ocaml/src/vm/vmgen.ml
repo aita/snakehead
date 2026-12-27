@@ -567,7 +567,7 @@ let rec untagged_dict (t : ty) =
   | _ -> false
 
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
-let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4
+let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5
 
 let rec type_index loc (t : ty) : int =
   let raw = t in

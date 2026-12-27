@@ -1331,12 +1331,12 @@ static const py::dyn::Method snk_dyn_ZstdCompressor_methods_[] = {
         return Any(); }},
     {"_snk_run", snk_dyn_ZstdCompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
         if (py::raised()) return Any();
         return py::box(static_cast<ZstdCompressor*>(o)->_snk_run(a0_, a1_)); }},
     {"compress", snk_dyn_ZstdCompressor_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(0) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<ZstdCompressor*>(o)->compress(a0_, a1_)); }},
@@ -1422,7 +1422,7 @@ static const py::dyn::Method snk_dyn_ZstdDecompressor_methods_[] = {
         return Any(); }},
     {"decompress", snk_dyn_ZstdDecompressor_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_bytes(a[0]);
+         const auto a0_ = py::dyn::to_bytes_taken(a[0]);
         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Int>(-1) : py::dyn::to_int(a[1]));
         if (py::raised()) return Any();
         return py::box(static_cast<ZstdDecompressor*>(o)->decompress(a0_, a1_)); }},

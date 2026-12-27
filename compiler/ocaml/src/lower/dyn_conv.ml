@@ -150,7 +150,7 @@ let rec to_text (t : ty) (v : string) =
     Option.map (Printf.sprintf "snakehead::dyn::to_tuple_by<%s>(%s, %s, [](const snakehead::Any& x) -> %s { return %s; })" (cty e) v
                   (c_string (ty_name t)) (cty e)) (to_text e "x")
   | (TDict _ | TSet _ | TFrozenSet _) when Semantic.Types.table t ->
-    let how = match !taking with LRead -> "Read" | LRefuse -> "Refuse" | LKeep | LHold | LBack -> "Keep" in
+    let how = match !taking with LRead | LBytes -> "Read" | LRefuse -> "Refuse" | LKeep | LHold | LBack -> "Keep" in
     let by e = Option.map (Printf.sprintf "[](const snakehead::Any& x) -> %s { return %s; }" (cty e)) (to_text e "x") in
     let call f args = Some (Printf.sprintf "snakehead::dyn::%s(%s, %s, snakehead::dyn::Given::%s, %s)" f v (c_string (ty_name t)) how args) in
     (match t with
@@ -211,10 +211,11 @@ let lent_text (l : lent) (t : ty) (v : string) =
   let was = !taking in
   taking := l;
   Fun.protect ~finally:(fun () -> taking := was) @@ fun () ->
-  if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
+  if l = LBytes then Some (Printf.sprintf "snakehead::dyn::to_bytes_taken(%s)" v)
+  else if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
   else if l = LRead || not (has_typed_list t) then to_text t v
   else
-    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" in
+    let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" | LBytes -> "Read" in
     Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
       (to_text t "v")
 

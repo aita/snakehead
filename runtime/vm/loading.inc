@@ -22,7 +22,7 @@ const Known known{
 #define X(name) static_assert(static_cast<int>(CheckedOp::name) == static_cast<int>(DOp::name));
 SNAKEHEAD_DYN_OPS(X)
 #undef X
-static_assert(given_ways == static_cast<std::uint32_t>(Given::Refuse) + 1);
+static_assert(given_ways == static_cast<std::uint32_t>(Given::Bytes) + 1);
 
 struct ModuleEntry {
     std::string name;

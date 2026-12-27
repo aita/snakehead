@@ -25,7 +25,7 @@ enum class CheckedOp : std::uint8_t {
 #undef X
 };
 // How many ways a list may be given to typed code (snakehead::dyn::Given)
-constexpr std::uint32_t given_ways = 5;
+constexpr std::uint32_t given_ways = 6;
 
 // What the check asks of the runtime
 struct Known {
