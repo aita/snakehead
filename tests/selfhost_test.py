@@ -8,8 +8,8 @@ file, the source map included, must be byte for byte the same; so must the funct
 interface summaries (.snki) are not the printer's.
 
 Each module's tree is printed by itself too (print_cpp.py --trees), with and without
-splitting the member functions from their classes (a release build without link-time optimisation
-does not), and compared with compiler/ocaml/tests/cpp_tree/replay.ml, which does the same with the OCaml
+splitting the member functions from their classes (every build
+splits them), and compared with compiler/ocaml/tests/cpp_tree/replay.ml, which does the same with the OCaml
 printer.
 
 The effects pass (compiler/python/semantic/effects.py: which exceptions each function may raise, and whether a call

@@ -15,9 +15,8 @@ compiled alone, first in an otherwise empty source (`-fsyntax-only`).
 
 --layout CC checks which functions the generated header holds (the header form's layout, COMPILER.md
 "The header form"): a class's member functions are defined out of line, in the module's source,
-in a dev build and in a release build with link-time optimisation, and stay inside the class, in
-the header, in a release build without it. GCC's release builds have no link-time optimisation, so
-`--layout gcc` checks both; it is skipped where the compiler is not found.
+in a dev build and in a release build. GCC's release builds have no link-time optimisation, clang's with lld do;
+it is skipped where the compiler is not found.
 
     python tests/header_depth_test.py [--snakehead PATH] [-n MODULES] [--cc clang|gcc|msvc]
     python tests/header_depth_test.py [--snakehead PATH] --layout gcc
@@ -108,14 +107,14 @@ def standalone(snakehead: Path, cc: str, work: Path, modules: int = 6) -> list[s
 
 def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
     """Where the member functions of a class are defined in the header form with [cc]: out of
-    line (declared in the header, defined in the source) in a dev build, and inside the class, in
-    the header, in a release build without link-time optimisation (Toolchain.lto: GCC's)."""
+    line (declared in the header, defined in the source), in a dev build and in a release build, with
+    link-time optimisation or without (Toolchain.lto: GCC's)."""
     if compilers(cc) is None:
         print(f"skip: no C++ driver of {cc} on PATH")
         return []
     main_py = generate(work / "src", 2)
     problems = []
-    for profile, inside in (("--dev", False), ("--release", True)):
+    for profile in ("--dev", "--release"):
         out = work / f"build{profile}"
         r = subprocess.run([str(snakehead), "build", str(main_py), "--cc", cc, profile, "-o", str(out)],
                            capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -129,10 +128,10 @@ def layout(snakehead: Path, cc: str, work: Path) -> list[str]:
         defined_in_source = re.search(r"Link1::depth\(\)", cpp) is not None
         what = (f"{profile} --cc {cc}: Link1::depth is " + ("in the header" if body_in_header else "not in the header")
                 + (" and defined in the source" if defined_in_source else " and not defined in the source"))
-        good = body_in_header == inside and defined_in_source != inside
+        good = defined_in_source and not body_in_header
         print(f"{'ok' if good else 'FAIL'}: {what}")
         if not good:
-            problems.append(what + f"; expected it {'inside the class, in the header' if inside else 'out of line, in the source'}")
+            problems.append(what + f"; expected it out of line, in the source")
     return problems
 
 

@@ -218,8 +218,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
   - The header form (`--no-modules`, and so GCC) makes the same split since B4b (
     compilers without C++20 modules get the build-speed gains too): `m.hpp` holds
     the declarations, `m.cpp` the bodies, member functions among them, and an object is keyed by
-    the headers it includes (comments blanked), not by the summaries. A release build without
-    link-time optimisation keeps the member functions in the header (below).
+    the headers it includes (comments blanked), not by the summaries.
   - The interface unit's own key is its text with its comments, so a change of its comments
     alone (an inferred signature, the file's new place) compiles that unit again, not its
     importers, whose keys hold the interface with its comments blanked.
@@ -252,6 +251,9 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
       keeps the methods in their classes (decision, release must not get
       slower at run time; edit speed matters in dev): "The header form". With ThinLTO the
       split costs nothing.
+    - **Reversed in 0.4** (the owner's decision): these builds move the methods to `m.cpp` too. Every module
+      compiled the methods of all it imports, which took 581 s for a program of 100,000 lines
+      against 155 s. The rows "split" above are what a call into another module costs then.
     - **The module form had already paid this** without link-time optimisation, before B4: a
       member function defined in its class in a named module is not implicitly inline (C++20
       [dcl.inline]), and clang compiles no other module's non-inline bodies, so `vecbench`

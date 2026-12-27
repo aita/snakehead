@@ -370,10 +370,12 @@ from the module's C++ tree:
   module form's implementation unit: "The build cache"), and the heap classes' `gc_type`s and
   `descriptor`s.
 - **A release build without link-time optimisation** (GCC, Emscripten, clang without lld:
-  `Toolchain.lto` false) keeps the member functions inside their classes, in the header,
-  implicitly inline, as before B4b: there no link inlines a method into another module, and
-  release must not get slower at run time. Such a build compiles a module's includers
-  again for a method edit, which matters in dev, not in release.
+  `Toolchain.lto` false) moves the member functions to the source as every other build does. No link
+  inlines a method into another module there, so a small method called in a loop from another module is
+  slower
+  than when it was inlined (`tests/modules/vecbench`, which does nothing else: 0.58 s against 0.49 with GCC 13). Until 0.4 their bodies stayed in the header, and every
+  module compiled those of all it imports: a program of 100,000 lines took 581 s to build and 425 s
+  after an edit of one line, against 155 s and 17 s.
 - **The includes do not nest with the chain of imports.** A header includes the headers of the
   modules it imports, so a chain of modules nested its includes as deep as the chain, and clang
   stops at 200 (`#include nested too deeply`, with no flag to raise it): the 400-module chain of
@@ -384,8 +386,8 @@ from the module's C++ tree:
   that depth; with `--cc` it builds the chain). The same test checks, with `--cc`, that each
   generated header compiles on its own (`-fsyntax-only`, first in an otherwise empty source),
   since a source includes the whole closure first and would not notice a header that lacks one
-  of its own includes. `--layout gcc` checks the layout above (members in the header in a
-  release build without link-time optimisation, out of line otherwise).
+  of its own includes. `--layout gcc` checks the layout above (members out of line, in dev and in
+  release).
 - **Hand-written code is not flattened.** A hand-written main or host source that includes the
   root module's header (`tests/hosts/regions/regions_run.cpp`) gets the nesting of the chain
   again: clang's include depth of 200 applies to it. Such a source includes the headers of the
