@@ -2319,7 +2319,7 @@ def as_iterator(hint: str) -> str:
 
 
 TYPE_PARAM = re.compile(r"\bT\d+\b")
-SIG_LINE = re.compile(r"^.*?:(\d+): def ([\w.]+)(.*)$")
+SIG_LINE = re.compile(r"^.*?:(\d+): def ([\w.<>]+)(.*)$")
 LOCAL_LINE = re.compile(r"^.*?:(\d+): ([\w.]+): (.*)$")
 
 
@@ -2333,7 +2333,8 @@ def parse_inferred(stdout: str) -> Inferred:
     out = Inferred({}, {})
     for ln in stdout.splitlines():
         if m := SIG_LINE.match(ln):
-            f = ast.parse(f"def _f{m.group(3)}: ...").body[0]
+            # (a class defined in a function, `f.<locals>.C`, by its own name, as its hints write it)
+            f = ast.parse(f"def _f{re.sub(r'[\w.]+\.<locals>\.', '', m.group(3))}: ...").body[0]
             assert isinstance(f, ast.FunctionDef)
             out.signatures[int(m.group(1))] = f
         elif (m := LOCAL_LINE.match(ln)) and not ln.endswith(": ok"):
