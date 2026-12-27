@@ -44,6 +44,7 @@ u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the inst
 u64 J_BOXED(W*, F*, i64, double);    // this instruction's third, BOXED
 u64 J_fill(W* R, u32 ins, const u32* ip, CallCell* cell, void* cont, void* boxed);
 u64 J_boxed(const void* callee, W* at);
+u64 J_convert(W* base, const Target* to);
 u64 J_new(void* cls);
 u64 J_arith(W* R, F* fr);
 u64 J_holds(W* R, u32 ins);
@@ -287,9 +288,10 @@ AI void copy(W* to, const W* from, u32 n)
 // `callee`'s frame pushed as push_frame does (its arguments at `base`, its registers up to `end`),
 // and on to its code; the interpreter does it where there is no code or no room
 #define PUSH(RET, CLEAR) PUSH_FOR(RET, CLEAR, NEAR(J_CONT))
+#define NO_ROOM(code) (code == nullptr || fr >= J_frames_last || reinterpret_cast<u64>(end) > NEAR(J_regs_end))
 #define PUSH_FOR(RET, CLEAR, BACK) \
     const Code code = *reinterpret_cast<const Code*>(callee + H(FN_JIT)); \
-    if (unlikely(code == nullptr || fr >= J_frames_last || reinterpret_cast<u64>(end) > NEAR(J_regs_end))) \
+    if (unlikely(NO_ROOM(code))) \
         EXIT; \
     if (end > J_regs_used) \
         J_regs_used = end; \
@@ -782,7 +784,7 @@ DYN2(DTRUEDIV, if (unlikely(y == 0)) SLOW; r = float_word(to_double(x >> 16) / t
 DYN2(DMOD, DDIVIDE(%), (void)x; (void)y; SLOW)
 DYN2(DFLOORDIV, DDIVIDE(/), (void)x; (void)y; SLOW)
 // == and != of what is no number: 1 or 0 for None and the bools, None beside a number, objects of the class the cell holds
-// (one whose == is `is`: h_dyn) and None, and strs that are one or differ in length; -1: h_dyn's
+// (one whose == is `is`: h_dyn) and None, and strs, but for long ones that begin alike; -1: h_dyn's
 AI int same_value(u64 b, u64 c)
 {
     if (b <= 7 && b == c)
@@ -799,8 +801,14 @@ AI int same_value(u64 b, u64 c)
         return -1;
     if (b == c)
         return 1;
-    // (a str's word of its size has two flags above it: StrObject)
-    return ((reinterpret_cast<const u64*>(b)[1] ^ reinterpret_cast<const u64*>(c)[1]) << 2) != 0 ? 0 : -1;
+    // (a str's word of its size has two flags above it, and its text is the fourth word on, with room for a whole word: StrObject)
+    const u64 size = reinterpret_cast<const u64*>(b)[1] << 2;
+    if (size != reinterpret_cast<const u64*>(c)[1] << 2)
+        return 0;
+    const u64 differ = reinterpret_cast<const u64*>(b)[3] ^ reinterpret_cast<const u64*>(c)[3];
+    if (size > 8 * 4)
+        return differ != 0 ? 0 : -1;
+    return size == 0 || differ << (64 - size * 2) == 0;
 }
 // objects of classes that the cell holds, all of whose == is `is`, and None
 #define SAME(NAME, IS) \
@@ -1214,7 +1222,26 @@ STENCIL(SETATTR_MORE)
     W* const w = (place & other_way) == 0 ? reinterpret_cast<W*>(b) + (place >> 48) : other_field(b, place);
     if (unlikely(w == nullptr))
         SLOW;
-    w->i = REG(C).i;
+    i64 v = REG(C).i;
+    if ((place & other_way) != 0) {
+        const u32 how = static_cast<u32>(place >> (48 + how_shift)) & 3;
+        if (how == box_int_ - 1) {
+            if (unlikely(!is_int48(static_cast<u64>(v))))
+                SLOW;
+            v = payload(static_cast<u64>(v)) * 2;
+        } else if (how == box_float_ - 1) {
+            if (unlikely(!is_float(static_cast<u64>(v))))
+                SLOW;
+            W of;
+            of.f = as_double(static_cast<u64>(v));
+            v = of.i;
+        } else if (how == box_bool_ - 1) {
+            if (unlikely((static_cast<u64>(v) & ~u64{1}) != 6))
+                SLOW;
+            v = (v - 6) * 2;
+        }
+    }
+    w->i = v;
     REG(A).i = 0;
     t = 0;
     NEXT;
@@ -1289,6 +1316,20 @@ STENCIL(DCALL)
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     CALL_TO(to);
 }
+// (the class of a target; and its arguments converted where it says so. Not before it is known that the frame will be pushed:
+// the interpreter, which makes the call where it is not, converts them itself, and a word converted twice is another value.
+// What PUSH_FOR asks after it is the same still: no conversion runs the program's code)
+AI const void* class_of(const Target* to) { return reinterpret_cast<const void*>(reinterpret_cast<std::uintptr_t>(to->cls) & ~converts); }
+#define CONVERTED(to) \
+    if ((reinterpret_cast<std::uintptr_t>(to->cls) & converts) != 0) { \
+        const char* const callee = static_cast<const char*>(to->callee); \
+        W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end); \
+        if (unlikely(NO_ROOM(*reinterpret_cast<const Code*>(callee + H(FN_JIT))))) \
+            EXIT; \
+        fr->ip = reinterpret_cast<const u32*>(H64(J_IP)); \
+        if (unlikely(J_convert(base, to) != 0)) \
+            return H64(J_RAISED); \
+    }
 STENCIL(DCALL_MORE)
 {
     const CallCell* const cell = reinterpret_cast<const CallCell*>(H64(J_CELL));
@@ -1300,11 +1341,12 @@ STENCIL(DCALL_MORE)
     const Target* to = cell->target[0];   // (DAPPEND and DSETADD come here too)
     if (to->cls == nullptr)   // (nothing yet, or a method that has no place in a cell: a list's)
         SLOW;
-    for (int i = 1; to->cls != cls; i++) {
+    for (int i = 1; class_of(to) != cls; i++) {
         if (i == ways)
             SLOW;
         to = cell->target[i];
     }
+    CONVERTED(to)
     CALL_TO(to);
 }
 // f(args) of a function value, a function that the cell holds (J_fill, as for a method)
@@ -1333,14 +1375,15 @@ STENCIL(DCALLF_MORE)
     W* const base = &REG(B) + 1;
     const u64 b = base[-1].u;
     const Fn* const o = reinterpret_cast<const Fn*>(b);
-    if (unlikely(!is_ref(b) || o->type != cell->target[0]->cls || o->self != nullptr))
+    if (unlikely(!is_ref(b) || o->type != class_of(cell->target[0]) || o->self != nullptr))
         SLOW;
-    const Target* to = cell->target[1];
-    for (int i = 2; to->callee != o->fn; i++) {
+    const Target* to = cell->target[0];
+    for (int i = 1; to->callee != o->fn; i++) {
         if (i == ways)
             SLOW;
         to = cell->target[i];
     }
+    CONVERTED(to)
     CALL_VALUE(to);
 }
 
@@ -1394,6 +1437,31 @@ STENCIL(DCALLF_MORE)
         REG(A).i = t; \
         NEXT; \
     } \
+    /* ... whose type the cell holds: a list, a dict or a function that is what the type says, or an object of a class */ \
+    STENCIL(UNBOX_CELL_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        if (unlikely(!is_ref(b) || *reinterpret_cast<const u64*>(b) != reinterpret_cast<const Cell*>(H64(J_CELL))->place[0])) \
+            SLOW; \
+        t = static_cast<i64>(b); \
+        REG(A).i = t; \
+        NEXT; \
+    } \
+    /* isinstance() of an Any: the answer for the type that the cell holds, above it; no for what is no object */ \
+    STENCIL(ANYIS_CELL_##B_) \
+    { \
+        const u64 b = U_##B_(B); \
+        i64 r = 0; \
+        if (is_ref(b)) { \
+            const u64 place = reinterpret_cast<const Cell*>(H64(J_CELL))->place[0]; \
+            if (unlikely(!same_class(b, place))) \
+                SLOW; \
+            r = static_cast<i64>(place >> 48); \
+        } \
+        t = r; \
+        REG(A).i = r; \
+        NEXT; \
+    } \
     /* isinstance() of an Any: what is a number of 48 bits, a float, a bool or None is known at once */ \
     STENCIL(ANYIS_INT_##B_) \
     { \
@@ -1425,5 +1493,27 @@ STENCIL(DCALLF_MORE)
         NEXT; \
     }
 BOXES(M) BOXES(T)
+// UNBOX_TYPE's, UNBOX_CELL's, ANYIS_TYPE's and ANYIS_CELL's of another type that the cell holds
+STENCIL(UNBOX_MORE)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b) || any_place(reinterpret_cast<const u64*>(b)) == 0))
+        SLOW;
+    t = static_cast<i64>(b);
+    REG(A).i = t;
+    NEXT;
+}
+STENCIL(ANYIS_MORE)
+{
+    const u64 b = REG(B).u;
+    if (unlikely(!is_ref(b)))
+        SLOW;
+    const u64 place = any_place(reinterpret_cast<const u64*>(b));
+    if (unlikely(place == 0))
+        SLOW;
+    t = static_cast<i64>(place >> 48);
+    REG(A).i = t;
+    NEXT;
+}
 STENCIL(BOX_FLOAT_M) { t = static_cast<i64>(float_word(REG(B).f)); REG(A).i = t; NEXT; }
 STENCIL(BOX_FLOAT_F) { t = static_cast<i64>(float_word(f)); REG(A).i = t; NEXT; }

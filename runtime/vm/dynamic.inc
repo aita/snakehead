@@ -2701,7 +2701,8 @@ Word dyn_inplace(DOp op, Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer(static_cast<DOp>(static_cast<int>(op) + static_cast<int>(DOp::IAdd)), {}, {a, b}))
     const bool list_a = any_kind(a) == A_OBJ && is_any_list(a.p);
-    if (Word r; list_a && op == DOp::Add && dunder(b, "__radd__", &a, 1, &r))
+    // (b's __radd__ or __rmul__ first: the number protocol comes before a list's or a bytearray's own += and *=, and before b's __index__)
+    if (Word r; (list_a || is_field_list(a) || (is_bytes_w(a) && a.p->type != &BytesObject::gc_type)) && (op == DOp::Add || op == DOp::Mul) && dunder(b, op == DOp::Add ? "__radd__" : "__rmul__", &a, 1, &r))
         return r;
     if (list_a && op == DOp::Add) {   // extended by any iterable
         Word args[2] = {a, b};
@@ -2716,13 +2717,16 @@ Word dyn_inplace(DOp op, Word a, Word b)
     if (is_field_list(a) && op == DOp::Mul)
         return (void)change_typed(a, [&](Word l) { return dyn_inplace(op, l, b); }), a;
     if (is_bytes_w(a)) {
-        const Word with = op == DOp::Mul && !has_method(b, "__rmul__") ? indexed(b) : b;
+        const Word with = op == DOp::Mul && (a.p->type != &BytesObject::gc_type || !has_method(b, "__rmul__")) ? indexed(b) : b;
         if (raised() || snakehead::dyn::bytes_inplace(op, to_any(a), to_any(with)))
             return a;
+        if (op == DOp::Add && a.p->type != &BytesObject::gc_type)   // (its __radd__ was asked)
+            return snakehead::dyn::concat_error(to_any(a), to_any(b)), Word();
     }
     if (list_a && op == DOp::Mul && (any_kind(b) == A_INT || any_kind(b) == A_BOOL || has_method(b, "__index__"))) {
         SNAKEHEAD_VM_HOLD(a.p);
-        const Word r = dyn_binary(op, a, b, true);
+        const Word times = indexed(b);
+        const Word r = raised() ? Word() : dyn_binary(op, a, times, true);   // (of an int: a list)
         if (raised())
             return Word();
         list_at<Word>(a.p).set_slice(nullptr, nullptr, Int(1), list_at<Word>(r.p));
@@ -4117,6 +4121,34 @@ std::uint8_t field_boxes(const Image* im, std::uint32_t t)
     return d->tag == T_INT ? 1 : d->tag == T_BOOL ? 2 : d->tag == T_FLOAT ? 3 : d->tag == T_STR || d->tag == T_CLASS || (d->tag == T_ANY && d->items.empty()) ? 4 : 0;
 }
 
+// The Any v as the word of the type t, where its kind alone says that it is one: what dyn_convert gives for a number of that very kind, a
+// str, None for a T | None, and an object of the class or of a subclass. false: dyn_convert's (another number, an error)
+bool plain_word(const Image* im, std::uint32_t t, Word v, Word* out)
+{
+    const TypeDesc* d = &im->types[t];
+    *out = v;
+    if (d->tag == T_OPT) {
+        d = &im->types[d->a];
+        if (d->tag != T_STR && d->tag != T_CLASS)
+            return false;
+        if (v.u == 0)
+            return true;
+    }
+    switch (d->tag) {
+    case T_ANY: return d->items.empty() && d->a == 0;
+    case T_INT: *out = wi(static_cast<std::int64_t>(v.u << 16) >> 16); return anyw::is_int48(v);
+    case T_FLOAT:
+        if (!anyw::is_float(v))
+            return false;
+        *out = wf(any_float(v));
+        return true;
+    case T_BOOL: *out = wi(v.u == anyw::true_ ? 1 : 0); return (v.u & ~std::uint64_t{1}) == 6;
+    case T_STR: return anyw::is_ref(v) && v.p->type == &StrObject::gc_type;
+    case T_CLASS: return script_class(v) != nullptr && is_instance(v.p, im->classrefs[d->a].desc);
+    default: return false;
+    }
+}
+
 // o.name and o.name = v of a script class's field from dynamic code, done in the loop (a field
 // of type Any stored as it is); false for the general path (dyn_getattr, dyn_setattr). The
 // field is found through e (null: by name).
@@ -4168,9 +4200,10 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
              : d.tag == T_STR || (d.tag == T_ANY && d.items.empty()) ? w : box_field(w, c->image, t);
         return true;
     }
-    if (const TypeDesc& d = c->image->types[t]; d.tag != T_ANY || !d.items.empty())
+    Word w;
+    if (!plain_word(c->image, t, x[1], &w))
         return false;
-    shade_word(fields_of(x[0].p)[i] = x[1]);
+    shade_word(fields_of(x[0].p)[i] = w);
     out->u = 0;
     return true;
 }
