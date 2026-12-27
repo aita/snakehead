@@ -181,6 +181,13 @@ INTERP_GAPS = {
 
 # The functions the verified inference finds no type for, and what it does not know.
 UNTYPED = {
+    # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
+    ("tests/cases/dynamic_declined_by_name.py", "A.__add__"): "its operand",
+    ("tests/cases/dynamic_flow_wider.py", "Told.__iadd__"): "its operand",
+    ("tests/cases/dynamic_flow_wider.py", "Turns.__next__"): "what it goes over",
+    ("tests/cases/dynamic_inplace.py", "V.__isub__"): "n",
+    ("tests/cases/dynamic_inplace.py", "V.__or__"): "its operand",
+    ("tests/cases/flow_function_fields.py", "Task.run"): "what its function takes",
     ("tests/cases/dynamic_bool_in_union.py", "many"): "vs, a *vs that no call is seen to give",
     ("tests/cases/list_display_add.py", "$init"): "no local: a list display",
     ("tests/cases/union_classes.py", "main"): "x, k, fs, err, t",
@@ -273,7 +280,7 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_genexp_reads.p
             *((f"{f}.py", "lambda (value)") for f in ("dynamic_class_scope", "dynamic_replaced_methods", "dynamic_struct_formats", "dynamic_top_lambdas")),
             ("dynamic_top_lambdas.py", "lambda"), ("dynamic_struct_formats.py", "$init"), ("dynamic_constant_branches.py", "read"),
             *(("dynamic_struct_known.py", u) for u in ("H.g", "R.go", "again", "mixed")),
-            *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "n", "rd")),
+            *(("dynamic_struct_scopes.py", u) for u in ("C.r", "Q.go", "R.go", "g", "h", "inner (value)", "m", "rd")),
             *(("dynamic_struct_unset.py", u) for u in ("$ov200_f", "T.take", "U.go", "field", "field (value)", "g", "g1", "g2", "g3", "rd", "s", "use")),
             # (objects of several classes, or several types, whose union no hint of the program names)
             ("dyn_exception_attributes.py", "of_the_base"), ("dynamic_union_alias.py", "g"),
@@ -292,7 +299,8 @@ DISPLAYS = {("dynamic_array_ops.py", "lambda (value)"), ("dynamic_genexp_reads.p
             # (what a later store, or another call, makes wider)
             ("dynamic_callee_keeps.py", "Holder.__init__"), ("dynamic_flow_converted.py", "start[bool]"), ("dynamic_itertools_given.py", "raising"),
             ("dynamic_repr_holds_itself.py", "InList.__init__"), ("dynamic_repr_holds_itself.py", "Nested.__init__"),
-            ("flow_none_joins.py", "Node.__init__"), ("threads_dynamic_places.py", "A.__init__")}
+            ("flow_none_joins.py", "Node.__init__"),
+            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
 
 
 def formal(exe: Path, command: str, f: Path | str, cwd: Path | None = None, *options: str) -> subprocess.CompletedProcess:
@@ -944,7 +952,9 @@ NARROWER = {("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_ca
             # an if whose branches cover every value: nothing is given past it; and a union's one base
             ("if_covers_every_value.py", "optional"), ("if_covers_every_value.py", "objs"), ("exception_own_attributes.py", "main"),
             # (instances of a function without hints, each called with an object or with None)
-            ("union_containers_equal.py", "partial[B]"), ("union_containers_equal.py", "differ[A]"), ("union_containers_equal.py", "differ[B]")}
+            ("union_containers_equal.py", "partial[B]"), ("union_containers_equal.py", "differ[A]"), ("union_containers_equal.py", "differ[B]"),
+            # an empty list whose elements only the flow of types finds
+            ("dynamic_flow_namespace_by_name.py", "HtmlDiff._convert_flags"), ("dynamic_flow_namespace_by_name.py", "consume_optional (value)")}
 
 
 def hint_free(snakehead: Path, exe: Path, jobs: int, reasons: bool) -> int:
