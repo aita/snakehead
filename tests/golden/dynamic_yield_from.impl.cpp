@@ -22,9 +22,8 @@ import _dyn_builtins;
 namespace snk::dynamic_yield_from {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator,
-        py::KeyError, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError,
+        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_yield_from.py";
 
@@ -951,8 +950,8 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     static constinit const py::dyn::Site site_append_8{"append"};
     static constinit const py::dyn::Site site_close_1{"close"};
             SNK_ROOTS(g, _dyn_vs, (Any) vs, (Any) out_, (Any) tmp_1, (Any) tmp_2, (Any) v,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4,
-                    (Any) value_1, (Any) tmp_7, (Any) tmp_8, (str) tmp_9);
+                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) value_1, (Any) tmp_6, (Any) tmp_7,
+                    (str) tmp_8);
 
     Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
     Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
@@ -961,41 +960,39 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
         // L32: out.append(next(g))
         Any tmp_1 = py::dyn::method_there(site_append_1, out_);  SNK_KEEP(tmp_1); SNK_CHECK(32);
         Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
-        py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_CHECK(32);
+        py::dyn::callmethod(site_append_2, tmp_1, {tmp_2});  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(32);
         Any v;  SNK_KEEP(v);
         // L33: for v in vs:
         //          out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-        Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {vs}));
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
-        Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-        while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
+        py::dyn::Loop loop_1 = py::dyn::loop(vs);  SNK_KEEP(loop_1); SNK_CHECK_GC(33);
+        while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
             // L34: out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
-            Any tmp_4 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_4); SNK_CHECK(34);
+            Any tmp_3 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_3); SNK_CHECK(34);
             Any value_1;  SNK_KEEP(value_1);
             if (py::any_is_object<BaseException>(v)) {
-                Any tmp_5 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->throw_(v)
+                Any tmp_4 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->throw_(v)
                         : py::dyn::callmethod(site_throw_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_5;  SNK_KEEP(value_1);
+                value_1 = tmp_4;  SNK_KEEP(value_1);
             } else {
-                Any tmp_6 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->send(v)
+                Any tmp_5 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->send(v)
                         : py::dyn::callmethod(site_send_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_6;  SNK_KEEP(value_1);
+                value_1 = tmp_5;  SNK_KEEP(value_1);
             }
-            py::dyn::callmethod(site_append_4, tmp_4, {value_1});
-                    SNK_DROP(tmp_4, value_1); SNK_CHECK(34);
+            py::dyn::callmethod(site_append_4, tmp_3, {value_1});
+                    SNK_DROP(tmp_3, value_1); SNK_CHECK(34);
         }
-                SNK_DROP(generator_1, v); SNK_CHECK(33);
+                SNK_DROP(loop_1, v); SNK_CHECK_GC(33);
     } SNK_EXCEPT(BaseException, e) {
         // L36: out.append(type(e).__name__)
-        Any tmp_7 = py::dyn::method_there(site_append_5, out_);  SNK_KEEP(tmp_7); SNK_CHECK(36);
-        py::dyn::callmethod(site_append_6, tmp_7, {py::box(py::type_attr_name(py::type_of(e)))});
-                SNK_DROP(tmp_7); SNK_CHECK_GC(36);
+        Any tmp_6 = py::dyn::method_there(site_append_5, out_);  SNK_KEEP(tmp_6); SNK_CHECK(36);
+        py::dyn::callmethod(site_append_6, tmp_6, {py::box(py::type_attr_name(py::type_of(e)))});
+                SNK_DROP(tmp_6); SNK_CHECK_GC(36);
         // L37: out.append(repr(e.__context__))
-        Any tmp_8 = py::dyn::method_there(site_append_7, out_);  SNK_KEEP(tmp_8); SNK_CHECK(37);
-        str tmp_9 = py::exception_repr_or_none(py::exception_context(e));
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(37);
-        py::dyn::callmethod(site_append_8, tmp_8, {py::box(tmp_9)});
-                SNK_DROP(tmp_8, tmp_9); SNK_CHECK_GC(37);
+        Any tmp_7 = py::dyn::method_there(site_append_7, out_);  SNK_KEEP(tmp_7); SNK_CHECK(37);
+        str tmp_8 = py::exception_repr_or_none(py::exception_context(e));
+                SNK_KEEP(tmp_8); SNK_CHECK_GC(37);
+        py::dyn::callmethod(site_append_8, tmp_7, {py::box(tmp_8)});
+                SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(37);
     } SNK_END_TRY
     static_cast<void>(py::dyn::is_exactly_plainly<It2>(g) ? (py::dyn::as_a<It2>(g)->close() , Any())
             : py::dyn::callmethod(site_close_1, g, {}));
@@ -1315,8 +1312,8 @@ void It2::trace_fields(py::Tracer& t) const
 const py::GcType It2::gc_type{sizeof(It2), &py::trace_object<It2>, It::gc_type.finalize, false, 0,
         &It2::descriptor};
 const py::Descriptor It2::descriptor{"It2", &It::descriptor, &It2::gc_type, "__main__",
-        py::type_id("__main__", "It2"), py::Kind::Class, 0, py::object_offset_of<It2>, 1,
-        py::ancestors<It>};
+        py::type_id("__main__", "It2"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<It2>, 1, py::ancestors<It>};
 
 void gen::trace_fields(py::Tracer& t) const
 {

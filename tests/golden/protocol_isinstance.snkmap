@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file protocol_isinstance.cppm protocol_isinstance.py
-126 17 class Square:
-142 26 class Tile(Square):
-153 31 class Dot:
-168 39 class Box:
-196 78 def again(s: Named) -> int:
-201 80 return side(s)
-f 197 203 78 again
+132 17 class Square:
+148 26 class Tile(Square):
+159 31 class Dot:
+174 39 class Box:
+202 78 def again(s: Named) -> int:
+207 80 return side(s)
+f 203 209 78 again
 file protocol_isinstance.impl.cpp protocol_isinstance.py
 26 18 def __init__(self, side: int) -> None:
 30 19 self.side = side

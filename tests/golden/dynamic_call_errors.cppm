@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_call_errors {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::fn, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_call_errors
 
@@ -66,8 +66,16 @@ struct inner_closure_0 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L46: lambda z:
+// L46: f3
 struct lambda_closure_1 {
+    fn<void(Any)> snk_h_shorter_fn_46_26;
+    void operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L46: lambda z:
+struct lambda_closure_2 {
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;

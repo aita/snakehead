@@ -412,7 +412,7 @@ template <class S, class T> list<std::pair<S, T>> snk_h_ov8_pairs(Iterator<S>* x
 }
 
 // L36: def middle[T: Ordered](xs: Sequence[T]) -> T:
-template <class T> T middle(list<T> xs)
+template <class T> SNK_SMALL T middle(list<T> xs)
 {
     SNK_DEF("middle", 36, T);  SNK_ROOTS((list<T>) s);
 
@@ -436,7 +436,7 @@ template <class T> T snk_h_ov1_middle(tuple_of<T> xs)
 }
 
 // L41: def ends[T](xs: Sequence[T]) -> tuple[T, T]:
-template <class T> std::pair<T, T> ends(list<T> xs)
+template <class T> SNK_SMALL std::pair<T, T> ends(list<T> xs)
 {
     SNK_DEF_LEAF("ends", 41, std::pair<T, T>);
 
@@ -478,6 +478,7 @@ template <class K, class V> list<std::pair<V, K>> swapped(dict<K, V> d)
             comp.append(std::pair<V, K>{v, k});
         }
     }
+            SNK_CHECK(51);
     return comp;
 }
 

@@ -69,10 +69,8 @@ void snk_h_top()
     Any held16_2 = dynamic_type_values::t;  SNK_KEEP(held16_2);
     py::print(held16, held16_2);  SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
-    bool tmp_1 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-            {py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1))))),
-            dynamic_type_values::t}));  SNK_CHECK_GC(17);
+    bool tmp_1 = py::dyn::is_same(py::box(py::type_of(py::init(q_obj.make(), py::box(Int(1))))),
+            dynamic_type_values::t);  SNK_CHECK_GC(17);
     bool tmp_2 = py::dyn::eq(dynamic_type_values::t, py::box(&Q::descriptor));  SNK_CHECK_GC(17);
     py::print(tmp_1, tmp_2, py::any_is(dynamic_type_values::t, py::box(&P::descriptor)));  SNK_GC();
     // L18: print(make(P, 3).x)
@@ -142,7 +140,7 @@ void Q::trace_fields(py::Tracer& t) const
 const py::GcType Q::gc_type{sizeof(Q), &py::trace_object<Q>, P::gc_type.finalize, false, 0,
         &Q::descriptor};
 const py::Descriptor Q::descriptor{"Q", &P::descriptor, &Q::gc_type, "__main__",
-        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>, 1,
-        py::ancestors<P>};
+        py::type_id("__main__", "Q"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Q>, 1, py::ancestors<P>};
 
 }  // namespace snk::dynamic_type_values

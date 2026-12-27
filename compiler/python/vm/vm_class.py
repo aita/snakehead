@@ -40,6 +40,7 @@ from hir.hir import (
     generic_of,
     is_default_text,
 )
+from semantic.unset import vars_order
 from syntax.own_member import MARK
 from vm.image import Unsupported, float_bits, text, u8, u32, ztext
 from vm.vm_code import Code, Frame, emit_func
@@ -57,7 +58,6 @@ from vm.vm_layout import (
     nearest_dataclass,
     refuse_hosts,
     tracked,
-    vars_order,
     vtable_names,
 )
 from vm.vm_ops import CALL, MOV, RET0, SETF, SETFS

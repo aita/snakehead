@@ -111,7 +111,7 @@ SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs);
 // L47: def float_or_str(x: float | str) -> str:
 SNK_SMALL str float_or_str(std::variant<double, str> x);
 
-template <class T> void one(T v);
+template <class T> SNK_SMALL void one(T v);
 
 template <> inline void one<Int>(Int v)
 {
@@ -472,7 +472,7 @@ inline const py::dyn::ClassTable snk_dyn_Box_{&Box::descriptor, snk_dyn_Box_fiel
         std::variant<double, Int>{std::in_place_index<1>, 7})
         : py::dyn::to_union<std::variant<double, Int>>(a[1], "float | int"));
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Box>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Box>(), a0_, a1_))); },
         "Box.__init__", 131, snk_dyn_Box_data_, 2, &py::dyn::clone_object<Box>};
 inline const bool snk_dyn_Box_registered_ = py::dyn::register_class(&snk_dyn_Box_);
 

@@ -1866,7 +1866,10 @@ void Num::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Num, "Num", "__main__");
+const py::GcType Num::gc_type{sizeof(Num), &py::trace_object<Num>, nullptr, false, 0,
+        &Num::descriptor};
+const py::Descriptor Num::descriptor{"Num", nullptr, &Num::gc_type, "__main__",
+        py::type_id("__main__", "Num"), py::Kind::Class, 0, py::object_offset_of<Num>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -1881,7 +1884,10 @@ void Row::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Row, "Row", "__main__");
+const py::GcType Row::gc_type{sizeof(Row), &py::trace_object<Row>, nullptr, false, 0,
+        &Row::descriptor};
+const py::Descriptor Row::descriptor{"Row", nullptr, &Row::gc_type, "__main__",
+        py::type_id("__main__", "Row"), py::Kind::Class, 0, py::object_offset_of<Row>};
 
 void Wide::trace_fields(py::Tracer& t) const
 {
@@ -1900,28 +1906,40 @@ void Seen::trace_fields(py::Tracer& t) const
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(Seen, "Seen", "__main__");
+const py::GcType Seen::gc_type{sizeof(Seen), &py::trace_object<Seen>, nullptr, false, 0,
+        &Seen::descriptor};
+const py::Descriptor Seen::descriptor{"Seen", nullptr, &Seen::gc_type, "__main__",
+        py::type_id("__main__", "Seen"), py::Kind::Class, 0, py::object_offset_of<Seen>};
 
 void Loud::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Loud, "Loud", "__main__");
+const py::GcType Loud::gc_type{sizeof(Loud), &py::trace_object<Loud>, nullptr, false, 0,
+        &Loud::descriptor};
+const py::Descriptor Loud::descriptor{"Loud", nullptr, &Loud::gc_type, "__main__",
+        py::type_id("__main__", "Loud"), py::Kind::Class, 0, py::object_offset_of<Loud>};
 
 void Vague::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Vague, "Vague", "__main__");
+const py::GcType Vague::gc_type{sizeof(Vague), &py::trace_object<Vague>, nullptr, false, 0,
+        &Vague::descriptor};
+const py::Descriptor Vague::descriptor{"Vague", nullptr, &Vague::gc_type, "__main__",
+        py::type_id("__main__", "Vague"), py::Kind::Class, 0, py::object_offset_of<Vague>};
 
 void Told::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->a);
 }
 
-SNK_CLASS_TABLES(Told, "Told", "__main__");
+const py::GcType Told::gc_type{sizeof(Told), &py::trace_object<Told>, nullptr, false, 0,
+        &Told::descriptor};
+const py::Descriptor Told::descriptor{"Told", nullptr, &Told::gc_type, "__main__",
+        py::type_id("__main__", "Told"), py::Kind::Class, 0, py::object_offset_of<Told>};
 
 void ToldMore::trace_fields(py::Tracer& t) const
 {

@@ -1,0 +1,5 @@
+Node.__init__: noraise; noalloc
+cut: noraise; noalloc
+main: noraise; may allocate: line 20 allocates a Node object (it escapes: passed to Node(), which keeps it at line 20)
+$init: noraise; may allocate: line 28 calls main, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 20) (line 20)
+$start: noraise; may allocate: line 4 calls $init, which calls main, which allocates a Node object (it escapes: passed to Node(), which keeps it at line 20) (line 20)

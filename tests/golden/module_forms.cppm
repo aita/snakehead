@@ -166,6 +166,7 @@ struct R : Object {
     virtual Int run() = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to R, stored as a R (type erasure): its functions call the object's
@@ -180,6 +181,8 @@ struct R_of final : R {
     Int run() override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -259,7 +262,7 @@ struct Named : Object {
 };
 
 // L49: def first(xs: t.Sequence[T]) -> T:
-template <class T> T first(list<T> xs)
+template <class T> SNK_SMALL T first(list<T> xs)
 {
     SNK_DEF_LEAF("first", 49, T);
 
@@ -293,7 +296,7 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs);
 SNK_SMALL Int shadow(list<Int> t, Int field);
 
 // L83: def go(r: R, u: UserId, m: t.Literal["t.a", "b"]) -> str:
-template <R_protocol R_r> str go(R_r r, Int u, str m)
+template <R_protocol R_r> SNK_SMALL str go(R_r r, Int u, str m)
 {
     SNK_DEF("go", 83, str);
 

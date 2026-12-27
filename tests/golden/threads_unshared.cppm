@@ -206,13 +206,13 @@ struct Box : Object {
     T item{};
 
     // L91: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L91: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     py::store(this, this->item, py::stored<T>(this, item));
 }
@@ -225,7 +225,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L95: class CapturedLater:

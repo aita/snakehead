@@ -81,7 +81,9 @@ def look(snakehead: Path, program: tuple[str, Path, list[str]]) -> Found:
     r = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--show-inferred", *options, path.name],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=path.parent,
                        env={**os.environ, "SNAKEHEAD_DYNAMIC_WHY": "1"})
-    lost = re.search(r"^every name an Any, for: (.*)$", r.stderr, re.M)
+    # (of the last order that the compiler loaded it in: the one with the solver first is given up where it loses them)
+    # (a wrong hint is found with every name an Any, and dropped: the types are back in the next round)
+    lost = re.search(r"^every name an Any, for: (.*)$(?!\n\d+ \S+: a hint dropped)", r.stderr.rpartition("flow first: given up")[2], re.M)
     counts = [(int(a), int(b)) for a, b in re.findall(r": (\d+) names without hints: (\d+) are Any", r.stdout + r.stderr)]
     why = lost[1] if lost else ""
     if why == "(no name to add)":   # (the last error that no name answered)

@@ -166,6 +166,9 @@ void Strict::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Strict, "Strict", "__main__");
+const py::GcType Strict::gc_type{sizeof(Strict), &py::trace_object<Strict>, nullptr, false, 0,
+        &Strict::descriptor};
+const py::Descriptor Strict::descriptor{"Strict", nullptr, &Strict::gc_type, "__main__",
+        py::type_id("__main__", "Strict"), py::Kind::Class, 0, py::object_offset_of<Strict>};
 
 }  // namespace snk::eq_raises_checked

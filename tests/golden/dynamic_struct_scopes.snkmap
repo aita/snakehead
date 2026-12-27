@@ -392,78 +392,78 @@ f 55 64 48 __init__
 67 49 def go(self): return self.s.unpack_from(D)
 f 68 76 49 go
 79 52 def __init__(self): self.q = struct.Struct(F)
-f 80 96 52 __init__
-99 53 def go(self): return self.q.unpack_from(D)
-f 100 108 53 go
-111 56 def __init__(self, fmts):
-117 57 for F in fmts: self.w = struct.Struct(F)
-f 112 129 56 __init__
-132 58 def go(self): return self.w.unpack_from(D)
-f 133 144 58 go
-147 6 def rd(d, fmt): return struct.unpack_from(fmt, d)
-f 148 163 6 rd
-166 9 def g(F): return rd(D, F)
-f 167 174 9 g
-177 11 def h():
-181 12 F = "<b"
-183 13 return rd(D, F)
-f 178 186 11 h
-189 14 def i():
-193 15 out = []
-194 16 for F in ("<b", "<i"): out.append(rd(D, F))
-203 17 return out
-f 190 204 14 i
-206 18 def j(): return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F in ["<b"])
-f 207 214 18 <lambda>
-l 240 248
-l 249 252
-f 218 256 18 j
-258 20 def inner(): return rd(D, F)
-f 259 266 20 inner
-269 19 def k(F):
-273 20 def inner(): return rd(D, F)
-275 21 return inner()
-f 270 277 19 k
-279 23 def inner(F="<b"): return rd(D, F)
-f 280 287 23 inner
-290 22 def l():
-294 23 def inner(F="<b"): return rd(D, F)
-296 24 return inner(), inner("<i")
-f 291 300 22 l
-303 25 def m():
-308 26 try: raise ValueError("<b")
-l 309 311
-313 27 except ValueError as F: return rd(D, str(F))
-l 312 317
-318 26 try: raise ValueError("<b")
-f 304 319 25 m
-322 28 def n(x):
-328 30 case [F, _]: return rd(D, F)
-352 31 case F: return rd(D, F)
-f 323 357 28 n
-360 32 def o():
-372 33 with C() as F: return rd(D, F)
-l 378 383
-l 384 397
-l 377 400
-l 401 405
-f 361 409 32 o
-412 34 def p():
-418 35 if (F := "<b"): return rd(D, F)
-f 413 426 34 p
-429 4 import struct
-445 0 
-448 5 D = b"\x01\x00\xfe\xff"
-451 8 F = "<h"
-453 10 print(g("<i"), g(F))
-457 37 F = "<i"
-461 41 x = rd(D, F)
-466 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
-486 43 for F2 in ("<b", "<i"): print(rd(D, F2))
-499 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
-513 46 F = "<h"
-515 50 print(R("<i").go(), R("<b").go())
-521 54 print(Q().go())
-525 59 print(W(["<b", "<i"]).go())
-f 430 529 1 <module>
-533 4 import struct
+f 80 89 52 __init__
+92 53 def go(self): return self.q.unpack_from(D)
+f 93 101 53 go
+104 56 def __init__(self, fmts):
+110 57 for F in fmts: self.w = struct.Struct(F)
+f 105 122 56 __init__
+125 58 def go(self): return self.w.unpack_from(D)
+f 126 137 58 go
+140 6 def rd(d, fmt): return struct.unpack_from(fmt, d)
+f 141 156 6 rd
+159 9 def g(F): return rd(D, F)
+f 160 167 9 g
+170 11 def h():
+174 12 F = "<b"
+176 13 return rd(D, F)
+f 171 179 11 h
+182 14 def i():
+186 15 out = []
+187 16 for F in ("<b", "<i"): out.append(rd(D, F))
+196 17 return out
+f 183 197 14 i
+199 18 def j(): return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F in ["<b"])
+f 200 207 18 <lambda>
+l 233 241
+l 242 245
+f 211 249 18 j
+251 20 def inner(): return rd(D, F)
+f 252 259 20 inner
+262 19 def k(F):
+266 20 def inner(): return rd(D, F)
+268 21 return inner()
+f 263 270 19 k
+272 23 def inner(F="<b"): return rd(D, F)
+f 273 280 23 inner
+283 22 def l():
+287 23 def inner(F="<b"): return rd(D, F)
+289 24 return inner(), inner("<i")
+f 284 292 22 l
+295 25 def m():
+300 26 try: raise ValueError("<b")
+l 301 303
+305 27 except ValueError as F: return rd(D, str(F))
+l 304 309
+310 26 try: raise ValueError("<b")
+f 296 311 25 m
+314 28 def n(x):
+320 30 case [F, _]: return rd(D, F)
+344 31 case F: return rd(D, F)
+f 315 349 28 n
+352 32 def o():
+364 33 with C() as F: return rd(D, F)
+l 370 375
+l 376 389
+l 369 392
+l 393 397
+f 353 401 32 o
+404 34 def p():
+410 35 if (F := "<b"): return rd(D, F)
+f 405 418 34 p
+421 4 import struct
+437 0 
+439 5 D = b"\x01\x00\xfe\xff"
+442 8 F = "<h"
+444 10 print(g("<i"), g(F))
+448 37 F = "<i"
+452 41 x = rd(D, F)
+457 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
+477 43 for F2 in ("<b", "<i"): print(rd(D, F2))
+490 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
+504 46 F = "<h"
+506 50 print(R("<i").go(), R("<b").go())
+512 54 print(Q().go())
+516 59 print(W(["<b", "<i"]).go())
+f 422 520 1 <module>
+524 4 import struct

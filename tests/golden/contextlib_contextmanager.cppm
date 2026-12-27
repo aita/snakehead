@@ -692,7 +692,7 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<Int>* counted(Int start, I
         str label = "n");
 
 // L84: def first[T](items: list[T]) -> Iterator[T]:
-template <class T> ::snk::contextlib::GeneratorContextManager_<T>* first(list<T> items)
+template <class T> SNK_SMALL ::snk::contextlib::GeneratorContextManager_<T>* first(list<T> items)
 {
     SNK_DEF("first", 84, ::snk::contextlib::GeneratorContextManager_<T>*);
 

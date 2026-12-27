@@ -47,6 +47,7 @@ from syntax.pyast import (
     ClassDef,
     Compare,
     Constant,
+    Delete,
     DictComp,
     Expr,
     ExprStmt,
@@ -227,6 +228,9 @@ class Scan:
             case Assert(c, msg):
                 self.expr(c)
                 self.expr(msg)
+            case Delete(ts):
+                for t in ts:
+                    self.assign(target_names(t))
             case _:
                 pass
         for b in blocks(s):

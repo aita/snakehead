@@ -18,8 +18,8 @@ import snakehead;
 namespace snk::dynamic_exception_notes {
 
 namespace py = snakehead;
-using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Int, py::Iterator,
-        py::KeyError, py::OSError, py::TypeError, py::ValueError, py::list, py::str;
+using py::Any, py::AttributeError, py::BaseException, py::Exception, py::Int, py::KeyError,
+        py::OSError, py::TypeError, py::ValueError, py::list, py::str;
 
 // L5: def notes(e):
 SNK_SMALL Any notes(Any e)
@@ -49,8 +49,8 @@ void main()
             SNK_ROOTS(e, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
                     (Any) _dyn_e_20_4, (Any) notes_1, (Any) notes_2, (Any) held25, (Any) tmp_4,
                     (Int) held25_2, (Any) snk_u, (Any) tmp_5, (list<Any>) comp, (Any) n,
-                    (Any) tmp_6, (Iterator<Any>*) generator_1, (Any) held25_4, (str) tmp_9,
-                    (Any) notes_3, (Any) tmp_10, (str) tmp_11);
+                    (py::dyn::Loop) loop_1, (Any) held25_4, (str) tmp_8, (Any) notes_3, (Any) tmp_9,
+                    (str) tmp_10);
     // L20: for e in (ValueError("a"), Own("b"), OSError(2, "c")):
     //          print(notes(e))
     //          note(e, "n1")
@@ -83,18 +83,16 @@ void main()
             Any snk_u = py::box(str("n2"));  SNK_KEEP(snk_u);
             Any tmp_5 = py::dyn::getattr(site_notes_3, e);  SNK_KEEP(tmp_5); SNK_CHECK(25);
             bool held25_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_5}));
-                    SNK_CHECK(25);
+                    SNK_DROP(notes_1, notes_2, snk_u, tmp_4, tmp_5); SNK_CHECK(25);
             list<Any> comp;  SNK_KEEP(comp);
             Any n;  SNK_KEEP(n);
-            Any tmp_6 = py::dyn::getattr(site_notes_4, e);  SNK_KEEP(tmp_6); SNK_CHECK(25);
-            Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
-                    SNK_DROP(notes_1, notes_2, snk_u, tmp_4, tmp_5, tmp_6); SNK_CHECK(25);
-            Iterator<Any>* generator_1 = tmp_7;  SNK_KEEP(generator_1);
-            while (generator_1->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(25);
-                Any tmp_8 = py::dyn::callmethod(site_upper_1, n, {});  SNK_CHECK(25);
-                comp.append(tmp_8);  SNK_CHECK(25);
+            Any tmp_6 = py::dyn::getattr(site_notes_4, e);  SNK_CHECK(25);
+            py::dyn::Loop loop_1 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_1); SNK_CHECK(25);
+            while (loop_1.next(n)) {  SNK_KEEP(n); SNK_GC_POLL(25);
+                Any tmp_7 = py::dyn::callmethod(site_upper_1, n, {});  SNK_CHECK(25);
+                comp.append(tmp_7);  SNK_CHECK(25);
             }
-                    SNK_DROP(generator_1, n); SNK_CHECK(25);
+                    SNK_DROP(loop_1, n); SNK_CHECK(25);
             Any held25_4 = py::box(comp);  SNK_KEEP(held25_4); SNK_DROP(comp);
             py::print_in_turn(held25, held25_2, held25_3, held25_4);
                     SNK_DROP(held25, held25_4); SNK_CHECK(25);
@@ -107,8 +105,8 @@ void main()
         SNK_TRY {
             e = py::box(e_2);  SNK_KEEP(e); SNK_GC();
             // L29: print(e)
-            str tmp_9 = py::exception_str(e_2);  SNK_KEEP(tmp_9); SNK_CHECK_GC(29);
-            py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(29);
+            str tmp_8 = py::exception_str(e_2);  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
+            py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(29);
         } SNK_FINALLY {
             e = py::dyn::unbound();  SNK_KEEP(e);
         } SNK_END_TRY
@@ -117,15 +115,15 @@ void main()
         // L31: notes(ValueError())[0].x
         Any notes_3 = dynamic_exception_notes::notes(py::box(py::exception_with<ValueError>()));
                 SNK_KEEP(notes_3); SNK_CHECK_GC(31);
-        Any tmp_10 = py::dyn::getitem(notes_3, py::box(Int(0)));
-                SNK_KEEP(tmp_10); SNK_DROP(notes_3); SNK_CHECK_GC(31);
-        py::dyn::getattr(site_x_1, tmp_10);  SNK_CHECK(31);
+        Any tmp_9 = py::dyn::getitem(notes_3, py::box(Int(0)));
+                SNK_KEEP(tmp_9); SNK_DROP(notes_3); SNK_CHECK_GC(31);
+        py::dyn::getattr(site_x_1, tmp_9);  SNK_CHECK(31);
     } SNK_EXCEPT(AttributeError, e_3) {
         SNK_TRY {
             e = py::box(e_3);  SNK_KEEP(e); SNK_GC();
             // L33: print(e)
-            str tmp_11 = py::exception_str(e_3);  SNK_KEEP(tmp_11); SNK_CHECK_GC(33);
-            py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(33);
+            str tmp_10 = py::exception_str(e_3);  SNK_KEEP(tmp_10); SNK_CHECK_GC(33);
+            py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(33);
         } SNK_FINALLY {
             e = py::dyn::unbound();  SNK_KEEP(e);
         } SNK_END_TRY
@@ -142,7 +140,7 @@ void Own::trace_fields(py::Tracer& t) const
 const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
         &Own::descriptor};
 const py::Descriptor Own::descriptor{"Own", &Exception::descriptor, &Own::gc_type, "__main__",
-        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "Own"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Own>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::dynamic_exception_notes

@@ -1099,7 +1099,7 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             SNK_ROOTS_IN(py::ctx(), this, data, delimiters, matches, (py::shadow::ErasedWide) held,
                     (str) restr, (::snk::re::Pattern<str>*) regexp,
                     (list<::snk::re::Match<str>*>) comp, (::snk::re::Match<str>*) elt,
-                    (Iterator<::snk::re::Match<str>*>*) generator_1, (dict<str, Int>) quotes,
+                    (::snk::re::Pattern_finditer<str>*) Pattern_finditer_1, (dict<str, Int>) quotes,
                     (dict<str, Int>) delims, (::snk::re::Match<str>*) m, (Optional<str>) group_1,
                     (str) key, (Optional<str>) group_2, (Optional<str>) tested448_15,
                     (str) quotechar, (str) delim, (str) d, (str) q,
@@ -1120,17 +1120,13 @@ std::tuple<str, bool, str, bool> Sniffer::_guess_quote_and_delimiter(str data,
             // L425: matches = list(regexp.finditer(data))
             list<::snk::re::Match<str>*> comp;  SNK_KEEP(comp);
             ::snk::re::Match<str>* elt = nullptr;
-            Iterator<::snk::re::Match<str>*>* finditer_1 =
-                    regexp->finditer(data, 0, std::int64_t{4611686018427387903});
-            Iterator<::snk::re::Match<str>*>* generator_1 = finditer_1;  SNK_KEEP(generator_1);
-            SNK_TRY {
-                while (generator_1->next(elt)) {  SNK_KEEP(elt);
-                    comp.append(elt);
-                }
-                        SNK_KEEP(elt);
-            } SNK_FINALLY {
-                py::close_generator(generator_1);
-            } SNK_END_GUARD  SNK_CHECK(425);
+            ::snk::re::Pattern_finditer<str>* Pattern_finditer_1 =
+                    py::make<::snk::re::Pattern_finditer<str>>(regexp, data, 0,
+                    std::int64_t{4611686018427387903});  SNK_KEEP(Pattern_finditer_1);
+            while (Pattern_finditer_1->snk_h_next(elt)) {  SNK_KEEP(elt);
+                comp.append(elt);
+            }
+                    SNK_KEEP(elt); SNK_CHECK(425);
             matches = comp;  SNK_KEEP(matches);
             if (py::len(matches) != 0) {
                 delimited = regexp->groupindex().contains("delim");
@@ -1436,11 +1432,10 @@ bool Sniffer::has_header(str sample)
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(py::ctx(), this, sample, (::snk::io::StringIO*) stringio_1,
             (Iterator<str>*) _iter_1, (csv::_core::Dialect*) sniff_1, (Reader*) rdr,
-            (list<str>) header, (dict<Int, Optional<Int>>) kinds, (Int) checked, (list<str>) row,
-            (Int) col, (csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
-            (py::shadow::ErasedWide) held, (Int) col_item_1, (Optional<Int>) before,
-            (py::shadow::ErasedWide) held_2, (std::pair<Int, Optional<Int>>) item609_12,
-            (Optional<Int>) column, (str) item_3);
+            (list<str>) header, (dict<Int, Optional<Int>>) kinds, (list<str>) row, (Int) col,
+            (csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1, (py::shadow::ErasedWide) held,
+            (Int) col_item_1, (Optional<Int>) before, (py::shadow::ErasedWide) held_2,
+            (std::pair<Int, Optional<Int>>) item609_12, (Optional<Int>) column, (str) item_3);
 
     // L577: rdr = reader(StringIO(sample), self.sniff(sample))
 
@@ -1466,7 +1461,7 @@ bool Sniffer::has_header(str sample)
         kinds.set(i, Optional<Int>{py::nothing});
     }
 
-    Int checked = 0;  SNK_KEEP(checked);
+    std::int64_t checked = 0;
     list<str> row = py::unset<list<str>>();  SNK_KEEP(row);
     Int col;  SNK_KEEP(col);
     csv::Reader_Zusnk_iterate* Reader_snk_iterate_1 =
@@ -1476,7 +1471,7 @@ bool Sniffer::has_header(str sample)
         if (checked > 20) {
             break;
         }
-        checked = py::own::add<1>(checked, Int(1));  SNK_KEEP(checked);
+        checked += 1;
 
         if (py::len(row) != py::small(columns)) {
             continue;
@@ -1855,7 +1850,8 @@ void Parser_::trace_fields(py::Tracer& t) const
 const py::GcType Parser_::gc_type{sizeof(Parser_), &py::trace_object<Parser_>, nullptr, false, 0,
         &Parser_::descriptor};
 const py::Descriptor Parser_::descriptor{"csv._Parser", nullptr, &Parser_::gc_type, "csv",
-        py::type_id("csv", "_Parser"), py::Kind::Class, 0, py::object_offset_of<Parser_>};
+        py::type_id("csv", "_Parser"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Parser_>};
 
 void Reader::trace_fields(py::Tracer& t) const
 {
@@ -1868,7 +1864,8 @@ void Reader::trace_fields(py::Tracer& t) const
 const py::GcType Reader::gc_type{sizeof(Reader), &py::trace_object<Reader>, nullptr, false, 0,
         &Reader::descriptor};
 const py::Descriptor Reader::descriptor{"csv.Reader", nullptr, &Reader::gc_type, "csv",
-        py::type_id("csv", "Reader"), py::Kind::Class, 0, py::object_offset_of<Reader>};
+        py::type_id("csv", "Reader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Reader>};
 
 void DictReader::trace_fields(py::Tracer& t) const
 {
@@ -1881,7 +1878,8 @@ void DictReader::trace_fields(py::Tracer& t) const
 const py::GcType DictReader::gc_type{sizeof(DictReader), &py::trace_object<DictReader>, nullptr,
         false, 0, &DictReader::descriptor};
 const py::Descriptor DictReader::descriptor{"csv.DictReader", nullptr, &DictReader::gc_type, "csv",
-        py::type_id("csv", "DictReader"), py::Kind::Class, 0, py::object_offset_of<DictReader>};
+        py::type_id("csv", "DictReader"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DictReader>};
 
 void DictWriter::trace_fields(py::Tracer& t) const
 {
@@ -1895,7 +1893,8 @@ void DictWriter::trace_fields(py::Tracer& t) const
 const py::GcType DictWriter::gc_type{sizeof(DictWriter), &py::trace_object<DictWriter>, nullptr,
         false, 0, &DictWriter::descriptor};
 const py::Descriptor DictWriter::descriptor{"csv.DictWriter", nullptr, &DictWriter::gc_type, "csv",
-        py::type_id("csv", "DictWriter"), py::Kind::Class, 0, py::object_offset_of<DictWriter>};
+        py::type_id("csv", "DictWriter"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<DictWriter>};
 
 void Sniffer::trace_fields(py::Tracer& t) const
 {
@@ -1905,7 +1904,8 @@ void Sniffer::trace_fields(py::Tracer& t) const
 const py::GcType Sniffer::gc_type{sizeof(Sniffer), &py::trace_object<Sniffer>, nullptr, false, 0,
         &Sniffer::descriptor};
 const py::Descriptor Sniffer::descriptor{"csv.Sniffer", nullptr, &Sniffer::gc_type, "csv",
-        py::type_id("csv", "Sniffer"), py::Kind::Class, 0, py::object_offset_of<Sniffer>};
+        py::type_id("csv", "Sniffer"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Sniffer>};
 
 void Reader_Zusnk_iterate::trace_fields(py::Tracer& t) const
 {

@@ -1,0 +1,20 @@
+S.get: noraise; noalloc
+K.get: noraise; noalloc
+V.__init__: noraise; noalloc
+V.get: noraise; noalloc
+V.__eq__: noraise; noalloc
+V.__hash__: noraise; noalloc
+Low.__eq__: noraise; noalloc
+Low.__hash__: may raise TypeError; noalloc
+AnyOther.get: noraise; noalloc
+AnyOther.__eq__: noraise; noalloc
+Raising.get: noraise; noalloc
+Raising.__eq__: may raise ValueError; noalloc
+Named.get: noraise; noalloc
+Tag.__init__: noraise; noalloc
+Tag.get: noraise; noalloc
+below: may raise ValueError, TypeError; may allocate: line 73 allocates a S_of object (its field obj is a Named)
+search: may raise TypeError; may allocate: line 78 allocates a S_of object (its field obj is a S)
+main: may raise ValueError, TypeError; may allocate: line 84 allocates a K object (it escapes: passed to S_of(), which keeps it at line 86)
+$init: may raise ValueError, TypeError; may allocate: line 123 calls main, which allocates a K object (it escapes: passed to S_of(), which keeps it at line 86) (line 84)
+$start: may raise ValueError, TypeError; may allocate: line 123 calls $init, which calls main, which allocates a K object (it escapes: passed to S_of(), which keeps it at line 86) (line 84)

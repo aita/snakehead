@@ -26,6 +26,8 @@ T argument(std::uint64_t w)
         return vm::host::any_of_word(w);
     else if constexpr (std::is_same_v<T, bytes>)
         return bytes::of_object(reinterpret_cast<BytesObject*>(static_cast<std::uintptr_t>(w)));
+    else if constexpr (vm::host::is_fn_t<T>::value)   // (a function of the program's, called by the binding)
+        return vm::host::cross_from<T>(w);
     else
         return vm::host::from_word<T>(w);
 }

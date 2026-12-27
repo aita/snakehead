@@ -64,7 +64,7 @@ struct Pile : Object {
     list<T> xs{};
 
     // L31: def __init__(self, xs: list[T]) -> None:
-    void init_(list<T> xs);
+    SNK_SMALL void init_(list<T> xs);
 
     // L34: def walk(self) -> list[T]:
     list<T> walk();
@@ -73,7 +73,7 @@ struct Pile : Object {
 };
 
 // L31: def __init__(self, xs: list[T]) -> None:
-template <class T> void Pile<T>::init_(list<T> xs)
+template <class T> SNK_SMALL void Pile<T>::init_(list<T> xs)
 {
     this->xs = py::stored<list<T>>(this, xs);
 }
@@ -102,7 +102,7 @@ template <class T> void Pile<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Pile<T>::gc_type{sizeof(Pile<T>), &py::trace_object<Pile<T>>,
         nullptr, false, 0, &Pile<T>::descriptor};
 template <class T> const py::Descriptor Pile<T>::descriptor{"Pile", nullptr, &Pile<T>::gc_type,
-        "__main__", py::type_id("__main__", "Pile"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Pile"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Pile<T>>};
 
 inline list<Node*> shared = list<Node*>::of_object(nullptr);

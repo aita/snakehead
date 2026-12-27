@@ -58,6 +58,7 @@ struct HasF100 : Object {
     py::SetBit f100_set_bit_() const { return f100_set_; }
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // HasF100.f100 of a T that conforms, with its set bit where T's object may not have set it (item 6)
@@ -81,6 +82,8 @@ struct HasF100_of final : HasF100 {
     explicit HasF100_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1478,7 +1481,7 @@ inline constexpr py::TypeTable Late_table_{reflect_pool_, Late_members_, Late_by
 #endif
 
 // L244: def f100_of(x: HasF100) -> int:
-template <HasF100_protocol HasF100_x> Int f100_of(HasF100_x x)
+template <HasF100_protocol HasF100_x> SNK_SMALL Int f100_of(HasF100_x x)
 {
     SNK_DEF("f100_of", 244, Int);
 

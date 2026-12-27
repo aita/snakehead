@@ -47,8 +47,10 @@ from hir.hir import (
     Ty,
     Var,
     generic_of,
+    or_none,
 )
 from semantic.defassign import unbound_reads
+from semantic.let_go import LetGo
 from semantic.qualname import qualnames
 from semantic.texts import Texts
 from vm.image import Image, Unsupported
@@ -129,6 +131,7 @@ class Gen:
         self.tracked: dict[int, bool] = {}  # vm_layout.family_tracked()'s
         self.tracked_known = False
         self.texts = Texts(p)
+        self.let_go = LetGo(p)
         self.closures: dict[int, str] = {}  # each closure's __qualname__, by its index
         for m in p.modules:
             if len(m.closures) > 0 or len(m.method_closures) > 0:
@@ -254,6 +257,9 @@ def resolve(g: Gen, t: Ty, ask: bool = True) -> Ty:
             return TType(resolve(g, e, ask))
         case TTuple(ts):
             return TTuple(tuple([resolve(g, u, ask) for u in ts]))
+        case TUnion(ts, maybe) if len(ts) == 2 and ts[1] == TNone():
+            u = resolve(g, ts[0], ask)
+            return t if u == ts[0] else or_none(u, isinstance(u, TClass) and g.program.classes[u.cls].value, maybe)
         case TUnion(ts, maybe):
             return TUnion(tuple([resolve(g, u, ask) for u in ts]), maybe)
         case TDict(k, v):
@@ -666,6 +672,9 @@ def union_ok(g: Gen, t: Ty) -> bool:
     match t:
         case TUnion(ts):
             return all(union_member_ok(g, u) for u in ts)
+        case TVar(name):
+            u = bound_type(name)
+            return u is not None and union_ok(g, u)
         case _:
             return False
 
@@ -686,6 +695,23 @@ def typed_inside(g: Gen, t: Ty) -> bool:
         case TVar(name) if name in BOUND:
             r = resolve(g, t)
             return r != t and typed_inside(g, r)
+        case _:
+            return False
+
+
+def untagged_dict(g: Gen, t: Ty) -> bool:
+    """Whether a value of type t has a dict whose words have no tags, which dynamic code cannot read in the VM yet."""
+    match t:
+        case TDict(TStr(), TAny()):
+            return False
+        case TDict(_, v) if is_adict(t):
+            return typed_inside(g, v) or typed_word(g, v)
+        case TDict():
+            return True
+        case TList(e) | TTupleOf(e) | TOptional(e) | TSet(e) | TFrozenSet(e):
+            return untagged_dict(g, e)
+        case TTuple(ts) | TUnion(ts):
+            return any(untagged_dict(g, u) for u in ts)
         case _:
             return False
 
@@ -830,7 +856,9 @@ def describe(g: Gen, raw: Ty, line: int) -> int:
             return im.add_type("B1", [20], 1)
         case TByteArray():
             return im.add_type("B2", [20], 2)
-        case TAny() | TJob() | TArray() | TPlain("executor" | "traceback"):
+        case TArray(item):
+            return im.add_type("B3" if item == TInt() else "B4", [20], 3 if item == TInt() else 4)
+        case TAny() | TJob() | TPlain("executor" | "traceback"):
             return im.add_type("a", [13])
         case TUnion(ts) if union_ok(g, t):
             return any_of(g, list(ts), line)

@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/ffi.md](../ffi.md)), and B, for programs that
-run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not.
+**Status: decided, A and B for 0.4, C for 0.5** (2026-12-26). A is built ([docs/ffi.md](../ffi.md)), and B, for programs that
+run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not built.
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -147,7 +147,7 @@ no cost: **the core's functions take the context as a parameter and never call b
 3. **C** (threads change the per-thread state).
 4. **D**: not planned.
 
-A, B and C come in 0.4 (decided, 2026-12-24), together with tests that run on the VM and call the
+A and B come in 0.4 (decided, 2026-12-24) and C in 0.5 (moved, 2026-12-26), together with tests that run on the VM and call the
 program's release build ([SPEC.md](../../SPEC.md), section 10): the record of what the VM may call is the same as C's.
 
 ## 8. Decided

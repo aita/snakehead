@@ -70,10 +70,10 @@ struct Movie : Object {
 inline Movie* m{};
 
 // L23: def total(shapes):
-Any total(list<Square*> shapes);
+Int total(list<Square*> shapes);
 
 // L27: def either(x):
-SNK_SMALL Any either(Any x);
+SNK_SMALL std::pair<bool, bool> either(Any x);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -88,8 +88,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L31: print(total([Square(2), Square(3)]), either(1), either("a"), either(None)) m =
-//         Movie(title="Alien", year=1979) print(m["year"], m["title"])
+// L7: def area(self):
 void snk_h_start();
 
 // the names of class HasArea for dynamic code (snakehead::dyn::ClassTable)
@@ -129,7 +128,7 @@ inline const py::dyn::ClassTable snk_dyn_Square_{&Square::descriptor, snk_dyn_Sq
         snk_dyn_Square_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Square>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Square>(), a0_))); },
         "Square.__init__", 0, nullptr, 0, &py::dyn::clone_object<Square>};
 inline const bool snk_dyn_Square_registered_ = py::dyn::register_class(&snk_dyn_Square_);
 

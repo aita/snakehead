@@ -463,7 +463,10 @@ void Tag::trace_fields(py::Tracer& t) const
     py::trace(t, this->uses);
 }
 
-SNK_CLASS_TABLES(Tag, "Tag", "__main__");
+const py::GcType Tag::gc_type{sizeof(Tag), &py::trace_object<Tag>, nullptr, false, 0,
+        &Tag::descriptor};
+const py::Descriptor Tag::descriptor{"Tag", nullptr, &Tag::gc_type, "__main__",
+        py::type_id("__main__", "Tag"), py::Kind::Class, 0, py::object_offset_of<Tag>};
 
 void Version::trace_fields(py::Tracer& t) const
 {
@@ -472,7 +475,10 @@ void Version::trace_fields(py::Tracer& t) const
     py::trace(t, this->label);
 }
 
-SNK_CLASS_TABLES(Version, "Version", "__main__");
+const py::GcType Version::gc_type{sizeof(Version), &py::trace_object<Version>, nullptr, false, 0,
+        &Version::descriptor};
+const py::Descriptor Version::descriptor{"Version", nullptr, &Version::gc_type, "__main__",
+        py::type_id("__main__", "Version"), py::Kind::Class, 0, py::object_offset_of<Version>};
 
 void Release::trace_fields(py::Tracer& t) const
 {
@@ -480,7 +486,10 @@ void Release::trace_fields(py::Tracer& t) const
     py::trace(t, this->when);
 }
 
-SNK_CLASS_TABLES(Release, "Release", "__main__");
+const py::GcType Release::gc_type{sizeof(Release), &py::trace_object<Release>, nullptr, false, 0,
+        &Release::descriptor};
+const py::Descriptor Release::descriptor{"Release", nullptr, &Release::gc_type, "__main__",
+        py::type_id("__main__", "Release"), py::Kind::Class, 0, py::object_offset_of<Release>};
 
 void Stamp::trace_fields(py::Tracer& t) const
 {
@@ -496,7 +505,10 @@ void Handle::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Handle, "Handle", "__main__");
+const py::GcType Handle::gc_type{sizeof(Handle), &py::trace_object<Handle>, nullptr, false, 0,
+        &Handle::descriptor};
+const py::Descriptor Handle::descriptor{"Handle", nullptr, &Handle::gc_type, "__main__",
+        py::type_id("__main__", "Handle"), py::Kind::Class, 0, py::object_offset_of<Handle>};
 
 void Group::trace_fields(py::Tracer& t) const
 {
@@ -505,6 +517,9 @@ void Group::trace_fields(py::Tracer& t) const
     py::trace(t, this->parent);
 }
 
-SNK_CLASS_TABLES(Group, "Group", "__main__");
+const py::GcType Group::gc_type{sizeof(Group), &py::trace_object<Group>, nullptr, false, 0,
+        &Group::descriptor};
+const py::Descriptor Group::descriptor{"Group", nullptr, &Group::gc_type, "__main__",
+        py::type_id("__main__", "Group"), py::Kind::Class, 0, py::object_offset_of<Group>};
 
 }  // namespace snk::dataclass_compare

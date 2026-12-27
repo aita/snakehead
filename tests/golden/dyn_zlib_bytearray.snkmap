@@ -312,8 +312,8 @@ f 58 91 14 chunk
 104 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
 119 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
 f 94 127 14 chunk
-g 164
-165 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+g 168
+169 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
 file dyn_zlib_bytearray.impl.cpp dyn_zlib_bytearray.py
 27 10 def __init__(self):
 31 11 self.buf = bytearray()

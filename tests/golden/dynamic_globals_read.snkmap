@@ -1,0 +1,47 @@
+snakehead-sourcemap 1
+file dynamic_globals_read.cppm dynamic_globals_read.py
+32 15 class Shape:
+file dynamic_globals_read.impl.cpp dynamic_globals_read.py
+27 22 obj, count = globals()[case]
+g 100
+101 22 obj, count = globals()[case]
+g 120
+121 22 obj, count = globals()[case]
+g 154
+155 22 obj, count = globals()[case]
+l 36 218
+l 219 220
+f 28 229 22 _dyn_global
+236 11 def double(x):
+241 12 return 2 * x
+f 237 243 11 double
+246 19 def run(cases):
+252 20 out = []
+263 21 for case in cases:
+267 22 obj, count = globals()[case]
+274 23 out.append((obj, range(count)))
+281 24 return out
+f 247 282 19 run
+285 27 def ask(name):
+292 28 try:
+294 29 return globals()[name]
+l 293 298
+301 31 return "KeyError", e.args
+l 299 306
+307 28 try:
+f 286 310 27 ask
+313 0 
+331 6 EMPTY = ({}, 20)
+335 7 SMALL = ({"a": 1}, 10)
+339 8 CASES = ["EMPTY", "SMALL"]
+341 16 sides = 4
+345 34 print(run(CASES), run("EMPTY SMALL".split()))
+354 35 print(ask("double")(4), ask("Shape").sides, ask("nothing"), ask("later"))
+368 36 later = 5
+372 37 print(ask("later"), globals().get("later"), globals().get("missing"), globals().get("missing", 3))
+382 38 for name in ["later", "missing", "EMPTY"]:
+393 39 print(name in globals(), name not in globals())
+404 40 SMALL = 3
+406 41 print(ask("SMALL"), sys.maxsize > 0)
+f 314 409 1 <module>
+413 0 

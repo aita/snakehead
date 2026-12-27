@@ -1,0 +1,97 @@
+snakehead-sourcemap 1
+file dynamic_protocol_values.cppm dynamic_protocol_values.py
+27 7 class HasX(Protocol):
+36 12 class Goes(Protocol):
+51 18 class Both(Goes, Protocol):
+59 22 class Unmarked(Protocol):
+71 26 class Empty:
+80 30 class WithX:
+93 35 class ClassX:
+102 39 class PropX:
+114 45 class Late:
+126 51 class Runner:
+141 59 class RunnerY(Runner):
+149 63 class NoStop:
+161 70 class Nominal(Goes):
+169 74 class NominalX(HasX):
+195 94 print(attempt(lambda: 1 + "a"))
+g 234
+235 94 print(attempt(lambda: 1 + "a"))
+g 237
+238 94 print(attempt(lambda: 1 + "a"))
+g 259
+260 94 print(attempt(lambda: 1 + "a"))
+g 284
+285 94 print(attempt(lambda: 1 + "a"))
+g 326
+327 94 print(attempt(lambda: 1 + "a"))
+g 340
+341 94 print(attempt(lambda: 1 + "a"))
+g 343
+344 94 print(attempt(lambda: 1 + "a"))
+g 371
+372 94 print(attempt(lambda: 1 + "a"))
+g 403
+404 94 print(attempt(lambda: 1 + "a"))
+file dynamic_protocol_values.impl.cpp dynamic_protocol_values.py
+25 13 def go(self) -> int: ...
+28 14 def stop(self) -> int: ...
+31 23 def go(self) -> int: ...
+34 31 def __init__(self):
+38 32 self.x = 1
+f 35 39 31 __init__
+42 41 def x(self):
+44 42 return 3
+48 46 def __init__(self):
+52 47 for name in "xy":
+55 48 setattr(self, name, 0)
+f 49 59 46 __init__
+62 52 def go(self):
+64 53 return 1
+68 55 def stop(self):
+70 56 return 0
+74 66 def go(self):
+76 67 return 1
+80 75 def __init__(self, x):
+82 76 self.x = x
+86 87 def attempt(f, *a):
+96 88 try:
+98 89 return f(*a)
+l 97 106
+109 91 return str(e)
+l 107 112
+113 88 try:
+f 87 116 87 attempt
+118 94 print(attempt(lambda: 1 + "a"))
+f 119 127 94 <lambda>
+130 0 
+150 8 x: int
+153 14 def stop(self) -> int: ...
+156 19 y: int
+159 23 def go(self) -> int: ...
+162 36 x = 2
+165 60 y = 5
+168 64 stop = None
+171 79 protocols = [HasX, Goes, Both]
+176 80 values = [cls() for cls in (Empty, WithX, ClassX, PropX, Late, Runner, RunnerY, NoStop, Nominal)] + [NominalX(1), 5, "x", None, [1]]
+193 81 for p in protocols:
+199 82 print(p.__name__, [isinstance(v, p) for v in values])
+216 83 print([isinstance(v, (p, int)) for v in values for p in protocols].count(True))
+230 84 print([isinstance(Nominal(), c) for c in (Nominal, NominalX, Goes)], NominalX(4).x)
+246 94 print(attempt(lambda: 1 + "a"))
+g 249
+250 94 print(attempt(lambda: 1 + "a"))
+254 95 for p in [Unmarked, HasX]:
+260 96 try:
+262 97 print(isinstance(Empty(), p))
+l 261 268
+270 99 print(e)
+l 269 272
+273 100 try:
+275 101 print(p())
+l 274 278
+280 103 print(e)
+l 279 282
+287 104 print(issubclass(Nominal, protocols[1]), isinstance(WithX(), HasX), isinstance(Empty(), HasX))
+f 131 302 1 <module>
+306 0 

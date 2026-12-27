@@ -159,7 +159,7 @@ def iterator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], order: l
             dict_iterator(g, code, line, "dictiter", walked[0], walked[1], y, d)
             return
     # the generators it reads that it owns (closed with it), not one held elsewhere (borrowed)
-    owned = [is_generator(a.ty) and not borrowed(a) for a in args]
+    owned = [is_generator(a.ty) and g.let_go.made(a) for a in args]
     tys = [resolve(g, a.ty) for a in args]
     if op == "reversed" and len(args) == 1 and is_list(args[0].ty):
         # its length now, the second argument
@@ -174,14 +174,6 @@ def iterator_op(g: Gen, code: Code, x: Expr, op: str, args: list[Expr], order: l
         code.abc(CALL, base, len(args), 0)
     code.word(g.image.funcrefs.intern(link))
     code.move(d, base)
-
-
-def borrowed(x: Expr) -> bool:
-    match x.e:
-        case Call(CBuiltin(Builtin("iterator_op", "borrow"))):
-            return True
-        case _:
-            return False
 
 
 def dict_iterator(g: Gen, code: Code, line: int, op: str, of: Expr, mode: int, y: Ty, d: int) -> None:

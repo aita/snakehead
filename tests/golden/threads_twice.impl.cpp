@@ -100,7 +100,7 @@ void change(Box* box)
         snk_u_1.extend(value_2);  SNK_DROP(snk_u_1);
         // L51: box.floats.extend([1.0] * (k % 30))
         list<double> snk_u_2 = py::load(box->floats);  SNK_KEEP(snk_u_2);
-        list<double> value_3 = list<double>{1.0} * (k % 30);  SNK_CHECK(51);
+        list<double> value_3 = list<double>::filled(k % 30, 1.0);  SNK_CHECK(51);
         snk_u_2.extend(value_3);  SNK_DROP(snk_u_2);
         if (k % 3 == 0) {
             py::load(box->words).clear();
@@ -924,7 +924,10 @@ void Key::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-SNK_CLASS_TABLES(Key, "Key", "__main__");
+const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
+        &Key::descriptor};
+const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
+        py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 
 void Value::trace_fields(py::Tracer& t) const
 {

@@ -116,16 +116,16 @@ struct Repo : Object {
     dict<K, V> d{};
 
     // L47: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L50: def put(self, k: K, v: V) -> int:
-    Int put(K k, V v);
+    SNK_SMALL Int put(K k, V v);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L47: def __init__(self) -> None:
-template <class K, class V> void Repo<K, V>::init_()
+template <class K, class V> SNK_SMALL void Repo<K, V>::init_()
 {
     SNK_DEF("__init__", 47, void);  SNK_ROOTS(this);
 
@@ -133,7 +133,7 @@ template <class K, class V> void Repo<K, V>::init_()
 }
 
 // L50: def put(self, k: K, v: V) -> int:
-template <class K, class V> Int Repo<K, V>::put(K k, V v)
+template <class K, class V> SNK_SMALL Int Repo<K, V>::put(K k, V v)
 {
     SNK_DEF("put", 50, Int);
 
@@ -149,8 +149,8 @@ template <class K, class V> void Repo<K, V>::trace_fields(py::Tracer& t) const
 template <class K, class V> const py::GcType Repo<K, V>::gc_type{sizeof(Repo<K, V>),
         &py::trace_object<Repo<K, V>>, nullptr, false, 0, &Repo<K, V>::descriptor};
 template <class K, class V> const py::Descriptor Repo<K, V>::descriptor{"Repo", nullptr,
-        &Repo<K, V>::gc_type, "__main__", py::type_id("__main__", "Repo"), py::Kind::Class, 0,
-        py::object_offset_of<Repo<K, V>>};
+        &Repo<K, V>::gc_type, "__main__", py::type_id("__main__", "Repo"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Repo<K, V>>};
 
 // L55: class Mid[A](Repo[A, int]):
 template <class A>
@@ -169,8 +169,8 @@ template <class A> void Mid<A>::trace_fields(py::Tracer& t) const
 template <class A> const py::GcType Mid<A>::gc_type{sizeof(Mid<A>), &py::trace_object<Mid<A>>,
         Repo<A, Int>::gc_type.finalize, false, 0, &Mid<A>::descriptor};
 template <class A> const py::Descriptor Mid<A>::descriptor{"Mid", &Repo<A, Int>::descriptor,
-        &Mid<A>::gc_type, "__main__", py::type_id("__main__", "Mid"), py::Kind::Class, 0,
-        py::object_offset_of<Mid<A>>, 1, py::ancestors<Repo<A, Int>>};
+        &Mid<A>::gc_type, "__main__", py::type_id("__main__", "Mid"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Mid<A>>, 1, py::ancestors<Repo<A, Int>>};
 
 // L59: class Rows(Mid[Q]):
 struct Rows : Mid<Q*> {
@@ -196,7 +196,7 @@ struct Bag : Object {
     list<E> xs{};
 
     // L68: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L71: def add(self, x: E) -> int:
     Int add(E x);
@@ -205,7 +205,7 @@ struct Bag : Object {
 };
 
 // L68: def __init__(self) -> None:
-template <class E> void Bag<E>::init_()
+template <class E> SNK_SMALL void Bag<E>::init_()
 {
     SNK_DEF("__init__", 68, void);  SNK_ROOTS(this);
 
@@ -234,7 +234,7 @@ template <class E> void Bag<E>::trace_fields(py::Tracer& t) const
 template <class E> const py::GcType Bag<E>::gc_type{sizeof(Bag<E>), &py::trace_object<Bag<E>>,
         nullptr, false, 0, &Bag<E>::descriptor};
 template <class E> const py::Descriptor Bag<E>::descriptor{"Bag", nullptr, &Bag<E>::gc_type,
-        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Bag"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Bag<E>>};
 
 inline Rows* rows{};
@@ -255,7 +255,7 @@ template <class T> Int uniq(list<T> xs)
 }
 
 // L37: def inner[T](x: T, y: T) -> int:
-template <class T> Int inner(T x, T y)
+template <class T> SNK_SMALL Int inner(T x, T y)
 {
     SNK_DEF("inner", 37, Int);
 
@@ -264,7 +264,7 @@ template <class T> Int inner(T x, T y)
 }
 
 // L42: def outer[U](a: U, b: U) -> int:
-template <class U> Int outer(U a, U b)
+template <class U> SNK_SMALL Int outer(U a, U b)
 {
     SNK_DEF("outer", 42, Int);  SNK_ROOTS((Int) inner_1);
 

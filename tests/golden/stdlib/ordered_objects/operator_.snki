@@ -3,4 +3,4 @@ module operator_ (../../stdlib/operator.py)
 imports 
 def lt[T](a: T, b: T) -> bool: may raise ValueError, RecursionError; noalloc
 def ge[T](a: T, b: T) -> bool: may raise ValueError, RecursionError; noalloc
-cpp-interface 15046652d6f82043380543d1f06fe1da
+cpp-interface f705dd272340a8716a5dfa45ce7c6cee

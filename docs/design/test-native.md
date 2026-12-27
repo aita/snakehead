@@ -11,8 +11,8 @@ compiled alone, and the program is a compiled one that holds the VM.
 
 ## How
 
-- **The runner** (`compiler/ocaml/src/driver/tests.ml`) is one more module, written by the compiler and in no file: it imports the program's modules, loads each
-  test file with `importlib.import_module` and calls its tests, whose names the compiler has read from the file. Without `--native` the same runner is compiled to bytecode.
+- **The runner** (`compiler/ocaml/src/driver/tests.ml`) is one more module, written by the compiler and in no file: it imports the program's modules and loads the module that
+  runs the tests ([test-pytest.md](test-pytest.md)), whose names the compiler has read from the files. Without `--native` the same runner is compiled to bytecode.
 - **What the VM may call** is what `build(register=True)` exports: the public names of all the program's modules. The type of a function without hints comes from its
   callers, so the program's first file is always in it, and its main guard becomes a function that the runner has a call of and never makes.
 - **A private name** that a test file has, as a name of an import, an attribute or a text, is taken as a public one (`Context.kept_for_tests`). One that none has is exported with the
@@ -43,7 +43,7 @@ So the build for the tests is another one, in `build/test/`, and the command's l
 
 In this order, none of it in the first step:
 
-1. Typed dicts and sets across the border (`dict[str, int]`, `set[str]`): what most of the refused tests meet.
+1. Typed dicts without `--native`, on the VM ([typed-tables.md](typed-tables.md); with `--native` they are built).
 2. Generic functions and classes, callable for the types that the build holds.
-3. More of the standard library in a loaded module, then pytest's `raises`, `parametrize` and fixtures.
+3. pytest's `raises`, `parametrize`, fixtures and the rest of its core: [test-pytest.md](test-pytest.md).
 4. Replacing a function or a variable of the program in a build for tests, where every call would go through a table.

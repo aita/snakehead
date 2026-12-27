@@ -508,7 +508,10 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Point, "Point", "__main__");
+const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
+        &Point::descriptor};
+const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
+        py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
 void Account::trace_fields(py::Tracer& t) const
 {
@@ -533,8 +536,9 @@ void Worker::trace_fields(py::Tracer& t) const
 const py::GcType Worker::gc_type{sizeof(Worker), &py::trace_object<Worker>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Worker::descriptor};
 const py::Descriptor Worker::descriptor{"Worker", &::snk::threading::Thread::descriptor,
-        &Worker::gc_type, "__main__", py::type_id("__main__", "Worker"), py::Kind::Class, 0,
-        py::object_offset_of<Worker>, 1, py::ancestors<::snk::threading::Thread>};
+        &Worker::gc_type, "__main__", py::type_id("__main__", "Worker"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Worker>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 void Queue::trace_fields(py::Tracer& t) const
 {

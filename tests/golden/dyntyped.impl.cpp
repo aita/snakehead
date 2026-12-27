@@ -262,7 +262,10 @@ void Bag::trace_fields(py::Tracer& t) const
     py::trace(t, this->ks);
 }
 
-SNK_CLASS_TABLES(Bag, "Bag", "__main__");
+const py::GcType Bag::gc_type{sizeof(Bag), &py::trace_object<Bag>, nullptr, false, 0,
+        &Bag::descriptor};
+const py::Descriptor Bag::descriptor{"Bag", nullptr, &Bag::gc_type, "__main__",
+        py::type_id("__main__", "Bag"), py::Kind::Class, 0, py::object_offset_of<Bag>};
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -292,7 +295,9 @@ void D::trace_fields(py::Tracer& t) const
     py::trace(t, this->names);
 }
 
-SNK_CLASS_TABLES(D, "D", "__main__");
+const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, nullptr, false, 0, &D::descriptor};
+const py::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
+        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>};
 static const bool D_repr_registered_ =
         py::register_object_repr(&D::descriptor,
         [](Object* o) -> str { return static_cast<D*>(o)->repr_(); });
@@ -304,7 +309,8 @@ void Square::trace_fields(py::Tracer& t) const
 
 const py::GcType Square::gc_type{sizeof(Square), nullptr, nullptr, false, 0, &Square::descriptor};
 const py::Descriptor Square::descriptor{"Square", nullptr, &Square::gc_type, "__main__",
-        py::type_id("__main__", "Square"), py::Kind::Class, 0, py::object_offset_of<Square>};
+        py::type_id("__main__", "Square"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Square>};
 
 void Holder::trace_fields(py::Tracer& t) const
 {

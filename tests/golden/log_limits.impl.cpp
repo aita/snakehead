@@ -686,13 +686,15 @@ void Out::trace_fields(py::Tracer&) const {}
 
 const py::GcType Out::gc_type{sizeof(Out), nullptr, nullptr, false, 0, &Out::descriptor};
 const py::Descriptor Out::descriptor{"Out", nullptr, &Out::gc_type, "__main__",
-        py::type_id("__main__", "Out"), py::Kind::Class, 0, py::object_offset_of<Out>};
+        py::type_id("__main__", "Out"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Out>};
 
 void Leaves::trace_fields(py::Tracer&) const {}
 
 const py::GcType Leaves::gc_type{sizeof(Leaves), nullptr, nullptr, false, 0, &Leaves::descriptor};
 const py::Descriptor Leaves::descriptor{"Leaves", nullptr, &Leaves::gc_type, "__main__",
-        py::type_id("__main__", "Leaves"), py::Kind::Class, 0, py::object_offset_of<Leaves>};
+        py::type_id("__main__", "Leaves"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Leaves>};
 static const bool Leaves_repr_registered_ =
         py::register_object_repr(&Leaves::descriptor,
         [](Object* o) -> str { return static_cast<Leaves*>(o)->repr_(); });

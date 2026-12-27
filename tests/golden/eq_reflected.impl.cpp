@@ -347,7 +347,10 @@ void Base::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Base, "Base", "__main__");
+const py::GcType Base::gc_type{sizeof(Base), &py::trace_object<Base>, nullptr, false, 0,
+        &Base::descriptor};
+const py::Descriptor Base::descriptor{"Base", nullptr, &Base::gc_type, "__main__",
+        py::type_id("__main__", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
 
 void Sub::trace_fields(py::Tracer& t) const
 {
@@ -387,7 +390,10 @@ void Left::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Left, "Left", "__main__");
+const py::GcType Left::gc_type{sizeof(Left), &py::trace_object<Left>, nullptr, false, 0,
+        &Left::descriptor};
+const py::Descriptor Left::descriptor{"Left", nullptr, &Left::gc_type, "__main__",
+        py::type_id("__main__", "Left"), py::Kind::Class, 0, py::object_offset_of<Left>};
 
 void Right::trace_fields(py::Tracer& t) const
 {
@@ -405,13 +411,19 @@ void Holder::trace_fields(py::Tracer& t) const
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Holder, "Holder", "__main__");
+const py::GcType Holder::gc_type{sizeof(Holder), &py::trace_object<Holder>, nullptr, false, 0,
+        &Holder::descriptor};
+const py::Descriptor Holder::descriptor{"Holder", nullptr, &Holder::gc_type, "__main__",
+        py::type_id("__main__", "Holder"), py::Kind::Class, 0, py::object_offset_of<Holder>};
 
 void Entry::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->b);
 }
 
-SNK_CLASS_TABLES(Entry, "Entry", "__main__");
+const py::GcType Entry::gc_type{sizeof(Entry), &py::trace_object<Entry>, nullptr, false, 0,
+        &Entry::descriptor};
+const py::Descriptor Entry::descriptor{"Entry", nullptr, &Entry::gc_type, "__main__",
+        py::type_id("__main__", "Entry"), py::Kind::Class, 0, py::object_offset_of<Entry>};
 
 }  // namespace snk::eq_reflected

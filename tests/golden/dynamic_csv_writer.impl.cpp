@@ -163,9 +163,8 @@ Any rd(str t)
     list<Any> comp;
     Any r;
             SNK_ROOTS(t, comp, r, (::snk::io::StringIO*) stringio_1, (Any) f,
-                    (::snk::_dyn_csv::DictReader*) dictreader_1, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) tmp_3, (::snk::csv::Reader*) reader_1,
-                    (Any) tmp_4);
+                    (::snk::_dyn_csv::DictReader*) dictreader_1, (py::dyn::Loop) loop_1,
+                    (Any) tmp_2, (::snk::csv::Reader*) reader_1, (Any) tmp_3);
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, t},
             Optional<str>{py::some, "\n"});  SNK_KEEP(stringio_1); SNK_CHECK_GC(12);
@@ -177,27 +176,24 @@ Any rd(str t)
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
             SNK_KEEP(dictreader_1); SNK_CHECK_GC(12);
-    Iterator<Any>* tmp_1 = py::dyn::iterate(
-            py::dyn::run(py::dyn::Op(43), "", {py::box(dictreader_1)}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(r)) {  SNK_KEEP(r); SNK_GC_POLL(12);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict", {r});  SNK_CHECK(12);
-        comp.append(tmp_2);  SNK_CHECK(12);
+    py::dyn::Loop loop_1 = py::dyn::loop(py::box(dictreader_1));
+            SNK_KEEP(loop_1); SNK_CHECK_GC(12);
+    while (loop_1.next(r)) {  SNK_KEEP(r); SNK_GC_POLL(12);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict", {r});  SNK_CHECK(12);
+        comp.append(tmp_1);  SNK_CHECK(12);
     }
-            SNK_KEEP(r); SNK_CHECK(12);
-    Any tmp_3 = py::box(comp);  SNK_KEEP(tmp_3); SNK_GC();
+            SNK_KEEP(r); SNK_CHECK_GC(12);
+    Any tmp_2 = py::box(comp);  SNK_KEEP(tmp_2); SNK_GC();
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(t.splitlines()),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
             SNK_KEEP(reader_1); SNK_CHECK_GC(12);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {py::box(reader_1)});
-            SNK_KEEP(tmp_4);
-            SNK_DROP(dictreader_1, f, generator_1, reader_1, comp, r, stringio_1, t);
-            SNK_DROP(tmp_1); SNK_CHECK_GC(12);
-    return py::box(std::pair<Any, Any>{tmp_3, tmp_4});
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {py::box(reader_1)});
+            SNK_KEEP(tmp_3); SNK_DROP(dictreader_1, f, loop_1, reader_1, comp, r, stringio_1, t);
+            SNK_CHECK_GC(12);
+    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
 }
 
 Iterator<Any>* _genexpr_9_69_closure_0::operator()(Any _gen_iter)

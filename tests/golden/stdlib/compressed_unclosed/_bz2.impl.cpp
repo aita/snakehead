@@ -308,8 +308,8 @@ void BZ2Compressor::trace_fields(py::Tracer& t) const
 const py::GcType BZ2Compressor::gc_type{sizeof(BZ2Compressor), &py::trace_object<BZ2Compressor>,
         nullptr, false, 0, &BZ2Compressor::descriptor};
 const py::Descriptor BZ2Compressor::descriptor{"_bz2.BZ2Compressor", nullptr,
-        &BZ2Compressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Compressor"), py::Kind::Class, 0,
-        py::object_offset_of<BZ2Compressor>};
+        &BZ2Compressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Compressor"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<BZ2Compressor>};
 
 void BZ2Decompressor::trace_fields(py::Tracer& t) const
 {
@@ -324,6 +324,6 @@ const py::GcType BZ2Decompressor::gc_type{sizeof(BZ2Decompressor),
         &py::trace_object<BZ2Decompressor>, nullptr, false, 0, &BZ2Decompressor::descriptor};
 const py::Descriptor BZ2Decompressor::descriptor{"_bz2.BZ2Decompressor", nullptr,
         &BZ2Decompressor::gc_type, "_bz2", py::type_id("_bz2", "BZ2Decompressor"), py::Kind::Class,
-        0, py::object_offset_of<BZ2Decompressor>};
+        py::DescFlags::identity_eq, py::object_offset_of<BZ2Decompressor>};
 
 }  // namespace snk::_bz2

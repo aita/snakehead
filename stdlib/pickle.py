@@ -678,6 +678,12 @@ class _Reader:
         self.pos = pos + n
         return self.data[pos:pos + n]
 
+    def read_bytes(self, n):
+        """The same for a bytes or a bytearray, which C reads from what is left: at the end not even an empty one"""
+        if self.pos >= len(self.data):
+            raise _truncated()
+        return self.read(n)
+
     def read_number(self, n):
         """An unsigned int of n bytes"""
         return int.from_bytes(self.read(n), "little")
@@ -835,16 +841,16 @@ class _Reader:
         self.stack.append(self.read(self.read_size(8, "BINUNICODE")).decode("utf-8", "surrogatepass"))
 
     def load_short_binbytes(self):
-        self.stack.append(self.read(self.read_number(1)))
+        self.stack.append(self.read_bytes(self.read_number(1)))
 
     def load_binbytes(self):
-        self.stack.append(self.read(self.read_number(4)))
+        self.stack.append(self.read_bytes(self.read_number(4)))
 
     def load_binbytes8(self):
-        self.stack.append(self.read(self.read_size(8, "BINBYTES")))
+        self.stack.append(self.read_bytes(self.read_size(8, "BINBYTES")))
 
     def load_bytearray8(self):
-        self.stack.append(bytearray(self.read(self.read_size(8, "BYTEARRAY8"))))
+        self.stack.append(bytearray(self.read_bytes(self.read_size(8, "BYTEARRAY8"))))
 
     def load_next_buffer(self):
         raise UnpicklingError("pickle stream refers to out-of-band data but no *buffers* argument was given")

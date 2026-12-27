@@ -75,8 +75,8 @@ import snakehead;
 namespace snk::copy {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Exception, py::Int, py::Iterator, py::KeyError, py::TypeError,
-        py::dict, py::fn, py::list, py::str;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::TypeError, py::dict,
+        py::fn, py::list, py::str;
 
 // L73: def copy(x: Any) -> Any:
 Any copy(Any x)
@@ -86,31 +86,30 @@ Any copy(Any x)
     static constinit const py::dyn::Site site_copy_1{"copy"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_module_1{"__module__"};
+    static constinit const py::dyn::Site site_copy_2{"copy"};
     Any cls = py::dyn::unbound();
+    Any module_ = py::dyn::unbound();
     Any copier = py::dyn::unbound();
     Any rv = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), x, cls, copier, rv, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) snk_u, (Any) tmp_10, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
+            SNK_ROOTS_IN(py::ctx(), x, cls, module_, copier, rv, (Any) tmp_1, (Any) snk_u,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
     cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK(78);
 
     // L80: if cls is list or cls is dict or cls is set:
     //          return x.copy()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
             SNK_KEEP(tmp_1); SNK_CHECK(80);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_1}));  SNK_CHECK(80);
+    bool tmp_2 = py::dyn::is_same(cls, tmp_1);  SNK_CHECK(80);
     bool or_1 = tmp_2;
     if (!or_1) {
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_3); SNK_CHECK(80);
-        bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_3}));
-                SNK_DROP(tmp_3); SNK_CHECK(80);
+                SNK_CHECK(80);
+        bool tmp_4 = py::dyn::is_same(cls, tmp_3);  SNK_CHECK(80);
         or_1 = tmp_4;
     }
     if (!or_1) {
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-                SNK_KEEP(tmp_5); SNK_CHECK(80);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK(80);
+        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});  SNK_CHECK(80);
+        bool tmp_6 = py::dyn::is_same(cls, tmp_5);  SNK_CHECK(80);
         or_1 = tmp_6;
     }
     if (or_1) {
@@ -127,36 +126,43 @@ Any copy(Any x)
         Any tmp_9 = py::dyn::mod(snk_u, tmp_8);  SNK_DROP(snk_u); SNK_CHECK(83);
         SNK_RAISE(py::exception_with<TypeError>(tmp_9), 83);
     }
-    // L84: if cls.__module__ == "builtins":   # a number, a str, a tuple, a type, a function ...:
-    //         itself
+    module_ = py::dyn::getattr(site_module_1, cls);  SNK_KEEP(module_); SNK_CHECK(84);
+    // L85: if module == "builtins":   # a number, a str, a tuple, a type, a function ...: itself
     //          return __clone__(x)
-    Any tmp_10 = py::dyn::getattr(site_module_1, cls);  SNK_KEEP(tmp_10); SNK_CHECK(84);
-    bool tmp_11 = py::dyn::eq(tmp_10, py::box(str("builtins")));  SNK_CHECK(84);
-    if (tmp_11) {
-        // L85: return __clone__(x)
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(85);
-        return tmp_12;
+    bool tmp_10 = py::dyn::eq(module_, py::box(str("builtins")));  SNK_CHECK(85);
+    if (tmp_10) {
+        // L86: return __clone__(x)
+        Any tmp_11 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(86);
+        return tmp_11;
     }
-
-    copier = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__copy__")), Any()});
-            SNK_KEEP(copier); SNK_CHECK(87);
-    if (!copier.is_none()) {
-        // L89: return copier()
-        Any tmp_13 = py::dyn::call(copier, {});  SNK_CHECK(89);
+    // L87: if module == "_dyn_vars":   # y.__dict__: a dict of its own, no longer y's attributes
+    //          return x.copy()
+    bool tmp_12 = py::dyn::eq(module_, py::box(str("_dyn_vars")));  SNK_CHECK(87);
+    if (tmp_12) {
+        // L88: return x.copy()
+        Any tmp_13 = py::dyn::callmethod(site_copy_2, x, {});  SNK_CHECK(88);
         return tmp_13;
     }
 
-    rv = copy::_reduced(x, py::box(str("shallow")));  SNK_KEEP(rv); SNK_CHECK(91);
-    if (rv.is_none()) {
-        // L93: return __clone__(x)
-        Any tmp_14 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(93);
+    copier = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__copy__")), Any()});
+            SNK_KEEP(copier); SNK_CHECK(90);
+    if (!copier.is_none()) {
+        // L92: return copier()
+        Any tmp_14 = py::dyn::call(copier, {});  SNK_CHECK(92);
         return tmp_14;
+    }
+
+    rv = copy::_reduced(x, py::box(str("shallow")));  SNK_KEEP(rv); SNK_CHECK(94);
+    if (rv.is_none()) {
+        // L96: return __clone__(x)
+        Any tmp_15 = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_CHECK(96);
+        return tmp_15;
     }
     if (py::any_is_str(rv)) {
         return x;
     }
-    // L96: return _reconstruct(x, None, *rv)
-    Any tmp_15 =
+    // L99: return _reconstruct(x, None, *rv)
+    Any tmp_16 =
             py::dyn::module_function<py::dyn::FunctionTag<&copy::_reconstruct>,
             fn<Any(Any, Any, Any, Any, Any, Any, Any)>>(copy::_reconstruct,
             []() -> const py::dyn::FuncInfo* {
@@ -171,19 +177,19 @@ Any copy(Any x)
             const auto a5_ = (py::dyn::missing(a[5]) ? static_cast<Any>(Any()) : a[5]);
             const auto a6_ = (py::dyn::missing(a[6]) ? static_cast<Any>(Any()) : a[6]);
             if (py::raised()) return Any(); return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
-            SNK_KEEP(tmp_15); SNK_CHECK(96);
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "list*001", {x, Any(), rv});
-            SNK_KEEP(tmp_16); SNK_CHECK(96);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_17); SNK_CHECK(96);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_15, tmp_16, tmp_17});  SNK_CHECK(96);
-    return tmp_18;
+            SNK_KEEP(tmp_16); SNK_CHECK(99);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*001", {x, Any(), rv});
+            SNK_KEEP(tmp_17); SNK_CHECK(99);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_18); SNK_CHECK(99);
+    Any tmp_19 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_16, tmp_17, tmp_18});  SNK_CHECK(99);
+    return tmp_19;
 }
 
 }  // namespace snk::copy
 
 namespace snk::copy {
 
-// L99: def _reduced(x, how):
+// L102: def _reduced(x, how):
 Any _reduced(Any x, Any how)
 {
     SNK_LIB_FRAME(Any);
@@ -191,47 +197,47 @@ Any _reduced(Any x, Any how)
     Any reductor = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (py::shadow::ErasedWide) held,
-                    (str) _dyn_name_107_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
+                    (str) _dyn_name_110_4, (Any) tmp_3, (str) tmp_5, (Any) tmp_6, (str) tmp_7,
                     (str) tmp_8);
     reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce_ex__")), Any()});
-            SNK_KEEP(reductor); SNK_CHECK(101);
+            SNK_KEEP(reductor); SNK_CHECK(104);
     if (!reductor.is_none()) {
-        // L103: return reductor(4)
-        Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_CHECK(103);
+        // L106: return reductor(4)
+        Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_CHECK(106);
         return tmp_1;
     }
     reductor = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("__reduce__")), Any()});
-            SNK_KEEP(reductor); SNK_CHECK(104);
+            SNK_KEEP(reductor); SNK_CHECK(107);
     if (!reductor.is_none()) {
-        // L106: return reductor()
-        Any tmp_2 = py::dyn::call(reductor, {});  SNK_CHECK(106);
+        // L109: return reductor()
+        Any tmp_2 = py::dyn::call(reductor, {});  SNK_CHECK(109);
         return tmp_2;
     }
     {
         auto&& held = list<str>{"__getstate__", "__setstate__", "__getnewargs__",
                 "__getnewargs_ex__", "__getinitargs__"};  SNK_KEEP(held);
-        for (str _dyn_name_107_4 : held) {  SNK_KEEP(_dyn_name_107_4);
-            name = py::box(_dyn_name_107_4);  SNK_KEEP(name);
-            // L108: if hasattr(x, name):
+        for (str _dyn_name_110_4 : held) {  SNK_KEEP(_dyn_name_110_4);
+            name = py::box(_dyn_name_110_4);  SNK_KEEP(name);
+            // L111: if hasattr(x, name):
             //           raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
             //         type(x), name))
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, name});
-                    SNK_KEEP(tmp_3); SNK_CHECK(108);
-            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(108);
+                    SNK_KEEP(tmp_3); SNK_CHECK(111);
+            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(111);
             if (tmp_4) {
-                // L109: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
+                // L112: raise Error("un(%s)copyable object of type %s: it defines %s()" % (how,
                 //         type(x), name))
                 str tmp_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {how}));
-                        SNK_KEEP(tmp_5); SNK_CHECK(109);
+                        SNK_KEEP(tmp_5); SNK_CHECK(112);
                 Any tmp_6 = py::dyn::run(py::dyn::Op(49), "type", {x});
-                        SNK_KEEP(tmp_6); SNK_CHECK(109);
+                        SNK_KEEP(tmp_6); SNK_CHECK(112);
                 str tmp_7 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_6}));
-                        SNK_KEEP(tmp_7); SNK_CHECK(109);
+                        SNK_KEEP(tmp_7); SNK_CHECK(112);
                 str tmp_8 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {name}));
-                        SNK_KEEP(tmp_8); SNK_CHECK(109);
+                        SNK_KEEP(tmp_8); SNK_CHECK(112);
                 SNK_RAISE(py::exception_with<Error>(
                         py::box(py::format("un(", tmp_5, ")copyable object of type ", tmp_7,
-                        ": it defines ", tmp_8, "()"))), 109);
+                        ": it defines ", tmp_8, "()"))), 112);
             }
                     SNK_DROP(tmp_3);
         }
@@ -244,7 +250,7 @@ Any _reduced(Any x, Any how)
 
 namespace snk::copy {
 
-// L113: def deepcopy(x: Any, memo: Any = None) -> Any:
+// L116: def deepcopy(x: Any, memo: Any = None) -> Any:
 // Deep copy operation on arbitrary Python objects.
 //
 // See the module's __doc__ string for more info.
@@ -252,16 +258,16 @@ SNK_SMALL Any deepcopy(Any x, Any memo)
 {
     SNK_LIB_FRAME(Any);
 
-    // L118: return _deepcopy(x, {} if memo is None else memo)
+    // L121: return _deepcopy(x, {} if memo is None else memo)
     Any value_1;  SNK_ROOTS_IN(py::ctx(), x, memo, value_1);
     if (memo.is_none()) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(118);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_CHECK(121);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         value_1 = memo;  SNK_KEEP(value_1);
     }
             SNK_DROP(memo);
-    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(118);
+    Any _deepcopy_1 = copy::_deepcopy(x, value_1);  SNK_CHECK(121);
     return _deepcopy_1;
 }
 
@@ -269,7 +275,7 @@ SNK_SMALL Any deepcopy(Any x, Any memo)
 
 namespace snk::copy {
 
-// L121: def _deepcopy(x, memo):
+// L124: def _deepcopy(x, memo):
 Any _deepcopy(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
@@ -278,45 +284,36 @@ Any _deepcopy(Any x, Any memo)
     static constinit const py::dyn::Site site_module_1{"__module__"};
     Any cls = py::dyn::unbound();
     Any d = py::dyn::unbound();
+    Any module_ = py::dyn::unbound();
     Any y = py::dyn::unbound();
     Any copier = py::dyn::unbound();
     Any rv = py::dyn::unbound();
-            SNK_ROOTS(x, memo, cls, d, y, copier, rv, (Any) tmp_5, (Any) snk_u, (Any) tmp_11,
-                    (Any) tmp_13, (Any) tmp_15, (Any) tmp_17, (list<Any>) comp, (Any) a_2,
-                    (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_1, (Any) tmp_20,
-                    (list<Any>) comp_2, (Any) a_3, (Iterator<Any>*) tmp_22,
-                    (Iterator<Any>*) generator_2, (Any) tmp_23, (Any) tmp_25, (Any) tmp_26,
-                    (Any) tmp_27);
-    cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK_GC(122);
+            SNK_ROOTS(x, memo, cls, d, module_, y, copier, rv, (Any) tmp_5, (Any) snk_u,
+                    (Any) tmp_11, (Any) tmp_13, (Any) tmp_15, (Any) tmp_17, (list<Any>) comp,
+                    (Any) a_2, (py::dyn::Loop) loop_1, (Any) tmp_19, (list<Any>) comp_2, (Any) a_3,
+                    (py::dyn::Loop) loop_2, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25);
+    cls = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(cls); SNK_CHECK_GC(125);
 
-    // L124: if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
+    // L127: if cls is int or cls is str or cls is float or cls is bool or cls is type or x is None:
     //           return x
-    bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, py::box(&py::int_type)}));
-            SNK_CHECK_GC(124);
+    bool tmp_1 = py::dyn::is_same(cls, py::box(&py::int_type));  SNK_CHECK_GC(127);
     bool or_1 = tmp_1;
     if (!or_1) {
-        bool tmp_2 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {cls, py::box(&py::StrObject::descriptor)}));  SNK_CHECK_GC(124);
+        bool tmp_2 = py::dyn::is_same(cls, py::box(&py::StrObject::descriptor));  SNK_CHECK_GC(127);
         or_1 = tmp_2;
     }
     if (!or_1) {
-        bool tmp_3 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {cls, py::box(&py::float_type)}));  SNK_CHECK_GC(124);
+        bool tmp_3 = py::dyn::is_same(cls, py::box(&py::float_type));  SNK_CHECK_GC(127);
         or_1 = tmp_3;
     }
     if (!or_1) {
-        bool tmp_4 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, py::box(&py::bool_type)}));
-                SNK_CHECK_GC(124);
+        bool tmp_4 = py::dyn::is_same(cls, py::box(&py::bool_type));  SNK_CHECK_GC(127);
         or_1 = tmp_4;
     }
     if (!or_1) {
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("type"))});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(124);
-        bool tmp_6 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_5}));
-                SNK_DROP(tmp_5); SNK_CHECK_GC(124);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(127);
+        bool tmp_6 = py::dyn::is_same(cls, tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(127);
         or_1 = tmp_6;
     }
     if (!or_1) {
@@ -326,27 +323,28 @@ Any _deepcopy(Any x, Any memo)
         return x;
     }
 
-    d = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(d); SNK_CHECK_GC(127);
-    // L128: if d in memo:
+    d = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(d); SNK_CHECK_GC(130);
+    // L131: if d in memo:
     //           return memo[d]
-    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {d, memo}));  SNK_CHECK_GC(128);
+    bool tmp_7 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {d, memo}));  SNK_CHECK_GC(131);
     if (tmp_7) {
-        // L129: return memo[d]
-        Any tmp_8 = py::dyn::getitem(memo, d);  SNK_CHECK(129);
+        // L132: return memo[d]
+        Any tmp_8 = py::dyn::getitem(memo, d);  SNK_CHECK(132);
         return tmp_8;
     }
     if (py::any_is_object<BaseException>(x)) {
-        // L131: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
+        // L134: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
         //         cls.__name__)
         Any snk_u = py::box(str("copying an exception ('%s') is not supported by Snakehead yet"));
                 SNK_KEEP(snk_u); SNK_GC();
-        Any tmp_9 = py::dyn::getattr(site_name_1, cls);  SNK_CHECK(131);
-        Any tmp_10 = py::dyn::mod(snk_u, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(131);
-        SNK_RAISE(py::exception_with<TypeError>(tmp_10), 131);
+        Any tmp_9 = py::dyn::getattr(site_name_1, cls);  SNK_CHECK(134);
+        Any tmp_10 = py::dyn::mod(snk_u, tmp_9);  SNK_DROP(snk_u); SNK_CHECK(134);
+        SNK_RAISE(py::exception_with<TypeError>(tmp_10), 134);
     }
             SNK_GC();
+    module_ = py::dyn::getattr(site_module_1, cls);  SNK_KEEP(module_); SNK_CHECK(135);
 
-    // L133: if cls is list:
+    // L137: if cls is list:
     //           y = _deepcopy_list(x, memo)
     //       elif cls is dict:
     //           y = _deepcopy_dict(x, memo)
@@ -356,8 +354,10 @@ Any _deepcopy(Any x, Any memo)
     //           y = set([_deepcopy(a, memo) for a in x])
     //       elif cls is frozenset:
     //           y = frozenset([_deepcopy(a, memo) for a in x])
-    //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
+    //       elif module == "builtins":   # a range, a function ...: itself
     //           y = __clone__(x)
+    //       elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's attributes
+    //           y = _deepcopy_dict(x, memo)
     //       else:
     //           copier = getattr(x, "__deepcopy__", None)
     //           if copier is not None:
@@ -371,13 +371,12 @@ Any _deepcopy(Any x, Any memo)
     //               else:
     //                   y = _reconstruct(x, memo, *rv)
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("list"))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(133);
-    bool tmp_12 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_11}));
-            SNK_CHECK_GC(133);
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(137);
+    bool tmp_12 = py::dyn::is_same(cls, tmp_11);  SNK_CHECK_GC(137);
     if (tmp_12) {
-        y = copy::_deepcopy_list(x, memo);  SNK_KEEP(y); SNK_CHECK(134);
+        y = copy::_deepcopy_list(x, memo);  SNK_KEEP(y); SNK_CHECK(138);
     } else {
-        // L135: elif cls is dict:
+        // L139: elif cls is dict:
         //           y = _deepcopy_dict(x, memo)
         //       elif cls is tuple:
         //           y = _deepcopy_tuple(x, memo)
@@ -385,8 +384,11 @@ Any _deepcopy(Any x, Any memo)
         //           y = set([_deepcopy(a, memo) for a in x])
         //       elif cls is frozenset:
         //           y = frozenset([_deepcopy(a, memo) for a in x])
-        //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
+        //       elif module == "builtins":   # a range, a function ...: itself
         //           y = __clone__(x)
+        //       elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's
+        //         attributes
+        //           y = _deepcopy_dict(x, memo)
         //       else:
         //           copier = getattr(x, "__deepcopy__", None)
         //           if copier is not None:
@@ -400,20 +402,22 @@ Any _deepcopy(Any x, Any memo)
         //               else:
         //                   y = _reconstruct(x, memo, *rv)
         Any tmp_13 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("dict"))});
-                SNK_KEEP(tmp_13); SNK_CHECK_GC(135);
-        bool tmp_14 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_13}));
-                SNK_CHECK_GC(135);
+                SNK_KEEP(tmp_13); SNK_CHECK_GC(139);
+        bool tmp_14 = py::dyn::is_same(cls, tmp_13);  SNK_CHECK_GC(139);
         if (tmp_14) {
-            y = copy::_deepcopy_dict(x, memo);  SNK_KEEP(y); SNK_CHECK(136);
+            y = copy::_deepcopy_dict(x, memo);  SNK_KEEP(y); SNK_CHECK(140);
         } else {
-            // L137: elif cls is tuple:
+            // L141: elif cls is tuple:
             //           y = _deepcopy_tuple(x, memo)
             //       elif cls is set:
             //           y = set([_deepcopy(a, memo) for a in x])
             //       elif cls is frozenset:
             //           y = frozenset([_deepcopy(a, memo) for a in x])
-            //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
+            //       elif module == "builtins":   # a range, a function ...: itself
             //           y = __clone__(x)
+            //       elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer z's
+            //         attributes
+            //           y = _deepcopy_dict(x, memo)
             //       else:
             //           copier = getattr(x, "__deepcopy__", None)
             //           if copier is not None:
@@ -427,18 +431,20 @@ Any _deepcopy(Any x, Any memo)
             //               else:
             //                   y = _reconstruct(x, memo, *rv)
             Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("tuple"))});
-                    SNK_KEEP(tmp_15); SNK_CHECK_GC(137);
-            bool tmp_16 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_15}));
-                    SNK_CHECK_GC(137);
+                    SNK_KEEP(tmp_15); SNK_CHECK_GC(141);
+            bool tmp_16 = py::dyn::is_same(cls, tmp_15);  SNK_CHECK_GC(141);
             if (tmp_16) {
-                y = copy::_deepcopy_tuple(x, memo);  SNK_KEEP(y); SNK_CHECK(138);
+                y = copy::_deepcopy_tuple(x, memo);  SNK_KEEP(y); SNK_CHECK(142);
             } else {
-                // L139: elif cls is set:
+                // L143: elif cls is set:
                 //           y = set([_deepcopy(a, memo) for a in x])
                 //       elif cls is frozenset:
                 //           y = frozenset([_deepcopy(a, memo) for a in x])
-                //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
+                //       elif module == "builtins":   # a range, a function ...: itself
                 //           y = __clone__(x)
+                //       elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no longer
+                //         z's attributes
+                //           y = _deepcopy_dict(x, memo)
                 //       else:
                 //           copier = getattr(x, "__deepcopy__", None)
                 //           if copier is not None:
@@ -452,30 +458,28 @@ Any _deepcopy(Any x, Any memo)
                 //               else:
                 //                   y = _reconstruct(x, memo, *rv)
                 Any tmp_17 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("set"))});
-                        SNK_KEEP(tmp_17); SNK_CHECK_GC(139);
-                bool tmp_18 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {cls, tmp_17}));
-                        SNK_CHECK_GC(139);
+                        SNK_KEEP(tmp_17); SNK_CHECK_GC(143);
+                bool tmp_18 = py::dyn::is_same(cls, tmp_17);  SNK_CHECK_GC(143);
                 if (tmp_18) {
-                    // L140: y = set([_deepcopy(a, memo) for a in x])
+                    // L144: y = set([_deepcopy(a, memo) for a in x])
                     list<Any> comp;  SNK_KEEP(comp);
                     Any a_2;  SNK_KEEP(a_2);
-                    Iterator<Any>* tmp_19 = py::dyn::iterate(
-                            py::dyn::run(py::dyn::Op(43), "", {x}));
-                            SNK_KEEP(tmp_19); SNK_CHECK_GC(140);
-                    Iterator<Any>* generator_1 = tmp_19;  SNK_KEEP(generator_1);
-                    while (generator_1->next(a_2)) {  SNK_KEEP(a_2); SNK_GC_POLL(140);
-                        Any _deepcopy_1 = copy::_deepcopy(a_2, memo);  SNK_CHECK(140);
-                        comp.append(_deepcopy_1);  SNK_CHECK(140);
+                    py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_CHECK_GC(144);
+                    while (loop_1.next(a_2)) {  SNK_KEEP(a_2); SNK_GC_POLL(144);
+                        Any _deepcopy_1 = copy::_deepcopy(a_2, memo);  SNK_CHECK(144);
+                        comp.append(_deepcopy_1);  SNK_CHECK(144);
                     }
-                            SNK_KEEP(a_2); SNK_CHECK(140);
+                            SNK_KEEP(a_2); SNK_CHECK_GC(144);
                     y = py::dyn::run(py::dyn::Op(49), "set", {py::box(comp)});
-                            SNK_KEEP(y); SNK_DROP(generator_1, comp, a_2, tmp_19);
-                            SNK_CHECK_GC(140);
+                            SNK_KEEP(y); SNK_DROP(loop_1, comp, a_2); SNK_CHECK_GC(144);
                 } else {
-                    // L141: elif cls is frozenset:
+                    // L145: elif cls is frozenset:
                     //           y = frozenset([_deepcopy(a, memo) for a in x])
-                    //       elif cls.__module__ == "builtins":   # a range, a function ...: itself
+                    //       elif module == "builtins":   # a range, a function ...: itself
                     //           y = __clone__(x)
+                    //       elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no
+                    //         longer z's attributes
+                    //           y = _deepcopy_dict(x, memo)
                     //       else:
                     //           copier = getattr(x, "__deepcopy__", None)
                     //           if copier is not None:
@@ -488,30 +492,28 @@ Any _deepcopy(Any x, Any memo)
                     //                   y = x
                     //               else:
                     //                   y = _reconstruct(x, memo, *rv)
-                    Any tmp_20 = py::dyn::run(py::dyn::Op(49), "typeobj",
-                            {py::box(str("frozenset"))});  SNK_KEEP(tmp_20); SNK_CHECK_GC(141);
-                    bool tmp_21 = py::dyn::as_bool(
-                            py::dyn::run(py::dyn::Op(21), "", {cls, tmp_20}));  SNK_CHECK_GC(141);
-                    if (tmp_21) {
-                        // L142: y = frozenset([_deepcopy(a, memo) for a in x])
+                    Any tmp_19 = py::dyn::run(py::dyn::Op(49), "typeobj",
+                            {py::box(str("frozenset"))});  SNK_KEEP(tmp_19); SNK_CHECK_GC(145);
+                    bool tmp_20 = py::dyn::is_same(cls, tmp_19);  SNK_CHECK_GC(145);
+                    if (tmp_20) {
+                        // L146: y = frozenset([_deepcopy(a, memo) for a in x])
                         list<Any> comp_2;  SNK_KEEP(comp_2);
                         Any a_3;  SNK_KEEP(a_3);
-                        Iterator<Any>* tmp_22 = py::dyn::iterate(
-                                py::dyn::run(py::dyn::Op(43), "", {x}));
-                                SNK_KEEP(tmp_22); SNK_CHECK_GC(142);
-                        Iterator<Any>* generator_2 = tmp_22;  SNK_KEEP(generator_2);
-                        while (generator_2->next(a_3)) {  SNK_KEEP(a_3); SNK_GC_POLL(142);
-                            Any _deepcopy_2 = copy::_deepcopy(a_3, memo);  SNK_CHECK(142);
-                            comp_2.append(_deepcopy_2);  SNK_CHECK(142);
+                        py::dyn::Loop loop_2 = py::dyn::loop(x);
+                                SNK_KEEP(loop_2); SNK_CHECK_GC(146);
+                        while (loop_2.next(a_3)) {  SNK_KEEP(a_3); SNK_GC_POLL(146);
+                            Any _deepcopy_2 = copy::_deepcopy(a_3, memo);  SNK_CHECK(146);
+                            comp_2.append(_deepcopy_2);  SNK_CHECK(146);
                         }
-                                SNK_KEEP(a_3); SNK_CHECK(142);
+                                SNK_KEEP(a_3); SNK_CHECK_GC(146);
                         y = py::dyn::run(py::dyn::Op(49), "frozenset", {py::box(comp_2)});
-                                SNK_KEEP(y); SNK_DROP(generator_2, comp_2, a_3, tmp_22);
-                                SNK_CHECK_GC(142);
+                                SNK_KEEP(y); SNK_DROP(loop_2, comp_2, a_3); SNK_CHECK_GC(146);
                     } else {
-                        // L143: elif cls.__module__ == "builtins":   # a range, a function ...:
-                        //         itself
+                        // L147: elif module == "builtins":   # a range, a function ...: itself
                         //           y = __clone__(x)
+                        //       elif module == "_dyn_vars":   # z.__dict__: a dict of its own, no
+                        //         longer z's attributes
+                        //           y = _deepcopy_dict(x, memo)
                         //       else:
                         //           copier = getattr(x, "__deepcopy__", None)
                         //           if copier is not None:
@@ -524,73 +526,94 @@ Any _deepcopy(Any x, Any memo)
                         //                   y = x
                         //               else:
                         //                   y = _reconstruct(x, memo, *rv)
-                        Any tmp_23 = py::dyn::getattr(site_module_1, cls);
-                                SNK_KEEP(tmp_23); SNK_CHECK(143);
-                        bool tmp_24 = py::dyn::eq(tmp_23, py::box(str("builtins")));
-                                SNK_CHECK_GC(143);
-                        if (tmp_24) {
+                        bool tmp_21 = py::dyn::eq(module_, py::box(str("builtins")));
+                                SNK_CHECK_GC(147);
+                        if (tmp_21) {
                             y = py::dyn::run(py::dyn::Op(49), "__clone__", {x});
-                                    SNK_KEEP(y); SNK_CHECK_GC(144);
+                                    SNK_KEEP(y); SNK_CHECK_GC(148);
                         } else {
-                            copier = py::dyn::run(py::dyn::Op(49), "getattr",
-                                    {x, py::box(str("__deepcopy__")), Any()});
-                                    SNK_KEEP(copier); SNK_CHECK_GC(146);
-                            if (!copier.is_none()) {
-                                y = py::dyn::call(copier, {memo});  SNK_KEEP(y); SNK_CHECK(148);
+                            // L149: elif module == "_dyn_vars":   # z.__dict__: a dict of its own,
+                            //         no longer z's attributes
+                            //           y = _deepcopy_dict(x, memo)
+                            //       else:
+                            //           copier = getattr(x, "__deepcopy__", None)
+                            //           if copier is not None:
+                            //               y = copier(memo)
+                            //           else:
+                            //               rv = _reduced(x, "deep")
+                            //               if rv is None:
+                            //                   y = _deepcopy_object(x, memo)
+                            //               elif isinstance(rv, str):
+                            //                   y = x
+                            //               else:
+                            //                   y = _reconstruct(x, memo, *rv)
+                            bool tmp_22 = py::dyn::eq(module_, py::box(str("_dyn_vars")));
+                                    SNK_CHECK_GC(149);
+                            if (tmp_22) {
+                                y = copy::_deepcopy_dict(x, memo);  SNK_KEEP(y); SNK_CHECK(150);
                             } else {
-                                rv = copy::_reduced(x, py::box(str("deep")));
-                                        SNK_KEEP(rv); SNK_CHECK_GC(150);
-                                if (rv.is_none()) {
-                                    y = copy::_deepcopy_object(x, memo);
-                                            SNK_KEEP(y); SNK_CHECK(152);
+                                copier = py::dyn::run(py::dyn::Op(49), "getattr",
+                                        {x, py::box(str("__deepcopy__")), Any()});
+                                        SNK_KEEP(copier); SNK_CHECK_GC(152);
+                                if (!copier.is_none()) {
+                                    y = py::dyn::call(copier, {memo});  SNK_KEEP(y); SNK_CHECK(154);
                                 } else {
-                                    if (py::any_is_str(rv)) {
-                                        y = x;  SNK_KEEP(y);
+                                    rv = copy::_reduced(x, py::box(str("deep")));
+                                            SNK_KEEP(rv); SNK_CHECK_GC(156);
+                                    if (rv.is_none()) {
+                                        y = copy::_deepcopy_object(x, memo);
+                                                SNK_KEEP(y); SNK_CHECK(158);
                                     } else {
-                                        // L156: y = _reconstruct(x, memo, *rv)
-                                        Any tmp_25 =
-                                                py::dyn::module_function<py::dyn::FunctionTag<&copy::_reconstruct>,
-                                                fn<Any(Any, Any, Any, Any, Any, Any, Any)>>(
-                                                copy::_reconstruct,
-                                                []() -> const py::dyn::FuncInfo* {
-                                                 static constexpr py::dyn::Param ps[] =
-                                                {{"x", 0, false}, {"memo", 0, false},
-                                                {"func", 0, false}, {"args", 0, false},
-                                                {"state", 0, true}, {"listiter", 0, true},
-                                                {"dictiter", 0, true}};
-                                                static constexpr py::dyn::FuncInfo info{
-                                                "_reconstruct", ps, 7}; return &info; }(),
-                                                [](
-                                                const fn<Any(Any, Any, Any, Any, Any, Any,
-                                                Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-                                                 const auto a4_ = (py::dyn::missing(a[4])
-                                                ? static_cast<Any>(Any()) : a[4]);
-                                                const auto a5_ = (py::dyn::missing(a[5])
-                                                ? static_cast<Any>(Any()) : a[5]);
-                                                const auto a6_ = (py::dyn::missing(a[6])
-                                                ? static_cast<Any>(Any()) : a[6]);
-                                                if (py::raised()) return Any();
-                                                return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_); });
-                                                SNK_KEEP(tmp_25); SNK_CHECK_GC(156);
-                                        Any tmp_26 = py::dyn::run(py::dyn::Op(49), "list*001",
-                                                {x, memo, rv});
-                                                SNK_KEEP(tmp_26); SNK_CHECK_GC(156);
-                                        Any tmp_27 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                                                SNK_KEEP(tmp_27); SNK_CHECK_GC(156);
-                                        y = py::dyn::run(py::dyn::Op(37), "/*",
-                                                {tmp_25, tmp_26, tmp_27});
-                                                SNK_KEEP(y); SNK_DROP(tmp_25, tmp_26, tmp_27);
-                                                SNK_CHECK_GC(156);
+                                        if (py::any_is_str(rv)) {
+                                            y = x;  SNK_KEEP(y);
+                                        } else {
+                                            // L162: y = _reconstruct(x, memo, *rv)
+                                            Any tmp_23 =
+                                                    py::dyn::module_function<py::dyn::FunctionTag<&copy::_reconstruct>,
+                                                    fn<Any(Any, Any, Any, Any, Any, Any, Any)>>(
+                                                    copy::_reconstruct,
+                                                    []() -> const py::dyn::FuncInfo* {
+                                                     static constexpr py::dyn::Param ps[] =
+                                                    {{"x", 0, false}, {"memo", 0, false},
+                                                    {"func", 0, false}, {"args", 0, false},
+                                                    {"state", 0, true}, {"listiter", 0, true},
+                                                    {"dictiter", 0, true}};
+                                                    static constexpr py::dyn::FuncInfo info{
+                                                    "_reconstruct", ps, 7}; return &info; }(),
+                                                    [](
+                                                    const fn<Any(Any, Any, Any, Any, Any, Any,
+                                                    Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+                                                     const auto a4_ =
+                                                    (py::dyn::missing(a[4])
+                                                    ? static_cast<Any>(Any()) : a[4]);
+                                                    const auto a5_ =
+                                                    (py::dyn::missing(a[5])
+                                                    ? static_cast<Any>(Any()) : a[5]);
+                                                    const auto a6_ =
+                                                    (py::dyn::missing(a[6])
+                                                    ? static_cast<Any>(Any()) : a[6]);
+                                                    if (py::raised()) return Any();
+                                                    return f(a[0], a[1], a[2], a[3], a4_, a5_, a6_);
+                                                    });  SNK_KEEP(tmp_23); SNK_CHECK_GC(162);
+                                            Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list*001",
+                                                    {x, memo, rv});
+                                                    SNK_KEEP(tmp_24); SNK_CHECK_GC(162);
+                                            Any tmp_25 = py::dyn::run(py::dyn::Op(49), "kwargs*",
+                                                    {});  SNK_KEEP(tmp_25); SNK_CHECK_GC(162);
+                                            y = py::dyn::run(py::dyn::Op(37), "/*",
+                                                    {tmp_23, tmp_24, tmp_25});
+                                                    SNK_KEEP(y); SNK_DROP(tmp_23, tmp_24, tmp_25);
+                                                    SNK_CHECK_GC(162);
+                                        }
+                                                SNK_GC();
                                     }
                                             SNK_GC();
                                 }
                                         SNK_GC();
                             }
-                                    SNK_GC();
                         }
-                                SNK_DROP(tmp_23);
                     }
-                            SNK_DROP(tmp_20);
+                            SNK_DROP(tmp_19);
                 }
                         SNK_DROP(tmp_17);
             }
@@ -598,20 +621,20 @@ Any _deepcopy(Any x, Any memo)
         }
                 SNK_DROP(tmp_13);
     }
+            SNK_DROP(cls, copier, module_, rv, tmp_11);
 
-    // L159: if y is not x:
+    // L165: if y is not x:
     //           memo[d] = y
     //           _keep_alive(x, memo) # Make sure x lives at least as long as d
-    bool tmp_28 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {y, x}));
-            SNK_DROP(cls, copier, rv, tmp_11); SNK_CHECK_GC(159);
-    if (tmp_28) {
-        py::dyn::setitem(memo, d, y);  SNK_CHECK(160);
-        copy::_keep_alive(x, memo);  SNK_CHECK(161);
+    bool tmp_26 = py::dyn::is_not_same(y, x);  SNK_CHECK_GC(165);
+    if (tmp_26) {
+        py::dyn::setitem(memo, d, y);  SNK_CHECK(166);
+        copy::_keep_alive(x, memo);  SNK_CHECK(167);
     }
     return y;
 }
 
-// L165: def _deepcopy_list(x, memo):
+// L171: def _deepcopy_list(x, memo):
 Any _deepcopy_list(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
@@ -620,30 +643,28 @@ Any _deepcopy_list(Any x, Any memo)
     Any y = py::dyn::unbound();
     Any append = py::dyn::unbound();
     Any a = py::dyn::unbound();
-            SNK_ROOTS(x, memo, y, append, a, (Any) tmp_1, (Any) _dyn_a_169_4,
-                    (Iterator<Any>*) tmp_2, (Iterator<Any>*) generator_1);
+            SNK_ROOTS(x, memo, y, append, a, (Any) tmp_1, (Any) _dyn_a_175_4,
+                    (py::dyn::Loop) loop_1);
     y = py::box(list<Any>());  SNK_KEEP(y); SNK_GC();
-    // L167: memo[id(x)] = y
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(167);
-    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(167);
-    append = py::dyn::getattr(site_append_1, y);  SNK_KEEP(append); SNK_CHECK(168);
-    Any _dyn_a_169_4;  SNK_KEEP(_dyn_a_169_4);
-    // L169: for a in x:
+    // L173: memo[id(x)] = y
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(173);
+    py::dyn::setitem(memo, tmp_1, y);  SNK_DROP(tmp_1); SNK_CHECK(173);
+    append = py::dyn::getattr(site_append_1, y);  SNK_KEEP(append); SNK_CHECK(174);
+    Any _dyn_a_175_4;  SNK_KEEP(_dyn_a_175_4);
+    // L175: for a in x:
     //           append(_deepcopy(a, memo))
-    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1, x); SNK_CHECK_GC(169);
-    Iterator<Any>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
-    while (generator_1->next(_dyn_a_169_4)) {  SNK_KEEP(_dyn_a_169_4); SNK_GC_POLL(169);
-        a = _dyn_a_169_4;  SNK_KEEP(a);
-        // L170: append(_deepcopy(a, memo))
-        Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(170);
-        py::dyn::call(append, {_deepcopy_1});  SNK_CHECK(170);
+    py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_DROP(x); SNK_CHECK_GC(175);
+    while (loop_1.next(_dyn_a_175_4)) {  SNK_KEEP(_dyn_a_175_4); SNK_GC_POLL(175);
+        a = _dyn_a_175_4;  SNK_KEEP(a);
+        // L176: append(_deepcopy(a, memo))
+        Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(176);
+        py::dyn::call(append, {_deepcopy_1});  SNK_CHECK(176);
     }
-            SNK_KEEP(_dyn_a_169_4); SNK_CHECK(169);
+            SNK_DROP(_dyn_a_175_4, a, append, loop_1, memo); SNK_CHECK_GC(175);
     return y;
 }
 
-// L174: def _deepcopy_tuple(x, memo):
+// L180: def _deepcopy_tuple(x, memo):
 Any _deepcopy_tuple(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
@@ -653,59 +674,55 @@ Any _deepcopy_tuple(Any x, Any memo)
     Any j = py::dyn::unbound();
     list<Any> comp;
     Any a;
-            SNK_ROOTS(x, memo, y, k, j, comp, a, (Iterator<Any>*) tmp_1,
-                    (Iterator<Any>*) generator_1, (Any) tmp_2, (Any) tmp_4, (Any) item180_8,
-                    (Any) tmp_6, (Iterator<Any>*) tmp_7, (Iterator<Any>*) generator_2,
+            SNK_ROOTS(x, memo, y, k, j, comp, a, (py::dyn::Loop) loop_1, (Any) tmp_1, (Any) tmp_3,
+                    (Any) item186_8, (Any) tmp_5, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held);
-    // L175: [_deepcopy(a, memo) for a in x]
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-    while (generator_1->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(175);
-        // L175: [_deepcopy(a, memo) for a in x]
-        Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(175);
-        comp.append(_deepcopy_1);  SNK_CHECK(175);
+    // L181: [_deepcopy(a, memo) for a in x]
+    py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_CHECK_GC(181);
+    while (loop_1.next(a)) {  SNK_KEEP(a); SNK_GC_POLL(181);
+        // L181: [_deepcopy(a, memo) for a in x]
+        Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(181);
+        comp.append(_deepcopy_1);  SNK_CHECK(181);
     }
-            SNK_KEEP(a); SNK_CHECK(175);
+            SNK_KEEP(a); SNK_CHECK_GC(181);
     y = py::box(comp);  SNK_KEEP(y); SNK_GC();
-    // L178: if id(x) in memo:
+    // L184: if id(x) in memo:
     //           return memo[id(x)]
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_2); SNK_CHECK_GC(178);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, memo}));
-            SNK_CHECK_GC(178);
-    if (tmp_3) {
-        // L179: return memo[id(x)]
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_4); SNK_CHECK_GC(179);
-        Any tmp_5 = py::dyn::getitem(memo, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(179);
-        return tmp_5;
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(184);
+    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_1, memo}));
+            SNK_CHECK_GC(184);
+    if (tmp_2) {
+        // L185: return memo[id(x)]
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_3); SNK_CHECK_GC(185);
+        Any tmp_4 = py::dyn::getitem(memo, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(185);
+        return tmp_4;
     }
-    Any item180_8;  SNK_KEEP(item180_8);
-    // L180: for k, j in zip(x, y):
+    Any item186_8;  SNK_KEEP(item186_8);
+    // L186: for k, j in zip(x, y):
     //           if k is not j:
     //               return tuple(y)
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "zip", {x, y});  SNK_KEEP(tmp_6); SNK_CHECK_GC(180);
-    Iterator<Any>* tmp_7 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_6}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(180);
-    Iterator<Any>* generator_2 = tmp_7;  SNK_KEEP(generator_2);
-    while (generator_2->next(item180_8)) {  SNK_KEEP(item180_8); SNK_GC_POLL(180);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item180_8, 2));  SNK_KEEP(held);
-        auto& [_dyn_k_180_4, _dyn_j_180_4] = held;  SNK_CHECK(180);
-        k = _dyn_k_180_4;  SNK_KEEP(k);
-        j = _dyn_j_180_4;  SNK_KEEP(j);
-        // L181: if k is not j:
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "zip", {x, y});  SNK_KEEP(tmp_5); SNK_CHECK_GC(186);
+    py::dyn::Loop loop_2 = py::dyn::loop(tmp_5);  SNK_KEEP(loop_2); SNK_CHECK_GC(186);
+    while (loop_2.next(item186_8)) {  SNK_KEEP(item186_8); SNK_GC_POLL(186);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item186_8, 2));  SNK_KEEP(held);
+        auto& [_dyn_k_186_4, _dyn_j_186_4] = held;  SNK_CHECK(186);
+        k = _dyn_k_186_4;  SNK_KEEP(k);
+        j = _dyn_j_186_4;  SNK_KEEP(j);
+        // L187: if k is not j:
         //           return tuple(y)
-        bool tmp_8 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(22), "", {k, j}));  SNK_CHECK(181);
-        if (tmp_8) {
-            // L182: return tuple(y)
-            Any tmp_9 = py::dyn::run(py::dyn::Op(49), "tuple", {y});  SNK_CHECK(182);
-            return tmp_9;
+        bool tmp_6 = py::dyn::is_not_same(k, j);  SNK_CHECK(187);
+        if (tmp_6) {
+            // L188: return tuple(y)
+            Any tmp_7 = py::dyn::run(py::dyn::Op(49), "tuple", {y});  SNK_CHECK(188);
+            return tmp_7;
         }
     }
-            SNK_KEEP(item180_8); SNK_CHECK(180);
+            SNK_DROP(j, k, loop_1, loop_2, memo, comp, item186_8, a); SNK_DROP(tmp_1, tmp_5, y);
+            SNK_CHECK_GC(186);
     return x;
 }
 
-// L186: def _deepcopy_dict(x, memo):
+// L192: def _deepcopy_dict(x, memo):
 Any _deepcopy_dict(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
@@ -714,35 +731,32 @@ Any _deepcopy_dict(Any x, Any memo)
     Any y = py::dyn::unbound();
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
-            SNK_ROOTS(x, memo, y, key, value, (Any) tmp_1, (Any) item189_8, (Any) tmp_2,
-                    (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1,
+            SNK_ROOTS(x, memo, y, key, value, (Any) tmp_1, (Any) item195_8, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (Any) _deepcopy_1);
-    y = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(y); SNK_CHECK_GC(187);
-    // L188: memo[id(x)] = y
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(188);
-    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(188);
-    Any item189_8;  SNK_KEEP(item189_8);
-    // L189: for key, value in x.items():
+    y = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(y); SNK_CHECK_GC(193);
+    // L194: memo[id(x)] = y
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(194);
+    py::dyn::setitem(memo, tmp_1, y);  SNK_DROP(tmp_1); SNK_CHECK(194);
+    Any item195_8;  SNK_KEEP(item195_8);
+    // L195: for key, value in x.items():
     //           y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-    Any tmp_2 = py::dyn::callmethod(site_items_1, x, {});  SNK_KEEP(tmp_2); SNK_CHECK(189);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2, x); SNK_CHECK_GC(189);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-    while (generator_1->next(item189_8)) {  SNK_KEEP(item189_8); SNK_GC_POLL(189);
-        auto held = py::dyn::as_pair(py::dyn::unpacked(item189_8, 2));  SNK_KEEP(held);
-        auto& [_dyn_key_189_4, _dyn_value_189_4] = held;  SNK_CHECK(189);
-        key = _dyn_key_189_4;  SNK_KEEP(key);
-        value = _dyn_value_189_4;  SNK_KEEP(value);
-        // L190: y[_deepcopy(key, memo)] = _deepcopy(value, memo)
-        Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_KEEP(_deepcopy_1); SNK_CHECK(190);
-        Any _deepcopy_2 = copy::_deepcopy(key, memo);  SNK_CHECK(190);
-        py::dyn::setitem(y, _deepcopy_2, _deepcopy_1);  SNK_DROP(_deepcopy_1); SNK_CHECK(190);
+    Any tmp_2 = py::dyn::callmethod(site_items_1, x, {});  SNK_DROP(x); SNK_CHECK(195);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(195);
+    while (loop_1.next(item195_8)) {  SNK_KEEP(item195_8); SNK_GC_POLL(195);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(item195_8, 2));  SNK_KEEP(held);
+        auto& [_dyn_key_195_4, _dyn_value_195_4] = held;  SNK_CHECK(195);
+        key = _dyn_key_195_4;  SNK_KEEP(key);
+        value = _dyn_value_195_4;  SNK_KEEP(value);
+        // L196: y[_deepcopy(key, memo)] = _deepcopy(value, memo)
+        Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_KEEP(_deepcopy_1); SNK_CHECK(196);
+        Any _deepcopy_2 = copy::_deepcopy(key, memo);  SNK_CHECK(196);
+        py::dyn::setitem(y, _deepcopy_2, _deepcopy_1);  SNK_DROP(_deepcopy_1); SNK_CHECK(196);
     }
-            SNK_KEEP(item189_8); SNK_CHECK(189);
+            SNK_DROP(key, loop_1, memo, item195_8, value); SNK_CHECK_GC(195);
     return y;
 }
 
-// L194: def _deepcopy_object(x, memo):
+// L200: def _deepcopy_object(x, memo):
 Any _deepcopy_object(Any x, Any memo)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
@@ -753,17 +767,16 @@ Any _deepcopy_object(Any x, Any memo)
     Any held = py::dyn::unbound();
     Any key = py::dyn::unbound();
     Any first = py::dyn::unbound();
-            SNK_ROOTS(x, memo, y, name, held, key, first, (Any) tmp_1, (Any) _dyn_name_197_4,
-                    (Any) tmp_2, (Iterator<Any>*) tmp_3, (Iterator<Any>*) generator_1, (Any) tmp_4,
-                    (Any) tmp_9, (Any) tmp_10, (list<Any>) comp, (Any) value,
-                    (Iterator<Any>*) tmp_11, (Iterator<Any>*) generator_2, (Any) tmp_12,
-                    (Any) tmp_13, (Any) _deepcopy_2);
-    y = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_KEEP(y); SNK_CHECK_GC(195);
-    // L196: memo[id(x)] = y
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(196);
-    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(196);
-    Any _dyn_name_197_4;  SNK_KEEP(_dyn_name_197_4);
-    // L197: for name in __fields__(y):
+            SNK_ROOTS(x, memo, y, name, held, key, first, (Any) tmp_1, (Any) _dyn_name_203_4,
+                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_8, (Any) tmp_9,
+                    (list<Any>) comp, (Any) value, (py::dyn::Loop) loop_2, (Any) tmp_10,
+                    (Any) tmp_11, (Any) _deepcopy_2);
+    y = py::dyn::run(py::dyn::Op(49), "__clone__", {x});  SNK_KEEP(y); SNK_CHECK_GC(201);
+    // L202: memo[id(x)] = y
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_1); SNK_CHECK_GC(202);
+    py::dyn::setitem(memo, tmp_1, y);  SNK_CHECK(202);
+    Any _dyn_name_203_4;  SNK_KEEP(_dyn_name_203_4);
+    // L203: for name in __fields__(y):
     //           if hasattr(y, name):
     //               held = getattr(y, name)
     //               if type(held) is list and __alias__(y, name, y, name):
@@ -782,13 +795,11 @@ Any _deepcopy_object(Any x, Any memo)
     //               else:
     //                   __put__(y, name, _deepcopy(held, memo))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "__fields__", {y});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(197);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_2}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(197);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(_dyn_name_197_4)) {  SNK_KEEP(_dyn_name_197_4); SNK_GC_POLL(197);
-        name = _dyn_name_197_4;  SNK_KEEP(name);
-        // L198: if hasattr(y, name):
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(203);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(203);
+    while (loop_1.next(_dyn_name_203_4)) {  SNK_KEEP(_dyn_name_203_4); SNK_GC_POLL(203);
+        name = _dyn_name_203_4;  SNK_KEEP(name);
+        // L204: if hasattr(y, name):
         //           held = getattr(y, name)
         //           if type(held) is list and __alias__(y, name, y, name):
         //               # a typed list, of which held is a copy: two fields that hold one list both
@@ -805,13 +816,13 @@ Any _deepcopy_object(Any x, Any memo)
         //                   __alias__(y, name, first[0], first[1])
         //           else:
         //               __put__(y, name, _deepcopy(held, memo))
-        Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hasattr", {y, name});
-                SNK_KEEP(tmp_4); SNK_CHECK(198);
-        bool tmp_5 = py::dyn::truth(tmp_4);  SNK_CHECK(198);
-        if (tmp_5) {
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {y, name});
+                SNK_KEEP(tmp_3); SNK_CHECK(204);
+        bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(204);
+        if (tmp_4) {
             held = py::dyn::run(py::dyn::Op(49), "getattr", {y, name});
-                    SNK_KEEP(held); SNK_CHECK(199);
-            // L200: if type(held) is list and __alias__(y, name, y, name):
+                    SNK_KEEP(held); SNK_CHECK(205);
+            // L206: if type(held) is list and __alias__(y, name, y, name):
             //           # a typed list, of which held is a copy: two fields that hold one list both
             //         get
             //           # the list the first one keeps, there before its items are (they may refer
@@ -826,68 +837,66 @@ Any _deepcopy_object(Any x, Any memo)
             //               __alias__(y, name, first[0], first[1])
             //       else:
             //           __put__(y, name, _deepcopy(held, memo))
-            bool tmp_6 = py::dyn::as_bool(
+            bool tmp_5 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "typeis", {held, py::box(str("list"))}));
-                    SNK_CHECK(200);
-            bool and_1 = tmp_6;
+                    SNK_CHECK(206);
+            bool and_1 = tmp_5;
             if (and_1) {
-                Any tmp_7 = py::dyn::run(py::dyn::Op(49), "__alias__", {y, name, y, name});
-                        SNK_CHECK(200);
-                bool tmp_8 = py::dyn::truth(tmp_7);  SNK_CHECK(200);
-                and_1 = tmp_8;
+                Any tmp_6 = py::dyn::run(py::dyn::Op(49), "__alias__", {y, name, y, name});
+                        SNK_CHECK(206);
+                bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(206);
+                and_1 = tmp_7;
             }
             if (and_1) {
-                // L203: key = ("field", id(held))
-                Any tmp_9 = py::box(str("field"));  SNK_KEEP(tmp_9);
-                Any tmp_10 = py::dyn::run(py::dyn::Op(49), "id", {held});
-                        SNK_KEEP(tmp_10); SNK_CHECK(203);
-                key = py::box(std::pair<Any, Any>{tmp_9, tmp_10});  SNK_KEEP(key);
+                // L209: key = ("field", id(held))
+                Any tmp_8 = py::box(str("field"));  SNK_KEEP(tmp_8);
+                Any tmp_9 = py::dyn::run(py::dyn::Op(49), "id", {held});
+                        SNK_KEEP(tmp_9); SNK_CHECK(209);
+                key = py::box(std::pair<Any, Any>{tmp_8, tmp_9});  SNK_KEEP(key);
                 first = py::dyn::callmethod(site_get_1, memo, {key});
-                        SNK_KEEP(first); SNK_CHECK(204);
+                        SNK_KEEP(first); SNK_CHECK(210);
                 if (first.is_none()) {
                     py::dyn::run(py::dyn::Op(49), "__put__", {y, name, py::box(list<Any>())});
-                            SNK_CHECK(206);
+                            SNK_CHECK(212);
                     py::dyn::setitem(memo, key, py::box(std::pair<Any, Any>{y, name}));
-                            SNK_CHECK(207);
-                    // L208: __fill__(y, name, [_deepcopy(value, memo) for value in held])
+                            SNK_CHECK(213);
+                    // L214: __fill__(y, name, [_deepcopy(value, memo) for value in held])
                     list<Any> comp;  SNK_KEEP(comp);
                     Any value;  SNK_KEEP(value);
-                    Iterator<Any>* tmp_11 = py::dyn::iterate(
-                            py::dyn::run(py::dyn::Op(43), "", {held}));
-                            SNK_KEEP(tmp_11); SNK_CHECK(208);
-                    Iterator<Any>* generator_2 = tmp_11;  SNK_KEEP(generator_2);
-                    while (generator_2->next(value)) {  SNK_KEEP(value); SNK_GC_POLL(208);
-                        Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_CHECK(208);
-                        comp.append(_deepcopy_1);  SNK_CHECK(208);
+                    py::dyn::Loop loop_2 = py::dyn::loop(held);  SNK_KEEP(loop_2); SNK_CHECK(214);
+                    while (loop_2.next(value)) {  SNK_KEEP(value); SNK_GC_POLL(214);
+                        Any _deepcopy_1 = copy::_deepcopy(value, memo);  SNK_CHECK(214);
+                        comp.append(_deepcopy_1);  SNK_CHECK(214);
                     }
-                            SNK_KEEP(value); SNK_CHECK(208);
+                            SNK_KEEP(value); SNK_CHECK(214);
                     py::dyn::run(py::dyn::Op(49), "__fill__", {y, name, py::box(comp)});
-                            SNK_DROP(generator_2, comp, value, tmp_11); SNK_CHECK(208);
+                            SNK_DROP(loop_2, comp, value); SNK_CHECK(214);
                 } else {
-                    // L210: __alias__(y, name, first[0], first[1])
-                    Any tmp_12 = py::dyn::getitem(first, py::box(Int(0)));
-                            SNK_KEEP(tmp_12); SNK_CHECK(210);
-                    Any tmp_13 = py::dyn::getitem(first, py::box(Int(1)));
-                            SNK_KEEP(tmp_13); SNK_CHECK(210);
-                    py::dyn::run(py::dyn::Op(49), "__alias__", {y, name, tmp_12, tmp_13});
-                            SNK_DROP(tmp_12, tmp_13); SNK_CHECK(210);
+                    // L216: __alias__(y, name, first[0], first[1])
+                    Any tmp_10 = py::dyn::getitem(first, py::box(Int(0)));
+                            SNK_KEEP(tmp_10); SNK_CHECK(216);
+                    Any tmp_11 = py::dyn::getitem(first, py::box(Int(1)));
+                            SNK_KEEP(tmp_11); SNK_CHECK(216);
+                    py::dyn::run(py::dyn::Op(49), "__alias__", {y, name, tmp_10, tmp_11});
+                            SNK_DROP(tmp_10, tmp_11); SNK_CHECK(216);
                 }
-                        SNK_DROP(tmp_10, tmp_9);
+                        SNK_DROP(tmp_8, tmp_9);
             } else {
-                // L212: __put__(y, name, _deepcopy(held, memo))
+                // L218: __put__(y, name, _deepcopy(held, memo))
                 Any _deepcopy_2 = copy::_deepcopy(held, memo);
-                        SNK_KEEP(_deepcopy_2); SNK_CHECK(212);
+                        SNK_KEEP(_deepcopy_2); SNK_CHECK(218);
                 py::dyn::run(py::dyn::Op(49), "__put__", {y, name, _deepcopy_2});
-                        SNK_DROP(_deepcopy_2); SNK_CHECK(212);
+                        SNK_DROP(_deepcopy_2); SNK_CHECK(218);
             }
         }
-                SNK_DROP(tmp_4);
+                SNK_DROP(tmp_3);
     }
-            SNK_KEEP(_dyn_name_197_4); SNK_CHECK(197);
+            SNK_DROP(_dyn_name_203_4, first, held, key, loop_1, memo, name, tmp_1);
+            SNK_DROP(tmp_2, x); SNK_CHECK_GC(203);
     return y;
 }
 
-// L216: def _keep_alive(x, memo):
+// L222: def _keep_alive(x, memo):
 // Keeps a reference to the object x in the memo.
 //
 // Because we remember objects by their id, we have
@@ -903,19 +912,19 @@ void _keep_alive(Any x, Any memo)
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS_IN(py::ctx(), x, memo, (Any) snk_u);
     SNK_TRY {
-        // L227: memo[id(memo)].append(x)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(227);
-        Any tmp_2 = py::dyn::getitem(memo, tmp_1);  SNK_CHECK(227);
-        py::dyn::callmethod(site_append_1, tmp_2, {x});  SNK_CHECK(227);
+        // L233: memo[id(memo)].append(x)
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(233);
+        Any tmp_2 = py::dyn::getitem(memo, tmp_1);  SNK_CHECK(233);
+        py::dyn::callmethod(site_append_1, tmp_2, {x});  SNK_CHECK(233);
     } SNK_EXCEPT(KeyError) {
-        // L230: memo[id(memo)]=[x]
+        // L236: memo[id(memo)]=[x]
         Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(230);
-        py::dyn::setitem(memo, tmp_3, snk_u);  SNK_CHECK(230);
+        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "id", {memo});  SNK_CHECK(236);
+        py::dyn::setitem(memo, tmp_3, snk_u);  SNK_CHECK(236);
     } SNK_END_TRY
 }
 
-// L233: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
+// L239: def _reconstruct(x, memo, func, args, state=None, listiter=None, dictiter=None):
 Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, Any dictiter)
 {
     SNK_LIB_DEF_RECURSIVE(Any);
@@ -932,60 +941,54 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
     Any value = py::dyn::unbound();
     Any item = py::dyn::unbound();
             SNK_ROOTS(x, memo, func, args, state_, listiter, dictiter, deep, y, slotstate, key,
-                    value, item, (list<Any>) comp, (Any) arg, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7,
-                    (Any) tmp_9, (std::pair<Any, Any>) values_1, (Any) item253_20, (Any) tmp_13,
-                    (Iterator<Any>*) tmp_14, (Iterator<Any>*) generator_2,
-                    (py::shadow::ErasedWide) held, (Any) item256_20, (Any) tmp_15,
-                    (Iterator<Any>*) tmp_16, (Iterator<Any>*) generator_3,
-                    (py::shadow::ErasedWide) held_2, (Any) _dyn_item_261_12,
-                    (Iterator<Any>*) tmp_18, (Iterator<Any>*) generator_4, (Any) _dyn_item_265_12,
-                    (Iterator<Any>*) tmp_19, (Iterator<Any>*) generator_5, (Any) item269_16,
-                    (Iterator<Any>*) tmp_21, (Iterator<Any>*) generator_6,
-                    (py::shadow::ErasedWide) held_3, (Any) item274_16, (Iterator<Any>*) tmp_22,
-                    (Iterator<Any>*) generator_7, (py::shadow::ErasedWide) held_4);
+                    value, item, (list<Any>) comp, (Any) arg, (py::dyn::Loop) loop_1, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_6, (Any) tmp_8, (std::pair<Any, Any>) values_1,
+                    (Any) item259_20, (Any) tmp_12, (py::dyn::Loop) loop_2,
+                    (py::shadow::ErasedWide) held, (Any) item262_20, (Any) tmp_13,
+                    (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held_2, (Any) _dyn_item_267_12,
+                    (py::dyn::Loop) loop_4, (Any) _dyn_item_271_12, (py::dyn::Loop) loop_5,
+                    (Any) item275_16, (py::dyn::Loop) loop_6, (py::shadow::ErasedWide) held_3,
+                    (Any) item280_16, (py::dyn::Loop) loop_7, (py::shadow::ErasedWide) held_4);
     deep = py::box(!memo.is_none());  SNK_KEEP(deep); SNK_GC();
-    // L236: if deep and args:
+    // L242: if deep and args:
     //           args = [_deepcopy(arg, memo) for arg in args]
-    bool tmp_1 = py::dyn::truth(deep);  SNK_CHECK(236);
+    bool tmp_1 = py::dyn::truth(deep);  SNK_CHECK(242);
     if (tmp_1) {
-        bool tmp_2 = py::dyn::truth(args);  SNK_CHECK(236);
+        bool tmp_2 = py::dyn::truth(args);  SNK_CHECK(242);
         if (tmp_2) {
             list<Any> comp;  SNK_KEEP(comp);
             Any arg;  SNK_KEEP(arg);
-            Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {args}));
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(237);
-            Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1); SNK_DROP(tmp_3);
-            while (generator_1->next(arg)) {  SNK_KEEP(arg); SNK_GC_POLL(237);
-                Any _deepcopy_1 = copy::_deepcopy(arg, memo);  SNK_CHECK(237);
-                comp.append(_deepcopy_1);  SNK_CHECK(237);
+            py::dyn::Loop loop_1 = py::dyn::loop(args);  SNK_KEEP(loop_1); SNK_CHECK_GC(243);
+            while (loop_1.next(arg)) {  SNK_KEEP(arg); SNK_GC_POLL(243);
+                Any _deepcopy_1 = copy::_deepcopy(arg, memo);  SNK_CHECK(243);
+                comp.append(_deepcopy_1);  SNK_CHECK(243);
             }
-                    SNK_DROP(generator_1, arg); SNK_CHECK(237);
+                    SNK_DROP(loop_1, arg); SNK_CHECK_GC(243);
             args = py::box(comp);  SNK_KEEP(args); SNK_DROP(comp); SNK_GC();
         }
     }
-    // L238: y = func(*args)
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(238);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(238);
-    y = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_4, tmp_5});  SNK_KEEP(y); SNK_CHECK_GC(238);
-    // L239: if deep:
+    // L244: y = func(*args)
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(244);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(244);
+    y = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_3, tmp_4});  SNK_KEEP(y); SNK_CHECK_GC(244);
+    // L245: if deep:
     //           memo[id(x)] = y
-    bool tmp_6 = py::dyn::truth(deep);  SNK_CHECK(239);
-    if (tmp_6) {
-        // L240: memo[id(x)] = y
-        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_7); SNK_CHECK_GC(240);
-        py::dyn::setitem(memo, tmp_7, y);  SNK_DROP(tmp_7); SNK_CHECK(240);
+    bool tmp_5 = py::dyn::truth(deep);  SNK_CHECK(245);
+    if (tmp_5) {
+        // L246: memo[id(x)] = y
+        Any tmp_6 = py::dyn::run(py::dyn::Op(49), "id", {x});  SNK_KEEP(tmp_6); SNK_CHECK_GC(246);
+        py::dyn::setitem(memo, tmp_6, y);  SNK_DROP(tmp_6); SNK_CHECK(246);
     }
 
     if (!state_.is_none()) {
-        // L243: if deep:
+        // L249: if deep:
         //           state = _deepcopy(state, memo)
-        bool tmp_8 = py::dyn::truth(deep);  SNK_CHECK(243);
-        if (tmp_8) {
-            state_ = copy::_deepcopy(state_, memo);  SNK_KEEP(state_); SNK_CHECK(244);
+        bool tmp_7 = py::dyn::truth(deep);  SNK_CHECK(249);
+        if (tmp_7) {
+            state_ = copy::_deepcopy(state_, memo);  SNK_KEEP(state_); SNK_CHECK(250);
         }
-        // L245: if hasattr(y, '__setstate__'):
+        // L251: if hasattr(y, '__setstate__'):
         //           y.__setstate__(state)
         //       else:
         //           if isinstance(state, tuple) and len(state) == 2:
@@ -998,121 +1001,109 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
         //           if slotstate is not None:
         //               for key, value in slotstate.items():
         //                   __put__(y, key, value)
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hasattr", {y, py::box(str("__setstate__"))});
-                SNK_KEEP(tmp_9); SNK_CHECK_GC(245);
-        bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(245);
-        if (tmp_10) {
-            py::dyn::callmethod(site_setstate_1, y, {state_});  SNK_CHECK(246);
+        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hasattr", {y, py::box(str("__setstate__"))});
+                SNK_KEEP(tmp_8); SNK_CHECK_GC(251);
+        bool tmp_9 = py::dyn::truth(tmp_8);  SNK_CHECK(251);
+        if (tmp_9) {
+            py::dyn::callmethod(site_setstate_1, y, {state_});  SNK_CHECK(252);
         } else {
-            // L248: if isinstance(state, tuple) and len(state) == 2:
+            // L254: if isinstance(state, tuple) and len(state) == 2:
             //           state, slotstate = state
             //       else:
             //           slotstate = None
-            bool tmp_11 = py::dyn::as_bool(
+            bool tmp_10 = py::dyn::as_bool(
                     py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
-                    {state_, py::box(str("tuple"))}));  SNK_CHECK_GC(248);
-            bool and_1 = tmp_11;
+                    {state_, py::box(str("tuple"))}));  SNK_CHECK_GC(254);
+            bool and_1 = tmp_10;
             if (and_1) {
-                Int tmp_12 = py::dyn::len(state_);  SNK_CHECK(248);
-                and_1 = tmp_12 == 2;
+                Int tmp_11 = py::dyn::len(state_);  SNK_CHECK(254);
+                and_1 = tmp_11 == 2;
             }
             if (and_1) {
-                // L249: state, slotstate = state
+                // L255: state, slotstate = state
                 std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(state_, 2));
-                        SNK_KEEP(values_1); SNK_CHECK_GC(249);
+                        SNK_KEEP(values_1); SNK_CHECK_GC(255);
                 state_ = values_1.first;  SNK_KEEP(state_);
                 slotstate = values_1.second;  SNK_KEEP(slotstate); SNK_DROP(values_1);
             } else {
                 slotstate = Any();  SNK_KEEP(slotstate); SNK_GC();
             }
             if (!state_.is_none()) {
-                Any item253_20;  SNK_KEEP(item253_20);
-                // L253: for key, value in state.items():
+                Any item259_20;  SNK_KEEP(item259_20);
+                // L259: for key, value in state.items():
                 //           __put__(y, key, value)
-                Any tmp_13 = py::dyn::callmethod(site_items_1, state_, {});
-                        SNK_KEEP(tmp_13); SNK_CHECK(253);
-                Iterator<Any>* tmp_14 = py::dyn::iterate(
-                        py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
-                        SNK_KEEP(tmp_14); SNK_CHECK_GC(253);
-                Iterator<Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2);
-                while (generator_2->next(item253_20)) {  SNK_KEEP(item253_20); SNK_GC_POLL(253);
-                    auto held = py::dyn::as_pair(py::dyn::unpacked(item253_20, 2));  SNK_KEEP(held);
-                    auto& [_dyn_key_253_16, _dyn_value_253_16] = held;  SNK_CHECK(253);
-                    key = _dyn_key_253_16;  SNK_KEEP(key);
-                    value = _dyn_value_253_16;  SNK_KEEP(value);
-                    py::dyn::run(py::dyn::Op(49), "__put__", {y, key, value});  SNK_CHECK(254);
+                Any tmp_12 = py::dyn::callmethod(site_items_1, state_, {});
+                        SNK_KEEP(tmp_12); SNK_CHECK(259);
+                py::dyn::Loop loop_2 = py::dyn::loop(tmp_12);  SNK_KEEP(loop_2); SNK_CHECK_GC(259);
+                while (loop_2.next(item259_20)) {  SNK_KEEP(item259_20); SNK_GC_POLL(259);
+                    auto held = py::dyn::as_pair(py::dyn::unpacked(item259_20, 2));  SNK_KEEP(held);
+                    auto& [_dyn_key_259_16, _dyn_value_259_16] = held;  SNK_CHECK(259);
+                    key = _dyn_key_259_16;  SNK_KEEP(key);
+                    value = _dyn_value_259_16;  SNK_KEEP(value);
+                    py::dyn::run(py::dyn::Op(49), "__put__", {y, key, value});  SNK_CHECK(260);
                 }
-                        SNK_DROP(generator_2, item253_20, tmp_13, tmp_14); SNK_CHECK(253);
+                        SNK_DROP(loop_2, item259_20, tmp_12); SNK_CHECK_GC(259);
             }
                     SNK_GC();
             if (!slotstate.is_none()) {
-                Any item256_20;  SNK_KEEP(item256_20);
-                // L256: for key, value in slotstate.items():
+                Any item262_20;  SNK_KEEP(item262_20);
+                // L262: for key, value in slotstate.items():
                 //           __put__(y, key, value)
-                Any tmp_15 = py::dyn::callmethod(site_items_2, slotstate, {});
-                        SNK_KEEP(tmp_15); SNK_CHECK(256);
-                Iterator<Any>* tmp_16 = py::dyn::iterate(
-                        py::dyn::run(py::dyn::Op(43), "", {tmp_15}));
-                        SNK_KEEP(tmp_16); SNK_CHECK_GC(256);
-                Iterator<Any>* generator_3 = tmp_16;  SNK_KEEP(generator_3);
-                while (generator_3->next(item256_20)) {  SNK_KEEP(item256_20); SNK_GC_POLL(256);
-                    auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item256_20, 2));
+                Any tmp_13 = py::dyn::callmethod(site_items_2, slotstate, {});
+                        SNK_KEEP(tmp_13); SNK_CHECK(262);
+                py::dyn::Loop loop_3 = py::dyn::loop(tmp_13);  SNK_KEEP(loop_3); SNK_CHECK_GC(262);
+                while (loop_3.next(item262_20)) {  SNK_KEEP(item262_20); SNK_GC_POLL(262);
+                    auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item262_20, 2));
                             SNK_KEEP(held_2);
-                    auto& [_dyn_key_256_16, _dyn_value_256_16] = held_2;  SNK_CHECK(256);
-                    key = _dyn_key_256_16;  SNK_KEEP(key);
-                    value = _dyn_value_256_16;  SNK_KEEP(value);
-                    py::dyn::run(py::dyn::Op(49), "__put__", {y, key, value});  SNK_CHECK(257);
+                    auto& [_dyn_key_262_16, _dyn_value_262_16] = held_2;  SNK_CHECK(262);
+                    key = _dyn_key_262_16;  SNK_KEEP(key);
+                    value = _dyn_value_262_16;  SNK_KEEP(value);
+                    py::dyn::run(py::dyn::Op(49), "__put__", {y, key, value});  SNK_CHECK(263);
                 }
-                        SNK_DROP(generator_3, item256_20, tmp_15, tmp_16); SNK_CHECK(256);
+                        SNK_DROP(loop_3, item262_20, tmp_13); SNK_CHECK_GC(262);
             }
                     SNK_GC();
         }
-                SNK_DROP(tmp_9);
+                SNK_DROP(tmp_8);
     }
-            SNK_GC();
+            SNK_DROP(args, func, slotstate, state_, tmp_3, tmp_4, x); SNK_GC();
 
     if (!listiter.is_none()) {
-        // L260: if deep:
+        // L266: if deep:
         //           for item in listiter:
         //               item = _deepcopy(item, memo)
         //               y.append(item)
         //       else:
         //           for item in listiter:
         //               y.append(item)
-        bool tmp_17 = py::dyn::truth(deep);  SNK_CHECK(260);
-        if (tmp_17) {
-            Any _dyn_item_261_12;  SNK_KEEP(_dyn_item_261_12);
-            // L261: for item in listiter:
+        bool tmp_14 = py::dyn::truth(deep);  SNK_CHECK(266);
+        if (tmp_14) {
+            Any _dyn_item_267_12;  SNK_KEEP(_dyn_item_267_12);
+            // L267: for item in listiter:
             //           item = _deepcopy(item, memo)
             //           y.append(item)
-            Iterator<Any>* tmp_18 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {listiter}));
-                    SNK_KEEP(tmp_18); SNK_CHECK_GC(261);
-            Iterator<Any>* generator_4 = tmp_18;  SNK_KEEP(generator_4); SNK_DROP(tmp_18);
-            while (generator_4->next(_dyn_item_261_12)) {
-                        SNK_KEEP(_dyn_item_261_12); SNK_GC_POLL(261);
-                item = _dyn_item_261_12;  SNK_KEEP(item);
-                item = copy::_deepcopy(item, memo);  SNK_KEEP(item); SNK_CHECK(262);
-                py::dyn::callmethod(site_append_1, y, {item});  SNK_CHECK(263);
+            py::dyn::Loop loop_4 = py::dyn::loop(listiter);  SNK_KEEP(loop_4); SNK_CHECK_GC(267);
+            while (loop_4.next(_dyn_item_267_12)) {  SNK_KEEP(_dyn_item_267_12); SNK_GC_POLL(267);
+                item = _dyn_item_267_12;  SNK_KEEP(item);
+                item = copy::_deepcopy(item, memo);  SNK_KEEP(item); SNK_CHECK(268);
+                py::dyn::callmethod(site_append_1, y, {item});  SNK_CHECK(269);
             }
-                    SNK_DROP(_dyn_item_261_12, generator_4); SNK_CHECK(261);
+                    SNK_DROP(_dyn_item_267_12, loop_4); SNK_CHECK_GC(267);
         } else {
-            Any _dyn_item_265_12;  SNK_KEEP(_dyn_item_265_12);
-            // L265: for item in listiter:
+            Any _dyn_item_271_12;  SNK_KEEP(_dyn_item_271_12);
+            // L271: for item in listiter:
             //           y.append(item)
-            Iterator<Any>* tmp_19 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {listiter}));
-                    SNK_KEEP(tmp_19); SNK_CHECK_GC(265);
-            Iterator<Any>* generator_5 = tmp_19;  SNK_KEEP(generator_5); SNK_DROP(tmp_19);
-            while (generator_5->next(_dyn_item_265_12)) {
-                        SNK_KEEP(_dyn_item_265_12); SNK_GC_POLL(265);
-                item = _dyn_item_265_12;  SNK_KEEP(item);
-                py::dyn::callmethod(site_append_2, y, {item});  SNK_CHECK(266);
+            py::dyn::Loop loop_5 = py::dyn::loop(listiter);  SNK_KEEP(loop_5); SNK_CHECK_GC(271);
+            while (loop_5.next(_dyn_item_271_12)) {  SNK_KEEP(_dyn_item_271_12); SNK_GC_POLL(271);
+                item = _dyn_item_271_12;  SNK_KEEP(item);
+                py::dyn::callmethod(site_append_2, y, {item});  SNK_CHECK(272);
             }
-                    SNK_DROP(_dyn_item_265_12, generator_5); SNK_CHECK(265);
+                    SNK_DROP(_dyn_item_271_12, loop_5); SNK_CHECK_GC(271);
         }
     }
-            SNK_GC();
+            SNK_DROP(item, listiter); SNK_GC();
     if (!dictiter.is_none()) {
-        // L268: if deep:
+        // L274: if deep:
         //           for key, value in dictiter:
         //               key = _deepcopy(key, memo)
         //               value = _deepcopy(value, memo)
@@ -1120,45 +1111,40 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
         //       else:
         //           for key, value in dictiter:
         //               y[key] = value
-        bool tmp_20 = py::dyn::truth(deep);  SNK_CHECK(268);
-        if (tmp_20) {
-            Any item269_16;  SNK_KEEP(item269_16);
-            // L269: for key, value in dictiter:
+        bool tmp_15 = py::dyn::truth(deep);  SNK_CHECK(274);
+        if (tmp_15) {
+            Any item275_16;  SNK_KEEP(item275_16);
+            // L275: for key, value in dictiter:
             //           key = _deepcopy(key, memo)
             //           value = _deepcopy(value, memo)
             //           y[key] = value
-            Iterator<Any>* tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {dictiter}));
-                    SNK_KEEP(tmp_21); SNK_CHECK_GC(269);
-            Iterator<Any>* generator_6 = tmp_21;  SNK_KEEP(generator_6); SNK_DROP(tmp_21);
-            while (generator_6->next(item269_16)) {  SNK_KEEP(item269_16); SNK_GC_POLL(269);
-                auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item269_16, 2));  SNK_KEEP(held_3);
-                auto& [_dyn_key_269_12, _dyn_value_269_12] = held_3;  SNK_CHECK(269);
-                key = _dyn_key_269_12;  SNK_KEEP(key);
-                value = _dyn_value_269_12;  SNK_KEEP(value);
-                key = copy::_deepcopy(key, memo);  SNK_KEEP(key); SNK_CHECK(270);
-                value = copy::_deepcopy(value, memo);  SNK_KEEP(value); SNK_CHECK(271);
-                py::dyn::setitem(y, key, value);  SNK_CHECK(272);
+            py::dyn::Loop loop_6 = py::dyn::loop(dictiter);  SNK_KEEP(loop_6); SNK_CHECK_GC(275);
+            while (loop_6.next(item275_16)) {  SNK_KEEP(item275_16); SNK_GC_POLL(275);
+                auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item275_16, 2));  SNK_KEEP(held_3);
+                auto& [_dyn_key_275_12, _dyn_value_275_12] = held_3;  SNK_CHECK(275);
+                key = _dyn_key_275_12;  SNK_KEEP(key);
+                value = _dyn_value_275_12;  SNK_KEEP(value);
+                key = copy::_deepcopy(key, memo);  SNK_KEEP(key); SNK_CHECK(276);
+                value = copy::_deepcopy(value, memo);  SNK_KEEP(value); SNK_CHECK(277);
+                py::dyn::setitem(y, key, value);  SNK_CHECK(278);
             }
-                    SNK_DROP(generator_6, item269_16); SNK_CHECK(269);
+                    SNK_DROP(loop_6, item275_16); SNK_CHECK_GC(275);
         } else {
-            Any item274_16;  SNK_KEEP(item274_16);
-            // L274: for key, value in dictiter:
+            Any item280_16;  SNK_KEEP(item280_16);
+            // L280: for key, value in dictiter:
             //           y[key] = value
-            Iterator<Any>* tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {dictiter}));
-                    SNK_KEEP(tmp_22); SNK_CHECK_GC(274);
-            Iterator<Any>* generator_7 = tmp_22;  SNK_KEEP(generator_7); SNK_DROP(tmp_22);
-            while (generator_7->next(item274_16)) {  SNK_KEEP(item274_16); SNK_GC_POLL(274);
-                auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item274_16, 2));  SNK_KEEP(held_4);
-                auto& [_dyn_key_274_12, _dyn_value_274_12] = held_4;  SNK_CHECK(274);
-                key = _dyn_key_274_12;  SNK_KEEP(key);
-                value = _dyn_value_274_12;  SNK_KEEP(value);
-                py::dyn::setitem(y, key, value);  SNK_CHECK(275);
+            py::dyn::Loop loop_7 = py::dyn::loop(dictiter);  SNK_KEEP(loop_7); SNK_CHECK_GC(280);
+            while (loop_7.next(item280_16)) {  SNK_KEEP(item280_16); SNK_GC_POLL(280);
+                auto held_4 = py::dyn::as_pair(py::dyn::unpacked(item280_16, 2));  SNK_KEEP(held_4);
+                auto& [_dyn_key_280_12, _dyn_value_280_12] = held_4;  SNK_CHECK(280);
+                key = _dyn_key_280_12;  SNK_KEEP(key);
+                value = _dyn_value_280_12;  SNK_KEEP(value);
+                py::dyn::setitem(y, key, value);  SNK_CHECK(281);
             }
-                    SNK_DROP(generator_7, item274_16); SNK_CHECK(274);
+                    SNK_DROP(loop_7, item280_16); SNK_CHECK_GC(280);
         }
     }
-            SNK_DROP(args, deep, dictiter, func, item, key, listiter, memo);
-            SNK_DROP(slotstate, state_, tmp_4, tmp_5, value, x); SNK_GC();
+            SNK_DROP(deep, dictiter, key, memo, value); SNK_GC();
     return y;
 }
 
@@ -1166,7 +1152,7 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
 
 namespace snk::copy {
 
-// L279: def replace(obj: Any, /, **changes: Any) -> Any:
+// L285: def replace(obj: Any, /, **changes: Any) -> Any:
 Any replace(Any obj, dict<str, Any> changes)
 {
     SNK_LIB_FRAME(Any);
@@ -1174,19 +1160,19 @@ Any replace(Any obj, dict<str, Any> changes)
     Any func = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), obj, changes, func, (str) tmp_1, (Any) tmp_2, (Any) tmp_3);
     func = py::dyn::run(py::dyn::Op(49), "getattr", {obj, py::box(str("__replace__")), Any()});
-            SNK_KEEP(func); SNK_CHECK(285);
+            SNK_KEEP(func); SNK_CHECK(291);
     if (func.is_none()) {
-        // L287: raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+        // L293: raise TypeError(f"replace() does not support {type(obj).__name__} objects")
         str tmp_1 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {obj}));
-                SNK_KEEP(tmp_1); SNK_CHECK(287);
+                SNK_KEEP(tmp_1); SNK_CHECK(293);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("replace() does not support ", tmp_1, " objects"))), 287);
+                py::box(py::format("replace() does not support ", tmp_1, " objects"))), 293);
     }
-    // L288: return func(**changes)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(288);
+    // L294: return func(**changes)
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(294);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(changes)});
-            SNK_KEEP(tmp_3); SNK_CHECK(288);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});  SNK_CHECK(288);
+            SNK_KEEP(tmp_3); SNK_CHECK(294);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});  SNK_CHECK(294);
     return tmp_4;
 }
 
@@ -1228,7 +1214,7 @@ void Error::trace_fields(py::Tracer& t) const
 const py::GcType Error::gc_type{sizeof(Error), &py::trace_object<Error>, nullptr, false, 0,
         &Error::descriptor};
 const py::Descriptor Error::descriptor{"copy.Error", &Exception::descriptor, &Error::gc_type,
-        "copy", py::type_id("copy", "Error"), py::Kind::Class, 0, py::object_offset_of<Error>, 2,
-        py::ancestors<BaseException, Exception>};
+        "copy", py::type_id("copy", "Error"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Error>, 2, py::ancestors<BaseException, Exception>};
 
 }  // namespace snk::copy

@@ -412,7 +412,10 @@ void Event::trace_fields(py::Tracer& t) const
     py::trace(t, this->payload);
 }
 
-SNK_CLASS_TABLES(Event, "Event", "__main__");
+const py::GcType Event::gc_type{sizeof(Event), &py::trace_object<Event>, nullptr, false, 0,
+        &Event::descriptor};
+const py::Descriptor Event::descriptor{"Event", nullptr, &Event::gc_type, "__main__",
+        py::type_id("__main__", "Event"), py::Kind::Class, 0, py::object_offset_of<Event>};
 
 void Node::trace_fields(py::Tracer& t) const
 {

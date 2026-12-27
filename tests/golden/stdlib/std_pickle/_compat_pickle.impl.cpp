@@ -396,7 +396,7 @@ void Table_::trace_fields(py::Tracer& t) const
 const py::GcType Table_::gc_type{sizeof(Table_), &py::trace_object<Table_>, nullptr, false, 0,
         &Table_::descriptor};
 const py::Descriptor Table_::descriptor{"_compat_pickle._Table", nullptr, &Table_::gc_type,
-        "_compat_pickle", py::type_id("_compat_pickle", "_Table"), py::Kind::Class, 0,
-        py::object_offset_of<Table_>};
+        "_compat_pickle", py::type_id("_compat_pickle", "_Table"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Table_>};
 
 }  // namespace snk::_compat_pickle

@@ -10,5 +10,5 @@ Base.__init__: noraise; noalloc
 Base.peek: noraise; noalloc
 Late65.__init__: noraise; noalloc
 Late65.peek: noraise; noalloc
-count: may raise TypeError, OverflowError, IndexError; may allocate: line 521 allocates a list
-main: may raise AttributeError, TypeError, OverflowError, IndexError; may allocate: line 541 allocates a LazyW64 object (it escapes: passed to count, which keeps it at line 552)
+count: may raise RuntimeError, TypeError, OverflowError, IndexError; may allocate: line 521 allocates a list
+main: may raise AttributeError, TypeError, OverflowError, RuntimeError, IndexError; may allocate: line 541 allocates a LazyW64 object (it escapes: passed to count, which keeps it at line 552)

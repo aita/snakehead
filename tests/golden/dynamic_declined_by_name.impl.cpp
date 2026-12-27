@@ -61,15 +61,14 @@ SNK_SMALL bool A::operator+(Any o)
     bool tmp_1 = py::dyn::eq(me, o);  SNK_CHECK(21);
     Any tmp_2 = py::dyn::callmethod(site_eq_1, me, {o});  SNK_KEEP(tmp_2); SNK_CHECK(21);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    bool tmp_4 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_2, tmp_3}));
-            SNK_DROP(me, o, tmp_2, tmp_3); SNK_CHECK_GC(21);
+            SNK_KEEP(tmp_3); SNK_DROP(me, o); SNK_CHECK_GC(21);
+    bool tmp_4 = py::dyn::is_same(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(21);
     py::print(tmp_1, tmp_4);  SNK_GC();
     return false;
 }
 
 // L26: def __eq__(self, o) -> bool:
-SNK_SMALL bool snk_h_type_T::eq_(Any o)
+SNK_SMALL bool T::eq_(Any o)
 {
     SNK_DEF("__eq__", 26, bool);
 
@@ -81,7 +80,7 @@ SNK_SMALL bool snk_h_type_T::eq_(Any o)
 }
 
 // L29: def __lt__(self, o) -> bool:
-SNK_SMALL bool snk_h_type_T::snk_u_ZuZult_Zu(Any o)
+SNK_SMALL bool T::snk_u_ZuZult_Zu(Any o)
 {
     SNK_DEF("__lt__", 29, bool);
 
@@ -152,7 +151,7 @@ SNK_SMALL bool M::ne_(Any o)
     //          return NotImplemented
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_1}));  SNK_CHECK_GC(70);
+    bool tmp_2 = py::dyn::is_same(r, tmp_1);  SNK_CHECK_GC(70);
     if (tmp_2) {
         // L71: return NotImplemented
         bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -177,9 +176,8 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
     // L77: if r is NotImplemented:
     //          return False
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
-    bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {r, tmp_1}));
-            SNK_DROP(me, o, r, tmp_1); SNK_CHECK_GC(77);
+            SNK_KEEP(tmp_1); SNK_DROP(me, o); SNK_CHECK_GC(77);
+    bool tmp_2 = py::dyn::is_same(r, tmp_1);  SNK_DROP(r, tmp_1); SNK_CHECK_GC(77);
     if (tmp_2) {
         return false;
     }
@@ -199,7 +197,7 @@ SNK_SMALL Any add(A* a, Int b)
 }
 
 // L43: def less(a, b):
-SNK_SMALL bool less(snk_h_type_T* a, snk_h_type_T* b)
+SNK_SMALL bool less(T* a, T* b)
 {
     SNK_DEF("less", 43, bool);  SNK_ROOTS(a, (Any) tmp_1);
 
@@ -316,8 +314,7 @@ void snk_h_top()
     }
 
     // L51: print(less(T(), T()))
-    bool less_1 = dynamic_declined_by_name::less(py::make<snk_h_type_T>(),
-            py::make<snk_h_type_T>());  SNK_CHECK_GC(51);
+    bool less_1 = dynamic_declined_by_name::less(py::make<T>(), py::make<T>());  SNK_CHECK_GC(51);
     py::print(less_1);  SNK_GC();
     // L52: print(A(1) / 2)
     Any tmp_1 = py::box(py::init(py::make<A>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
@@ -431,14 +428,18 @@ void A::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(A, "A", "__main__");
+const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, 0, py::object_offset_of<A>};
 
-void snk_h_type_T::trace_fields(py::Tracer& t) const
+void T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(snk_h_type_T, "T", "__main__");
+const py::GcType T::gc_type{sizeof(T), &py::trace_object<T>, nullptr, false, 0, &T::descriptor};
+const py::Descriptor T::descriptor{"T", nullptr, &T::gc_type, "__main__",
+        py::type_id("__main__", "T"), py::Kind::Class, 0, py::object_offset_of<T>};
 
 void M::trace_fields(py::Tracer& t) const
 {
@@ -446,6 +447,8 @@ void M::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(M, "M", "__main__");
+const py::GcType M::gc_type{sizeof(M), &py::trace_object<M>, nullptr, false, 0, &M::descriptor};
+const py::Descriptor M::descriptor{"M", nullptr, &M::gc_type, "__main__",
+        py::type_id("__main__", "M"), py::Kind::Class, 0, py::object_offset_of<M>};
 
 }  // namespace snk::dynamic_declined_by_name

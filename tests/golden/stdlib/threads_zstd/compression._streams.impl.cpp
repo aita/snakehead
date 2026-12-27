@@ -315,7 +315,7 @@ bytes DecompressReader::readline(Int limit)
     while (true) {
         std::int64_t end = py::load(this->_data).find(py::bytes_literal<"\012">(),
                 py::load(this->_at)).value() + 1;
-        Int stop = end > 0 ? Int(end) : py::len(py::load(this->_data));  SNK_KEEP(stop);
+        Int stop = end > 0 ? py::small(end) : py::len(py::load(this->_data));  SNK_KEEP(stop);
         if (limit >= 0) {
             stop = py::min_of<Int>(stop, py::load(this->_at) + left);  SNK_KEEP(stop);
         }
@@ -987,8 +987,8 @@ void Decoder::trace_fields(py::Tracer&) const {}
 const py::GcType Decoder::gc_type{sizeof(Decoder), nullptr, nullptr, false, 0,
         &Decoder::descriptor};
 const py::Descriptor Decoder::descriptor{"compression._streams.Decoder", nullptr, &Decoder::gc_type,
-        "compression._streams", py::type_id("compression._streams", "Decoder"), py::Kind::Class, 0,
-        py::object_offset_of<Decoder>};
+        "compression._streams", py::type_id("compression._streams", "Decoder"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Decoder>};
 
 void DecompressReader::trace_fields(py::Tracer& t) const
 {
@@ -1005,8 +1005,8 @@ const py::GcType DecompressReader::gc_type{sizeof(DecompressReader),
         &py::trace_object<DecompressReader>, nullptr, false, 0, &DecompressReader::descriptor};
 const py::Descriptor DecompressReader::descriptor{"compression._streams.DecompressReader", nullptr,
         &DecompressReader::gc_type, "compression._streams",
-        py::type_id("compression._streams", "DecompressReader"), py::Kind::Class, 0,
-        py::object_offset_of<DecompressReader>};
+        py::type_id("compression._streams", "DecompressReader"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<DecompressReader>};
 
 void CompressedFile::trace_fields(py::Tracer& t) const
 {
@@ -1023,8 +1023,8 @@ const py::GcType CompressedFile::gc_type{sizeof(CompressedFile), &py::trace_obje
         ::snk::io::BufferedIOBase::gc_type.finalize, false, 0, &CompressedFile::descriptor};
 const py::Descriptor CompressedFile::descriptor{"compression._streams.CompressedFile",
         &::snk::io::BufferedIOBase::descriptor, &CompressedFile::gc_type, "compression._streams",
-        py::type_id("compression._streams", "CompressedFile"), py::Kind::Class, 0,
-        py::object_offset_of<CompressedFile>, 3,
+        py::type_id("compression._streams", "CompressedFile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<CompressedFile>, 3,
         py::ancestors<::snk::io::IOBase, ::snk::io::BinaryBase_, ::snk::io::BufferedIOBase>};
 
 void _finishing::trace_fields(py::Tracer& t) const

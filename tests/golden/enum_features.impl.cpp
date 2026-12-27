@@ -180,7 +180,7 @@ void main()
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}",
     //         str(Suit.HEARTS))
     Suit print_arg0 = Suit::HEARTS;  SNK_KEEP(print_arg0);
-    str print_arg1 = str(repr_text(Suit::SPADES));  SNK_KEEP(print_arg1); SNK_GC();
+    str print_arg1 = str(repr_text(Suit::SPADES));  SNK_KEEP(print_arg1); SNK_CHECK_GC(93);
     list<Suit> print_arg2{Suit::HEARTS, Suit::SPADES};  SNK_KEEP(print_arg2);
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}",
     //         str(Suit.HEARTS))

@@ -135,6 +135,7 @@ struct SupportsWrite : Object {
     virtual Int write(str s) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to SupportsWrite, stored as a SupportsWrite (type erasure): its functions call
@@ -150,6 +151,8 @@ struct SupportsWrite_of final : SupportsWrite {
     Int write(str s) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };

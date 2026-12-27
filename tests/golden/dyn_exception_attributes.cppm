@@ -8,20 +8,32 @@ module;
 
 #include <cstddef>
 #include <cstdint>
+#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
 export module dyn_exception_attributes;
 
 import snakehead;
+import _dyn_vars;
 
 namespace snk::dyn_exception_attributes {
 
 namespace py = snakehead;
 using py::Any, py::OSError, py::Object, py::StopIteration, py::SystemExit, py::ValueError, py::str;
 
+}  // namespace snk::dyn_exception_attributes
+
+export namespace snk::dyn_exception_attributes {
+
+inline constexpr const char* snk_file_ = "dyn_exception_attributes.py";
+
+}  // namespace snk::dyn_exception_attributes
+
+namespace snk::dyn_exception_attributes {
+
 // reflection's string pool: the names in this module's member tables (N6)
-inline constexpr char reflect_pool_[] = "code\000value\000";
+inline constexpr char reflect_pool_[] = "code\000value\000args\000n\000";
 
 }  // namespace snk::dyn_exception_attributes
 
@@ -181,6 +193,109 @@ inline constexpr py::TypeTable Read_table_{reflect_pool_, Read_members_, Read_by
 #pragma GCC diagnostic pop
 #endif
 
+// L60: class Named(ValueError):
+struct Named : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L62: def args(self):
+    SNK_SMALL str args();
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Named's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline Any Named_prop_args_get_(const Object* o) {
+         return py::box(reinterpret_cast<Named*>(reinterpret_cast<char*>(const_cast<Object*>(o)) -
+        py::object_offset_of<Named>)->args()); }
+inline constexpr py::PropertyAccess Named_prop_args_{&Named_prop_args_get_, true};
+inline constexpr py::Member Named_members_[] =
+        {{11, py::MemberKind::Property, 0, nullptr, 0, 0, 0, 0, 0, &Named_prop_args_}};
+inline constexpr std::uint16_t Named_by_name_[] = {0};
+inline constexpr py::TypeTable Named_table_{reflect_pool_, Named_members_, Named_by_name_, 1,
+        nullptr, nullptr, nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+// L67: class Held(ValueError):
+struct Held : ValueError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L68: def __init__(self, m):
+    SNK_SMALL void init_(Any m);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Held's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Held_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+// L73: class Partly(OSError):
+struct Partly : OSError {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    // L74: def __init__(self, n):
+    void init_(Any n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Partly's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::TypeTable Partly_table_{reflect_pool_, nullptr, nullptr, 0, nullptr, nullptr,
+        nullptr, 0, nullptr, 0, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+// L82: class Ended2(StopIteration):
+struct Ended2 : StopIteration {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any n{};
+    Any dyn_attrs_{};
+
+    // L83: def __init__(self, n):
+    SNK_SMALL void init_(Any n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// Ended2's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Ended2_types_[] = {{py::Kind::Any, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Ended2_members_[] =
+        {{16, py::MemberKind::Field, 1038, &Ended2_types_[0],
+        static_cast<std::uint32_t>(offsetof(Ended2, n) - py::object_offset_of<Ended2>), 0, 0, 0, 0,
+        nullptr}};
+inline constexpr std::uint16_t Ended2_by_name_[] = {0};
+inline constexpr py::MemberRef Ended2_vars_[] = {{3, 0}};
+inline constexpr py::TypeTable Ended2_table_{reflect_pool_, Ended2_members_, Ended2_by_name_, 1,
+        nullptr, nullptr, nullptr, 0, Ended2_vars_, 1, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
 inline Any snk_u_Zudyncls_CodedZd_code{};
 
 // L20: def mark(e, name, v):
@@ -189,24 +304,58 @@ SNK_SMALL Any mark(Any e, Any name, Any v);
 // L25: def main():
 void main();
 
-// L60: def show(e):
-void show(Any e);
+template <class T> SNK_SMALL void show(T e);
 
-// L84: lambda t:
+template <> inline void show<Below*>(Below* e)
+{
+    SNK_DEF("show", 89, void);
+
+    static constinit const py::dyn::Site site_args_1{"args"};
+            SNK_ROOTS(e, (str) held90, (str) held90_2, (Any) held90_3, (Any) held90_4);
+    // L90: print(type(e).__name__, str(e), e.args, vars(e))
+    str held90 = py::type_attr_name(py::type_of(e));  SNK_KEEP(held90); SNK_GC();
+    str held90_2 = py::exception_own_str(e);  SNK_KEEP(held90_2); SNK_CHECK_GC(90);
+    Any held90_3 = py::dyn::getattr(site_args_1, py::box(e));  SNK_KEEP(held90_3); SNK_CHECK_GC(90);
+    Any held90_4 = ::snk::_dyn_vars::object_dict(py::box(e));
+            SNK_KEEP(held90_4); SNK_DROP(e); SNK_CHECK_GC(90);
+    py::print_in_turn(held90, held90_2, held90_3, held90_4);
+            SNK_DROP(held90, held90_2, held90_3, held90_4); SNK_CHECK_GC(90);
+}
+
+template <> inline void show<Plain*>(Plain* e)
+{
+    SNK_DEF("show", 89, void);
+
+    static constinit const py::dyn::Site site_args_1{"args"};
+            SNK_ROOTS(e, (str) held90, (str) held90_2, (Any) held90_3, (Any) held90_4);
+    // L90: print(type(e).__name__, str(e), e.args, vars(e))
+    str held90 = py::type_attr_name(py::type_of(e));  SNK_KEEP(held90); SNK_GC();
+    str held90_2 = py::exception_own_str(e);  SNK_KEEP(held90_2); SNK_CHECK_GC(90);
+    Any held90_3 = py::dyn::getattr(site_args_1, py::box(e));  SNK_KEEP(held90_3); SNK_CHECK_GC(90);
+    Any held90_4 = ::snk::_dyn_vars::object_dict(py::box(e));
+            SNK_KEEP(held90_4); SNK_DROP(e); SNK_CHECK_GC(90);
+    py::print_in_turn(held90, held90_2, held90_3, held90_4);
+            SNK_DROP(held90, held90_2, held90_3, held90_4); SNK_CHECK_GC(90);
+}
+
+// L113: lambda t:
 struct lambda_closure_0 {
     Any operator()(Any t);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L65: def of_the_base():
+// L94: def of_the_base():
 void of_the_base();
 
-// L89: def of_an_os_error():
+// L118: def of_an_os_error():
 void of_an_os_error();
 
-// L104: def of_an_end():
+// L133: def of_an_end():
 void of_an_end();
+
+// L161: def of_own_init():
+void of_own_init();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
@@ -242,7 +391,7 @@ inline const py::dyn::ClassTable snk_dyn_WithInit_{&WithInit::descriptor, snk_dy
         [](Object* o) -> Any* { return &static_cast<WithInit*>(o)->dyn_attrs_; },
         snk_dyn_WithInit_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<WithInit>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<WithInit>(), a[0]))); },
         "WithInit.__init__", 0, nullptr, 0, &py::dyn::clone_object<WithInit>};
 inline const bool snk_dyn_WithInit_registered_ = py::dyn::register_class(&snk_dyn_WithInit_);
 
@@ -251,7 +400,7 @@ inline const py::dyn::Param snk_dyn_Below_init_[] = {{"code", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Below_{&Below::descriptor, nullptr, 0, nullptr, 0, nullptr,
         0, nullptr, snk_dyn_Below_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Below>(), a[0]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Below>(), a[0]))); },
         "WithInit.__init__", 0, nullptr, 0, &py::dyn::clone_object<Below>};
 inline const bool snk_dyn_Below_registered_ = py::dyn::register_class(&snk_dyn_Below_);
 
@@ -298,5 +447,51 @@ inline const py::dyn::ClassTable snk_dyn_Read_{&Read::descriptor, nullptr, 0, nu
          return py::box(static_cast<const Object*>(py::make<Read>())); }, "Read", 0, nullptr, 0,
         &py::dyn::clone_object<Read>};
 inline const bool snk_dyn_Read_registered_ = py::dyn::register_class(&snk_dyn_Read_);
+
+// the names of class Named for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Named_attrs_[] = {
+    {"args", [](Object* o) -> Any { return py::box(static_cast<Named*>(o)->args()); },
+        &py::dyn::property_set},
+};
+inline const py::dyn::ClassTable snk_dyn_Named_{&Named::descriptor, nullptr, 0, nullptr, 0,
+        snk_dyn_Named_attrs_, 1, [](Object* o) -> Any* { return &static_cast<Named*>(o)->dyn_attrs_;
+        }, nullptr, 0,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::make<Named>())); }, "Named", 0, nullptr, 0,
+        &py::dyn::clone_object<Named>};
+inline const bool snk_dyn_Named_registered_ = py::dyn::register_class(&snk_dyn_Named_);
+
+// the names of class Held for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Held_init_[] = {{"m", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Held_{&Held::descriptor, nullptr, 0, nullptr, 0, nullptr,
+        0, [](Object* o) -> Any* { return &static_cast<Held*>(o)->dyn_attrs_; }, snk_dyn_Held_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Held>(), a[0]))); },
+        "Held.__init__", 0, nullptr, 0, &py::dyn::clone_object<Held>};
+inline const bool snk_dyn_Held_registered_ = py::dyn::register_class(&snk_dyn_Held_);
+
+// the names of class Partly for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Param snk_dyn_Partly_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Partly_{&Partly::descriptor, nullptr, 0, nullptr, 0,
+        nullptr, 0, [](Object* o) -> Any* { return &static_cast<Partly*>(o)->dyn_attrs_; },
+        snk_dyn_Partly_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Partly>(), a[0]))); },
+        "Partly.__init__", 0, nullptr, 0, &py::dyn::clone_object<Partly>};
+inline const bool snk_dyn_Partly_registered_ = py::dyn::register_class(&snk_dyn_Partly_);
+
+// the names of class Ended2 for dynamic code (snakehead::dyn::ClassTable)
+inline const py::dyn::Field snk_dyn_Ended2_fields_[] = {
+    py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Ended2*>(o)->n; }),
+};
+inline const py::dyn::Param snk_dyn_Ended2_init_[] = {{"n", 0, false}};
+inline const py::dyn::ClassTable snk_dyn_Ended2_{&Ended2::descriptor, snk_dyn_Ended2_fields_, 1,
+        nullptr, 0, nullptr, 0, [](Object* o) -> Any* { return &static_cast<Ended2*>(o)->dyn_attrs_;
+        }, snk_dyn_Ended2_init_, 1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Ended2>(), a[0]))); },
+        "Ended2.__init__", 0, nullptr, 0, &py::dyn::clone_object<Ended2>};
+inline const bool snk_dyn_Ended2_registered_ = py::dyn::register_class(&snk_dyn_Ended2_);
 
 }  // namespace snk::dyn_exception_attributes

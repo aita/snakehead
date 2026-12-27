@@ -83,26 +83,26 @@ struct Box : Object {
     Int n{};
 
     // L29: def __init__(self, x: T) -> None:
-    void init_(T x);
+    SNK_SMALL void init_(T x);
 
     // L33: def put(self, x: T) -> Self:
-    Box<T>* put(T x);
+    SNK_SMALL Box<T>* put(T x);
 
     // L38: def both(self, other: Self) -> list[Self]:
-    list<Box<T>*> both(Box<T>* other);
+    SNK_SMALL list<Box<T>*> both(Box<T>* other);
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L29: def __init__(self, x: T) -> None:
-template <class T> void Box<T>::init_(T x)
+template <class T> SNK_SMALL void Box<T>::init_(T x)
 {
     this->x = py::stored<T>(this, x);
     this->n = 0;
 }
 
 // L33: def put(self, x: T) -> Self:
-template <class T> Box<T>* Box<T>::put(T x)
+template <class T> SNK_SMALL Box<T>* Box<T>::put(T x)
 {
     this->x = py::stored<T>(this, x);
     this->n += 1;
@@ -110,7 +110,7 @@ template <class T> Box<T>* Box<T>::put(T x)
 }
 
 // L38: def both(self, other: Self) -> list[Self]:
-template <class T> list<Box<T>*> Box<T>::both(Box<T>* other)
+template <class T> SNK_SMALL list<Box<T>*> Box<T>::both(Box<T>* other)
 {
     SNK_DEF("both", 38, list<Box<T>*>);
 
@@ -126,7 +126,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 struct A;

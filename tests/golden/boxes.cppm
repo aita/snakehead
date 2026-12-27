@@ -43,13 +43,13 @@ struct Box : Object {
     template <class U> T bump(U u) { return snk_h_bump_mono(py::type_args<T>{}, u); }
 
     // L20: def label(self) -> str:
-    str label();
+    SNK_SMALL str label();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L20: def label(self) -> str:
-template <class T> str Box<T>::label()
+template <class T> SNK_SMALL str Box<T>::label()
 {
     return "box";
 }
@@ -62,7 +62,8 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"boxes.Box", nullptr, &Box<T>::gc_type,
-        "boxes", py::type_id("boxes", "Box"), py::Kind::Class, 0, py::object_offset_of<Box<T>>};
+        "boxes", py::type_id("boxes", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Box<T>>};
 
 // L24: class Grid[T: (int, float), U: (int, float)]:
 template <class T, class U>
@@ -94,8 +95,8 @@ template <class T, class U> void Grid<T, U>::trace_fields(py::Tracer& t) const
 template <class T, class U> const py::GcType Grid<T, U>::gc_type{sizeof(Grid<T, U>),
         &py::trace_object<Grid<T, U>>, nullptr, false, 0, &Grid<T, U>::descriptor};
 template <class T, class U> const py::Descriptor Grid<T, U>::descriptor{"boxes.Grid", nullptr,
-        &Grid<T, U>::gc_type, "boxes", py::type_id("boxes", "Grid"), py::Kind::Class, 0,
-        py::object_offset_of<Grid<T, U>>};
+        &Grid<T, U>::gc_type, "boxes", py::type_id("boxes", "Grid"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Grid<T, U>>};
 
 // L37: @dataclass(frozen=True)
 // L38: class Point[T: (int, float)]:

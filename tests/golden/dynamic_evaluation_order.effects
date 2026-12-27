@@ -2,11 +2,11 @@
 bind_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 161 runs a dynamic operation, which may do anything
 [dynamic_evaluation_order.py]
 Square.__init__: noraise; noalloc
-Square.label: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 10 runs a dynamic operation, which may do anything
-Square.$dflt_label: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 calls Square.label, which runs a dynamic operation, which may do anything (line 10)
-Tile.label: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
-Tile.$dflt_label: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 calls Tile.label, which runs a dynamic operation, which may do anything (line 15)
-show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls Square.$dflt_label, which calls Square.label, which runs a dynamic operation, which may do anything (line 10)
+Square.label: noraise; may allocate: line 10 allocates a str
+Square.$dflt_label: noraise; may allocate: line 9 calls Square.label, which allocates a str (line 10)
+Tile.label: noraise; may allocate: line 15 allocates a str
+Tile.$dflt_label: noraise; may allocate: line 14 calls Tile.label, which allocates a str (line 15)
+show: noraise; may allocate: line 19 calls Square.$dflt_label, which calls Square.label, which allocates a str (line 10)
 grow: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 28 runs a dynamic operation, which may do anything
 only: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 33 runs a dynamic operation, which may do anything
 ended: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 runs a dynamic operation, which may do anything

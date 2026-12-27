@@ -357,8 +357,8 @@ void Tile::trace_fields(py::Tracer& t) const
 const py::GcType Tile::gc_type{sizeof(Tile), &py::trace_object<Tile>, Square::gc_type.finalize,
         false, 0, &Tile::descriptor};
 const py::Descriptor Tile::descriptor{"Tile", &Square::descriptor, &Tile::gc_type, "__main__",
-        py::type_id("__main__", "Tile"), py::Kind::Class, 0, py::object_offset_of<Tile>, 1,
-        py::ancestors<Square>};
+        py::type_id("__main__", "Tile"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tile>, 1, py::ancestors<Square>};
 
 void Dot::trace_fields(py::Tracer& t) const
 {

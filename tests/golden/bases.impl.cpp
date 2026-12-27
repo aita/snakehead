@@ -295,8 +295,8 @@ void Bad::trace_fields(py::Tracer&) const {}
 const py::GcType Bad::gc_type{sizeof(Bad), &py::trace_object<Bad>, nullptr, false, 0,
         &Bad::descriptor};
 const py::Descriptor Bad::descriptor{"bases.Bad", &Exception::descriptor, &Bad::gc_type, "bases",
-        py::type_id("bases", "Bad"), py::Kind::Class, 0, py::object_offset_of<Bad>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("bases", "Bad"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Bad>, 2, py::ancestors<BaseException, Exception>};
 
 void Item::trace_fields(py::Tracer& t) const
 {
@@ -306,19 +306,22 @@ void Item::trace_fields(py::Tracer& t) const
 const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
         &Item::descriptor};
 const py::Descriptor Item::descriptor{"bases.Item", nullptr, &Item::gc_type, "bases",
-        py::type_id("bases", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
+        py::type_id("bases", "Item"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Item>};
 
 void Base::trace_fields(py::Tracer&) const {}
 
 const py::GcType Base::gc_type{sizeof(Base), nullptr, nullptr, false, 0, &Base::descriptor};
 const py::Descriptor Base::descriptor{"bases.Base", nullptr, &Base::gc_type, "bases",
-        py::type_id("bases", "Base"), py::Kind::Class, 0, py::object_offset_of<Base>};
+        py::type_id("bases", "Base"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Base>};
 
 void T::trace_fields(py::Tracer&) const {}
 
 const py::GcType T::gc_type{sizeof(T), nullptr, nullptr, false, 0, &T::descriptor};
 const py::Descriptor T::descriptor{"bases.T", nullptr, &T::gc_type, "bases",
-        py::type_id("bases", "T"), py::Kind::Class, 0, py::object_offset_of<T>};
+        py::type_id("bases", "T"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<T>};
 
 void U::trace_fields(py::Tracer& t) const
 {

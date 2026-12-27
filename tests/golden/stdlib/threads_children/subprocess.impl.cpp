@@ -2741,7 +2741,7 @@ const py::GcType SubprocessError::gc_type{sizeof(SubprocessError),
         &py::trace_object<SubprocessError>, nullptr, false, 0, &SubprocessError::descriptor};
 const py::Descriptor SubprocessError::descriptor{"subprocess.SubprocessError",
         &Exception::descriptor, &SubprocessError::gc_type, "subprocess",
-        py::type_id("subprocess", "SubprocessError"), py::Kind::Class, 0,
+        py::type_id("subprocess", "SubprocessError"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<SubprocessError>, 2, py::ancestors<BaseException, Exception>};
 
 void TimeoutExpired::trace_fields(py::Tracer& t) const
@@ -2758,7 +2758,7 @@ const py::GcType TimeoutExpired::gc_type{sizeof(TimeoutExpired), &py::trace_obje
         SubprocessError::gc_type.finalize, false, 0, &TimeoutExpired::descriptor};
 const py::Descriptor TimeoutExpired::descriptor{"subprocess.TimeoutExpired",
         &SubprocessError::descriptor, &TimeoutExpired::gc_type, "subprocess",
-        py::type_id("subprocess", "TimeoutExpired"), py::Kind::Class, 0,
+        py::type_id("subprocess", "TimeoutExpired"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<TimeoutExpired>, 3,
         py::ancestors<BaseException, Exception, SubprocessError>};
 static const bool TimeoutExpired_str_registered_ =
@@ -2780,8 +2780,8 @@ void Pipes_::trace_fields(py::Tracer& t) const
 const py::GcType Pipes_::gc_type{sizeof(Pipes_), &py::trace_object<Pipes_>, nullptr, false, 0,
         &Pipes_::descriptor};
 const py::Descriptor Pipes_::descriptor{"subprocess._Pipes", nullptr, &Pipes_::gc_type,
-        "subprocess", py::type_id("subprocess", "_Pipes"), py::Kind::Class, 0,
-        py::object_offset_of<Pipes_>};
+        "subprocess", py::type_id("subprocess", "_Pipes"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pipes_>};
 
 void _snk_class_Popen_bytes::trace_fields(py::Tracer& t) const
 {
@@ -2796,8 +2796,9 @@ const py::GcType _snk_class_Popen_bytes::gc_type{sizeof(_snk_class_Popen_bytes),
         &_snk_class_Popen_bytes::descriptor};
 const py::Descriptor _snk_class_Popen_bytes::descriptor{"subprocess._snk_class_Popen_bytes",
         &Popen<bytes>::descriptor, &_snk_class_Popen_bytes::gc_type, "subprocess",
-        py::type_id("subprocess", "_snk_class_Popen_bytes"), py::Kind::Class, 0,
-        py::object_offset_of<_snk_class_Popen_bytes>, 1, py::ancestors<Popen<bytes>>};
+        py::type_id("subprocess", "_snk_class_Popen_bytes"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<_snk_class_Popen_bytes>, 1,
+        py::ancestors<Popen<bytes>>};
 
 void _snk_class_Popen_str::trace_fields(py::Tracer& t) const
 {
@@ -2812,7 +2813,8 @@ const py::GcType _snk_class_Popen_str::gc_type{sizeof(_snk_class_Popen_str),
         &_snk_class_Popen_str::descriptor};
 const py::Descriptor _snk_class_Popen_str::descriptor{"subprocess._snk_class_Popen_str",
         &Popen<str>::descriptor, &_snk_class_Popen_str::gc_type, "subprocess",
-        py::type_id("subprocess", "_snk_class_Popen_str"), py::Kind::Class, 0,
-        py::object_offset_of<_snk_class_Popen_str>, 1, py::ancestors<Popen<str>>};
+        py::type_id("subprocess", "_snk_class_Popen_str"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<_snk_class_Popen_str>, 1,
+        py::ancestors<Popen<str>>};
 
 }  // namespace snk::subprocess

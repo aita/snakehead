@@ -629,7 +629,16 @@ def not_none(g: Gen, code: Code, x: Expr, a: Expr, use: str, name: str, d: int) 
     code.abc(NOTNONE, at, kind, 0)
     code.word(g.image.str_const(text.encode("utf-8")))
     if union:
-        member_of_reg(g, code, x.line, at, x.ty, d)
+        # (the union's own member: a tuple's is read as the list of its items in some places, Check.as_seq)
+        member = x.ty
+        match base_ty(a.ty):
+            case TUnion(ts):
+                others = [t for t in ts if t != TNone()]
+                if len(others) == 1:
+                    member = others[0]
+            case _:
+                pass
+        member_of_reg(g, code, x.line, at, member, d)
     else:
         code.move(d, at)
 
@@ -964,7 +973,7 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
     match base_ty(m):
         case TNone():
             code.abc(LOADNIL, d, 0, 0)
-        case TUnion() | TOptional():
+        case TUnion():
             into(g, code, a, d)  # a member that is a union itself: the same Any
         case TClass(c) if generic_of(g.program.classes[c]).kind == "protocol":
             into(g, code, a, d)  # the object itself, of any class that conforms
@@ -975,11 +984,29 @@ def union_member(g: Gen, code: Code, line: int, a: Expr, m: Ty, d: int) -> None:
 def member_of_reg(g: Gen, code: Code, line: int, r: int, m: Ty, d: int) -> None:
     """The member m of a union in register r into d."""
     match base_ty(m):
-        case TUnion() | TOptional():
+        case TUnion():
             code.move(d, r)
+        case (TClass(c) | TOptional(TClass(c))) if generic_of(g.program.classes[c]).kind == "protocol":
+            code.move(d, r)
+        case TOptional(e):  # (T | None of a T that is an X | None: None, or the X, a reference)
+            saved = code.top
+            t = code.temp(line)
+            code.abc(ANYIS, t, r, 0)
+            code.word(type_index(g, TNone(), line))
+            some = code.jump(JF, t)
+            code.top = saved
+            code.abc(LOADNIL, d, 0, 0)
+            after = code.jump(JMP, 0)
+            code.patch_here([some])
+            member_of_reg(g, code, line, r, e, d)
+            code.patch_here([after])
         case TClass(c) if not g.program.classes[c].builtin:
             code.abc(UNBOX, d, r, 3)
             code.word(classref(g, g.program.classes[c]))
+            code.word(0)
+        case TInt():
+            code.abc(UNBOX, d, r, 6)  # (a bool that dynamic code gave: the int it is)
+            code.word(type_index(g, m, line))
             code.word(0)
         case _:
             code.abc(UNBOX, d, r, 2)

@@ -25,7 +25,7 @@ A module may have both, as `json` does: the typed part answers for the common ca
 - **The compiler's gaps the ports met** (each is worked around or documented where it matters):
   - typed code reading a dynamic object: its attributes are a compile error, and `vars()` of it gives
     nothing where `setattr` made the attributes (wrong, not refused): `argparse`'s `Namespace`;
-  - `divmod()` through a class's `__rdivmod__`; a union of two tuple types;
+  - a union of two tuple types;
     `math.floor`, `ceil`, `trunc` of an object in typed code; `pow()` of three arguments of a class;
   - a class and its instances in one union (`type[D] | D`): `csv`'s dialects are instances;
   - a class method of a typed class from dynamic code (`Fraction.from_float`);
@@ -54,8 +54,8 @@ Of `posixpath` a program without files has only the functions that read the stri
 The modules that CPython writes over a C library (`zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma`,
 `compression.zstd`) are no ports: they use that library here too ([native-libs.md](design/native-libs.md)).
 
-A module of bytes (`binascii`, `base64`) takes bytes only for now: the parameter
-that takes a str or a bytearray too (a union) is not yet written.
+`binascii` takes bytes only for now: the parameter that takes a str or a bytearray too (a union, as in `base64`) is not
+yet written there.
 
 What else holds back tests of CPython's in the modules here: objects of generic classes of typed code
 (`OrderedDict`, `defaultdict`) as Anys, and classes derived from built-in types.

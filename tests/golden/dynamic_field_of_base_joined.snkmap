@@ -1,0 +1,37 @@
+snakehead-sourcemap 1
+file dynamic_field_of_base_joined.cppm dynamic_field_of_base_joined.py
+25 5 class State:
+44 17 class Block(State):
+g 88
+89 17 class Block(State):
+g 91
+92 17 class Block(State):
+g 94
+95 17 class Block(State):
+g 116
+117 17 class Block(State):
+file dynamic_field_of_base_joined.impl.cpp dynamic_field_of_base_joined.py
+23 6 def __init__(self):
+27 7 self.pending = False
+f 24 28 6 __init__
+31 9 def is_pending(self):
+36 10 return self.pending
+f 32 38 9 is_pending
+41 12 def with_pending(self):
+45 13 self.pending = True
+46 14 return self
+f 42 47 12 with_pending
+50 18 def __init__(self, link, initial, given):
+54 19 super().__init__()
+55 20 self.link = link
+57 21 self.pending = initial.is_pending()
+59 22 self.pending = given
+f 51 60 18 __init__
+63 25 def check(given: int) -> bool:
+65 26 return given > 0
+69 29 x = [1, "a", None]
+80 30 b = Block(None, State(), x[0])
+85 31 c = Block(b, State().with_pending(), x[1])
+91 32 print(b.pending, c.pending, c.link is b, check(3))
+f 70 97 1 <module>
+101 29 x = [1, "a", None]

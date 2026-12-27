@@ -1,0 +1,3023 @@
+snakehead-sourcemap 1
+file math.cppm ../../stdlib/math.py
+file math.impl.cpp ../../stdlib/math.py
+50 380 def _floor(x: float, /) -> int: ...
+67 399 def floor(x: int | float, /) -> int:
+71 404 if isinstance(x, int):
+72 405 return x
+75 406 return _floor(x)
+84 492 def _frexp_mantissa(x: float, /) -> float: ...
+90 496 def _frexp_exponent(x: float, /) -> int: ...
+104 499 def frexp(x: float, /) -> tuple[float, int]:
+106 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+111 552 def isnan(x: float, /) -> bool:
+118 558 def isinf(x: float, /) -> bool:
+125 564 def isfinite(x: float, /) -> bool:
+135 698 def _gcd2(a: int, b: int, /) -> int: ...
+146 701 def gcd(*integers: int) -> int:
+148 704 g = 0
+149 705 for a in integers:
+150 706 g = _gcd2(g, a)
+152 707 return g
+156 46 inf: Final = float("inf")
+164 47 nan: Final = float("nan")
+170 46 inf: Final = float("inf")
+file snakehead_rational.cppm ../../stdlib/snakehead_rational.py
+30 7 class Rational:
+file snakehead_rational.impl.cpp ../../stdlib/snakehead_rational.py
+26 10 def _snakehead_ratio(self) -> tuple[int, int]:
+31 12 raise NotImplementedError
+file decimal.cppm ../../stdlib/decimal.py
+98 64 class DecimalTuple(NamedTuple):
+115 75 class DecimalException(ArithmeticError):
+124 79 class Clamped(DecimalException):
+133 83 class InvalidOperation(DecimalException):
+142 87 class DivisionByZero(ZeroDivisionError):
+151 91 class Inexact(DecimalException):
+160 95 class Rounded(DecimalException):
+169 99 class Subnormal(DecimalException):
+178 103 class Overflow(Inexact):
+187 107 class Underflow(Inexact):
+196 111 class FloatOperation(DecimalException):
+205 195 class _Signals:
+236 581 class _Spec:
+273 687 class Decimal:
+601 2542 class Context:
+841 218 def __iter__(self) -> Iterator[type[ArithmeticError]]:
+file decimal.impl.cpp ../../stdlib/decimal.py
+70 584 def __init__(self, text: str) -> None:
+74 585 self.fill = " "
+75 586 self.align = ">"
+76 587 self.sign = "-"
+77 588 self.no_neg_0 = False
+78 589 self.alt = False
+79 590 self.zeropad = False
+80 591 self.minimumwidth = 0
+81 592 self.thousands_sep = ""
+82 593 self.precision = -1  # none
+83 594 self.frac_separators = ""
+84 595 self.kind = ""
+85 596 i = 0
+86 597 n = len(text)
+87 598 fill_given = False
+88 599 align_given = False
+89 600 if n >= 2 and text[1] in "<>=^":
+90 601 self.fill = text[0]
+91 602 self.align = text[1]
+92 603 fill_given = align_given = True
+94 604 i = 2
+95 605 elif n >= 1 and text[0] in "<>=^":
+96 606 self.align = text[0]
+97 607 align_given = True
+98 608 i = 1
+100 609 if i < n and text[i] in "-+ ":
+101 610 self.sign = text[i]
+102 611 i += 1
+104 612 if i < n and text[i] == "z":
+105 613 self.no_neg_0 = True
+106 614 i += 1
+108 615 if i < n and text[i] == "#":
+109 616 self.alt = True
+110 617 i += 1
+112 618 if i < n and text[i] == "0":
+113 619 self.zeropad = True
+114 620 i += 1
+116 621 start = i
+119 622 while i < n and text[i].isdecimal():
+128 623 i += 1
+130 624 if i > start:
+132 625 self.minimumwidth = int(text[start:i])
+138 626 if i < n and text[i] in ",_":
+142 627 self.thousands_sep = text[i]
+143 628 i += 1
+156 629 if i + 1 < n and text[i] == "." and (text[i + 1].isdecimal() or text[i + 1] in ",_"):
+161 630 i += 1
+162 631 start = i
+163 632 while i < n and text[i].isdecimal():
+164 633 i += 1
+166 634 if i > start:
+168 635 self.precision = int(text[start:i])
+171 636 if i < n and text[i] in ",_":
+172 637 self.frac_separators = text[i]
+173 638 i += 1
+181 639 if i < n and text[i] in "eEfFgGn%":
+185 640 self.kind = text[i]
+186 641 i += 1
+190 642 if i != n:
+192 643 raise ValueError("invalid format string")
+194 644 if self.zeropad and (fill_given or align_given):
+196 645 raise ValueError("invalid format string")
+198 646 if self.precision == 0 and self.kind in ["", "g", "G", "n"]:
+199 647 self.precision = 1
+201 648 if self.kind == "n":  # in the "C" locale, which is the one a program has
+202 649 self.kind = "g"
+203 650 if self.thousands_sep:
+205 651 raise ValueError("invalid format string")
+211 653 def signed(self, negative: int) -> str:
+213 654 if negative:
+214 655 return "-"
+216 656 return "" if self.sign == "-" else self.sign
+220 658 def aligned(self, sign: str, body: str) -> str:
+225 659 padding = self.fill * (self.minimumwidth - len(sign) - len(body))
+228 660 if self.align == "<":
+229 661 return sign + body + padding
+231 662 if self.align == ">":
+232 663 return padding + sign + body
+234 664 if self.align == "=":
+235 665 return sign + padding + body
+237 666 half = len(padding) // 2
+238 667 return padding[:half] + sign + body + padding[half:]
+243 669 def grouped(self, digits: str, min_width: int) -> str:
+247 671 sep = self.thousands_sep
+250 672 if not sep:
+252 673 return "0" * (min_width - len(digits)) + digits
+255 674 groups: list[str] = []
+256 675 while True:
+257 676 length = min(max(len(digits), min_width, 1), 3)
+261 677 groups.append("0" * (length - len(digits)) + digits[-length:])
+264 678 digits = digits[:-length]
+265 679 min_width -= length
+266 680 if not digits and min_width <= 0:
+267 681 break
+269 682 min_width -= len(sep)
+272 683 groups.reverse()
+273 684 return sep.join(groups)
+291 219 for i in range(9):
+293 220 yield _signal_class(i)
+322 198 def __init__(self) -> None:
+324 199 self._on: list[bool] = [False, False, False, False, False, False, False, False, False]
+338 200 self._invalid = 16  # the bit of InvalidOperation's first condition
+342 202 def __getitem__(self, cls: type[ArithmeticError]) -> bool:
+347 203 return self._on[_signal_index(cls)]
+355 205 def __setitem__(self, cls: type[ArithmeticError], value: bool) -> None:
+359 206 i = _signal_index(cls)
+360 207 self._on[i] = value
+361 208 if i == _INVALID:
+362 209 self._invalid = 1 if value else 16  # (all of its conditions, as CPython sets them)
+367 211 def __contains__(self, cls: type[ArithmeticError]) -> bool:
+371 212 _signal_index(cls)
+372 213 return True
+376 215 def __len__(self) -> int:
+378 216 return 9
+382 218 def __iter__(self) -> Iterator[type[ArithmeticError]]:
+388 222 def copy(self) -> "_Signals":
+392 223 made = _Signals()
+393 224 made._on = list(self._on)
+394 225 made._invalid = self._invalid
+395 226 return made
+399 228 def __repr__(self) -> str:
+404 229 parts = [f"<class 'decimal.{_NAMES[i]}'>:{self._on[i]}" for i in range(9)]
+414 230 return "{" + ", ".join(parts) + "}"
+423 690 def __init__(self, value: "str | int | float | Decimal | DecimalTuple | tuple[int, tuple[int, ...], int | str]" = "0",
+429 697 self._sign = 0
+430 698 self._int = "0"   # the coefficient's digits; a NaN's payload
+431 699 self._exp = 0
+432 700 self._special = ""  # "" finite, "F" infinity, "n" NaN, "N" signaling NaN
+435 701 if isinstance(value, int):
+436 702 if value:
+437 703 self._sign = 1 if value < 0 else 0
+440 704 self._int = _to_str(-value if value < 0 else value)
+445 705 elif isinstance(value, str):
+446 706 made = _parse(value)
+448 707 if made is None:
+449 708 if context is None:
+450 709 context = getcontext()
+452 710 context._signal(_INVALID, "ConversionSyntax")
+453 711 context._check()
+454 712 made = _nan()
+456 713 self._sign = made._sign
+457 714 self._int = made._int
+458 715 self._exp = made._exp
+459 716 self._special = made._special
+460 717 elif isinstance(value, float):
+461 718 if context is None:
+462 719 context = getcontext()
+464 720 context._signal(_FLOAT, "FloatOperation")
+465 721 context._check()
+466 722 exact = _exact_float(value)
+468 723 self._sign = exact._sign
+469 724 self._int = exact._int
+470 725 self._exp = exact._exp
+471 726 self._special = exact._special
+472 727 elif isinstance(value, Decimal):
+473 728 self._sign = value._sign
+474 729 self._int = value._int
+475 730 self._exp = value._exp
+476 731 self._special = value._special
+479 733 if isinstance(value, DecimalTuple):
+480 734 parts = _from_parts(value.sign, value.digits, value.exponent)
+484 736 parts = _from_parts(value[0], value[1], value[2])
+488 737 self._sign = parts._sign
+489 738 self._int = parts._int
+490 739 self._exp = parts._exp
+491 740 self._special = parts._special
+497 743 def from_float(cls, f: "int | float") -> "Decimal":
+501 745 if isinstance(f, int):
+503 746 return _from_int(f)
+507 747 return _exact_float(f)
+513 750 def from_number(cls, number: "int | float | Decimal") -> "Decimal":
+518 752 return Decimal(number)
+529 754 def as_tuple(self) -> DecimalTuple:
+534 756 digits = tuple([int(c) for c in self._int])
+545 757 if self._special:
+546 758 return DecimalTuple(self._sign, digits, self._special)
+549 759 return DecimalTuple(self._sign, digits, self._exp)
+554 763 def _copy(self) -> "Decimal":
+559 764 return _make(self._sign, self._int, self._exp, self._special)
+566 766 def _isnan(self) -> int:
+568 768 if self._special == "n":
+569 769 return 1
+571 770 if self._special == "N":
+572 771 return 2
+574 772 return 0
+579 774 def _isinfinity(self) -> int:
+581 776 if self._special == "F":
+582 777 return -1 if self._sign else 1
+584 778 return 0
+588 780 def is_finite(self) -> bool:
+590 781 return not self._special
+594 783 def is_infinite(self) -> bool:
+596 784 return self._special == "F"
+600 786 def is_nan(self) -> bool:
+602 787 return self._special == "n" or self._special == "N"
+606 789 def is_qnan(self) -> bool:
+608 790 return self._special == "n"
+612 792 def is_snan(self) -> bool:
+614 793 return self._special == "N"
+618 795 def is_signed(self) -> bool:
+620 796 return self._sign == 1
+624 798 def is_zero(self) -> bool:
+626 799 return not self._special and self._int == "0"
+630 801 def is_canonical(self) -> bool:
+632 802 return True
+637 804 def __bool__(self) -> bool:
+639 806 return self._special != "" or self._int != "0"
+644 808 def adjusted(self) -> int:
+646 810 if self._special:
+647 811 return 0
+649 812 return self._exp + len(self._int) - 1
+654 816 def _fix_nan(self, context: "Context") -> "Decimal":
+658 818 payload = self._int
+659 819 longest = context.prec - context.clamp
+661 820 if len(payload) > longest:
+662 821 payload = payload[len(payload) - longest:].lstrip("0")
+665 822 return _make(self._sign, payload, 0, self._special)
+670 823 return self._copy()
+676 825 def _nans(self, other: "Decimal | None", context: "Context") -> "Decimal | None":
+680 827 mine = self._isnan()
+681 828 theirs = 0 if other is None else other._isnan()
+682 829 if not mine and not theirs:
+683 830 return None
+687 831 if mine == 2:
+688 832 context._signal(_INVALID, "InvalidOperation")
+690 833 return _make(self._sign, self._int, 0, "n")._fix_nan(context)
+695 834 if theirs == 2 and other is not None:
+696 835 context._signal(_INVALID, "InvalidOperation")
+698 836 return _make(other._sign, other._int, 0, "n")._fix_nan(context)
+703 837 if mine or other is None:
+705 838 return self._fix_nan(context)
+709 839 return other._fix_nan(context)
+714 841 def _round_down(self, prec: int) -> int:
+719 842 return 0 if _all_zeros(self._int, prec) else -1
+724 844 def _round_half_up(self, prec: int) -> int:
+730 845 if prec < len(self._int) and self._int[prec] in "56789":
+734 846 return 1
+739 847 return self._round_down(prec)
+746 849 def _round_by(self, rounding: str, prec: int) -> int:
+751 852 if rounding == ROUND_HALF_EVEN:
+754 853 if _exact_half(self._int, prec) and (prec == 0 or self._int[prec - 1] in "02468"):
+763 854 return -1
+767 855 return self._round_half_up(prec)
+770 856 if rounding == ROUND_HALF_UP:
+772 857 return self._round_half_up(prec)
+775 858 if rounding == ROUND_DOWN:
+777 859 return self._round_down(prec)
+780 860 if rounding == ROUND_UP:
+782 861 return -self._round_down(prec)
+785 862 if rounding == ROUND_HALF_DOWN:
+788 863 if _exact_half(self._int, prec):
+790 864 return -1
+793 865 return self._round_half_up(prec)
+796 866 if rounding == ROUND_CEILING:
+798 867 return self._round_down(prec) if self._sign else -self._round_down(prec)
+808 868 if rounding == ROUND_FLOOR:
+810 869 return -self._round_down(prec) if self._sign else self._round_down(prec)
+820 870 if rounding == ROUND_05UP:
+823 871 if prec and self._int[prec - 1] not in "05":
+828 872 return self._round_down(prec)
+834 873 return -self._round_down(prec)
+839 874 raise TypeError(rounding + ": invalid rounding mode")
+843 876 def _overflow(self, context: "Context") -> "Decimal":
+847 877 context._signal(_OVERFLOW, "Overflow")
+848 878 r = context.rounding
+849 879 away = (r == ROUND_HALF_UP or r == ROUND_HALF_EVEN or r == ROUND_HALF_DOWN or r == ROUND_UP
+852 880 or (r == ROUND_CEILING and not self._sign) or (r == ROUND_FLOOR and self._sign == 1))
+853 881 if away:
+855 882 return _infinity(self._sign)
+859 883 return _make(self._sign, "9" * context.prec, context.Emax - context.prec + 1, "")
+868 885 def _fix(self, context: "Context") -> "Decimal":
+875 887 if self._special:
+876 888 if self._isnan():
+878 889 return self._fix_nan(context)
+882 890 return self._copy()
+885 891 etiny = context.Etiny()
+886 892 etop = context.Etop()
+887 893 zero = self._int == "0"
+888 894 if zero:
+889 895 exp_max = etop if context.clamp else context.Emax
+890 896 new_exp = min(max(self._exp, etiny), exp_max)
+892 897 if new_exp != self._exp:
+893 898 context._signal(_CLAMPED, "Clamped")
+895 899 return _make(self._sign, "0", new_exp, "")
+899 900 return self._copy()
+902 901 exp_min = len(self._int) + self._exp - context.prec
+904 902 if exp_min > etop:
+905 903 over = self._overflow(context)
+906 904 context._signal(_INEXACT, "Inexact")
+907 905 context._signal(_ROUNDED, "Rounded")
+908 906 return over
+910 907 subnormal = exp_min < etiny
+911 908 if subnormal:
+912 909 exp_min = etiny
+914 910 if self._exp < exp_min:
+915 911 x = self
+916 912 digits = len(x._int) + x._exp - exp_min
+917 913 if digits < 0:
+918 914 x = _make(self._sign, "1", exp_min - 1, "")
+919 915 digits = 0
+921 916 changed = x._round_by(context.rounding, digits)
+923 917 coeff = x._int[:digits] or "0"
+926 918 if changed > 0:
+928 919 coeff = _to_str(_to_int(coeff) + 1)
+930 920 if len(coeff) > context.prec:
+931 921 coeff = coeff[:-1]
+932 922 exp_min += 1
+936 923 if exp_min > etop:
+937 924 ans = self._overflow(context)
+939 926 ans = _make(self._sign, coeff, exp_min, "")
+942 927 if changed and subnormal:
+943 928 context._signal(_UNDERFLOW, "Underflow")
+945 929 if subnormal:
+946 930 context._signal(_SUBNORMAL, "Subnormal")
+948 931 if changed:
+949 932 context._signal(_INEXACT, "Inexact")
+951 933 context._signal(_ROUNDED, "Rounded")
+952 934 if ans.is_zero():
+953 935 context._signal(_CLAMPED, "Clamped")
+955 936 return ans
+957 937 if subnormal:
+958 938 context._signal(_SUBNORMAL, "Subnormal")
+960 939 if context.clamp == 1 and self._exp > etop:
+961 940 context._signal(_CLAMPED, "Clamped")
+963 941 return _make(self._sign, self._int + "0" * (self._exp - etop), etop, "")
+972 942 return self._copy()
+978 944 def _rescale(self, exp: int, rounding: str) -> "Decimal":
+984 946 if self._special:
+986 947 return self._copy()
+989 948 if self._int == "0":
+991 949 return _make(self._sign, "0", exp, "")
+994 950 if self._exp >= exp:
+996 951 return _make(self._sign, self._int + "0" * (self._exp - exp), exp, "")
+1003 952 x = self
+1004 953 digits = len(x._int) + x._exp - exp
+1005 954 if digits < 0:
+1006 955 x = _make(self._sign, "1", exp - 1, "")
+1007 956 digits = 0
+1009 957 changed = x._round_by(rounding, digits)
+1012 958 coeff = x._int[:digits] or "0"
+1015 959 if changed == 1:
+1017 960 coeff = _to_str(_to_int(coeff) + 1)
+1021 961 return _make(self._sign, coeff, exp, "")
+1027 965 def _cmp(self, other: "Decimal") -> int:
+1033 967 if self._special or other._special:
+1034 968 mine = self._isinfinity()
+1035 969 theirs = other._isinfinity()
+1036 970 if mine == theirs:
+1037 971 return 0
+1039 972 return -1 if mine < theirs else 1
+1041 973 if self._int == "0":
+1042 974 if other._int == "0":
+1043 975 return 0
+1045 976 return 1 if other._sign else -1
+1047 977 sign = -1 if self._sign else 1
+1048 978 if other._int == "0":
+1049 979 return sign
+1051 980 if other._sign < self._sign:
+1052 981 return -1
+1054 982 if self._sign < other._sign:
+1055 983 return 1
+1057 984 mine = self.adjusted()
+1058 985 theirs = other.adjusted()
+1059 986 if mine == theirs:
+1061 987 left = self._int + "0" * (self._exp - other._exp)
+1065 988 right = other._int + "0" * (other._exp - self._exp)
+1068 989 if left == right:
+1069 990 return 0
+1071 991 return -sign if left < right else sign
+1073 992 return sign if mine > theirs else -sign
+1078 994 def _ordered(self, other: "Decimal | int | float | Rational") -> "int | None":
+1084 996 if isinstance(other, Rational):
+1086 997 return self._cmp_rational(other)
+1089 998 context = getcontext()
+1091 999 if isinstance(other, int):
+1092 1000 right = _from_int(other)
+1093 1001 elif isinstance(other, float):
+1094 1002 context.flags[FloatOperation] = True
+1095 1003 right = _exact_float(other)
+1097 1005 right = other
+1100 1006 if self.is_nan() or right.is_nan():
+1101 1007 context._signal(_INVALID, "InvalidOperation")
+1102 1008 context._check()
+1103 1009 return None
+1107 1010 return self._cmp(right)
+1113 1012 def _ordered_float(self, other: "Decimal | int | float | Rational") -> None:
+1118 1014 if isinstance(other, float):
+1119 1015 context = getcontext()
+1120 1016 context._signal(_FLOAT, "FloatOperation")
+1121 1017 context._check()
+1126 1019 def __eq__(self, other: object) -> bool:
+1131 1021 right = other
+1132 1036 if self.is_snan() or right.is_snan():
+1133 1037 context = getcontext()
+1134 1038 context._signal(_INVALID, "InvalidOperation")
+1135 1039 context._check()
+1136 1040 return False
+1138 1041 if self.is_nan() or right.is_nan():
+1139 1042 return False
+1142 1043 return self._cmp(right) == 0
+1148 1045 def _cmp_rational(self, other: Rational) -> "int | None":
+1154 1047 if self.is_nan():
+1155 1048 context = getcontext()
+1156 1049 context._signal(_INVALID, "InvalidOperation")
+1157 1050 context._check()
+1158 1051 return None
+1160 1052 if self.is_infinite():
+1161 1053 return -1 if self._sign else 1
+1163 1055 n, d = other._snakehead_ratio()
+1166 1056 left = _make(self._sign, _to_str(_to_int(self._int) * d), self._exp, "")
+1172 1057 return left._cmp(_from_int(n))
+1178 1059 def __lt__(self, other: "Decimal | int | float | Rational") -> bool:
+1184 1060 self._ordered_float(other)
+1185 1061 c = self._ordered(other)
+1186 1062 return c is not None and c < 0
+1190 1064 def __le__(self, other: "Decimal | int | float | Rational") -> bool:
+1195 1065 self._ordered_float(other)
+1196 1066 c = self._ordered(other)
+1197 1067 return c is not None and c <= 0
+1201 1069 def __gt__(self, other: "Decimal | int | float | Rational") -> bool:
+1206 1070 self._ordered_float(other)
+1207 1071 c = self._ordered(other)
+1208 1072 return c is not None and c > 0
+1212 1074 def __ge__(self, other: "Decimal | int | float | Rational") -> bool:
+1217 1075 self._ordered_float(other)
+1218 1076 c = self._ordered(other)
+1219 1077 return c is not None and c >= 0
+1223 1079 def __hash__(self) -> int:
+1228 1080 if self._special:
+1229 1081 if self.is_snan():
+1231 1082 raise TypeError("Cannot hash a signaling NaN value")
+1234 1083 if self.is_nan():
+1235 1084 return 0
+1237 1085 return -_PyHASH_INF if self._sign else _PyHASH_INF
+1240 1086 if self._exp >= 0:
+1241 1087 exp_hash = pow(10, self._exp, _PyHASH_MODULUS)
+1244 1089 inverse = pow(10, _PyHASH_MODULUS - 2, _PyHASH_MODULUS)
+1246 1090 exp_hash = pow(inverse, -self._exp, _PyHASH_MODULUS)
+1250 1091 h = _to_int(self._int) * exp_hash % _PyHASH_MODULUS
+1254 1092 answer = -h if self._sign and self._int != "0" else h
+1255 1093 return -2 if answer == -1 else answer
+1260 1095 def compare(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1265 1097 right = _operand(other)
+1266 1098 if context is None:
+1267 1099 context = getcontext()
+1269 1100 nan = self._nans(right, context)
+1270 1101 if nan is not None:
+1271 1102 context._check()
+1272 1103 return nan
+1276 1104 return _from_int(self._cmp(right))
+1282 1106 def _total(self, other: "Decimal") -> int:
+1286 1107 if self._sign != other._sign:
+1287 1108 return -1 if self._sign else 1
+1289 1109 sign = -1 if self._sign else 1
+1290 1110 mine = self._isnan()
+1291 1111 theirs = other._isnan()
+1292 1112 if mine or theirs:
+1293 1113 if mine == theirs:
+1294 1114 a = len(self._int)
+1295 1115 b = len(other._int)
+1296 1116 if a < b or (a == b and self._int < other._int):
+1297 1117 return -sign
+1299 1118 if a > b or (a == b and self._int > other._int):
+1300 1119 return sign
+1302 1120 return 0
+1304 1121 if mine == 1:
+1305 1122 return sign
+1307 1123 if theirs == 1:
+1308 1124 return -sign
+1310 1125 return sign if mine == 2 else -sign
+1313 1126 c = self._cmp(other)
+1314 1127 if c:
+1315 1128 return c
+1317 1129 if self._exp < other._exp:
+1318 1130 return -sign
+1320 1131 if self._exp > other._exp:
+1321 1132 return sign
+1323 1133 return 0
+1328 1135 def compare_total(self, other: "Decimal | int") -> "Decimal":
+1333 1137 return _from_int(self._total(_operand(other)))
+1340 1139 def max(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1345 1140 return self._extreme(_operand(other), 1, context)
+1351 1142 def min(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1356 1143 return self._extreme(_operand(other), -1, context)
+1362 1145 def _extreme(self, other: "Decimal", which: int, context: "Context | None") -> "Decimal":
+1368 1146 if context is None:
+1369 1147 context = getcontext()
+1371 1148 mine = self._isnan()
+1372 1149 theirs = other._isnan()
+1373 1150 answer = self
+1374 1151 if mine or theirs:
+1375 1152 if theirs == 1 and not mine:
+1376 1153 answer = self._fix(context)
+1377 1154 elif mine == 1 and not theirs:
+1378 1155 answer = other._fix(context)
+1380 1157 nan = self._nans(other, context)
+1382 1158 answer = nan if nan is not None else self._copy()
+1393 1160 c = self._cmp(other)
+1394 1161 if c == 0:
+1395 1162 c = self._total(other)
+1398 1163 answer = self._fix(context) if (c >= 0) == (which > 0) else other._fix(context)
+1409 1164 context._check()
+1410 1165 return answer
+1416 1167 def compare_signal(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1421 1169 right = _operand(other)
+1422 1170 if context is None:
+1423 1171 context = getcontext()
+1425 1172 nan = self._nans(right, context)
+1426 1173 if nan is not None:
+1427 1174 context._signal(_INVALID, "InvalidOperation")
+1428 1175 context._check()
+1429 1176 return nan
+1433 1177 return _from_int(self._cmp(right))
+1440 1179 def compare_total_mag(self, other: "Decimal | int") -> "Decimal":
+1446 1181 return _from_int(self.copy_abs()._total(_operand(other).copy_abs()))
+1457 1183 def max_mag(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1462 1184 return self._extreme_mag(_operand(other), 1, context)
+1468 1186 def min_mag(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1473 1187 return self._extreme_mag(_operand(other), -1, context)
+1480 1189 def _extreme_mag(self, other: "Decimal", which: int, context: "Context | None") -> "Decimal":
+1487 1190 if context is None:
+1488 1191 context = getcontext()
+1490 1192 mine = self._isnan()
+1491 1193 theirs = other._isnan()
+1493 1194 if mine or theirs:
+1494 1195 answer = self
+1495 1196 if theirs == 1 and not mine:
+1496 1197 answer = self._fix(context)
+1497 1198 elif mine == 1 and not theirs:
+1498 1199 answer = other._fix(context)
+1500 1201 nan = self._nans(other, context)
+1502 1202 answer = nan if nan is not None else self._copy()
+1514 1204 c = self.copy_abs()._cmp(other.copy_abs())
+1518 1205 if c == 0:
+1519 1206 c = self._total(other)
+1522 1207 answer = self._fix(context) if (c >= 0) == (which > 0) else other._fix(context)
+1533 1208 context._check()
+1534 1209 return answer
+1540 1211 def fma(self, other: "Decimal | int", third: "Decimal | int",
+1547 1214 right = _operand(other)
+1548 1215 last = _operand(third)
+1549 1216 if context is None:
+1550 1217 context = getcontext()
+1552 1219 invalid = (self.is_snan() or right.is_snan()
+1554 1221 ans = self._exact_product(right, context)
+1555 1222 if not invalid:
+1556 1223 ans = ans._add(last, context)
+1559 1224 context._check()
+1560 1225 return ans
+1564 1227 def _exact_product(self, other: "Decimal", context: "Context") -> "Decimal":
+1568 1228 sign = self._sign ^ other._sign
+1570 1229 if self._special or other._special:
+1571 1230 nan = self._nans(other, context)
+1572 1231 if nan is not None:
+1573 1232 return nan
+1575 1233 if (self._isinfinity() and not other) or (other._isinfinity() and not self):
+1577 1234 context._signal(_INVALID, "InvalidOperation")
+1579 1235 return _nan()
+1583 1236 return _infinity(sign)
+1589 1237 return _make(sign, _to_str(_to_int(self._int) * _to_int(other._int)), self._exp + other._exp, "")
+1598 1241 def is_normal(self, context: "Context | None" = None) -> bool:
+1602 1242 if self._special or self.is_zero():
+1603 1243 return False
+1606 1244 if context is None:
+1607 1245 context = getcontext()
+1609 1246 return context.Emin <= self.adjusted()
+1613 1248 def is_subnormal(self, context: "Context | None" = None) -> bool:
+1617 1249 if self._special or self.is_zero():
+1618 1250 return False
+1621 1251 if context is None:
+1622 1252 context = getcontext()
+1624 1253 return self.adjusted() < context.Emin
+1628 1255 def number_class(self, context: "Context | None" = None) -> str:
+1632 1256 if self.is_snan():
+1633 1257 return "sNaN"
+1635 1258 if self.is_qnan():
+1636 1259 return "NaN"
+1639 1260 sign = "-" if self._sign else "+"
+1640 1261 if self.is_infinite():
+1641 1262 return sign + "Infinity"
+1643 1263 if self.is_zero():
+1644 1264 return sign + "Zero"
+1648 1265 if self.is_subnormal(context):
+1650 1266 return sign + "Subnormal"
+1652 1267 return sign + "Normal"
+1656 1269 def radix(self) -> "Decimal":
+1661 1270 return Decimal(10)
+1670 1272 def logb(self, context: "Context | None" = None) -> "Decimal":
+1675 1274 if context is None:
+1676 1275 context = getcontext()
+1678 1276 nan = self._nans(None, context)
+1680 1277 if nan is not None:
+1681 1278 ans = nan
+1682 1279 elif self.is_infinite():
+1683 1280 ans = _infinity(0)
+1684 1281 elif self.is_zero():
+1685 1282 context._signal(_BY_ZERO, "DivisionByZero")
+1686 1283 ans = _infinity(1)
+1689 1285 ans = _from_int(self.adjusted())._fix(context)
+1694 1286 context._check()
+1695 1287 return ans
+1699 1289 def _islogical(self) -> bool:
+1701 1290 if self._special or self._sign or self._exp:
+1702 1291 return False
+1705 1292 for c in self._int:
+1708 1293 if c != "0" and c != "1":
+1709 1294 return False
+1713 1295 return True
+1717 1297 def _logical(self, other: "Decimal", op: str, context: "Context") -> "Decimal":
+1723 1298 if not self._islogical() or not other._islogical():
+1724 1299 context._signal(_INVALID, "InvalidOperation")
+1725 1300 context._check()
+1727 1301 return _nan()
+1730 1302 a = self._int[-context.prec:]
+1732 1303 b = other._int[-context.prec:]
+1735 1304 width = max(len(a), len(b))
+1737 1305 a = "0" * (width - len(a)) + a
+1740 1306 b = "0" * (width - len(b)) + b
+1742 1307 out: list[str] = []
+1743 1308 for i in range(width):
+1745 1309 x = a[i] == "1"
+1749 1310 y = b[i] == "1"
+1752 1311 bit = x and y if op == "&" else x or y if op == "|" else x != y
+1753 1312 out.append("1" if bit else "0")
+1757 1313 return _make(0, "".join(out).lstrip("0") or "0", 0, "")
+1765 1315 def logical_and(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1769 1316 if context is None:
+1770 1317 context = getcontext()
+1773 1318 return self._logical(_operand(other), "&", context)
+1780 1320 def logical_or(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1784 1321 if context is None:
+1785 1322 context = getcontext()
+1788 1323 return self._logical(_operand(other), "|", context)
+1795 1325 def logical_xor(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1799 1326 if context is None:
+1800 1327 context = getcontext()
+1803 1328 return self._logical(_operand(other), "^", context)
+1809 1330 def logical_invert(self, context: "Context | None" = None) -> "Decimal":
+1813 1331 if context is None:
+1814 1332 context = getcontext()
+1817 1333 return self._logical(_make(0, "1" * context.prec, 0, ""), "^", context)
+1825 1335 def _next(self, rounding: str, context: "Context") -> "Decimal":
+1829 1337 away = 1 if rounding == ROUND_FLOOR else 0  # the sign of the direction
+1832 1338 if self.is_infinite():
+1833 1339 if self._sign == away:
+1835 1340 return self._copy()
+1839 1341 return _make(self._sign, "9" * context.prec, context.Etop(), "")
+1845 1342 work = context.copy()
+1846 1343 work._rounding = rounding
+1847 1344 work.clear_traps()
+1848 1345 fixed = self._fix(work)
+1851 1346 if fixed._cmp(self) != 0:
+1853 1347 return fixed
+1857 1348 return self._add(_make(away, "1", work.Etiny() - 1, ""), work)
+1865 1350 def next_plus(self, context: "Context | None" = None) -> "Decimal":
+1869 1352 if context is None:
+1870 1353 context = getcontext()
+1872 1354 nan = self._nans(None, context)
+1873 1355 if nan is not None:
+1874 1356 context._check()
+1875 1357 return nan
+1879 1358 return self._next(ROUND_CEILING, context)
+1885 1360 def next_minus(self, context: "Context | None" = None) -> "Decimal":
+1889 1362 if context is None:
+1890 1363 context = getcontext()
+1892 1364 nan = self._nans(None, context)
+1893 1365 if nan is not None:
+1894 1366 context._check()
+1895 1367 return nan
+1899 1368 return self._next(ROUND_FLOOR, context)
+1906 1370 def next_toward(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1912 1372 right = _operand(other)
+1913 1373 if context is None:
+1914 1374 context = getcontext()
+1916 1375 nan = self._nans(right, context)
+1917 1376 if nan is not None:
+1918 1377 context._check()
+1919 1378 return nan
+1922 1379 comparison = self._cmp(right)
+1923 1380 if comparison == 0:
+1925 1381 return self.copy_sign(right)
+1930 1382 ans = self._next(ROUND_CEILING if comparison < 0 else ROUND_FLOOR, context)
+1932 1383 if ans.is_infinite():
+1933 1384 context._signal(_OVERFLOW, "Overflow")
+1934 1385 context._signal(_INEXACT, "Inexact")
+1935 1386 context._signal(_ROUNDED, "Rounded")
+1936 1387 elif ans.adjusted() < context.Emin:
+1937 1388 context._signal(_UNDERFLOW, "Underflow")
+1938 1389 context._signal(_SUBNORMAL, "Subnormal")
+1939 1390 context._signal(_INEXACT, "Inexact")
+1940 1391 context._signal(_ROUNDED, "Rounded")
+1941 1392 if ans.is_zero():
+1942 1393 context._signal(_CLAMPED, "Clamped")
+1945 1394 context._check()
+1946 1395 return ans
+1952 1397 def remainder_near(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+1957 1399 right = _operand(other)
+1958 1400 if context is None:
+1959 1401 context = getcontext()
+1961 1402 ans = self._remainder_near(right, context)
+1963 1403 context._check()
+1964 1404 return ans
+1968 1406 def _remainder_near(self, other: "Decimal", context: "Context") -> "Decimal":
+1975 1407 nan = self._nans(other, context)
+1976 1408 if nan is not None:
+1977 1409 return nan
+1979 1410 if self.is_infinite():
+1980 1411 context._signal(_INVALID, "InvalidOperation")
+1982 1412 return _nan()
+1985 1413 if other.is_zero():
+1986 1414 context._signal(_INVALID, "DivisionUndefined" if self.is_zero() else "InvalidOperation")
+1989 1415 return _nan()
+1992 1416 if other.is_infinite():
+1994 1417 return self._fix(context)
+1997 1418 ideal = min(self._exp, other._exp)
+1998 1419 if self.is_zero():
+2000 1420 return _make(self._sign, "0", ideal, "")._fix(context)
+2005 1421 expdiff = self.adjusted() - other.adjusted()
+2006 1422 if expdiff >= context.prec + 1:
+2007 1423 context._signal(_INVALID, "DivisionImpossible")
+2009 1424 return _nan()
+2012 1425 if expdiff <= -2:
+2014 1426 return self._rescale(ideal, context.rounding)._fix(context)
+2019 1427 a = _to_int(self._int)
+2020 1428 b = _to_int(other._int)
+2021 1429 if self._exp >= other._exp:
+2022 1430 a *= _pow10(self._exp - other._exp)
+2024 1432 b *= _pow10(other._exp - self._exp)
+2027 1433 q, r = divmod(a, b)
+2029 1434 if 2 * r + (q & 1) > b:
+2030 1435 r -= b
+2031 1436 q += 1
+2036 1437 if len(_to_str(q)) > context.prec:
+2038 1438 context._signal(_INVALID, "DivisionImpossible")
+2040 1439 return _nan()
+2044 1440 sign = self._sign
+2045 1441 if r < 0:
+2046 1442 sign = 1 - sign
+2047 1443 r = -r
+2050 1444 return _make(sign, _to_str(r), ideal, "")._fix(context)
+2059 1446 def _shift_count(self, other: "Decimal", context: "Context") -> "int | None":
+2063 1448 if other._special or other._exp != 0 or other.adjusted() > 18:
+2064 1449 return None
+2067 1450 n = int(other)
+2068 1451 if not -context.prec <= n <= context.prec:
+2069 1452 return None
+2071 1453 return n
+2076 1455 def rotate(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+2082 1457 right = _operand(other)
+2083 1458 if context is None:
+2084 1459 context = getcontext()
+2086 1460 nan = self._nans(right, context)
+2087 1461 if nan is not None:
+2088 1462 context._check()
+2089 1463 return nan
+2092 1464 n = self._shift_count(right, context)
+2093 1465 if n is None:
+2094 1466 context._signal(_INVALID, "InvalidOperation")
+2095 1467 context._check()
+2097 1468 return _nan()
+2100 1469 if self.is_infinite():
+2102 1470 return self._copy()
+2105 1471 digits = self._int[-context.prec:]
+2107 1472 if n:
+2109 1473 digits = "0" * (context.prec - len(digits)) + digits
+2113 1474 digits = (digits[n:] + digits[:n]).lstrip("0") or "0"
+2118 1476 digits = digits.lstrip("0") or "0"
+2124 1477 return _make(self._sign, digits, self._exp, "")
+2130 1479 def shift(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+2136 1481 right = _operand(other)
+2137 1482 if context is None:
+2138 1483 context = getcontext()
+2140 1484 nan = self._nans(right, context)
+2141 1485 if nan is not None:
+2142 1486 context._check()
+2143 1487 return nan
+2146 1488 n = self._shift_count(right, context)
+2147 1489 if n is None:
+2148 1490 context._signal(_INVALID, "InvalidOperation")
+2149 1491 context._check()
+2151 1492 return _nan()
+2154 1493 if self.is_infinite():
+2156 1494 return self._copy()
+2159 1495 digits = self._int[-context.prec:]
+2161 1496 if n < 0:
+2162 1497 digits = digits[:len(digits) + n] if -n < len(digits) else ""
+2164 1498 elif digits.lstrip("0"):
+2166 1499 digits = (digits + "0" * n)[-context.prec:]
+2173 1500 return _make(self._sign, digits.lstrip("0") or "0", self._exp, "")
+2182 1502 def scaleb(self, other: "Decimal | int", context: "Context | None" = None) -> "Decimal":
+2188 1504 right = _operand(other)
+2189 1505 if context is None:
+2190 1506 context = getcontext()
+2192 1507 nan = self._nans(right, context)
+2193 1508 if nan is not None:
+2194 1509 context._check()
+2195 1510 return nan
+2198 1511 ans = self._copy()
+2199 1512 limit = 2 * (context.Emax + context.prec)
+2206 1513 if right._special or right._exp != 0 or right.adjusted() > 20 or not -limit <= int(right) <= limit:
+2224 1514 context._signal(_INVALID, "InvalidOperation")
+2225 1515 ans = _nan()
+2226 1516 elif not self.is_infinite():
+2228 1517 ans = _make(self._sign, self._int, self._exp + int(right), "")._fix(context)
+2237 1518 context._check()
+2238 1519 return ans
+2242 1523 def _text(self, eng: bool, capitals: int) -> str:
+2248 1524 sign = "-" if self._sign else ""
+2249 1525 if self._special:
+2250 1526 if self._special == "F":
+2251 1527 return sign + "Infinity"
+2253 1528 if self._special == "n":
+2254 1529 return sign + "NaN" + self._int
+2256 1530 return sign + "sNaN" + self._int
+2258 1531 leftdigits = self._exp + len(self._int)
+2260 1532 if self._exp <= 0 and leftdigits > -6:
+2261 1533 dotplace = leftdigits
+2262 1534 elif not eng:
+2263 1535 dotplace = 1
+2264 1536 elif self._int == "0":
+2265 1537 dotplace = (leftdigits + 1) % 3 - 1
+2268 1539 dotplace = (leftdigits - 1) % 3 + 1
+2273 1540 if dotplace <= 0:
+2274 1541 intpart = "0"
+2276 1542 fracpart = "." + "0" * (-dotplace) + self._int
+2278 1543 elif dotplace >= len(self._int):
+2280 1544 intpart = self._int + "0" * (dotplace - len(self._int))
+2284 1545 fracpart = ""
+2286 1547 intpart = self._int[:dotplace]
+2287 1548 fracpart = "." + self._int[dotplace:]
+2290 1549 exp = ""
+2291 1550 if leftdigits != dotplace:
+2292 1551 e = leftdigits - dotplace
+2294 1552 exp = ("E" if capitals else "e") + ("+" if e >= 0 else "") + str(e)
+2298 1553 return sign + intpart + fracpart + exp
+2302 1555 def __str__(self) -> str:
+2308 1556 return self._text(False, getcontext().capitals)
+2314 1558 def __repr__(self) -> str:
+2320 1559 return "Decimal('" + self._text(False, getcontext().capitals) + "')"
+2327 1561 def to_eng_string(self, context: "Context | None" = None) -> str:
+2331 1563 if context is None:
+2332 1564 context = getcontext()
+2335 1565 return self._text(True, context.capitals)
+2340 1569 def _neg(self, context: "Context") -> "Decimal":
+2344 1570 if self._special:
+2345 1571 nan = self._nans(None, context)
+2346 1572 if nan is not None:
+2347 1573 return nan
+2351 1574 if self.is_zero() and context.rounding != ROUND_FLOOR:
+2352 1575 ans = self.copy_abs()
+2354 1577 ans = self.copy_negate()
+2357 1578 return ans._fix(context)
+2362 1580 def _pos(self, context: "Context") -> "Decimal":
+2366 1581 if self._special:
+2367 1582 nan = self._nans(None, context)
+2368 1583 if nan is not None:
+2369 1584 return nan
+2372 1585 if self.is_zero() and context.rounding != ROUND_FLOOR:
+2374 1586 return self.copy_abs()._fix(context)
+2379 1587 return self._fix(context)
+2384 1589 def _abs(self, context: "Context") -> "Decimal":
+2388 1590 if self._special:
+2389 1591 nan = self._nans(None, context)
+2390 1592 if nan is not None:
+2391 1593 return nan
+2394 1594 if self._sign:
+2396 1595 return self._neg(context)
+2400 1596 return self._pos(context)
+2405 1598 def _add(self, other: "Decimal", context: "Context") -> "Decimal":
+2413 1599 if self._special or other._special:
+2414 1600 nan = self._nans(other, context)
+2415 1601 if nan is not None:
+2416 1602 return nan
+2418 1603 if self._isinfinity():
+2419 1604 if self._sign != other._sign and other._isinfinity():
+2420 1605 context._signal(_INVALID, "InvalidOperation")
+2422 1606 return _nan()
+2426 1607 return self._copy()
+2430 1608 return other._copy()
+2433 1609 exp = min(self._exp, other._exp)
+2434 1610 negativezero = 1 if context.rounding == ROUND_FLOOR and self._sign != other._sign else 0
+2436 1611 mine_zero = self._int == "0"
+2437 1612 other_zero = other._int == "0"
+2439 1613 if mine_zero and other_zero:
+2440 1614 sign = min(self._sign, other._sign)
+2441 1615 if negativezero:
+2442 1616 sign = 1
+2445 1617 return _make(sign, "0", exp, "")._fix(context)
+2449 1618 if mine_zero:
+2450 1619 exp = max(exp, other._exp - context.prec - 1)
+2453 1620 return other._rescale(exp, context.rounding)._fix(context)
+2458 1621 if other_zero:
+2459 1622 exp = max(exp, self._exp - context.prec - 1)
+2462 1623 return self._rescale(exp, context.rounding)._fix(context)
+2467 1626 high = self
+2468 1627 low = other
+2469 1628 if high._exp < low._exp:
+2470 1629 high = other
+2471 1630 low = self
+2474 1631 high_int = _to_int(high._int)
+2475 1632 low_int = _to_int(low._int)
+2476 1633 low_exp = low._exp
+2477 1634 reach = high._exp + min(-1, len(high._int) - context.prec - 2)
+2479 1635 if len(low._int) + low_exp - 1 < reach:
+2480 1636 low_int = 1
+2481 1637 low_exp = reach
+2484 1638 high_int *= _pow10(high._exp - low_exp)
+2485 1639 a = -high_int if high._sign else high_int
+2486 1640 b = -low_int if low._sign else low_int
+2487 1641 total = a + b
+2488 1642 if total == 0:
+2490 1643 return _make(negativezero, "0", exp, "")._fix(context)
+2495 1644 sign = 1 if total < 0 else 0
+2496 1645 if total < 0:
+2497 1646 total = -total
+2500 1647 return _make(sign, _to_str(total), low_exp, "")._fix(context)
+2508 1649 def _sub(self, other: "Decimal", context: "Context") -> "Decimal":
+2512 1650 if self._special or other._special:
+2513 1651 nan = self._nans(other, context)
+2514 1652 if nan is not None:
+2515 1653 return nan
+2519 1654 return self._add(other.copy_negate(), context)
+2525 1656 def _mul(self, other: "Decimal", context: "Context") -> "Decimal":
+2529 1657 sign = self._sign ^ other._sign
+2533 1658 if self._special or other._special:
+2534 1659 nan = self._nans(other, context)
+2535 1660 if nan is not None:
+2536 1661 return nan
+2538 1662 if (self._isinfinity() and not other) or (other._isinfinity() and not self):
+2540 1663 context._signal(_INVALID, "InvalidOperation")
+2542 1664 return _nan()
+2546 1665 return _infinity(sign)
+2549 1666 exp = self._exp + other._exp
+2550 1667 if self._int == "0" or other._int == "0":
+2552 1668 return _make(sign, "0", exp, "")._fix(context)
+2556 1669 if self._int == "1":
+2558 1670 return _make(sign, other._int, exp, "")._fix(context)
+2563 1671 if other._int == "1":
+2565 1672 return _make(sign, self._int, exp, "")._fix(context)
+2572 1673 return _make(sign, _to_str(_to_int(self._int) * _to_int(other._int)), exp, "")._fix(context)
+2584 1675 def _by_zero(self, sign: int, context: "Context") -> "Decimal":
+2588 1677 context._signal(_BY_ZERO, "DivisionByZero")
+2590 1678 return _infinity(sign)
+2595 1680 def _truediv(self, other: "Decimal", context: "Context") -> "Decimal":
+2599 1681 sign = self._sign ^ other._sign
+2602 1682 if self._special or other._special:
+2603 1683 nan = self._nans(other, context)
+2604 1684 if nan is not None:
+2605 1685 return nan
+2607 1686 if self._isinfinity() and other._isinfinity():
+2608 1687 context._signal(_INVALID, "InvalidOperation")
+2610 1688 return _nan()
+2613 1689 if self._isinfinity():
+2615 1690 return _infinity(sign)
+2618 1691 context._signal(_CLAMPED, "Clamped")
+2620 1692 return _make(sign, "0", context.Etiny(), "")
+2623 1693 if other._int == "0":
+2624 1694 if self._int == "0":
+2625 1695 context._signal(_INVALID, "DivisionUndefined")
+2627 1696 return _nan()
+2631 1697 return self._by_zero(sign, context)
+2636 1698 if self._int == "0":
+2637 1699 exp = self._exp - other._exp
+2638 1700 coeff = 0
+2640 1702 shift = len(other._int) - len(self._int) + context.prec + 1
+2643 1703 exp = self._exp - other._exp - shift
+2644 1704 a = _to_int(self._int)
+2645 1705 b = _to_int(other._int)
+2647 1706 if shift >= 0:
+2649 1707 coeff, remainder = divmod(a * _pow10(shift), b)
+2655 1709 coeff, remainder = divmod(a, b * _pow10(-shift))
+2660 1710 if remainder:
+2661 1711 if coeff % 5 == 0:
+2662 1712 coeff += 1
+2665 1714 ideal = self._exp - other._exp
+2666 1715 while exp < ideal and coeff % 10 == 0:
+2667 1716 coeff //= 10
+2668 1717 exp += 1
+2674 1718 return _make(sign, _to_str(coeff), exp, "")._fix(context)
+2683 1720 def _divide(self, other: "Decimal", context: "Context") -> "tuple[Decimal, Decimal]":
+2687 1722 sign = self._sign ^ other._sign
+2688 1723 ideal_exp = self._exp if other._isinfinity() else min(self._exp, other._exp)
+2690 1724 expdiff = self.adjusted() - other.adjusted()
+2694 1725 if self.is_zero() or other._isinfinity() or expdiff <= -2:
+2696 1726 return (_make(sign, "0", 0, ""), self._rescale(ideal_exp, context.rounding))
+2700 1727 if expdiff <= context.prec:
+2701 1728 a = _to_int(self._int)
+2702 1729 b = _to_int(other._int)
+2703 1730 if self._exp >= other._exp:
+2704 1731 a *= _pow10(self._exp - other._exp)
+2706 1733 b *= _pow10(other._exp - self._exp)
+2708 1734 q, r = divmod(a, b)
+2710 1735 if q < _pow10(context.prec):
+2713 1736 return (_make(sign, _to_str(q), 0, ""), _make(self._sign, _to_str(r), ideal_exp, ""))
+2723 1737 context._signal(_INVALID, "DivisionImpossible")
+2725 1738 return (_nan(), _nan())
+2731 1740 def _divmod(self, other: "Decimal", context: "Context") -> "tuple[Decimal, Decimal]":
+2738 1741 nan = self._nans(other, context)
+2739 1742 if nan is not None:
+2740 1743 return (nan, nan)
+2742 1744 sign = self._sign ^ other._sign
+2743 1745 if self._isinfinity():
+2744 1746 context._signal(_INVALID, "InvalidOperation")
+2745 1747 if other._isinfinity():
+2747 1748 return (_nan(), _nan())
+2752 1749 return (_infinity(sign), _nan())
+2756 1750 if other.is_zero():
+2757 1751 if self.is_zero():
+2758 1752 context._signal(_INVALID, "DivisionUndefined")
+2760 1753 return (_nan(), _nan())
+2764 1754 context._signal(_INVALID, "InvalidOperation")
+2766 1755 return (self._by_zero(sign, context), _nan())
+2770 1756 quotient, remainder = self._divide(other, context)
+2772 1757 if not other._isinfinity():  # (libmpdec leaves the zero of x // Infinity as it is)
+2773 1758 quotient = quotient._fix(context)
+2777 1759 return (quotient, remainder._fix(context))
+2782 1761 def _mod(self, other: "Decimal", context: "Context") -> "Decimal":
+2786 1762 nan = self._nans(other, context)
+2787 1763 if nan is not None:
+2788 1764 return nan
+2790 1765 if self._isinfinity():
+2791 1766 context._signal(_INVALID, "InvalidOperation")
+2793 1767 return _nan()
+2796 1768 if other.is_zero():
+2797 1769 context._signal(_INVALID, "DivisionUndefined" if self.is_zero() else "InvalidOperation")
+2800 1770 return _nan()
+2804 1771 return self._divide(other, context)[1]._fix(context)
+2812 1773 def _floordiv(self, other: "Decimal", context: "Context") -> "Decimal":
+2817 1774 nan = self._nans(other, context)
+2818 1775 if nan is not None:
+2819 1776 return nan
+2821 1777 if self._isinfinity():
+2822 1778 if other._isinfinity():
+2823 1779 context._signal(_INVALID, "InvalidOperation")
+2825 1780 return _nan()
+2829 1781 return _infinity(self._sign ^ other._sign)
+2832 1782 if other.is_zero():
+2833 1783 if self.is_zero():
+2834 1784 context._signal(_INVALID, "DivisionUndefined")
+2836 1785 return _nan()
+2840 1786 return self._by_zero(self._sign ^ other._sign, context)
+2844 1787 quotient = self._divide(other, context)[0]
+2847 1788 return quotient if other._isinfinity() else quotient._fix(context)
+2858 1790 def __neg__(self) -> "Decimal":
+2862 1791 context = getcontext()
+2863 1792 ans = self._neg(context)
+2864 1793 context._check()
+2865 1794 return ans
+2869 1796 def __pos__(self) -> "Decimal":
+2873 1797 context = getcontext()
+2874 1798 ans = self._pos(context)
+2875 1799 context._check()
+2876 1800 return ans
+2880 1802 def __abs__(self) -> "Decimal":
+2884 1803 context = getcontext()
+2885 1804 ans = self._abs(context)
+2886 1805 context._check()
+2887 1806 return ans
+2891 1808 def __add__(self, other: "Decimal | int") -> "Decimal":
+2897 1809 context = getcontext()
+2899 1810 ans = self._add(_operand(other), context)
+2901 1811 context._check()
+2902 1812 return ans
+2906 1814 def __radd__(self, other: int) -> "Decimal":
+2911 1815 context = getcontext()
+2913 1816 ans = self._add(_from_int(other), context)
+2915 1817 context._check()
+2916 1818 return ans
+2920 1820 def __sub__(self, other: "Decimal | int") -> "Decimal":
+2926 1821 context = getcontext()
+2928 1822 ans = self._sub(_operand(other), context)
+2930 1823 context._check()
+2931 1824 return ans
+2935 1826 def __rsub__(self, other: int) -> "Decimal":
+2941 1827 context = getcontext()
+2943 1828 ans = _from_int(other)._sub(self, context)
+2947 1829 context._check()
+2948 1830 return ans
+2952 1832 def __mul__(self, other: "Decimal | int") -> "Decimal":
+2958 1833 context = getcontext()
+2960 1834 ans = self._mul(_operand(other), context)
+2962 1835 context._check()
+2963 1836 return ans
+2967 1838 def __rmul__(self, other: int) -> "Decimal":
+2972 1839 context = getcontext()
+2974 1840 ans = self._mul(_from_int(other), context)
+2976 1841 context._check()
+2977 1842 return ans
+2981 1844 def __truediv__(self, other: "Decimal | int") -> "Decimal":
+2987 1845 context = getcontext()
+2989 1846 ans = self._truediv(_operand(other), context)
+2991 1847 context._check()
+2992 1848 return ans
+2996 1850 def __rtruediv__(self, other: int) -> "Decimal":
+3002 1851 context = getcontext()
+3004 1852 ans = _from_int(other)._truediv(self, context)
+3008 1853 context._check()
+3009 1854 return ans
+3013 1856 def __divmod__(self, other: "Decimal | int") -> "tuple[Decimal, Decimal]":
+3018 1857 context = getcontext()
+3020 1858 ans = self._divmod(_operand(other), context)
+3023 1859 context._check()
+3024 1860 return ans
+3028 1862 def __rdivmod__(self, other: int) -> "tuple[Decimal, Decimal]":
+3034 1863 context = getcontext()
+3036 1864 ans = _from_int(other)._divmod(self, context)
+3040 1865 context._check()
+3041 1866 return ans
+3045 1868 def __floordiv__(self, other: "Decimal | int") -> "Decimal":
+3050 1869 context = getcontext()
+3052 1870 ans = self._floordiv(_operand(other), context)
+3054 1871 context._check()
+3055 1872 return ans
+3059 1874 def __rfloordiv__(self, other: int) -> "Decimal":
+3065 1875 context = getcontext()
+3067 1876 ans = _from_int(other)._floordiv(self, context)
+3071 1877 context._check()
+3072 1878 return ans
+3076 1880 def __mod__(self, other: "Decimal | int") -> "Decimal":
+3081 1881 context = getcontext()
+3083 1882 ans = self._mod(_operand(other), context)
+3085 1883 context._check()
+3086 1884 return ans
+3090 1886 def __rmod__(self, other: int) -> "Decimal":
+3096 1887 context = getcontext()
+3098 1888 ans = _from_int(other)._mod(self, context)
+3102 1889 context._check()
+3103 1890 return ans
+3108 1894 def _half_even(self, context: "Context") -> "Decimal":
+3112 1896 rounding = context._rounding
+3113 1897 context._rounding = ROUND_HALF_EVEN
+3115 1898 ans = self._fix(context)
+3116 1899 context._rounding = rounding
+3117 1900 return ans
+3121 1902 def _sqrt(self, context: "Context") -> "Decimal":
+3127 1903 if self._special:
+3128 1904 nan = self._nans(None, context)
+3129 1905 if nan is not None:
+3130 1906 return nan
+3132 1907 if self._isinfinity() and self._sign == 0:
+3134 1908 return self._copy()
+3138 1909 if self.is_zero():
+3140 1910 return _make(self._sign, "0", self._exp // 2, "")._fix(context)
+3145 1911 if self._sign == 1:
+3146 1912 context._signal(_INVALID, "InvalidOperation")
+3148 1913 return _nan()
+3151 1914 prec = context.prec + 1
+3152 1915 e = self._exp >> 1
+3153 1916 c = _to_int(self._int)
+3155 1917 if self._exp & 1:
+3156 1918 c *= 10
+3157 1919 length = (len(self._int) >> 1) + 1
+3159 1921 length = (len(self._int) + 1) >> 1
+3161 1922 shift = prec - length
+3162 1923 exact = True
+3163 1924 if shift >= 0:
+3164 1925 c *= _pow10(2 * shift)
+3167 1927 c, remainder = divmod(c, _pow10(-2 * shift))
+3171 1928 exact = not remainder
+3173 1929 e -= shift
+3174 1930 n = _pow10(prec)
+3176 1931 while True:
+3178 1932 q = c // n
+3181 1933 if n <= q:
+3182 1934 break
+3184 1935 n = (n + q) >> 1
+3186 1936 exact = exact and n * n == c
+3187 1937 if exact:
+3188 1938 if shift >= 0:
+3189 1939 n //= _pow10(shift)
+3193 1941 n *= _pow10(-shift)
+3195 1942 e += shift
+3196 1943 elif n % 5 == 0:
+3197 1944 n += 1
+3200 1945 return _make(0, _to_str(n), e, "")._half_even(context)
+3207 1947 def _expe(self, context: "Context") -> "Decimal":
+3214 1948 nan = self._nans(None, context)
+3215 1949 if nan is not None:
+3216 1950 return nan
+3218 1951 if self._isinfinity() == -1:
+3220 1952 return Decimal(0)
+3226 1953 if self.is_zero():
+3228 1954 return Decimal(1)
+3234 1955 if self._isinfinity() == 1:
+3236 1956 return self._copy()
+3239 1957 p = context.prec
+3240 1958 adj = self.adjusted()
+3241 1959 ans = self
+3261 1960 if self._sign == 0 and adj > len(str((context.Emax + 1) * 3)):
+3267 1961 ans = _make(0, "1", context.Emax + 1, "")
+3286 1962 elif self._sign == 1 and adj > len(str((-context.Etiny() + 1) * 3)):
+3294 1963 ans = _make(0, "1", context.Etiny() - 1, "")
+3295 1964 elif self._sign == 0 and adj < -p:
+3297 1965 ans = _make(0, "1" + "0" * (p - 1) + "1", -p, "")
+3300 1966 elif self._sign == 1 and adj < -p - 1:
+3302 1967 ans = _make(0, "9" * (p + 1), -p - 1, "")
+3306 1969 c = _to_int(self._int)
+3307 1970 if self._sign:
+3308 1971 c = -c
+3310 1972 extra = 3
+3313 1973 while True:
+3315 1974 coeff, exp = _dexp(c, self._exp, p + extra)
+3321 1975 if coeff % (5 * _pow10(len(_to_str(coeff)) - p - 1)):
+3327 1976 break
+3329 1977 extra += 3
+3332 1978 ans = _make(0, _to_str(coeff), exp, "")
+3337 1979 return ans._half_even(context)
+3342 1981 def _ln_exp_bound(self) -> int:
+3346 1982 adj = self._exp + len(self._int) - 1
+3348 1983 if adj >= 1:
+3350 1984 return len(str(adj * 23 // 10)) - 1
+3353 1985 if adj <= -2:
+3355 1986 return len(str((-1 - adj) * 23 // 10)) - 1
+3359 1987 c = _to_int(self._int)
+3360 1988 if adj == 0:
+3361 1989 num = _to_str(c - _pow10(-self._exp))
+3362 1990 den = self._int
+3363 1991 return len(num) - len(den) - (1 if num < den else 0)
+3367 1992 return self._exp + len(_to_str(_pow10(-self._exp) - c)) - 1
+3373 1994 def _is_one(self) -> bool:
+3379 1995 return not self._special and self._sign == 0 and self._cmp(Decimal(1)) == 0
+3395 1997 def _ln(self, context: "Context") -> "Decimal":
+3401 1998 nan = self._nans(None, context)
+3402 1999 if nan is not None:
+3403 2000 return nan
+3405 2001 if self.is_zero():
+3407 2002 return _infinity(1)
+3410 2003 if self._isinfinity() == 1:
+3412 2004 return _infinity(0)
+3417 2005 if self._is_one():
+3420 2006 return Decimal(0)
+3426 2007 if self._sign == 1:
+3427 2008 context._signal(_INVALID, "InvalidOperation")
+3429 2009 return _nan()
+3432 2010 c = _to_int(self._int)
+3433 2011 p = context.prec
+3435 2012 places = p - self._ln_exp_bound() + 2
+3438 2013 while True:
+3439 2014 coeff = _dlog(c, self._exp, places)
+3442 2015 if coeff % (5 * _pow10(len(_to_str(abs(coeff))) - p - 1)):
+3448 2016 break
+3450 2017 places += 3
+3454 2018 return _make(1 if coeff < 0 else 0, _to_str(abs(coeff)), -places, "")._half_even(context)
+3462 2020 def _log10_exp_bound(self) -> int:
+3466 2021 adj = self._exp + len(self._int) - 1
+3468 2022 if adj >= 1:
+3470 2023 return len(str(adj)) - 1
+3473 2024 if adj <= -2:
+3475 2025 return len(str(-1 - adj)) - 1
+3478 2026 c = _to_int(self._int)
+3480 2027 if adj == 0:
+3481 2028 num = _to_str(c - _pow10(-self._exp))
+3482 2029 den = _to_str(231 * c)
+3483 2030 return len(num) - len(den) - (1 if num < den else 0) + 2
+3486 2031 num = _to_str(_pow10(-self._exp) - c)
+3487 2032 return len(num) + self._exp - (1 if num < "231" else 0) - 1
+3492 2034 def _log10(self, context: "Context") -> "Decimal":
+3498 2035 nan = self._nans(None, context)
+3499 2036 if nan is not None:
+3500 2037 return nan
+3502 2038 if self.is_zero():
+3504 2039 return _infinity(1)
+3507 2040 if self._isinfinity() == 1:
+3509 2041 return _infinity(0)
+3512 2042 if self._sign == 1:
+3513 2043 context._signal(_INVALID, "InvalidOperation")
+3515 2044 return _nan()
+3519 2045 if self._int.rstrip("0") == "1":
+3520 2046 ans = _from_int(self._exp + len(self._int) - 1)
+3523 2048 c = _to_int(self._int)
+3524 2049 p = context.prec
+3526 2050 places = p - self._log10_exp_bound() + 2
+3529 2051 while True:
+3530 2052 coeff = _dlog10(c, self._exp, places)
+3533 2053 if coeff % (5 * _pow10(len(_to_str(abs(coeff))) - p - 1)):
+3540 2054 break
+3542 2055 places += 3
+3545 2056 ans = _make(1 if coeff < 0 else 0, _to_str(abs(coeff)), -places, "")
+3550 2057 return ans._half_even(context)
+3556 2059 def sqrt(self, context: "Context | None" = None) -> "Decimal":
+3560 2061 if context is None:
+3561 2062 context = getcontext()
+3563 2063 ans = self._sqrt(context)
+3564 2064 context._check()
+3565 2065 return ans
+3570 2067 def exp(self, context: "Context | None" = None) -> "Decimal":
+3574 2069 if context is None:
+3575 2070 context = getcontext()
+3577 2071 ans = self._expe(context)
+3578 2072 context._check()
+3579 2073 return ans
+3584 2075 def ln(self, context: "Context | None" = None) -> "Decimal":
+3588 2077 if context is None:
+3589 2078 context = getcontext()
+3591 2079 ans = self._ln(context)
+3592 2080 context._check()
+3593 2081 return ans
+3598 2083 def log10(self, context: "Context | None" = None) -> "Decimal":
+3602 2085 if context is None:
+3603 2086 context = getcontext()
+3605 2087 ans = self._log10(context)
+3606 2088 context._check()
+3607 2089 return ans
+3611 2091 def _isinteger(self) -> bool:
+3615 2092 if self._special:
+3616 2093 return False
+3618 2094 if self._exp >= 0:
+3619 2095 return True
+3623 2096 return _all_zeros(self._int, max(len(self._int) + self._exp, 0))
+3629 2098 def _iseven(self) -> bool:
+3631 2099 if self._int == "0" or self._exp > 0:
+3632 2100 return True
+3634 2101 k = len(self._int) - 1 + self._exp
+3635 2102 return k < 0 or self._int[k] in "02468"
+3640 2104 def _power_modulo(self, other: "Decimal", modulo: "Decimal", context: "Context") -> "Decimal":
+3644 2105 mine = self._isnan()
+3645 2106 theirs = other._isnan()
+3646 2107 third = modulo._isnan()
+3651 2108 if mine or theirs or third:
+3652 2109 for x in [self, other, modulo]:
+3655 2110 if x._isnan() == 2:
+3656 2111 context._signal(_INVALID, "InvalidOperation")
+3658 2112 return _make(x._sign, x._int, 0, "n")._fix_nan(context)
+3666 2113 if mine:
+3668 2114 return self._fix_nan(context)
+3671 2115 if theirs:
+3673 2116 return other._fix_nan(context)
+3677 2117 return modulo._fix_nan(context)
+3686 2118 if (not (self._isinteger() and other._isinteger() and modulo._isinteger())
+3697 2119 or (other._sign and not other.is_zero()) or modulo.is_zero() or modulo.adjusted() >= context.prec
+3699 2121 context._signal(_INVALID, "InvalidOperation")
+3701 2122 return _nan()
+3705 2123 sign = 0 if other._iseven() else self._sign
+3707 2124 m = abs(int(modulo))
+3709 2125 base = self.to_integral_value()
+3711 2126 exponent = other.to_integral_value()
+3714 2127 b = (_to_int(base._int) % m * pow(10, base._exp, m)) % m
+3723 2128 for _ in range(exponent._exp):
+3733 2129 b = pow(b, 10, m)
+3741 2130 b = pow(b, _to_int(exponent._int), m)
+3744 2131 return _make(sign, _to_str(b), 0, "")
+3750 2133 def _pow(self, other: "Decimal", context: "Context") -> "Decimal":
+3758 2134 nan = self._nans(other, context)
+3759 2135 if nan is not None:
+3760 2136 return nan
+3762 2137 if other.is_zero():
+3763 2138 if self.is_zero():
+3764 2139 context._signal(_INVALID, "InvalidOperation")
+3766 2140 return _nan()
+3770 2141 return Decimal(1)
+3776 2142 x = self
+3777 2143 sign = 0
+3778 2144 if x._sign == 1:
+3785 2145 if other._isinteger():
+3787 2146 if not other._iseven():
+3788 2147 sign = 1
+3790 2148 elif not x.is_zero():
+3791 2149 context._signal(_INVALID, "InvalidOperation")
+3793 2150 return _nan()
+3796 2151 x = x.copy_negate()
+3798 2152 if x.is_zero():
+3800 2153 return _make(sign, "0", 0, "") if other._sign == 0 else _infinity(sign)
+3810 2154 if x._isinfinity():
+3812 2155 return _infinity(sign) if other._sign == 0 else _make(sign, "0", 0, "")
+3839 2156 if x._is_one():
+3857 2157 if other._isinteger():
+3860 2158 if other._sign == 1:
+3861 2159 multiplier = 0
+3867 2160 elif other._cmp(_from_int(context.prec)) > 0:
+3870 2161 multiplier = context.prec
+3872 2163 multiplier = int(other)
+3875 2164 exp = x._exp * multiplier
+3876 2165 if exp < 1 - context.prec:
+3877 2166 exp = 1 - context.prec
+3878 2167 context._signal(_ROUNDED, "Rounded")
+3881 2169 context._signal(_INEXACT, "Inexact")
+3882 2170 context._signal(_ROUNDED, "Rounded")
+3883 2171 exp = 1 - context.prec
+3886 2172 return _make(sign, "1" + "0" * -exp, exp, "")
+3891 2173 adj = x.adjusted()
+3892 2174 if other._isinfinity():
+3893 2175 if (other._sign == 0) == (adj < 0):
+3895 2176 return _make(sign, "0", 0, "")
+3899 2177 return _infinity(sign)
+3902 2179 if (adj >= 0) == (other._sign == 0):
+3905 2180 if x._log10_exp_bound() + other.adjusted() >= len(str(context.Emax)):
+3910 2181 return _make(sign, "1", context.Emax + 1, "")._fix(context)
+3920 2182 elif x._underflow_bound() + other.adjusted() > len(str(-context.Etiny())):
+3926 2183 return _make(sign, "1", context.Etiny() - 1, "")._fix(context)  # and so far below Etiny
+3936 2184 if other._isinteger() and other.adjusted() < 19:  # (libmpdec: an exponent that fits a word)
+3939 2185 return x._power_int(other, sign, context)
+3943 2186 return x._power_real(other, sign, context)
+3949 2188 def _work(self, context: "Context", prec: int) -> "Context":
+3953 2190 work = context.copy()
+3954 2191 work._prec = prec
+3955 2192 work._rounding = ROUND_HALF_EVEN
+3956 2193 work._clamp = 0
+3957 2194 work.clear_flags()
+3958 2195 work.clear_traps()
+3959 2196 return work
+3964 2198 def _finished(self, work: "Context", sign: int, context: "Context") -> "Decimal":
+3970 2200 if work.flags._on[_OVERFLOW]:
+3976 2201 return _make(sign, "1", context.Emax + 1, "")._fix(context)
+3982 2202 ans = self._fix(context)
+3983 2203 for signal in [_UNDERFLOW, _SUBNORMAL, _INEXACT, _ROUNDED, _CLAMPED]:
+3989 2204 if work.flags._on[signal]:
+3993 2205 context._signal(signal, _NAMES[signal])
+3999 2206 return ans
+4005 2208 def _underflow_bound(self) -> int:
+4009 2211 adj = self.adjusted()
+4010 2212 if adj != 0 and adj != -1:
+4012 2213 return self._log10_exp_bound()
+4015 2214 c = _to_int(self._int)
+4016 2215 one = _pow10(-self._exp)
+4019 2216 distance = len(_to_str(abs(c - one))) + self._exp - 1  # the adjusted exponent of |self - 1|
+4021 2217 return distance - 2 if adj == 0 else distance - 1
+4026 2219 def _power_int(self, other: "Decimal", sign: int, context: "Context") -> "Decimal":
+4034 2221 work = self._work(context, context.prec + len(other._int) + other._exp + 2)
+4038 2222 base = self
+4039 2223 if other._sign:
+4040 2224 work._prec += 1
+4042 2225 base = Decimal(1)._truediv(self, work)
+4050 2226 n = abs(int(other))
+4052 2227 ans = base
+4053 2228 for bit in range(n.bit_length() - 2, -1, -1):
+4060 2229 ans = ans._mul(ans, work)
+4063 2230 if ans._special or (ans.is_zero() and work.flags._on[_CLAMPED]):
+4074 2231 break
+4076 2232 if (n >> bit) & 1:
+4078 2233 ans = ans._mul(base, work)
+4084 2234 if sign:
+4085 2235 ans = ans.copy_negate()
+4088 2236 return ans._finished(work, sign, context)
+4094 2238 def _power_real(self, other: "Decimal", sign: int, context: "Context") -> "Decimal":
+4100 2240 work = self._work(context, max(len(self._int), context.prec) + 23)
+4102 2241 work._Emin = MIN_EMIN  # (only the result has the context's range)
+4103 2242 work._Emax = MAX_EMAX
+4105 2243 ans = self._ln(work)._mul(other, work)._expe(work)
+4109 2244 if ans.is_zero():  # below every range, yet not zero: the context's rounding says what it is
+4110 2245 ans = _make(0, "1", context.Etiny() - 2, "")
+4111 2246 work.clear_flags()
+4113 2247 work._signal(_INEXACT, "Inexact")
+4114 2248 work._signal(_ROUNDED, "Rounded")
+4115 2249 if sign:
+4116 2250 ans = ans.copy_negate()
+4119 2251 return ans._finished(work, sign, context)
+4124 2253 def __pow__(self, other: "Decimal | int") -> "Decimal":
+4129 2254 context = getcontext()
+4131 2255 ans = self._pow(_operand(other), context)
+4133 2256 context._check()
+4134 2257 return ans
+4138 2259 def __rpow__(self, other: int) -> "Decimal":
+4144 2260 context = getcontext()
+4146 2261 ans = _from_int(other)._pow(self, context)
+4150 2262 context._check()
+4151 2263 return ans
+4156 2267 def _round_figures(self, places: int, rounding: str) -> "Decimal":
+4160 2269 if places <= 0:
+4162 2270 raise ValueError("argument should be at least 1 in _round")
+4165 2271 if self._special or self.is_zero():
+4167 2272 return self._copy()
+4170 2273 ans = self._rescale(self.adjusted() + 1 - places, rounding)
+4172 2274 if ans.adjusted() != self.adjusted():
+4173 2275 ans = ans._rescale(ans.adjusted() + 1 - places, rounding)
+4176 2276 return ans
+4181 2278 def __format__(self, specifier: str) -> str:
+4197 2280 context = getcontext()
+4198 2281 spec = _Spec(specifier)
+4200 2282 kind = spec.kind
+4202 2283 if self._special:
+4203 2284 sign = spec.signed(self._sign)
+4204 2285 body = self.copy_abs()._text(False, context.capitals)
+4209 2286 if kind == "%":
+4210 2287 body += "%"
+4213 2288 return spec.aligned(sign, body)
+4217 2289 if not kind:
+4218 2290 kind = "G" if context.capitals else "g"
+4220 2291 x = self
+4221 2292 if kind == "%":
+4222 2293 x = _make(x._sign, x._int, x._exp + 2, "")
+4224 2294 rounding = context.rounding
+4225 2295 precision = spec.precision
+4226 2296 if precision >= 0:
+4227 2297 if kind in "eE":
+4228 2298 x = x._round_figures(precision + 1, rounding)
+4229 2299 elif kind in "fF%":
+4230 2300 x = x._rescale(-precision, rounding)
+4231 2301 elif len(x._int) > precision:
+4232 2302 x = x._round_figures(precision, rounding)
+4235 2303 if x.is_zero() and x._exp > 0 and kind in "fF%":
+4236 2304 x = x._rescale(0, rounding)
+4239 2305 negative = 0 if x.is_zero() and spec.no_neg_0 and x._sign else x._sign
+4241 2306 leftdigits = x._exp + len(x._int)
+4243 2307 if kind in "eE":
+4244 2308 dotplace = 1 - precision if x.is_zero() and precision >= 0 else 1
+4245 2309 elif kind in "fF%":
+4246 2310 dotplace = leftdigits
+4248 2312 dotplace = leftdigits if x._exp <= 0 and leftdigits > -6 else 1
+4252 2313 if dotplace < 0:
+4253 2314 intpart = "0"
+4254 2315 fracpart = "0" * (-dotplace) + x._int
+4258 2316 elif dotplace > len(x._int):
+4260 2317 intpart = x._int + "0" * (dotplace - len(x._int))
+4263 2318 fracpart = ""
+4267 2320 intpart = x._int[:dotplace] or "0"
+4270 2321 fracpart = x._int[dotplace:]
+4275 2322 exp = leftdigits - dotplace
+4276 2323 sign = spec.signed(negative)
+4277 2324 if fracpart and spec.frac_separators:
+4278 2325 fracpart = spec.frac_separators.join([fracpart[pos:pos + 3] for pos in range(0, len(fracpart), 3)])
+4305 2326 if fracpart or spec.alt:
+4306 2327 fracpart = "." + fracpart
+4309 2328 if exp != 0 or kind in "eE":
+4311 2329 fracpart += ("E" if kind in "EG" else "e") + ("+" if exp >= 0 else "") + str(exp)
+4316 2330 if kind == "%":
+4317 2331 fracpart += "%"
+4320 2332 min_width = spec.minimumwidth - len(fracpart) - len(sign) if spec.zeropad else 0
+4323 2333 return spec.aligned(sign, spec.grouped(intpart, min_width) + fracpart)
+4330 2337 def __float__(self) -> float:
+4334 2338 if self._isnan():
+4335 2339 if self.is_snan():
+4337 2340 raise ValueError("cannot convert signaling NaN to float")
+4341 2341 return -float("nan") if self._sign else float("nan")
+4352 2342 return float(self._text(False, 1))
+4359 2344 def __int__(self) -> int:
+4363 2346 if self._special:
+4364 2347 if self._isnan():
+4366 2348 raise ValueError("cannot convert NaN to integer")
+4370 2349 raise OverflowError("cannot convert Infinity to integer")
+4374 2350 if self._exp >= 0:
+4376 2351 n = _to_int(self._int) * _pow10(self._exp)
+4380 2353 n = _to_int(self._int[:self._exp] or "0")
+4384 2354 return -n if self._sign else n
+4389 2356 def as_integer_ratio(self) -> tuple[int, int]:
+4394 2358 if self._special:
+4395 2359 if self.is_nan():
+4397 2360 raise ValueError("cannot convert NaN to integer ratio")
+4401 2361 raise OverflowError("cannot convert Infinity to integer ratio")
+4404 2362 if self._int == "0":
+4405 2363 return (0, 1)
+4407 2364 n = _to_int(self._int)
+4409 2365 if self._exp >= 0:
+4410 2366 n *= _pow10(self._exp)
+4411 2367 d = 1
+4413 2369 fives = -self._exp
+4414 2370 while fives > 0 and n % 5 == 0:
+4415 2371 n //= 5
+4416 2372 fives -= 1
+4418 2373 twos = -self._exp
+4419 2374 shift = min((n & -n).bit_length() - 1, twos)
+4420 2375 if shift:
+4421 2376 n >>= shift
+4424 2377 twos -= shift
+4426 2378 d = _five(fives) << twos
+4428 2379 if self._sign:
+4429 2380 n = -n
+4431 2381 return (n, d)
+4436 2387 def __round__(self, n: "int | None" = None) -> "int | Decimal":
+4441 2389 if n is not None:
+4443 2390 return self.quantize(_make(0, "1", -n, ""))
+4449 2391 if self._special:
+4451 2392 return int(self)  # CPython's errors of int()
+4455 2393 return int(self._rescale(0, ROUND_HALF_EVEN))
+4462 2395 def copy_abs(self) -> "Decimal":
+4467 2396 return _make(0, self._int, self._exp, self._special)
+4472 2398 def copy_negate(self) -> "Decimal":
+4477 2399 return _make(0 if self._sign else 1, self._int, self._exp, self._special)
+4483 2401 def copy_sign(self, other: "Decimal | int") -> "Decimal":
+4488 2402 return _make(_operand(other)._sign, self._int, self._exp, self._special)
+4496 2404 def canonical(self) -> "Decimal":
+4498 2405 return self
+4502 2407 def conjugate(self) -> "Decimal":
+4504 2408 return self
+4508 2411 def real(self) -> "Decimal":
+4510 2412 return self
+4514 2415 def imag(self) -> "Decimal":
+4519 2416 return Decimal(0)
+4527 2420 def _normalize(self, context: "Context") -> "Decimal":
+4531 2421 if self._special:
+4532 2422 nan = self._nans(None, context)
+4533 2423 if nan is not None:
+4534 2424 return nan
+4537 2425 dup = self._fix(context)
+4538 2426 if dup._isinfinity():
+4539 2427 return dup
+4541 2428 if dup.is_zero():
+4543 2429 return _make(dup._sign, "0", 0, "")
+4546 2430 exp_max = context.Etop() if context.clamp else context.Emax
+4547 2431 end = len(dup._int)
+4548 2432 exp = dup._exp
+4552 2433 while dup._int[end - 1] == "0" and exp < exp_max:
+4557 2434 exp += 1
+4558 2435 end -= 1
+4561 2436 return _make(dup._sign, dup._int[:end], exp, "")
+4568 2438 def normalize(self, context: "Context | None" = None) -> "Decimal":
+4572 2440 if context is None:
+4573 2441 context = getcontext()
+4575 2442 ans = self._normalize(context)
+4576 2443 context._check()
+4577 2444 return ans
+4581 2446 def _quantize(self, exp: "Decimal", rounding: str, context: "Context") -> "Decimal":
+4587 2447 if self._special or exp._special:
+4588 2448 nan = self._nans(exp, context)
+4589 2449 if nan is not None:
+4590 2450 return nan
+4592 2451 if exp._isinfinity() and self._isinfinity():
+4594 2452 return self._copy()
+4597 2453 context._signal(_INVALID, "InvalidOperation")
+4599 2454 return _nan()
+4605 2455 if not context.Etiny() <= exp._exp <= context.Emax:
+4608 2456 context._signal(_INVALID, "InvalidOperation")
+4610 2457 return _nan()
+4613 2458 if self._int == "0":
+4615 2459 return _make(self._sign, "0", exp._exp, "")._fix(context)
+4620 2460 adjusted = self.adjusted()
+4621 2461 if adjusted > context.Emax or adjusted - exp._exp + 1 > context.prec:
+4623 2462 context._signal(_INVALID, "InvalidOperation")
+4625 2463 return _nan()
+4628 2464 ans = self._rescale(exp._exp, rounding)
+4630 2465 if ans.adjusted() > context.Emax or len(ans._int) > context.prec:
+4631 2466 context._signal(_INVALID, "InvalidOperation")
+4633 2467 return _nan()
+4636 2468 if not ans.is_zero() and ans.adjusted() < context.Emin:
+4637 2469 context._signal(_SUBNORMAL, "Subnormal")
+4639 2470 if ans._exp > self._exp:
+4642 2471 if ans._cmp(self) != 0:
+4644 2472 context._signal(_INEXACT, "Inexact")
+4646 2473 context._signal(_ROUNDED, "Rounded")
+4649 2474 return ans._fix(context)
+4656 2476 def quantize(self, exp: "Decimal | int", rounding: str | None = None,
+4662 2479 if context is None:
+4663 2480 context = getcontext()
+4665 2481 if rounding is None:
+4666 2482 rounding = context.rounding
+4669 2483 ans = self._quantize(_operand(exp), rounding, context)
+4673 2484 context._check()
+4674 2485 return ans
+4679 2487 def same_quantum(self, other: "Decimal | int") -> bool:
+4683 2489 right = _operand(other)
+4684 2490 if self._special or right._special:
+4685 2491 return (self.is_nan() and right.is_nan()) or (self.is_infinite() and right.is_infinite())
+4687 2492 return self._exp == right._exp
+4693 2494 def to_integral_exact(self, rounding: str | None = None, context: "Context | None" = None) -> "Decimal":
+4698 2496 if context is None:
+4699 2497 context = getcontext()
+4701 2498 if self._special:
+4702 2499 nan = self._nans(None, context)
+4703 2500 if nan is not None:
+4704 2501 context._check()
+4705 2502 return nan
+4709 2503 return self._copy()
+4712 2504 if self._exp >= 0:
+4714 2505 return self._copy()
+4717 2506 if self._int == "0":
+4719 2507 return _make(self._sign, "0", 0, "")
+4722 2508 if rounding is None:
+4723 2509 rounding = context.rounding
+4725 2510 ans = self._rescale(0, rounding)
+4728 2511 if ans._cmp(self) != 0:
+4730 2512 context._signal(_INEXACT, "Inexact")
+4732 2513 context._signal(_ROUNDED, "Rounded")
+4733 2514 context._check()
+4734 2515 return ans
+4740 2517 def to_integral_value(self, rounding: str | None = None, context: "Context | None" = None) -> "Decimal":
+4744 2519 if context is None:
+4745 2520 context = getcontext()
+4747 2521 if rounding is None:
+4748 2522 rounding = context.rounding
+4750 2523 if self._special:
+4751 2524 nan = self._nans(None, context)
+4752 2525 if nan is not None:
+4753 2526 context._check()
+4754 2527 return nan
+4758 2528 return self._copy()
+4762 2529 if self._exp >= 0:
+4764 2530 return self._copy()
+4768 2531 return self._rescale(0, rounding)
+4774 2533 def to_integral(self, rounding: str | None = None, context: "Context | None" = None) -> "Decimal":
+4779 2534 return self.to_integral_value(rounding, context)
+4784 2536 def __copy__(self) -> "Decimal":
+4786 2537 return self
+4793 2546 def __init__(self, prec: int | None = None, rounding: str | None = None, Emin: int | None = None,
+4799 2550 self._prec = 28
+4800 2551 self._rounding: str = ROUND_HALF_EVEN
+4801 2552 self._Emin = -999999
+4802 2553 self._Emax = 999999
+4803 2554 self._capitals = 1
+4804 2555 self._clamp = 0
+4808 2556 self.flags = _Signals()
+4809 2557 self.traps = _Signals()
+4810 2558 self._trapped: list[str] = []  # the trapped conditions of the operation under way
+4811 2559 self._first = 9                # and the signal of them raised
+4812 2560 if _default:  # DefaultContext, but while it is made itself
+4813 2561 made = _default[0]
+4814 2562 self._prec = made._prec
+4815 2563 self._rounding = made._rounding
+4816 2564 self._Emin = made._Emin
+4817 2565 self._Emax = made._Emax
+4818 2566 self._capitals = made._capitals
+4819 2567 self._clamp = made._clamp
+4822 2568 if traps is None:
+4823 2569 if _default:
+4825 2570 self.traps = _default[0].traps.copy()
+4829 2572 for signal in traps:
+4833 2573 self.traps[signal] = True
+4837 2574 if flags is not None:
+4838 2575 for signal in flags:
+4842 2576 self.flags[signal] = True
+4847 2577 if prec is not None:
+4848 2578 self.prec = prec
+4851 2579 if rounding is not None:
+4852 2580 self.rounding = rounding
+4855 2581 if Emin is not None:
+4856 2582 self.Emin = Emin
+4859 2583 if Emax is not None:
+4860 2584 self.Emax = Emax
+4863 2585 if capitals is not None:
+4864 2586 self.capitals = capitals
+4867 2587 if clamp is not None:
+4868 2588 self.clamp = clamp
+4873 2591 def prec(self) -> int:
+4875 2592 return self._prec
+4879 2595 def prec(self, value: int) -> None:
+4883 2596 if not 1 <= value <= MAX_PREC:
+4885 2597 raise ValueError("valid range for prec is [1, MAX_PREC]")
+4888 2598 self._prec = value
+4892 2601 def rounding(self) -> str:
+4894 2602 return self._rounding
+4898 2605 def rounding(self, value: str) -> None:
+4902 2606 if value not in [ROUND_CEILING, ROUND_FLOOR, ROUND_UP, ROUND_DOWN, ROUND_HALF_UP, ROUND_HALF_DOWN,
+4909 2608 raise TypeError("valid values for rounding are:\n  [ROUND_CEILING, ROUND_FLOOR, ROUND_UP, ROUND_DOWN,\n"
+4915 2610 self._rounding = value
+4919 2613 def Emin(self) -> int:
+4921 2614 return self._Emin
+4925 2617 def Emin(self, value: int) -> None:
+4929 2618 if not MIN_EMIN <= value <= 0:
+4931 2619 raise ValueError("valid range for Emin is [MIN_EMIN, 0]")
+4934 2620 self._Emin = value
+4938 2623 def Emax(self) -> int:
+4940 2624 return self._Emax
+4944 2627 def Emax(self, value: int) -> None:
+4948 2628 if not 0 <= value <= MAX_EMAX:
+4950 2629 raise ValueError("valid range for Emax is [0, MAX_EMAX]")
+4953 2630 self._Emax = value
+4957 2633 def capitals(self) -> int:
+4959 2634 return self._capitals
+4963 2637 def capitals(self, value: int) -> None:
+4967 2638 if value != 0 and value != 1:
+4969 2639 raise ValueError("valid values for capitals are 0 or 1")
+4972 2640 self._capitals = value
+4976 2643 def clamp(self) -> int:
+4978 2644 return self._clamp
+4982 2647 def clamp(self, value: int) -> None:
+4986 2648 if value != 0 and value != 1:
+4988 2649 raise ValueError("valid values for clamp are 0 or 1")
+4991 2650 self._clamp = value
+4996 2652 def _signal(self, signal: int, condition: str) -> None:
+5000 2654 self.flags._on[signal] = True
+5001 2655 if signal == _INVALID:
+5002 2656 self.flags._invalid = min(self.flags._invalid, _condition_bit(condition))
+5008 2657 if self.traps._on[signal] and condition not in self._trapped:
+5012 2658 self._trapped.append(condition)
+5013 2659 self._first = min(self._first, signal)
+5019 2661 def _check(self) -> None:
+5023 2663 if not self._trapped:
+5024 2664 return
+5026 2666 order = ["ConversionSyntax", "DivisionImpossible", "DivisionUndefined", "InvalidOperation", "FloatOperation",
+5045 2668 text = "[" + ", ".join([f"<class 'decimal.{name}'>" for name in order if name in self._trapped]) + "]"
+5054 2669 first = self._first
+5055 2670 self._trapped = []
+5056 2671 self._first = 9
+5057 2672 _raise_signal(first, text)
+5061 2674 def Etiny(self) -> int:
+5063 2675 return self._Emin - self._prec + 1
+5067 2677 def Etop(self) -> int:
+5069 2678 return self._Emax - self._prec + 1
+5073 2680 def clear_flags(self) -> None:
+5077 2681 self.flags._invalid = 16
+5078 2682 for i in range(9):
+5079 2683 self.flags._on[i] = False
+5084 2685 def clear_traps(self) -> None:
+5088 2686 for i in range(9):
+5089 2687 self.traps._on[i] = False
+5094 2689 def copy(self) -> "Context":
+5098 2690 made = Context(self._prec, self._rounding, self._Emin, self._Emax, self._capitals, self._clamp, traps=[])
+5106 2691 made.flags = self.flags.copy()
+5109 2692 made.traps = self.traps.copy()
+5111 2693 return made
+5115 2695 def __copy__(self) -> "Context":
+5120 2696 return self.copy()
+5125 2698 def __repr__(self) -> str:
+5137 2699 return (f"Context(prec={self._prec}, rounding={self._rounding}, Emin={self._Emin}, Emax={self._Emax}, "
+5141 2700 f"capitals={self._capitals}, clamp={self._clamp}, flags={_listed(self.flags)}, "
+5142 2699 return (f"Context(prec={self._prec}, rounding={self._rounding}, Emin={self._Emin}, Emax={self._Emax}, "
+5144 2701 f"traps={_listed(self.traps)})")
+5145 2699 return (f"Context(prec={self._prec}, rounding={self._rounding}, Emin={self._Emin}, Emax={self._Emax}, "
+5147 2700 f"capitals={self._capitals}, clamp={self._clamp}, flags={_listed(self.flags)}, "
+5148 2701 f"traps={_listed(self.traps)})")
+5149 2699 return (f"Context(prec={self._prec}, rounding={self._rounding}, Emin={self._Emin}, Emax={self._Emax}, "
+5155 2703 def create_decimal(self, num: "str | int | float | Decimal | DecimalTuple | tuple[int, tuple[int, ...], int | str]" = "0") -> "Decimal":
+5164 2705 if isinstance(num, str) and (num != num.strip() or "_" in num):
+5166 2706 self._signal(_INVALID, "ConversionSyntax")
+5167 2707 self._check()
+5169 2708 return _nan()
+5172 2709 d = Decimal(num, self)
+5174 2710 if d._isnan() and len(d._int) > self._prec - self._clamp:
+5175 2711 self._signal(_INVALID, "ConversionSyntax")
+5176 2712 self._check()
+5178 2713 return _nan()
+5181 2714 ans = d._fix(self)
+5182 2715 self._check()
+5183 2716 return ans
+5187 2718 def plus(self, a: "Decimal | int") -> "Decimal":
+5192 2719 ans = _operand(a)._pos(self)
+5194 2720 self._check()
+5195 2721 return ans
+5199 2723 def minus(self, a: "Decimal | int") -> "Decimal":
+5204 2724 ans = _operand(a)._neg(self)
+5206 2725 self._check()
+5207 2726 return ans
+5211 2728 def abs(self, a: "Decimal | int") -> "Decimal":
+5216 2729 ans = _operand(a)._abs(self)
+5218 2730 self._check()
+5219 2731 return ans
+5223 2733 def add(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5228 2734 ans = _operand(a)._add(_operand(b), self)
+5233 2735 self._check()
+5234 2736 return ans
+5238 2738 def subtract(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5243 2739 ans = _operand(a)._sub(_operand(b), self)
+5248 2740 self._check()
+5249 2741 return ans
+5253 2743 def multiply(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5258 2744 ans = _operand(a)._mul(_operand(b), self)
+5263 2745 self._check()
+5264 2746 return ans
+5268 2748 def divide(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5273 2749 ans = _operand(a)._truediv(_operand(b), self)
+5278 2750 self._check()
+5279 2751 return ans
+5283 2753 def divide_int(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5288 2754 ans = _operand(a)._floordiv(_operand(b), self)
+5293 2755 self._check()
+5294 2756 return ans
+5298 2758 def remainder(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5303 2759 ans = _operand(a)._mod(_operand(b), self)
+5308 2760 self._check()
+5309 2761 return ans
+5313 2763 def divmod(self, a: "Decimal | int", b: "Decimal | int") -> "tuple[Decimal, Decimal]":
+5320 2764 ans = _operand(a)._divmod(_operand(b), self)
+5325 2765 self._check()
+5326 2766 return ans
+5331 2768 def power(self, a: "Decimal | int", b: "Decimal | int", modulo: "Decimal | int | None" = None) -> "Decimal":
+5339 2769 if modulo is None:
+5341 2770 ans = _operand(a)._pow(_operand(b), self)
+5347 2772 ans = _operand(a)._power_modulo(_operand(b), _operand(modulo), self)
+5356 2773 self._check()
+5357 2774 return ans
+5361 2776 def sqrt(self, a: "Decimal | int") -> "Decimal":
+5366 2777 return _operand(a).sqrt(self)
+5372 2779 def exp(self, a: "Decimal | int") -> "Decimal":
+5377 2780 return _operand(a).exp(self)
+5383 2782 def ln(self, a: "Decimal | int") -> "Decimal":
+5388 2783 return _operand(a).ln(self)
+5394 2785 def log10(self, a: "Decimal | int") -> "Decimal":
+5399 2786 return _operand(a).log10(self)
+5405 2788 def quantize(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5410 2789 return _operand(a).quantize(b, context=self)
+5417 2791 def normalize(self, a: "Decimal | int") -> "Decimal":
+5422 2792 return _operand(a).normalize(self)
+5428 2794 def compare(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5433 2795 return _operand(a).compare(b, self)
+5439 2797 def max(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5444 2798 return _operand(a).max(b, self)
+5450 2800 def min(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5455 2801 return _operand(a).min(b, self)
+5461 2803 def to_integral_value(self, a: "Decimal | int") -> "Decimal":
+5466 2804 return _operand(a).to_integral_value(context=self)
+5473 2806 def to_integral_exact(self, a: "Decimal | int") -> "Decimal":
+5478 2807 return _operand(a).to_integral_exact(context=self)
+5485 2809 def create_decimal_from_float(self, f: "int | float") -> "Decimal":
+5491 2810 ans = Decimal.from_float(f)._fix(self)
+5495 2811 self._check()
+5496 2812 return ans
+5500 2814 def canonical(self, a: "Decimal") -> "Decimal":
+5502 2815 return a
+5506 2817 def copy_abs(self, a: "Decimal | int") -> "Decimal":
+5511 2818 return _operand(a).copy_abs()
+5517 2820 def copy_decimal(self, a: "Decimal | int") -> "Decimal":
+5522 2821 return _operand(a)._copy()
+5528 2823 def copy_negate(self, a: "Decimal | int") -> "Decimal":
+5533 2824 return _operand(a).copy_negate()
+5539 2826 def copy_sign(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5544 2827 return _operand(a).copy_sign(b)
+5550 2829 def is_canonical(self, a: "Decimal") -> bool:
+5552 2830 return True
+5556 2832 def is_finite(self, a: "Decimal | int") -> bool:
+5561 2833 return _operand(a).is_finite()
+5566 2835 def is_infinite(self, a: "Decimal | int") -> bool:
+5571 2836 return _operand(a).is_infinite()
+5576 2838 def is_nan(self, a: "Decimal | int") -> bool:
+5581 2839 return _operand(a).is_nan()
+5586 2841 def is_qnan(self, a: "Decimal | int") -> bool:
+5591 2842 return _operand(a).is_qnan()
+5596 2844 def is_snan(self, a: "Decimal | int") -> bool:
+5601 2845 return _operand(a).is_snan()
+5606 2847 def is_signed(self, a: "Decimal | int") -> bool:
+5611 2848 return _operand(a).is_signed()
+5616 2850 def is_zero(self, a: "Decimal | int") -> bool:
+5621 2851 return _operand(a).is_zero()
+5626 2853 def is_normal(self, a: "Decimal | int") -> bool:
+5631 2854 return _operand(a).is_normal(self)
+5637 2856 def is_subnormal(self, a: "Decimal | int") -> bool:
+5642 2857 return _operand(a).is_subnormal(self)
+5648 2859 def number_class(self, a: "Decimal | int") -> str:
+5653 2860 return _operand(a).number_class(self)
+5659 2862 def radix(self) -> "Decimal":
+5664 2863 return Decimal(10)
+5672 2865 def same_quantum(self, a: "Decimal | int", b: "Decimal | int") -> bool:
+5677 2866 return _operand(a).same_quantum(b)
+5683 2868 def compare_signal(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5688 2869 return _operand(a).compare_signal(b, self)
+5694 2871 def compare_total(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5699 2872 return _operand(a).compare_total(b)
+5705 2874 def compare_total_mag(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5710 2875 return _operand(a).compare_total_mag(b)
+5716 2877 def max_mag(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5721 2878 return _operand(a).max_mag(b, self)
+5727 2880 def min_mag(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5732 2881 return _operand(a).min_mag(b, self)
+5738 2883 def fma(self, a: "Decimal | int", b: "Decimal | int", c: "Decimal | int") -> "Decimal":
+5744 2884 return _operand(a).fma(b, c, self)
+5750 2886 def logb(self, a: "Decimal | int") -> "Decimal":
+5755 2887 return _operand(a).logb(self)
+5761 2889 def logical_and(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5766 2890 return _operand(a).logical_and(b, self)
+5772 2892 def logical_or(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5777 2893 return _operand(a).logical_or(b, self)
+5783 2895 def logical_xor(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5788 2896 return _operand(a).logical_xor(b, self)
+5794 2898 def logical_invert(self, a: "Decimal | int") -> "Decimal":
+5799 2899 return _operand(a).logical_invert(self)
+5805 2901 def next_minus(self, a: "Decimal | int") -> "Decimal":
+5810 2902 return _operand(a).next_minus(self)
+5816 2904 def next_plus(self, a: "Decimal | int") -> "Decimal":
+5821 2905 return _operand(a).next_plus(self)
+5827 2907 def next_toward(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5832 2908 return _operand(a).next_toward(b, self)
+5838 2910 def remainder_near(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5843 2911 return _operand(a).remainder_near(b, self)
+5849 2913 def rotate(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5854 2914 return _operand(a).rotate(b, self)
+5860 2916 def scaleb(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5865 2917 return _operand(a).scaleb(b, self)
+5871 2919 def shift(self, a: "Decimal | int", b: "Decimal | int") -> "Decimal":
+5876 2920 return _operand(a).shift(b, self)
+5882 2922 def to_integral(self, a: "Decimal | int") -> "Decimal":
+5887 2923 return _operand(a).to_integral_value(context=self)
+5894 2925 def to_sci_string(self, a: "Decimal | int") -> str:
+5899 2926 return _operand(a)._text(False, self._capitals)
+5905 2928 def to_eng_string(self, a: "Decimal | int") -> str:
+5910 2929 return _operand(a)._text(True, self._capitals)
+5920 133 def _signal_index(cls: type[ArithmeticError]) -> int:
+5924 134 if cls is InvalidOperation:
+5925 135 return _INVALID
+5927 136 if cls is FloatOperation:
+5928 137 return _FLOAT
+5930 138 if cls is DivisionByZero:
+5931 139 return _BY_ZERO
+5933 140 if cls is Overflow:
+5934 141 return _OVERFLOW
+5936 142 if cls is Underflow:
+5937 143 return _UNDERFLOW
+5939 144 if cls is Subnormal:
+5940 145 return _SUBNORMAL
+5942 146 if cls is Inexact:
+5943 147 return _INEXACT
+5945 148 if cls is Rounded:
+5946 149 return _ROUNDED
+5948 150 if cls is Clamped:
+5949 151 return _CLAMPED
+5952 152 raise KeyError("invalid signal")
+5956 155 def _signal_class(i: int) -> type[ArithmeticError]:
+5958 156 if i == _INVALID:
+5959 157 return InvalidOperation
+5961 158 if i == _FLOAT:
+5962 159 return FloatOperation
+5964 160 if i == _BY_ZERO:
+5965 161 return DivisionByZero
+5967 162 if i == _OVERFLOW:
+5968 163 return Overflow
+5970 164 if i == _UNDERFLOW:
+5971 165 return Underflow
+5973 166 if i == _SUBNORMAL:
+5974 167 return Subnormal
+5976 168 if i == _INEXACT:
+5977 169 return Inexact
+5979 170 if i == _ROUNDED:
+5980 171 return Rounded
+5982 172 return Clamped
+5986 175 def _raise_signal(i: int, text: str) -> None:
+5990 176 if i == _INVALID:
+5992 177 raise InvalidOperation(text)
+5994 178 if i == _FLOAT:
+5996 179 raise FloatOperation(text)
+5998 180 if i == _BY_ZERO:
+6000 181 raise DivisionByZero(text)
+6002 182 if i == _OVERFLOW:
+6004 183 raise Overflow(text)
+6006 184 if i == _UNDERFLOW:
+6008 185 raise Underflow(text)
+6010 186 if i == _SUBNORMAL:
+6012 187 raise Subnormal(text)
+6014 188 if i == _INEXACT:
+6016 189 raise Inexact(text)
+6018 190 if i == _ROUNDED:
+6020 191 raise Rounded(text)
+6023 192 raise Clamped(text)
+6027 233 def _listed(signals: _Signals) -> str:
+6031 234 names: list[str] = []
+6032 235 for bit in range(17):
+6033 236 for i in range(9):
+6037 237 if signals._on[i] and bit == (signals._invalid if i == _INVALID else _PLACE[i]):
+6050 238 names.append(_NAMES[i])
+6058 239 return "[" + ", ".join(names) + "]"
+6062 242 def _condition_bit(condition: str) -> int:
+6064 243 if condition == "ConversionSyntax":
+6065 244 return 1
+6067 245 if condition == "DivisionImpossible":
+6068 246 return 3
+6070 247 if condition == "DivisionUndefined":
+6071 248 return 4
+6073 249 return 8
+6078 254 def _to_int(digits: str) -> int:
+6083 256 if len(digits) <= 4000:
+6085 257 return int(digits)
+6088 258 half = len(digits) // 2
+6090 259 return _to_int(digits[:-half]) * _pow10(half) + _to_int(digits[-half:])
+6100 262 def _to_str(n: int) -> str:
+6106 264 if n.bit_length() <= 13000:
+6108 265 return str(n)
+6111 266 half = n.bit_length() * 3 // 20
+6112 267 high, low = divmod(n, _pow10(half))
+6115 268 return _to_str(high) + _to_str(low).zfill(half)
+6122 271 def _pow10(n: int) -> int:
+6124 272 result = 1
+6125 273 base = 10
+6126 274 while n > 0:
+6127 275 if n & 1:
+6128 276 result *= base
+6130 277 n >>= 1
+6131 278 if n:
+6132 279 base *= base
+6135 280 return result
+6139 283 def _all_zeros(digits: str, start: int) -> bool:
+6143 284 for i in range(start, len(digits)):
+6151 285 if digits[i] != "0":
+6154 286 return False
+6158 287 return True
+6162 290 def _exact_half(digits: str, start: int) -> bool:
+6167 291 return start < len(digits) and digits[start] == "5" and _all_zeros(digits, start + 1)
+6184 294 def _digits(s: str) -> str | None:
+6189 296 if s.isascii():
+6190 297 return s if not s or s.isdigit() else None
+6193 298 out: list[str] = []
+6194 299 for c in s:
+6197 300 if not c.isdecimal():
+6198 301 return None
+6201 302 out.append(str(int(c)))
+6206 303 return "".join(out)
+6211 306 def _parse(value: str) -> "Decimal | None":
+6220 308 s = value.strip().replace("_", "")
+6221 309 sign = 0
+6222 310 if s and (s[0] == "+" or s[0] == "-"):
+6223 311 if s[0] == "-":
+6224 312 sign = 1
+6226 313 s = s[1:]
+6228 314 if not s:
+6229 315 return None
+6231 316 low = s.lower()
+6232 317 if low == "inf" or low == "infinity":
+6234 318 return _make(sign, "0", 0, "F")
+6237 319 if low.startswith("nan") or low.startswith("snan"):
+6239 320 signaling = low[0] == "s"
+6242 321 payload = _digits(s[4:] if signaling else s[3:])
+6244 322 if payload is None:
+6245 323 return None
+6248 324 return _make(sign, payload.lstrip("0"), 0, "N" if signaling else "n")
+6254 325 exp_text = ""
+6255 326 e = low.find("e")
+6256 327 if e >= 0:
+6257 328 exp_text = s[e + 1:]
+6258 329 s = s[:e]
+6259 330 exp_sign = ""
+6260 331 if exp_text and (exp_text[0] == "+" or exp_text[0] == "-"):
+6262 332 exp_sign = exp_text[0]
+6263 333 exp_text = exp_text[1:]
+6265 334 exp_digits = _digits(exp_text)
+6267 335 if exp_digits is None or not exp_digits:
+6268 336 return None
+6271 337 exp_digits = exp_digits.lstrip("0")
+6273 338 if len(exp_digits) > 19:
+6274 339 return None
+6277 340 exp_text = exp_sign + (exp_digits or "0")
+6280 341 whole, _, fraction = s.partition(".")
+6282 342 head = _digits(whole)
+6283 343 tail = _digits(fraction)
+6284 344 if head is None or tail is None or not (head or tail):
+6285 345 return None
+6289 346 exp = int(exp_text) if exp_text else 0
+6298 347 if exp > MAX_EMAX or exp < MIN_ETINY:
+6299 348 return None
+6302 349 return _make(sign, (head + tail).lstrip("0") or "0", exp - len(tail), "")
+6312 352 def _make(sign: int, digits: str, exp: int, special: str) -> "Decimal":
+6316 353 d = Decimal(0)
+6320 354 d._sign = sign
+6321 355 d._int = digits
+6322 356 d._exp = exp
+6323 357 d._special = special
+6324 358 return d
+6328 361 def _nan() -> "Decimal":
+6333 362 return _make(0, "", 0, "n")
+6338 365 def _infinity(sign: int) -> "Decimal":
+6343 366 return _make(sign, "0", 0, "F")
+6348 369 def _from_int(n: int) -> "Decimal":
+6353 370 return _make(1 if n < 0 else 0, _to_str(-n if n < 0 else n), 0, "")
+6360 373 def _exact_float(x: float) -> "Decimal":
+6365 375 text = repr(x)
+6366 376 if text == "nan":
+6368 377 return _nan()
+6371 378 if text == "inf":
+6373 379 return _infinity(0)
+6376 380 if text == "-inf":
+6378 381 return _infinity(1)
+6381 382 sign = 1 if text.startswith("-") else 0
+6382 383 mantissa, exp = math.frexp(abs(x))
+6384 384 n = int(mantissa * 9007199254740992.0)  # 2**53: abs(x) is n * 2**exp
+6385 385 exp -= 53
+6386 386 if not n:
+6388 387 return _make(sign, "0", 0, "")
+6391 388 while exp < 0 and not n & 1:
+6392 389 n >>= 1
+6393 390 exp += 1
+6395 391 if exp >= 0:
+6397 392 return _make(sign, _to_str(n << exp), 0, "")
+6403 393 return _make(sign, _to_str(n * _five(-exp)), exp, "")
+6410 396 def _five(n: int) -> int:
+6412 397 result = 1
+6415 398 for _ in range(n):
+6425 399 result *= 5
+6432 400 return result
+6437 403 def _from_parts(sign: int, digits: tuple[int, ...], exponent: int | str) -> "Decimal":
+6443 405 if sign != 0 and sign != 1:
+6445 406 raise ValueError("sign must be an integer with the value 0 or 1")
+6448 407 for digit in digits:
+6449 408 if not 0 <= digit <= 9:
+6451 409 raise ValueError("coefficient must be a tuple of digits")
+6456 410 text = "".join([str(digit) for digit in digits]).lstrip("0")
+6463 411 if isinstance(exponent, str):
+6464 412 if exponent == "F":
+6466 413 return _infinity(sign)
+6470 414 if exponent != "n" and exponent != "N":
+6473 415 raise ValueError("string argument in the third position must be 'F', 'n' or 'N'")
+6479 416 return _make(sign, text, 0, exponent)
+6484 417 return _make(sign, text or "0", exponent, "")
+6491 420 def _operand(other: "Decimal | int") -> "Decimal":
+6495 421 if isinstance(other, int):
+6497 422 return _from_int(other)
+6500 423 return other
+6505 428 def _sqrt_nearest(n: int, a: int) -> int:
+6509 430 if n <= 0 or a <= 0:
+6511 431 raise ValueError("Both arguments to _sqrt_nearest should be positive.")
+6514 432 b = 0
+6515 433 while a != b:
+6517 434 b, a = a, (a - (-n // a)) >> 1
+6524 435 return a
+6528 438 def _rshift_nearest(x: int, shift: int) -> int:
+6533 439 b, q = 1 << shift, x >> shift
+6538 440 return q + (1 if 2 * (x & (b - 1)) + (q & 1) > b else 0)
+6545 443 def _div_nearest(a: int, b: int) -> int:
+6549 445 q, r = divmod(a, b)
+6550 446 return q + (1 if 2 * r + (q & 1) > b else 0)
+6556 449 def _ilog(x: int, M: int, L: int = 8) -> int:
+6560 451 y = x - M
+6561 452 R = 0
+6562 453 while (R <= L and abs(y) << (L - R) >= M) or (R > L and abs(y) >> (R - L) >= M):
+6566 454 y = _div_nearest((M * y) << 1, M + _sqrt_nearest(M * (M + _rshift_nearest(y, R)), M))
+6572 455 R += 1
+6575 456 T = -(-10 * len(_to_str(M)) // (3 * L))
+6580 457 yshift = _rshift_nearest(y, R)
+6581 458 w = _div_nearest(M, T)
+6582 459 for k in range(T - 1, 0, -1):
+6584 460 w = _div_nearest(M, k) - _div_nearest(yshift * w, M)
+6589 461 return _div_nearest(w * y, M)
+6595 467 def _log10_digits(p: int) -> int:
+6599 469 if p < 0:
+6601 470 raise ValueError("p should be nonnegative")
+6604 471 digits = _log10_known[0]
+6607 472 if p >= len(digits):
+6608 473 extra = 3
+6609 474 while True:
+6610 475 M = _pow10(p + extra + 2)
+6612 476 digits = _to_str(_div_nearest(_ilog(10 * M, M), 100))
+6617 477 if digits[-extra:] != "0" * extra:
+6620 478 break
+6623 479 extra += 3
+6625 480 digits = digits.rstrip("0")[:-1]
+6626 481 _log10_known[0] = digits
+6629 482 return _to_int(digits[:p + 1])
+6635 485 def _dlog10(c: int, e: int, p: int) -> int:
+6639 487 p += 2
+6643 488 length = len(_to_str(c))
+6645 489 f = e + length - (1 if e + length >= 1 else 0)
+6649 490 if p > 0:
+6650 491 M = _pow10(p)
+6651 492 k = e + p - f
+6652 493 if k >= 0:
+6653 494 c *= _pow10(k)
+6655 496 c = _div_nearest(c, _pow10(-k))
+6657 497 log_d = _ilog(c, M)
+6658 498 log_10 = _log10_digits(p)
+6659 499 log_d = _div_nearest(log_d * M, log_10)
+6660 500 log_tenpower = f * M
+6662 502 log_d = 0
+6663 503 log_tenpower = _div_nearest(f, _pow10(-p))
+6667 504 return _div_nearest(log_tenpower + log_d, 100)
+6673 507 def _dlog(c: int, e: int, p: int) -> int:
+6677 509 p += 2
+6681 510 length = len(_to_str(c))
+6683 511 f = e + length - (1 if e + length >= 1 else 0)
+6686 512 if p > 0:
+6687 513 k = e + p - f
+6688 514 if k >= 0:
+6689 515 c *= _pow10(k)
+6691 517 c = _div_nearest(c, _pow10(-k))
+6693 518 log_d = _ilog(c, _pow10(p))
+6695 520 log_d = 0
+6698 521 f_log_ten = 0
+6699 522 if f:
+6701 523 extra = len(_to_str(abs(f))) - 1
+6703 524 if p + extra >= 0:
+6705 525 f_log_ten = _div_nearest(f * _log10_digits(p + extra), _pow10(extra))
+6712 526 return _div_nearest(f_log_ten + log_d, 100)
+6718 529 def _iexp(x: int, M: int, L: int = 8) -> int:
+6723 531 R = ((x << L) // M).bit_length()
+6731 532 T = -(-10 * len(_to_str(M)) // (3 * L))
+6736 533 y = _div_nearest(x, T)
+6737 534 Mshift = M << R
+6738 535 for i in range(T - 1, 0, -1):
+6739 536 y = _div_nearest(x * (Mshift + y), Mshift * i)
+6743 537 for k in range(R - 1, -1, -1):
+6750 538 Mshift = M << (k + 2)
+6751 539 y = _div_nearest(y * (y + Mshift), Mshift)
+6755 540 return M + y
+6760 543 def _dexp(c: int, e: int, p: int) -> tuple[int, int]:
+6764 545 p += 2
+6768 546 extra = max(0, e + len(_to_str(abs(c))) - (0 if c < 0 else 1))
+6772 547 q = p + extra
+6773 548 shift = e + q
+6775 549 if shift >= 0:
+6776 550 cshift = c * _pow10(shift)
+6779 552 cshift = c // _pow10(-shift)
+6786 553 quot, rem = divmod(cshift, _log10_digits(q))
+6789 554 rem = _div_nearest(rem, _pow10(extra))
+6791 555 return _div_nearest(_iexp(rem, _pow10(p)), 1000), quot - p + 3
+6797 2948 def _thread_number() -> int: ...
+6808 2954 def getcontext() -> Context:
+6812 2956 me = _thread_number()
+6813 2957 found = _contexts.get(me)
+6814 2958 if found is None:
+6815 2959 found = DefaultContext.copy()
+6816 2960 _contexts[me] = found
+6818 2961 return found
+6822 27 import math
+6828 43 ROUND_DOWN: str = "ROUND_DOWN"
+6829 44 ROUND_HALF_UP: str = "ROUND_HALF_UP"
+6830 45 ROUND_HALF_EVEN: str = "ROUND_HALF_EVEN"
+6831 46 ROUND_CEILING: str = "ROUND_CEILING"
+6832 47 ROUND_FLOOR: str = "ROUND_FLOOR"
+6833 48 ROUND_UP: str = "ROUND_UP"
+6834 49 ROUND_HALF_DOWN: str = "ROUND_HALF_DOWN"
+6835 50 ROUND_05UP: str = "ROUND_05UP"
+6837 52 MAX_PREC: int = 999999999999999999
+6838 53 MAX_EMAX: int = 999999999999999999
+6839 54 MIN_EMIN: int = -999999999999999999
+6840 55 MIN_ETINY: int = -1999999999999999997
+6842 58 _NEEDS_ANY_SIZE = 100000000000000000000
+6847 60 _PyHASH_MODULUS = 2305843009213693951
+6848 61 _PyHASH_INF = 314159
+6850 116 _INVALID = 0
+6851 117 _FLOAT = 1
+6852 118 _BY_ZERO = 2
+6853 119 _OVERFLOW = 3
+6854 120 _UNDERFLOW = 4
+6855 121 _SUBNORMAL = 5
+6856 122 _INEXACT = 6
+6857 123 _ROUNDED = 7
+6858 124 _CLAMPED = 8
+6860 126 _NAMES = ["InvalidOperation", "FloatOperation", "DivisionByZero", "Overflow", "Underflow", "Subnormal",
+6874 130 _PLACE = [8, 10, 2, 11, 14, 13, 6, 12, 0]
+6889 464 _log10_known = ["23025850929940456840179914546843642076011014886"]  # the digits of log(10) found so far
+6892 2932 _default: list[Context] = []  # DefaultContext, once it is there to be copied
+6897 2934 DefaultContext: Context = Context(prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999, capitals=1, clamp=0,
+6905 2936 _default.append(DefaultContext)
+6910 2938 BasicContext: Context = Context(prec=9, rounding=ROUND_HALF_UP,
+6921 2941 ExtendedContext: Context = Context(prec=9, rounding=ROUND_HALF_EVEN, traps=[])
+6929 2951 _contexts: dict[int, Context] = {}
+6934 27 import math
+file fractions.cppm ../../stdlib/fractions.py
+130 278 class _Spec:
+173 541 class Fraction(Rational):
+file fractions.impl.cpp ../../stdlib/fractions.py
+45 281 def __init__(self) -> None:
+47 282 self.fill = ""
+48 283 self.align = ""
+49 284 self.sign = ""
+50 285 self.no_neg_zero = ""
+51 286 self.alt = ""
+52 287 self.zeropad = ""
+53 288 self.minimumwidth = ""
+54 289 self.thousands_sep = ""
+55 290 self.precision = ""
+56 291 self.frac_separators = ""
+57 292 self.presentation_type = ""
+92 562 def __init__(self, numerator: "int | float | str | Fraction | _SupportsIntegerRatio" = 0,
+97 592 self._numerator = 0
+98 593 self._denominator = 1
+99 594 n, d = 0, 1
+105 595 if denominator is None:
+106 596 if isinstance(numerator, int):
+107 597 self._numerator = int(numerator)
+108 598 return
+110 599 if isinstance(numerator, Fraction):
+111 600 self._numerator = numerator._numerator
+112 601 self._denominator = numerator._denominator
+113 602 return
+115 603 if isinstance(numerator, str):
+116 605 parsed = _parse(numerator)
+118 606 if parsed is None:
+121 607 raise ValueError('Invalid literal for Fraction: %r' %
+126 609 n, d = parsed
+129 610 elif isinstance(numerator, float):
+130 612 self._numerator, self._denominator = _float_ratio(numerator)
+134 613 return
+136 615 self._numerator, self._denominator = numerator.as_integer_ratio()
+140 616 return
+142 617 elif isinstance(numerator, int) and isinstance(denominator, int):
+144 618 n, d = int(numerator), int(denominator)  # *very* normal case
+148 619 elif isinstance(numerator, int) and isinstance(denominator, Fraction):
+149 620 n = int(numerator) * denominator._denominator
+151 621 d = denominator._numerator
+152 622 elif isinstance(numerator, Fraction) and isinstance(denominator, int):
+153 623 n = numerator._numerator
+154 624 d = int(denominator) * numerator._denominator
+156 625 elif isinstance(numerator, Fraction) and isinstance(denominator, Fraction):
+157 626 n = numerator._numerator * denominator._denominator
+159 627 d = denominator._numerator * numerator._denominator
+164 629 raise TypeError("both arguments should be "
+168 632 if d == 0:
+170 633 raise ZeroDivisionError('Fraction(%s, 0)' % n)
+174 634 g = math.gcd(n, d)
+175 635 if d < 0:
+176 636 g = -g
+179 637 self._numerator = n // g
+183 638 self._denominator = d // g
+191 642 def from_number(cls, number: "int | float | Fraction | _SupportsIntegerRatio") -> "Fraction":
+196 644 return Fraction(number)
+208 647 def from_float(cls, f: "int | float") -> "Fraction":
+213 652 return Fraction(f)
+223 654 def is_integer(self) -> bool:
+225 656 return self._denominator == 1
+232 658 def as_integer_ratio(self) -> tuple[int, int]:
+234 663 return (self._numerator, self._denominator)
+246 665 def limit_denominator(self, max_denominator: int = 1000000) -> "Fraction":
+253 697 if max_denominator < 1:
+255 698 raise ValueError("max_denominator should be at least 1")
+258 699 if self._denominator <= max_denominator:
+260 700 return Fraction(self)
+268 702 p0, q0, p1, q1 = 0, 1, 1, 0
+270 703 n, d = self._numerator, self._denominator
+272 704 while True:
+274 705 a = n//d
+279 706 if q1 and a > (max_denominator-q0)//q1:   # (the next denominator would pass it)
+283 707 break
+286 708 q2 = q0+a*q1
+287 709 if _FIXED:
+288 710 _room(a, p1)
+291 711 p0, q0, p1, q1 = p1, q1, p0+a*p1, q2
+299 712 n, d = d, n-a*d
+304 713 k = (max_denominator-q0)//q1
+309 719 if d*(q0+k*q1) <= self._denominator//2:
+312 720 return _coprime(p1, q1)
+316 722 return _coprime(p0+k*p1, q0+k*q1)
+323 725 def numerator(self) -> int:
+325 726 return self._numerator
+329 729 def denominator(self) -> int:
+331 730 return self._denominator
+336 732 def __repr__(self) -> str:
+342 734 return 'Fraction(%s, %s)' % (self._numerator, self._denominator)
+349 736 def __str__(self) -> str:
+354 738 if self._denominator == 1:
+356 739 return str(self._numerator)
+360 741 return '%s/%s' % (self._numerator, self._denominator)
+370 743 def _format_general(self, match: _Spec) -> str:
+375 750 fill = match.fill or " "
+379 751 align = match.align or ">"
+382 752 pos_sign = "" if match.sign == "-" else match.sign
+383 753 alternate_form = bool(match.alt)
+385 754 minimumwidth = int(match.minimumwidth or "0")
+391 755 thousands_sep = match.thousands_sep
+393 758 n, d = self._numerator, self._denominator
+396 759 if d > 1 or alternate_form:
+398 760 body = f"{abs(n):{thousands_sep}}/{d:{thousands_sep}}"
+404 762 body = f"{abs(n):{thousands_sep}}"
+408 763 sign = '-' if n < 0 else pos_sign
+411 766 padding = fill * (minimumwidth - len(sign) - len(body))
+414 767 if align == ">":
+415 768 return padding + sign + body
+416 769 elif align == "<":
+417 770 return sign + body + padding
+418 771 elif align == "^":
+419 772 half = len(padding) // 2
+420 773 return padding[:half] + sign + body + padding[half:]
+423 775 return sign + padding + body
+429 777 def _format_float_style(self, match: _Spec) -> str:
+434 779 fill = match.fill or " "
+438 780 align = match.align or ">"
+441 781 pos_sign = "" if match.sign == "-" else match.sign
+442 782 no_neg_zero = bool(match.no_neg_zero)
+443 783 alternate_form = bool(match.alt)
+444 784 zeropad = bool(match.zeropad)
+446 785 minimumwidth = int(match.minimumwidth or "0")
+459 786 thousands_sep = match.thousands_sep
+461 787 precision = int(match.precision or "6")
+465 788 frac_sep = match.frac_separators or ""
+468 789 presentation_type = match.presentation_type
+469 790 trim_zeros = presentation_type in "gG" and not alternate_form
+470 791 trim_point = not alternate_form
+471 792 exponent_indicator = "E" if presentation_type in "EFG" else "e"
+474 794 if align == '=' and fill == '0':
+475 795 zeropad = True
+483 801 if presentation_type in "fF%":
+484 802 exponent = -precision
+485 803 if presentation_type == "%":
+486 804 exponent -= 2
+490 805 negative, significand = _round_to_exponent(
+491 806 self._numerator, self._denominator, exponent, no_neg_zero)
+492 805 negative, significand = _round_to_exponent(
+495 807 scientific = False
+496 808 point_pos = precision
+498 810 figures = (
+502 815 negative, significand, exponent = _round_to_figures(
+503 816 self._numerator, self._denominator, figures)
+505 815 negative, significand, exponent = _round_to_figures(
+508 817 scientific = (
+510 822 point_pos = figures - 1 if scientific else -exponent
+514 825 if presentation_type == "%":
+515 826 suffix = "%"
+516 827 elif scientific:
+518 828 suffix = f"{exponent_indicator}{exponent + point_pos:+03d}"
+521 830 suffix = ""
+526 834 digits = f"{significand:0{point_pos + 1}d}"
+530 839 sign = "-" if negative else pos_sign
+531 840 leading = digits[: len(digits) - point_pos]
+532 841 frac_part = digits[len(digits) - point_pos :]
+534 842 if trim_zeros:
+535 843 frac_part = frac_part.rstrip("0")
+537 844 separator = "" if trim_point and not frac_part else "."
+539 845 if frac_sep:
+542 846 frac_part = frac_sep.join(frac_part[pos:pos + 3]
+566 848 trailing = separator + frac_part + suffix
+569 851 if zeropad:
+570 852 min_leading = minimumwidth - len(sign) - len(trailing)
+572 855 leading = leading.zfill(
+577 860 if thousands_sep:
+578 861 first_pos = 1 + (len(leading) - 1) % 3
+583 862 leading = leading[:first_pos] + "".join(
+610 869 body = leading + trailing
+612 870 padding = fill * (minimumwidth - len(sign) - len(body))
+615 871 if align == ">":
+616 872 return padding + sign + body
+617 873 elif align == "<":
+618 874 return sign + body + padding
+619 875 elif align == "^":
+620 876 half = len(padding) // 2
+621 877 return padding[:half] + sign + body + padding[half:]
+624 879 return sign + padding + body
+630 881 def __format__(self, format_spec: str) -> str:
+636 884 match = _parse_spec(format_spec, False)
+637 885 if match:
+639 886 return self._format_general(match)
+643 888 match = _parse_spec(format_spec, True)
+644 889 if match:
+645 892 if not match.align or not match.zeropad:
+647 893 return self._format_float_style(match)
+657 895 raise ValueError(
+664 904 def __add__(self, other: "int | float | Fraction") -> "Fraction | float":
+671 906 if isinstance(other, Fraction):
+673 907 return _add(self, other)
+676 908 if isinstance(other, int):
+678 909 return _add(self, Fraction(int(other)))
+687 910 return float(self) + other
+693 916 def __radd__(self, other: "int | float") -> "Fraction | float":
+699 917 if isinstance(other, int):
+701 918 return _add(Fraction(int(other)), self)
+710 919 return other + float(self)
+717 925 def __sub__(self, other: "int | float | Fraction") -> "Fraction | float":
+724 927 if isinstance(other, Fraction):
+726 928 return _sub(self, other)
+729 929 if isinstance(other, int):
+731 930 return _sub(self, Fraction(int(other)))
+740 931 return float(self) - other
+746 937 def __rsub__(self, other: "int | float") -> "Fraction | float":
+752 938 if isinstance(other, int):
+754 939 return _sub(Fraction(int(other)), self)
+763 940 return other - float(self)
+770 946 def __mul__(self, other: "int | float | Fraction") -> "Fraction | float":
+777 948 if isinstance(other, Fraction):
+779 949 return _mul(self, other)
+782 950 if isinstance(other, int):
+784 951 return _mul(self, Fraction(int(other)))
+793 952 return float(self) * other
+799 958 def __rmul__(self, other: "int | float") -> "Fraction | float":
+805 959 if isinstance(other, int):
+807 960 return _mul(Fraction(int(other)), self)
+816 961 return other * float(self)
+823 967 def __truediv__(self, other: "int | float | Fraction") -> "Fraction | float":
+830 969 if isinstance(other, Fraction):
+832 970 return _div(self, other)
+835 971 if isinstance(other, int):
+837 972 return _div(self, Fraction(int(other)))
+846 973 return float(self) / other
+853 979 def __rtruediv__(self, other: "int | float") -> "Fraction | float":
+859 980 if isinstance(other, int):
+861 981 return _div(Fraction(int(other)), self)
+870 982 return other / float(self)
+878 988 def __floordiv__(self, other: "int | float | Fraction") -> "int | float":
+885 990 if isinstance(other, Fraction):
+887 991 return _floordiv(self, other)
+890 992 if isinstance(other, int):
+892 993 return _floordiv(self, Fraction(int(other)))
+901 994 return float(self) // other
+908 1000 def __rfloordiv__(self, other: "int | float") -> "int | float":
+914 1001 if isinstance(other, int):
+916 1002 return _floordiv(Fraction(int(other)), self)
+925 1003 return other // float(self)
+933 1005 def __divmod__(self, other: "int | Fraction") -> "tuple[int, Fraction]":
+939 1007 if isinstance(other, Fraction):
+941 1008 return _divmod(self, other)
+946 1009 return _divmod(self, Fraction(int(other)))
+956 1011 def __rdivmod__(self, other: int) -> "tuple[int, Fraction]":
+963 1012 return _divmod(Fraction(int(other)), self)
+974 1018 def __mod__(self, other: "int | float | Fraction") -> "Fraction | float":
+981 1020 if isinstance(other, Fraction):
+983 1021 return _mod(self, other)
+986 1022 if isinstance(other, int):
+988 1023 return _mod(self, Fraction(int(other)))
+997 1024 return float(self) % other
+1004 1030 def __rmod__(self, other: "int | float") -> "Fraction | float":
+1010 1031 if isinstance(other, int):
+1012 1032 return _mod(Fraction(int(other)), self)
+1021 1033 return other % float(self)
+1028 1035 def _raised(self, power: int) -> "Fraction":
+1033 1036 if power >= 0:
+1035 1037 return _coprime(_power(self._numerator, power), _power(self._denominator, power))
+1039 1038 elif self._numerator > 0:
+1042 1039 return _coprime(_power(self._denominator, -power), _power(self._numerator, -power))
+1046 1040 elif self._numerator == 0:
+1049 1042 self._denominator ** -power)
+1052 1041 raise ZeroDivisionError('Fraction(%s, 0)' %
+1053 1042 self._denominator ** -power)
+1054 1041 raise ZeroDivisionError('Fraction(%s, 0)' %
+1057 1043 return _coprime(_power(-self._denominator, -power), _power(-self._numerator, -power))
+1069 1051 def __pow__(self, other: "int | float | Fraction") -> "Fraction | float":
+1074 1059 if isinstance(other, Fraction):
+1075 1060 if other._denominator == 1:
+1077 1061 return self._raised(other._numerator)
+1081 1064 return _float_power(float(self), float(other))
+1086 1065 if isinstance(other, int):
+1088 1066 return self._raised(int(other))
+1092 1067 return _float_power(float(self), other)
+1100 1073 def __rpow__(self, other: "int | float") -> "int | float | Fraction":
+1107 1075 if isinstance(other, int):
+1108 1076 if self._denominator == 1 and self._numerator >= 0:
+1110 1078 return _power(int(other), self._numerator)
+1115 1079 return Fraction(int(other)) ** self
+1128 1080 if self._denominator == 1:
+1130 1081 return _float_power(float(other), self._numerator)
+1137 1082 return _float_power(float(other), float(self))
+1145 1084 def __pos__(self) -> "Fraction":
+1150 1086 return _coprime(self._numerator, self._denominator)
+1157 1088 def __neg__(self) -> "Fraction":
+1162 1090 return _coprime(-self._numerator, self._denominator)
+1169 1092 def __abs__(self) -> "Fraction":
+1174 1094 return _coprime(abs(self._numerator), self._denominator)
+1181 1096 def __int__(self) -> int:
+1185 1098 if self._numerator < 0:
+1187 1099 return -(-self._numerator // self._denominator)
+1192 1101 return self._numerator // self._denominator
+1200 1103 def __float__(self) -> float:
+1205 1105 return self._numerator / self._denominator
+1212 1107 def __trunc__(self) -> int:
+1217 1109 return int(self)
+1223 1111 def __floor__(self) -> int:
+1228 1113 return self._numerator // self._denominator
+1235 1115 def __ceil__(self) -> int:
+1240 1118 return -(-self._numerator // self._denominator)
+1249 1124 def __round__(self, ndigits: "int | None" = None) -> "int | Fraction":
+1260 1129 if ndigits is None:
+1261 1130 d = self._denominator
+1262 1131 floor, remainder = divmod(self._numerator, d)
+1264 1132 if remainder < d - remainder:
+1265 1133 return floor
+1266 1134 elif remainder > d - remainder:
+1267 1135 return floor + 1
+1268 1137 elif floor % 2 == 0:
+1269 1138 return floor
+1271 1140 return floor + 1
+1274 1141 shift = _power_of_10(abs(ndigits))
+1276 1145 if ndigits > 0:
+1278 1146 return Fraction(round(_mul(self, Fraction(shift))), shift)
+1298 1148 return Fraction(round(_div(self, Fraction(shift))) * shift)
+1321 1150 def __hash__(self) -> int:
+1324 1152 return _hash_algorithm(self._numerator, self._denominator)
+1328 1154 def _snakehead_ratio(self) -> tuple[int, int]:
+1330 1155 return self._numerator, self._denominator
+1335 1157 def __eq__(self, other: object) -> bool:
+1337 1160 return self._numerator == other._numerator and self._denominator == other._denominator
+1342 1173 def _compared(self, other: "int | float | Fraction") -> int:
+1348 1175 if isinstance(other, float):
+1349 1176 if math.isnan(other):
+1350 1177 return 2
+1353 1178 if math.isinf(other):
+1354 1179 return -1 if other > 0 else 1
+1358 1180 return self._compared(Fraction(other))
+1370 1181 if isinstance(other, int):
+1372 1182 n, d = int(other), 1
+1378 1184 n, d = other._numerator, other._denominator
+1384 1185 if _FIXED:
+1385 1186 _room(self._numerator, d)
+1386 1187 _room(self._denominator, n)
+1388 1188 left, right = self._numerator * d, self._denominator * n
+1390 1189 return -1 if left < right else 1 if left > right else 0
+1395 1191 def __lt__(self, other: "int | float | Fraction") -> bool:
+1401 1193 return self._compared(other) == -1
+1407 1195 def __gt__(self, other: "int | float | Fraction") -> bool:
+1412 1197 return self._compared(other) == 1
+1418 1199 def __le__(self, other: "int | float | Fraction") -> bool:
+1422 1201 c = self._compared(other)
+1423 1202 return c == -1 or c == 0
+1428 1204 def __ge__(self, other: "int | float | Fraction") -> bool:
+1432 1206 c = self._compared(other)
+1433 1207 return c == 1 or c == 0
+1438 1209 def __bool__(self) -> bool:
+1440 1211 return self._numerator != 0
+1444 1215 def __copy__(self) -> "Fraction":
+1446 1216 return self     # I'm immutable; therefore I am my own clone
+1450 1218 def __deepcopy__(self, memo: dict[int, object]) -> "Fraction":
+1452 1219 return self     # My components are also immutable
+1461 36 def _room(a: int, b: int) -> None:
+1465 38 if a.bit_length() + b.bit_length() >= _INT_BITS:
+1467 39 raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+1474 42 def _power_of_10(n: int) -> int:
+1478 43 if _FIXED and n > _INT_DIGITS:
+1480 44 raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+1485 45 return int(10**n)
+1491 48 def _power(base: int, n: int) -> int:
+1495 49 if _FIXED and not -1 <= base <= 1 and base.bit_length() * n >= _INT_BITS:
+1498 50 raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+1503 51 return int(base ** n)
+1510 54 def _float_ratio(x: float) -> tuple[int, int]:
+1515 56 if math.isnan(x):
+1517 57 raise ValueError("cannot convert NaN to integer ratio")
+1520 58 if math.isinf(x):
+1522 59 raise OverflowError("cannot convert Infinity to integer ratio")
+1525 60 mantissa, exp = math.frexp(x)
+1527 61 n = int(mantissa * 9007199254740992.0)  # 2**53: x is n * 2**(exp - 53)
+1528 62 exp -= 53
+1529 63 if not n:
+1530 64 return 0, 1
+1532 65 while exp < 0 and not n & 1:
+1533 66 n >>= 1
+1534 67 exp += 1
+1536 68 if _FIXED and (n.bit_length() + exp >= _INT_BITS or -exp >= _INT_BITS):
+1539 69 raise OverflowError('a Fraction past the %d bits of an int' % (_INT_BITS + 1))
+1543 70 if exp >= 0:
+1544 71 return n << exp, 1
+1546 72 return n, 1 << -exp
+1551 83 def _product(a: int, b: int) -> int:
+1553 85 result = 0
+1554 86 while b:
+1555 87 if b & 1:
+1556 88 result = result - (_PyHASH_MODULUS - a) if result >= _PyHASH_MODULUS - a else result + a
+1559 89 a = a - (_PyHASH_MODULUS - a) if a >= _PyHASH_MODULUS - a else a + a
+1561 90 b >>= 1
+1563 91 return result
+1567 94 def _hash_algorithm(numerator: int, denominator: int) -> int:
+1572 101 try:
+1575 102 dinv = pow(denominator, -1, _PyHASH_MODULUS)
+l 1573 1577
+1578 105 hash_ = _PyHASH_INF
+l 1578 1579
+1580 111 h = hash(abs(numerator))
+1581 112 hash_ = hash(h * dinv) if not _FIXED else _product(h, dinv)
+l 1580 1583
+1584 113 result = hash_ if numerator >= 0 else -hash_
+1585 114 return -2 if result == -1 else result
+1590 119 def _digits(s: str, i: int) -> int:
+1594 121 end = i
+1599 122 while end < len(s) and (s[end].isdecimal() or (s[end] == '_' and end > i and s[end - 1] != '_'
+1624 124 end += 1
+1626 125 return end
+1632 128 def _parse(text: str) -> "tuple[int, int] | None":
+1638 131 s = text.strip()
+1639 132 i = 1 if (s[:1] == '-' or s[:1] == '+') else 0
+1640 133 end = _digits(s, i)
+1641 134 num = s[i:end]
+1642 135 if not num and not (s[i:i + 1] == '.' and s[i + 1:i + 2].isdecimal()):
+1644 136 return None
+1646 137 numerator = int(num or '0')
+1648 138 denominator = 1
+1649 139 i = end
+1650 140 slash = i
+1651 141 while s[slash:slash + 1].isspace():
+1652 142 slash += 1
+1654 143 if s[slash:slash + 1] == '/':
+1655 144 i = slash + 1
+1656 145 while s[i:i + 1].isspace():
+1657 146 i += 1
+1659 147 end = _digits(s, i)
+1660 148 if end == i:
+1661 149 return None
+1663 150 denominator = int(s[i:end])
+1664 151 i = end
+1667 153 if s[i:i + 1] == '.':
+1668 154 i += 1
+1669 155 end = _digits(s, i)
+1670 156 decimal = s[i:end].replace('_', '')
+1671 157 if decimal:
+1672 158 scale = _power_of_10(len(decimal))
+1673 159 if _FIXED:
+1674 160 _room(numerator, scale)
+1677 161 numerator = numerator * scale + int(decimal)
+1679 162 denominator *= scale
+1682 163 i = end
+1684 164 if (s[i:i + 1] == 'e' or s[i:i + 1] == 'E'):
+1685 165 i += 1
+1686 166 minus = s[i:i + 1] == '-'
+1687 167 if (s[i:i + 1] == '-' or s[i:i + 1] == '+'):
+1688 168 i += 1
+1690 169 end = _digits(s, i)
+1691 170 if end == i or end != len(s):   # (before a large power is made)
+1692 171 return None
+1694 172 exp = int(s[i:end])
+1695 173 if minus:
+1696 174 scale = _power_of_10(exp)
+1697 175 if _FIXED:
+1698 176 _room(denominator, scale)
+1700 177 denominator *= scale
+1702 179 scale = _power_of_10(exp)
+1703 180 if _FIXED:
+1704 181 _room(numerator, scale)
+1706 182 numerator *= scale
+1708 183 i = end
+1711 184 if i != len(s):
+1712 185 return None
+1714 186 return (-numerator if s[:1] == '-' else numerator), denominator
+1732 191 def _round_to_exponent(n: int, d: int, exponent: int, no_neg_zero: bool = False) -> tuple[bool, int]:
+1737 205 if exponent >= 0:
+1738 206 scale = _power_of_10(exponent)
+1739 207 if _FIXED:
+1740 208 _room(d, scale)
+1742 209 d *= scale
+1744 211 scale = _power_of_10(-exponent)
+1745 212 if _FIXED:
+1746 213 _room(n, scale)
+1748 214 n *= scale
+1751 218 q, r = divmod(n + (d >> 1), d)
+1752 219 if r == 0 and d & 1 == 0:
+1753 220 q &= -2
+1756 222 sign = q < 0 if no_neg_zero else n < 0
+1757 223 return sign, abs(q)
+1775 226 def _round_to_figures(n: int, d: int, figures: int) -> tuple[bool, int, int]:
+1779 243 if n == 0:
+1780 244 return False, 0, 1 - figures
+1786 248 str_n, str_d = str(abs(n)), str(d)
+1790 249 m = len(str_n) - len(str_d) + (str_d <= str_n)
+1792 253 exponent = m - figures
+1793 254 sign, significand = _round_to_exponent(n, d, exponent)
+1800 258 if len(str(significand)) == figures + 1:
+1802 259 significand //= 10
+1803 260 exponent += 1
+1806 262 return sign, significand, exponent
+1811 265 def _number(s: str, i: int) -> int:
+1817 267 while i < len(s) and s[i] in '0123456789':
+1826 268 i += 1
+1828 269 return i
+1832 272 def _float_power(base: float, exponent: float) -> float:
+1840 273 if base < 0.0 and math.isfinite(base) and math.isfinite(exponent) and exponent != math.floor(exponent):
+1846 274 raise ValueError("a negative number to a fractional power is complex, which Snakehead does not have")
+1854 275 return float(base ** exponent)
+1860 295 def _one_of(spec: str, i: int, chars: str) -> str:
+1864 296 c = spec[i:i + 1]
+1865 297 return c if c and c in chars else ""
+1871 300 def _parse_spec(spec: str, of_float: bool) -> "_Spec | None":
+1875 303 match = _Spec()
+1876 304 i = 0
+1877 305 if len(spec) > 1 and spec[1] in '<>=^':
+1878 306 match.fill = spec[0]
+1879 307 match.align = spec[1]
+1880 308 i = 2
+1881 309 elif spec[:1] and spec[0] in '<>=^':
+1882 310 match.align = spec[0]
+1883 311 i = 1
+1885 312 match.sign = _one_of(spec, i, '-+ ')
+1886 313 i += len(match.sign)
+1887 314 if of_float:
+1888 315 match.no_neg_zero = _one_of(spec, i, 'z')
+1889 316 i += len(match.no_neg_zero)
+1891 319 match.alt = _one_of(spec, i, '#')
+1892 320 i += len(match.alt)
+1898 321 if of_float and spec[i:i + 1] == '0' and _number(spec, i) > i + 1:
+1901 324 match.zeropad = '0'
+1902 325 i += 1
+1905 326 end = _number(spec, i)
+1906 327 if not of_float and spec[i:i + 1] == '0':
+1907 330 end = i + 1
+1909 331 match.minimumwidth = spec[i:end]
+1910 332 i = end
+1911 333 match.thousands_sep = _one_of(spec, i, ',_')
+1912 334 i += len(match.thousands_sep)
+1913 335 if of_float:
+1914 336 if spec[i:i + 1] == '.':
+1915 337 i += 1
+1916 338 end = _number(spec, i)
+1917 339 match.precision = spec[i:end]
+1918 340 i = end
+1919 341 match.frac_separators = _one_of(spec, i, ',_')
+1920 342 i += len(match.frac_separators)
+1921 343 if not match.precision and not match.frac_separators:
+1922 344 return None
+1925 345 match.presentation_type = _one_of(spec, i, 'eEfFgG%')
+1926 346 if not match.presentation_type:
+1927 347 return None
+1929 348 i += 1
+1931 349 return match if i == len(spec) else None
+1939 352 def _coprime(numerator: int, denominator: int) -> "Fraction":
+1943 358 f = Fraction()
+1947 359 f._numerator = numerator
+1948 360 f._denominator = denominator
+1949 361 return f
+1954 432 def _add(a: "Fraction", b: "Fraction") -> "Fraction":
+1958 434 na, da = a._numerator, a._denominator
+1960 435 nb, db = b._numerator, b._denominator
+1965 436 g = math.gcd(da, db)
+1966 437 if _FIXED:
+1968 438 _room(na, db // g)
+1972 439 _room(nb, da // g)
+1976 440 _room(da // g, db)
+1980 441 if g == 1:
+1982 442 return _coprime(na * db + da * nb, da * db)
+1987 443 s = da // g
+1991 444 t = na * (db // g) + nb * s
+1994 445 g2 = math.gcd(t, g)
+1995 446 if g2 == 1:
+1997 447 return _coprime(t, s * db)
+2001 448 return _coprime(t // g2, s * (db // g2))
+2012 451 def _sub(a: "Fraction", b: "Fraction") -> "Fraction":
+2016 453 na, da = a._numerator, a._denominator
+2018 454 nb, db = b._numerator, b._denominator
+2023 455 g = math.gcd(da, db)
+2024 456 if _FIXED:
+2026 457 _room(na, db // g)
+2030 458 _room(nb, da // g)
+2034 459 _room(da // g, db)
+2038 460 if g == 1:
+2040 461 return _coprime(na * db - da * nb, da * db)
+2045 462 s = da // g
+2049 463 t = na * (db // g) - nb * s
+2052 464 g2 = math.gcd(t, g)
+2053 465 if g2 == 1:
+2055 466 return _coprime(t, s * db)
+2059 467 return _coprime(t // g2, s * (db // g2))
+2070 470 def _mul(a: "Fraction", b: "Fraction") -> "Fraction":
+2074 472 na, da = a._numerator, a._denominator
+2076 473 nb, db = b._numerator, b._denominator
+2080 474 g1 = math.gcd(na, db)
+2081 475 if g1 > 1:
+2082 476 na //= g1
+2083 477 db //= g1
+2085 478 g2 = math.gcd(nb, da)
+2086 479 if g2 > 1:
+2087 480 nb //= g2
+2088 481 da //= g2
+2090 482 if _FIXED:
+2091 483 _room(na, nb)
+2092 484 _room(db, da)
+2095 485 return _coprime(na * nb, db * da)
+2101 488 def _div(a: "Fraction", b: "Fraction") -> "Fraction":
+2105 491 nb, db = b._numerator, b._denominator
+2110 492 if nb == 0:
+2112 493 raise ZeroDivisionError('Fraction(%s, 0)' % db)
+2116 494 na, da = a._numerator, a._denominator
+2119 495 g1 = math.gcd(na, nb)
+2120 496 if g1 > 1:
+2121 497 na //= g1
+2122 498 nb //= g1
+2124 499 g2 = math.gcd(db, da)
+2125 500 if g2 > 1:
+2126 501 da //= g2
+2127 502 db //= g2
+2129 503 if _FIXED:
+2130 504 _room(na, db)
+2131 505 _room(nb, da)
+2133 506 n, d = na * db, nb * da
+2135 507 if d < 0:
+2137 508 n, d = -n, -d
+2142 509 return _coprime(n, d)
+2148 512 def _floordiv(a: "Fraction", b: "Fraction") -> int:
+2152 514 if _FIXED:
+2153 515 _room(a.numerator, b.denominator)
+2154 516 _room(a.denominator, b.numerator)
+2157 517 return (a.numerator * b.denominator) // (a.denominator * b.numerator)
+2165 520 def _divmod(a: "Fraction", b: "Fraction") -> "tuple[int, Fraction]":
+2169 522 if _FIXED:
+2170 523 _room(a.numerator, b.denominator)
+2171 524 _room(a.denominator, b.numerator)
+2172 525 _room(a.denominator, b.denominator)
+2174 526 da, db = a.denominator, b.denominator
+2179 527 div, n_mod = divmod(a.numerator * db, da * b.numerator)
+2183 528 return div, Fraction(n_mod, da * db)
+2193 531 def _mod(a: "Fraction", b: "Fraction") -> "Fraction":
+2197 533 if _FIXED:
+2198 534 _room(a.numerator, b.denominator)
+2199 535 _room(a.denominator, b.numerator)
+2200 536 _room(a.denominator, b.denominator)
+2202 537 da, db = a.denominator, b.denominator
+2205 538 return Fraction((a.numerator * db) % (b.numerator * da), da * db)
+2222 17 import math
+2228 31 _FIXED = sys.maxsize + 1 < 0
+2232 32 _INT_BITS = sys.maxsize.bit_length()
+2234 33 _INT_DIGITS = len(str(sys.maxsize)) - 1
+2237 77 _PyHASH_MODULUS = sys.maxsize >> 2 if sys.maxsize > 2147483647 else sys.maxsize
+2240 80 _PyHASH_INF = 314159
+2245 17 import math
+file divmod_reflected.cppm divmod_reflected.py
+55 7 class Mine:
+73 18 class Below(Decimal):
+file divmod_reflected.impl.cpp divmod_reflected.py
+30 8 def __init__(self, n: int) -> None:
+32 9 self.n = n
+36 11 def __divmod__(self, other: int) -> tuple[int, int]:
+38 12 return self.n, other
+42 14 def __rdivmod__(self, other: int | str) -> tuple[str, int]:
+47 15 return f"r{other}", self.n
+f 43 50 14 __rdivmod__
+53 22 def first() -> int:
+57 23 print("first")
+58 24 return 17
+f 54 59 22 first
+62 27 def second() -> Mine:
+66 28 print("second")
+67 29 return Mine(4)
+f 63 68 27 second
+71 3 from decimal import Decimal
+129 4 from fractions import Fraction
+133 32 print(divmod(Decimal(17), Decimal(5)), divmod(Decimal(17), 5), divmod(17, Decimal(5)), divmod(-17, Decimal(5)))
+181 33 print(divmod(Fraction(17, 2), Fraction(5, 3)), divmod(Fraction(17, 2), 5), divmod(17, Fraction(5, 3)))
+219 34 print(divmod(int(True), Fraction(5, 3)))
+230 35 print(divmod(Mine(3), 4), divmod(4, Mine(3)), divmod("a", Mine(3)))
+243 36 print(divmod(first(), second()))
+252 37 print(divmod(17, Below(5)), divmod(Below(17), Decimal(5)), divmod(Decimal(17), Below(5)))
+289 38 q, r = divmod(100, Decimal("7.5"))
+299 39 print(q + r)
+f 72 305 1 <module>
+309 3 from decimal import Decimal

@@ -216,6 +216,8 @@ struct Reader_ : Object {
 
     Any read(Any n);
 
+    Any read_bytes(Any n);
+
     SNK_SMALL Any read_number(Any n);
 
     Any read_size(Any n, Any what);
@@ -435,30 +437,30 @@ Any _not_decoded(Any line, Any start, Any end, Any why);
 // L586: def _truncated():
 SNK_SMALL Any _truncated();
 
-// L1131: def _raw_unicode_unescape(line):
+// L1137: def _raw_unicode_unescape(line):
 Any _raw_unicode_unescape(Any line);
 
-// L1169: def _escape_decode(s):
+// L1175: def _escape_decode(s):
 Any _escape_decode(Any s);
 
-// L1212: def _encode(s, encoding="utf-8", errors="strict"):
+// L1218: def _encode(s, encoding="utf-8", errors="strict"):
 Any _encode(Any s, Any encoding = py::box(str("utf-8")), Any errors = py::box(str("strict")));
 
-// L1245: def _held(x):
+// L1251: def _held(x):
 // Whether the items of x are in memory already
 Any _held(Any x);
 
-// L1250: def _call(func, args):
+// L1256: def _call(func, args):
 Any _call(Any func, Any args);
 
 }  // namespace snk::pickle
 
 export namespace snk::pickle {
 
-// L1288: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+// L1294: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
 bytes dumps(Any obj, Optional<Int> protocol = Optional<Int>{py::nothing}, bool fix_imports = true);
 
-// L1312: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
+// L1318: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
 //         "ASCII", errors: str = "strict") -> Any:
 // Read and return an object from the given pickle data.
 //
@@ -582,8 +584,8 @@ inline const py::dyn::ClassTable snk_dyn_Step_p_{&Step_::descriptor, snk_dyn_Ste
         6,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<Step_>(), a[0], a[1], a[2], a[3], a[4], a[5]))); }, "_Step.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<Step_>};
+        py::init_rooted(py::make<Step_>(), a[0], a[1], a[2], a[3], a[4], a[5]))); },
+        "_Step.__init__", 0, nullptr, 0, &py::dyn::clone_object<Step_>};
 inline const bool snk_dyn_Step_p_registered_ = py::dyn::register_class(&snk_dyn_Step_p_);
 
 // the names of class _Global for dynamic code (snakehead::dyn::ClassTable)
@@ -608,8 +610,8 @@ inline const py::dyn::ClassTable snk_dyn_Global_p_{&Global_::descriptor, snk_dyn
         snk_dyn_Global_p_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<Global_>(), a[0], a[1], a[2]))); }, "_Global.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Global_>};
+        py::init_rooted(py::make<Global_>(), a[0], a[1], a[2]))); }, "_Global.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<Global_>};
 inline const bool snk_dyn_Global_p_registered_ = py::dyn::register_class(&snk_dyn_Global_p_);
 
 // the names of class _Writer for dynamic code (snakehead::dyn::ClassTable)
@@ -722,8 +724,9 @@ inline const py::dyn::ClassTable snk_dyn_Writer_p_{&Writer_::descriptor, snk_dyn
         [](Object* o) -> Any* { return &static_cast<Writer_*>(o)->dyn_attrs_; },
         snk_dyn_Writer_p_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<Writer_>(), a[0], a[1]))); },
-        "_Writer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Writer_>};
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Writer_>(), a[0], a[1]))); }, "_Writer.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Writer_>};
 inline const bool snk_dyn_Writer_p_registered_ = py::dyn::register_class(&snk_dyn_Writer_p_);
 
 // the names of class _Reader for dynamic code (snakehead::dyn::ClassTable)
@@ -747,18 +750,19 @@ inline const py::dyn::Param snk_dyn_Reader_p_params0_[] =
         {"errors", 0, false}};
 inline const py::dyn::Param snk_dyn_Reader_p_params2_[] = {{"n", 0, false}};
 inline const py::dyn::Param snk_dyn_Reader_p_params3_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params4_[] = {{"n", 0, false}, {"what", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params5_[] = {{"least", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params10_[] = {{"n", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params11_[] = {{"op", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params23_[] = {{"value", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params45_[] = {{"x", 0, false}, {"items", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params50_[] = {{"x", 0, false}, {"items", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params61_[] =
+inline const py::dyn::Param snk_dyn_Reader_p_params4_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params5_[] = {{"n", 0, false}, {"what", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params6_[] = {{"least", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params11_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params12_[] = {{"op", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params24_[] = {{"value", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params46_[] = {{"x", 0, false}, {"items", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params51_[] = {{"x", 0, false}, {"items", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params62_[] =
         {{"module", 0, false}, {"name", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params67_[] =
+inline const py::dyn::Param snk_dyn_Reader_p_params68_[] =
         {{"what", 0, false}, {"args", 0, false}, {"kwargs", 0, false}};
-inline const py::dyn::Param snk_dyn_Reader_p_params71_[] = {{"n", 0, false}};
+inline const py::dyn::Param snk_dyn_Reader_p_params72_[] = {{"n", 0, false}};
 inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"__init__", snk_dyn_Reader_p_params0_, 4,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -769,13 +773,16 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"read", snk_dyn_Reader_p_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read(a[0]); }},
-    {"read_number", snk_dyn_Reader_p_params3_, 1,
+    {"read_bytes", snk_dyn_Reader_p_params3_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<Reader_*>(o)->read_bytes(a[0]); }},
+    {"read_number", snk_dyn_Reader_p_params4_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_number(a[0]); }},
-    {"read_size", snk_dyn_Reader_p_params4_, 2,
+    {"read_size", snk_dyn_Reader_p_params5_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_size(a[0], a[1]); }},
-    {"read_line", snk_dyn_Reader_p_params5_, 1,
+    {"read_line", snk_dyn_Reader_p_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->read_line(a[0]); }},
     {"underflow", nullptr, 0,
@@ -790,10 +797,10 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"pop_mark", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->pop_mark(); }},
-    {"make_tuple", snk_dyn_Reader_p_params10_, 1,
+    {"make_tuple", snk_dyn_Reader_p_params11_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->make_tuple(a[0]); return Any(); }},
-    {"other", snk_dyn_Reader_p_params11_, 1,
+    {"other", snk_dyn_Reader_p_params12_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Reader_*>(o)->other(a[0]);
         return Any(); }},
     {"load_proto", nullptr, 0,
@@ -829,7 +836,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_binfloat", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_binfloat(); return Any(); }},
-    {"push_string", snk_dyn_Reader_p_params23_, 1,
+    {"push_string", snk_dyn_Reader_p_params24_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->push_string(a[0]); return Any(); }},
     {"load_string", nullptr, 0,
@@ -895,7 +902,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_appends", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_appends(); return Any(); }},
-    {"add_items", snk_dyn_Reader_p_params45_, 2,
+    {"add_items", snk_dyn_Reader_p_params46_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->add_items(a[0], a[1]); return Any(); }},
     {"load_empty_dict", nullptr, 0,
@@ -910,7 +917,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_setitems", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_setitems(); return Any(); }},
-    {"set_items", snk_dyn_Reader_p_params50_, 2,
+    {"set_items", snk_dyn_Reader_p_params51_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->set_items(a[0], a[1]); return Any(); }},
     {"load_empty_set", nullptr, 0,
@@ -943,7 +950,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_long_binput", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_long_binput(); return Any(); }},
-    {"find_class", snk_dyn_Reader_p_params61_, 2,
+    {"find_class", snk_dyn_Reader_p_params62_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Reader_*>(o)->find_class(a[0], a[1]); }},
     {"load_global", nullptr, 0,
@@ -961,7 +968,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_newobj_ex", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_newobj_ex(); return Any(); }},
-    {"make_object", snk_dyn_Reader_p_params67_, 3,
+    {"make_object", snk_dyn_Reader_p_params68_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->make_object(a[0], a[1], a[2]); return Any(); }},
     {"load_inst", nullptr, 0,
@@ -973,7 +980,7 @@ inline const py::dyn::Method snk_dyn_Reader_p_methods_[] = {
     {"load_build", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->load_build(); return Any(); }},
-    {"extension", snk_dyn_Reader_p_params71_, 1,
+    {"extension", snk_dyn_Reader_p_params72_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<Reader_*>(o)->extension(a[0]); return Any(); }},
     {"load_ext1", nullptr, 0,
@@ -996,13 +1003,13 @@ inline const py::dyn::Param snk_dyn_Reader_p_init_[] =
         {{"data", 0, false}, {"fix_imports", 0, false}, {"encoding", 0, false},
         {"errors", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Reader_p_{&Reader_::descriptor, snk_dyn_Reader_p_fields_,
-        9, snk_dyn_Reader_p_methods_, 77, nullptr, 0,
+        9, snk_dyn_Reader_p_methods_, 78, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Reader_*>(o)->dyn_attrs_; },
         snk_dyn_Reader_p_init_, 4,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init(py::make<Reader_>(), a[0], a[1], a[2], a[3]))); }, "_Reader.__init__", 0, nullptr,
-        0, &py::dyn::clone_object<Reader_>};
+        py::init_rooted(py::make<Reader_>(), a[0], a[1], a[2], a[3]))); }, "_Reader.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<Reader_>};
 inline const bool snk_dyn_Reader_p_registered_ = py::dyn::register_class(&snk_dyn_Reader_p_);
 
 }  // namespace snk::pickle

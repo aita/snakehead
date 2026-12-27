@@ -1,0 +1,30 @@
+Source[str].get: noraise; noalloc
+Source[str].shut: noraise; noalloc
+Shape.area: noraise; noalloc
+Shape.drawn: noraise; noalloc
+Shape.sides: noraise; noalloc
+Half.twice: may raise NotImplementedError; noalloc
+Half.text: may raise NotImplementedError; may allocate: line 26 allocates a str
+Half.area: may raise NotImplementedError; noalloc
+Half.drawn: noraise; noalloc
+Half.sides: may raise NotImplementedError; noalloc
+Square.__init__: noraise; noalloc
+Square.area: noraise; noalloc
+Square.sides: noraise; noalloc
+Loud.drawn: noraise; noalloc
+Direct.__init__: noraise; noalloc
+Direct.drawn: noraise; noalloc
+Direct.area: noraise; noalloc
+Direct.sides: noraise; noalloc
+Some.__init__: noraise; noalloc
+Some.get: noraise; noalloc
+Some.shut: noraise; noalloc
+Words.both: may raise NotImplementedError; may allocate: line 82 allocates a str
+Words.get: may raise NotImplementedError; noalloc
+Words.shut: noraise; noalloc
+Fixed.get: noraise; noalloc
+total: noraise; may allocate: line 93 allocates a list
+through: may raise NotImplementedError; may allocate: line 98 calls Half.text, which allocates a str (line 26)
+main: may raise NotImplementedError; may allocate: line 103 allocates a Square object (it escapes: stored in a literal at line 103)
+$init: may raise NotImplementedError; may allocate: line 110 calls main, which allocates a Square object (it escapes: stored in a literal at line 103) (line 103)
+$start: may raise NotImplementedError; may allocate: line 110 calls $init, which calls main, which allocates a Square object (it escapes: stored in a literal at line 103) (line 103)

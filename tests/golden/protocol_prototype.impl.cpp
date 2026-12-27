@@ -75,6 +75,7 @@ void Car::trace_fields(py::Tracer&) const {}
 
 const py::GcType Car::gc_type{sizeof(Car), nullptr, nullptr, false, 0, &Car::descriptor};
 const py::Descriptor Car::descriptor{"Car", nullptr, &Car::gc_type, "__main__",
-        py::type_id("__main__", "Car"), py::Kind::Class, 0, py::object_offset_of<Car>};
+        py::type_id("__main__", "Car"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Car>};
 
 }  // namespace snk::protocol_prototype

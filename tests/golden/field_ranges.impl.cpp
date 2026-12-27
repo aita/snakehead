@@ -362,7 +362,7 @@ Int Constant::run(Int up)
     this->v *= std::int64_t{1099511627776};
     this->v = py::floordiv64(this->v, std::int64_t{274877906944});
     this->v += (up % 7).value();
-    this->v = (this->v < 0 ? Int(-this->v) : py::min_of<Int>(this->v, 1000000)).value();
+    this->v = this->v < 0 ? -this->v : py::min_of<Int>(this->v, 1000000).value();
     // L215: self.v += self.half() & 7
     std::int64_t old_1 = this->v;
     Int half_1 = half();
@@ -864,7 +864,7 @@ void Stopped::trace_fields(py::Tracer&) const {}
 const py::GcType Stopped::gc_type{sizeof(Stopped), &py::trace_object<Stopped>, nullptr, false, 0,
         &Stopped::descriptor};
 const py::Descriptor Stopped::descriptor{"Stopped", &Exception::descriptor, &Stopped::gc_type,
-        "__main__", py::type_id("__main__", "Stopped"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Stopped"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Stopped>, 2, py::ancestors<BaseException, Exception>};
 
 void Halfway::trace_fields(py::Tracer& t) const
@@ -903,8 +903,8 @@ void Below::trace_fields(py::Tracer& t) const
 const py::GcType Below::gc_type{sizeof(Below), &py::trace_object<Below>, Base::gc_type.finalize,
         false, 0, &Below::descriptor};
 const py::Descriptor Below::descriptor{"Below", &Base::descriptor, &Below::gc_type, "__main__",
-        py::type_id("__main__", "Below"), py::Kind::Class, 0, py::object_offset_of<Below>, 1,
-        py::ancestors<Base>};
+        py::type_id("__main__", "Below"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Below>, 1, py::ancestors<Base>};
 
 void Operations::trace_fields(py::Tracer& t) const
 {

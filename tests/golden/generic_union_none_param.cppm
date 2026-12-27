@@ -67,16 +67,16 @@ struct Node : Object {
 };
 
 // L8: def opt[T](x: T | None, d: T) -> T:
-template <class T> T opt(Optional<T> x, T d)
+template <class T> SNK_SMALL T opt(Optional<T> x, T d)
 {
     if (x == none) {
         return d;
     }
-    return *x;
+    return py::value_of<T>(x);
 }
 
 // L14: def lst[T](xs: list[T] | None, d: T) -> T:
-template <class T> T lst(Optional<list<T>> xs, T d)
+template <class T> SNK_SMALL T lst(Optional<list<T>> xs, T d)
 {
     if (xs == none || py::len(*xs) == 0) {
         return d;
@@ -88,18 +88,18 @@ template <class T> T lst(Optional<list<T>> xs, T d)
 SNK_SMALL Optional<Int> maybe(Int n);
 
 // L26: def first[T](x: T | None) -> T | None:
-template <class T> Optional<T> first(Optional<T> x)
+template <class T> SNK_SMALL Optional<T> first(Optional<T> x)
 {
     return x;
 }
 
 // L30: def later[T](d: T, x: T | None) -> T:
-template <class T> T later(T d, Optional<T> x)
+template <class T> SNK_SMALL T later(T d, Optional<T> x)
 {
     if (x == none) {
         return d;
     }
-    return *x;
+    return py::value_of<T>(x);
 }
 
 // L36: def is_or_s(n: int) -> int | str:

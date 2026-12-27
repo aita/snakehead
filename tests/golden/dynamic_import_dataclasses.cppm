@@ -126,7 +126,7 @@ inline const py::dyn::ClassTable snk_dyn_J_{&J::descriptor, snk_dyn_J_fields_, 2
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<J>(), a[0], a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<J>(), a[0], a1_))); },
         "J.__init__", 167, snk_dyn_J_data_, 2, &py::dyn::clone_object<J>};
 inline const bool snk_dyn_J_registered_ = py::dyn::register_class(&snk_dyn_J_);
 
@@ -148,7 +148,7 @@ inline const py::dyn::Param snk_dyn_E_init_[] =
 inline const py::dyn::ClassTable snk_dyn_E_{&E::descriptor, nullptr, 0, nullptr, 0,
         snk_dyn_E_attrs_, 2, nullptr, snk_dyn_E_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<E>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<E>(), a[0], a[1]))); },
         "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<E>};
 inline const bool snk_dyn_E_registered_ = py::dyn::register_class(&snk_dyn_E_);
 
@@ -170,7 +170,7 @@ inline const py::dyn::Param snk_dyn_I_init_[] =
 inline const py::dyn::ClassTable snk_dyn_I_{&I::descriptor, nullptr, 0, nullptr, 0,
         snk_dyn_I_attrs_, 2, nullptr, snk_dyn_I_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<I>(), a[0], a[1]))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<I>(), a[0], a[1]))); },
         "Enum.__init__", 0, nullptr, 0, &py::dyn::clone_object<I>};
 inline const bool snk_dyn_I_registered_ = py::dyn::register_class(&snk_dyn_I_);
 

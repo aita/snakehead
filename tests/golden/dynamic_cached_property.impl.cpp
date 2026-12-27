@@ -122,7 +122,7 @@ Any g(Any n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held14, (Any) v_1, (Any) v_2, (Any) held14_3, (Any) held14_4, (Any) held15,
+    SNK_ROOTS((Any) held14, (Any) v_1, (Any) held14_3, (Any) held14_4, (Any) held15,
             (Any) object_dict_1, (Any) held15_2);
 
     ::snk::_dyn_vars::snk_h_init();  SNK_GC();
@@ -134,9 +134,8 @@ void snk_h_top()
     // L14: print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
     Any held14 = dynamic_cached_property::a->v();  SNK_KEEP(held14); SNK_CHECK(14);
     Any v_1 = dynamic_cached_property::a->v();  SNK_KEEP(v_1); SNK_CHECK(14);
-    Any v_2 = dynamic_cached_property::a->v();  SNK_KEEP(v_2); SNK_CHECK(14);
-    bool held14_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {v_1, v_2}));
-            SNK_DROP(v_1, v_2); SNK_CHECK_GC(14);
+    Any v_2 = dynamic_cached_property::a->v();  SNK_CHECK(14);
+    bool held14_2 = py::dyn::is_same(v_1, v_2);  SNK_DROP(v_1); SNK_CHECK_GC(14);
     Any held14_3 = dynamic_cached_property::a->v();  SNK_KEEP(held14_3); SNK_CHECK(14);
     Any held14_4 = dynamic_cached_property::snk_u_Zudyncls_AZd_n;  SNK_KEEP(held14_4);
     py::print_in_turn(held14, held14_2, held14_3, held14_4);
@@ -194,7 +193,7 @@ void A::trace_fields(py::Tracer& t) const
 const py::GcType A::gc_type{sizeof(A), &py::trace_object<A>, nullptr, false, 0, &A::descriptor};
 const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
         py::type_id("__main__", "A"), py::Kind::Class,
-        py::DescFlags::closed | py::DescFlags::complete, py::object_offset_of<A>, 0, nullptr,
-        &A_table_};
+        py::DescFlags::identity_eq | py::DescFlags::closed | py::DescFlags::complete,
+        py::object_offset_of<A>, 0, nullptr, &A_table_};
 
 }  // namespace snk::dynamic_cached_property

@@ -7,7 +7,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | Path | What |
 |---|---|
 | `compiler/ocaml/src/syntax/` | hand-written lexer (indentation, f-strings), the parser polypact makes from `compiler/polypact/python.polypact` (`pygram.ml`, not to be edited), syntax tree, normalised dump; `ast_walk.ml`: the children of every node and the walkers on them (names a body assigns, what a definition refers to, the main guard, `__all__`, docstrings); `bigint.ml`: exact integers of any size, Python's rules (design note "Integers", task I3); `threads.ml`: the mode of a program that imports `threading`, and its `Thread(...)` calls made typed |
-| the other files of `compiler/ocaml/src/syntax/` | mostly rewrites of the tree right after the parse, one a file, explained at its top (`suspend.ml`, `ctxmgr.ml`, `iterclass.ml`, `nested.ml`, `mangle.ml`, `new_types.ml`, `old_generics.ml`, `overloads.ml`, `typing_forms.ml`, `exit_args.ml`, `implicit_import.ml`, `place.ml`); `cpython_warnings.ml`: what CPython reports as a SyntaxWarning, rejected; `ignores.ml`: the comments `# snakehead: ignore[TAG]`; `options.ml`: the table of the compiler's options, and the comment `# snakehead: OPTION, ...`; `int_mode.ml`: the size of `int`; `diag.ml`: errors with their places; `timing.ml`: the clock of `--timings` |
+| the other files of `compiler/ocaml/src/syntax/` | mostly rewrites of the tree right after the parse, one a file, explained at its top (`suspend.ml`, `ctxmgr.ml`, `iterclass.ml`, `nested.ml`, `local_classes.ml`, `function_attrs.ml`, `globals_read.ml`, `dyn_protocols.ml`, `coroutines.ml`, `module_stores.ml`, `mangle.ml`, `new_types.ml`, `old_generics.ml`, `overloads.ml`, `typing_forms.ml`, `exit_args.ml`, `implicit_import.ml`, `place.ml`); `cpython_warnings.ml`: what CPython reports as a SyntaxWarning, rejected; `ignores.ml`: the comments `# snakehead: ignore[TAG]`; `options.ml`: the table of the compiler's options, and the comment `# snakehead: OPTION, ...`; `int_mode.ml`: the size of `int`; `diag.ml`: errors with their places; `timing.ml`: the clock of `--timings` |
 | `compiler/ocaml/src/syntax/walrus.ml` | where an assignment expression may stand: CPython's errors of its scopes, and the places not supported yet |
 | `compiler/ocaml/src/syntax/read_params.ml` | parameters of `Iterable`, `Sequence` and `Mapping`: the function written once for each type they may be |
 | `compiler/ocaml/src/syntax/decorate.ml` | the program's own decorators, rewritten on the tree: as values, or written into the functions they decorate (types.md, "Decorators") |
@@ -20,6 +20,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/hold.ml` | once after the checker, in a program with `:=`: an operand that a later operand's `:=` would change is taken into a temporary, so that no analysis or lowering needs to know of the order |
 | `compiler/ocaml/src/semantic/passes.ml` | the passes after the checker, over the whole program in a stated order (`Passes.analyse`): generic functions whose instances have no end (`instances.ml`), definite assignment, the fields that may be read before they are set (`unset.ml`), raises and faults, escapes, the claims and the effect rules, side-effect levels, then the restrictions that depend on how the lowering writes C++ |
 | `compiler/ocaml/src/semantic/untyped.ml` | the warnings of the tag `untyped`: the names of dynamic code that inference leaves open, by their causes (`Anys.causes`), read after the checks and only when asked for |
+| `compiler/ocaml/src/semantic/hint_conflicts.ml` | dynamic code's values that cannot fit the hint they go to, by the flow of types: errors ([design/trust-hints.md](design/trust-hints.md), 1) |
 | `compiler/ocaml/src/semantic/unchecked.ml`, `tested.ml` | the warnings of the tag `unchecked-any`: the operations on an `Any` in the checked program, and where a tree has tested a name's type |
 | `compiler/ocaml/src/semantic/field_ranges.ml` | the int fields whose every value is a small int (62 bits), over the whole program (`docs/design/program-ranges.md`) |
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
@@ -45,7 +46,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
 | `compiler/ocaml/src/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/ocaml/src/semantic/infer.ml`, `implicit.ml` | type inference (types.md, "Inference") |
-| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `unreached.ml`, `early_reads.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, the variables read while a module's top runs, what typed code does with a list it is given, a typed module's Enums there |
+| `compiler/ocaml/src/semantic/dropped_hints.ml` | the hints of dynamic code that count as none, as their types cannot be made ([no-hints.md](no-hints.md)) |
+| `compiler/ocaml/src/semantic/flow.ml` | the flow of types over the whole program ([design/flow-types.md](design/flow-types.md)): the set of what each parameter, local, result, field and module variable can hold, found before the checker runs and without regard to the order of the definitions; the objects of a class used as a container kept apart by the place that makes them, in a second solving; what the object of an attribute or a call can be (`Flow.receiver`); the types it gives the names that the inference leaves `Any`, tried in loads of their own (`Front.load_program`) |
+| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `whose.ml`, `unreached.ml`, `early_reads.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, the variables read while a module's top runs, what typed code does with a list it is given, a typed module's Enums there |
 | `compiler/ocaml/src/semantic/callgraph.ml`, `runtime_calls.ml`, `settled.ml`, `facts.ml` | the call graph with its components and worklist; which methods the runtime calls on a value; answers about an expression remembered while the lowering runs; the facts a lowering reads ([build.md](build.md), "Timings") |
 | `compiler/ocaml/src/semantic/jobs_check.ml`, `pools.ml`, `thread_types.ml`, `thread_vars.ml` | what a job may reach; which kind of executor a program has; the classes and the module variables that no other thread reaches |
 | `compiler/ocaml/src/semantic/value_classes.ml` | which ordinary classes `build` holds by value, as the frozen dataclasses they could have been written as (docs/design/value-classes.md) |
@@ -188,6 +191,7 @@ compiles one program, or `snakehead build` one program per run):
 
 ```
 dune test                                           # compiler/ocaml/tests; hir: Hir.children reaches every HIR constructor;
+                                                    # type_equality: no = or List.mem of the compiler on HIR types (the .cmt files);
                                                     # wasm: a wasm fault report rewritten with the source map;
                                                     # cdef: snakehead.ffi's cdef grammar and build files;
                                                     # bigint: Syntax.Bigint against CPython's results
@@ -242,6 +246,10 @@ python tests/corpus_test.py --poison-freed          # the same with every freed 
 python tests/planted_test.py                        # --store-entry and --assert-ranges in one build: each finds a fault planted for it
 python tests/cpython_survey.py [--engine vm,cpp] [--only test_int]  # CPython 3.14's own test methods, one by one: a measure,
                                                     # not a pass or fail (docs/cpython-survey.md)
+python tests/typing_suite.py [--update]             # the conformance tests of python/typing through check, held against
+                                                    # tests/typing_suite.status (docs/typing-conformance.md)
+python tests/pypy_apptests.py [--update]           # PyPy's app-level tests, one a program, as dynamic code, held against
+                                                    # tests/pypy_apptests_vm.status, --engine cpp against _cpp.status (docs/pypy-apptests.md)
 python tests/debug_test.py                          # runtime/debug: gdb's and lldb's views of snakehead::Int on tests/debug/ints.py
 python3 tests/corpus_test.py --cc gcc [--cc gcc=PATH]  # GCC (Linux; the header form)
 python tests/corpus_test.py --store-entry           # with T7's store entry on (SNAKEHEAD_GC_STORE_ENTRY): a store that passes it
@@ -272,15 +280,24 @@ python tests/escape_forms_test.py [--update] [--build] [--programs]  # an object
                                                     # is held by nothing after its function, as CPython says (tests/escape_oracle.py)
 python tests/checks_test.py [--update]              # tests/checks: the list indexes that keep their bounds check, and why (--checks)
 python tests/types_lost.py [--suites]                # the programs without hints that lose every type for one error, and the error; checks_test holds the list
+python tests/check_counts_test.py [--update]        # how often a check loads a program and checks its statements again (SNAKEHEAD_CHECK_STATS=1): eleven programs, each with a bound
 python tests/opts_test.py [--update]                # tests/opts: each rewrite of the HIR, and each candidate left and why (--opts);
                                                     # --no-opt and its other forms; no verdict depends on them
 python tests/ranges_test.py [--update]              # tests/ranges: each int local's and expression's range, or why it has none (--ranges)
 python tests/marker_test.py [NAME ...]              # `# snakehead: dynamic` changes nothing in a program that compiles without it
+python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type that a name holds under CPython is outside the solver's set for it;
+                                                    # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
+                                                    # (design/flow-types.md)
+python tests/flow_random_test.py [--count N --seed S] [--cc] [--off]  # random built-in calls and operators whose values go through a field of several
+                                                    # types to names of one, against CPython: what the flow of types proves of them
 python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against
                                                     # CPython: on the VM, and N of them compiled; what differs or is refused is listed, and the lists only shrink
 python tests/dynamic_random_test.py [--seeds A:B] [--cpp]  # random programs without hints that mix types, against CPython
 python tests/typed_loops_random_test.py [--seeds A:B] [--cpp]  # random loops that the compiler writes twice, against CPython
 python tests/stored_methods_random_test.py [--seeds A:B] [--cpp]  # random classes whose methods the program stores over, against CPython
+python tests/whose_random_test.py [--seeds A:B] [--cpp]  # random classes whose attributes are used through values of no known class, against CPython
+python tests/class_proof_random_test.py [--seeds A:B] [--cpp]  # random programs that try to make a proof of an object's class wrong, against CPython
+python tests/generic_optional_random_test.py [--seeds A:B] [--vm]  # random generic functions over T | None, for a T that holds None and one that does not, against CPython
 python tests/relations_test.py [--update] [--fuzz N] [--seed S]  # tests/relations: the proofs about indexes (--checks, --relations); then
                                                     # every answer (indexes, divisors, counts, pop(), ranges) tested as CPython
                                                     # runs random programs with it, half as many with 64-bit ints that wrap
@@ -323,6 +340,7 @@ python tests/selfhost_test.py [--compiled]          # compiler/python/: the port
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
 python tests/test_command_test.py [--native | --vm] [--dev]  # snakehead test: each test's verdict as CPython's, or refused by name
+python tests/pytested_test.py [--native | --vm] [--dev]  # its pytest core: the same names, order and outcomes as the real pytest's
 python tests/border_test.py [--release] [--stress]  # a program compiled to C++ with the VM in it: values passed both ways
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
@@ -420,7 +438,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
   `snakehead.ffi`; and in the jobs `sample-*`, for MSVC, WebAssembly, GCC, the module form and the debug checks, the programs whose own files
   changed since the last green push, with a seventh of all, another one each push. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
-  of the long jobs (`TURN`). `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
+  of the long jobs (`TURN`). Three variants of the corpus (`WEEK`) are in the full set alone. `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
   at once. A push to another branch runs nothing unless its last commit asks.
 - **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`
   start `ci.yml` on the newest branch `0.N`: the turn after the last night's, and on Sundays `full`. By hand:
@@ -430,14 +448,17 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   fails if one run fails, and its summary says how many did.
 - **The results.** `CI result` is the run's: its summary lists each thing that failed once, with the jobs it failed in. `Release result` is there
   only in a run that has every job, and is what `tag.sh` asks for. `tests/ci_test.py` tests these rules.
-- **Results that carry over** (ci.py, "results that carry over"). On a push and for a release a job's part does not run where one with the same key passed
+- **Results that carry over** (ci.py, "results that carry over"). On a push, at night and for a release a job's part does not run where one with the same key passed
   in the last 14 days. The key is a digest of the commit's files but those that `UNSEEN` says the job cannot see (a new file is in every key), its commands and
   the runner's image. In the corpus jobs that do run, a program is left out whose own key has passed: its files, the C++ this compiler generates for it
   (`corpus_test.py --record`, `--passed`), and all that `UNSEEN_BY_PROGRAMS` does not name. A key that has failed too is carried only after a run of
-  the job with `x20` that passed. The nights and `full` carry nothing, and name what failed though its key had passed: either it is flaky, or the key misses an
+  the job with `x20` that passed. `full`, on Sundays, carries nothing, and names what failed though its key had passed: either it is flaky, or the key misses an
   input. `python .github/ci/ci.py verify "ubuntu24 VERSION" "win22 VERSION"` says for the commit at hand where each job has passed.
 - **The forms to distribute.** `ship-linux`, of the night's set, runs `build_kinds_test` and `pack_test` with one
   shvm. On Windows `build_kinds_test` runs `bytecode` and `bundle` with some of the VM's cases (`--vm-cases`), and of `vm_test` the REPL alone (`--repl`).
+- **Outside suites.** `typing_suite` runs on each push (in `programs-clang`), and with `pypy_apptests` in the night's `suites`; `pypy_apptests --engine cpp` in every third (`suites-cpp`). Their
+  files are fetched at a commit the tools name and kept in the CI's cache. Where that fetch fails a push skips the suite, with a warning
+  on the run (`--skip-unfetched`); the night's job, which a release has too, fails.
 - **By hand only.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run) is in no set: it runs where its name is asked for.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several

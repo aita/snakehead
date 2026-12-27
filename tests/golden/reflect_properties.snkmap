@@ -68,5 +68,6 @@ l 186 190
 192 87 print([f.name for f in reflect.fields(r)])
 202 88 for k, v in vars(r).items():
 214 89 print(k)
-f 136 218 1 <module>
-222 65 for o in [Rect(2.0, 3.0), Square(4.0)]:
+218 88 for k, v in vars(r).items():
+f 136 219 1 <module>
+223 65 for o in [Rect(2.0, 3.0), Square(4.0)]:

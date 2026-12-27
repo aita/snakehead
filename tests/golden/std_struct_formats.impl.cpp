@@ -238,16 +238,12 @@ void main()
             SNK_KEEP(part_struct_struct_7); SNK_DROP(part_struct_all); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_1 = part_struct_struct_7;
             SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_7);
-    SNK_TRY {
-        while (generator_1->next(item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
-            auto held_3 = item33_8;  SNK_KEEP(held_3);
-            auto& [a, b] = held_3;
-            py::print(a + b);  SNK_CHECK(34);
-        }
-                SNK_KEEP(item33_8);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, item33_8); SNK_CHECK(33);
+    while (generator_1->next(item33_8)) {  SNK_KEEP(item33_8); SNK_GC_POLL(33);
+        auto held_3 = item33_8;  SNK_KEEP(held_3);
+        auto& [a, b] = held_3;
+        py::print(a + b);  SNK_CHECK(34);
+    }
+            SNK_DROP(generator_1, item33_8); SNK_CHECK(33);
     // L35: print(unpack_from(">Hf", pack(">Hf", 7, 1.5)))
     bytearray part_struct_out_2 = bytearray::of_count(6);
             SNK_KEEP(part_struct_out_2); SNK_CHECK_GC(35);
@@ -470,23 +466,19 @@ void snk_h_top()
             SNK_KEEP(part_struct_struct_3); SNK_DROP(part_struct_all); SNK_GC();
     Iterator<std::pair<Int, Int>>* generator_1 = part_struct_struct_3;
             SNK_KEEP(generator_1); SNK_DROP(part_struct_struct_3);
-    SNK_TRY {
-        while (generator_1->next(item60_4)) {  SNK_KEEP(item60_4); SNK_GC_POLL(60);
-            // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
-            std::pair<Int, Int> values_1 = item60_4;
-            std_struct_formats::h = py::stored_global<Int>(values_1.first);
-            std_struct_formats::b = py::stored_global<Int>(values_1.second);
-            std_struct_formats::snk_h_set_h = true;
-            std_struct_formats::snk_h_set_b = true;
-            // L61: print(h, b)
-            Int h_1 = std_struct_formats::h;
-            Int b_1 = std_struct_formats::b;
-            py::print(h_1, b_1);  SNK_CHECK(61);
-        }
-                SNK_KEEP(item60_4);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_CHECK(60);
+    while (generator_1->next(item60_4)) {  SNK_KEEP(item60_4); SNK_GC_POLL(60);
+        // L60: for h, b in PAIR.iter_unpack(b"abcdef"):
+        std::pair<Int, Int> values_1 = item60_4;
+        std_struct_formats::h = py::stored_global<Int>(values_1.first);
+        std_struct_formats::b = py::stored_global<Int>(values_1.second);
+        std_struct_formats::snk_h_set_h = true;
+        std_struct_formats::snk_h_set_b = true;
+        // L61: print(h, b)
+        Int h_1 = std_struct_formats::h;
+        Int b_1 = std_struct_formats::b;
+        py::print(h_1, b_1);  SNK_CHECK(61);
+    }
+            SNK_KEEP(item60_4); SNK_CHECK(60);
 }
 
 // The module's initialisation (std_struct_formats.py's top): it runs once, at the first import of

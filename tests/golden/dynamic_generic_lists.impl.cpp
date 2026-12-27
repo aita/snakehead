@@ -35,43 +35,37 @@ SNK_SMALL void D::init_(Any xs)
     ::snk::random::Random* random_1 =
             py::init_rooted(py::make<::snk::random::Random>(), Optional<Int>{py::some, 3});
             SNK_KEEP(random_1); SNK_CHECK_GC(5);
-    this->r = py::stored<Any>(this, py::box(random_1));  SNK_DROP(random_1); SNK_GC();
+    this->r = random_1;
 }
 
 // L6: def pick(self):
 std::tuple<bool, bool, Int> D::pick()
 {
     SNK_DEF("pick", 6, std::tuple<bool, bool, Int>);
+    SNK_ROOTS(this, (Any) own_6_choice_Random_1, (Any) tmp_2, (list<Any>) own_6_sample_Random_1,
+            (Any) tmp_3, (Any) tmp_4, (list<Any>) own_7_choices_Random_1);
 
-    static constinit const py::dyn::Site site_choice_1{"choice"};
-    static constinit const py::dyn::Site site_choice_2{"choice"};
-    static constinit const py::dyn::Site site_sample_1{"sample"};
-    static constinit const py::dyn::Site site_sample_2{"sample"};
-    static constinit const py::dyn::Site site_choices_1{"choices"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11);
     // L6: return self.r.choice(self.xs) in self.xs, sorted(map(str, self.r.sample(self.xs, 2))) !=
     //         [], len(self.r.choices(self.xs, k=4))
-    Any tmp_1 = py::dyn::method_there(site_choice_1, this->r);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-    Any tmp_2 = py::dyn::callmethod(site_choice_2, tmp_1, {this->xs});
-            SNK_KEEP(tmp_2); SNK_CHECK(6);
-    bool tmp_3 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {tmp_2, this->xs}));
+    Any own_6_choice_Random_1 = this->r->snk_h_own_6_choice_Random(this->xs);
+            SNK_KEEP(own_6_choice_Random_1); SNK_CHECK_GC(6);
+    bool tmp_1 =
+            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {own_6_choice_Random_1, this->xs}));
             SNK_CHECK_GC(6);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(6);
-    Any tmp_5 = py::dyn::method_there(site_sample_1, this->r);  SNK_KEEP(tmp_5); SNK_CHECK(6);
-    Any tmp_6 = py::dyn::callmethod(site_sample_2, tmp_5, {this->xs, py::box(Int(2))});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(6);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "map", {tmp_4, tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(6);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_7});  SNK_KEEP(tmp_8); SNK_CHECK_GC(6);
-    bool tmp_9 = py::dyn::ne(tmp_8, py::box(list<Any>()));  SNK_CHECK_GC(6);
-    Any tmp_10 = py::dyn::method_there(site_choices_1, this->r);  SNK_KEEP(tmp_10); SNK_CHECK(6);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(36), "choices/k", {tmp_10, this->xs, py::box(Int(4))});
-            SNK_KEEP(tmp_11); SNK_DROP(tmp_1, tmp_10, tmp_2, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
+    list<Any> own_6_sample_Random_1 = this->r->snk_h_own_6_sample_Random(this->xs, 2);
+            SNK_KEEP(own_6_sample_Random_1); SNK_CHECK(6);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "map", {tmp_2, py::box(own_6_sample_Random_1)});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(6);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_3});
+            SNK_KEEP(tmp_4); SNK_DROP(own_6_choice_Random_1, own_6_sample_Random_1, tmp_2, tmp_3);
             SNK_CHECK_GC(6);
-    Int tmp_12 = py::dyn::len(tmp_11);  SNK_CHECK(6);
-    return {tmp_3, tmp_9, tmp_12};
+    bool tmp_5 = py::dyn::ne(tmp_4, py::box(list<Any>()));  SNK_DROP(tmp_4); SNK_CHECK_GC(6);
+    list<Any> own_7_choices_Random_1 =
+            this->r->snk_h_own_7_choices_Random(this->xs, Any(), Any(), 4);
+            SNK_KEEP(own_7_choices_Random_1); SNK_CHECK_GC(6);
+    return {tmp_1, tmp_5, py::len(own_7_choices_Random_1)};
 }
 
 // L7: def mix(self):
@@ -79,17 +73,16 @@ SNK_SMALL Any D::mix()
 {
     SNK_DEF("mix", 7, Any);
 
-    static constinit const py::dyn::Site site_shuffle_1{"shuffle"};
-    static constinit const py::dyn::Site site_shuffle_2{"shuffle"};
-            SNK_ROOTS(this, (Any) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3);
     // L7: self.r.shuffle(self.xs); return sorted(self.xs, key=str)
-    Any tmp_1 = py::dyn::method_there(site_shuffle_1, this->r);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
-    py::dyn::callmethod(site_shuffle_2, tmp_1, {this->xs});  SNK_CHECK(7);
+    ::snk::random::Random* self_1 = this->r;
+            SNK_ROOTS(this, self_1, (list<Any>) tmp_1, (Any) snk_u, (Any) tmp_2, (Any) tmp_3);
+    list<Any> tmp_1 = py::dyn::to_list(this->xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+    self_1->snk_h_own_7_shuffle_Random(tmp_1);  SNK_CHECK(7);
     Any snk_u = this->xs;  SNK_KEEP(snk_u);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("str"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(7);
+            SNK_KEEP(tmp_3); SNK_DROP(self_1, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(7);
     return tmp_3;
 }
 
@@ -97,11 +90,9 @@ SNK_SMALL Any D::mix()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((D*) d_1, (std::tuple<bool, bool, Int>) held8, (Any) held8_2, (Any) choice_1,
+            (D*) d_2);
 
-    static constinit const py::dyn::Site site_choice_1{"choice"};
-    static constinit const py::dyn::Site site_choice_2{"choice"};
-            SNK_ROOTS((D*) d_1, (std::tuple<bool, bool, Int>) held8, (Any) held8_2, (Any) choice_1,
-                    (D*) d_2);
     ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
     // L8: d = D([1, "a", None]); print(d.pick(), d.mix(), random.choice(d.xs) in d.xs)
@@ -122,10 +113,9 @@ void snk_h_top()
     D* d_2 = py::init_rooted(py::make<D>(), py::box(list<Any>{py::box(str("x"))}));
             SNK_KEEP(d_2); SNK_CHECK_GC(9);
     dynamic_generic_lists::k = py::stored_global<D*>(d_2);  SNK_DROP(d_2); SNK_CHECK(9);
-    Any tmp_1 = py::dyn::method_there(site_choice_1, dynamic_generic_lists::k->r);  SNK_CHECK(9);
-    Any tmp_2 = py::dyn::callmethod(site_choice_2, tmp_1, {dynamic_generic_lists::k->xs});
-            SNK_CHECK(9);
-    py::print(tmp_2);  SNK_CHECK_GC(9);
+    Any own_6_choice_Random_1 = dynamic_generic_lists::k->r->snk_h_own_6_choice_Random(
+            dynamic_generic_lists::k->xs);  SNK_CHECK(9);
+    py::print(own_6_choice_Random_1);  SNK_CHECK_GC(9);
 }
 
 // The module's initialisation (dynamic_generic_lists.py's top): it runs once, at the first import

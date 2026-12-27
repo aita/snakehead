@@ -206,8 +206,8 @@ void E::trace_fields(py::Tracer&) const {}
 
 const py::GcType E::gc_type{sizeof(E), &py::trace_object<E>, nullptr, false, 0, &E::descriptor};
 const py::Descriptor E::descriptor{"E", &Exception::descriptor, &E::gc_type, "__main__",
-        py::type_id("__main__", "E"), py::Kind::Class, 0, py::object_offset_of<E>, 2,
-        py::ancestors<BaseException, Exception>};
+        py::type_id("__main__", "E"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<E>, 2, py::ancestors<BaseException, Exception>};
 
 void F::trace_fields(py::Tracer& t) const
 {
@@ -217,8 +217,8 @@ void F::trace_fields(py::Tracer& t) const
 const py::GcType F::gc_type{sizeof(F), &py::trace_object<F>, E::gc_type.finalize, false, 0,
         &F::descriptor};
 const py::Descriptor F::descriptor{"F", &E::descriptor, &F::gc_type, "__main__",
-        py::type_id("__main__", "F"), py::Kind::Class, 0, py::object_offset_of<F>, 3,
-        py::ancestors<BaseException, Exception, E>};
+        py::type_id("__main__", "F"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<F>, 3, py::ancestors<BaseException, Exception, E>};
 
 void P::trace_fields(py::Tracer& t) const
 {
@@ -254,7 +254,7 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 }  // namespace snk::typing_self_more

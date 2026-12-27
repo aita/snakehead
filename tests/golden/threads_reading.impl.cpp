@@ -521,8 +521,9 @@ void Pieces::trace_fields(py::Tracer& t) const
 const py::GcType Pieces::gc_type{sizeof(Pieces), &py::trace_object<Pieces>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Pieces::descriptor};
 const py::Descriptor Pieces::descriptor{"Pieces", &::snk::threading::Thread::descriptor,
-        &Pieces::gc_type, "__main__", py::type_id("__main__", "Pieces"), py::Kind::Class, 0,
-        py::object_offset_of<Pieces>, 1, py::ancestors<::snk::threading::Thread>};
+        &Pieces::gc_type, "__main__", py::type_id("__main__", "Pieces"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pieces>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 void Appends::trace_fields(py::Tracer& t) const
 {
@@ -534,8 +535,9 @@ void Appends::trace_fields(py::Tracer& t) const
 const py::GcType Appends::gc_type{sizeof(Appends), &py::trace_object<Appends>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Appends::descriptor};
 const py::Descriptor Appends::descriptor{"Appends", &::snk::threading::Thread::descriptor,
-        &Appends::gc_type, "__main__", py::type_id("__main__", "Appends"), py::Kind::Class, 0,
-        py::object_offset_of<Appends>, 1, py::ancestors<::snk::threading::Thread>};
+        &Appends::gc_type, "__main__", py::type_id("__main__", "Appends"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Appends>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 void Waits::trace_fields(py::Tracer& t) const
 {
@@ -547,7 +549,8 @@ void Waits::trace_fields(py::Tracer& t) const
 const py::GcType Waits::gc_type{sizeof(Waits), &py::trace_object<Waits>,
         ::snk::threading::Thread::gc_type.finalize, false, 0, &Waits::descriptor};
 const py::Descriptor Waits::descriptor{"Waits", &::snk::threading::Thread::descriptor,
-        &Waits::gc_type, "__main__", py::type_id("__main__", "Waits"), py::Kind::Class, 0,
-        py::object_offset_of<Waits>, 1, py::ancestors<::snk::threading::Thread>};
+        &Waits::gc_type, "__main__", py::type_id("__main__", "Waits"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Waits>, 1,
+        py::ancestors<::snk::threading::Thread>};
 
 }  // namespace snk::threads_reading

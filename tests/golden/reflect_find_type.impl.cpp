@@ -256,13 +256,14 @@ void Echo::trace_fields(py::Tracer& t) const
 const py::GcType Echo::gc_type{sizeof(Echo), &py::trace_object<Echo>, Plugin::gc_type.finalize,
         false, 0, &Echo::descriptor};
 const py::Descriptor Echo::descriptor{"Echo", &Plugin::descriptor, &Echo::gc_type, "__main__",
-        py::type_id("__main__", "Echo"), py::Kind::Class, 0, py::object_offset_of<Echo>, 1,
-        py::ancestors<Plugin>};
+        py::type_id("__main__", "Echo"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Echo>, 1, py::ancestors<Plugin>};
 
 void Other::trace_fields(py::Tracer&) const {}
 
 const py::GcType Other::gc_type{sizeof(Other), nullptr, nullptr, false, 0, &Other::descriptor};
 const py::Descriptor Other::descriptor{"Other", nullptr, &Other::gc_type, "__main__",
-        py::type_id("__main__", "Other"), py::Kind::Class, 0, py::object_offset_of<Other>};
+        py::type_id("__main__", "Other"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Other>};
 
 }  // namespace snk::reflect_find_type

@@ -20,11 +20,19 @@ generic_constrained.py: exit 0
   verified inference: 10 functions typed by it, 0 outside its slice (the compiler's inference)
 joins.py: exit 0
   verified inference: 9 functions typed by it, 0 outside its slice (the compiler's inference)
+list_from_itself.py: exit 0
+  verified inference: 3 functions typed by it, 0 outside its slice (the compiler's inference)
 made_later.py: exit 0
   verified inference: 6 functions typed by it, 0 outside its slice (the compiler's inference)
 module_vars.py: exit 0
   verified inference: 5 functions typed by it, 1 outside its slice (the compiler's inference)
 optional.py: exit 0
   verified inference: 8 functions typed by it, 0 outside its slice (the compiler's inference)
+packed_arguments.py: exit 0
+  verified inference: 0 functions typed by it, 0 outside its slice (the compiler's inference)
+recursion.py: exit 0
+  verified inference: 14 functions typed by it, 0 outside its slice (the compiler's inference)
+type_parameter_names.py: exit 0
+  verified inference: 18 functions typed by it, 0 outside its slice (the compiler's inference)
 union_field.py: exit 0
   verified inference: 1 function typed by it, 0 outside its slice (the compiler's inference)

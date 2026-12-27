@@ -1,0 +1,19 @@
+snakehead-sourcemap 1
+file class_constant_defaults.cppm class_constant_defaults.py
+28 4 class Walk:
+49 20 class Below(Walk):
+file class_constant_defaults.impl.cpp class_constant_defaults.py
+26 10 def pick(self, xs: list[str], how: int = FIRST) -> str:
+31 11 return xs[how]
+f 27 34 10 pick
+37 13 def last(self, xs: list[str], *, how: int = LAST) -> str:
+42 14 return xs[how]
+f 38 45 13 last
+48 16 def scale(self, n: float, by: float = RATIO, more: int = WHERE) -> float:
+53 17 return n * by + more
+f 49 56 16 scale
+59 24 w = Walk()
+68 25 print(w.pick(["a", "b", "c"]), w.pick(["a", "b", "c"], Walk.LAST), w.last(["a", "b", "c"]), w.scale(3.0))
+75 26 print(Below().pick(["a", "b"]), Below.FIRST)
+f 60 78 1 <module>
+82 24 w = Walk()

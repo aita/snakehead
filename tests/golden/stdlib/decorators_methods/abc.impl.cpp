@@ -38,6 +38,7 @@ void ABC::trace_fields(py::Tracer&) const {}
 
 const py::GcType ABC::gc_type{sizeof(ABC), nullptr, nullptr, false, 0, &ABC::descriptor};
 const py::Descriptor ABC::descriptor{"abc.ABC", nullptr, &ABC::gc_type, "abc",
-        py::type_id("abc", "ABC"), py::Kind::Class, 0, py::object_offset_of<ABC>};
+        py::type_id("abc", "ABC"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<ABC>};
 
 }  // namespace snk::abc

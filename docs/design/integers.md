@@ -473,6 +473,7 @@ still to be accepted.
 | a local | its range (2.5), cut by the facts in force (2.4) |
 | a parameter, a field, an element, a dict value, a call's result of plain `int`; an `int` out of an `Any` or a union; `int()`, `round()`, `sum()`, `hash()`, `divmod()`, `list.index()` and every other built-in not in this table | none (rule 4) |
 | `ord(c)` | `[0, 0x10FFFF]` |
+| `b[i]` of a `bytes` or a `bytearray` | `[0, 255]` (held tagged: the read gives an `Int`) |
 
 ### 2.3 Operations (rule 2)
 
@@ -675,6 +676,11 @@ toward 0 and never past it, so they are not counted: 0 joins the hull of the bas
 instead. Both keep the argument above: every value `v` takes lies between the hull's ends
 (with 0) and those ends widened by the `+=` and `-=` that ran before it.
 
+**One way, without a count.** Where every `+=` and `-=` of `v` moves it up (`e` not negative, for `-=` not positive), `v` is never below
+the hull of its other definitions, however often they run; its upper end is that of the hull of all its definitions as the last
+walk gives them, where `v` had no range and the facts in force at each step cut it. So `i = 0; while i < n: i += 1` has the
+range `[0, hi(n)]`, and `j = 1000; while j > 0: j -= 7`, the other way round, `[-6, 1000]`. Where rule 3 gives a range as well, `v` is in both.
+
 ### 2.7 Held as a machine integer; the small range
 
 For the generated code, an `int` expression with a range is held in a machine integer:
@@ -689,7 +695,9 @@ without a range it is the tagged word. Three refinements:
   selected, which could be a bool if an `int` held one (section 1, rule 5, not built): `max(0, min(x, 1))` of `x == True`
   prints `True` in CPython. A local is held as a machine integer
   when it has a range and every one of its definitions is; this is settled after the ranges,
-  by clearing locals until nothing changes.
+  by clearing locals until nothing changes. A definition that only copies a tagged int of the small range (a read of
+  another local, an item of a `bytes`) does not decide it, where another definition is one: `y = x; y += 1` in a loop
+  holds `y` in a register, for one shift at the copy.
 - **An operation is done in the width of its result**: operands are widened to it (a tagged
   operand of `x & 0xFF` or `x % 10` goes to a runtime function that takes the word and returns
   a machine integer; neither allocates).

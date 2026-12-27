@@ -45,13 +45,14 @@ let typecode (x : expr) =
 
 (* What gives an array its items: bytes as they are (a bytes or a bytearray), a list of the
    element's type, another array *)
-type source = Items of expr | Raw of expr | Array of expr
+type source = Items of expr | Raw of expr | Array of expr | Unknown of expr   (* (dynamic code's: an Any) *)
 
 let source (chk : chk) what elt (a : A.expr) =
   let x = to_c_double a (fun () -> into_ Hinted (fun () -> as_seq (chk ~expected:(TList elt) a))) in
-  no_any x ("passing it to " ^ what);
+  if not (dynamic_now ()) then no_any x ("passing it to " ^ what);
   match x.ty with
   | TBytes | TByteArray -> Raw x
+  | t when dynamic_now () && not (match t with TArray t | TList t -> equal_ty t elt | _ -> false) -> Unknown (to_any a.loc x)
   | TArray t when equal_ty t elt -> Array x
   | TList t when equal_ty t elt -> Items x
   | _ -> error a.loc "%s takes an iterable of %s, not %s" what (ty_name elt) (ty_name x.ty)
@@ -59,8 +60,11 @@ let source (chk : chk) what elt (a : A.expr) =
 (* array(typecode[, initializer]) *)
 let construct (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
   if kws <> [] then error loc "array.array() takes no keyword arguments";
+  let code_known (x : expr) = match x.e with Str _ | Const _ | Widen _ -> true | _ -> false in
   let make code init =
-    let c = typecode (chk code) in
+    let known = chk code in
+    if dynamic_now () && not (code_known known) then dyn "builtin:array" TAny loc (List.map (to_any loc) (known :: Option.to_list (Option.map chk init))) else
+    let c = typecode known in
     let elt = element code.A.loc c in
     let targs = Printf.sprintf "<%s, '%s'>" (if elt = TInt then "snakehead::Int" else "double") c in
     let mk name fails xs = op ~allocates:makes ~fails ~targs loc (TArray elt) name xs in
@@ -70,7 +74,8 @@ let construct (chk : chk) loc (args : A.expr list) (kws : A.keyword list) =
       match source chk "array.array()" elt a with
       | Raw x -> mk "of_bytes" true [ x ]
       | Items x -> mk "of_list" true [ x ]
-      | Array x -> mk "of_array" true [ x ]) in
+      | Array x -> mk "of_array" true [ x ]
+      | Unknown x -> dyn_to loc ~target:(TArray elt) (dyn "builtin:array" TAny loc [ Hir.mk (Str c) TStr loc; x ])) in
   match args with
   | [ code ] -> make code None
   | [ code; init ] -> make code (Some init)
@@ -82,6 +87,9 @@ let int_arg (chk : chk) what (a : A.expr) =
   expect_ty a.loc ~target:TInt x
 
 let value (chk : chk) elt (a : A.expr) = to_c_double a (fun () -> into_ Hinted (fun () -> expect_ty a.loc ~target:elt (chk ~expected:elt a)))   (* (an array converts, as CPython's) *)
+
+(* A method of an array given an Any: the runtime's own, on the array itself *)
+let dynamically loc (b : expr) attr xs = { (dyn ("callmethod:" ^ attr) TAny loc (to_any loc b :: xs)) with loc }
 
 (* A method of an array [b] of [elt]s *)
 let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : A.keyword list) =
@@ -95,6 +103,7 @@ let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : 
     match source chk what elt a with
     | Items x -> call ~allocates:grows ~writes:true TNone [ x ]
     | Array x -> op ~allocates:grows ~writes:true loc TNone "extend_array" [ b; x ]
+    | Unknown x -> dynamically loc b attr [ x ]
     | Raw x when elt = TInt -> op ~allocates:grows ~writes:true loc TNone "extend_ints" [ b; Bytes_check.to_list loc x ]
     | Raw _ -> error a.loc "%s of an array[float] takes an iterable of floats: frombytes() takes the bytes of the items" what)
   | "insert", [ i; x ] -> call ~allocates:grows ~writes:true TNone [ int i; value x ]
@@ -110,6 +119,7 @@ let method_call (chk : chk) loc (b : expr) elt attr (args : A.expr list) (kws : 
   | "fromlist", [ a ] -> (
     match source chk what elt a with
     | Items x -> op ~allocates:grows ~writes:true loc TNone "extend" [ b; x ]
+    | Unknown x -> dynamically loc b attr [ x ]
     | _ -> error a.loc "%s takes a list" what)
   | ("append" | "extend" | "insert" | "pop" | "remove" | "index" | "count" | "reverse" | "byteswap" | "clear" | "tolist" | "tobytes" | "frombytes" | "fromlist"), _ ->
     error loc "%s does not take %d argument(s)" what (List.length args)

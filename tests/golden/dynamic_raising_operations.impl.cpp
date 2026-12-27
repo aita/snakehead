@@ -19,8 +19,8 @@ import snakehead;
 namespace snk::dynamic_raising_operations {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Iterator, py::KeyError, py::ValueError, py::fn, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_raising_operations.py";
 
@@ -349,15 +349,13 @@ void b4(Any x)
 {
     SNK_DEF("b4", 47, void);
 
-    Any i;  SNK_ROOTS(x, i, (Iterator<Any>*) tmp_1, (Iterator<Any>*) generator_1);
+    Any i;  SNK_ROOTS(i, (py::dyn::Loop) loop_1);
     // L48: for i in x: raise KeyError("wrong")
-    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {x}));
-            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(48);
-    Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(48);
+    py::dyn::Loop loop_1 = py::dyn::loop(x);  SNK_KEEP(loop_1); SNK_CHECK_GC(48);
+    while (loop_1.next(i)) {  SNK_KEEP(i); SNK_GC_POLL(48);
         SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong"))), 48);
     }
-            SNK_DROP(generator_1, i); SNK_CHECK(48);
+            SNK_DROP(i, loop_1); SNK_CHECK_GC(48);
     // L49: raise KeyError("wrong2")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("wrong2"))), 49);
 }
@@ -1142,6 +1140,8 @@ void B::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(B, "B", "__main__");
+const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, nullptr, false, 0, &B::descriptor};
+const py::Descriptor B::descriptor{"B", nullptr, &B::gc_type, "__main__",
+        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>};
 
 }  // namespace snk::dynamic_raising_operations

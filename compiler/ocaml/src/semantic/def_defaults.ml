@@ -20,7 +20,9 @@ let is_hidden n = String.starts_with ~prefix:Syntax.Made.default n
 (* The defaults of names and operators found to read a variable: file, line, column. Lifetime: one
    program. *)
 let computed : (string * int * int, unit) Hashtbl.t = Hashtbl.create 8
-let reset ~again = if not again then Hashtbl.reset computed
+(* ([standard], of a file: Class_consts.reset) *)
+let reset ~again ~standard =
+  if not again then Hashtbl.filter_map_inplace (fun (file, _, _) () -> if standard file then Some () else None) computed
 
 let place (loc : A.loc) = (!Syntax.Diag.file, loc.line, loc.col)
 
@@ -41,6 +43,27 @@ let literal (d : A.expr) = match d.desc with
   | A.UnaryOp (A.USub, { desc = A.Constant (A.Int s); _ }) -> Int64.of_string_opt s <> None
   | A.UnaryOp (A.USub, { desc = A.Constant (A.Float _); _ }) -> true
   | _ -> false
+
+(* A class body whose methods' defaults read its own constants, `def next(self, how=FIRST)` below `FIRST = 0`: the value written
+   there, which the name has when the def runs. (Of a number, a str, a bool or None; a default that reads another of the
+   body's names is refused: Decl.) *)
+let own_constants (body : A.stmt list) =
+  let known : (string, A.expr) Hashtbl.t = Hashtbl.create 8 in
+  let default (d : A.expr) = match d.desc with
+    | A.Name n -> (match Hashtbl.find_opt known n with Some v -> { v with loc = d.loc } | None -> d)
+    | _ -> d in
+  List.map (fun (s : A.stmt) ->
+      let s = match s.s with
+        | A.FunctionDef f ->
+          let a = f.fargs in
+          { s with s = A.FunctionDef { f with fargs = { a with defaults = List.map default a.defaults; kw_defaults = List.map (Option.map default) a.kw_defaults } } }
+        | _ -> s in
+      Hashtbl.iter (fun n () -> Hashtbl.remove known n) (W.assigned_names [ s ]);
+      List.iter (Hashtbl.remove known) (W.other_bindings [ s ]);
+      (match s.s with
+       | (A.Assign ([ { desc = A.Name n; _ } ], v) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _)) when literal v -> Hashtbl.replace known n v
+       | _ -> ());
+      s) body
 
 (* [inferred]: the types of names without hints are looked for (not those of a dynamic module whose names are
    all Anys) *)
@@ -85,6 +108,7 @@ let module_ ~const_shape ~dynamic ~inferred (m : A.module_) : A.module_ =
           let f = args [] (names f.type_params) out f in
           List.rev ({ s with s = A.FunctionDef f } :: !out)
         | A.ClassDef c ->
+          let c = { c with cbody = own_constants c.cbody } in
           let own = Hashtbl.create 8 in
           List.iter (fun n -> Hashtbl.replace own n ()) (W.other_bindings c.cbody);
           Hashtbl.iter (fun n () -> Hashtbl.replace own n ()) (W.assigned_names c.cbody);

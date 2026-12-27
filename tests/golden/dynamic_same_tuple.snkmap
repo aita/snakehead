@@ -1,0 +1,23 @@
+snakehead-sourcemap 1
+file dynamic_same_tuple.cppm dynamic_same_tuple.py
+31 16 P = namedtuple("P", "x y")
+g 85
+86 16 P = namedtuple("P", "x y")
+file dynamic_same_tuple.impl.cpp dynamic_same_tuple.py
+36 16 P = namedtuple("P", "x y")
+f 37 48 16 __repr__
+51 6 def same(a, n, lo, hi, step, b):
+58 7 return a * n is a, n * a is a, a[lo:hi:step] is a, tuple(a) is a, a + b is a, b + a is a
+f 52 79 6 same
+82 0 
+99 10 a = (1, 2, 3)
+102 11 e = ()
+104 12 z = a[3:]
+109 13 print(a*1 is a, a[:] is a, a+() is a, ()+a is a, 1*a is a, a[0:] is a, a[0:3] is a, a[::1] is a, tuple(a) is a, a*True is a, z*5 is z)
+145 14 print(a[1:] is a, a*2 is a, a+a is a, a[::-1] is a, a[::-1], a*2, a+(4,), a*0, a*-1)
+171 15 print(same((4, 5), 1, 0, 9, None, ()), same((4, 5), 2, 0, 1, 1, (6,)), same((4, 5), True, None, None, 1, ()), same((4,), 1, None, None, -1, ()))
+186 16 P = namedtuple("P", "x y")
+189 17 p = P(1, 2)
+193 18 print(p*1 is p, p[:] is p, p+() is p, p*1, p[:], type(p*1).__name__, type(p[:]).__name__, type(p+()).__name__, type(()+p).__name__)
+f 83 229 1 <module>
+233 0 

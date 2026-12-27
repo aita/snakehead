@@ -169,7 +169,7 @@ inline const py::dyn::ClassTable snk_dyn_Bag_{&Bag::descriptor, snk_dyn_Bag_fiel
         [](Object* o) -> Any* { return &static_cast<Bag*>(o)->dyn_attrs_; }, snk_dyn_Bag_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_list(a[0]);
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Bag>(), a0_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Bag>(), a0_))); },
         "Bag.__init__", 0, nullptr, 0, &py::dyn::clone_object<Bag>};
 inline const bool snk_dyn_Bag_registered_ = py::dyn::register_class(&snk_dyn_Bag_);
 
@@ -197,8 +197,9 @@ inline const py::dyn::ClassTable snk_dyn_Row_{&Row::descriptor, snk_dyn_Row_fiel
         const auto a2_ = (py::dyn::missing(a[2])
         ? static_cast<tuple_of<Any>>(dynamic_bare_hints::snk_u_Zudyndef_RowZd_where)
         : py::dyn::to_tuple(a[2])); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Row>(), a0_, a[1], a2_))); },
-        "Row.__init__", 131, snk_dyn_Row_data_, 3, &py::dyn::clone_object<Row>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Row>(), a0_, a[1], a2_))); }, "Row.__init__", 131,
+        snk_dyn_Row_data_, 3, &py::dyn::clone_object<Row>};
 inline const bool snk_dyn_Row_registered_ = py::dyn::register_class(&snk_dyn_Row_);
 
 // the names of class Point for dynamic code (snakehead::dyn::ClassTable)
@@ -234,7 +235,7 @@ inline const py::dyn::ClassTable snk_dyn_Point_{&Point::descriptor, snk_dyn_Poin
         snk_dyn_Point_methods_, 2, snk_dyn_Point_attrs_, 1, nullptr, snk_dyn_Point_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
         const auto a1_ = py::dyn::to_list(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Point>(), a0_, a1_))); },
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Point>(), a0_, a1_))); },
         "Point.__new__", 51, snk_dyn_Point_data_, 2, &py::dyn::clone_object<Point>};
 inline const bool snk_dyn_Point_registered_ = py::dyn::register_class(&snk_dyn_Point_);
 

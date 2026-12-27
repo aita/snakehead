@@ -541,14 +541,10 @@ void main()
     //          print("count", v)
     Iterator<Int>* result_1 = c(Int(3));  SNK_KEEP(result_1); SNK_DROP(c); SNK_CHECK_GC(79);
     Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
-    SNK_TRY {
-        while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(79);
-            py::print("count", v);  SNK_CHECK(80);
-        }
-                SNK_KEEP(v);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(79);
+    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(79);
+        py::print("count", v);  SNK_CHECK(80);
+    }
+            SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK(79);
     generator_nested::outer(list<str>{"x", "y"});  SNK_CHECK(81);
     generator_nested::averages();  SNK_CHECK(82);
 }

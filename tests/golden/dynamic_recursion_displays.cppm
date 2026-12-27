@@ -65,7 +65,7 @@ Optional<Int> last(Int n, Optional<Int> best);
 list<Any> mixed(Int n, list<Any> out_);
 
 // L33: def pairs(n, d):
-Any pairs(Any n, Any d);
+Any pairs(Int n, Any d);
 
 // dynamic_recursion_displays.py's top, which the initialisation runs.
 void snk_h_top();

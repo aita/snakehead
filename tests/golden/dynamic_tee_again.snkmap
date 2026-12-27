@@ -1,0 +1,91 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+55 430 class _TeeData[T]:
+93 455 def reader(self) -> Iterator[T]:
+133 456 i = 0
+137 457 while self.fill(i):
+142 458 yield self.values[i]
+151 459 i += 1
+196 434 def __init__(self, it: Iterator[T]) -> None:
+198 435 self.it = it
+199 436 self.values: list[T] = []
+200 437 self.done = False
+201 438 self.running = False
+205 440 def fill(self, i: int) -> bool:
+209 441 while len(self.values) <= i and not self.done:
+210 442 if self.running:
+212 443 raise RuntimeError("cannot re-enter the tee iterator")
+215 444 self.running = True
+217 445 try:
+219 446 got = _take(self.it)
+l 218 221
+222 448 self.running = False
+l 222 223
+224 449 if len(got) == 0:
+225 450 self.done = True
+227 452 self.values.append(got[0])
+231 453 return i < len(self.values)
+235 455 def reader(self) -> Iterator[T]:
+241 42 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+243 43 return items
+247 376 def _take[T](it: Iterator[T]) -> list[T]:
+254 377 for x in it:
+256 378 return [x]
+259 379 return []
+268 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
+275 408 if n < 0:
+277 409 raise ValueError("n must be >= 0")
+279 410 its: list[Iterator[T]] = []
+280 411 if n > 0:
+281 412 it = iter(iterable)
+282 413 reader = _TeeData(it).reader()
+284 415 copy = _copied(it, reader)
+285 416 its.append(reader if copy is None else copy)
+290 417 for _ in range(n - 1):
+303 418 more = _copied(its[0], reader)
+306 419 if more is not None:
+307 420 its.append(more)
+313 418 more = _copied(its[0], reader)
+316 419 if more is not None:
+317 420 its.append(more)
+324 421 return _as_tuple(*its)
+334 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+336 427 return None
+file itertools.impl.cpp ../../stdlib/itertools.py
+file dynamic_tee_again.cppm dynamic_tee_again.py
+30 8 def counted(log: list[int]) -> Iterator[int]:
+file dynamic_tee_again.impl.cpp dynamic_tee_again.py
+41 9 for i in range(4):
+48 10 log.append(i)
+50 11 yield i * 10
+c 32 58 8 counted
+85 14 def main() -> None:
+104 15 a = tee("xyz", 1)[0]
+110 16 t = tee(a)
+112 17 b, c = t[0], t[1]
+119 18 print(next(a), next(b), next(c))
+124 19 d = tee(b, 1)[0]
+129 20 print(list(d), next(b), list(a), list(b), list(c), list(d))
+167 21 log: list[int] = []
+168 22 u = tee(counted(log), 3)
+171 23 print(next(u[0]), next(u[0]), next(u[1]), log)
+179 24 v = tee(u[1])
+181 25 print(list(v[1]), list(u[2]), list(u[1]), list(u[0]), list(v[0]), log)
+223 26 print(len(tee("ab", 0)), next(tee(a, 1)[0], "end"))
+234 27 for x in tee([1.5, 2.5])[0]:
+241 28 print(x)
+243 27 for x in tee([1.5, 2.5])[0]:
+f 86 244 14 main
+247 34 def drawn(xs):
+256 35 p, q = tee(iter(xs))
+275 36 next(p)
+276 37 r, s = tee(p)
+293 38 print(next(p), next(r), list(s), list(q), list(p), list(r))
+f 248 306 34 drawn
+309 5 from itertools import tee
+313 31 main()
+315 41 drawn([1, "two", 3.0, None])
+319 42 drawn(range(4))
+323 43 drawn({"a": 1, "b": 2, "c": 3})
+f 310 328 1 <module>
+332 5 from itertools import tee

@@ -2,8 +2,8 @@ snakehead-interface 1
 module dynamic_nested_class_names (dynamic_nested_class_names.py)
 imports _enum
 class Outer.Item.Deep: heap
-  field v: Any
-  def __init__(v: Any) -> None: noalloc; escapes v
+  field v: int
+  def __init__(v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error; may allocate; escapes v
 class Outer.Item: heap dataclass
   field k: int
   field n: int
@@ -19,4 +19,4 @@ def attempt(f: Callable[[], Any]) -> None: may raise UnicodeEncodeError, ValueEr
 def main() -> None: may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Outer.Error, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface ddbf7941cc9b377b06f57ec22162dd9d
+cpp-interface 1f235e3f7ab904f51dce4235070430e8

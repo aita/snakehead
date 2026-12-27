@@ -361,6 +361,7 @@ struct Named : Object {
     explicit Named(Int& x);
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Named, stored as a Named (type erasure): its functions call the object's
@@ -373,6 +374,8 @@ struct Named_of final : Named {
     explicit Named_of(T obj);
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -570,7 +573,7 @@ struct each final : Generator<Counted*, py::NoneType, py::NoneType> {
 };
 
 // L229: def pick(a: T, b: T) -> T:
-template <class T> T pick(T a, T b)
+template <class T> SNK_SMALL T pick(T a, T b)
 {
     return a;
 }
@@ -579,7 +582,7 @@ template <class T> T pick(T a, T b)
 SNK_SMALL void set_x(Stored* o, Int x);
 
 // L243: def named(o: Named) -> int:
-template <Named_protocol Named_o> Int named(Named_o o)
+template <Named_protocol Named_o> SNK_SMALL Int named(Named_o o)
 {
     SNK_DEF("named", 243, Int);
 

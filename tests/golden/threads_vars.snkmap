@@ -95,14 +95,14 @@ file threads_vars.cppm threads_vars.py
 59 54 class Below(Base):
 69 60 class Key:
 100 86 class Holder:
-158 95 class Dog:
-168 100 class Worker:
-181 109 class Runs(Thread):
-246 159 def speaks(s: Speaks) -> None:
-251 160 say(s.speak())
-f 247 253 159 speaks
-259 172 xs.sort(key=lambda x: x * len(BY_KEY))
-275 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
+161 95 class Dog:
+171 100 class Worker:
+184 109 class Runs(Thread):
+249 159 def speaks(s: Speaks) -> None:
+254 160 say(s.speak())
+f 250 256 159 speaks
+262 172 xs.sort(key=lambda x: x * len(BY_KEY))
+278 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
 file threads_vars.impl.cpp threads_vars.py
 28 10 def __init__(self, text: str) -> None:
 30 11 self.text = text

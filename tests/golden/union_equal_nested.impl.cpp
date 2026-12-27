@@ -213,6 +213,8 @@ void R::trace_fields(py::Tracer& t) const
     py::trace(t, this->w);
 }
 
-SNK_CLASS_TABLES(R, "R", "__main__");
+const py::GcType R::gc_type{sizeof(R), &py::trace_object<R>, nullptr, false, 0, &R::descriptor};
+const py::Descriptor R::descriptor{"R", nullptr, &R::gc_type, "__main__",
+        py::type_id("__main__", "R"), py::Kind::Class, 0, py::object_offset_of<R>};
 
 }  // namespace snk::union_equal_nested

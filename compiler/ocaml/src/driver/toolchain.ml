@@ -346,12 +346,13 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       (* none yet, or a cache without a PATH (cut short when the disk was full): take it again *)
       let bat = match vcvars () with Some b -> b | None -> failwith "MSVC not found (vswhere / vcvars64.bat)" in
       mkdir_p build_dir;
-      let script = Filename.concat build_dir "msvc_env.bat" in
+      (* (not in the build directory: cmd splits a path at a "=", which its name may have) *)
+      let script = Filename.temp_file "snakehead_msvc_env" ".bat" in
       write_file script (Printf.sprintf "@call \"%s\" >nul 2>nul\r\n@set\r\n" bat);
       (* cmd reads a forward slash as the start of an option: give it a Windows path *)
       let abs = if Filename.is_relative script then Filename.concat (Sys.getcwd ()) script else script in
       let win = String.map (fun c -> if c = '/' then '\\' else c) abs in
-      let out = capture "cmd" [ "/c"; win ] in
+      let out = Fun.protect ~finally:(fun () -> try Sys.remove script with Sys_error _ -> ()) (fun () -> capture "cmd" [ "/c"; win ]) in
       let lines = List.filter (fun l -> String.contains l '=')
           (List.map (fun l -> String.trim l) (String.split_on_char '\n' out)) in
       (* cache only an environment with a PATH: a failed capture is not kept; written beside
@@ -564,6 +565,53 @@ let c_program_step ?(trace = false) t ~cflags ~libs ~deps src exe =
     { prog = cl; args = [ "/nologo"; "/w"; "/TC" ] @ cflags @ [ "/sourceDependencies"; deps; src; "/Fe" ^ exe; "/Fo" ^ exe ^ ".obj"; "/link" ] @ libs;
       env = Some env; quiet = true }
 
+(* What -march=native stands for in [asked], which the compiler [driver] printed for -###: the processor and the
+   instructions that its own compiler proper is given (clang's -cc1 line: -target-cpu, -target-feature,
+   -tune-cpu; GCC's cc1plus: its -m options). None where no such line is there. *)
+let native_cpu asked =
+  let words line = List.filter_map (fun w ->
+      let w = String.concat "" (String.split_on_char '"' w) in if w = "" then None else Some w) (String.split_on_char ' ' line) in
+  let of_line ws =
+    if List.mem "-cc1" ws then
+      let rec go = function
+        | ("-target-cpu" | "-target-feature" | "-tune-cpu" as o) :: v :: rest -> o :: v :: go rest
+        | _ :: rest -> go rest
+        | [] -> [] in
+      go ws
+    else match ws with
+      | p :: rest when String.starts_with ~prefix:"cc1" (Filename.basename p) -> List.filter (String.starts_with ~prefix:"-m") rest
+      | _ -> [] in
+  match List.concat_map (fun l -> of_line (words l)) (String.split_on_char '\n' asked) with
+  | [] -> None
+  | cpu -> Some (String.concat " " cpu)
+
+let native_cpus : (string, string) Hashtbl.t = Hashtbl.create 1
+
+(* [driver] asked once in the process which processor this is (nothing is kept on disk: a cache, or a container,
+   may be on another machine the next time). An answer that cannot be read is one that no other build shares. *)
+let ask_native driver =
+  match Hashtbl.find_opt native_cpus driver with
+  | Some cpu -> cpu
+  | None ->
+    let args = [| driver; "-march=native"; "-x"; "c++"; "-E"; Filename.null; "-###" |] in
+    let out, inp, err = Unix.open_process_args_full driver args (Unix.environment ()) in
+    close_out inp;
+    let said = In_channel.input_all err in
+    ignore (In_channel.input_all out);
+    ignore (Unix.close_process_full (out, inp, err));
+    let cpu = match native_cpu said with
+      | Some c -> c
+      | None -> Printf.sprintf "unknown %d %.6f" (Unix.getpid ()) (Unix.gettimeofday ()) in
+    Hashtbl.add native_cpus driver cpu;
+    cpu
+
+(* What a cache key holds beside the flags for --cpu native, whose flag is the same word on every machine: the
+   processor it stands for. Nothing, and no process, for any other build. *)
+let cpu_key t =
+  match (t.cpu, t.kind, t.profile) with
+  | Some "native", (Clang c | Gcc c), Release -> [ "native=" ^ ask_native c ]
+  | _ -> []
+
 (* What decides how [compile] compiles a unit, besides the unit and the include paths: an
    object built with other flags (another profile, link-time optimisation or not, debug
    information or not, the debug checks or not, SNAKEHEAD_CLANG_FLAGS) is not reused. *)
@@ -572,7 +620,7 @@ let flags_key t =
   String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
                        "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else ""); profile_name t.profile;
-                       "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ extra_clang_flags ())
+                       "lto=" ^ string_of_bool (lto t) ] @ opt_flags t @ cpu_key t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
    lists them, those under its INCLUDE are left out, but with [system]). *)
@@ -817,7 +865,7 @@ let link ?cache t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe
    links again. The objects and the executable stand for themselves, not by path. *)
 let link_flags_key ?as_needed t ~libraries ~undefined =
   let prog, _, _, args = link_command ?as_needed t ~libraries ~undefined [ "<objects>" ] "<exe>" in
-  String.concat "\n" [ "link"; t.name; prog; String.concat " " args ]
+  String.concat "\n" ([ "link"; t.name; prog; String.concat " " args ] @ cpu_key t)
 
 (* A runtime module whose entities are attached to the global module (snakehead.cppm, with
    clang 19 and 20): a host header that includes the runtime's headers declares the same entities

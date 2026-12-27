@@ -33,10 +33,8 @@ ROOT = HERE.parent
 SNAKEHEAD = ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"
 FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
-NARROWED = "a None where the class that inference found is expected is a TypeError at once, another than the later AttributeError"
 # (in both back ends)
 GAPS = {
-    **dict.fromkeys(("cases/narrowed_none_attribute", "cases/nonlocal_narrowed"), NARROWED),
     "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
     "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
@@ -45,6 +43,8 @@ GAPS = {
     "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
     "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
+    "cases/generator_made_for_loop": "a generator that a function without hints returns is closed later (docs/differences.md)",
+    "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
 # (on the VM alone)
 ONLY_VM = {
@@ -57,6 +57,7 @@ COMPILED = {
     "cases/recursion_limit_deep": UNION_FIELD,
     "cases/std_sqlite3": "Cursor.execute() called by dynamic code runs on the VM alone yet",
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
+    "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_top_targets": "range() past 64 bits is an OverflowError yet",
     "cases/threads_whole_reads": "a set or a dict that takes the elements of another one while other threads read it (docs/differences.md)",
 }
@@ -78,7 +79,6 @@ INIT_VAR = "a dataclass's InitVar, whose type __post_init__ must repeat"
 TYPING_VALUE = "a type written as a value: typing's names, a class in a class"
 CLASS_ATTRIBUTE = "a class attribute whose use needs its declaration"
 REFUSED: dict[str, str] = {
-    **dict.fromkeys(("cases/protocol_bases", "cases/protocol_property"), "a class with two bases, which without hints are no Protocols"),
     **dict.fromkeys((
         "cases/memoryview_bytes", "cases/memoryview_cast", "cases/mmap_unix", "cases/std_mmap",
         "cases/threads_memoryview", "cases/threads_mmap", "cases/threads_views_released"), MEMORYVIEW),
@@ -92,7 +92,7 @@ REFUSED: dict[str, str] = {
         "cases/generic_constrained_closure", "cases/generic_constrained_collected",
         "cases/generic_constrained_shapes", "cases/generic_hashed", "cases/generic_optional_param",
         "cases/generic_param_unions", "cases/generic_protocol_bound", "cases/generic_recursion",
-        "cases/hashable_listed", "cases/init_dispatch_more", "cases/isinstance_generic",
+        "cases/hashable_listed", "cases/init_dispatch_more", "cases/init_fields_in_branches", "cases/isinstance_generic",
         "cases/isinstance_generic_below", "cases/overload_methods",
         "cases/special_methods_generic",
         "cases/std_collections_more", "cases/std_queue", "cases/std_re_threads",
@@ -102,19 +102,20 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/decorators_exit", "cases/decorators_methods", "cases/decorators_methods_overrides",
         "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
-        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
         "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
-        "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads", "cases/protocol_two_ways",
-        "cases/std_array", "cases/std_csv_sniffer", "cases/std_itertools",
+        "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
+        "cases/std_csv_sniffer", "cases/std_itertools",
         "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
-        "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array", "cases/traceback_field",
+        "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
     **dict.fromkeys((
-        "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/type_statement"), NEVER),
+        "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/if_covers_every_value",
+        "cases/type_statement"), NEVER),
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
     **dict.fromkeys((
@@ -132,6 +133,10 @@ REFUSED: dict[str, str] = {
     "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
+    "cases/empty_constructors": "`...` as a value",
+    "cases/generator_kept_elsewhere": "next() of a generator expression",
+    **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/generic_optional_generators", "cases/generic_optional_none",
+                     "cases/protocol_generic", "cases/protocol_left_out", "vm/cases/generic_optional_none"), GENERIC),
 }
 # (read by CPython when the program runs)
 FIELDS = {"NamedTuple", "TypedDict", "Protocol"}

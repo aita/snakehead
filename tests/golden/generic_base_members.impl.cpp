@@ -260,7 +260,7 @@ void IntBox::trace_fields(py::Tracer& t) const
 const py::GcType IntBox::gc_type{sizeof(IntBox), &py::trace_object<IntBox>,
         Box<Int>::gc_type.finalize, false, 0, &IntBox::descriptor};
 const py::Descriptor IntBox::descriptor{"IntBox", &Box<Int>::descriptor, &IntBox::gc_type,
-        "__main__", py::type_id("__main__", "IntBox"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "IntBox"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IntBox>, 1, py::ancestors<Box<Int>>};
 
 void Late::trace_fields(py::Tracer& t) const
@@ -273,8 +273,8 @@ void Late::trace_fields(py::Tracer& t) const
 const py::GcType Late::gc_type{sizeof(Late), &py::trace_object<Late>, Box<Int>::gc_type.finalize,
         false, 0, &Late::descriptor};
 const py::Descriptor Late::descriptor{"Late", &Box<Int>::descriptor, &Late::gc_type, "__main__",
-        py::type_id("__main__", "Late"), py::Kind::Class, 0, py::object_offset_of<Late>, 1,
-        py::ancestors<Box<Int>>};
+        py::type_id("__main__", "Late"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Late>, 1, py::ancestors<Box<Int>>};
 
 void Text::trace_fields(py::Tracer& t) const
 {
@@ -284,7 +284,7 @@ void Text::trace_fields(py::Tracer& t) const
 const py::GcType Text::gc_type{sizeof(Text), &py::trace_object<Text>, Below<str>::gc_type.finalize,
         false, 0, &Text::descriptor};
 const py::Descriptor Text::descriptor{"Text", &Below<str>::descriptor, &Text::gc_type, "__main__",
-        py::type_id("__main__", "Text"), py::Kind::Class, 0, py::object_offset_of<Text>, 2,
-        py::ancestors<Box<str>, Below<str>>};
+        py::type_id("__main__", "Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text>, 2, py::ancestors<Box<str>, Below<str>>};
 
 }  // namespace snk::generic_base_members

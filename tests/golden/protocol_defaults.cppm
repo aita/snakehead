@@ -37,6 +37,7 @@ struct Pr : Object {
     virtual Int named(Int a, Int b, Int c) = 0;
 
     virtual Object* snk_object_() const = 0;   // the object it was made from
+    virtual int snk_equal_(Object* other, bool right) const = 0;   // (snakehead::object_equal)
 };
 
 // a T that conforms to Pr, stored as a Pr (type erasure): its functions call the object's
@@ -53,6 +54,8 @@ struct Pr_of final : Pr {
     Int named(Int a, Int b, Int c) override;
 
     Object* snk_object_() const override { return py::proto_object(obj); }
+    int snk_equal_(Object* other, bool right) const override {
+             return py::object_equal(static_cast<T>(obj), other, right); }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -119,7 +122,7 @@ inline A* ac{};
 inline list<Pr*> xs = list<Pr*>::of_object(nullptr);
 
 // L24: def run(p: Pr) -> int:
-template <Pr_protocol Pr_p> Int run(Pr_p p)
+template <Pr_protocol Pr_p> SNK_SMALL Int run(Pr_p p)
 {
     SNK_DEF("run", 24, Int);
 
@@ -131,7 +134,7 @@ template <Pr_protocol Pr_p> Int run(Pr_p p)
 }
 
 // L28: def bound[T: Pr](p: T) -> int:
-template <class T> Int bound(T p)
+template <class T> SNK_SMALL Int bound(T p)
 {
     SNK_DEF("bound", 28, Int);
 

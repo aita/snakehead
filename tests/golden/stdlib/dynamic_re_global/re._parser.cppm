@@ -493,7 +493,7 @@ inline const py::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn_Item_f
         ? Optional<list<Int>>(std::monostate{}) : Optional<list<Int>>(py::dyn::to_list_int(o));
         }(v); })); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init(py::make<Item>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
+        py::init_rooted(py::make<Item>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
         "Item.__init__", 0, nullptr, 0, &py::dyn::clone_object<Item>};
 inline const bool snk_dyn_Item_registered_ = py::dyn::register_class(&snk_dyn_Item_);
 
@@ -502,9 +502,13 @@ inline const py::dyn::Field snk_dyn_State_fields_[] = {
     {"flags", [](Object* o) -> Any { return py::box(static_cast<State*>(o)->flags); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<State*>(o)->flags = py::stored<Int>(o, x); }, true},
-    {"groupdict",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'groupdict' of a 'State'"), Any(); }, nullptr},
+    {"groupdict", [](Object* o) -> Any { return py::dyn::boxed(static_cast<State*>(o)->groupdict);
+        },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<str, Int>(v, "dict[str, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> str { return py::dyn::to_str(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<State*>(o)->groupdict = py::stored<dict<str, Int>>(o, x); }},
     {"groupwidths_lo",
         [](Object* o) -> Any { return py::dyn::box_list(static_cast<State*>(o)->groupwidths_lo,
         "list[int]"); },
@@ -530,8 +534,12 @@ inline const py::dyn::Field snk_dyn_State_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<State*>(o)->lookbehindgroups = py::stored<Int>(o, x); }, true},
     {"grouprefpos",
-        [](Object*) -> Any { return py::dyn::not_supported(
-        "reading the attribute 'grouprefpos' of a 'State'"), Any(); }, nullptr},
+        [](Object* o) -> Any { return py::dyn::boxed(static_cast<State*>(o)->grouprefpos); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::to_dict_by<Int, Int>(v, "dict[int, int]", py::dyn::Given::Keep,
+        [](const Any& x) -> Int { return py::dyn::to_int(x); },
+        [](const Any& x) -> Int { return py::dyn::to_int(x); }); if (py::raised()) return;
+        static_cast<State*>(o)->grouprefpos = py::stored<dict<Int, Int>>(o, x); }},
 };
 inline const py::dyn::Param snk_dyn_State_params2_[] = {{"name", 0, false}};
 inline const py::dyn::Param snk_dyn_State_params3_[] = {{"gid", 0, false}, {"p", 0, false}};
@@ -567,7 +575,7 @@ inline const py::dyn::Method snk_dyn_State_methods_[] = {
 inline const py::dyn::ClassTable snk_dyn_State_{&State::descriptor, snk_dyn_State_fields_, 6,
         snk_dyn_State_methods_, 6, nullptr, 0, nullptr, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<State>()))); },
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<State>()))); },
         "State.__init__", 0, nullptr, 0, &py::dyn::clone_object<State>};
 inline const bool snk_dyn_State_registered_ = py::dyn::register_class(&snk_dyn_State_);
 
@@ -628,8 +636,9 @@ inline const py::dyn::ClassTable snk_dyn_SubPattern_{&SubPattern::descriptor,
          return py::dyn::to_list_by<Item*>(v, "list[Item]",
         [](const Any& x) -> Item* { return py::dyn::to_object<Item>(x, false); }); });
         if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<SubPattern>(), a0_, a1_))); },
-        "SubPattern.__init__", 0, nullptr, 0, &py::dyn::clone_object<SubPattern>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<SubPattern>(), a0_, a1_))); }, "SubPattern.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<SubPattern>};
 inline const bool snk_dyn_SubPattern_registered_ = py::dyn::register_class(&snk_dyn_SubPattern_);
 
 // the names of class Tokenizer for dynamic code (snakehead::dyn::ClassTable)
@@ -715,8 +724,9 @@ inline const py::dyn::ClassTable snk_dyn_Tokenizer_{&Tokenizer::descriptor,
         snk_dyn_Tokenizer_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
         const auto a1_ = py::dyn::to_bool(a[1]); if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init(py::make<Tokenizer>(), a0_, a1_))); },
-        "Tokenizer.__init__", 0, nullptr, 0, &py::dyn::clone_object<Tokenizer>};
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Tokenizer>(), a0_, a1_))); }, "Tokenizer.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Tokenizer>};
 inline const bool snk_dyn_Tokenizer_registered_ = py::dyn::register_class(&snk_dyn_Tokenizer_);
 
 }  // namespace snk::re::_parser

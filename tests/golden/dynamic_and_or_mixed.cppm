@@ -17,20 +17,18 @@ import snakehead;
 namespace snk::dynamic_and_or_mixed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::str;
+using py::Any, py::Optional, py::str;
 
 }  // namespace snk::dynamic_and_or_mixed
 
 export namespace snk::dynamic_and_or_mixed {
 
 inline Any a{};
-inline Any b{};
 inline Any c{};
 inline Any _dyn_a_30_0{};
 inline bool snk_h_set_Zudyn_a_30_0{};
 inline bool snk_h_set_a{};
-inline Optional<double> _dyn_b_31_4 = Optional<double>{std::monostate{}};
-inline bool snk_h_set_Zudyn_b_31_4{};
+inline Optional<double> b = Optional<double>{std::monostate{}};
 inline bool snk_h_set_b{};
 inline Any _dyn_c_32_8{};
 inline bool snk_h_set_Zudyn_c_32_8{};
@@ -46,16 +44,15 @@ Any both(Any a, Any b, Any c);
 Any either(Any a, Any b, Any c);
 
 // L19: def nested(a, b, c, d):
-Any nested(Any a, Any b, Any c, Int d);
+Any nested(Any a, Any b, Any c, Any d);
 
 // L26: def kind(o):
-Any kind(Any o);
+bool kind(Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, a);
-    py::trace(tracer, b);
     py::trace(tracer, c);
     py::trace(tracer, _dyn_a_30_0);
     py::trace(tracer, _dyn_c_32_8);

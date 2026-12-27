@@ -78,6 +78,7 @@ void main()
             }
         }
     }
+            SNK_CHECK(15);
     // L22: print(pickle.dumps((1, "a", b"c"), protocol=2), pickle.dumps("text", 0))
     bytes dumps_1 = ::snk::pickle::dumps(
             py::box(std::tuple<Int, str, bytes>{1, "a", py::bytes_literal<"c">()}),

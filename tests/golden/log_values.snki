@@ -30,7 +30,7 @@ def anys() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may 
 def exceptions() -> None: may raise RecursionError, KeyboardInterrupt, TypeError; may allocate
 def cycles() -> None: may raise TypeError, KeyboardInterrupt, RecursionError; may allocate
 def linked(e: ValueError, cause: ValueError) -> None: may raise RecursionError; noalloc; escapes e, cause
-def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, RuntimeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
+def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, TypeError, KeyboardInterrupt, RecursionError, OverflowError, ZeroDivisionError; may allocate
 def $init() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError; may allocate
 def $start() -> None: may raise ValueError, OverflowError, ZeroDivisionError, IndexError, TypeError, KeyError, RecursionError, RuntimeError, KeyboardInterrupt; may allocate
 cpp-interface 9ec84c8b35a8ef37ada11c6a56e93f01

@@ -39,28 +39,28 @@ struct Box : Object {
     list<T> history{};
 
     // L10: def __init__(self, item: T) -> None:
-    void init_(T item);
+    SNK_SMALL void init_(T item);
 
     // L14: def get(self) -> T:
-    T get();
+    SNK_SMALL T get();
 
     // L17: def put(self, item: T) -> None:
-    void put(T item);
+    SNK_SMALL void put(T item);
 
     // L21: def apply(self, f: Callable[[T], T]) -> None:
-    void apply(fn<T(T)> f);
+    SNK_SMALL void apply(fn<T(T)> f);
 
     // L24: def pair_with[U](self, other: U) -> tuple[T, U]:
-    template <class U> std::pair<T, U> pair_with(U other) { return {this->item, other}; }
+    template <class U> SNK_SMALL std::pair<T, U> pair_with(U other) { return {this->item, other}; }
 
     // L27: def copy(self) -> "Box[T]":
-    Box<T>* copy();
+    SNK_SMALL Box<T>* copy();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L10: def __init__(self, item: T) -> None:
-template <class T> void Box<T>::init_(T item)
+template <class T> SNK_SMALL void Box<T>::init_(T item)
 {
     SNK_DEF("__init__", 10, void);
 
@@ -69,20 +69,20 @@ template <class T> void Box<T>::init_(T item)
 }
 
 // L14: def get(self) -> T:
-template <class T> T Box<T>::get()
+template <class T> SNK_SMALL T Box<T>::get()
 {
     return this->item;
 }
 
 // L17: def put(self, item: T) -> None:
-template <class T> void Box<T>::put(T item)
+template <class T> SNK_SMALL void Box<T>::put(T item)
 {
     this->item = py::stored<T>(this, item);
     this->history.append(item);
 }
 
 // L21: def apply(self, f: Callable[[T], T]) -> None:
-template <class T> void Box<T>::apply(fn<T(T)> f)
+template <class T> SNK_SMALL void Box<T>::apply(fn<T(T)> f)
 {
     SNK_DEF("apply", 21, void);  SNK_ROOTS(this, f);
 
@@ -90,7 +90,7 @@ template <class T> void Box<T>::apply(fn<T(T)> f)
 }
 
 // L27: def copy(self) -> "Box[T]":
-template <class T> Box<T>* Box<T>::copy()
+template <class T> SNK_SMALL Box<T>* Box<T>::copy()
 {
     SNK_DEF("copy", 27, Box<T>*);  SNK_ROOTS(this, (Box<T>*) box_1);
 
@@ -109,7 +109,7 @@ template <class T> void Box<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Box<T>::gc_type{sizeof(Box<T>), &py::trace_object<Box<T>>,
         nullptr, false, 0, &Box<T>::descriptor};
 template <class T> const py::Descriptor Box<T>::descriptor{"Box", nullptr, &Box<T>::gc_type,
-        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Box"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Box<T>>};
 
 // L31: class Stack[T]:
@@ -120,22 +120,22 @@ struct Stack : Object {
     list<T> items{};
 
     // L32: def __init__(self) -> None:
-    void init_();
+    SNK_SMALL void init_();
 
     // L35: def push(self, x: T) -> None:
-    void push(T x);
+    SNK_SMALL void push(T x);
 
     // L38: def pop(self) -> T:
-    T pop();
+    SNK_SMALL T pop();
 
     // L41: def size(self) -> int:
-    Int size();
+    SNK_SMALL Int size();
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L32: def __init__(self) -> None:
-template <class T> void Stack<T>::init_()
+template <class T> SNK_SMALL void Stack<T>::init_()
 {
     SNK_DEF("__init__", 32, void);  SNK_ROOTS(this);
 
@@ -143,13 +143,13 @@ template <class T> void Stack<T>::init_()
 }
 
 // L35: def push(self, x: T) -> None:
-template <class T> void Stack<T>::push(T x)
+template <class T> SNK_SMALL void Stack<T>::push(T x)
 {
     this->items.append(x);
 }
 
 // L38: def pop(self) -> T:
-template <class T> T Stack<T>::pop()
+template <class T> SNK_SMALL T Stack<T>::pop()
 {
     SNK_DEF("pop", 38, T);
 
@@ -159,7 +159,7 @@ template <class T> T Stack<T>::pop()
 }
 
 // L41: def size(self) -> int:
-template <class T> Int Stack<T>::size()
+template <class T> SNK_SMALL Int Stack<T>::size()
 {
     return py::len(this->items);
 }
@@ -172,7 +172,7 @@ template <class T> void Stack<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Stack<T>::gc_type{sizeof(Stack<T>), &py::trace_object<Stack<T>>,
         nullptr, false, 0, &Stack<T>::descriptor};
 template <class T> const py::Descriptor Stack<T>::descriptor{"Stack", nullptr, &Stack<T>::gc_type,
-        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, 0,
+        "__main__", py::type_id("__main__", "Stack"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Stack<T>>};
 
 // L45: @dataclass
@@ -264,7 +264,7 @@ struct Tagged : Object {
     py::member<Tag> tag{};
     T v{};
 
-    void init_(T v);
+    SNK_SMALL void init_(T v);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -278,8 +278,8 @@ template <class T> void Tagged<T>::trace_fields(py::Tracer& t) const
 template <class T> const py::GcType Tagged<T>::gc_type{sizeof(Tagged<T>),
         &py::trace_object<Tagged<T>>, nullptr, false, 0, &Tagged<T>::descriptor};
 template <class T> const py::Descriptor Tagged<T>::descriptor{"Tagged", nullptr,
-        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class, 0,
-        py::object_offset_of<Tagged<T>>};
+        &Tagged<T>::gc_type, "__main__", py::type_id("__main__", "Tagged"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Tagged<T>>};
 
 // L105: class Tag:
 struct Tag : Object {
@@ -304,7 +304,7 @@ struct Mark {
     str repr_() const;
 
     // L115: def same(self, x: T) -> T:
-    T same(T x) const;
+    SNK_SMALL T same(T x) const;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -316,7 +316,7 @@ template <class T> str Mark<T>::repr_() const
 }
 
 // L115: def same(self, x: T) -> T:
-template <class T> T Mark<T>::same(T x) const
+template <class T> SNK_SMALL T Mark<T>::same(T x) const
 {
     return x;
 }
@@ -339,7 +339,7 @@ template <class T> void Tagged<T>::init_(T v)
 }
 
 // L57: def unbox[T](b: Box[T]) -> T:
-template <class T> T unbox(Box<T>* b)
+template <class T> SNK_SMALL T unbox(Box<T>* b)
 {
     SNK_DEF("unbox", 57, T);
 

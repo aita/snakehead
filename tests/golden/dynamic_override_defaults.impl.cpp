@@ -23,45 +23,30 @@ using py::Any, py::list, py::str, py::tuple_of;
 constexpr const char* snk_file_ = "dynamic_override_defaults.py";
 
 // L7: def label(self):
-SNK_SMALL Any A::label()
+SNK_SMALL str A::label()
 {
-    SNK_DEF("label", 7, Any);
-
-    return py::box(str("A"));
+    return "A";
 }
 
 // L12: def label(self, end="."):
-SNK_SMALL Any B::label(Any end)
+SNK_SMALL str B::label(str end)
 {
-    SNK_DEF("label", 12, Any);  SNK_ROOTS(end, (Any) tmp_1);
-
-    // L13: return "B" + end
-    Any tmp_1 = py::dyn::add(py::box(str("B")), end);
-            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(13);
-    return tmp_1;
+    return "B" + end;
 }
 
 // L17: def label(self, end="!"):
-SNK_SMALL Any C::label(Any end)
+SNK_SMALL str C::label(str end)
 {
-    SNK_DEF("label", 17, Any);  SNK_ROOTS(end, (Any) tmp_1);
-
-    // L18: return "C" + end
-    Any tmp_1 = py::dyn::add(py::box(str("C")), end);
-            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(18);
-    return tmp_1;
+    return "C" + end;
 }
 
 // L22: def label(self, end="?", *more):
-SNK_SMALL Any D::label(Any end, tuple_of<Any> _dyn_more)
+SNK_SMALL str D::label(str end, tuple_of<Any> _dyn_more)
 {
-    SNK_DEF("label", 22, Any);  SNK_ROOTS(end, (Any) tmp_1);
+    SNK_DEF("label", 22, str);
 
-    Any more = py::box(_dyn_more);  SNK_GC();
-    // L23: return "D" + end
-    Any tmp_1 = py::dyn::add(py::box(str("D")), end);
-            SNK_KEEP(tmp_1); SNK_DROP(end); SNK_CHECK_GC(23);
-    return tmp_1;
+    Any more = py::box(_dyn_more);  SNK_GC_WITH(end);
+    return "D" + end;
 }
 
 // L26: def show(s):
@@ -193,8 +178,8 @@ void B::trace_fields(py::Tracer& t) const
 const py::GcType B::gc_type{sizeof(B), &py::trace_object<B>, A::gc_type.finalize, false, 0,
         &B::descriptor};
 const py::Descriptor B::descriptor{"B", &A::descriptor, &B::gc_type, "__main__",
-        py::type_id("__main__", "B"), py::Kind::Class, 0, py::object_offset_of<B>, 1,
-        py::ancestors<A>};
+        py::type_id("__main__", "B"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<B>, 1, py::ancestors<A>};
 
 void C::trace_fields(py::Tracer& t) const
 {
@@ -204,8 +189,8 @@ void C::trace_fields(py::Tracer& t) const
 const py::GcType C::gc_type{sizeof(C), &py::trace_object<C>, B::gc_type.finalize, false, 0,
         &C::descriptor};
 const py::Descriptor C::descriptor{"C", &B::descriptor, &C::gc_type, "__main__",
-        py::type_id("__main__", "C"), py::Kind::Class, 0, py::object_offset_of<C>, 2,
-        py::ancestors<A, B>};
+        py::type_id("__main__", "C"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<C>, 2, py::ancestors<A, B>};
 
 void D::trace_fields(py::Tracer& t) const
 {
@@ -215,7 +200,7 @@ void D::trace_fields(py::Tracer& t) const
 const py::GcType D::gc_type{sizeof(D), &py::trace_object<D>, C::gc_type.finalize, false, 0,
         &D::descriptor};
 const py::Descriptor D::descriptor{"D", &C::descriptor, &D::gc_type, "__main__",
-        py::type_id("__main__", "D"), py::Kind::Class, 0, py::object_offset_of<D>, 3,
-        py::ancestors<A, B, C>};
+        py::type_id("__main__", "D"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<D>, 3, py::ancestors<A, B, C>};
 
 }  // namespace snk::dynamic_override_defaults

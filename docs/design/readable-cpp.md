@@ -113,6 +113,9 @@ the tree that leaves `Shadow`, so no pass knows of them. What the text above doe
   read by eye), `*x`, and `truthy(x)` where the test of None and the truth of the value are of one place. `not x` of an object is `x == none`.
 - `none` as a value where an object's pointer is meant. The runtime's own parameters take `nullptr`: a template would deduce `none_t`.
 - `Optional<T>{some, x}` and `Optional<T>{nothing}` make one. The alias is written wherever the type `std::variant<T, std::monostate>` was.
+- Since 0.4 the alias chooses by T, so that a type parameter's `T | None` is what `X | None` is for the instance's X: a pointer stays a
+  pointer, a union gains None once, `Any` stays `Any`. Generic code, which cannot know which, writes `some_of<T>(x)`, `none_of<T>()`,
+  `x == none` and `value_of<T>(x)`.
 - `*x` of a number finds no operator by its argument: a module that reads one has `using snakehead::operator*;`, not exported.
 - **The object code** against step 1: clang, two halves of 72 programs: 10 of 13,761 functions differ, by 0 instructions in all, and
   2 of 6,894, by 83 fewer (one function of `bytes_unions`); GCC, 24 programs: 2 of 2,931, by 2 fewer. The module form: none of 657.

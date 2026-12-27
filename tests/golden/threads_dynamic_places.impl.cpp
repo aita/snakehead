@@ -19,7 +19,7 @@ import threading;
 namespace snk::threads_dynamic_places {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_places.py";
 
@@ -195,70 +195,45 @@ void main()
 {
     SNK_DEF("main", 70, void);
 
-    static constinit const py::dyn::Site site_start_1{"start"};
-    static constinit const py::dyn::Site site_join_1{"join"};
-    Any makers = py::dyn::unbound();
     Any out_ = py::dyn::unbound();
-    Any threads = py::dyn::unbound();
-            SNK_ROOTS(makers, out_, threads, (list<Int>) tmp_1, (Int) tmp_2, (list<Int>) value_1,
-                    (list<Any>) comp, (Int) count73_75, (Any) counted73_75, (Iterator<Any>*) tmp_3,
-                    (Iterator<Any>*) generator_1, (py::shadow::ErasedWide) held,
-                    (fn<void()>) _call3_1, (::snk::threading::Thread*) thread_1, (Any) t,
-                    (Iterator<Any>*) tmp_4, (Iterator<Any>*) generator_2, (Iterator<Any>*) tmp_5,
-                    (Iterator<Any>*) generator_3);
-    makers =
-            py::box(list<Any>{py::box(&snk_h_type_A::descriptor),
-            py::box(&snk_h_type_B::descriptor), py::box(&snk_h_type_C::descriptor),
-            py::box(&snk_h_type_A::descriptor), py::box(&snk_h_type_B::descriptor),
-            py::box(&snk_h_type_C::descriptor)});  SNK_KEEP(makers); SNK_GC();
+            SNK_ROOTS(out_, (list<Any>) makers, (list<Int>) value_1,
+                    (list<::snk::threading::Thread*>) comp, (Any) counted73_75,
+                    (py::shadow::ErasedWide) held, (fn<void()>) _call3_1,
+                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
+    list<Any> makers{py::box(&snk_h_type_A::descriptor), py::box(&snk_h_type_B::descriptor),
+            py::box(&snk_h_type_C::descriptor), py::box(&snk_h_type_A::descriptor),
+            py::box(&snk_h_type_B::descriptor), py::box(&snk_h_type_C::descriptor)};
+            SNK_KEEP(makers); SNK_GC();
     // L72: out = [0] * len(makers)
-    list<Int> tmp_1 = list<Int>{0};  SNK_KEEP(tmp_1);
-    Int tmp_2 = py::dyn::len(makers);  SNK_KEEP(tmp_2); SNK_CHECK(72);
-    list<Int> value_1 = tmp_1 * tmp_2;  SNK_KEEP(value_1); SNK_CHECK_GC(72);
-    out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_CHECK_GC(72);
-    list<Any> comp;  SNK_KEEP(comp);
-    Int count73_75 = 0;  SNK_KEEP(count73_75);
-    Any counted73_75;  SNK_KEEP(counted73_75);
-    // L73: [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {makers}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
-    Iterator<Any>* generator_1 = tmp_3;  SNK_KEEP(generator_1);
-    while (generator_1->next(counted73_75)) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
+    list<Int> value_1 = list<Int>::filled(py::len(makers), 0);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
+    out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_DROP(value_1); SNK_CHECK_GC(72);
+    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    std::int64_t count73_75 = 0;
+    for (Any counted73_75 : makers) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
         auto held = std::pair<Int, Any>{count73_75, counted73_75};  SNK_KEEP(held);
         auto& [i, m] = held;
-        count73_75 += 1;  SNK_KEEP(count73_75);
+        count73_75 += 1;
         // L73: [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
         fn<void()> _call3_1 = ::snk::threading::_call3<Any, Any, Any>(threads_dynamic_places::work,
                 m, out_, py::box(i));  SNK_KEEP(_call3_1);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
-                Optional<str>{py::nothing}, "work");
-                SNK_KEEP(thread_1); SNK_DROP(_call3_1); SNK_CHECK(73);
-        comp.append(py::box(thread_1));  SNK_DROP(thread_1); SNK_CHECK(73);
+                Optional<str>{py::nothing}, "work");  SNK_DROP(_call3_1); SNK_CHECK(73);
+        comp.append(thread_1);
     }
-            SNK_KEEP(counted73_75); SNK_CHECK(73);
-    threads = py::box(comp);  SNK_KEEP(threads); SNK_GC();
-    Any t;  SNK_KEEP(t);
-    // L74: for t in threads:
-    //          t.start()
-    Iterator<Any>* tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {threads}));
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(74);
-    Iterator<Any>* generator_2 = tmp_4;  SNK_KEEP(generator_2);
-    while (generator_2->next(t)) {  SNK_KEEP(t); SNK_GC_POLL(74);
-        py::dyn::callmethod(site_start_1, t, {});  SNK_CHECK(75);
+            SNK_DROP(makers);
+    list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
+    ::snk::threading::Thread* t;
+    for (::snk::threading::Thread* t_item_1 : threads) {  SNK_KEEP(t_item_1); SNK_GC();
+        t = t_item_1;  SNK_KEEP(t); SNK_POLL(74);
+        t->start();  SNK_CHECK(75);
     }
-            SNK_KEEP(t); SNK_CHECK(74);
-    // L76: for t in threads:
-    //          t.join()
-    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {threads}));
-            SNK_KEEP(tmp_5);
-            SNK_DROP(generator_1, generator_2, makers, comp, counted73_75, threads, tmp_1, tmp_3);
-            SNK_DROP(tmp_4, value_1); SNK_CHECK_GC(76);
-    Iterator<Any>* generator_3 = tmp_5;  SNK_KEEP(generator_3); SNK_DROP(tmp_5);
-    while (generator_3->next(t)) {  SNK_KEEP(t); SNK_GC_POLL(76);
-        py::dyn::callmethod(site_join_1, t, {});  SNK_CHECK(77);
+    for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
+        t = t_item_2;  SNK_KEEP(t); SNK_POLL(76);
+        t->join(Optional<double>{py::nothing});  SNK_CHECK(77);
     }
-            SNK_DROP(generator_3, t); SNK_CHECK(76);
+            SNK_DROP(t, threads);
     py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(78);
 }
 

@@ -1,0 +1,7 @@
+State.__init__: noraise; noalloc
+State.is_pending: may raise TypeError, AttributeError; noalloc
+State.with_pending: noraise; noalloc
+Block.__init__: may raise TypeError, AttributeError; noalloc
+check: noraise; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 29 calls $init, which allocates a list (line 29)

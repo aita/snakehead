@@ -58,7 +58,7 @@ list<Int> each(bytes data);
 // L43: def loose(data, off):
 std::pair<double, bool> loose(Any data, Int off);
 
-template <class T> bytes join(list<T> points, list<list<Int>> lines);
+template <class T> SNK_SMALL bytes join(list<T> points, list<list<Int>> lines);
 
 template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> points,
         list<list<Int>> lines)
@@ -143,7 +143,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
 }
 
 // L72: def packed(xs):
-Any packed(Any xs);
+bytes packed(Any xs);
 
 // L55: lambda:
 struct lambda_closure_0 {

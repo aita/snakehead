@@ -6,24 +6,16 @@ from __future__ import annotations
 
 from base.not_ported import NotPorted
 from hir.hir import (
-    BaseInit,
-    Call,
     Cls,
-    CMethod,
     Expr,
-    ExprStmt,
     FieldRec,
-    Leaf,
     Meth,
     Program,
-    SetField,
-    Stmt,
     TClass,
     TOptional,
     Ty,
     find_method,
     generic_of,
-    stmt_blocks,
 )
 from hir.private_names import NAMES
 from hir.type_ops import field_owner
@@ -210,25 +202,6 @@ def own_init(c: Cls) -> Meth | None:
     return None
 
 
-def is_self(x: Expr) -> bool:
-    match x.e:
-        case Leaf("self"):
-            return True
-        case _:
-            return False
-
-
-def is_base_init(s: Stmt) -> bool:
-    """super().__init__(...), or a call of a base's __init__ on self."""
-    match s.s:
-        case BaseInit():
-            return True
-        case ExprStmt(Expr(e=Call(CMethod(m), args))):
-            return m.name == "__init__" and len(args) > 0 and is_self(args[0])
-        case _:
-            return False
-
-
 def has_table(c: Cls) -> bool:
     if any(f.name in c.object_values for f in c.fields):
         return False
@@ -243,89 +216,6 @@ def closed(c: Cls) -> bool:
             return False
         k = k.base
     return True
-
-
-class Names:
-    """Names in the order they were first added."""
-
-    def __init__(self) -> None:
-        self.names: list[str] = []
-
-    def add(self, name: str) -> None:
-        if name not in self.names:
-            self.names.append(name)
-
-    def add_all(self, names: list[str]) -> None:
-        for name in names:
-            self.add(name)
-
-
-class InitOrder:
-    """The order in which making an object of a class first assigns its fields (Unset.vars_order)."""
-
-    def __init__(self, c: Cls, nested: bool) -> None:
-        self.cls = c
-        self.nested = nested
-        self.out = Names()
-
-    def base_order(self) -> None:
-        b = self.cls.base
-        if b is not None:
-            self.out.add_all(vars_order(b, self.nested))
-
-    def inner(self, s: Stmt) -> None:
-        """A statement below the top level: its base __init__ call and its writes of base fields."""
-        match s.s:
-            case SetField(o, _, _, f) if is_self(o) and all(x.name != f.name for x in self.cls.fields):
-                self.out.add(f.name)
-            case _:
-                if is_base_init(s):
-                    self.base_order()
-                else:
-                    self.blocks(s)
-
-    def blocks(self, s: Stmt) -> None:
-        for block in stmt_blocks(s):
-            for t in block:
-                self.inner(t)
-
-    def body(self, ss: list[Stmt]) -> None:
-        for s in ss:
-            match s.s:
-                case SetField(o, _, _, f) if is_self(o):
-                    self.out.add(f.name)
-                case _:
-                    if is_base_init(s):
-                        self.base_order()
-                    elif self.nested:
-                        self.blocks(s)
-
-
-def tabled_fields(c: Cls) -> list[str]:
-    b = c.base
-    above = tabled_fields(b) if b is not None and has_table(b) else []
-    return above + [f.name for f in c.fields]
-
-
-def vars_order(c: Cls, nested: bool = False) -> list[str]:
-    m = own_init(c)
-    if m is not None:
-        order = InitOrder(c, nested)
-        order.body(m.body)
-        names = order.out.names
-        if not nested and (c.skips_base_init or len(c.maybe_unset) > 0):
-            # (a field no path of the construction sets comes last)
-            every = tabled_fields(c)
-            if len(names) < len(every):
-                full = Names()
-                full.add_all(vars_order(c, True))
-                full.add_all(every)
-                return full.names
-        return names
-    if c.dataclass:
-        return [f.name for f in dc_fields(c)]
-    b = c.base
-    return vars_order(b, nested) if b is not None and has_table(b) else []
 
 
 # -- dataclasses ------------------------------------------------------------------------------------------

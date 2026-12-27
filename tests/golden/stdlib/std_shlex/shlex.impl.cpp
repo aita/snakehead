@@ -35,8 +35,8 @@ import snakehead;
 namespace snk::shlex {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::NotImplementedError, py::Optional, py::RuntimeError,
-        py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str;
+using py::Any, py::Int, py::NotImplementedError, py::Optional, py::RuntimeError, py::StopIteration,
+        py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // L30: def __init__(self, text):
@@ -191,9 +191,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     } else {
         // L99: elif punctuation_chars is True:
         //          punctuation_chars = '();<>|&'
-        bool tmp_3 =
-                py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
-                {punctuation_chars, py::box(true)}));  SNK_CHECK(99);
+        bool tmp_3 = py::dyn::is_same(punctuation_chars, py::box(true));  SNK_CHECK(99);
         if (tmp_3) {
             punctuation_chars = py::box(str("();<>|&"));  SNK_KEEP(punctuation_chars);
         }
@@ -1872,9 +1870,15 @@ list<str> split(str s, bool comments, bool posix)
     shlex* shlex_1 = py::init_rooted(py::make<shlex>(), py::box(s), Any(), posix, py::box(false));
             SNK_KEEP(shlex_1); SNK_CHECK(346);
     lex = py::box(shlex_1);  SNK_KEEP(lex);
-    py::dyn::setattr(site_whitespace_split_1, lex, py::box(true));  SNK_CHECK(347);
+    static_cast<void>(py::dyn::is_exactly<shlex>(lex)
+            ? static_cast<void>(py::dyn::as_a<shlex>(lex)->whitespace_split =
+            py::stored<bool>(py::dyn::as_a<shlex>(lex), true))
+            : py::dyn::setattr(site_whitespace_split_1, lex, py::box(true)));  SNK_CHECK(347);
     if (!comments) {
-        py::dyn::setattr(site_commenters_1, lex, py::box(str("")));  SNK_CHECK(349);
+        static_cast<void>(py::dyn::is_exactly<shlex>(lex)
+                ? static_cast<void>(py::dyn::as_a<shlex>(lex)->commenters =
+                py::stored<str>(py::dyn::as_a<shlex>(lex), str("")))
+                : py::dyn::setattr(site_commenters_1, lex, py::box(str(""))));  SNK_CHECK(349);
     }
     // L350: return list(lex)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {lex});
@@ -1892,19 +1896,17 @@ str join(Any split_command)
     // L355: return ' '.join(quote(arg) for arg in split_command)
     list<str> comp;
     bool part_running = false;
-            SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (Iterator<Any>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (py::dyn::Loop) loop_1);
     SNK_TRY {
         Any arg;  SNK_KEEP(arg);
-        Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {split_command}));
-                SNK_CHECK(355);
-        Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
-        while (generator_1->next(arg)) {  SNK_KEEP(arg);
+        py::dyn::Loop loop_1 = py::dyn::loop(split_command);  SNK_KEEP(loop_1); SNK_CHECK(355);
+        while (loop_1.next(arg)) {  SNK_KEEP(arg);
             part_running = true;
-            str tmp_2 = py::dyn::to_str(arg);  SNK_CHECK(355);
-            str quote_1 = ::snk::shlex::quote(tmp_2);  SNK_CHECK(355);
+            str tmp_1 = py::dyn::to_str(arg);  SNK_CHECK(355);
+            str quote_1 = ::snk::shlex::quote(tmp_1);  SNK_CHECK(355);
             comp.append(quote_1);
         }
-                SNK_DROP(generator_1, arg); SNK_CHECK(355);
+                SNK_DROP(loop_1, arg); SNK_CHECK(355);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
             py::raise(part_stop);  SNK_PASS();
@@ -2037,7 +2039,8 @@ void Text_::trace_fields(py::Tracer& t) const
 const py::GcType Text_::gc_type{sizeof(Text_), &py::trace_object<Text_>, nullptr, false, 0,
         &Text_::descriptor};
 const py::Descriptor Text_::descriptor{"shlex._Text", nullptr, &Text_::gc_type, "shlex",
-        py::type_id("shlex", "_Text"), py::Kind::Class, 0, py::object_offset_of<Text_>};
+        py::type_id("shlex", "_Text"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Text_>};
 
 void NoInput_::trace_fields(py::Tracer& t) const
 {
@@ -2047,7 +2050,8 @@ void NoInput_::trace_fields(py::Tracer& t) const
 const py::GcType NoInput_::gc_type{sizeof(NoInput_), &py::trace_object<NoInput_>, nullptr, false, 0,
         &NoInput_::descriptor};
 const py::Descriptor NoInput_::descriptor{"shlex._NoInput", nullptr, &NoInput_::gc_type, "shlex",
-        py::type_id("shlex", "_NoInput"), py::Kind::Class, 0, py::object_offset_of<NoInput_>};
+        py::type_id("shlex", "_NoInput"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<NoInput_>};
 
 void shlex::trace_fields(py::Tracer& t) const
 {
@@ -2076,6 +2080,7 @@ void shlex::trace_fields(py::Tracer& t) const
 const py::GcType shlex::gc_type{sizeof(shlex), &py::trace_object<shlex>, nullptr, false, 0,
         &shlex::descriptor};
 const py::Descriptor shlex::descriptor{"shlex.shlex", nullptr, &shlex::gc_type, "shlex",
-        py::type_id("shlex", "shlex"), py::Kind::Class, 0, py::object_offset_of<shlex>};
+        py::type_id("shlex", "shlex"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<shlex>};
 
 }  // namespace snk::shlex

@@ -13,4 +13,4 @@ def _names(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, In
 def fields(class_or_instance: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes class_or_instance
 def replace(obj: Any, _dyn_changes: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes obj, _dyn_changes
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate
-cpp-interface f83a33b01e86f3dbc4f05ac4303295cf
+cpp-interface 564d8e765b359537735094043c38cacd

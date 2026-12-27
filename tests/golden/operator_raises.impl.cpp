@@ -183,8 +183,9 @@ void Mismatch::trace_fields(py::Tracer&) const {}
 const py::GcType Mismatch::gc_type{sizeof(Mismatch), &py::trace_object<Mismatch>, nullptr, false, 0,
         &Mismatch::descriptor};
 const py::Descriptor Mismatch::descriptor{"Mismatch", &Exception::descriptor, &Mismatch::gc_type,
-        "__main__", py::type_id("__main__", "Mismatch"), py::Kind::Class, 0,
-        py::object_offset_of<Mismatch>, 2, py::ancestors<BaseException, Exception>};
+        "__main__", py::type_id("__main__", "Mismatch"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Mismatch>, 2,
+        py::ancestors<BaseException, Exception>};
 
 void Money::trace_fields(py::Tracer& t) const
 {
@@ -202,7 +203,7 @@ void Tagged::trace_fields(py::Tracer& t) const
 const py::GcType Tagged::gc_type{sizeof(Tagged), &py::trace_object<Tagged>, Money::gc_type.finalize,
         false, 0, &Tagged::descriptor};
 const py::Descriptor Tagged::descriptor{"Tagged", &Money::descriptor, &Tagged::gc_type, "__main__",
-        py::type_id("__main__", "Tagged"), py::Kind::Class, 0, py::object_offset_of<Tagged>, 1,
-        py::ancestors<Money>};
+        py::type_id("__main__", "Tagged"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Tagged>, 1, py::ancestors<Money>};
 
 }  // namespace snk::operator_raises

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file protocol_bound_method.cppm protocol_bound_method.py
-74 9 class Sq:
-95 24 def area_of(s: Shape) -> int:
-99 25 g = s.area
-101 26 return g()
-f 96 103 24 area_of
+77 9 class Sq:
+98 24 def area_of(s: Shape) -> int:
+102 25 g = s.area
+104 26 return g()
+f 99 106 24 area_of
 file protocol_bound_method.impl.cpp protocol_bound_method.py
 22 10 def __init__(self, n: int) -> None:
 24 11 self.n = n

@@ -132,10 +132,7 @@ void main()
     list<Int> STDIN_FILENO_{c_macro_names::EINVAL_, c_macro_names::SEEK_SET_};
             SNK_KEEP(STDIN_FILENO_);
     // L66: print(STDIN_FILENO, [M_PI for M_PI in range(3)])
-    list<Int> comp;  SNK_KEEP(comp);
-    for (std::int64_t M_PI_Zu66_24 = 0; M_PI_Zu66_24 < 3; M_PI_Zu66_24++) {  SNK_GC();
-        comp.append(py::small(M_PI_Zu66_24));
-    }
+    list<Int> comp = py::range_list(0, 3, 1);  SNK_KEEP(comp); SNK_GC();
     py::print(STDIN_FILENO_, comp);  SNK_DROP(STDIN_FILENO_, comp); SNK_CHECK_GC(66);
 }
 
@@ -204,7 +201,8 @@ const py::GcType INTPTR_MAX_::gc_type{sizeof(INTPTR_MAX_), &py::trace_object<INT
         CLOCK_REALTIME_::gc_type.finalize, false, 0, &INTPTR_MAX_::descriptor};
 const py::Descriptor INTPTR_MAX_::descriptor{"INTPTR_MAX", &CLOCK_REALTIME_::descriptor,
         &INTPTR_MAX_::gc_type, "__main__", py::type_id("__main__", "INTPTR_MAX"), py::Kind::Class,
-        0, py::object_offset_of<INTPTR_MAX_>, 1, py::ancestors<CLOCK_REALTIME_>};
+        py::DescFlags::identity_eq, py::object_offset_of<INTPTR_MAX_>, 1,
+        py::ancestors<CLOCK_REALTIME_>};
 
 void Based_::trace_fields(py::Tracer& t) const
 {
