@@ -187,7 +187,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
   Lowering.Shadow.note_finalized !Hir.all_classes;
   Lowering.Known_classes.start ~vars_of:(fun m -> fst (Lowering.Decls.module_vars m)) p;
-  let lowered = List.map (fun (m : Hir.module_) ->
+  let lower_one (m : Hir.module_) =
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
@@ -198,7 +198,28 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       (* (a module importing itself: no import of its own) *)
       let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
-      (m, out, imports)) p.modules in
+      (m, out, imports) in
+  let lowered = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FORK") int_of_string_opt with
+    | None -> List.map lower_one p.modules
+    | Some n ->
+      (* (a trial: every nth module lowered in a process of its own) *)
+      Syntax.Timing.phase "lower forked" @@ fun () ->
+      let children = List.init n (fun k ->
+          let r, w = Unix.pipe () in
+          match Unix.fork () with
+          | 0 ->
+            Unix.close r;
+            let c = Unix.out_channel_of_descr w in
+            let mine = List.filteri (fun i _ -> i mod n = k) p.modules in
+            let done_ = List.map (fun m -> let _, (o : Lowering.Decls.output), i = lower_one m in (o, i)) mine in
+            Marshal.to_channel c done_ [ Marshal.Closures ]; flush c; Unix._exit 0
+          | pid -> Unix.close w; (pid, r)) in
+      let parts = List.map (fun (pid, r) ->
+          let c = Unix.in_channel_of_descr r in
+          let d : (Lowering.Decls.output * string list) list = Marshal.from_channel c in
+          close_in c; ignore (Unix.waitpid [] pid); Array.of_list d) children in
+      let parts = Array.of_list parts in
+      List.mapi (fun i m -> let o, im = parts.(i mod n).(i / n) in (m, o, im)) p.modules in
   let module_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
   (* the units: each module's, each cycle's after its members' imports from outside it (where
      its last module is, in the program's order) and its members' forwarding units after it *)

@@ -6,7 +6,11 @@ open Hir
 
 type source = { lines : string array }
 
-let source_of (m : module_) = { lines = Array.of_list (String.split_on_char '\n' m.source) }
+let last_source = ref None
+let source_of (m : module_) =
+  match !last_source with
+  | Some (s, src) when s == m.source && Sys.getenv_opt "NOCACHE" = None -> src
+  | _ -> let src = { lines = Array.of_list (String.split_on_char '\n' m.source) } in last_source := Some (m.source, src); src
 
 let src_line src n =
   if n >= 1 && n <= Array.length src.lines then
