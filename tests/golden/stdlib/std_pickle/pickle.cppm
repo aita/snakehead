@@ -403,7 +403,7 @@ inline constexpr py::TypeTable Writer_Zutable_{reflect_pool_, Writer_Zumembers_,
 #pragma GCC diagnostic pop
 #endif
 
-// L741: class _Reader:
+// L742: class _Reader:
 // What pickle.Unpickler does for one stream.
 struct Reader_ : Object {
     static const py::GcType gc_type;
@@ -822,62 +822,62 @@ Any _class_of(Any cls);
 // L185: def _find(module, name):
 Any _find(Any module_, Any name);
 
-// L689: def _raw_unicode_escape(s):
+// L690: def _raw_unicode_escape(s):
 Any _raw_unicode_escape(Any s);
 
-// L708: def _digits(line):
+// L709: def _digits(line):
 Any _digits(Any line);
 
-// L720: def _type_name(x):
+// L721: def _type_name(x):
 // The name of x's type, as CPython has it
 SNK_SMALL Any _type_name(Any x);
 
-// L725: def _no_attribute(x, name):
+// L726: def _no_attribute(x, name):
 Any _no_attribute(Any x, Any name);
 
-// L731: def _not_decoded(line, start, end, why):
+// L732: def _not_decoded(line, start, end, why):
 Any _not_decoded(Any line, Any start, Any end, Any why);
 
-// L737: def _truncated():
+// L738: def _truncated():
 SNK_SMALL Any _truncated();
 
-// L1538: def _raw_unicode_unescape(line):
+// L1539: def _raw_unicode_unescape(line):
 Any _raw_unicode_unescape(Any line);
 
-// L1576: def _escape_decode(s):
+// L1577: def _escape_decode(s):
 Any _escape_decode(Any s);
 
-// L1619: def _codecs_encode(s, encoding="utf-8", errors="strict"):
+// L1620: def _codecs_encode(s, encoding="utf-8", errors="strict"):
 Any _codecs_encode(Any s, Any encoding = py::box(str("utf-8")),
         Any errors = py::box(str("strict")));
 
-// L1627: def _getattr(cls, name):
+// L1628: def _getattr(cls, name):
 Any _getattr(Any cls, Any name);
 
-// L1636: def _reconstructor(cls, base, state):
+// L1637: def _reconstructor(cls, base, state):
 // copyreg's, by which protocols 0 and 1 make an object: _Reader.reconstruct does it. For a program
 //         that a stream gives
 // the function itself
 void _reconstructor(Any cls, Any base, Any state_);
 
-// L1669: def _only_ints(items):
+// L1670: def _only_ints(items):
 void _only_ints(Any items);
 
-// L1676: def _held(x):
+// L1677: def _held(x):
 // Whether the items of x are in memory already
 Any _held(Any x);
 
-// L1681: def _call(func, args):
+// L1682: def _call(func, args):
 Any _call(Any func, Any args);
 
 }  // namespace snk::pickle
 
 export namespace snk::pickle {
 
-// L1736: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
+// L1737: def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) -> bytes:
 bytes dumps(Any obj, Optional<Int> protocol = Optional<Int>{py::nothing}, bool fix_imports = true);
 
-// L1760: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
+// L1761: def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str =
 //         "ASCII", errors: str = "strict") -> Any:
 // Read and return an object from the given pickle data.
 //

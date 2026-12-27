@@ -529,9 +529,7 @@ class _Writer:
         elif self.proto < 4 and "." in obj.__qualname__:
             self.save_nested(obj, obj.__module__, obj.__qualname__.split("."))
         else:
-            module = obj.__module__
-            name = obj.__qualname__
-            self.save_global(obj, self.names.setdefault(module, module), self.names.setdefault(name, name))
+            self.save_global(obj, obj.__module__, obj.__qualname__)
 
     def save_reduce(self, func, args, obj):
         """A call of func with args, which makes obj"""
@@ -566,6 +564,9 @@ class _Writer:
 
     def save_global(self, obj, module, name):
         if self.proto >= 4:
+            # (one str for each name: two literals of one text are two objects where the C++ compiler does not merge them)
+            module = self.names.setdefault(module, module)
+            name = self.names.setdefault(name, name)
             self.todo.append(_Step(_ACTIONS, obj, [_SAVE, module, _SAVE, name, _WRITE, 0x93, _MEMO, obj], 0, 0, 0))
             return
         self.write_name(module, name)
