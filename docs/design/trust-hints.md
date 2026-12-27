@@ -1,68 +1,74 @@
-# `--trust-hints`, and unhinted code compiled faster
+# Written hints: what they bind today, and unhinted code compiled faster
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed for 0.5, nothing built** (2026-12-27). **[Decided]** by the owner: no `Any` is forbidden, inference is not cut off, and where no one type fits a variant or a Protocol is inferred before anything is asked. That trusting hints is an option beside the modes, as `--pedantic` is, and no mode of its own,
-is the owner's leaning. The name and the rest are **[Proposed]**.
-Marks as in [separate-compilation.md](separate-compilation.md), which this goes with: **measured**, **read** (in the code at `81f040db`), *est.*
+**Status: proposed for 0.5, nothing built** (2026-12-27). **[Decided]** by the owner: no `Any` is forbidden, inference is not cut off, and where no one type fits a variant or a Protocol is inferred before anything is asked; and the name of an option that trusts hints, `--trust-hints`, should there be one.
+Section 2 finds that **it is not needed**, which is for the owner to settle. The rest is **[Proposed]**.
+Marks as in [separate-compilation.md](separate-compilation.md), which this goes with: **measured**, **read** (in the code at `81f040db`), **run** (a small program through `snakehead check` of that commit), *est.*
 
-**In short.** `--trust-hints` says that a written hint is a declaration: it is never dropped or tried again, a value known to break it is an error, and a value that is not known is tested where it comes in. The option asks for no hint: a name without one is inferred as today. A function
-whose signature is written can then be checked once, by itself; a package written so throughout, in parallel. Code without hints gets faster by other means (sections 4 and 5), which need no option.
+**In short.** A hint that a programmer wrote in full is already trusted, in typed and in dynamic code: no mode drops it or tries another type. What is slow is something else: **one gap in one function has the hinted functions checked again too**, once for each restart. Leaving them out changes no result, so it needs no option and
+should come for every program. Code without hints gets faster by other means (sections 4 and 5).
 
-## 1. What a hint is today
+## 1. What a written hint is today
 
-- **In typed code a written hint is already binding**: a value of another type is an error, and no hint is dropped (SPEC.md 3.5: "Written hints are fixed"). The recorded ones of `snakehead annotate` are taken out and inferred again while they are unedited.
-- **In dynamic code** a written hint keeps its name's type too, and an unknown value is tested on its way in. But a statement that contradicts it is not an error: the module goes on, other names of the statement or of its callers become `Any`s, and the program is loaded again ([dynamic-speed.md](dynamic-speed.md), 2). So what stands in a hinted function
-  can still change the types of functions elsewhere.
-- **Hints do not stop the search.** `Infer.has_gaps` asks for the program: one missing hint, or one `xs = []`, in any module, and the inference runs over all of it (**read**), hinted functions too. A generated program of 3,370 lines takes 0.74 s with its gaps and 0.08 s with the same hints fixed (**measured**, [types.md](../types.md), "Inference").
-- **And a checked body leaves marks elsewhere**: a class's fields come from its `__init__`, flags such as `hashed` and `printed` from uses, and state is in global tables. So today no function is checked by itself, hinted or not.
+| hint | typed code | dynamic code |
+|---|---|---|
+| written in full (`n: int`, `-> str`, `x: list[int]`) | **never dropped, never retried** | **never dropped, never retried**: the names made `Any`s are those without a hint (`Anys.has_hint`, `Anys.unhinted`; **read**) |
+| written by `snakehead annotate`, unedited, with `snakehead.hints` beside the program | taken out and inferred again (`Infer.Record.strip`; **run**: `def g(a: int)` became `a: str` once the call gave a str) | the same |
+| a type without its arguments (`xs: list`) | an error | left out, its items inferred; put back as a `list[Any]` in the next load where that fails (`Bare_hints`) |
 
-## 2. The option
+A field is in that set by its name alone, for all classes: `.x` may stand among the `Any`s while `x: int` of a class stays an `int`, in the checked program and in the C++ (**run**).
 
-`--trust-hints`, `# snakehead: trust-hints` for one module, `build(trust_hints=True)`; `--no-trust-hints` undoes the project file's. An option of a module, in the one table of them ([source-options.md](source-options.md)).
+Beside these, the REPL's prompt and a module loaded while a program runs take hints off, since CPython reads none there. What is found, dropped and tried again in all other cases is the compiler's own: the solver's hints and the inferred forms.
 
-| | with the option |
+**A conflict between a hint and a value** (**run**):
+
+| | typed code | dynamic code |
+|---|---|---|
+| the value's type is known: `f("a")`, `x: int = "a"`, `return "a"` for `-> int` | a compile error | **the same compile error**, `expected int, got str`, also inside `try: ... except TypeError`. It comes after some loads that make other names `Any`s in vain |
+| the value is of an unhinted name that takes several types (`v = 1`, then `v = "a"`, then `f(v)`) | a compile error | the name becomes an `Any`, and the test at the call decides when it runs |
+| `--pedantic` | changes neither: it only adds reports (rule R3 of [pedantic.md](pedantic.md)) | the same; `untyped` and `unchecked-any` report the `Any`s |
+
+An error inside a hinted function made no name elsewhere an `Any` in the programs tried (`p.missing`, `n.foo`); that it never can is not proved, as the last steps of `Anys.widen` go through the functions around it.
+
+## 2. Is an option needed?
+
+What `--trust-hints` could still change:
+
+| | worth an option? |
 |---|---|
-| a written hint | holds, one that `annotate` wrote too: it is never widened, dropped or inferred again |
-| a value known to be of another type, given to it | a compile error at its place, in dynamic code as in typed code |
-| a value that is not known there (an `Any`, a variant with a member that fits) | dynamic code: a test when it runs (section 3), and no reason to change any name. Typed code: narrowed first, as now |
-| a function whose parameters and result are written | checked against its signature alone. What its callers give is no evidence, and what is wrong in it changes no name outside it |
-| a name without a hint, in a hinted function too | inferred as the module's mode has it. A local's type stays the function's own matter |
-| a bare `list`, `dict`, ... in dynamic code | says the kind and not the items: the kind is trusted, the items are inferred as now |
-| `x: Any` | trusted as well: the name is an `Any`, and the solver does not look for more |
+| `annotate`'s hints stay as written | No: without the file `snakehead.hints` they do so today (**run**), and an edited one always does. If wanted, a switch of `annotate` that writes no record |
+| a bare `list` taken as `list[Any]` at once | No: slower programs, for one load less in those where the items do not settle |
+| a known conflict is an error | it is one already |
+| a hinted function is checked by itself | needs no promise from the programmer: see below |
 
-**What the compiler gets from it.**
+**Recommended: no option.** `untyped`, a mode in which hints are ignored, would be the only place where a hint is not trusted (it is not in the compiler at `81f040db`), so there is nothing for an option to switch on.
 
-- **No load for the sake of a hint**: a contradiction ends the build instead of making `Any`s.
-- **Written signatures cut the program apart.** What is left to infer is the groups of unhinted functions between them. Two groups that meet only at a written signature do not know of each other. A function with a written signature that calls no unhinted one is a group by itself; one that does waits for that group's result.
-- **A function or a package hinted throughout** is checked once, function by function, in any order and in several processes. Its key is its text and the signatures it read. An edit in a body builds no user again, and a unit's shape follows from its declarations before any body is looked at.
+**What is slow, and can go without one.** `Infer.has_gaps` asks for the program: one missing hint, or one `xs = []`, in any module starts the inference, and each of its runs checks every reached function, hinted ones too; only the instances of unhinted functions are kept between runs. **Measured** with the compiler of `81f040db` on 500 functions
+with every hint and no gap (7,000 lines), and beside them functions that each have one `xs = []`:
 
-The gain grows with the hints, function by function. A program without any gains nothing. `snakehead annotate` is the way to more of them.
-
-**Most of this needs no option in typed code**: its hints bind already, so leaving hinted functions out of the inference and checking them apart changes no result there and should come for every program. What the option adds there is that `annotate`'s hints stay. In dynamic code it is what makes a hinted function's check independent at all.
-
-**What must be built for it**: a body's checker without global marks (each body returns what it asks for: `eq_` of this class, an instance of that generic function; remedies T and G of separate-compilation.md), and partial types that restart at the function or the group and not at the program.
-
-**What it does not give**: the C++ compiler's time, and the whole-program analyses (effects, escape). For typed code whose hints are complete today the gain is the splitting alone, as it has no inference now.
-
-### Beside the modes and `--pedantic`
-
-| mode | a parameter without a hint | a hint without the option | with it |
+| gaps | runs of the inference | seconds in them (CPU) | `check`, user seconds |
 |---|---|---|---|
-| typed (no word) | inferred, else an error | binding; `annotate`'s are inferred again | binding, all |
-| `dynamic` | inferred, else an `Any` | its name keeps the type; a contradiction makes `Any`s of others | a contradiction is an error |
-| `untyped` (hints are ignored; not in the compiler at `81f040db`) | an `Any` | says nothing | **does not apply** |
+| 0 | 0 | 0 | 0.47 to 0.50 |
+| 1 | 2 | 0.11 to 0.18 | 0.57 to 0.77 |
+| 10 | 11 | 0.55 to 0.64 | 1.0 to 1.1 |
+| 40 | 41 | 2.0 to 3.4 | 2.5 to 4.2 |
 
-- **`untyped` and `trust-hints` on one module** contradict each other, and that is an error, as for any two such words (source-options.md, 1). Given for the whole program on the command line or in the project file, `--trust-hints` passes over the untyped modules without a word: a value from one of them is unknown, and is tested where it meets a trusted hint.
-- **`stdlib/` and installed packages** are not touched by the program's option, as with `--dynamic`; a package's own comment counts for it.
-- **Like `--pedantic`** it is a level laid over any typed or dynamic module, off by default, and it can refuse a program that runs without it.
-- **Unlike `--pedantic`**, whose rule R3 is that no inference and no generated code changes: here both may. In dynamic code a name that a contradiction would have made an `Any` keeps its type, or the build stops; a hint of `annotate`'s is no longer found anew. Therefore it is an option of its own: `--pedantic` does not turn it on, and it is part of a build's keys.
-  What it must not change is what an accepted program prints, but for the `TypeError` of section 3.
-- **Together** they find different things: `--trust-hints` what contradicts a hint, `--pedantic` the names left open (`untyped`, the tag) and the untested uses of an `Any` (`unchecked-any`).
+(Three runs each on a shared machine, one generated program; the compiler built with OCaml 4.14 from a copy in which the few library functions it lacks were written out, so the seconds are to be compared with one another only.) Nothing in those 500 functions can change between the runs.
+
+So, for typed and dynamic code alike:
+
+1. **A function whose signature is written, that has no gap in its body and reads or calls nothing without a type, takes no part in the inference.** It gives no evidence and gets none. The table's upper bound for this program is the whole third column.
+2. **A gap in the body of a function whose signature is written** (`xs = []`) is settled by checking that function again, not the program: all of the gaps above are such.
+3. **A hinted function that calls an unhinted one** stays in: its call is evidence. What it takes part in is that group's inference and no other's.
+4. **Checking such functions in any order, in several processes, and keeping each one's result** by its text and the signatures it read. Possible without a promise too, but not yet: a checked body leaves marks elsewhere (flags such as `hashed` and `printed`, instances of generic functions, tables of the process). They have to become the body's result first; see
+  separate-compilation.md, remedies T and G. No figure is claimed for it.
+
+1 and 2 must give the same C++ and the same errors for every program of the tests, or they are wrong.
 
 ## 3. What is checked at run time
 
-Where both types are known: **nothing**, both sides were checked when compiled. A test is made where an `Any`, or a variant with members that do not fit, comes to a hint: from an unhinted name of dynamic code, an untyped module, a loaded module, `register=`, or by narrowing. These are today's tests; the option adds none.
+Where both types are known: **nothing**, both sides were checked when compiled. A test is made where an `Any`, or a variant with members that do not fit, comes to a hint: from an unhinted name of dynamic code, an untyped module, a loaded module, `register=`, or by narrowing. These are today's tests, and none is to be added.
 
 | the hint | the test at the border (today's, **read** in SPEC.md 3.2 and [differences.md](../differences.md)) | cost |
 |---|---|---|
@@ -79,7 +85,7 @@ CPython checks no hint, so the `TypeError` is a difference; it is the one that d
 
 ## 4. Where no one type fits
 
-This is about names **without** a hint, in dynamic code, with the option or without.
+This is about names **without** a hint, in dynamic code.
 
 **[Decided]** That there are `Any`s is unavoidable and no fault; where a type does not settle to one, inference can still say something; and it is not cut off. So the compiler goes down this list by itself, and a hint is what the
 programmer writes where the result matters and is not good enough:
@@ -119,7 +125,7 @@ programmer writes where the result matters and is not good enough:
 
 ## 5. Unhinted code, faster
 
-Ways that change no result come first. None needs the option, but f. All keep to one rule: **the types do not depend on what was built before, on the profile, or on time spent.**
+Ways that change no result come first. Leaving the hinted functions out (section 2) is before all of them. All keep to one rule: **the types do not depend on what was built before, on the profile, or on time spent.**
 
 | | way | gain | what it costs |
 |---|---|---|---|
@@ -128,7 +134,7 @@ Ways that change no result come first. None needs the option, but f. All keep to
 | c | **Keep what was found**: the result of a component, by the text of its functions and the types its callers and callees give | an edit infers its own component | the format of separate-compilation.md. An old result may be reused only under an equal key; as a first guess for changed code it could settle on other types than a build from nothing |
 | d | **Units**: inference ends at the package's border | the libraries', and work in several processes | the same note, section 6: instances in place of joined signatures |
 | e | **Fewer loads of dynamic code.** The solver first, and an `Any` read as the one type it proves, are the default since 0.4 (flow-types.md, 9 and 10). Next: sets of two to four (section 4); then libraries that name attributes by computed names, open by themselves with the rest solved | are-we-fast-yet from 115 loads and 4.6 s to 89 and 3.5 s so far (**measured**); the 219 dynamic cases rose from 47 to 49 s. What is left is not known | section 4's work in the checker; more C++ for clang |
-| f | **`snakehead annotate`** and `--trust-hints`, module by module | what is written is not inferred: 0.74 to 0.08 s in the example above, where all is | hints in the source |
+| f | **`snakehead annotate`**, module by module, with the hints kept (no `snakehead.hints`) | what is written is not inferred: 0.74 to 0.08 s for a generated program of 3,370 lines where all is (**measured**, [types.md](../types.md), "Inference") | hints in the source |
 
 Not proposed:
 
@@ -140,22 +146,20 @@ Not proposed:
 
 ## 6. For separate compilation
 
-- A public function with a written signature is the fast path there with the option or without; with it, in dynamic code too.
+- A public function with a written signature is the fast path there, in dynamic code too: its hints hold.
 - A public function of dynamic code without hints, whose callers are not seen, has a Protocol from its body or `Any`s; a public class without hints has fields that are `Any`s. Typed code asks for the hint, as that note says.
-- The option is part of a unit's configuration. A using unit's option says nothing of the used one's hints: those are trusted by what the used unit was built with, and a value that comes in is tested either way.
+- An unedited hint of `annotate`'s depends on callers, so a unit's shape would too. For a package that others use the record has to go, or its hints count as written.
 
 ## 7. Steps
 
-1. **Leave functions with written signatures out of the inference**, though others have gaps: typed code, no option. Test: the same C++ and the same errors for every program of the tests.
-2. **The option**: `annotate`'s hints stay; in dynamic code a contradiction is an error, and a hinted function gives no evidence elsewhere. Tests: a program that is accepted prints the same with it and without; each rule with a program that runs and one that is refused; both words on one module; an untyped module beside it.
+1. **Hinted functions out of the inference, and gaps settled in their function** (section 2, 1 and 2). For every program, no option. Measured on the table above and on the measuring session's programs.
+2. **A known conflict ends the build at once** in dynamic code, without the loads in vain. Only where the value's type rests on nothing inferred.
 3. **Variants inferred** for locals, parameters and results of dynamic code; the missing operations on unions. Measured: `Any`s left, loads, compile time with clang's, instructions. Then items and fields, if it pays.
 4. **Protocols inferred** for parameters.
-5. Partial types that restart at the group; bodies that leave no marks (*est.*: it touches most of `check.ml`'s tables), shared with step 1 of separate-compilation.md. Then groups in several processes, and the cache by function.
+5. Bodies that leave no marks (*est.*: it touches most of `check.ml`'s tables), shared with step 1 of separate-compilation.md. Then groups in several processes, and the cache by function.
 6. Section 5's ways for typed code, by the counts.
-
-1 and 2 are useful alone. The large gain for hinted packages is 5.
 
 ## 8. To decide
 
-1. An option (written so here) or a mode; and its name, `--trust-hints`.
+1. Whether `--trust-hints` is dropped, as section 2 recommends. If it is kept, it would mean only that `annotate`'s hints stay.
 2. The caps: four members for a variant, eight classes for a Protocol; guesses until step 3 has figures.
