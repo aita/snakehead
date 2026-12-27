@@ -115,6 +115,8 @@ type state = {
   leaky : (key, unit) Hashtbl.t;   (** places whose values the runtime may call of itself: a class's attribute of a special name *)
   first_bound : (string * string, int) Hashtbl.t;   (** the line of a module's first statement that surely binds a name of its top *)
   left : (int, unit) Hashtbl.t;   (** the classes of which an object has gone where it is not followed *)
+  lib_reads : (string, unit) Hashtbl.t; lib_stores : (string, unit) Hashtbl.t;   (** the attributes that the standard modules' code names, of what may be an object given to it *)
+  copies_plainly : bool;   (** no class of the program says how it is copied: copy.copy and copy.deepcopy give what they are given *)
   mutable any_called : bool;   (** a value that may be anything was called: it may be such a class *)
   deleted : (string, unit) Hashtbl.t;   (** the attributes that a del may take from a class *)
   by_name : (string, unit) Hashtbl.t;   (** the attributes that getattr, setattr, hasattr or delattr name by a constant *)
@@ -231,6 +233,7 @@ let rec add ?(def = false) k v =
   let old = p.v in
   let v = match k with
     | (Field (_, _, n) | Cattr (_, n)) when Hashtbl.mem (s ()).wild_read n -> leave v; v
+    | Field (c, _, n) when Hashtbl.mem (s ()).lib_reads n && Hashtbl.mem (s ()).left c -> leave v; v
     | Cattr _ when Hashtbl.mem (s ()).leaky k -> leave v; v
     | _ -> v in
   (* (what whichever of them holds as anything, each holds as anything) *)
@@ -282,7 +285,7 @@ and leave_atom = function
   | Tup (g, n) -> for i = 0 to n - 1 do add (Item (g, i)) Top done
   | Obj (c, _) ->
     let s = s () in
-    if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); if s.any_called then made_by_any c)
+    if not (Hashtbl.mem s.left c) then (Hashtbl.replace s.left c (); lib_uses c; if s.any_called then made_by_any c)
   | Int | Float | Bool | Str | Bytes | None_ | Range -> ()
 
 (* A function that anything may call: its parameters hold anything ([self]: the first too) *)
@@ -308,6 +311,27 @@ and open_cls c =
     List.iter (fun b -> Hashtbl.iter (fun _ m -> open_fn ~self:true m) (cls_of b).methods;
                 Hashtbl.iter (fun _ m -> open_fn ~self:true m) (cls_of b).setters) k.mro
   end
+
+(* An object of the class [c] may be a standard module's to use: that module's code calls the methods and reads and
+   stores the attributes that it names (a Handler's filter(record), a file's seek(0)) *)
+and lib_uses c =
+  let s = s () in
+  let k = cls_of c in
+  if not k.opaque && Hashtbl.length s.lib_reads > 0 then
+    List.iter (fun b ->
+        let k = cls_of b in
+        let run n m = let f = fn_of m in
+          if f.kind <> Static then give m (self_name f) (one (match f.kind with Class_method -> Cls c | _ -> Obj (c, 0)));
+          ignore n; open_fn ~self:false m in
+        Hashtbl.iter (fun n m -> if Hashtbl.mem s.lib_reads n then run n m) k.methods;
+        Hashtbl.iter (fun n m -> if Hashtbl.mem s.lib_stores n then run n m) k.setters;
+        Hashtbl.iter (fun n () ->
+            let key = Cattr (b, n) in
+            if Hashtbl.mem s.lib_reads n && not (Hashtbl.mem s.leaky key) then (Hashtbl.replace s.leaky key (); leave (place key).v)) k.binds;
+        if b = c then begin
+          Hashtbl.iter (fun n () -> add (Field (c, 0, n)) Top) s.lib_stores;
+          Hashtbl.iter (fun n () -> List.iter (function Field (d, _, _) as key when d = c -> leave (place key).v | _ -> ()) (Hashtbl.find_all s.named n)) s.lib_reads
+        end) k.mro
 
 (* A class whose object is not followed any more, in a program that calls what may be anything: that may be the
    object's class, called to make another *)
@@ -732,6 +756,12 @@ and store v n x =
    given takes its default. [star]: the call spreads a sequence or a dict, so any parameter may take anything *)
 and call_fn id (pos : v list) (kw : (string * v) list) ~star =
   let f = fn_of id in
+  let copyable = function Top -> false | Of x -> S.for_all (function Bound _ | Bound_cls _ | Iter _ -> false | _ -> true) x in
+  match pos with
+  (* (a copy holds what the thing itself holds: the same place) *)
+  | x :: memo when f.ext && f.u.std && f.u.py = "copy" && (f.name = "copy" || f.name = "deepcopy") && kw = [] && not star
+                   && (s ()).copies_plainly && copyable x -> List.iter leave memo; x
+  | _ ->
   let a = args_of f in
   let ps = params a in
   if f.ext then (List.iter leave pos; List.iter (fun (_, x) -> leave x) kw);
@@ -1403,7 +1433,8 @@ and stmt ctx (st : A.stmt) =
            Hashtbl.add s.methods_named d.fname id;
            if Hashtbl.mem s.wild_read d.fname || k_.opaque || (k = Setter && Hashtbl.mem s.wild_stored d.fname) then open_fn ~self:true id;
            (* (an object of the class is there already: an Enum's members, which its body makes before its methods) *)
-           if k_.made then made ~again:true c
+           if k_.made then made ~again:true c;
+           if Hashtbl.mem s.left c then lib_uses c
          end
        | _, None -> open_fn ~self:true id; (match resolve ctx d.fname with Place k -> add k Top | Builtin _ -> ())
        | None, Some _ -> (match resolve ctx d.fname with Place k -> add ~def:true k (one (Fn id)) | Builtin _ -> ()))
@@ -1461,6 +1492,7 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
   if was <> (k.mro, k.outside, k.opaque) then begin
     touch (Shape cid);
     if k.made then made ~again:true cid;
+    if Hashtbl.mem s.left cid then lib_uses cid;
     if k.any_makes then open_cls cid
   end;
   let inner = { ctx with in_cls = Some cid } in
@@ -1510,24 +1542,129 @@ let run_fn id =
 
 let seconds = ref 0.
 
+(* The statements of a module's top that the program reaches *)
+let reached_top (u : unit_in) = List.filter (fun (x : A.stmt) -> match x.s with
+    | A.FunctionDef { fname = n; _ } | A.ClassDef { cname = n; _ } -> List.mem n u.reachable | _ -> true) u.ast.body
+
+let rec every_expr f (e : A.expr) = f e; List.iter (every_expr f) (W.children e)
+let rec every_stmt f (b : A.stmt list) = List.iter (fun (x : A.stmt) -> f x;
+    match x.s with
+    | A.FunctionDef d -> every_stmt f d.body
+    | A.ClassDef c -> every_stmt f c.cbody
+    | _ -> List.iter (every_stmt f) (W.blocks x)) b
+let exprs_of (x : A.stmt) = match x.s with
+  | A.FunctionDef d -> d.decorators @ Unreached.defaults d
+  | A.ClassDef c -> c.bases @ List.map (fun (k : A.keyword) -> k.value) c.keywords @ c.cdecorators
+  | A.Delete ts -> ts
+  | _ -> W.own_exprs x
+let exprs_in f (b : A.stmt list) = every_stmt (fun x -> List.iter (every_expr f) (exprs_of x)) b
+
+(* The standard modules that compute a name of an attribute, for what is not the program's: argparse does it for the
+   namespace, which is its own unless the program gives it one (below), copy for what it copies (call_fn) *)
+let own_names = [ "argparse"; "copy" ]
+
+(* Whether the program gives argparse an object to write the values to, or may: a second argument of parse_args, an action
+   that it calls itself. What is not one of the plain uses counts as that *)
+let gives_namespace (u : unit_in) =
+  let parses n = String.starts_with ~prefix:"parse_" n && String.ends_with ~suffix:"_args" n in
+  let calls = Hashtbl.create 8 and found = ref false in
+  every_stmt (fun x -> match x.s with
+      | A.Expr { desc = A.Call ({ desc = A.Attribute (_, "add_argument"); loc }, _, _); _ } -> Hashtbl.replace calls loc ()
+      | _ -> ()) u.ast.body;
+  exprs_in (fun e -> match e.desc with
+      | A.Call ({ desc = A.Attribute (_, n); loc }, args, kws) when parses n ->
+        if List.length args < 2 && not (List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args)
+           && List.for_all (fun (k : A.keyword) -> k.arg = Some "args") kws then Hashtbl.replace calls loc ()
+      | A.Attribute (_, "__call__") -> found := true
+      | _ -> ()) u.ast.body;
+  exprs_in (fun e -> match e.desc with
+      | A.Attribute (_, n) when (parses n || n = "add_argument") && not (Hashtbl.mem calls e.loc) -> found := true
+      | _ -> ()) u.ast.body;
+  !found
+
 (* Whether the program may name an attribute, a function or a class in a way that is not seen: a name that is
    computed, the names of an object listed (Unreached). Nothing is known of such a program. *)
 let names_computed (units : unit_in list) =
+  let parser_ = List.exists (fun (u : unit_in) -> u.std && u.py = "argparse") units in
   try
     List.iter (fun (u : unit_in) ->
-        List.iter (fun (x : A.stmt) ->
-            let there = match x.s with A.FunctionDef { fname = n; _ } | A.ClassDef { cname = n; _ } -> List.mem n u.reachable | _ -> true in
-            (* (snakehead.reflect finds methods and fields by names that may be computed) *)
-            let use n = if not u.std && (n = "reflect" || String.starts_with ~prefix:"reflect." n || String.ends_with ~suffix:".reflect" n) then raise Unreached.Open in
-            if there then Unreached.stmt use (fun _ _ _ -> false) None x) u.ast.body) units;
+        if u.std && List.mem u.py own_names then ()
+        else begin
+          if parser_ && not u.std && gives_namespace u then raise Unreached.Open;
+          (* (snakehead.reflect finds methods and fields by names that may be computed) *)
+          let use n = if not u.std && (n = "reflect" || String.starts_with ~prefix:"reflect." n || String.ends_with ~suffix:".reflect" n) then raise Unreached.Open in
+          List.iter (Unreached.stmt use (fun _ _ _ -> false) None) (reached_top u)
+        end) units;
     false
   with Unreached.Open -> true
+
+(* The attributes that the code of the standard modules names of what may be an object given to them: not those of a module,
+   of `self`, or of a parameter whose hint is a built-in type or a class of the module's own (one that is no Protocol) *)
+let lib_names (units : unit_in list) =
+  let reads = Hashtbl.create 64 and stores = Hashtbl.create 16 in
+  List.iter (fun (u : unit_in) -> if u.std then begin
+      let known = Hashtbl.create 16 in
+      let protocol (c : A.classdef) = List.exists (fun (b : A.expr) -> W.exists_expr (fun (e : A.expr) -> match e.desc with
+          | A.Name "Protocol" | A.Attribute (_, "Protocol") -> true | _ -> false) b) c.bases in
+      let classes = Hashtbl.create 16 in
+      every_stmt (fun x -> match x.s with
+          | A.Import als -> List.iter (fun (a : A.alias) -> Hashtbl.replace known (match a.asname with Some n -> n | None -> List.hd (String.split_on_char '.' a.aname)) ()) als
+          | A.ClassDef c when not (protocol c) -> Hashtbl.replace classes c.cname ()
+          | _ -> ()) u.ast.body;
+      let rec certain (h : A.expr) = match h.desc with
+        | A.Constant A.None_ -> true
+        | A.Name n -> Hashtbl.mem classes n || List.mem n [ "int"; "float"; "bool"; "str"; "bytes"; "bytearray"; "list"; "dict"; "set"; "tuple"; "complex" ]
+        | A.Subscript ({ desc = A.Name ("list" | "dict" | "set" | "tuple" | "frozenset"); _ }, _) -> true
+        | A.BinOp (a, A.BitOr, b) -> certain a && certain b
+        | A.Constant (A.Str text) -> (match W.parse_string_annotation h.loc text with
+            | { desc = A.Constant (A.Str _); _ } -> false | x -> certain x | exception _ -> false)
+        | _ -> false in
+      let expr env e = every_expr (fun e -> match e.desc with
+          | A.Attribute ({ desc = A.Name n; _ }, _) when Hashtbl.mem known n || List.mem n env -> ()
+          | A.Attribute (_, n) -> Hashtbl.replace reads n ()
+          | A.Call ({ desc = A.Name ("getattr" | "hasattr" | "delattr"); _ }, _ :: { desc = A.Constant (A.Str n); _ } :: _, _) -> Hashtbl.replace reads n ()
+          | A.Call ({ desc = A.Name "setattr"; _ }, _ :: { desc = A.Constant (A.Str n); _ } :: _, _) -> Hashtbl.replace stores n ()
+          | _ -> ()) e in
+      let target env (t : A.expr) = every_expr (fun e -> match e.desc with
+          | A.Attribute ({ desc = A.Name n; _ }, _) when Hashtbl.mem known n || List.mem n env -> ()
+          | A.Attribute (_, n) -> Hashtbl.replace stores n ()
+          | _ -> ()) t in
+      let rec go env in_cls (b : A.stmt list) = List.iter (fun (x : A.stmt) ->
+          List.iter (expr env) (exprs_of x);
+          match x.s with
+          | A.Assign (ts, _) -> List.iter (target env) ts
+          | A.AugAssign (t, _, _) | A.AnnAssign (t, _, _, _) | A.For (t, _, _, _) -> target env t; List.iter (go env in_cls) (W.blocks x)
+          | A.FunctionDef d ->
+            let ps = all_params d.fargs in
+            let first = match ps with p :: _ when in_cls && not (List.exists (fun (e : A.expr) -> e.desc = A.Name "staticmethod") d.decorators) -> [ p.name ] | _ -> [] in
+            let sure = first @ List.filter_map (fun (p : A.arg) -> match p.annotation with Some h when certain h -> Some p.name | _ -> None) ps in
+            (* (a name that the body binds again is not the parameter's any more) *)
+            let again = W.assigned_names d.body in
+            let own = List.filter (fun n -> List.mem n first || not (Hashtbl.mem again n)) sure in
+            go (own @ List.filter (fun n -> not (List.exists (fun (p : A.arg) -> p.name = n) ps) && not (Hashtbl.mem again n)) env) false d.body
+          | A.ClassDef c -> go env true c.cbody
+          | _ -> List.iter (go env in_cls) (W.blocks x)) b in
+      go [] false (reached_top u)
+    end) units;
+  (reads, stores)
+
+(* What a class may have to say how it is copied *)
+let copy_names = [ "__copy__"; "__deepcopy__"; "__reduce__"; "__reduce_ex__"; "__getstate__"; "__setstate__"; "__getnewargs__"; "__getnewargs_ex__"; "__getinitargs__" ]
+let says_copies (u : unit_in) =
+  let found = ref false in
+  every_stmt (fun x -> match x.s with
+      | A.FunctionDef d -> if List.mem d.fname copy_names then found := true
+      | A.Import _ | A.ImportFrom _ -> ()
+      | _ -> if List.exists (fun n -> List.mem n copy_names) (List.concat_map W.target_names (match x.s with A.Assign (ts, _) -> ts | A.AnnAssign (t, _, _, _) -> [ t ] | _ -> [])) then found := true) u.ast.body;
+  exprs_in (fun e -> match e.desc with A.Attribute (_, n) when List.mem n copy_names -> found := true | _ -> ()) u.ast.body;
+  !found
 
 (* The program's sets: every module's top is run, then what it reaches until nothing changes *)
 let solve1 ?(limit = max_int) (units : unit_in list) =
   why := Sys.getenv_opt "SNAKEHEAD_FLOW_WHY" <> None;
   Hashtbl.reset rebound_of;
-  let s = { units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
+  let lib_reads, lib_stores = lib_names units in
+  let s = { lib_reads; lib_stores; copies_plainly = not (List.exists (fun (u : unit_in) -> not u.std && says_copies u) units); units = Hashtbl.create 16; by_cname = Hashtbl.create 16; tops = Hashtbl.create 16; places = Hashtbl.create 1024;
             fns = [||]; nfns = 0; fn_at = Hashtbl.create 256; classes = [||]; ncls = 0; cls_at = Hashtbl.create 64;
             sites = Hashtbl.create 256; nsites = 0; todo = Queue.create (); wild_read = Hashtbl.create 16; wild_stored = Hashtbl.create 16;
             site_orig = Hashtbl.create 64; site_insts = Hashtbl.create 64; ctxs = Hashtbl.create 64; ctx_site = Hashtbl.create 64;
