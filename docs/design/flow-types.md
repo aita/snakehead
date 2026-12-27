@@ -201,7 +201,8 @@ dicts, sets and strs; `len`, `min`, `max`, `sum`, `sorted`, `list`, `set`, `enum
 `iter`, `next`, `reversed`, `type`, generators with `yield` and `yield from`, iteration by `__iter__` and `__next__` or by `__getitem__`;
 `__getitem__` and `__setitem__` of a class where an index is, with what the index and the value hold there; with ints where something goes through
 an object without an `__iter__` (a loop, `in`, `any`, `str.join` ...); with anything once an object of the class has left, or is in a place that
-holds anything while such a place is indexed or gone through;
+holds anything while such a place is indexed or gone through; with anything too where a text asks for a key (`"%(key)s" % o`), and for every
+class of the program where a text that is not known, or says `[`, is formatted (`"{0.x[key]}".format(o)`);
 `array.array`, whose typecode says for good whether its items are ints or floats, so that nothing put into one has to be followed;
 operators and comparisons of objects by their methods, where `NotImplemented` hands on to the other operand's; the methods of
 `bytes` and `bytearray`; `copy.copy` and `copy.deepcopy`, which give what they are given where no class of the program says how it is copied;
