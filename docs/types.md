@@ -1122,9 +1122,9 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
   the program's functions have (`Implicit.Endless`) is given up for the runs that start over at each. `tests/infer_random_test.py`
   compares the two over random programs (`SNAKEHEAD_INFER_RESTART=records` is the mode before). Starting over
   has bounds of its own, past which the error is "type inference did not settle": the calls checked (`Implicit.checks_one`), a type
-  nested fifty deep in a record, a call thirty deep in itself for types that differ only in what is unknown (`Check.endless`). Still a run each: a field that gets the join of two types from two calls,
-  a record that a module's top reads, a guessed result that waits for another record, and one
-  settled after a statement elsewhere was left out for an error (starting over tells whether it is one). Modules whose names may be
+  nested fifty deep in a record, a call thirty deep in itself for types that differ only in what is unknown (`Check.endless`). A module's top is checked again as a function is (`Check.module_init`), and a field that gets the join of two
+  types from two calls has the join put in place, with those that read the field checked again (`Implicit.field_key`). Still a run
+  each: a guessed result that waits for another record, and one settled after a statement elsewhere was left out for an error (starting over tells whether it is one). Modules whose names may be
   `Any`s (`Anys`) go on past what they settle instead, as before.
 - **Cost** (`SNAKEHEAD_INFER_STATS=1` prints the runs, the instances reused and the records settled
   within a run). `check` of the generated programs without hints of `bench/compile_time` (a Xeon at 2.1 GHz):

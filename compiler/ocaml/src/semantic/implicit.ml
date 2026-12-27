@@ -357,8 +357,9 @@ let note_read ?by k =
   match !frames with f :: _ -> Hashtbl.replace f.reads k () | [] -> ()
 
 (* The record [key] ("local@...", without its kind of reading) has changed: raises Again, or Restart. [here]: the check that
-   goes on is concerned too (it uses what the record is of); [stack]: the instances under way *)
-let changed ?(use = true) ?stack:(under_way = !stack) key =
+   goes on is concerned too (it uses what the record is of); [also]: other names under which it was read; [stack]: the
+   instances under way *)
+let changed ?(use = true) ?(also = []) ?stack:(under_way = !stack) key =
   (* (one that changes on and on: a result whose type holds itself, larger each time) *)
   let times = 1 + Option.value (Hashtbl.find_opt changes key) ~default:0 in
   Hashtbl.replace changes key times;
@@ -384,6 +385,7 @@ let changed ?(use = true) ?stack:(under_way = !stack) key =
   (* (a field's record is read where the field is declared too, which its type is put right in: Check, settled_fields) *)
   if not (String.starts_with ~prefix:"field@" key) then (read "p:"; read "r:");
   read "u:";
+  List.iter (fun k -> List.iter reach (Option.value (Hashtbl.find_opt readers k) ~default:[])) also;
   if use then reach (match under_way with i :: _ -> i | [] -> !cur_root);
   match (if found !cur_root then Some !cur_root else List.find_opt found (List.rev under_way)) with
   | None -> raise Restart
@@ -461,7 +463,11 @@ let waits_on (t : ty) =
       | _ -> ()); ignore (!map_ty (fun u -> go u; u) t) in
   go t; !found
 
-let field_read (f : field) = if !active && !waiting_fields <> [] then List.iter (fun k -> note_read ("u:" ^ k)) (waits_on f.fty)
+(* Who read each field: for one whose type becomes the join of two (Check.check_assign) *)
+let field_key (f : field) = Printf.sprintf "j:%s:%d:%d" f.fname f.floc.line f.floc.col
+let field_read (f : field) =
+  if !active then note_reader (field_key f);
+  if !active && !waiting_fields <> [] then List.iter (fun k -> note_read ("u:" ^ k)) (waits_on f.fty)
 
 (* ... have it: [t] *)
 let settled_fields key (t : ty) =
