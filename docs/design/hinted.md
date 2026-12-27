@@ -1,11 +1,11 @@
-# Hints as declarations, and unhinted code compiled faster
+# `hinted`: hints as declarations, and unhinted code compiled faster
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed for 0.5, nothing built** (2026-12-27). That the mode comes is the owner's wish; its name, its rules and section 5 are **[Proposed]**.
+**Status: proposed for 0.5, nothing built** (2026-12-27). **[Decided]** by the owner: that the mode comes, its name, and section 3's order (no `Any` is forbidden, inference is not cut off, a variant or a Protocol is inferred first). The rest is **[Proposed]**.
 Marks as in [separate-compilation.md](separate-compilation.md), which this goes with: **measured**, **read** (in the code at `d23feb18`), *est.*
 
-**In short.** A module can say that its hints are declarations: `# snakehead: declared`. A hint then settles its name for good, no load is thrown away for it, and a function whose signature is written is
+**In short.** A module can say that its hints are declarations: `# snakehead: hinted`. A hint then settles its name for good, no load is thrown away for it, and a function whose signature is written is
 checked once, by itself. Names without a hint are still inferred, **as far as it goes: one type, else a small variant, else a Protocol, else an `Any`**. The mode forbids no `Any`, does not stop looking early, and refuses nothing for want of a type.
 **Its speed comes from hints being binding and from sets of types being used as they are, not from searching less.** Code without hints gets faster by other means too (section 5).
 
@@ -23,7 +23,7 @@ So the mode is a promise about hints, not a stricter kind of typing.
 
 ## 2. The mode
 
-`# snakehead: declared` in a module, `--declared[=NAME,...]`, `build(declared=True)` or a list, through the one table of options ([source-options.md](source-options.md)).
+`# snakehead: hinted` in a module, `--hinted[=NAME,...]`, `build(hinted=True)` or a list, through the one table of options ([source-options.md](source-options.md)).
 
 | | rule |
 |---|---|
@@ -35,6 +35,7 @@ So the mode is a promise about hints, not a stricter kind of typing.
 | an `Any`, written or inferred | used without narrowing, each use tested when it runs, as in dynamic code. Who wants those found has `--pedantic`: `untyped` names the first, `unchecked-any` the second |
 | an operation on an inferred name that some types of its set lack | CPython's error when one of those comes. Where all lack it, that too, and the warning `always-raises`: the program may mean to catch it |
 | a function nothing calls | checked and compiled if its signature is written; else as today |
+| a private function (`_name`) | needs no hints: it is inferred within its module, as any name without one (proposed to the owner, not objected to) |
 
 **What this gives the compiler.**
 
@@ -51,7 +52,7 @@ What must be built for it: the body's checker without global marks (each body re
 
 ## 3. Where no one type fits
 
-The owner's words, **as read here**: that there are `Any`s is unavoidable and no fault; where a type does not settle to one, inference can still say something; and the mode does not cut off. So the compiler goes down this list by itself, and a hint is what the
+**[Decided]** That there are `Any`s is unavoidable and no fault; where a type does not settle to one, inference can still say something; and the mode does not cut off. So the compiler goes down this list by itself, and a hint is what the
 programmer writes where the result matters and is not good enough:
 
 | | taken when | in C++ | |
@@ -91,7 +92,7 @@ programmer writes where the result matters and is not good enough:
 
 Where both types are known: **nothing**, both sides were checked when compiled. A test is made where an `Any`, or a variant with members that do not fit, comes to a hint: from an unhinted name, dynamic code, a loaded module, `register=`, or by narrowing.
 
-| declared | the test at the border (today's, **read** in SPEC.md 3.2 and [differences.md](../differences.md)) | cost |
+| the hint | the test at the border (today's, **read** in SPEC.md 3.2 and [differences.md](../differences.md)) | cost |
 |---|---|---|
 | `int`, `float`, `str`, `bool`, `bytes` | the tag; `TypeError: expected int, got str`. An int for a `float` is converted | a compare |
 | a class, `T \| None`, a union | the descriptor, by its ancestors; each member in turn | a few compares |
@@ -114,7 +115,7 @@ Ways that change no result come first. All keep to one rule: **the types do not 
 | b | **No runs: a worklist.** An instance knows which records it read (the reuse between runs needs it already). When one changes, only its readers are checked again | the way down to the stopping point, repeated each run, is saved | the largest change to `Implicit`. What an instance left in tables must be taken back, which reuse avoids now by not keeping such instances |
 | c | **Keep what was found**: the result of a component, by the text of its functions and the types its callers and callees give | an edit infers its own component | the format of separate-compilation.md. An old result may be reused only under an equal key; as a first guess for changed code it could settle on other types than a build from nothing |
 | d | **Units**: inference ends at the package's border | the libraries', and work in several processes | the same note, section 6: instances in place of joined signatures |
-| e | **One solving in place of loads.** Each round of new `Any`s loads the program again. Section 3's way: the solver first, its sets as they are (one type, a variant, a Protocol, an `Any`), and a hint that meets an `Any` by a conversion with a test. In `declared` modules at once; for `dynamic` ones once it holds there | the loads after the first. The solver first **without** this took longer, 6.1 s for 4.9 (**measured**, flow-types.md, 9), and the two causes named there are the two that go: the `Any` that a hint refuses, and sets of two to four | section 3's work in the checker; tests at run time; more C++ for clang |
+| e | **One solving in place of loads.** Each round of new `Any`s loads the program again. Section 3's way: the solver first, its sets as they are (one type, a variant, a Protocol, an `Any`), and a hint that meets an `Any` by a conversion with a test. In `hinted` modules at once; for `dynamic` ones once it holds there | the loads after the first. The solver first **without** this took longer, 6.1 s for 4.9 (**measured**, flow-types.md, 9), and the two causes named there are the two that go: the `Any` that a hint refuses, and sets of two to four | section 3's work in the checker; tests at run time; more C++ for clang |
 | f | **`snakehead annotate`** and the mode of section 2, module by module | what is written is not inferred: 0.74 to 0.08 s in the example above, where all is | hints in the source |
 
 Not proposed:
@@ -131,14 +132,14 @@ Not proposed:
 |---|---|---|---|---|
 | ordinary | inferred, else an error | its callers | where written; narrowed before use | |
 | `dynamic` | inferred, else an `Any` | its callers | used freely, tested when it runs | |
-| **`declared`** | **inferred: a type, a variant, a Protocol, else an `Any`** | **the sets of the solver; a written hint is final** | used freely, tested when it runs | |
+| **`hinted`** | **inferred: a type, a variant, a Protocol, else an `Any`** | **the sets of the solver; a written hint is final** | used freely, tested when it runs | |
 | `--pedantic` | a level of warnings over any of them | | `untyped`, `unchecked-any` in dynamic code | never changed (R3) |
 
-- **Near to `dynamic`, and not the same.** `dynamic` permits: the module is first tried as typed code, and what fails is made `Any`, name after name, load after load; an error in one function can take the type of a name in another. `declared` has the same operations on `Any`s, but hints and known types that contradict each other are errors, and
-  one function's error never changes another's names. It includes the permission, so the two words together mean `declared`. If section 5 e holds up, `dynamic` could take the same way, and only the treatment of contradictions would be left between them: the owner may then want one word less.
-- **It is not `--pedantic`**, whose rule R3 is that no inference and no code changes. The two combine: `declared` accepts an `Any`, and `--pedantic` beside it reports the names left open and the untested uses.
+- **Near to `dynamic`, and not the same.** `dynamic` permits: the module is first tried as typed code, and what fails is made `Any`, name after name, load after load; an error in one function can take the type of a name in another. `hinted` has the same operations on `Any`s, but hints and known types that contradict each other are errors, and
+  one function's error never changes another's names. It includes the permission, so the two words together mean `hinted`. If section 5 e holds up, `dynamic` could take the same way, and only the treatment of contradictions would be left between them: the owner may then want one word less.
+- **It is not `--pedantic`**, whose rule R3 is that no inference and no code changes. The two combine: `hinted` accepts an `Any`, and `--pedantic` beside it reports the names left open and the untested uses.
 - **A module whose hints are complete** (no written `Any` used untested) compiles to the same C++ as an ordinary module and with the word. That is a test, as `tests/marker_test.py` is the marker's.
-- A program mixes modules of the three kinds freely. `--declared` alone takes the program's own modules, not `stdlib/` and installed packages.
+- A program mixes modules of the three kinds freely. `--hinted` alone takes the program's own modules, not `stdlib/` and installed packages.
 - **SPEC.md** would change in 3.2: "`Any` only where it is written" and "unions only where written" get this mode beside dynamic code as an exception.
 - **For separate compilation**: a public function without hints, whose callers are not seen, has a Protocol from its body or `Any`s, and a public class without hints fields that are `Any`s, in place of the error that separate-compilation.md, section 6, has for typed code.
 
@@ -157,5 +158,5 @@ Not proposed:
 ## 8. To decide
 
 1. The caps: four members for a variant, eight classes for a Protocol; guesses until step 4 has figures.
-2. The name: `declared` (proposed), or another; and whether it stays beside `dynamic` once both infer in the same way.
+2. Whether the word stays beside `dynamic` once both infer in the same way.
 3. A **written** `Any` in this mode: used freely as an inferred one (proposed, with `unchecked-any` for who wants it found), or narrowed first as in typed code.
