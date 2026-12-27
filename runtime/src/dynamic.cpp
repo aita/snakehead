@@ -2451,11 +2451,22 @@ Any namedtuple_fields(const ClassTable* t)
         names.append(of_str(str(t->data[i].name)));
     return tuple_any(names);
 }
+// The i-th of the fields that t's generated methods take, in the object a of t's class or of one below it
+Any data_field(const Any& a, const ClassTable* t, std::uint16_t i)
+{
+    const char* const name = t->data[i].name;
+    if (i < t->nfields && table_of(a.type()) == t) {   // (its own fields are most often in the same order)
+        const Field& f = t->fields[i];
+        if (f.name == name || std::strcmp(f.name, name) == 0)
+            return field_get(&f, a.object());
+    }
+    return field_get(find_field(a, name), a.object());
+}
 list<Any> namedtuple_items(const Any& a, const ClassTable* t)
 {
     list<Any> out;
     for (std::uint16_t i = 0; i < t->ndata; i++)
-        out.append(field_get(find_field(a, t->data[i].name), a.object()));
+        out.append(data_field(a, t, i));
     return out;
 }
 
@@ -2893,16 +2904,25 @@ bool hash_of(const Any& a, std::int64_t* out, const char** bad)
             return true;
         }
         std::uint64_t acc = snk_hash_tuple_start;
-        const list<Any> items = list_of(a);
-        for (const Any& x : items) {
+        std::int64_t size = 0;
+        const auto add = [&](const Any& x) {   // false: the hash ends here
             std::int64_t lane;
-            if (!hash_of(x, &lane, bad))
+            if (!hash_of(x, &lane, bad) || raised())
                 return false;
-            if (raised())
-                return true;
             acc = snk_hash_tuple_add(acc, lane);
+            size++;
+            return true;
+        };
+        if (const ClassTable* const named = namedtuple_table(a)) {   // (its fields are read where they are: no list of them is made)
+            for (std::uint16_t i = 0; i < named->ndata; i++)
+                if (!add(data_field(a, named, i)))
+                    return raised();
+        } else {
+            for (const Any& x : list_of(a))
+                if (!add(x))
+                    return raised();
         }
-        *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(items.size().value())));
+        *out = detail::hash_seen_word(snk_hash_tuple_end(acc, static_cast<std::uint64_t>(size)));
         return true;
     }
     if (is_frozenset(a)) {
@@ -6465,6 +6485,32 @@ bool least_int(const Any& of, bool least, Any& out)
     return true;
 }
 
+// isinstance(x, T) of a built-in T, by its name (tuple, object, range, set ...; "<sequence>": what a sequence pattern takes)
+bool is_builtin_instance(const Any& x, std::string_view t)
+{
+    if (t == "tuple")
+        return is_tuple(x) || instance_of(x, &tuple_type);
+    if (t == "dict")
+        return is_dict(x) || instance_of(x, &dict_type);
+    return t == "object" || (t == "range" && is_range(x)) || (t == "<sequence>" && is_sequence(x)) || (t == "set" && is_set(x) && !is_frozenset(x))
+           || (t == "frozenset" && is_frozenset(x)) || (t == "bytes" && is_bytes(x)) || (t == "bytearray" && is_bytearray(x))
+           || (t == "type" && x.kind() == Kind::Type);
+}
+
+// The built-ins that ask for a type, which loops call: answered before the others are told apart by their names
+bool type_question(std::string_view name, const Any* x, std::size_t n, Any& out)
+{
+    if (n == 2 && name == "isinstance_builtin")
+        out = Any::of_bool(is_builtin_instance(x[0], str_of(x[1]).view()));
+    else if (n == 1 && name == "type")
+        out = Any::of_type(type_of_value(x[0]));
+    else if (n == 1 && name == "typeobj")
+        out = Any::of_type(builtin_type(str_of(x[0]).view()));
+    else
+        return false;
+    return true;
+}
+
 Any builtin(const Spec& s, const Any* x, std::size_t n)
 {
     const LargeFrame frame(2);
@@ -6669,13 +6715,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("typeis"))   // type(x) is T: by the type's name
         return Any::of_bool(std::string_view(type_name(x[0])) == str_of(x[1]).view());
-    if (is("isinstance_builtin")) {   // isinstance(x, tuple / object / range / set)
-        const std::string_view t = str_of(x[1]).view();
-        return Any::of_bool(t == "object" || (t == "tuple" && (is_tuple(x[0]) || instance_of(x[0], builtin_type(t))))
-                            || (t == "dict" && (is_dict(x[0]) || instance_of(x[0], builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && is_sequence(x[0])) || (t == "set" && is_set(x[0]) && !is_frozenset(x[0]))
-                            || (t == "frozenset" && is_frozenset(x[0])) || (t == "bytes" && is_bytes(x[0])) || (t == "bytearray" && is_bytearray(x[0]))
-                            || (t == "type" && x[0].kind() == Kind::Type));
-    }
+    if (is("isinstance_builtin"))
+        return Any::of_bool(is_builtin_instance(x[0], str_of(x[1]).view()));
     if (is("dict_of")) {   // {k: v, ...}: the keys and values in turn
         ADict d;
         d.display(static_cast<std::int64_t>(n / 2), [&](std::int64_t i) { return AnyKey{x[2 * i]}; }, [&](std::int64_t i) { return x[2 * i + 1]; });
@@ -7648,12 +7689,17 @@ bool number_whole(const Any& x, std::string_view name, Any& out)
 
 const Descriptor* builtin_type(std::string_view name)
 {
-    static constexpr const Descriptor* known_types[] = {&none_type, &int_type, &float_type, &bool_type, &StrObject::descriptor,
-                                                        &list_type, &dict_type, &set_type, &tuple_type, &type_type, &PlainObject::descriptor,
-                                                        &BytesObject::descriptor, &ByteArrayObject::descriptor};
-    for (const Descriptor* d : known_types)
-        if (name == type_short_name(d))
-            return d;
+    struct KnownType {
+        std::string_view name;
+        const Descriptor* type;
+    };
+    static constexpr KnownType known_types[] = {
+        {"NoneType", &none_type}, {"int", &int_type}, {"float", &float_type}, {"bool", &bool_type}, {"str", &StrObject::descriptor},
+        {"list", &list_type}, {"dict", &dict_type}, {"set", &set_type}, {"tuple", &tuple_type}, {"type", &type_type},
+        {"object", &PlainObject::descriptor}, {"bytes", &BytesObject::descriptor}, {"bytearray", &ByteArrayObject::descriptor}};
+    for (const KnownType& t : known_types)
+        if (name == t.name)
+            return t.type;
     // those with no descriptor every value of theirs shares
     static constexpr auto named = [](const char* n) { return Descriptor{n, nullptr, nullptr, "builtins", type_id("builtins", n), Kind::Class}; };
     static constexpr Descriptor others[] = {
@@ -7775,7 +7821,7 @@ bool instance_of(const Any& a, const Descriptor* t)
     if (d == t || (d == &bool_type && t == &int_type) || (t == &tuple_type && is_tuple(a)))
         return true;
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
-    if (a.object() != nullptr && !known(a) && t == builtin_type("dict") && collections_class(a, "DictBase"))
+    if (a.object() != nullptr && !known(a) && t == &dict_type && collections_class(a, "DictBase"))
         return true;
     if (a.object() != nullptr && !known(a) && is_subtype(a.type(), t))
         return true;
@@ -9648,6 +9694,8 @@ Any run(Op op, std::string_view name, std::initializer_list<Any> args)
     if ((op == Op::Builtin && args.size() != 0 && is_iter(*args.begin()))
         || ((op == Op::Contains || op == Op::NotContains) && is_iter(args.begin()[1])))
         return walked(op, name, args);
+    if (Any r; op == Op::Builtin && type_question(name, args.begin(), args.size(), r))
+        return settled(r);
     return settled(eval(op, name, args));
 }
 Any getslice(Any o, Any from, Any to, Any step)
