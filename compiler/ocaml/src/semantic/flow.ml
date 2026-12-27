@@ -1968,6 +1968,54 @@ let () = if convert then Types.proved_why := (fun cname loc -> match !full_state
       | None -> "nothing at that place" | Some Top -> "anything"
       | Some (Of x) -> String.concat ", " (List.sort_uniq compare (List.map (function Obj (c, _) -> s.classes.(c).cdef.cname | a -> (match a with Int -> "int" | Float -> "float" | Str -> "str" | None_ -> "None" | Bool -> "bool" | _ -> "another")) (S.elements x))))
 
+(* What the expression at [loc] of the module [cname] gives, as the names of its types, where none of it can be a value
+   of the type [t]: such an expression raises where a [t] is needed, whenever it is evaluated (Hint_conflicts). None where
+   something of it may fit, or is not known to be no [t]: a class that is not followed, an Enum's member (of an int, a str),
+   a target that is not looked at here (a union by each member, a fixed width and a Protocol not at all). *)
+let misfits cname (loc : A.loc) (t : Hir.ty) : string list option =
+  match if !solved then !full_state else None with
+  | None -> None
+  | Some s ->
+    let plain = function Int | Float | Bool | Str | Bytes | None_ -> true | _ -> false in
+    let no_value k = let k = s.classes.(k) in List.for_all (fun b -> let b = s.classes.(b) in not (b.opaque || b.outside || b.enum)) (if k.mro = [] then [ k.cid ] else k.mro) in
+    (* whether an [a] is surely no [t] *)
+    let rec never (t : Hir.ty) a =
+      let but fits = not (fits a) && (match a with Obj (k, _) -> no_value k | _ -> true) in
+      match t with
+      | TInt -> but (fun a -> a = Int || a = Bool)
+      | TFloat -> but (fun a -> a = Int || a = Float || a = Bool)
+      | TStr -> but (fun a -> a = Str)
+      | TBool -> but (fun a -> a = Bool)
+      | TBytes -> but (fun a -> a = Bytes)
+      | TNone -> but (fun a -> a = None_)
+      | TOptional t -> a <> None_ && never t a
+      | TUnion ts -> List.for_all (fun t -> never t a) ts
+      | TList _ | TDict _ | TSet _ | TTuple _ | TTupleOf _ -> plain a
+      | TClass c when c.ckind = CKPlain && c.chost = None && c.tparams = [] && c.targs = [] && not c.cbuiltin ->
+        let is_c (k : cls) = k.top && k.cu.cname = c.cmod && k.cdef.cname = c.cname in
+        let known = ref false in
+        for i = 0 to s.ncls - 1 do if is_c s.classes.(i) then known := not s.classes.(i).enum done;
+        !known && (plain a || (match a with Obj (k, _) -> no_value k && not (List.exists (fun b -> is_c s.classes.(b)) s.classes.(k).mro) | _ -> false))
+      | _ -> false in
+    match Hashtbl.find_opt s.values (cname, loc) with
+    | Some (Of x) when not (S.is_empty x) && S.for_all (never t) x ->
+      let hints = !st in
+      st := !full_state;
+      let names = List.sort_uniq compare (List.map type_name (S.elements x)) in
+      st := hints;
+      Some names
+    | _ -> None
+
+(* The classes that the objects of the expression at [loc] of the module [cname] are of, each by its module and its name:
+   none where it may be anything else, or of a class that is not followed. *)
+let objects cname (loc : A.loc) : (string * string) list =
+  match if !solved then !full_state else None with
+  | None -> []
+  | Some s -> (match Hashtbl.find_opt s.values (cname, loc) with
+      | Some (Of x) when S.for_all (function Obj (c, _) -> let k = s.classes.(c) in k.top && not (k.opaque || k.enum) | _ -> false) x ->
+        List.sort_uniq compare (List.filter_map (function Obj (c, _) -> let k = s.classes.(c) in Some (k.cu.cname, k.cdef.cname) | _ -> None) (S.elements x))
+      | _ -> [])
+
 (* The hint for a function's parameter, local or result, and for a module's variable; none where the sets do not
    give one type, or the function is one that the solver does not follow *)
 let fn_ok (f : fn) =

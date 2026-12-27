@@ -318,6 +318,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   run when the `AttributeError` is raised; CPython raises it first.
 - In dynamic code `yield from x` in a generator whose hint is `Iterator[...]` or a `Generator` of no `Any` walks `x`: what is
   sent or thrown there does not reach `x`. Without the hint, or with `Generator[Any, Any, Any]`, it does, as in CPython.
+- A value that conflicts with a hint is an error in dynamic code too, where CPython checks no hint: a compile error where nothing that the value
+  can be fits (`v = "a"`, then `f(v)` of a `def f(n: int)`), also in a `try` with `except TypeError`; else a `TypeError` when it runs. A name
+  hinted `Any` is always tested when it runs.
 - A hint with no arguments in dynamic code (`def f(xs: list)`) is checked like any other: a tuple given to that
   parameter is an error, where CPython checks no hint. `dict`, `set` and `frozenset` hold an `Any`, so another value
   there is not noticed.
